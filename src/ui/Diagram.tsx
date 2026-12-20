@@ -21,17 +21,22 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useContext, useEffect, useMemo, useState } from 'react';
-import type { GraphLayout, Point } from '../application/layout-engine.ts';
-import { placeNodes } from '../application/placement.ts';
+import type { GraphLayout, GraphSizes, Point, Size } from '../application/layout-engine.ts';
+import { placeNodes, positionsOf } from '../application/placement.ts';
+import { middleOf, routePath } from '../application/route-path.ts';
+import { textLines } from '../application/text-lines.ts';
 import type { Direction, FlowGraph, NodeShape } from '../domain/graph.ts';
 import type { WritableShape } from '../domain/plan-edit.ts';
+import type { ImageFormat } from './export-image.ts';
 import { LabelField } from './LabelField.tsx';
 import { LabelEditingContext, type LabelTarget } from './label-editing.ts';
-import { middleOf, routePath } from './route-path.ts';
 
 type ShapeNode = Node<{ label: string; shape: NodeShape; direction: Direction }, 'shape'>;
 /** `anchor` は文字を置く場所。文字がなければ線の中ほど */
-type RoutedEdge = Edge<{ path: string; label: string; anchor: Point }, 'routed'>;
+type RoutedEdge = Edge<
+  { path: string; label: string; anchor: Point; labelSize: Size | undefined },
+  'routed'
+>;
 
 /** 矢印が入る側と、出る側。 */
 const SIDES: Readonly<Record<Direction, readonly [Position, Position]>> = {
@@ -82,7 +87,7 @@ function ShapeNodeView({ id, data }: NodeProps<ShapeNode>) {
 function RoutedEdgeView({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
   const { target, commit, cancel } = useContext(LabelEditingContext);
   if (!data) return null;
-  const { path, label, anchor } = data;
+  const { path, label, anchor, labelSize } = data;
   const isEditing = target?.kind === 'edge' && target.id === id;
   return (
     <>
@@ -91,8 +96,23 @@ function RoutedEdgeView({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
         path={path}
         {...(markerEnd ? { markerEnd } : {})}
         {...(style ? { style } : {})}
-        {...(label !== '' && !isEditing ? { label, labelX: anchor.x, labelY: anchor.y } : {})}
       />
+      {labelSize && !isEditing && (
+        <g className="edge-label">
+          <rect
+            x={anchor.x - labelSize.width / 2}
+            y={anchor.y - labelSize.height / 2}
+            {...labelSize}
+          />
+          <text>
+            {textLines(label, anchor, 13).map(({ text, x, y }) => (
+              <tspan key={y} x={x} y={y}>
+                {text}
+              </tspan>
+            ))}
+          </text>
+        </g>
+      )}
       {isEditing && (
         <EdgeLabelRenderer>
           <div
@@ -118,7 +138,7 @@ const FIT_OPTIONS: FitViewOptions = {
 const nodeTypes = { shape: ShapeNodeView };
 const edgeTypes = { routed: RoutedEdgeView };
 
-function toFlow(graph: FlowGraph, layout: GraphLayout) {
+function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
   const nodes = graph.nodes.flatMap((n): ShapeNode[] => {
     const box = layout.nodes.get(n.id);
     if (!box) return [];
@@ -140,6 +160,7 @@ function toFlow(graph: FlowGraph, layout: GraphLayout) {
         data: {
           path: routePath(route.points),
           label: e.label,
+          labelSize: sizes.edgeLabels.get(e.id),
           anchor: route.labelCenter ?? middleOf(route.points),
         },
         markerEnd: { type: MarkerType.ArrowClosed, color: '#555d70', width: 18, height: 18 },
@@ -152,6 +173,7 @@ function toFlow(graph: FlowGraph, layout: GraphLayout) {
 
 type Props = {
   readonly graph: FlowGraph;
+  readonly sizes: GraphSizes;
   /** 利用者が決めた位置を反映する前の、自動配置 */
   readonly autoLayout: GraphLayout;
   /** ラベルの編集を始めてよければ `true` を返す */
@@ -162,6 +184,7 @@ type Props = {
   readonly onConnect: (from: string, to: string) => void;
   readonly onMove: (nodeId: string, to: Point) => void;
   readonly onResetPositions: () => void;
+  readonly onExport: (format: ImageFormat) => void;
 };
 
 /** これより短い移動（画面の px）は、クリックとみなす。 */
@@ -175,6 +198,7 @@ const NODE_EXTENT: CoordinateExtent = [
 
 function Canvas({
   graph,
+  sizes,
   autoLayout,
   canEditLabel,
   onEditLabel,
@@ -182,18 +206,16 @@ function Canvas({
   onConnect,
   onMove,
   onResetPositions,
+  onExport,
 }: Props) {
   const { fitView, getZoom } = useReactFlow();
   /** つかんでいるノードの、今の位置。離すまで本文には書かない */
   const [dragging, setDragging] = useState<{ id: string; to: Point } | null>(null);
-  const positions = useMemo(
-    () => new Map(graph.nodes.flatMap((n) => (n.position.value ? [[n.id, n.position.value]] : []))),
-    [graph],
-  );
+  const positions = useMemo(() => positionsOf(graph), [graph]);
   const flow = useMemo(() => {
     const shown = dragging ? new Map(positions).set(dragging.id, dragging.to) : positions;
-    return toFlow(graph, placeNodes(graph, autoLayout, shown));
-  }, [graph, autoLayout, positions, dragging]);
+    return toFlow(graph, placeNodes(graph, autoLayout, shown), sizes);
+  }, [graph, sizes, autoLayout, positions, dragging]);
 
   // 図の中身が変わったときだけ、全体を収め直す。動かすたびに収めると、動かした先が分からなくなる
   const contents = useMemo(
@@ -274,6 +296,16 @@ function Canvas({
               自動配置に戻す
             </button>
           )}
+          {(['svg', 'png'] as const).map((format) => (
+            <button
+              key={format}
+              type="button"
+              aria-label={`${format.toUpperCase()} で書き出す`}
+              onClick={() => onExport(format)}
+            >
+              ↓ {format.toUpperCase()}
+            </button>
+          ))}
         </Panel>
         <Background />
         <Controls showInteractive={false} />

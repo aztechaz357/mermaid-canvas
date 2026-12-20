@@ -1,4 +1,4 @@
-import type { Point } from '../application/layout-engine.ts';
+import type { Point } from './layout-engine.ts';
 
 const middle = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const write = (p: Point) => `${p.x},${p.y}`;

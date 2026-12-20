@@ -103,8 +103,20 @@ main .react-flow {
   --xy-edge-stroke-selected: #555d70;
 }
 
-.react-flow__edge-text {
+.edge-label {
+  pointer-events: all;
+}
+
+.edge-label rect {
+  fill: #fff;
+}
+
+.edge-label text {
+  fill: #1f2430;
   font-size: 13px;
+  text-anchor: middle;
+  user-select: none;
+  white-space: pre;
 }
 
 .shape .react-flow__handle {
@@ -139,6 +151,7 @@ main .react-flow {
 
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
 }
 

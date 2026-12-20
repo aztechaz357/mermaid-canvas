@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type DiagramParser, hasErrors } from '../application/diagram-parser.ts';
+import { toSvg } from '../application/diagram-svg.ts';
 import { nextView, unsupportedNotes } from '../application/diagram-view.ts';
 import type { LayoutEngine } from '../application/layout-engine.ts';
+import { placeNodes, positionsOf } from '../application/placement.ts';
 import {
   type EditPlan,
   type GraphOperation,
@@ -9,6 +11,7 @@ import {
   planEdit,
   type WritableShape,
 } from '../domain/plan-edit.ts';
+import { type ImageFormat, saveImage } from './export-image.ts';
 import './app.css';
 import { CodeEditor, type CodeEditorHandle } from './CodeEditor.tsx';
 import { Diagram } from './Diagram.tsx';
@@ -123,12 +126,26 @@ export function App({ parser, layoutEngine }: Props) {
     return run({ kind: 'addNode', nodeId, label: NEW_LABEL, shape }) ? nodeId : null;
   };
 
+  const exportImage = async (format: ImageFormat) => {
+    const outcome = parser.parse(editor.current?.getSource() ?? '');
+    if (hasErrors(outcome)) return refuse('書き出すには、先に本文の誤りを直してください');
+    const { graph } = outcome;
+    if (graph.nodes.length === 0) return refuse('図に何もないので、書き出せません');
+    setNotice(null);
+    const sizes = measureGraph(graph);
+    const layout = placeNodes(graph, layoutEngine.layout(graph, sizes), positionsOf(graph));
+    const { fontFamily } = getComputedStyle(document.body);
+    try {
+      await saveImage(toSvg(graph, layout, { fontFamily, edgeLabels: sizes.edgeLabels }), format);
+    } catch {
+      refuse('画像を作れませんでした。図が大きすぎるときは、SVG で書き出してください');
+    }
+  };
+
   const { source, view } = current;
   const { graph, problems, stale } = view;
-  const autoLayout = useMemo(
-    () => layoutEngine.layout(graph, measureGraph(graph)),
-    [graph, layoutEngine],
-  );
+  const sizes = useMemo(() => measureGraph(graph), [graph]);
+  const autoLayout = useMemo(() => layoutEngine.layout(graph, sizes), [graph, sizes, layoutEngine]);
   const messages = [
     ...(notice ? [notice] : []),
     ...problems.map((p) => {
@@ -151,12 +168,14 @@ export function App({ parser, layoutEngine }: Props) {
       <section aria-label="図" data-stale={stale}>
         <Diagram
           graph={graph}
+          sizes={sizes}
           autoLayout={autoLayout}
           canEditLabel={canEditLabel}
           onEditLabel={editLabel}
           onAdd={addNode}
           onMove={(nodeId, to) => run({ kind: 'moveNode', nodeId, to })}
           onResetPositions={() => run({ kind: 'resetPositions' })}
+          onExport={exportImage}
           onConnect={(from, to) => run({ kind: 'connect', from, to })}
         />
       </section>

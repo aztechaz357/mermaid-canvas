@@ -9,6 +9,11 @@ const shift = (p: Point, by: Point): Point => ({ x: p.x + by.x, y: p.y + by.y })
 const middle = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const pairOf = (e: FlowEdge) => JSON.stringify([e.from, e.to].sort());
 
+/** 利用者が決めた位置。 */
+export function positionsOf(graph: FlowGraph): Map<string, Point> {
+  return new Map(graph.nodes.flatMap((n) => (n.position.value ? [[n.id, n.position.value]] : [])));
+}
+
 /** 自動配置のうち、位置を決めたノードだけを動かし、つながる矢印を引き直す。 */
 export function placeNodes(
   graph: FlowGraph,

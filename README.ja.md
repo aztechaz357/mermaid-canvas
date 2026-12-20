@@ -78,14 +78,10 @@ flowchart LR
 
 ## VS Code で使う
 
-`.mmd` ファイルの横に図を開き、どちらからでも編集できます。拡張機能のファイルを作り、VS Code に入れます。
+[Marketplace の Mermaid Canvas](https://marketplace.visualstudio.com/items?itemName=aztechaz357.mermaid-canvas) から入れるか、VS Code の拡張機能の画面で「Mermaid Canvas」を探します。
 
 ```powershell
-npm run package
-```
-
-```powershell
-code --install-extension mermaid-canvas.vsix
+code --install-extension aztechaz357.mermaid-canvas
 ```
 
 入れたら `.mmd` ファイルを開くと、右に図が出ます。操作は[拡張機能の説明](extension/README.ja.md)にあります。

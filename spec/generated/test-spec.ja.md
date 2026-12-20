@@ -15,7 +15,7 @@
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 77 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid・dagre と組み合わせた動き。Vitest で動かす | 101 |
 | `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 111 |
-| `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 12 |
+| `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
 
@@ -197,5 +197,7 @@
 | ID | 確かめること | 検証する仕様 | テストコード |
 |---|---|---|---|
 | SA-LAYER | **層の依存の向き**<br>・… から … は使えない<br>・… から … は使える | [SPEC-ARCH-001](traceability-matrix.ja.md#spec-arch-001) | [layers.test.ts](../../tests/static/layers.test.ts) |
+| SA-NOTES | **公開する前の確認**<br>・その版の変更点だけを取り出す<br>・版の番号と違うタグ … では止まる<br>・どちらかの言語に変更点がなければ止まる<br>・似た番号の版と取り違えない | [SPEC-ARCH-007](traceability-matrix.ja.md#spec-arch-007) | [release.test.ts](../../tests/static/release.test.ts) |
 | SA-PACKAGE | **Marketplace に出すもの**<br>・アイコンは、正方形で 128 px 以上の PNG<br>・今の版の変更点が、両方の言語の変更履歴にある<br>・説明の画像は、公開先からも見える場所にあり、ファイルもある<br>・探すための語と、問い合わせ先がある<br>・MIT ライセンスの文が、リポジトリと配るファイルの両方にある<br>・配るファイルに、変更履歴とアイコンと日本語の文言を含める | [SPEC-ARCH-004](traceability-matrix.ja.md#spec-arch-004)<br>[SPEC-ARCH-005](traceability-matrix.ja.md#spec-arch-005) | [package.test.ts](../../tests/static/package.test.ts) |
+| SA-RELEASE | **公開の仕組み**<br>・版のタグを付けたときだけ動く<br>・公開できる権限は、公開する処理だけに渡す<br>・main にあるコミットか、版がそろっているかを確かめ、テストに通ったものだけを公開する<br>・作り直さず、検査した配布ファイルそのものを、鍵を使わずに公開する | [SPEC-ARCH-006](traceability-matrix.ja.md#spec-arch-006)<br>[SPEC-ARCH-007](traceability-matrix.ja.md#spec-arch-007) | [release.test.ts](../../tests/static/release.test.ts) |
 | SA-TEXT | **画面に出す文字は、英語と日本語の両方を書く**<br>・組にしていない日本語が、コードにない<br>・英語の側に日本語がなく、どちらも空でない<br>・差し込む値は、両方の言語で同じ<br>・拡張機能の説明・コマンド・設定も、両方の言語にある | [SPEC-LANG-003](traceability-matrix.ja.md#spec-lang-003) | [texts.test.ts](../../tests/static/texts.test.ts) |

@@ -1,0 +1,78 @@
+# 版のタグ（v1.2.3）を push すると、検査した配布ファイルを Marketplace に公開し、GitHub Releases にも残す
+# 手順と、はじめに 1 度だけ行う設定は docs/release.md
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: main にあるコミットかを確かめる
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: タグ・版の番号・変更履歴がそろっているかを確かめる
+        run: node spec/tools/release.ts "$GITHUB_REF_NAME" > notes.md
+      - run: pipx install rust-just==1.59.0
+      - run: just check typecheck trace-check
+      - run: just test
+      - run: xvfb-run -a just e2e-vscode
+      - run: just package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: |
+            mermaid-canvas.vsix
+            notes.md
+          if-no-files-found: error
+
+  # Marketplace に公開できる権限（id-token）は、この処理だけに渡す
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+      # 途中で失敗してやり直しても、公開済みの版では失敗させない
+      - run: npx --no-install vsce publish --oidc --skip-duplicate --packagePath mermaid-canvas.vsix
+
+  release:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+      - run: gh release create "$GITHUB_REF_NAME" mermaid-canvas.vsix --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

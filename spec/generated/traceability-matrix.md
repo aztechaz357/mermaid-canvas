@@ -13,9 +13,9 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 
 | Item | Total | Linked |
 |---|---|---|
-| Implemented specifications → tests | 90 | 90 |
-| Implemented specifications → code (constraints excluded) | 84 | 84 |
-| Tests → specifications | 161 | 161 |
+| Implemented specifications → tests | 92 | 92 |
+| Implemented specifications → code (constraints excluded) | 85 | 85 |
+| Tests → specifications | 163 | 163 |
 | Planned specifications | 0 | — |
 
 ## 2. Requirement → specification → code → test
@@ -164,6 +164,8 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-ARCH-02](requirements-spec.md#arch) | <a id="spec-arch-003"></a>**SPEC-ARCH-003** Requirements, design documents, test cases, the matrix and coverage can all be reached from one site | [renderPage](../../spec/tools/pages.ts) | [UT-PAGE](../../tests/trace/pages.test.ts) | ✅ |
 | [REQ-ARCH-03](requirements-spec.md#arch) | <a id="spec-arch-004"></a>**SPEC-ARCH-004** The extension is released under the MIT License, and the distributed file includes its license text and those of the libraries in it | — | [SA-PACKAGE](../../tests/static/package.test.ts)<br>[ST-VSCODE-18](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-ARCH-03](requirements-spec.md#arch) | <a id="spec-arch-005"></a>**SPEC-ARCH-005** The listing has an icon, a screenshot, search keywords and a changelog for the current version | — | [SA-PACKAGE](../../tests/static/package.test.ts) | ✅ |
+| [REQ-ARCH-04](requirements-spec.md#arch) | <a id="spec-arch-006"></a>**SPEC-ARCH-006** Pushing a version tag publishes the checked package on the Marketplace and on GitHub Releases. No access token is stored, and only the publishing job has the permission | — | [SA-RELEASE](../../tests/static/release.test.ts) | ✅ |
+| [REQ-ARCH-04](requirements-spec.md#arch) | <a id="spec-arch-007"></a>**SPEC-ARCH-007** Publishing stops if the tag differs from the version, a changelog lacks the version, or the commit is not in main | [releaseNotes](../../spec/tools/release.ts) | [SA-NOTES](../../tests/static/release.test.ts)<br>[SA-RELEASE](../../tests/static/release.test.ts) | ✅ |
 
 ## 3. Specifications × modules (XDDP style)
 
@@ -261,6 +263,8 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-ARCH-003](#spec-arch-003) |  |  |  |  |  | ●1 | ○1 |  |  |  |
 | [SPEC-ARCH-004](#spec-arch-004) |  |  |  |  |  |  |  |  | ○1 | ○1 |
 | [SPEC-ARCH-005](#spec-arch-005) |  |  |  |  |  |  |  |  |  | ○1 |
+| [SPEC-ARCH-006](#spec-arch-006) |  |  |  |  |  |  |  |  |  | ○1 |
+| [SPEC-ARCH-007](#spec-arch-007) |  |  |  |  |  | ●1 |  |  |  | ○2 |
 
 ## 4. Code → specification
 
@@ -270,6 +274,7 @@ Look up which specifications a file affects before changing it.
 |---|---|
 | [spec/tools/languages.ts](../../spec/tools/languages.ts) | [SPEC-LANG-005](#spec-lang-005) |
 | [spec/tools/pages.ts](../../spec/tools/pages.ts) | [SPEC-ARCH-003](#spec-arch-003), [SPEC-LANG-004](#spec-lang-004) |
+| [spec/tools/release.ts](../../spec/tools/release.ts) | [SPEC-ARCH-007](#spec-arch-007) |
 | [spec/tools/trace.ts](../../spec/tools/trace.ts) | [SPEC-ARCH-002](#spec-arch-002) |
 | [src/adapters/browser-files.ts](../../src/adapters/browser-files.ts) | [SPEC-FILE-001](#spec-file-001), [SPEC-FILE-003](#spec-file-003), [SPEC-FILE-005](#spec-file-005), [SPEC-FILE-006](#spec-file-006) |
 | [src/adapters/dagre-layout.ts](../../src/adapters/dagre-layout.ts) | [SPEC-VIEW-006](#spec-view-006), [SPEC-VIEW-007](#spec-view-007) |

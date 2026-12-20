@@ -23,7 +23,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 8 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
-| [ARCH Structure and development](#arch) | 3 | 5 | Implemented |
+| [ARCH Structure and development](#arch) | 4 | 7 | Implemented |
 
 <a id="view"></a>
 
@@ -367,3 +367,12 @@ Constraints that keep the code easy to change.
 | Reason |  | So that people can find and install it from VS Code without building it themselves |  |
 | Specification | SPEC-ARCH-004 | The extension is released under the MIT License, and the distributed file includes its license text and those of the libraries in it | Constraint |
 | Specification | SPEC-ARCH-005 | The listing has an icon, a screenshot, search keywords and a changelog for the current version | Constraint |
+
+### REQ-ARCH-04 A new version can be published just by adding a tag
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-ARCH-04** | **A new version can be published just by adding a tag** | ✅ Implemented |
+| Reason |  | So that publishing does not depend on steps done by hand, and only a checked package is published |  |
+| Specification | SPEC-ARCH-006 | Pushing a version tag publishes the checked package on the Marketplace and on GitHub Releases. No access token is stored, and only the publishing job has the permission | Constraint |
+| Specification | SPEC-ARCH-007 | Publishing stops if the tag differs from the version, a changelog lacks the version, or the commit is not in main |  |

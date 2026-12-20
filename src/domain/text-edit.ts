@@ -12,3 +12,27 @@ export function applyEdits(source: string, edits: readonly TextEdit[]): string {
       source,
     );
 }
+
+/** 本文で使われている改行コード。 */
+export const eolOf = (source: string) => (source.includes('\r\n') ? '\r\n' : '\n');
+
+/** その位置の行の字下げ。 */
+export function indentAt(source: string, at: number): string {
+  const lineStart = source.lastIndexOf('\n', at - 1) + 1;
+  return /^[ \t]*/.exec(source.slice(lineStart, at))?.[0] ?? '';
+}
+
+/** その文だけが書かれた行なら、前の改行から行末までの範囲。 */
+export function wholeLine(source: string, statement: Range): Range | null {
+  const before = /\r?\n[ \t]*$/.exec(source.slice(0, statement.start));
+  const after = /^[ \t]*;?[ \t]*(?=\r?\n|$)/.exec(source.slice(statement.end));
+  return before && after ? { start: before.index, end: statement.end + after[0].length } : null;
+}
+
+/** 文を消す。その行にほかの文がなければ、行ごと消す。 */
+export function deleteStatement(source: string, statement: Range): TextEdit {
+  const line = wholeLine(source, statement);
+  if (line) return { range: line, insert: '' };
+  const separator = /^[ \t]*;[ \t]*/.exec(source.slice(statement.end))?.[0] ?? '';
+  return { range: { start: statement.start, end: statement.end + separator.length }, insert: '' };
+}

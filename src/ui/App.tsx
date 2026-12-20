@@ -11,6 +11,7 @@ import {
 import type { LayoutEngine } from '../application/layout-engine.ts';
 import { restoreEndings, toEditorText } from '../application/line-endings.ts';
 import { placeNodes, positionsOf } from '../application/placement.ts';
+import { isCleanRemoval } from '../application/removal-check.ts';
 import {
   type EditPlan,
   type GraphOperation,
@@ -18,6 +19,7 @@ import {
   planEdit,
   type WritableShape,
 } from '../domain/plan-edit.ts';
+import { applyEdits } from '../domain/text-edit.ts';
 import { type ImageFormat, saveImage } from './export-image.ts';
 import { FileBar } from './FileBar.tsx';
 import './app.css';
@@ -104,7 +106,15 @@ export function App({ parser, layoutEngine, files, drafts }: Props) {
       if (hasErrors(outcome)) {
         return { ok: false, reason: '図から編集するには、先に本文の誤りを直してください' };
       }
-      return planEdit(source, outcome.graph, op);
+      const result = planEdit(source, outcome.graph, op);
+      if (op.kind !== 'remove' || !result.ok) return result;
+      // 消す操作は書き換える所が多いので、ほかに影響がないことを、書き換えた本文で確かめる
+      const after = parser.parse(applyEdits(source, result.edits));
+      if (!hasErrors(after) && isCleanRemoval(outcome.graph, after.graph, op)) return result;
+      return {
+        ok: false,
+        reason: 'この書き方のままでは安全に消せないので、コードで消してください',
+      };
     },
     [parser],
   );
@@ -148,6 +158,14 @@ export function App({ parser, layoutEngine, files, drafts }: Props) {
   const editLabel = useCallback(
     (target: LabelTarget, label: string) => {
       run(labelOperation(target, label));
+    },
+    [run],
+  );
+  const remove = useCallback(
+    (targets: readonly LabelTarget[]) => {
+      const idsOf = (kind: LabelTarget['kind']) =>
+        targets.filter((t) => t.kind === kind).map((t) => t.id);
+      return run({ kind: 'remove', nodeIds: idsOf('node'), edgeIds: idsOf('edge') });
     },
     [run],
   );
@@ -307,6 +325,7 @@ export function App({ parser, layoutEngine, files, drafts }: Props) {
           onAdd={addNode}
           onMove={(nodeId, to) => run({ kind: 'moveNode', nodeId, to })}
           onResetPositions={() => run({ kind: 'resetPositions' })}
+          onRemove={remove}
           onExport={exportImage}
           onConnect={(from, to) => run({ kind: 'connect', from, to })}
         />

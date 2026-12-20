@@ -6,6 +6,7 @@ import type {
   FlowEdge,
   FlowGraph,
   FlowNode,
+  FlowStatement,
   LabelPlace,
   NodeMention,
   NodePosition,
@@ -120,6 +121,77 @@ function toLabelPlace(source: string, written: readonly Mention[], vertexText: s
   return lockedLabel(label.type, vertexText) ?? { kind: 'written', range: copyRange(label.range) };
 }
 
+type ChainStatement = Extract<Statement, { type: 'Chain' }>;
+
+function toChain(source: string, chain: ChainStatement, parent: string | null): FlowStatement {
+  const edgesAt = new Map<number, Link[]>();
+  const mentions: Mention[] = [];
+  for (const item of chain.children) {
+    if (item.type === 'Node') mentions.push(item);
+    else {
+      const { start } = item.linkRange;
+      edgesAt.set(start, [...(edgesAt.get(start) ?? []), item]);
+    }
+  }
+  // 解析結果の並びでは組の境目が分からないので、矢印の位置で分ける
+  const starts = [...edgesAt.keys()].sort((a, b) => a - b);
+  const groups = [0, ...starts].map((from, i) => {
+    const until = starts[i] ?? Number.POSITIVE_INFINITY;
+    return mentions
+      .filter((m) => m.range.start >= from && m.range.start < until)
+      .map((m) => ({
+        id: m.name,
+        range: copyRange(m.range),
+        idRange: copyRange(m.nameRange),
+      }));
+  });
+  const links = starts.flatMap((start) => {
+    const edges = edgesAt.get(start) ?? [];
+    const [first] = edges;
+    if (!first) return [];
+    const { start: from, end } = trimRange(source, first.linkRange);
+    return [
+      {
+        range: copyRange(first.linkRange),
+        edgeIds: edges.map((e) => e.id),
+        isNamed: /^[^\s|"<>=.-][^\s|"]*@/.test(source.slice(from, end)),
+      },
+    ];
+  });
+  return { kind: 'chain', range: copyRange(chain.range), parent, groups, links };
+}
+
+const REFERENCE = /^(?:style|class|click)\s+([^\s,]+(?:\s*,\s*[^\s,]+)*)/;
+const LINK_STYLE = /^linkStyle\s+(\d+(?:\s*,\s*\d+)*)/;
+
+function toTargets(source: string, range: Range, pattern: RegExp): Range | null {
+  const [whole, targets] = pattern.exec(source.slice(range.start, range.end)) ?? [];
+  if (whole === undefined || targets === undefined) return null;
+  const end = range.start + whole.length;
+  return { start: end - targets.length, end };
+}
+
+function toStatements(
+  source: string,
+  statements: readonly Statement[],
+  parent: string | null,
+): FlowStatement[] {
+  return statements.flatMap((s): FlowStatement[] => {
+    if (s.type === 'Chain') return [toChain(source, s, parent)];
+    if (s.type === 'Subgraph') return toStatements(source, s.children, s.name);
+    const range = copyRange(s.range);
+    if (s.type === 'Style' || s.type === 'Class' || s.type === 'Click') {
+      const targets = toTargets(source, range, REFERENCE);
+      return targets ? [{ kind: 'reference', range, targets }] : [];
+    }
+    if (s.type === 'LinkStyle') {
+      const targets = toTargets(source, range, LINK_STYLE);
+      return targets ? [{ kind: 'linkStyle', range, targets }] : [];
+    }
+    return [];
+  });
+}
+
 function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
   const mentions = new Map<string, Mention[]>();
   const links = new Map<string, Link>();
@@ -186,6 +258,7 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
     nodes,
     edges,
     subgraphIds,
+    statements: toStatements(source, ast.children, null),
     lastStatement: lastStatement ? copyRange(lastStatement.range) : null,
     header: header ? copyRange(header.range) : null,
   };

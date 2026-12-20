@@ -53,6 +53,13 @@ async function open(page: Page, name: string) {
   await button(page, '開く').click();
 }
 
+/** 操作をして、出てきた確認の画面に答える。画面が出るまで待つ。 */
+async function answer(page: Page, how: 'accept' | 'dismiss', action: () => Promise<unknown>) {
+  const answered = page.waitForEvent('dialog').then((d) => d[how]());
+  await action();
+  await answered;
+}
+
 test.beforeEach(async ({ page }) => {
   await fakePickers(page);
   await page.goto('/');
@@ -106,11 +113,9 @@ test('ST-FILE-03 新しい図は、保存先を選んで保存し、次からは
 test('ST-FILE-04 保存していない変更は、確かめてから捨てる', async ({ page }) => {
   await write(page, 'flowchart TD\n  大事');
   await expect(bar(page)).toContainText('未保存');
-  page.once('dialog', (d) => void d.dismiss());
-  await open(page, 'a.mmd');
+  await answer(page, 'dismiss', () => open(page, 'a.mmd'));
   await expect.poll(() => source(page)).toContain('大事');
-  page.once('dialog', (d) => void d.accept());
-  await button(page, '開く').click();
+  await answer(page, 'accept', () => button(page, '開く').click());
   await expect(node(page, 'A')).toHaveText('甲');
 });
 
@@ -128,12 +133,10 @@ test('ST-FILE-06 ほかで書き換えられたファイルを、黙って上書
   await page.waitForTimeout(20);
   await put(page, 'a.mmd', 'flowchart TD\n  ほかの変更');
   await write(page, 'flowchart TD\n  自分の変更');
-  page.once('dialog', (d) => void d.dismiss());
-  await button(page, '保存').click();
+  await answer(page, 'dismiss', () => button(page, '保存').click());
   await expect(bar(page)).toContainText('未保存');
   expect(await read(page, 'a.mmd')).toContain('ほかの変更');
-  page.once('dialog', (d) => void d.accept());
-  await button(page, '保存').click();
+  await answer(page, 'accept', () => button(page, '保存').click());
   await expect(async () => expect(await read(page, 'a.mmd')).toContain('自分の変更')).toPass({
     timeout: 5000,
   });

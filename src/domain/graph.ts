@@ -69,12 +69,42 @@ export type FlowEdge = {
   readonly arrowRange: Range;
 };
 
+export type ChainMention = NodeMention & { readonly id: string };
+
+/** つながりの中の 1 つの矢印の記述。`A --> B & C` のように、複数の矢印を兼ねることがある。 */
+export type ChainLink = {
+  /** 前後の空白を含む */
+  readonly range: Range;
+  /** 左のノードごとに、右のノードの順で並べた矢印の ID */
+  readonly edgeIds: readonly string[];
+  /** `e1@-->` のように、矢印に ID が付いている */
+  readonly isNamed: boolean;
+};
+
+/** ノードや矢印を指す文。 */
+export type FlowStatement =
+  | {
+      readonly kind: 'chain';
+      readonly range: Range;
+      /** 直接入っているサブグラフ。いちばん外側なら `null` */
+      readonly parent: string | null;
+      /** `&` でまとめたノードの組。`links[i]` は `groups[i]` と `groups[i + 1]` を結ぶ */
+      readonly groups: readonly (readonly ChainMention[])[];
+      readonly links: readonly ChainLink[];
+    }
+  /** `style`・`class`・`click`。`targets` はノードの ID の並び */
+  | { readonly kind: 'reference'; readonly range: Range; readonly targets: Range }
+  /** `linkStyle 0,1 …`。`targets` は矢印の番号の並び */
+  | { readonly kind: 'linkStyle'; readonly range: Range; readonly targets: Range };
+
 /** 本文から作る図のモデル。 */
 export type FlowGraph = {
   readonly direction: Direction;
   readonly nodes: readonly FlowNode[];
   readonly edges: readonly FlowEdge[];
   readonly subgraphIds: readonly string[];
+  /** サブグラフの中も含め、本文に現れた順 */
+  readonly statements: readonly FlowStatement[];
   /** 見出し（`flowchart TD`）を除く、いちばん外側の最後の文。なければ `null` */
   readonly lastStatement: Range | null;
   /** 見出しの範囲。見出しがなければ `null` */

@@ -1,6 +1,7 @@
 import type { FlowEdge, FlowGraph, FlowNode, NodeShape, Point, Range } from './graph.ts';
 import { encodeLabel, normalizeLabel } from './label.ts';
-import type { TextEdit } from './text-edit.ts';
+import { planRemoval } from './remove.ts';
+import { eolOf, indentAt, type TextEdit, wholeLine } from './text-edit.ts';
 
 /** GUI での 1 回の操作。 */
 export type GraphOperation =
@@ -17,6 +18,12 @@ export type GraphOperation =
   | { readonly kind: 'moveNode'; readonly nodeId: string; readonly to: Point }
   /** すべての位置の指定を消し、自動の配置に戻す */
   | { readonly kind: 'resetPositions' }
+  /** ノードにつながる矢印も消す */
+  | {
+      readonly kind: 'remove';
+      readonly nodeIds: readonly string[];
+      readonly edgeIds: readonly string[];
+    }
   | { readonly kind: 'connect'; readonly from: string; readonly to: string };
 
 /** GUI から足せる形。 */
@@ -35,6 +42,7 @@ export type EditPlan =
   | { readonly ok: false; readonly reason: string };
 
 const EMPTY_LABEL = 'ラベルを空にはできません';
+const MISSING_EDGE = '矢印が本文にありません';
 const missingNode = (id: string) => `ノード ${id} が本文にありません`;
 
 const refuse = (reason: string): EditPlan => ({ ok: false, reason });
@@ -99,12 +107,10 @@ const BRACKETS: Readonly<Record<WritableShape, readonly [string, string]>> = {
 function appendLine(source: string, graph: FlowGraph, statement: string): EditPlan {
   const last = graph.lastStatement ?? graph.header;
   if (!last) return refuse('フローチャートの見出しが本文にありません');
-  const lineStart = source.lastIndexOf('\n', last.start - 1) + 1;
-  const indent = /^[ \t]*/.exec(source.slice(lineStart, last.start))?.[0] ?? '';
+  const indent = indentAt(source, last.start);
   const lineEnd = /\r?\n|$/.exec(source.slice(last.end));
   const at = last.end + (lineEnd?.index ?? 0);
-  const eol = source.includes('\r\n') ? '\r\n' : '\n';
-  const insert = eol + indent + (graph.lastStatement ? '' : '  ') + statement;
+  const insert = eolOf(source) + indent + (graph.lastStatement ? '' : '  ') + statement;
   return accept({ range: { start: at, end: at }, insert });
 }
 
@@ -147,13 +153,6 @@ function moveNode(source: string, graph: FlowGraph, node: FlowNode, to: Point): 
   return appendLine(source, graph, node.id + block);
 }
 
-/** その文だけが書かれた行なら、前の改行から行末までの範囲。 */
-function wholeLine(source: string, statement: Range): Range | null {
-  const before = /\r?\n[ \t]*$/.exec(source.slice(0, statement.start));
-  const after = /^[ \t]*;?[ \t]*(?=\r?\n|$)/.exec(source.slice(statement.end));
-  return before && after ? { start: before.index, end: statement.end + after[0].length } : null;
-}
-
 function resetPositions(source: string, graph: FlowGraph): EditPlan {
   const mixed = graph.nodes.find((n) => n.position.mixed);
   if (mixed) return refuse(mixedPosition(mixed.id));
@@ -183,7 +182,7 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
       return addNode(source, graph, op);
     case 'relabelEdge': {
       const edge = graph.edges.find((e) => e.id === op.edgeId);
-      return edge ? relabelEdge(source, edge, op.label) : refuse('矢印が本文にありません');
+      return edge ? relabelEdge(source, edge, op.label) : refuse(MISSING_EDGE);
     }
     case 'moveNode': {
       const node = graph.nodes.find((n) => n.id === op.nodeId);
@@ -191,6 +190,14 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
     }
     case 'resetPositions':
       return resetPositions(source, graph);
+    case 'remove': {
+      const missing = op.nodeIds.find((id) => !graph.nodes.some((n) => n.id === id));
+      if (missing !== undefined) return refuse(missingNode(missing));
+      if (op.edgeIds.some((id) => !graph.edges.some((e) => e.id === id))) {
+        return refuse(MISSING_EDGE);
+      }
+      return planRemoval(source, graph, op.nodeIds, op.edgeIds);
+    }
     case 'connect':
       return connect(source, graph, op.from, op.to);
   }

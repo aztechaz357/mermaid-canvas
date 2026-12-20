@@ -50,6 +50,10 @@ requirements:
         text:
           en: The visibility (+, -, #, ~), abstract (*) and static ($) of an attribute or method, and the order within attributes or methods, can be changed
           ja: 属性と操作の公開範囲（+・-・#・~）、抽象（*）、静的（$）と、同じ種類の中の並び順を変えられる
+      - id: SPEC-CLASS-011
+        text:
+          en: The annotation (<<interface>>) and type parameter (A~T~) of a class, and the multiplicities at both ends of a line, can be added, changed and removed from the diagram
+          ja: クラスの種類（<<interface>>）と型引数（A~T~）、線の両端の多重度を、図から付け、変え、外せる
   - id: REQ-CLASS-02
     text:
       en: Operating a class diagram never breaks the code either

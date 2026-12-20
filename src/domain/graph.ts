@@ -279,6 +279,9 @@ export type ClassStatement = { readonly range: Range; readonly parent: string | 
       readonly edgeId: string;
       readonly from: ChainMention;
       readonly to: ChainMention;
+      /** 両端の多重度。引用符を含む */
+      readonly startLabel: Range | null;
+      readonly endLabel: Range | null;
     }
   /** `A : +x` */
   | { readonly kind: 'member'; readonly mention: ChainMention }
@@ -289,8 +292,22 @@ export type ClassStatement = { readonly range: Range; readonly parent: string | 
   | { readonly kind: 'reference'; readonly targets: Range }
 );
 
+/** 種類（`<<interface>>`）を書いた 1 か所。 */
+export type AnnotationPlace = {
+  /** `<<` と `>>` の間 */
+  readonly name: Range;
+  /** 外すときに消す範囲 */
+  readonly remove: Range;
+  /** `class A <<x>>`、`{ … }` の中の行、`<<x>> A` や `A : <<x>>` の文 */
+  readonly kind: 'header' | 'body' | 'statement';
+};
+
 /** クラス図だけにあるもの。 */
 export type ClassDetails = {
+  /** クラスごとの、種類を書いた場所。本文に現れた順 */
+  readonly annotations: Readonly<Record<string, readonly AnnotationPlace[]>>;
+  /** クラスごとの種類。図に出るのは、はじめの 1 つ */
+  readonly annotationNames: Readonly<Record<string, readonly string[]>>;
   /** namespace の中も含め、本文に現れた順 */
   readonly statements: readonly ClassStatement[];
   /** クラスごとの、属性・色など。書き換えても変わらないことを確かめるために使う */

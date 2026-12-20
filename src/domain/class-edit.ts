@@ -37,8 +37,8 @@ export const ONLY_RELATIONS = text(
   '線の種類を選べるのは、クラス図だけです',
 );
 export const ONLY_MEMBERS = text(
-  'Only class diagrams have attributes and methods',
-  '属性と操作があるのは、クラス図だけです',
+  'Only class diagrams have attributes, methods, annotations and multiplicities',
+  '属性・操作・種類・多重度があるのは、クラス図だけです',
 );
 
 export type RelationType =
@@ -307,6 +307,122 @@ function moveMember(graph: FlowGraph, memberId: string, by: -1 | 1): EditPlan {
   );
 }
 
+/** 種類と型引数を変えられるクラス。変えられなければ理由。 */
+function classOf(graph: FlowGraph, details: ClassDetails, nodeId: string) {
+  const node = graph.nodes.find((n) => n.id === nodeId);
+  const mention = mentionOf(details, nodeId);
+  if (!node || !mention) return missingClass(nodeId);
+  if (node.shape !== 'class')
+    return text(
+      'Change an interface written with () in the code',
+      '() で書いたインターフェースは、コードで変えてください',
+    );
+  return { node, mention };
+}
+
+function setAnnotation(
+  source: string,
+  graph: FlowGraph,
+  details: ClassDetails,
+  nodeId: string,
+  written: string,
+): EditPlan {
+  const found = classOf(graph, details, nodeId);
+  if ('en' in found) return refuse(found);
+  const name = written.trim();
+  if (name !== '' && !/^[^\s<>{}"~:]+$/.test(name))
+    return refuse(
+      text(
+        'Write an annotation as one word, without < > { } " ~ :',
+        '種類は、空白と < > { } " ~ : を含まない 1 語で書いてください',
+      ),
+    );
+  const places = details.annotations[nodeId] ?? [];
+  const [first] = places;
+  if (name !== '') {
+    if (!first) return append(source, graph, `<<${name}>> ${nameIn(source, found.mention)}`);
+    return name === source.slice(first.name.start, first.name.end)
+      ? accept()
+      : accept({ range: first.name, insert: name });
+  }
+  // 種類の文だけに現れるクラスは、宣言にして残す
+  const removed = new Set(places.flatMap((p) => (p.kind === 'statement' ? [p.remove.start] : [])));
+  const isLeft = details.statements.some(
+    (s) => !removed.has(s.range.start) && mentionsIn(s).some((m) => m.id === nodeId),
+  );
+  const firstStatement = places.find((p) => p.kind === 'statement');
+  return accept(
+    ...places.map((p): TextEdit => {
+      if (p.kind === 'header') return { range: p.remove, insert: '' };
+      if (p === firstStatement && !isLeft)
+        return { range: p.remove, insert: `class ${nameIn(source, found.mention)}` };
+      return deleteStatement(source, p.remove);
+    }),
+  );
+}
+
+function setTypeParameter(
+  source: string,
+  graph: FlowGraph,
+  details: ClassDetails,
+  nodeId: string,
+  written: string,
+): EditPlan {
+  const found = classOf(graph, details, nodeId);
+  if ('en' in found) return refuse(found);
+  const type = written.trim();
+  if (/[~\r\n]/.test(type))
+    return refuse(text('A type parameter cannot contain ~', '型引数には ~ を書けません'));
+  if (type === (found.node.classBox?.type ?? '')) return accept();
+  const mentions = details.statements.flatMap(mentionsIn).filter((m) => m.id === nodeId);
+  if (type === '')
+    // はじめに型引数を書いた所で決まるので、すべての所から外す
+    return accept(
+      ...mentions.flatMap(({ range }): TextEdit[] => {
+        const now = source.slice(range.start, range.end);
+        return now.includes('~') ? [{ range, insert: now.replace(/~.*$/, '') }] : [];
+      }),
+    );
+  const [first] = mentions;
+  if (!first) return refuse(missingClass(nodeId));
+  return accept({ range: first.range, insert: `${nameIn(source, first)}~${type}~` });
+}
+
+function setMultiplicity(
+  graph: FlowGraph,
+  { statements }: ClassDetails,
+  op: Extract<GraphOperation, { kind: 'setMultiplicity' }>,
+): EditPlan {
+  const edge = graph.edges.find((e) => e.id === op.edgeId);
+  const s = statements.find((x) => x.kind === 'relation' && x.edgeId === op.edgeId);
+  if (!edge?.relation || !s || s.kind !== 'relation') return refuse(MISSING_LINE);
+  if (edge.relation.start === 'lollipop' || edge.relation.end === 'lollipop')
+    return refuse(
+      text(
+        'Change the line of an interface written with () in the code',
+        '() で書いたインターフェースの線は、コードで変えてください',
+      ),
+    );
+  const written = op.text.trim();
+  if (/["\r\n]/.test(written))
+    return refuse(text('A multiplicity cannot contain "', '多重度には " を書けません'));
+  const isStart = op.side === 'start';
+  const now = isStart ? edge.relation.startText : edge.relation.endText;
+  if (written === now) return accept();
+  const label = isStart ? s.startLabel : s.endLabel;
+  if (written === '') {
+    if (!label) return accept();
+    const range = isStart
+      ? { start: s.from.range.end, end: label.end }
+      : { start: label.start, end: s.to.range.start };
+    return accept({ range, insert: '' });
+  }
+  if (label) return accept({ range: label, insert: `"${written}"` });
+  return isStart
+    ? insertAt(s.from.range.end, ` "${written}"`)
+    : insertAt(s.to.range.start, `"${written}" `);
+}
+
 function remove(
   source: string,
   graph: FlowGraph,
@@ -419,6 +535,12 @@ export function planClassEdit(
       return editMember(graph, op.memberId, op.text);
     case 'moveMember':
       return moveMember(graph, op.memberId, op.by);
+    case 'setAnnotation':
+      return setAnnotation(source, graph, details, op.nodeId, op.annotation);
+    case 'setTypeParameter':
+      return setTypeParameter(source, graph, details, op.nodeId, op.type);
+    case 'setMultiplicity':
+      return setMultiplicity(graph, details, op);
     case 'moveNode':
       return refuse(
         text(

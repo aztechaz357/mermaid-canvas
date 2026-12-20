@@ -166,3 +166,37 @@ test('ST-CLASS-09 公開範囲・抽象・静的と、並び順を変える', as
   await expect(page.locator('.cm-content')).toContainText('    +f()  }');
   expect(await source(page)).toBe('classDiagram\n  class A {\n    -y$\n    +x\n    +f()\n  }');
 });
+
+// @verifies SPEC-CLASS-011
+test('ST-CLASS-10 種類・型引数・多重度を、図から付け、変え、外す', async ({ page }) => {
+  await write(page, 'classDiagram\n  class A\n  A --> B');
+  await expect(edges(page)).toHaveCount(1);
+  await node(page, 'A').click({ position: { x: 8, y: 8 } });
+  await button(page, '種類を変える').click();
+  await page.keyboard.insertText('interface');
+  await page.keyboard.press('Enter');
+  await expect(node(page, 'A').locator('.class-rows text').first()).toHaveText('«interface»');
+
+  await node(page, 'A').click({ position: { x: 8, y: 8 } });
+  await button(page, '型引数を変える').click();
+  await page.keyboard.insertText('T');
+  await page.keyboard.press('Enter');
+  await expect(node(page, 'A').locator('.class-rows text').nth(1)).toHaveText('A<T>');
+
+  await edges(page).first().click();
+  await button(page, '終点の多重度').click();
+  await page.keyboard.insertText('0..*');
+  await page.keyboard.press('Enter');
+  await expect(edges(page).first().locator('.end-label')).toHaveText(['0..*']);
+  expect(await source(page)).toBe(
+    'classDiagram\n  class A~T~\n  A --> "0..*" B\n  <<interface>> A',
+  );
+
+  // 空にすると外れる
+  await node(page, 'A').click({ position: { x: 8, y: 8 } });
+  await button(page, '種類を変える').click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.press('Delete');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.cm-content')).not.toContainText('interface');
+});

@@ -16,7 +16,7 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 | Add a note | Select a state, class, participant or message and click **+ Note here** or **+ Note below**. With nothing selected in a class diagram, **+ Note** adds one for the whole diagram |
 | Edit a sequence diagram | Click **+ Participant** or **+ Actor**. Select a message and click **Move up** or **Move down**; drag a participant sideways to reorder |
 | Add conditions and loops to a sequence diagram | Select messages (**Shift**+click for more) and click **Wrap in alt**, **opt** or **loop**. Double-click the condition to change it |
-| Edit a class diagram | Click **+ Class**. Select a line and click **Inheritance**, **Aggregation** and so on to change its kind. Select a class and click **+ Attribute** or **+ Method** to add one. Select a row to change its visibility, abstract, static and order |
+| Edit a class diagram | Click **+ Class**. Select a line and click **Inheritance**, **Aggregation** and so on to change its kind. Select a class and click **+ Attribute** or **+ Method** to add one. Select a row to change its visibility, abstract, static and order. Annotations, type parameters and multiplicities also have buttons |
 | Connect nodes | Drag from the dot on the edge of a node and drop on another node |
 | Change the text | Double-click a node or an arrow |
 | Move a node | Drag it. The position is saved in the code. In state and class diagrams nodes cannot be moved |

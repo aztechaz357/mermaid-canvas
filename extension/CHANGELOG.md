@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.10.0
+
+- Annotations (`<<interface>>`) and type parameters (`A~T~`) of classes, and multiplicities at both ends of lines, can be added, changed and removed from the diagram
+
 ## 0.9.0
 
 - Attributes and methods of class diagrams can be added, rewritten and deleted from the diagram, where they are written: inside `class A { … }` or in `A : +x`

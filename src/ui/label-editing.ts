@@ -2,12 +2,25 @@ import { createContext, type MouseEvent } from 'react';
 
 /**
  * 図の中で選び、文字を編集する相手。`frame` は、枠か、シーケンス図の区切り。
- * `member` は、クラス図の属性か操作
+ * `member` は、クラス図の属性か操作。`annotation` と `typeParameter` はクラスの種類と型引数で、
+ * ID はクラスの ID。`startText` と `endText` は線の両端の多重度で、ID は線の ID
  */
 export type LabelTarget = {
-  readonly kind: 'node' | 'edge' | 'frame' | 'note' | 'member';
+  readonly kind:
+    | 'node'
+    | 'edge'
+    | 'frame'
+    | 'note'
+    | 'member'
+    | 'annotation'
+    | 'typeParameter'
+    | 'startText'
+    | 'endText';
   readonly id: string;
 };
+
+/** 選ぶ相手の種類。種類・型引数・多重度は、文字を編集するだけで選ばない */
+export type ChosenKind = 'node' | 'edge' | 'frame' | 'note' | 'member';
 
 type LabelEditing = {
   readonly target: LabelTarget | null;

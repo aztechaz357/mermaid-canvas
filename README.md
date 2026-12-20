@@ -78,18 +78,10 @@ flowchart LR
 
 ## Use it in VS Code
 
-The extension is not on the Marketplace yet. Build the package and install it. You need Node.js 24 or later.
+Install [Mermaid Canvas from the Marketplace](https://marketplace.visualstudio.com/items?itemName=aztechaz357.mermaid-canvas), or search for "Mermaid Canvas" in the Extensions view of VS Code.
 
 ```powershell
-npm ci
-```
-
-```powershell
-npm run package
-```
-
-```powershell
-code --install-extension mermaid-canvas.vsix
+code --install-extension aztechaz357.mermaid-canvas
 ```
 
 Open a `.mmd` file and the diagram appears on the right. The [extension guide](extension/README.md) explains what you can do there.

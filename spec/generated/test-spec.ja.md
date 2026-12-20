@@ -12,9 +12,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 94 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 134 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 123 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 99 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 138 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 124 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -39,6 +39,7 @@
 | UT-PATH | **折れ線を、角の丸い線にする**<br>・2 点なら直線<br>・途中の点は、角だけを丸める<br>・短い線では、となりの角と重ならない<br>・滑らかな線では、途中の点を曲線の制御点にする<br>・矢印の先を付ける線は、先の分だけ短くする<br>・点がなければ空 | [SPEC-VIEW-008](traceability-matrix.ja.md#spec-view-008) | [route-path.test.ts](../../src/application/route-path.test.ts) |
 | UT-PLACE | **決めた位置への配置**<br>・決めた位置がなければ、自動配置のまま<br>・決めたノードだけが動き、関係のない矢印は変わらない<br>・動いたノードの矢印は、両端のノードの辺を結び、文字は線の中ほどに置く<br>・両端が同じだけ動いたら、線の形を保つ<br>・ひし形では、外枠ではなく辺で止まる<br>・丸では、外枠ではなく縁で止まる<br>・同じ組を結ぶ矢印は、向きが逆でも重ならない<br>・ぴったり重ねても、計算できない値にならない | [SPEC-MOVE-002](traceability-matrix.ja.md#spec-move-002)<br>[SPEC-MOVE-003](traceability-matrix.ja.md#spec-move-003) | [placement.test.ts](../../src/application/placement.test.ts) |
 | UT-PROBLEMS | **コードに出す誤り**<br>・正しい本文には、何も出さない<br>・誤りの場所を、行と桁で返す<br>・CRLF のファイルでも、場所がずれない<br>・値を変えて繰り返す確認<br>・書き始める前の本文 … には、何も出さない<br>・扱えない種類の図 … は、誤りとはせず、1 つだけ知らせる | [SPEC-VSC-011](traceability-matrix.ja.md#spec-vsc-011)<br>[SPEC-VSC-012](traceability-matrix.ja.md#spec-vsc-012) | [code-problems.test.ts](../../src/application/code-problems.test.ts) |
+| UT-SQACT | **活性の帯**<br>・… の帯の数・重なり・持ち主が、本物の Mermaid と同じになる<br>・始めたメッセージの線から、終えたメッセージの線まで伸びる<br>・矢印は、帯の縁につながる<br>・すぐに終わる活性も、見える長さにする<br>・SVG に帯を描く | [SPEC-SEQ-010](traceability-matrix.ja.md#spec-seq-010) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | UT-SQLAYOUT | **シーケンス図の配置**<br>・参加者を左から順に、重ねずに並べる<br>・メッセージを上から順に、文字が重ならないように並べる<br>・長い文字は、両端の線の間に収まる<br>・SVG に、縦の線と、線の種類を描く | [SPEC-SEQ-002](traceability-matrix.ja.md#spec-seq-002) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | UT-SQNUM | **番号の丸**<br>・続けて送っても、丸どうしと、参加者の箱に重ならない<br>・SVG に、丸と番号を描き、画像の中に収める<br>・桁が多いほど、文字を小さくする | [SPEC-SEQ-009](traceability-matrix.ja.md#spec-seq-009) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | UT-SVG | **見たままの SVG**<br>・図がちょうど収まる大きさに、余白を付ける<br>・はみ出した線と文字も収める<br>・端数のある位置でも、欠けない整数の大きさにする<br>・形ごとに描き分ける<br>・記号を、壊れない形で書く<br>・XML に書けない文字を除く<br>・改行を、行に分けて書く<br>・矢印の先と、点線を付ける<br>・枠と題を、ノードより後ろに描き、はみ出さないようにする<br>・ノードがなければ、大きさのない図にしない | [SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001) | [diagram-svg.test.ts](../../src/application/diagram-svg.test.ts) |
@@ -80,6 +81,7 @@
 | IT-RENDER | **本物の Mermaid で描く**<br>・単独で開ける大きさの SVG を返す<br>・動かした位置が反映されないことを知らせる<br>・危険なリンクや HTML を入れない<br>・続けて描いても、同じ結果になる<br>・誤りのある本文では失敗する | [SPEC-EXPORT-004](traceability-matrix.ja.md#spec-export-004)<br>[SPEC-EXPORT-006](traceability-matrix.ja.md#spec-export-006) | [mermaid-renderer.test.ts](../../src/adapters/mermaid-renderer.test.ts) |
 | IT-RESET | **自動の配置に戻す**<br>・位置だけの行は行ごと、ほかと一緒なら位置だけを消す<br>・ほかに現れないノードは、位置を消しても残す<br>・形の指定と混ざった位置があれば断る | [SPEC-MOVE-005](traceability-matrix.ja.md#spec-move-005) | [move-node.test.ts](../../src/adapters/move-node.test.ts) |
 | IT-SAME | **本物の Mermaid と同じ配置**<br>・大きさが同じなら、… のノードと枠と文字が同じ場所に並ぶ | [SPEC-VIEW-006](traceability-matrix.ja.md#spec-view-006)<br>[SPEC-VIEW-016](traceability-matrix.ja.md#spec-view-016) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
+| IT-SQACT | **活性の始まりと終わり**<br>・値を変えて繰り返す確認<br>・…操作は、活性のことだと分かる理由で断る<br>・始まりと終わりの間を動かしても、活性は変わらない<br>・終わりのない活性だけを、出せないものとして知らせる | [SPEC-SEQ-010](traceability-matrix.ja.md#spec-seq-010)<br>[SPEC-SEQ-011](traceability-matrix.ja.md#spec-seq-011)<br>[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | IT-SQANY | **どんな図でも、操作したところだけが変わる**<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | IT-SQDELETE | **参加者とメッセージを消す**<br>・参加者を消す: …<br>・メッセージを消しても、参加者とその並びは残る<br>・活性の始まりだけを消すことはできず、終わりと一緒なら消せる | [SPEC-SEQ-005](traceability-matrix.ja.md#spec-seq-005)<br>[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | IT-SQEDIT | **参加者とメッセージを足し、文字を変える**<br>・値を変えて繰り返す確認<br>・メッセージの文字を…<br>・参加者と人を、右端に足す<br>・メッセージを、最後に足す。自分自身にも送れる<br>・… は断る | [SPEC-SEQ-003](traceability-matrix.ja.md#spec-seq-003)<br>[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
@@ -175,6 +177,7 @@
 | ST-SEQ-05 | できない操作と、表示できない書き方は、理由を出す | [SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006)<br>[SPEC-SEQ-007](traceability-matrix.ja.md#spec-seq-007) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-SEQ-06 | 画像に書き出し、本物の Mermaid で確かめる | [SPEC-SEQ-002](traceability-matrix.ja.md#spec-seq-002)<br>[SPEC-SEQ-008](traceability-matrix.ja.md#spec-seq-008) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-SEQ-07 | autonumber の番号を出し、順番を変えると付け直す | [SPEC-SEQ-009](traceability-matrix.ja.md#spec-seq-009) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
+| ST-SEQ-08 | 活性の帯を出し、図から始まりと終わりを付け外しする | [SPEC-SEQ-010](traceability-matrix.ja.md#spec-seq-010)<br>[SPEC-SEQ-011](traceability-matrix.ja.md#spec-seq-011) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-STATE-01 | 状態・開始・終了と、矢印の文字を表示する | [SPEC-STATE-001](traceability-matrix.ja.md#spec-state-001)<br>[SPEC-STATE-002](traceability-matrix.ja.md#spec-state-002) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
 | ST-STATE-02 | 状態を足して文字を入れ、つなぎ、矢印に文字を付ける | [SPEC-STATE-003](traceability-matrix.ja.md#spec-state-003) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
 | ST-STATE-03 | 選んだ状態を、開始と終了につなぐ | [SPEC-STATE-004](traceability-matrix.ja.md#spec-state-004) | [state.spec.ts](../../tests/e2e/state.spec.ts) |

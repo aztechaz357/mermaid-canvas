@@ -110,10 +110,9 @@ test('ST-SEQ-05 できない操作と、表示できない書き方は、理由�
   await expect(edges(page)).toHaveCount(3);
   const status = page.getByRole('status');
   await expect(status).toContainText('loop や alt などの枠');
-  await expect(status).toContainText('活性');
   await label(page, '始め').click();
   await page.keyboard.press('Delete');
-  await expect(status).toContainText('安全に書き換えられない');
+  await expect(status).toContainText('活性');
   expect(await source(page)).toBe(text);
 });
 
@@ -144,4 +143,24 @@ test('ST-SEQ-07 autonumber の番号を出し、順番を変えると付け直�
   await expect.poll(() => source(page)).toContain('B->>A: 後\n  A->>B: 先');
   await expect(numbers).toHaveText(['1', '2']);
   await expect(edges(page).filter({ hasText: '後' }).locator('.sequence-number')).toHaveText('1');
+});
+
+// @verifies SPEC-SEQ-010 SPEC-SEQ-011
+test('ST-SEQ-08 活性の帯を出し、図から始まりと終わりを付け外しする', async ({ page }) => {
+  const text = 'sequenceDiagram\n  A->>B: 頼む\n  B-->>A: 返す';
+  await write(page, text);
+  await label(page, '頼む').click();
+  await button(page, '活性を始める').click();
+  await expect.poll(() => source(page)).toContain('A->>+B: 頼む');
+  await expect(page.getByRole('status')).toContainText('終わりのない活性');
+  await label(page, '返す').click();
+  await button(page, '活性を終える').click();
+  await expect.poll(() => source(page)).toContain('B-->>-A: 返す');
+  await expect(page.locator('.lifelines rect')).toHaveCount(1);
+  await expect(page.getByRole('status')).toHaveText('');
+  await button(page, '活性の終わりを外す').click();
+  await label(page, '頼む').click();
+  await button(page, '活性の始まりを外す').click();
+  await expect.poll(() => source(page)).toBe(text);
+  await expect(page.locator('.lifelines rect')).toHaveCount(0);
 });

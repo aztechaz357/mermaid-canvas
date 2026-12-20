@@ -8,7 +8,7 @@ import { isExpectedSequenceEdit, movedMessageId } from '../application/sequence-
 import { layoutDiagram } from '../application/sequence-layout.ts';
 import type { SourceDocument } from '../application/source-document.ts';
 import { isExpectedStateEdit } from '../application/state-edit-check.ts';
-import type { FlowGraph, Relation } from '../domain/graph.ts';
+import type { Activation, FlowGraph, Relation } from '../domain/graph.ts';
 import {
   type AddableShape,
   type EditPlan,
@@ -230,6 +230,9 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onMoveMessage,
       onSetRelation: (edgeId: string, relation: Relation) => {
         run({ kind: 'setRelation', edgeId, relation });
+      },
+      onSetActivation: (edgeId: string, activation: Activation | null) => {
+        run({ kind: 'setActivation', edgeId, activation });
       },
       onMoveParticipant: (nodeId: string, to: number) => {
         run({ kind: 'moveParticipant', nodeId, to });

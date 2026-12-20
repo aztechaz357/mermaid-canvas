@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mermaidParser } from '../adapters/mermaid-parser.ts';
+import { mermaidRenderer } from '../adapters/mermaid-renderer.ts';
 import { toSvg } from './diagram-svg.ts';
 import { layoutSequence } from './sequence-layout.ts';
 import { NUMBER_RADIUS, numberFont } from './sequence-number.ts';
@@ -100,5 +101,73 @@ describe('UT-SQNUM 番号の丸', () => {
     const texts = ['7', '123', '1000.25'].map(numberFont);
     expect(texts).toEqual([...texts].sort((a, b) => b - a));
     expect(new Set(texts).size).toBe(3);
+  });
+});
+
+// @verifies SPEC-SEQ-010
+describe('UT-SQACT 活性の帯', () => {
+  const barsOf = (...lines: string[]) => {
+    const drawn = layoutOf(...lines);
+    const routes = drawn.graph.edges.map((e) => drawn.layout.edges.get(e.id)?.points ?? []);
+    const lines_ = drawn.layout.sequence?.lifelines.map((l) => l.x) ?? [];
+    return { ...drawn, routes, centers: lines_, bars: drawn.layout.sequence?.bars ?? [] };
+  };
+
+  it.each([
+    [['A->>+B: 1', 'B-->>-A: 2']],
+    [['A->>+B: 1', 'B->>+B: 2', 'B-->>-B: 3', 'B-->>-A: 4']],
+    [['activate A', 'A->>B: 1', 'deactivate A', 'A->>B: 2']],
+    [['A->>+B: 1', 'A->>+B: 2', 'B-->>-A: 3']],
+    [['A->>+B: 1', 'loop x', '  B->>+C: 2', '  C-->>-B: 3', 'end', 'B-->>-A: 4']],
+    [['A->>+B: 1']],
+  ])('%j の帯の数・重なり・持ち主が、本物の Mermaid と同じになる', async (lines) => {
+    const { bars, centers, graph } = barsOf(...lines);
+    const own = bars.map((b) => {
+      const column = centers.findLastIndex((x) => x <= b.x + b.width / 2);
+      return [graph.nodes[column]?.id, Math.round((b.x + 5 - (centers[column] ?? 0)) / 5)];
+    });
+    const { svg } = await mermaidRenderer.render(`sequenceDiagram\n${lines.join('\n')}\n`);
+    const real = [...svg.matchAll(/class="activation(\d)"[^>]*data-color-id="color-(\d)"/g)].map(
+      (m) => [graph.nodes[Number(m[2])]?.id, Number(m[1])],
+    );
+    expect(own).toEqual(real);
+  });
+
+  it('始めたメッセージの線から、終えたメッセージの線まで伸びる', () => {
+    const { bars, routes } = barsOf('A->>B: 0', 'A->>+B: 1', 'B->>B: 2', 'B-->>-A: 3');
+    expect(bars).toHaveLength(1);
+    expect(bars[0]?.y).toBe(routes[1]?.[0]?.y);
+    expect((bars[0]?.y ?? 0) + (bars[0]?.height ?? 0)).toBe(routes[3]?.[0]?.y);
+  });
+
+  it('矢印は、帯の縁につながる', () => {
+    const { bars, routes, centers } = barsOf(
+      'A->>+B: 1',
+      'B->>C: 2',
+      'C->>B: 3',
+      'B->>B: 4',
+      'B-->>-A: 5',
+      'A->>B: 6',
+    );
+    const [left, right] = [bars[0]?.x ?? 0, (bars[0]?.x ?? 0) + (bars[0]?.width ?? 0)];
+    expect(routes.map((r) => [r[0]?.x, r.at(-1)?.x])).toEqual([
+      [centers[0], left],
+      [right, centers[2]],
+      [centers[2], right],
+      [right, right],
+      [left, centers[0]],
+      [centers[0], centers[1]],
+    ]);
+  });
+
+  it('すぐに終わる活性も、見える長さにする', () => {
+    const { bars } = barsOf('A->>B: 1', 'activate B', 'deactivate B');
+    expect(bars[0]?.height).toBeGreaterThanOrEqual(18);
+  });
+
+  it('SVG に帯を描く', () => {
+    const { graph, layout, sizes, bars } = barsOf('A->>+B: 1', 'B-->>-A: 2');
+    const { svg } = toSvg(graph, layout, { fontFamily: 'x', edgeLabels: sizes.edgeLabels });
+    expect(svg).toContain(`<rect x="${bars[0]?.x}" y="${bars[0]?.y}" width="10"`);
   });
 });

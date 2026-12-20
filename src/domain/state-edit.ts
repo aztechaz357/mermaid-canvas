@@ -191,6 +191,7 @@ export function planStateEdit(
       return refuse(ONLY_RELATIONS);
     case 'resetPositions':
       return accept();
+    case 'setActivation':
     case 'moveMessage':
     case 'moveParticipant':
       return refuse(

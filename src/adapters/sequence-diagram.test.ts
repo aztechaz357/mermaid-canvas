@@ -61,7 +61,7 @@ describe('IT-SQREAD シーケンス図を読む', () => {
       chart('A->>+B: 1', 'loop x', '  B-xA: 2', 'end', 'Note over A,B: m', 'B-->>-A: 3'),
     );
     expect(graph.edges.map((e) => e.label)).toEqual(['1', '2', '3']);
-    expect(graph.sequence?.hidden).toEqual(['activation', 'block', 'arrow', 'note']);
+    expect(graph.sequence?.hidden).toEqual(['block', 'arrow', 'note']);
   });
 
   it('誤りは、場所と理由を返す', () => {
@@ -244,7 +244,7 @@ describe('IT-SQANY どんな図でも、操作したところだけが変わる'
     let accepted = 0;
     let refused = 0;
     await fc.assert(
-      fc.property(source, fc.nat(), fc.nat(), fc.nat(7), label, (text, n, m, kind, written) => {
+      fc.property(source, fc.nat(), fc.nat(), fc.nat(10), label, (text, n, m, kind, written) => {
         const before = mermaidParser.parse(text);
         fc.pre(!hasErrors(before));
         const { graph } = before;
@@ -261,6 +261,9 @@ describe('IT-SQANY どんな図でも、操作したところだけが変わる'
           edge ? { kind: 'remove', nodeIds: [], edgeIds: [edge.id] } : null,
           edge ? { kind: 'moveMessage', edgeId: edge.id, by: m % 2 ? 1 : -1 } : null,
           moveNode(node.id, m % graph.nodes.length),
+          ...(['start', 'end', null] as const).map((activation) =>
+            edge ? ({ kind: 'setActivation', edgeId: edge.id, activation } as const) : null,
+          ),
         ];
         const op = ops[kind];
         if (!op) return;
@@ -338,5 +341,57 @@ describe('IT-SQNUM メッセージの番号', () => {
 
   it('番号は、まだ出せないものに挙げない', () => {
     expect(graphOf(chart('autonumber', 'A->>B: 1')).sequence?.hidden).toEqual([]);
+  });
+});
+
+// @verifies SPEC-SEQ-010 SPEC-SEQ-011 SPEC-SEQ-006
+describe('IT-SQACT 活性の始まりと終わり', () => {
+  const set = (source: string, index: number, activation: 'start' | 'end' | null) =>
+    ({ kind: 'setActivation', edgeId: edgeId(source, index), activation }) as const;
+
+  it.each([
+    ['始まりを付ける', ['A->>B: 1'], 0, 'start', ['A->>+B: 1']],
+    ['終わりを付ける', ['A->>+B: 1', 'B-->>A: 2'], 1, 'end', ['A->>+B: 1', 'B-->>-A: 2']],
+    ['始まりを外す', ['A->>+B: 1'], 0, null, ['A->>B: 1']],
+    ['終わりを外す', ['activate B', 'B--)-A: 2'], 0, null, ['activate B', 'B--)A: 2']],
+    ['離れた + も外す', ['A ->> + B: 1'], 0, null, ['A ->> B: 1']],
+    [
+      '終わりを始まりに変える',
+      ['activate B', 'B->>-A: 1', 'activate B', 'deactivate B'],
+      0,
+      'start',
+      ['activate B', 'B->>+A: 1', 'activate B', 'deactivate B'],
+    ],
+    ['同じなら変えない', ['A->>+B: 1'], 0, 'start', ['A->>+B: 1']],
+  ] as const)('%s', (_name, lines, index, activation, expected) => {
+    const source = chart(...lines);
+    expect(attempt(source, set(source, index, activation))).toBe(chart(...expected));
+  });
+
+  it.each([
+    ['始まっていない活性を終える', ['A->>B: 1'], (s: string) => set(s, 0, 'end')],
+    ['終わりが残る始まりを外す', ['A->>+B: 1', 'B->>-A: 2'], (s: string) => set(s, 0, null)],
+    [
+      '始まりを、終わりより下へ動かす',
+      ['A->>+B: 1', 'B->>-A: 2'],
+      (s: string) => moveEdge(s, 0, 1),
+    ],
+    ['終わりだけを消す', ['A->>+B: 1', 'B->>-A: 2'], (s: string) => removeEdges(s, 1)],
+  ])('%s操作は、活性のことだと分かる理由で断る', (_name, lines, operation) => {
+    const source = chart(...lines);
+    const plan = planEdit(source, graphOf(source), operation(source));
+    expect(plan).toMatchObject({ ok: false, reason: { ja: expect.stringContaining('活性') } });
+  });
+
+  it('始まりと終わりの間を動かしても、活性は変わらない', () => {
+    const source = chart('A->>+B: 1', 'B->>B: 2', 'B-->>-A: 3', 'A->>B: 4');
+    expect(attempt(source, moveEdge(source, 3, -1))).toBe(
+      chart('A->>+B: 1', 'B->>B: 2', 'A->>B: 4', 'B-->>-A: 3'),
+    );
+  });
+
+  it('終わりのない活性だけを、出せないものとして知らせる', () => {
+    expect(graphOf(chart('A->>+B: 1', 'B-->>-A: 2')).sequence?.hidden).toEqual([]);
+    expect(graphOf(chart('activate A', 'A->>B: 1')).sequence?.hidden).toEqual(['activation']);
   });
 });

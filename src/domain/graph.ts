@@ -126,6 +126,8 @@ export type FlowEdge = {
   readonly length?: number;
   /** シーケンス図で `autonumber` を書いたときだけある、メッセージの番号 */
   readonly number?: string;
+  /** シーケンス図で、送る相手の活性を始めるか（`+`）、自分の活性を終えるか（`-`） */
+  readonly activation?: Activation;
   /** クラス図のときだけある。`startText` と `endText` は多重度で、なければ空 */
   readonly relation?: Relation & { readonly startText: string; readonly endText: string };
 };
@@ -238,6 +240,9 @@ export type ClassDetails = {
   readonly hasNotes: boolean;
 };
 
+/** 矢印に付ける、活性の始まりと終わり。 */
+export type Activation = 'start' | 'end';
+
 /** シーケンス図の文。枠は、中の文より先に並ぶ */
 export type SequenceStatement = {
   /** `moment` は `create` と `destroy`。`section` は `else` などで始まる、枠の後半 */
@@ -265,7 +270,7 @@ export type SequenceStatement = {
   readonly turns: readonly { readonly id: string; readonly by: number }[];
 };
 
-/** シーケンス図の、まだ図にそのまま出せないもの。 */
+/** シーケンス図の、まだ図にそのまま出せないもの。`activation` は、終わりのない活性 */
 export type SequenceFeature =
   'activation' | 'arrow' | 'block' | 'box' | 'lifetime' | 'note' | 'title';
 

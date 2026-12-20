@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.5.0
+
+- Sequence diagrams show activation bars (`activate`, `+`, `-`)
+- The start and end of an activation can be added to and removed from the selected message in the diagram
+
 ## 0.4.0
 
 - Class diagrams (`classDiagram`) are supported, with attributes and methods, kinds of lines, multiplicities and namespace frames

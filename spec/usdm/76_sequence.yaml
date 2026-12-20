@@ -46,6 +46,14 @@ requirements:
         text:
           en: Message numbers set with autonumber are shown at the start of each line and counted as Mermaid does
           ja: autonumber で付けたメッセージの番号を、Mermaid と同じ数え方で、線の始まりに表示する
+      - id: SPEC-SEQ-010
+        text:
+          en: Activations are shown as bars on the vertical line, stacked as Mermaid does, and lines connect to the edge of the bar
+          ja: 活性を、縦の線の上の帯として、Mermaid と同じ重ね方で表示し、矢印を帯の縁につなぐ
+      - id: SPEC-SEQ-011
+        text:
+          en: The start and end of an activation can be added to and removed from a message in the diagram. If an activation would end before it starts, the reason is shown
+          ja: 図からメッセージに、活性の始まりと終わりを付け外しできる。始まる前に終わる活性ができるなら、理由を出す
   - id: REQ-SEQ-02
     text:
       en: Operating a sequence diagram never breaks the code either

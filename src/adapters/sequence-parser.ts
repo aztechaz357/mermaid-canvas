@@ -1,4 +1,5 @@
 import { parseSequence, type SequenceStatementNode } from '@mermaid-js/diagram-sequence/language';
+import { barsIn } from '../domain/activation.ts';
 import type {
   ChainMention,
   EdgeKind,
@@ -18,6 +19,7 @@ import { copyRange, lockedLabel, toPlainLabel } from './mermaid-text.ts';
 type Result = ReturnType<typeof parseSequence>;
 type Participant = Result['model']['participants'][number];
 type ModelStatements = Result['model']['statements'];
+type ModelMessage = Extract<ModelStatements[number], { kind: 'message' }>;
 
 const SHAPES: Readonly<Record<string, NodeShape>> = {
   participant: 'rectangle',
@@ -40,9 +42,9 @@ function textRange(source: string, { start, end }: Range): Range {
 }
 
 /** 枠の中も含めた、すべてのメッセージ。 */
-function* messagesIn(statements: ModelStatements): Generator<{ ast: string; arrow: string }> {
+function* messagesIn(statements: ModelStatements): Generator<ModelMessage> {
   for (const s of statements) {
-    if (s.kind === 'message') yield { ast: s.ast, arrow: s.central ? 'central' : s.arrow };
+    if (s.kind === 'message') yield s;
     if (s.kind === 'rect') yield* messagesIn(s.statements);
     if (s.kind === 'fragment') {
       for (const section of s.sections) yield* messagesIn(section.statements);
@@ -79,7 +81,7 @@ function readStatements(source: string, { model, ast }: Result) {
   const messages = new Map<string, FlowEdge>();
   /** 参加者の宣言の始まりの位置から、`as` の後ろの範囲 */
   const aliases = new Map<number, Range>();
-  const arrows = new Map([...messagesIn(model.statements)].map((m) => [m.ast, m.arrow]));
+  const sent = new Map([...messagesIn(model.statements)].map((m) => [m.ast, m]));
   const counter = messageCounter();
   let blocks = 0;
 
@@ -117,14 +119,18 @@ function readStatements(source: string, { model, ast }: Result) {
           const refs = s.children.map((c) => toMention(c.name, c.range));
           const to = refs[1];
           if (!to) return [];
-          const arrow = arrows.get(s.id) ?? '';
           const sign = source.slice(s.arrowRange.start, s.arrowRange.end);
-          const line = LINES[arrow];
-          const turns = [
-            ...(sign.includes('+') || arrow === 'central' ? [{ id: s.to, by: 1 }] : []),
-            ...(/[>)x]\s*-$/.test(sign) ? [{ id: s.from, by: -1 }] : []),
+          const { activation, central, arrow = '' } = sent.get(s.id) ?? {};
+          const line = central ? undefined : LINES[arrow];
+          const starts = [
+            ...(activation === 'activate' ? [s.to] : []),
+            ...(central === 'to' || central === 'both' ? [s.to] : []),
+            ...(central === 'from' || central === 'both' ? [s.from] : []),
           ];
-          if (turns.length > 0) features.add('activation');
+          const turns = [
+            ...starts.map((id) => ({ id, by: 1 })),
+            ...(activation === 'deactivate' ? [{ id: s.from, by: -1 }] : []),
+          ];
           if (!line) features.add('arrow');
           const start = source.indexOf(':', to.range.end) + 1;
           messages.set(s.id, {
@@ -142,6 +148,7 @@ function readStatements(source: string, { model, ast }: Result) {
                   }),
             arrowRange: copyRange(s.arrowRange),
             ...counter.take(),
+            ...(activation && { activation: activation === 'activate' ? 'start' : 'end' }),
           });
           return [{ ...base, kind: 'message', refs, edgeId: s.id, rest: sign, turns }];
         }
@@ -154,7 +161,6 @@ function readStatements(source: string, { model, ast }: Result) {
           return [{ ...base, kind: 'note', refs, rest: content }];
         }
         case 'Activation': {
-          features.add('activation');
           const refs = [toMention(s.participant, s.nameRange)];
           const turns = [{ id: s.participant, by: s.active ? 1 : -1 }];
           return [{ ...base, kind: 'activation', refs, turns }];
@@ -188,6 +194,7 @@ function readStatements(source: string, { model, ast }: Result) {
       }
     });
   const statements = read(ast.children, '');
+  if (barsIn(statements).some((b) => b.end === null)) features.add('activation');
   const edges = statements.flatMap((s) => messages.get(s.edgeId ?? '') ?? []);
   return { statements, edges, aliases, hidden: [...features] };
 }

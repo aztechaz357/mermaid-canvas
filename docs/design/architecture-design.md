@@ -336,6 +336,7 @@ Participants are nodes and messages are arrows in the same graph model (`FlowGra
 - Reordering participants swaps the declaration lines when all are declared. If any is not, all are declared together at the top.
 - The check compares the order of participants, and the order of statements including frames, notes and activations, with what the operation should produce. For activations it also checks that the difference between starts and ends of each participant does not change.
 - Numbers of `autonumber` are worked out while reading, counted as Mermaid does, and kept in `number` of the arrow. Counting goes on while they are hidden. The layout widens the rows so that the circles do not overlap.
+- `domain/activation.ts` works out the activation bars by pairing starts and ends in the order of statements. An end closes the activation that started last. Activations with no end are not drawn, and a notice is shown. The layout puts the ends of arrows on the edge of the bars.
 - The vertical lines are drawn as a node the size of the whole diagram that cannot be clicked. React Flow decides the visible range from nodes alone, so this makes the whole diagram fit.
 
 ### 6.18 Class diagrams

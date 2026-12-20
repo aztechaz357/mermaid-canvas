@@ -1,0 +1,123 @@
+import type { FlowGraph, Frame } from '../domain/graph.ts';
+import { normalizeLabel } from '../domain/label.ts';
+import type { GraphOperation } from '../domain/plan-edit.ts';
+
+/** 題に空白があって ID を書いていないサブグラフに、Mermaid が順番で付ける ID。 */
+const AUTO_ID = /^subGraph\d+$/;
+
+type Fact = {
+  id: string;
+  kind: string;
+  title: string;
+  parent: string | null;
+  direction: string | null;
+  look: string;
+};
+type Facts = {
+  nodes: { id: string; parent: string | null; look: string }[];
+  edges: { from: string; to: string; look: string }[];
+  frames: Fact[];
+};
+
+function factsOf({ nodes, edges, frames, state }: FlowGraph): Facts {
+  const parents = new Map(frames.flatMap((f) => f.nodeIds.map((id) => [id, f.id])));
+  // はじめの行は、入っている枠の ID
+  const traitOf = (id: string) => state?.traits[id]?.split('\n').slice(1) ?? [];
+  return {
+    nodes: nodes.map(({ id, label, shape, position }) => ({
+      id,
+      parent: parents.get(id) ?? null,
+      look: JSON.stringify([label, shape, position.value, traitOf(id)]),
+    })),
+    edges: edges.map(({ from, to, label, kind }) => ({
+      from,
+      to,
+      look: JSON.stringify([label, kind]),
+    })),
+    frames: frames.map(({ id, kind, title, parent, direction }: Frame) => ({
+      ...{ id, kind, title, parent, direction },
+      look: JSON.stringify(traitOf(id)),
+    })),
+  };
+}
+
+/** 操作をしたら、そうなるはずの図。 */
+function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
+  const facts = factsOf(before);
+  switch (op.kind) {
+    case 'addNode':
+      facts.nodes.push({
+        id: op.nodeId,
+        parent: op.parent ?? null,
+        look: JSON.stringify([normalizeLabel(op.label), op.shape, null, []]),
+      });
+      break;
+    case 'wrapNodes': {
+      const inside = facts.nodes.filter((n) => op.nodeIds.includes(n.id));
+      facts.frames.push({
+        id: op.frameId,
+        kind: before.state ? 'state' : 'subgraph',
+        title: normalizeLabel(op.title),
+        parent: inside[0]?.parent ?? null,
+        direction: before.state ? 'TB' : null,
+        look: '[]',
+      });
+      for (const n of inside) n.parent = op.frameId;
+      break;
+    }
+    case 'relabelFrame':
+      for (const f of facts.frames) if (f.id === op.frameId) f.title = normalizeLabel(op.label);
+      break;
+    case 'removeFrame': {
+      const gone = facts.frames.find((f) => f.id === op.frameId);
+      const outer = gone?.parent ?? null;
+      facts.frames = facts.frames.filter((f) => f !== gone);
+      for (const x of [...facts.nodes, ...facts.frames])
+        if (x.parent === op.frameId) x.parent = outer;
+      // 枠の中の `[*]` は、外側の `[*]` と 1 つになる
+      const rename = (id: string) => {
+        const mark = [`${op.frameId}_start`, `${op.frameId}_end`].indexOf(id);
+        return before.state && mark >= 0 ? `${outer ?? 'root'}_${['start', 'end'][mark]}` : id;
+      };
+      for (const n of facts.nodes) n.id = rename(n.id);
+      facts.nodes = [...new Map(facts.nodes.map((n) => [n.id, n])).values()];
+      for (const e of facts.edges) [e.from, e.to] = [rename(e.from), rename(e.to)];
+      break;
+    }
+  }
+  return facts;
+}
+
+/** 枠の ID は順番で変わることがあるので、入れ子の形で比べる。`known` にない ID は見ない。 */
+function comparable({ nodes, edges, frames }: Facts, known: ReadonlySet<string>): string {
+  const inside = (parent: string | null): unknown[] => [
+    nodes
+      .filter((n) => n.parent === parent)
+      .map((n) => JSON.stringify([n.id, n.look]))
+      .sort(),
+    frames
+      .filter((f) => f.parent === parent)
+      .map(({ id, kind, title, direction, look }) => {
+        const name = known.has(id) && !AUTO_ID.test(id) ? id : '';
+        return JSON.stringify([name, kind, title, direction, look, inside(id)]);
+      })
+      .sort(),
+  ];
+  const lines = edges.map(({ from, to, look }) => [from, to, look]);
+  return JSON.stringify([inside(null), lines, nodes.length, frames.length]);
+}
+
+// @trace SPEC-GROUP-005
+/** 枠を書き換えた本文の図が、操作で決まるとおりになったか。 */
+export function isExpectedGroupEdit(
+  before: FlowGraph,
+  after: FlowGraph,
+  op: GraphOperation,
+): boolean {
+  const known = new Set(before.frames.map((f) => f.id));
+  if (op.kind === 'wrapNodes') known.add(op.frameId);
+  return (
+    before.direction === after.direction &&
+    comparable(expectedAfter(before, op), known) === comparable(factsOf(after), known)
+  );
+}

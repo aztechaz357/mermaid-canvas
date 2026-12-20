@@ -79,6 +79,7 @@ describe('IT-STREAD 状態遷移図を読む', () => {
         parent: null,
         nodeIds: ['O_start', 'In'],
         direction: 'TB',
+        place: expect.anything(),
       },
     ]);
     expect(graph.nodes.map((n) => n.id)).toEqual(['O_start', 'In', 'Z']);

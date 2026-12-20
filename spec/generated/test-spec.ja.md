@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 105 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 147 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 125 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 159 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 128 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -67,6 +67,8 @@
 | IT-DELETE | **消したときの性質**<br>・消したもの以外は、色や枠も含めて変わらない | [SPEC-EDIT-010](traceability-matrix.ja.md#spec-edit-010) | [remove.test.ts](../../src/adapters/remove.test.ts) |
 | IT-EDGE | **矢印のラベルの書き換え**<br>・値を変えて繰り返す確認<br>・続けて書いた矢印のうち、指定したものだけを変える<br>・… は、理由を出して断る<br>・どんな文字を入れても読み戻せ、消せば矢印だけが残り、ほかは変わらない | [SPEC-EDIT-004](traceability-matrix.ja.md#spec-edit-004)<br>[SPEC-EDIT-013](traceability-matrix.ja.md#spec-edit-013) | [relabel-edge.test.ts](../../src/adapters/relabel-edge.test.ts) |
 | IT-FRAME | **枠の配置**<br>・枠は、中のノードと中の枠と題を囲み、外のノードを囲まない<br>・枠の中だけの向きに並ぶ<br>・枠につないだ矢印は、枠の縁で止まる<br>・… でも失敗しない | [SPEC-VIEW-016](traceability-matrix.ja.md#spec-view-016) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
+| IT-GROUP | **枠で囲む、外す、題を変える、中に足す**<br>・フローチャートのノードを、新しいサブグラフで囲む<br>・状態を、新しい入れ子の状態で囲む<br>・…の中でも、囲める<br>・…で囲んで外すと、もとの本文に戻る<br>・サブグラフだけを外し、向きの指定と色も消して、中身と字下げを戻す<br>・入れ子の状態だけを外し、題の行も消して、開始は外側の開始にする<br>・内側の枠は残して、外側だけを外す<br>・題を変える（…）<br>・別の行に書いた状態の題は、その行を変える<br>・枠の中に、ノードと状態を足す | [SPEC-GROUP-001](traceability-matrix.ja.md#spec-group-001)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002)<br>[SPEC-GROUP-003](traceability-matrix.ja.md#spec-group-003)<br>[SPEC-GROUP-004](traceability-matrix.ja.md#spec-group-004) | [group-edit.test.ts](../../src/adapters/group-edit.test.ts) |
+| IT-GROUPNO | **枠についての、できない操作**<br>・…ときは、理由を返す<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-GROUP-005](traceability-matrix.ja.md#spec-group-005) | [group-edit.test.ts](../../src/adapters/group-edit.test.ts) |
 | IT-ID | **新しいノードの ID**<br>・… では … | [SPEC-EDIT-006](traceability-matrix.ja.md#spec-edit-006) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
 | IT-LAYOUT | **自動配置**<br>・… の向きに並ぶ<br>・ノードは重ならず、渡した大きさのままになる<br>・同じ組の矢印と、自分に戻る矢印にも、別々の線を引く<br>・ラベルのある矢印だけ、ラベルの位置を返す<br>・ひし形につなぐ線は、外枠ではなく辺で止まる<br>・丸につなぐ線は、外枠ではなく縁で止まる<br>・長く書いた矢印は、その分だけ離す<br>・空の図でも失敗しない | [SPEC-VIEW-006](traceability-matrix.ja.md#spec-view-006)<br>[SPEC-VIEW-007](traceability-matrix.ja.md#spec-view-007) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
 | IT-MOVE | **ノードを動かす**<br>・値を変えて繰り返す確認<br>・整数に丸め、負の値は 0 にする（Mermaid は負の位置を無視する）<br>・同じ位置なら何も変えない<br>・… は断る<br>・形だけの指定があるノードも動かせる | [SPEC-MOVE-001](traceability-matrix.ja.md#spec-move-001) | [move-node.test.ts](../../src/adapters/move-node.test.ts) |
@@ -147,6 +149,9 @@
 | ST-FILE-08 | 誤りのあるファイルを開いても、前の図が残らず、Ctrl+Z で前の本文に戻らない | [SPEC-FILE-007](traceability-matrix.ja.md#spec-file-007) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
 | ST-FILE-09 | ファイルを直接扱えないブラウザでは、ダウンロードで保存する | [SPEC-FILE-003](traceability-matrix.ja.md#spec-file-003) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
 | ST-FRAME-01 | 枠が中身を囲み、中身を動かすと付いてきて、枠の矢印も直せる | [SPEC-VIEW-016](traceability-matrix.ja.md#spec-view-016)<br>[SPEC-VIEW-017](traceability-matrix.ja.md#spec-view-017)<br>[SPEC-EDIT-001](traceability-matrix.ja.md#spec-edit-001) | [diagram.spec.ts](../../tests/e2e/diagram.spec.ts) |
+| ST-GROUP-01 | ノードを囲み、題を変え、中に足し、枠だけを外す | [SPEC-GROUP-001](traceability-matrix.ja.md#spec-group-001)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002)<br>[SPEC-GROUP-003](traceability-matrix.ja.md#spec-group-003)<br>[SPEC-GROUP-004](traceability-matrix.ja.md#spec-group-004) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
+| ST-GROUP-02 | 入れ子の状態の中に、さらに入れ子を作る | [SPEC-GROUP-001](traceability-matrix.ja.md#spec-group-001)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
+| ST-GROUP-03 | 外せない枠は、本文を変えずに理由を出す | [SPEC-GROUP-005](traceability-matrix.ja.md#spec-group-005) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
 | ST-LANG-01 | はじめの図も、どの種類の図のボタンも英語で出る | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001)<br>[SPEC-LANG-002](traceability-matrix.ja.md#spec-lang-002) | [language.spec.ts](../../tests/e2e/language.spec.ts) |
 | ST-LANG-02 | 断る理由と、本文に足す文字も英語になる | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001) | [language.spec.ts](../../tests/e2e/language.spec.ts) |
 | ST-LANG-03 | 日本語のブラウザでは、日本語で出る | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001) | [language.spec.ts](../../tests/e2e/language.spec.ts) |

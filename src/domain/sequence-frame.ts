@@ -1,7 +1,14 @@
 import type { LabelPlace, SequenceStatement } from './graph.ts';
 import { encodeSequenceLabel, normalizeLabel } from './label.ts';
 import { type Text, text } from './text.ts';
-import { deleteStatement, eolOf, indentAt, type TextEdit, wholeLine } from './text-edit.ts';
+import {
+  deleteStatement,
+  eolOf,
+  indentAt,
+  removeLines,
+  type TextEdit,
+  wholeLine,
+} from './text-edit.ts';
 
 type Statements = readonly SequenceStatement[];
 
@@ -196,7 +203,6 @@ function remove(source: string, statements: Statements, frameId: string): Planne
   const keys = [frameId, ...sections.map((s) => s.key)];
   const end = { start: target.range.end - 3, end: target.range.end };
   const lines = [header, ...sections.flatMap((s) => s.frame?.header ?? []), end];
-  const deletions = lines.map((range) => deleteStatement(source, range));
   // 中身の字下げを、枠に合わせて戻す
   const inner = statements.find((s) => keys.includes(s.parent) && s.kind !== 'section');
   const depth = inner
@@ -205,18 +211,11 @@ function remove(source: string, statements: Statements, frameId: string): Planne
         indentAt(source, inner.range.start).length - indentAt(source, header.start).length,
       )
     : 0;
-  const body = source.slice(header.end, end.start);
-  const shifts = [...body.matchAll(/\n([ \t]*)(?=[^\s])/g)].flatMap(({ index, 1: space = '' }) => {
-    const start = header.end + index + 1;
-    const range = { start, end: start + Math.min(depth, space.length) };
-    const isGone = deletions.some((d) => range.start < d.range.end && d.range.start < range.end);
-    return isGone || range.end === range.start ? [] : [{ range, insert: '' }];
-  });
   return {
     statements: statements
       .filter((s) => s !== target && !sections.includes(s))
       .map((s) => (keys.includes(s.parent) ? { ...s, parent: target.parent } : s)),
-    edits: [...deletions, ...shifts],
+    edits: removeLines(source, lines, { start: header.end, end: end.start }, depth),
   };
 }
 

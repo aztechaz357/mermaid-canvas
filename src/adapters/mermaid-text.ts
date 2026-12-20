@@ -1,9 +1,29 @@
 import { decodeEntities } from '@mermaid-js/core/parser-kit';
-import type { LabelPlace, Range } from '../domain/graph.ts';
+import type { FramePlace, LabelPlace, Range } from '../domain/graph.ts';
 import { text } from '../domain/text.ts';
 
 export function copyRange({ start, end }: Range): Range {
   return { start, end };
+}
+
+/** 枠の始まりと終わりの場所。書き方が思ったものと違えば `null` */
+export function framePlace(
+  source: string,
+  range: Range,
+  open: RegExp,
+  closing: string,
+  children: readonly { readonly type: string; readonly range: Range }[],
+): Omit<FramePlace, 'title'> | null {
+  const written = source.slice(range.start, range.end);
+  const header = open.exec(written)?.[0].trimEnd();
+  if (header === undefined || !written.endsWith(closing)) return null;
+  const last = children.at(-1);
+  return {
+    header: { start: range.start, end: range.start + header.length },
+    close: { start: range.end - closing.length, end: range.end },
+    directions: children.filter((c) => c.type === 'Direction').map((c) => copyRange(c.range)),
+    last: last ? copyRange(last.range) : null,
+  };
 }
 
 /** Mermaid が返すラベルを、図に出る文字に直す。 */

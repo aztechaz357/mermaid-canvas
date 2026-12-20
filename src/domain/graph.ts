@@ -132,6 +132,27 @@ export type FlowEdge = {
   readonly relation?: Relation & { readonly startText: string; readonly endText: string };
 };
 
+/** 枠を書いた場所。 */
+export type FramePlace = {
+  /** `subgraph S[題]` や `state S {` */
+  readonly header: Range;
+  /** `end` か `}` */
+  readonly close: Range;
+  /** 中の `direction` の文 */
+  readonly directions: readonly Range[];
+  /** 中の最後の文 */
+  readonly last: Range | null;
+  /** 題を変えるときに、`range` を `before`・題・`after` で置き換える */
+  readonly title:
+    | {
+        readonly kind: 'place';
+        readonly range: Range;
+        readonly before: string;
+        readonly after: string;
+      }
+    | { readonly kind: 'locked'; readonly reason: Text };
+};
+
 /** ノードを囲む枠。`region` は、入れ子の状態の中を `--` で区切った部分 */
 export type Frame = {
   readonly id: string;
@@ -144,6 +165,8 @@ export type Frame = {
   readonly nodeIds: readonly string[];
   /** 枠の中だけの向き。書かれていなければ `null` */
   readonly direction: Direction | null;
+  /** 図から変えられる枠のときだけある */
+  readonly place?: FramePlace;
 };
 
 export type ChainMention = NodeMention & { readonly id: string };

@@ -87,10 +87,13 @@ type LifelinesNode = Node<
   },
   'lifelines'
 >;
-/** シーケンス図の枠の題か、区切りの行。押して選べる */
-type CaptionNode = Node<{ word: string; caption: SequenceCaption }, 'caption'>;
+/** 枠の題か、シーケンス図の区切りの行。押して選べる。`shown` は、ここで描く文字 */
+type CaptionNode = Node<
+  { name: string; shown: string | null; caption: SequenceCaption },
+  'caption'
+>;
 type FrameNode = Node<
-  { frame: Frame; index: number; box: FrameBox; direction: Direction },
+  { frame: Frame; index: number; box: FrameBox; direction: Direction; isSelected: boolean },
   'frame'
 >;
 /** `anchor` は文字を置く場所。文字がなければ線の中ほど */
@@ -235,12 +238,17 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
   );
 }
 
-function FrameView({ data: { frame, index, box, direction } }: NodeProps<FrameNode>) {
+function FrameView({ data }: NodeProps<FrameNode>) {
+  const { frame, index, box, direction, isSelected } = data;
   const within = <T extends Box>(b: T): T => ({ ...b, x: b.x - box.x, y: b.y - box.y });
   const [inSide, outSide] = SIDES[direction];
   return (
     <>
-      <svg className="frame" role="img" aria-label={frame.title || frame.id}>
+      <svg
+        className={isSelected ? 'frame selected' : 'frame'}
+        role="img"
+        aria-label={frame.title || frame.id}
+      >
         {frameRects(frame.kind, index, box).map((r) => {
           const { x, y, width, height } = within(r);
           return (
@@ -306,20 +314,16 @@ function LifelinesView({ data }: NodeProps<LifelinesNode>) {
   );
 }
 
-function CaptionView({ data: { word, caption }, selected }: NodeProps<CaptionNode>) {
+function CaptionView({ data: { name, shown, caption }, selected }: NodeProps<CaptionNode>) {
   const { target, commit, cancel } = useContext(LabelEditingContext);
   const { id, text: title, x, y, title: place } = caption;
   const isEditing = target?.kind === 'frame' && target.id === id;
   const center = centerOf(place ?? caption);
   return (
     <div className={selected ? 'caption selected' : 'caption'}>
-      {place && !isEditing && (
-        <svg role="img" aria-label={`${word} ${title}`}>
-          <Lines
-            label={captionText(title)}
-            center={{ x: center.x - x, y: center.y - y }}
-            size={14}
-          />
+      {shown !== null && !isEditing && (
+        <svg role="img" aria-label={name}>
+          <Lines label={shown} center={{ x: center.x - x, y: center.y - y }} size={14} />
         </svg>
       )}
       {isEditing && (
@@ -449,7 +453,7 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
     if (!box) return [];
     const { x, y, width, height } = box;
     const size = { width, height };
-    const data = { frame, index, box, direction: graph.direction };
+    const data = { frame, index, box, direction: graph.direction, isSelected: false };
     return [
       { id: frame.id, type: 'frame', position: { x, y }, ...size, measured: size, data, ...BEHIND },
     ];
@@ -465,6 +469,26 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
     return [{ id: n.id, type: 'shape', position: { x, y }, ...size, measured: size, data }];
   });
   const nodes: (ShapeNode | LifelinesNode | CaptionNode | FrameNode)[] = [...frames, ...shapes];
+  for (const { id, title: written, place } of graph.frames) {
+    const box = layout.frames.get(id);
+    if (!box || !place) continue;
+    const { x, y, width, height } = box.title
+      ? { ...box.title, x: box.title.x - 8, y: box.title.y - 3 }
+      : { x: box.x, y: box.y, width: 80, height: 18 };
+    const size = box.title ? { width: width + 16, height: height + 6 } : { width, height };
+    const caption = { id, text: written, x, y, ...size, title: box.title };
+    nodes.push({
+      id: captionId(id),
+      type: 'caption',
+      position: { x, y },
+      ...size,
+      measured: size,
+      // 文字は枠と一緒に描いてある
+      data: { name: written || id, shown: null, caption },
+      draggable: false,
+      connectable: false,
+    });
+  }
   if (layout.sequence) {
     const { lifelines, bars, frames, size } = layout.sequence;
     nodes.unshift({
@@ -480,7 +504,8 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
       for (const caption of captions) {
         const { x, y, width, height } = caption;
         const size = { width, height };
-        const data = { word, caption };
+        const shown = caption.title ? captionText(caption.text) : null;
+        const data = { name: `${word} ${caption.text}`, shown, caption };
         const place = { position: { x, y }, ...size, measured: size };
         const id = captionId(caption.id);
         nodes.push({ id, type: 'caption', ...place, data, draggable: false, connectable: false });
@@ -528,8 +553,10 @@ type Props = {
   /** ラベルの編集を始めてよければ `true` を返す */
   readonly canEditLabel: (target: LabelTarget) => boolean;
   readonly onEditLabel: (target: LabelTarget, label: string) => void;
-  /** 足したノードの ID を返す。足せなければ `null` */
-  readonly onAdd: (shape: AddableShape) => string | null;
+  /** 足したノードの ID を返す。足せなければ `null`。`parent` は、中に足す枠 */
+  readonly onAdd: (shape: AddableShape, parent?: string) => string | null;
+  /** 選んだノードを枠で囲み、枠の ID を返す。囲めなければ `null` */
+  readonly onGroup: (nodeIds: readonly string[]) => string | null;
   readonly onConnect: (from: string, to: string) => void;
   readonly onMove: (nodeId: string, to: Point) => void;
   readonly onResetPositions: () => void;
@@ -582,6 +609,7 @@ function Canvas({
   canEditLabel,
   onEditLabel,
   onAdd,
+  onGroup,
   onConnect,
   onMove,
   onResetPositions,
@@ -640,7 +668,8 @@ function Canvas({
     () =>
       chosen.filter((t) =>
         t.kind === 'frame'
-          ? graph.sequence?.statements.some((s) => s.key === t.id && s.frame)
+          ? graph.sequence?.statements.some((s) => s.key === t.id && s.frame) ||
+            graph.frames.some((f) => f.id === t.id)
           : (t.kind === 'node' ? graph.nodes : graph.edges).some(({ id }) => id === t.id),
       ),
     [chosen, graph],
@@ -650,6 +679,9 @@ function Canvas({
       selection.some((t) => t.kind === kind && t.id === id);
     return {
       nodes: flow.nodes.map((n) => {
+        // `selected` を付けると、枠が前に出て中身を隠してしまう
+        if (n.type === 'frame')
+          return { ...n, data: { ...n.data, isSelected: isSelected('frame', n.id) } };
         const isChosen =
           n.type === 'caption' ? isSelected('frame', n.data.caption.id) : isSelected('node', n.id);
         return isChosen ? { ...n, selected: true } : n;
@@ -683,6 +715,13 @@ function Canvas({
   /** 選んでいる、シーケンス図の枠か区切り。 */
   const onlyFrame =
     only?.kind === 'frame' ? graph.sequence?.statements.find((s) => s.key === only.id) : undefined;
+  /** 選んでいる、サブグラフか入れ子の状態。 */
+  const onlyGroup = only?.kind === 'frame' ? graph.frames.find((f) => f.id === only.id) : undefined;
+  /** 枠で囲めるノード。ほかのものも選んでいれば空 */
+  const groupable =
+    !graph.sequence && !graph.classes && selection.every((t) => t.kind === 'node')
+      ? selection.map((t) => t.id)
+      : [];
   const moveMessage = (by: -1 | 1) => {
     const moved = only && onMoveMessage(only.id, by);
     if (moved) setChosen([{ kind: 'edge', id: moved }]);
@@ -776,11 +815,12 @@ function Canvas({
               type="button"
               aria-label={say(title)}
               onClick={() => {
-                const added = onAdd(shape);
+                const added = onAdd(shape, onlyGroup?.id);
                 if (added !== null) setTarget({ kind: 'node', id: added });
               }}
             >
               + {say(name)}
+              {onlyGroup && say(text(' (inside)', '（枠の中）'))}
             </button>
           ))}
           {onlyState && (
@@ -853,6 +893,19 @@ function Canvas({
               )}
             </>
           )}
+          {groupable.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                const id = onGroup(groupable);
+                if (id === null) return;
+                setChosen([{ kind: 'frame', id }]);
+                setTarget({ kind: 'frame', id });
+              }}
+            >
+              {say(text('Wrap in a frame', '枠で囲む'))}
+            </button>
+          )}
           {messages.length > 0 &&
             WRAPS.map((word) => (
               <button key={word} type="button" onClick={() => onWrap(messages, word)}>
@@ -872,9 +925,9 @@ function Canvas({
           {selection.length > 0 && (
             <button type="button" onClick={removeSelection} title="Delete">
               {say(
-                !onlyFrame
+                !onlyFrame && !onlyGroup
                   ? text('Delete', '削除')
-                  : onlyFrame.kind === 'section'
+                  : onlyFrame?.kind === 'section'
                     ? text('Remove divider only', '区切りだけ外す')
                     : text('Remove frame only', '枠だけ外す'),
               )}
@@ -902,7 +955,7 @@ function Canvas({
   );
 }
 
-// @trace SPEC-VIEW-016 SPEC-VIEW-017 SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-CLASS-001 SPEC-CLASS-002 SPEC-CLASS-003 SPEC-CLASS-004 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-SEQ-010 SPEC-SEQ-011 SPEC-SEQ-012 SPEC-SEQ-013 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
+// @trace SPEC-VIEW-016 SPEC-VIEW-017 SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-CLASS-001 SPEC-CLASS-002 SPEC-CLASS-003 SPEC-CLASS-004 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-SEQ-010 SPEC-SEQ-011 SPEC-SEQ-012 SPEC-SEQ-013 SPEC-GROUP-001 SPEC-GROUP-002 SPEC-GROUP-003 SPEC-GROUP-004 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
 export function Diagram(props: Props) {
   return (
     <ReactFlowProvider>

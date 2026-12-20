@@ -362,7 +362,16 @@ Classes are nodes and lines are arrows in the same graph model (`FlowGraph`). Wh
 - A namespace or an interface written with a circle can have the same name as a class. Their IDs start with `namespace ` or `()` to tell them apart.
 - Code with only the header is an error in Mermaid but is lowered to a warning here, so that the first class can be added from the diagram.
 
-### 6.19 Language
+### 6.19 Subgraphs and nested states
+
+`domain/group-edit.ts` works out the rewrite for both, and `application/group-edit-check.ts` checks the result. Where a frame is written is kept in `place` of the frame. Frames split with `--` or written in two places have no `place` and cannot be changed from the diagram.
+
+- Wrapping adds a new frame at the end of the frame the nodes are in, with only their IDs inside. The lines already written are not moved. A node belongs to the subgraph that closes first, and a state to the frame it appears in last, so this is enough in both.
+- Removing a frame deletes its first and last lines, its `direction`, its colors and the lines with only an ID that are no longer needed. Wrapping and then removing gives the original code.
+- A frame used by an arrow is not removed, because Mermaid would make a node with the same ID.
+- The check compares the nesting of frames and what is in each. IDs that Mermaid numbers in order (`subGraph0`) are left out.
+
+### 6.20 Language
 
 Text shown to the user is written as a pair, `text('English', '日本語')` (`domain/text.ts`). Reasons returned by domain and adapters are also passed on as pairs, not strings, and the language is chosen where they are shown (`useSay`).
 
@@ -373,7 +382,7 @@ Text shown to the user is written as a pair, `text('English', '日本語')` (`do
 - A static check (SA-TEXT) makes sure that the code has no Japanese outside pairs and that both languages insert the same values.
 - Text added to the code, such as "New node", also follows the language of the screen.
 
-### 6.20 Language of the documents
+### 6.21 Language of the documents
 
 English is the main language of the documents, in `name.md`. Japanese is in `name.ja.md`. On the site, English is at the top level and Japanese has the same names under `ja/`, with links to each other on every page.
 

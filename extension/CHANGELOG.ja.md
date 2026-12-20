@@ -2,6 +2,11 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.7.0
+
+- サブグラフと入れ子の状態を、図から作れる。ノードか状態を選んで「枠で囲む」を押す
+- 枠の題を押して選ぶと、中にノードを足し、枠だけを外せる。題はダブルクリックで変えられる
+
 ## 0.6.0
 
 - シーケンス図に、`alt`・`opt`・`loop`・`par` などの枠が、条件と区切り付きで出る。`rect` の背景の色も出る

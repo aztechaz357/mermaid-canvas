@@ -350,6 +350,7 @@ export function planSequenceEdit(
       return moveMessage(source, statements, op);
     case 'moveParticipant':
       return moveParticipant(source, graph, statements, op.nodeId, op.to);
+    case 'wrapNodes':
     case 'setRelation':
       return refuse(ONLY_RELATIONS);
     case 'moveNode':

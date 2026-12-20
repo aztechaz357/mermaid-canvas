@@ -451,3 +451,8 @@ main.embedded {
 main.embedded > section {
   border-left: 0;
 }
+
+.frame.selected rect:first-of-type {
+  stroke: #4a5bb0;
+  stroke-width: 3;
+}

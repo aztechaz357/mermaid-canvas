@@ -12,13 +12,14 @@ import type {
   FlowGraph,
   FlowNode,
   Frame,
+  FramePlace,
   LabelPlace,
   NodeShape,
   Range,
   StateStatement,
 } from '../domain/graph.ts';
 import { text } from '../domain/text.ts';
-import { copyRange, lockedLabel, toPlainLabel } from './mermaid-text.ts';
+import { copyRange, framePlace, lockedLabel, toPlainLabel } from './mermaid-text.ts';
 
 type Result = ReturnType<typeof parseState>;
 type StateNode = Result['model']['states'][number];
@@ -166,15 +167,60 @@ function toLabelPlace(
   return { kind: 'absent', insertAt: place.range.end };
 }
 
+type Composite = Extract<Statement, { type: 'Composite' }>;
+
+function compositesIn(statements: readonly Statement[]): Composite[] {
+  return statements.flatMap((s): Composite[] => {
+    if (s.type === 'Composite') return [s, ...compositesIn(s.children)];
+    return s.type === 'Region' ? compositesIn(s.children) : [];
+  });
+}
+
+/** 入れ子の状態の書き方。`--` で区切ったものは扱わない。 */
+function toPlace(
+  source: string,
+  { range, nameRange, children }: Composite,
+  state: StateNode,
+  statements: readonly StateStatement[],
+): FramePlace | null {
+  if (children.some((c) => c.type === 'Region')) return null;
+  const place = framePlace(source, range, /^state(?:"[^"]*"|[^{"])*\{/i, '}', children);
+  if (!place) return null;
+  if (state.descriptions.length > 1) {
+    const reason = text(
+      'Change a state with two or more descriptions in the code',
+      '説明が 2 つ以上ある状態は、コードで変えてください',
+    );
+    return { ...place, title: { kind: 'locked', reason } };
+  }
+  const locked = lockedLabel(Boolean(state.markdown?.length), state.descriptions[0] ?? '');
+  if (locked?.kind === 'locked') return { ...place, title: locked };
+  const quoted = /^state\s+"([^"]*)"/i.exec(source.slice(range.start, nameRange.start));
+  if (quoted) {
+    const end = range.start + quoted[0].length - 1;
+    const title = { start: end - (quoted[1]?.length ?? 0), end };
+    return { ...place, title: { kind: 'place', range: title, before: '', after: '' } };
+  }
+  for (const s of statements) {
+    if (s.kind !== 'state' || s.mention.id !== state.id || !s.description) continue;
+    return { ...place, title: { kind: 'place', range: s.description, before: '', after: '' } };
+  }
+  const at = { start: nameRange.start, end: nameRange.start };
+  return { ...place, title: { kind: 'place', range: at, before: '"', after: '" as ' } };
+}
+
 function toGraph(source: string, result: Result): FlowGraph {
   const { model, ast } = result;
   const statements = readStatements(source, result);
+  const composites = Map.groupBy(compositesIn(ast.children), (s) => s.name);
   const isFrame = (s: (typeof model.states)[number]) => s.kind === 'composite';
   const nodesIn = (id: string) =>
     model.states.filter((s) => !isFrame(s) && s.parent === id).map((s) => s.id);
   const frames = outerFirst([
-    ...model.states.filter(isFrame).map(
-      (s): Frame => ({
+    ...model.states.filter(isFrame).map((s): Frame => {
+      const [block, ...others] = composites.get(s.id) ?? [];
+      const place = block && others.length === 0 && toPlace(source, block, s, statements);
+      return {
         id: s.id,
         kind: 'state',
         title: toPlainLabel(s.descriptions.length === 1 ? (s.descriptions[0] ?? '') : s.id),
@@ -182,8 +228,9 @@ function toGraph(source: string, result: Result): FlowGraph {
         nodeIds: nodesIn(s.id),
         // 向きを書かない入れ子は、Mermaid では上から下になる
         direction: s.dir ?? 'TB',
-      }),
-    ),
+        ...(place ? { place } : {}),
+      };
+    }),
     ...model.regions.map(
       (r): Frame => ({
         id: r.id,

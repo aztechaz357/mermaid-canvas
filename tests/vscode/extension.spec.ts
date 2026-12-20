@@ -38,8 +38,6 @@ test('ST-VSCODE-01 .mmd を開くと、コードの右に図が出て、入力�
   const left = await code(vscode).boundingBox();
   const right = await page.locator('iframe.webview').boundingBox();
   expect(left?.x).toBeLessThan(right?.x ?? 0);
-  // ブラウザ版だけの操作は出さない
-  await expect(vscode.diagram.getByRole('button', { name: 'Mermaid で確認' })).toHaveCount(0);
 
   await page.keyboard.press('Control+End');
   await page.keyboard.insertText('  B --> C');
@@ -167,6 +165,96 @@ test('ST-VSCODE-09 図を操作した後に別のファイルを選んでも、�
   // 隠れた図の画面も、しばらく残る
   const shown = page.locator('iframe.webview:visible').contentFrame().locator('iframe');
   await expect(shown.contentFrame().locator('.react-flow__node[data-id="Z"]')).toHaveText('別の図');
+});
+
+/** 保存先を選ぶ画面で、はじめに入っている名前のまま保存する。 */
+async function saveImage({ page, diagram, read }: Workbench, button: string, name: string) {
+  await diagram.getByRole('button', { name: button }).click();
+  const input = page.locator('.quick-input-widget input[type="text"]');
+  await expect(input).toHaveValue(new RegExp(`[\\\\/]work[\\\\/]${name}$`));
+  expect(read(name)).toBeNull();
+  await input.press('Enter');
+  await expect.poll(() => read(name)?.length ?? 0).toBeGreaterThan(0);
+  return read(name) ?? Buffer.alloc(0);
+}
+
+// @verifies SPEC-VSC-009
+test('ST-VSCODE-11 入力した直後の図を、見えている配置のまま、選んだ場所に保存する', async ({
+  vscode,
+}) => {
+  await vscode.waitForDiagram();
+  const original = vscode.saved();
+  await code(vscode).click();
+  await vscode.page.keyboard.press('Control+End');
+  await vscode.page.keyboard.insertText('  B --> C[丙]\n  C@{ x: 900, y: 700 }');
+  await expect(node(vscode, 'C')).toHaveText('丙');
+  const svg = (await saveImage(vscode, 'SVG で書き出す', 'sample.svg')).toString('utf8');
+  expect(svg).toContain('丙');
+  const [, width = 0, height = 0] = (svg.match(/width="(\d+)" height="(\d+)"/) ?? []).map(Number);
+  // 自動配置なら、3 つは縦に並んで幅はずっと狭い
+  expect(svg).toContain('x="900.75" y="700.75"');
+  expect(width).toBeGreaterThan(400);
+
+  const png = await saveImage(vscode, 'PNG で書き出す', 'sample.png');
+  expect(png.subarray(1, 4).toString()).toBe('PNG');
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([width * 2, height * 2]);
+  // 画像にしても、本文は保存しない
+  expect(vscode.saved()).toBe(original);
+});
+
+// @verifies SPEC-VSC-009
+test('ST-VSCODE-12 保存先を選ばずにやめると何も保存せず、その後も編集できる', async ({
+  vscode,
+}) => {
+  await vscode.waitForDiagram();
+  await vscode.diagram.getByRole('button', { name: 'SVG で書き出す' }).click();
+  const input = vscode.page.locator('.quick-input-widget input[type="text"]');
+  await expect(input).toHaveValue(/sample\.svg$/);
+  await input.press('Escape');
+  await expect(input).toBeHidden();
+  await rename(vscode, 'A', '開始');
+  await expect(code(vscode)).toContainText('開始');
+  expect(vscode.read('sample.svg')).toBeNull();
+});
+
+// @verifies SPEC-VSC-010 SPEC-EXPORT-008
+test('ST-VSCODE-13 本物の Mermaid で描いた図を見て、SVG と PNG で保存する', async ({ vscode }) => {
+  const { page, diagram } = vscode;
+  await vscode.waitForDiagram();
+  await rename(vscode, 'A', '開始');
+  await diagram.getByRole('button', { name: 'Mermaid で確認' }).click();
+  const dialog = diagram.getByRole('dialog', { name: 'Mermaid での見え方' });
+  const picture = dialog.getByRole('img');
+  await expect(picture).toBeVisible();
+  await expect
+    .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(50);
+
+  // 開いている間は、後ろの図を元に戻さない
+  await page.keyboard.press('Control+Z');
+  const svg = await saveImage(vscode, 'Mermaid の SVG を書き出す', 'sample-mermaid.svg');
+  expect(svg.toString('utf8')).toContain('開始');
+  const png = await saveImage(vscode, 'Mermaid の PNG を書き出す', 'sample-mermaid.png');
+  expect(png.subarray(1, 4).toString()).toBe('PNG');
+  await dialog.getByRole('button', { name: '閉じる' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(node(vscode, 'A')).toHaveText('開始');
+  await expect(code(vscode)).toContainText('開始');
+});
+
+// @verifies SPEC-EXPORT-003 SPEC-EXPORT-007
+test('ST-VSCODE-14 本文に誤りがあれば、書き出しも確認もせずに理由を出す', async ({ vscode }) => {
+  const { page, diagram } = vscode;
+  await vscode.waitForDiagram();
+  await code(vscode).click();
+  await page.keyboard.press('Control+End');
+  await page.keyboard.insertText('  C --> [');
+  for (const name of ['SVG で書き出す', 'Mermaid で確認']) {
+    await diagram.getByRole('button', { name }).click();
+    await expect(diagram.getByRole('status')).toContainText('先に本文の誤り');
+  }
+  await expect(page.locator('.quick-input-widget input[type="text"]')).toBeHidden();
+  await expect(diagram.getByRole('dialog')).toHaveCount(0);
 });
 
 test.describe('自動で開かない設定', () => {

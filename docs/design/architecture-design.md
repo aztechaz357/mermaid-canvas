@@ -264,7 +264,7 @@ flowchart LR
     H -->|"text / answer"| V
     V --> U
     U -->|"書き換える位置と文字列"| V
-    V -->|"edit / save / undo / redo"| H
+    V -->|"edit / save / undo / redo / image"| H
     H -->|WorkspaceEdit| D
 ```
 
@@ -276,6 +276,8 @@ flowchart LR
 | 開く・保存・未保存の印 | `FileBar`・`FileStore` | VS Code |
 | 下書き | `DraftStore` | VS Code（閉じても未保存の変更が残る） |
 | 図の表示と操作 | 共通（`ui/use-diagram.ts`・`ui/Diagram.tsx`） | 共通 |
+| 画像を作る・Mermaid で確認 | 共通（`ui/use-images.tsx`） | 共通 |
+| 画像の保存 | ブラウザのダウンロード（`ui/download.ts`） | VS Code の保存先を選ぶ画面 |
 
 決まりごと:
 
@@ -288,7 +290,8 @@ flowchart LR
 - 元に戻すキーは、図の画面で受け取って VS Code の側に頼む。任せると、文書ではなく図の画面の中の文字に効いてしまう。
 - 図の画面は、隠れると破棄され、次に見えたときに今の本文から作り直す。拡大率と選択は残らない。
 - 画面で動かせるのは、拡張機能に入っているプログラムだけ（CSP で制限する）。外部とは通信しない。
-- 画像の書き出しと「Mermaid で確認」は、まだない（#29）。
+- 画像は図の画面で作り、中身を VS Code の側に渡して保存する。保存先を選ぶ画面は開いたままになりうるので、本文の書き換えとは別に扱い、待たせない。
+- Mermaid の描画の部品は、「Mermaid で確認」を使うときに拡張機能の中から読み込む。
 - 配布物は `npm run package` で作る `mermaid-canvas.vsix`。拡張機能の定義は `extension/package.json` に分け、ブラウザ版の `package.json` と混ぜない。
 
 ## 7. テストの方針

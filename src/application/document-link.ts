@@ -1,4 +1,5 @@
 import { applyEdits, type TextEdit } from '../domain/text-edit.ts';
+import type { ImageFile } from './image-file.ts';
 import type { SourceDocument } from './source-document.ts';
 
 /** 図の画面から、文書を持つ側へ送るもの。 */
@@ -6,6 +7,7 @@ export type ToHost =
   | { readonly type: 'ready' }
   /** `base` は書き換える前の本文。今の本文と違えば、位置がずれているので書き換えない */
   | { readonly type: 'edit'; readonly base: string; readonly edits: readonly TextEdit[] }
+  | { readonly type: 'image'; readonly image: ImageFile }
   | { readonly type: 'save' | 'undo' | 'redo' };
 
 /** 文書を持つ側から、図の画面へ送るもの。 */
@@ -20,6 +22,8 @@ export interface HostDocument {
   /** 書き換えられなければ `false` */
   replace(edits: readonly TextEdit[]): Promise<boolean>;
   save(): Promise<void>;
+  /** 保存先を利用者に選んでもらう。できなければ、そちらで理由を出す */
+  saveImage(image: ImageFile): Promise<void>;
   undo(): Promise<void>;
   redo(): Promise<void>;
 }
@@ -37,7 +41,10 @@ export function hostEnd(document: HostDocument, post: (message: ToView) => void)
   };
   const handle = async (message: ToHost) => {
     if (message.type === 'ready') sendText();
-    else if (message.type === 'edit') await edit(message.base, message.edits);
+    else if (message.type === 'image') {
+      // 保存先を選ぶ画面は開いたままになりうるので、ほかの操作を待たせない
+      document.saveImage(message.image).catch((error: unknown) => console.error(error));
+    } else if (message.type === 'edit') await edit(message.base, message.edits);
     else await document[message.type]();
   };
   // 書き換えは時間がかかるので、前のものが終わってから次を行う
@@ -81,6 +88,7 @@ export function viewEnd(post: (message: ToHost) => void, { onText, onRefused }: 
     ...document,
     start: () => post({ type: 'ready' }),
     save: () => post({ type: 'save' }),
+    saveImage: (image: ImageFile) => post({ type: 'image', image }),
     undo: () => post({ type: 'undo' }),
     redo: () => post({ type: 'redo' }),
     receive(message: ToView): void {

@@ -28,6 +28,7 @@ import {
   useMemo,
   useState,
 } from 'react';
+import type { ImageFormat } from '../application/image-file.ts';
 import type { GraphLayout, GraphSizes, Point, Size } from '../application/layout-engine.ts';
 import { placeNodes, positionsOf } from '../application/placement.ts';
 import { middleOf, routePath } from '../application/route-path.ts';
@@ -35,7 +36,6 @@ import { textLines } from '../application/text-lines.ts';
 import type { Direction, FlowGraph, NodeShape } from '../domain/graph.ts';
 import type { WritableShape } from '../domain/plan-edit.ts';
 import { isCovered, isTyping } from './diagram-keys.ts';
-import type { ImageFormat } from './export-image.ts';
 import { LabelField } from './LabelField.tsx';
 import { LabelEditingContext, type LabelTarget } from './label-editing.ts';
 
@@ -201,9 +201,8 @@ type Props = {
   readonly onResetPositions: () => void;
   /** 消せたら `true` を返す */
   readonly onRemove: (targets: readonly LabelTarget[]) => boolean;
-  /** なければ、そのボタンを出さない */
-  readonly onExport?: (format: ImageFormat) => void;
-  readonly onPreview?: () => void;
+  readonly onExport: (format: ImageFormat) => void;
+  readonly onPreview: () => void;
 };
 
 /** これより短い移動（画面の px）は、クリックとみなす。 */
@@ -363,22 +362,19 @@ function Canvas({
               削除
             </button>
           )}
-          {onExport &&
-            (['svg', 'png'] as const).map((format) => (
-              <button
-                key={format}
-                type="button"
-                aria-label={`${format.toUpperCase()} で書き出す`}
-                onClick={() => onExport(format)}
-              >
-                ↓ {format.toUpperCase()}
-              </button>
-            ))}
-          {onPreview && (
-            <button type="button" onClick={onPreview}>
-              Mermaid で確認
+          {(['svg', 'png'] as const).map((format) => (
+            <button
+              key={format}
+              type="button"
+              aria-label={`${format.toUpperCase()} で書き出す`}
+              onClick={() => onExport(format)}
+            >
+              ↓ {format.toUpperCase()}
             </button>
-          )}
+          ))}
+          <button type="button" onClick={onPreview}>
+            Mermaid で確認
+          </button>
         </Panel>
         <Background />
         <Controls showInteractive={false} />

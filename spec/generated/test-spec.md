@@ -10,9 +10,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 52 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 54 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid・dagre と組み合わせた動き。Vitest で動かす | 67 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 84 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 88 |
 | `SA-` | 静的な検査 | 層の依存の向き。動かす前のコードを調べる | 2 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -23,7 +23,8 @@
 |---|---|---|---|
 | UT-DOC | **仕様書とマトリクスの中身**<br>・仕様ごとに、上位の要求・定数・種別・検証の方法をまとめる<br>・仕様とモジュールの交わる所に、実装とテストの数を書く | [SPEC-ARCH-002](traceability-matrix.md#spec-arch-002) | [documents.test.ts](../../tests/trace/documents.test.ts) |
 | UT-EOL | **改行コードの維持**<br>・編集欄では \\n にそろえ、BOM を外す<br>・値を変えて繰り返す確認<br>・触っていなければ、元と完全に一致する<br>・何を書いても、本文は変わらない | [SPEC-FILE-002](traceability-matrix.md#spec-file-002) | [line-endings.test.ts](../../src/application/line-endings.test.ts) |
-| UT-LINK | **図の画面と、外にある文書をつなぐ**<br>・始めると本文が届き、文書が変わると届き直す<br>・図からの書き換えは、画面ではすぐに、文書には届いたときに反映される<br>・返事を待たずに続けて書き換えても、すべて順に入る<br>・続けて届いた 2 つの書き換えを、1 つずつ順に行う<br>・先に本文が変わっていたら、古い位置で書き換えずに断る<br>・書き換えられない文書なら、断って元の本文に戻す<br>・書き換えた直後の保存は、書き換えの後に行う<br>・書き換えた直後に元に戻すと、書き換えの後に行う<br>・コードと図の編集がどう重なっても、最後は同じ本文になり、図の書き換えは狙った本文にだけ入る<br>・… 文字目を、行と桁にする | [SPEC-VSC-008](traceability-matrix.md#spec-vsc-008) | [document-link.test.ts](../../src/application/document-link.test.ts) |
+| UT-IMAGE | **画像のファイル名**<br>・値を変えて繰り返す確認 | [SPEC-EXPORT-001](traceability-matrix.md#spec-export-001)<br>[SPEC-EXPORT-005](traceability-matrix.md#spec-export-005)<br>[SPEC-VSC-009](traceability-matrix.md#spec-vsc-009)<br>[SPEC-VSC-010](traceability-matrix.md#spec-vsc-010) | [image-file.test.ts](../../src/application/image-file.test.ts) |
+| UT-LINK | **図の画面と、外にある文書をつなぐ**<br>・始めると本文が届き、文書が変わると届き直す<br>・図からの書き換えは、画面ではすぐに、文書には届いたときに反映される<br>・返事を待たずに続けて書き換えても、すべて順に入る<br>・続けて届いた 2 つの書き換えを、1 つずつ順に行う<br>・先に本文が変わっていたら、古い位置で書き換えずに断る<br>・書き換えられない文書なら、断って元の本文に戻す<br>・書き換えた直後の保存は、書き換えの後に行う<br>・書き換えた直後に元に戻すと、書き換えの後に行う<br>・画像の保存先を選んでいる間も、書き換えは待たせない<br>・コードと図の編集がどう重なっても、最後は同じ本文になり、図の書き換えは狙った本文にだけ入る<br>・… 文字目を、行と桁にする | [SPEC-VSC-008](traceability-matrix.md#spec-vsc-008) | [document-link.test.ts](../../src/application/document-link.test.ts) |
 | UT-MIDDLE | **線の中ほど**<br>・長さの半分の点を返す<br>・長さがなくても失敗しない | [SPEC-VIEW-008](traceability-matrix.md#spec-view-008) | [route-path.test.ts](../../src/application/route-path.test.ts) |
 | UT-NOTE | **まだ正確に表示できない要素**<br>・なければ空<br>・サブグラフ・ほかの形・ほかの線を知らせる | [SPEC-VIEW-013](traceability-matrix.md#spec-view-013) | [diagram-view.test.ts](../../src/application/diagram-view.test.ts) |
 | UT-PAGE | **文書をサイトのページにする**<br>・…へのリンクを、サイトで開ける先にする<br>・図を描き、見出しから目次を作る | [SPEC-ARCH-003](traceability-matrix.md#spec-arch-003) | [pages.test.ts](../../tests/trace/pages.test.ts) |
@@ -147,6 +148,10 @@
 | ST-VSCODE-08 | 後ろの行を変えても、位置も改行コードもずれない | [SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-09 | 図を操作した後に別のファイルを選んでも、左にコード、右にその図が出る | [SPEC-VSC-002](traceability-matrix.md#spec-vsc-002) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-10 | コードだけが開き、ボタンで右に図を開ける | [SPEC-VSC-003](traceability-matrix.md#spec-vsc-003) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-11 | 入力した直後の図を、見えている配置のまま、選んだ場所に保存する | [SPEC-VSC-009](traceability-matrix.md#spec-vsc-009) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-12 | 保存先を選ばずにやめると何も保存せず、その後も編集できる | [SPEC-VSC-009](traceability-matrix.md#spec-vsc-009) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-13 | 本物の Mermaid で描いた図を見て、SVG と PNG で保存する | [SPEC-VSC-010](traceability-matrix.md#spec-vsc-010)<br>[SPEC-EXPORT-008](traceability-matrix.md#spec-export-008) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-14 | 本文に誤りがあれば、書き出しも確認もせずに理由を出す | [SPEC-EXPORT-003](traceability-matrix.md#spec-export-003)<br>[SPEC-EXPORT-007](traceability-matrix.md#spec-export-007) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

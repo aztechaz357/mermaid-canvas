@@ -5,10 +5,31 @@ import {
   positionOf,
   type ToHost,
 } from '../application/document-link.ts';
+import { type ImageFile, imageFileName } from '../application/image-file.ts';
 
 const VIEW_TYPE = 'mermaidCanvas.diagram';
 /** VS Code のふつうのエディタ */
 const CODE = 'default';
+
+// @trace SPEC-VSC-009 SPEC-VSC-010
+/** 保存先を選んでもらって、画像を置く。はじめは、図と同じフォルダを出す。 */
+async function saveImage({ uri, isUntitled }: vscode.TextDocument, image: ImageFile) {
+  const { workspace, window, Uri } = vscode;
+  const folder = isUntitled ? workspace.workspaceFolders?.[0]?.uri : Uri.joinPath(uri, '..');
+  const name = imageFileName(uri.path.split('/').at(-1) ?? null, image);
+  const target = await window.showSaveDialog({
+    ...(folder ? { defaultUri: Uri.joinPath(folder, name) } : {}),
+    filters: { [image.format.toUpperCase()]: [image.format] },
+  });
+  if (!target) return;
+  try {
+    await workspace.fs.writeFile(target, image.data);
+    window.setStatusBarMessage(`${target.path.split('/').at(-1)} を保存しました`, 5000);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    await window.showErrorMessage(`画像を保存できませんでした: ${reason}`);
+  }
+}
 
 /** VS Code の文書。1 つの文書の改行は 1 種類なので、`\n` にそろえても行と桁は変わらない。 */
 function hostDocument(document: vscode.TextDocument): HostDocument {
@@ -36,6 +57,7 @@ function hostDocument(document: vscode.TextDocument): HostDocument {
     async save() {
       await document.save();
     },
+    saveImage: (image) => saveImage(document, image),
     // 図の画面にフォーカスがあるので、その文書の履歴に効く
     async undo() {
       await vscode.commands.executeCommand('undo');

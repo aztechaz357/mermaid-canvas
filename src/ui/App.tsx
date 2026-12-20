@@ -1,27 +1,25 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { type DiagramParser, hasErrors } from '../application/diagram-parser.ts';
-import type { DiagramRenderer, RenderedDiagram } from '../application/diagram-renderer.ts';
-import { type SvgImage, toSvg } from '../application/diagram-svg.ts';
+import type { DiagramParser } from '../application/diagram-parser.ts';
+import type { DiagramRenderer } from '../application/diagram-renderer.ts';
 import {
   type DraftStore,
   FileProblem,
   type FileRef,
   type FileStore,
 } from '../application/files.ts';
+import { imageFileName } from '../application/image-file.ts';
 import type { LayoutEngine } from '../application/layout-engine.ts';
 import { restoreEndings, toEditorText } from '../application/line-endings.ts';
-import { placeNodes, positionsOf } from '../application/placement.ts';
 import type { SourceDocument } from '../application/source-document.ts';
-import { type ImageFormat, saveImage } from './export-image.ts';
+import { download } from './download.ts';
 import { FileBar } from './FileBar.tsx';
 import './app.css';
 import { CodeEditor, type CodeEditorHandle } from './CodeEditor.tsx';
 import { Diagram } from './Diagram.tsx';
 import { historyKey, isCovered, isTyping } from './diagram-keys.ts';
 import { Messages } from './Messages.tsx';
-import { measureGraph } from './measure.ts';
-import { Preview } from './Preview.tsx';
 import { useDiagram } from './use-diagram.ts';
+import { useImages } from './use-images.tsx';
 
 const NEW_DIAGRAM = 'flowchart TD\n';
 
@@ -50,7 +48,7 @@ type OpenDocument = {
   readonly original: string;
 };
 
-// @trace SPEC-VIEW-001 SPEC-HIST-001 SPEC-FILE-001 SPEC-FILE-004 SPEC-FILE-005 SPEC-FILE-007 SPEC-FILE-008 SPEC-EXPORT-001 SPEC-EXPORT-003 SPEC-EXPORT-007
+// @trace SPEC-VIEW-001 SPEC-HIST-001 SPEC-FILE-001 SPEC-FILE-004 SPEC-FILE-005 SPEC-FILE-007 SPEC-FILE-008
 export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
   const [first] = useState(() => drafts.load() ?? { name: null, original: EXAMPLE, text: EXAMPLE });
   const [opened, setOpened] = useState<OpenDocument>({
@@ -69,45 +67,15 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
   const { source, problems, stale, notice, setNotice, update, updateSoon, reset, refuse, ...rest } =
     useDiagram({ parser, layoutEngine, document, initialSource: first.text });
 
-  const imageName = () => opened.name?.replace(/\.[^.]+$/, '') || 'diagram';
-  const saveAs = async (image: SvgImage, format: ImageFormat, name: string) => {
-    try {
-      await saveImage(image, format, name);
-    } catch {
-      refuse('画像を作れませんでした。図が大きすぎるときは、SVG で書き出してください');
-    }
-  };
-  /** 画像にできる今の本文。できなければ理由を出す。 */
-  const drawable = () => {
-    const text = editor.current?.getSource() ?? '';
-    const outcome = parser.parse(text);
-    if (hasErrors(outcome)) refuse('図を描くには、先に本文の誤りを直してください');
-    else if (outcome.graph.nodes.length === 0) refuse('図に何もないので、書き出せません');
-    else {
-      setNotice(null);
-      return { text, graph: outcome.graph };
-    }
-    return null;
-  };
-  const exportImage = async (format: ImageFormat) => {
-    const graph = drawable()?.graph;
-    if (!graph) return;
-    const sizes = measureGraph(graph);
-    const layout = placeNodes(graph, layoutEngine.layout(graph, sizes), positionsOf(graph));
-    const { fontFamily } = getComputedStyle(window.document.body);
-    const image = toSvg(graph, layout, { fontFamily, edgeLabels: sizes.edgeLabels });
-    await saveAs(image, format, imageName());
-  };
-  const [preview, setPreview] = useState<RenderedDiagram | null>(null);
-  const openPreview = async () => {
-    const text = drawable()?.text;
-    if (text === undefined) return;
-    try {
-      setPreview(await renderer.render(text));
-    } catch {
-      refuse('Mermaid で描けませんでした。再読み込みしてから、もう一度試してください');
-    }
-  };
+  const images = useImages({
+    parser,
+    layoutEngine,
+    renderer,
+    document,
+    setNotice,
+    refuse,
+    onSave: (image) => download(image, imageFileName(opened.name, image)),
+  });
 
   const storeDraft = useCallback(() => {
     const text = editor.current?.getSource() ?? first.text;
@@ -236,15 +204,9 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
         />
       </section>
       <section aria-label="図" data-stale={stale}>
-        <Diagram {...rest.diagram} onExport={exportImage} onPreview={openPreview} />
+        <Diagram {...rest.diagram} {...images.actions} />
       </section>
-      {preview && (
-        <Preview
-          diagram={preview}
-          onExport={(format) => saveAs(preview, format, `${imageName()}-mermaid`)}
-          onClose={() => setPreview(null)}
-        />
-      )}
+      {images.preview}
       <Messages messages={messages} />
     </main>
   );

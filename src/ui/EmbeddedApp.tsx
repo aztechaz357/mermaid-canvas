@@ -1,12 +1,15 @@
 import { useEffect, useRef } from 'react';
 import type { DiagramParser } from '../application/diagram-parser.ts';
+import type { DiagramRenderer } from '../application/diagram-renderer.ts';
+import type { ImageFile } from '../application/image-file.ts';
 import type { LayoutEngine } from '../application/layout-engine.ts';
 import type { SourceDocument } from '../application/source-document.ts';
 import './app.css';
 import { Diagram } from './Diagram.tsx';
-import { historyKey, isTyping } from './diagram-keys.ts';
+import { historyKey, isCovered, isTyping } from './diagram-keys.ts';
 import { Messages } from './Messages.tsx';
 import { useDiagram } from './use-diagram.ts';
+import { useImages } from './use-images.tsx';
 
 /** 外で起きたことを、画面に伝える口。 */
 export type EmbeddedEvents = {
@@ -17,8 +20,10 @@ export type EmbeddedEvents = {
 type Props = {
   readonly parser: DiagramParser;
   readonly layoutEngine: LayoutEngine;
+  readonly renderer: DiagramRenderer;
   readonly document: SourceDocument;
   readonly onSave: () => void;
+  readonly onSaveImage: (image: ImageFile) => void;
   readonly onHistory: (action: 'undo' | 'redo') => void;
   /** 画面が使える間だけ、口を渡す。片付けるときは `null` */
   readonly onReady: (events: EmbeddedEvents | null) => void;
@@ -26,13 +31,24 @@ type Props = {
 
 // @trace SPEC-VSC-004 SPEC-VSC-005 SPEC-VSC-006 SPEC-VSC-007
 /** 本文の編集欄を持たない、図だけの画面。本文は、埋め込む側のエディタが持つ。 */
-export function EmbeddedApp({ parser, layoutEngine, document, onSave, onHistory, onReady }: Props) {
+export function EmbeddedApp(props: Props) {
+  const { parser, layoutEngine, renderer, document, onSave, onSaveImage, onHistory, onReady } =
+    props;
   const initialSource = useRef(document.getSource()).current;
-  const { stale, notice, updateSoon, refuse, remarks, diagram } = useDiagram({
+  const { stale, notice, setNotice, updateSoon, refuse, remarks, diagram } = useDiagram({
     parser,
     layoutEngine,
     document,
     initialSource,
+  });
+  const images = useImages({
+    parser,
+    layoutEngine,
+    renderer,
+    document,
+    setNotice,
+    refuse,
+    onSave: onSaveImage,
   });
   useEffect(() => {
     onReady({
@@ -52,7 +68,7 @@ export function EmbeddedApp({ parser, layoutEngine, document, onSave, onHistory,
         // VS Code は、図の画面にあるときの Ctrl+Z を、文書ではなく画面の中の文字に使ってしまう
         event.preventDefault();
         event.stopImmediatePropagation();
-        onHistory(action);
+        if (!isCovered()) onHistory(action);
         return;
       }
       const isSave = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey;
@@ -70,8 +86,9 @@ export function EmbeddedApp({ parser, layoutEngine, document, onSave, onHistory,
   return (
     <main className="embedded">
       <section aria-label="図" data-stale={stale}>
-        <Diagram {...diagram} />
+        <Diagram {...diagram} {...images.actions} />
       </section>
+      {images.preview}
       <Messages messages={[...(notice ? [notice] : []), ...remarks]} />
     </main>
   );

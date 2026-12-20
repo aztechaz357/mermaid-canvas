@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import {
@@ -17,6 +17,8 @@ const SETTINGS = {
   'extensions.autoUpdate': false,
   'window.titleBarStyle': 'custom',
   'window.dialogStyle': 'custom',
+  // 保存先を選ぶ画面を、OS のものではなく、テストで操作できる VS Code のものにする
+  'files.simpleDialog.enable': true,
   'editor.autoClosingBrackets': 'never',
   'editor.acceptSuggestionOnEnter': 'off',
   'editor.quickSuggestions': { other: 'off', comments: 'off', strings: 'off' },
@@ -28,6 +30,8 @@ export type Workbench = {
   readonly diagram: FrameLocator;
   /** 保存したファイルの中身そのもの */
   readonly saved: () => string;
+  /** 同じフォルダのファイル。なければ `null` */
+  readonly read: (name: string) => Buffer | null;
   /** 図が自動で開くのを待つ */
   readonly waitForDiagram: () => Promise<void>;
 };
@@ -75,6 +79,10 @@ export const test = base.extend<Options & { vscode: Workbench }>({
         page,
         diagram,
         saved: () => readFileSync(file, 'utf8'),
+        read: (name) => {
+          const path = join(root, 'work', name);
+          return existsSync(path) ? readFileSync(path) : null;
+        },
         waitForDiagram: async () => {
           await expect(diagram.getByRole('button', { name: '四角のノードを足す' })).toBeVisible({
             timeout: 30_000,

@@ -87,14 +87,14 @@
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-EXPORT-001** | 今の本文の図を、見えている配置のまま SVG に書き出す。拡大や選択の状態は入れない | [REQ-EXPORT-01](requirements-spec.md#export) | 機能 | UT 1、ST 4 | ✅ 実装済 |
+| **SPEC-EXPORT-001** | 今の本文の図を、見えている配置のまま SVG に書き出す。拡大や選択の状態は入れない | [REQ-EXPORT-01](requirements-spec.md#export) | 機能 | UT 2、ST 4 | ✅ 実装済 |
 | **SPEC-EXPORT-002** | PNG は、SVG の `png_scale`（2 倍）の細かさで書き出す | [REQ-EXPORT-01](requirements-spec.md#export) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-EXPORT-003** | 書き出せないときは、理由を出す | [REQ-EXPORT-01](requirements-spec.md#export) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-EXPORT-003** | 書き出せないときは、理由を出す | [REQ-EXPORT-01](requirements-spec.md#export) | 機能 | ST 2 | ✅ 実装済 |
 | **SPEC-EXPORT-004** | 今の本文を、本物の Mermaid で描いて表示する | [REQ-EXPORT-02](requirements-spec.md#export) | 機能 | IT 1、ST 1 | ✅ 実装済 |
-| **SPEC-EXPORT-005** | その図を、SVG と PNG に書き出す | [REQ-EXPORT-02](requirements-spec.md#export) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-EXPORT-005** | その図を、SVG と PNG に書き出す | [REQ-EXPORT-02](requirements-spec.md#export) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-EXPORT-006** | 動かした位置が反映されないときは、そのことを知らせる | [REQ-EXPORT-02](requirements-spec.md#export) | 機能 | IT 1、ST 1 | ✅ 実装済 |
-| **SPEC-EXPORT-007** | 本文に誤りがあれば、開かずに理由を出す | [REQ-EXPORT-02](requirements-spec.md#export) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-EXPORT-008** | 確認の画面を開いている間のキー操作は、後ろの図に効かせない | [REQ-EXPORT-02](requirements-spec.md#export) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-EXPORT-007** | 本文に誤りがあれば、開かずに理由を出す | [REQ-EXPORT-02](requirements-spec.md#export) | 機能 | ST 2 | ✅ 実装済 |
+| **SPEC-EXPORT-008** | 確認の画面を開いている間のキー操作は、後ろの図に効かせない | [REQ-EXPORT-02](requirements-spec.md#export) | 機能 | ST 2 | ✅ 実装済 |
 
 ## VSC — VS Code の拡張機能
 
@@ -108,8 +108,8 @@
 | **SPEC-VSC-006** | 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [REQ-VSC-01](requirements-spec.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-007** | 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [REQ-VSC-01](requirements-spec.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-008** | 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [REQ-VSC-01](requirements-spec.md#vsc) | 機能 | UT 1 | ✅ 実装済 |
-| **SPEC-VSC-009** | 見えている配置のまま、SVG と PNG を選んだ場所に保存する | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | — | 📝 計画 [#29](https://github.com/aztechaz357/mermaid-canvas/issues/29) |
-| **SPEC-VSC-010** | 本物の Mermaid で描いた図を表示し、SVG と PNG で保存する | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | — | 📝 計画 [#29](https://github.com/aztechaz357/mermaid-canvas/issues/29) |
+| **SPEC-VSC-009** | 見えている配置のまま、SVG と PNG を選んだ場所に保存する | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | UT 1、ST 2 | ✅ 実装済 |
+| **SPEC-VSC-010** | 本物の Mermaid で描いた図を表示し、SVG と PNG で保存する | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-VSC-011** | 誤りのある場所に波線を引き、「問題」の一覧に理由を出す。直すか閉じると消す | [REQ-VSC-03](requirements-spec.md#vsc) | 機能 | — | 📝 計画 [#30](https://github.com/aztechaz357/mermaid-canvas/issues/30) |
 
 ## ARCH — 構造と開発

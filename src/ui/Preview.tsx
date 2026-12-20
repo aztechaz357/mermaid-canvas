@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RenderedDiagram } from '../application/diagram-renderer.ts';
-import type { ImageFormat } from './export-image.ts';
+import type { ImageFormat } from '../application/image-file.ts';
 
 type Props = {
   readonly diagram: RenderedDiagram;

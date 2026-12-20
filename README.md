@@ -21,7 +21,7 @@ npm run package
 code --install-extension mermaid-canvas.vsix
 ```
 
-入れたら `.mmd` ファイルを開くと、右に図が出ます。操作は[拡張機能の説明](extension/README.md)にあります。画像の書き出しは、今はブラウザ版だけです。
+入れたら `.mmd` ファイルを開くと、右に図が出ます。操作は[拡張機能の説明](extension/README.md)にあります。
 
 ## 文書
 

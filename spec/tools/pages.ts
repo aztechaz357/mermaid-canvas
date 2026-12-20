@@ -23,7 +23,24 @@ export function siteLink(href: string, source: string, pages: readonly Page[]): 
   return page ? page.path + target.hash : `${BLOB}/${file}${target.hash}`;
 }
 
-export function layout(title: string, body: string, pages: readonly Page[], path: string): string {
+type Heading = { readonly id: string; readonly text: string; readonly depth: number };
+
+const contentsOf = (headings: readonly Heading[]) =>
+  headings.length === 0
+    ? ''
+    : `<details class="toc" open><summary>目次</summary><nav aria-label="目次">${headings
+        .map(
+          ({ id, text, depth }) => `<a class="depth${depth}" href="#${id}">${escapeHtml(text)}</a>`,
+        )
+        .join('')}</nav></details>`;
+
+export function layout(
+  title: string,
+  body: string,
+  pages: readonly Page[],
+  path: string,
+  headings: readonly Heading[] = [],
+): string {
   const links = [{ path: 'index.html', title: 'mermaid-canvas' }, ...pages].map(
     (p) =>
       `<a href="${p.path}"${p.path === path ? ' aria-current="page"' : ''}>${escapeHtml(p.title)}</a>`,
@@ -38,9 +55,12 @@ export function layout(title: string, body: string, pages: readonly Page[], path
   </head>
   <body>
     <header><nav aria-label="文書">${links.join('\n')}</nav></header>
-    <main>
+    <div class="${headings.length > 0 ? 'with-toc' : ''}">
+${contentsOf(headings)}
+<main>
 ${body}
-    </main>
+</main>
+    </div>
   </body>
 </html>
 `;
@@ -54,7 +74,7 @@ export async function renderPage(
   pages: readonly Page[],
   draw: (source: string) => Promise<string>,
 ): Promise<string> {
-  const headings: { id: string; text: string }[] = [];
+  const headings: Heading[] = [];
   const marked = new Marked({
     async: true,
     async walkTokens(token) {
@@ -64,9 +84,10 @@ export async function renderPage(
     },
     renderer: {
       heading({ tokens, depth, text }: Tokens.Heading) {
+        const isListed = depth === 2 || depth === 3;
         const id = `h${headings.length + 1}`;
-        if (depth === 2) headings.push({ id, text });
-        return `<h${depth}${depth === 2 ? ` id="${id}"` : ''}>${this.parser.parseInline(tokens)}</h${depth}>\n`;
+        if (isListed) headings.push({ id, text: text.replaceAll('`', ''), depth });
+        return `<h${depth}${isListed ? ` id="${id}"` : ''}>${this.parser.parseInline(tokens)}</h${depth}>\n`;
       },
       link({ href, tokens }: Tokens.Link) {
         const url = siteLink(href, page.source, pages);
@@ -77,10 +98,5 @@ export async function renderPage(
   const html = (await marked.parse(markdown))
     .replaceAll('<table>', '<div class="table"><table>')
     .replaceAll('</table>', '</table></div>');
-  const contents = headings.map(
-    ({ id, text }) => `<li><a href="#${id}">${escapeHtml(text)}</a></li>`,
-  );
-  // 表題のすぐ後ろに目次を置く
-  const toc = `</h1>\n<ul class="toc">${contents.join('')}</ul>`;
-  return layout(`${page.title} — mermaid-canvas`, html.replace('</h1>', toc), pages, page.path);
+  return layout(`${page.title} — mermaid-canvas`, html, pages, page.path, headings);
 }

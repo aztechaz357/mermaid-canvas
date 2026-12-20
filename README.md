@@ -26,7 +26,9 @@ code --install-extension mermaid-canvas.vsix
 ## 文書
 
 - [要求仕様書](spec/generated/requirements-spec.md)
+- [仕様書](spec/generated/specification.md)
 - [アーキテクチャ設計書](docs/design/architecture-design.md)
+- [テスト設計書](docs/design/test-design.md)
 - [テスト仕様書](spec/generated/test-spec.md)
 - [トレーサビリティマトリクス](spec/generated/traceability-matrix.md)
 - [用語集](GLOSSARY.md)

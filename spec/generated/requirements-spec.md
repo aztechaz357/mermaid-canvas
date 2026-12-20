@@ -5,7 +5,7 @@
 要求 → 理由 → 説明 → 仕様の階層で書く。要求は「できること」、仕様は実装とテストで確かめられる粒度の振る舞いを表す。
 
 - 原本: `spec/usdm/*.yaml`
-- 関連文書: [トレーサビリティマトリクス](traceability-matrix.md)、[テスト仕様書](test-spec.md)、[アーキテクチャ設計書](../../docs/design/architecture-design.md)
+- 関連文書: [仕様書](specification.md)、[トレーサビリティマトリクス](traceability-matrix.md)、[テスト仕様書](test-spec.md)、[アーキテクチャ設計書](../../docs/design/architecture-design.md)
 
 ## 一覧
 

@@ -96,7 +96,7 @@ export function requirementsSpec({ groups }: TraceData): string {
     '要求 → 理由 → 説明 → 仕様の階層で書く。要求は「できること」、仕様は実装とテストで確かめられる粒度の振る舞いを表す。',
     '',
     '- 原本: `spec/usdm/*.yaml`',
-    '- 関連文書: [トレーサビリティマトリクス](traceability-matrix.md)、[テスト仕様書](test-spec.md)、[アーキテクチャ設計書](../../docs/design/architecture-design.md)',
+    '- 関連文書: [仕様書](specification.md)、[トレーサビリティマトリクス](traceability-matrix.md)、[テスト仕様書](test-spec.md)、[アーキテクチャ設計書](../../docs/design/architecture-design.md)',
     '',
     '## 一覧',
     '',
@@ -117,6 +117,49 @@ const levelOf = (id: string) => id.split('-')[0] ?? '';
 const specLinks = (ids: readonly string[]) =>
   ids.map((id) => `[${id}](traceability-matrix.md#${id.toLowerCase()})`).join('<br>');
 
+export function specification(data: TraceData): string {
+  const { groups, tests } = data;
+  const methods = (id: string) =>
+    LEVELS.flatMap(([level]) => {
+      const ids = tests.filter((t) => levelOf(t.id) === level && t.specs.includes(id));
+      return ids.length > 0 ? [`${level} ${unique(ids.map((t) => t.id)).length}`] : [];
+    }).join('、') || '—';
+  const parameters = groups.flatMap((g) =>
+    (g.parameters ?? []).map((p) => [`\`${p.name}\``, String(p.value), p.unit, p.text, g.group]),
+  );
+  return [
+    NOTICE,
+    '',
+    '# 仕様書 — mermaid-canvas',
+    '',
+    '[要求仕様書](requirements-spec.md)の仕様を 1 件ずつ取り出し、上位の要求・種別・検証の方法をまとめる。',
+    '',
+    '- **種別**: 「機能」は、実装とテストの両方が必要。「制約」は構造や性質の決まりで、テストだけが必要',
+    '- **検証**: 確かめているテストの ID の数。レベルの意味は[テスト設計書](../../docs/design/test-design.md)にある',
+    '',
+    '## 定数',
+    '',
+    ...table(['名前', '値', '単位', '内容', 'グループ'], parameters),
+    ...groups.flatMap((g) => [
+      '',
+      `## ${g.group} — ${g.title}`,
+      '',
+      ...table(
+        ['仕様', '内容', '上位の要求', '種別', '検証', '状態'],
+        allSpecs([g]).map(({ spec, requirement, parentId }) => [
+          `**${spec.id}**`,
+          textOf(spec, g),
+          `[${parentId}](requirements-spec.md#${g.group.toLowerCase()})`,
+          spec.kind ? '制約' : '機能',
+          methods(spec.id),
+          statusOf(requirement),
+        ]),
+      ),
+    ]),
+    '',
+  ].join('\n');
+}
+
 /** 値を変えて繰り返すテストの名前から、値の入る場所の記号を除く。 */
 const nameOf = (detail: string) =>
   /^%\w$/.test(detail) ? '値を変えて繰り返す確認' : detail.replaceAll(/%\w/g, '…');
@@ -130,7 +173,7 @@ export function testSpec({ tests }: TraceData): string {
     '',
     '# テスト仕様書 — mermaid-canvas',
     '',
-    '失敗するテストを先に書き、それを通す形で実装する。テストの名前が、確かめる条件と期待する結果を表す。手順はリンク先のテストコードにある。',
+    'テストの一覧。名前が、確かめる条件と期待する結果を表す。手順はリンク先のテストコードにある。分け方・環境・技法・合格の基準は[テスト設計書](../../docs/design/test-design.md)にある。',
     '',
     '- 関連文書: [要求仕様書](requirements-spec.md)、[トレーサビリティマトリクス](traceability-matrix.md)',
     '',
@@ -142,15 +185,6 @@ export function testSpec({ tests }: TraceData): string {
     ),
     '',
     '同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。',
-    '',
-    '## 自動では確かめていないこと',
-    '',
-    '- Windows のファイル選択画面を通した「開く」「保存」。テストでは、選択画面の代わりになる部品を使う',
-    '- Chrome 以外のブラウザと、Mac での動き',
-    '',
-    '## 合格の基準',
-    '',
-    '`just all` と `just e2e-vscode` がすべて通ること。CI でも同じものを動かす。',
     ...LEVELS.flatMap(([level, name]) => [
       '',
       `## ${name}（${level}）`,
@@ -171,6 +205,9 @@ export function testSpec({ tests }: TraceData): string {
   ].join('\n');
 }
 
+const MODULES = ['domain', 'application', 'adapters', 'ui', 'vscode', 'spec'] as const;
+const moduleOf = (file: string) => file.replace(/^src\//, '').split('/')[0];
+
 export function traceabilityMatrix(data: TraceData): string {
   const { groups, tests, code } = data;
   const placed = allSpecs(groups);
@@ -178,7 +215,11 @@ export function traceabilityMatrix(data: TraceData): string {
   const needsCode = done.filter((p) => p.spec.kind !== 'constraint');
   const verifying = (id: string) => tests.filter((t) => t.specs.includes(id));
   const implementing = (id: string) => code.filter((c) => c.specs.includes(id));
-  const levels = LEVELS.map(([level]) => level);
+  const levels = LEVELS.map(([level]) => level).filter((l) =>
+    tests.some((t) => levelOf(t.id) === l),
+  );
+  const modules = MODULES.filter((m) => code.some((c) => moduleOf(c.file) === m));
+  const mark = (sign: string, n: number) => (n > 0 ? `${sign}${n}` : '');
   const files = unique(code.map((c) => c.file)).sort();
   return [
     NOTICE,
@@ -235,17 +276,20 @@ export function traceabilityMatrix(data: TraceData): string {
       ),
     ]),
     '',
-    '## 3. 仕様 × テストレベル',
+    '## 3. 仕様 × モジュール（XDDP 形式）',
     '',
-    '数字は、その仕様を検証するテストの ID の数。',
+    '●は実装、○はテスト。数字は、印の付いた宣言とテストの ID の数。仕様を変えるときは行を横に見て影響するモジュールを、モジュールを変えるときは列を縦に見て確かめ直す仕様を探す。',
     '',
     ...table(
-      ['仕様', ...levels],
+      ['仕様', ...modules, ...levels],
       done.map(({ spec }) => [
         `[${spec.id}](#${spec.id.toLowerCase()})`,
+        ...modules.map((m) =>
+          mark('●', implementing(spec.id).filter((c) => moduleOf(c.file) === m).length),
+        ),
         ...levels.map((level) => {
-          const ids = verifying(spec.id).filter((t) => levelOf(t.id) === level);
-          return String(unique(ids.map((t) => t.id)).length || '');
+          const ids = verifying(spec.id).map((t) => t.id);
+          return mark('○', unique(ids.filter((id) => levelOf(id) === level)).length);
         }),
       ]),
     ),

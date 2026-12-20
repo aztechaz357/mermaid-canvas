@@ -13,7 +13,7 @@
 |---|---|---|
 | 実装済みの仕様 → テスト | 62 | 62 |
 | 実装済みの仕様 → 実装（制約を除く） | 59 | 59 |
-| テスト → 仕様 | 116 | 116 |
+| テスト → 仕様 | 117 | 117 |
 | 計画中の仕様 | 3 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -120,77 +120,77 @@
 | 要求 | 仕様 | 実装 | テスト | 状態 |
 |---|---|---|---|---|
 | [REQ-ARCH-01](requirements-spec.md#arch) | <a id="spec-arch-001"></a>**SPEC-ARCH-001** 層の依存は、設計書 6.2 の向きだけにする | — | [SA-LAYER](../../tests/static/layers.test.ts) | ✅ |
-| [REQ-ARCH-02](requirements-spec.md#arch) | <a id="spec-arch-002"></a>**SPEC-ARCH-002** つながりの抜けと食い違いを見つけたら、失敗させる | [findProblems](../../spec/tools/trace.ts) | [UT-TRACE](../../tests/trace/trace.test.ts) | ✅ |
+| [REQ-ARCH-02](requirements-spec.md#arch) | <a id="spec-arch-002"></a>**SPEC-ARCH-002** つながりの抜けと食い違いを見つけたら、失敗させる | [findProblems](../../spec/tools/trace.ts) | [UT-DOC](../../tests/trace/documents.test.ts)<br>[UT-TRACE](../../tests/trace/trace.test.ts) | ✅ |
 | [REQ-ARCH-02](requirements-spec.md#arch) | <a id="spec-arch-003"></a>**SPEC-ARCH-003** 要求仕様書・設計書・テスト仕様書・マトリクス・カバレッジを、1 つのサイトからたどれる | [renderPage](../../spec/tools/pages.ts) | [UT-PAGE](../../tests/trace/pages.test.ts) | ✅ |
 
-## 3. 仕様 × テストレベル
+## 3. 仕様 × モジュール（XDDP 形式）
 
-数字は、その仕様を検証するテストの ID の数。
+●は実装、○はテスト。数字は、印の付いた宣言とテストの ID の数。仕様を変えるときは行を横に見て影響するモジュールを、モジュールを変えるときは列を縦に見て確かめ直す仕様を探す。
 
-| 仕様 | UT | IT | ST | SA |
-|---|---|---|---|---|
-| [SPEC-VIEW-001](#spec-view-001) |  |  | 1 |  |
-| [SPEC-VIEW-002](#spec-view-002) |  | 1 |  |  |
-| [SPEC-VIEW-003](#spec-view-003) |  | 1 |  |  |
-| [SPEC-VIEW-004](#spec-view-004) |  |  | 1 |  |
-| [SPEC-VIEW-005](#spec-view-005) |  |  | 1 |  |
-| [SPEC-VIEW-006](#spec-view-006) |  | 2 | 1 |  |
-| [SPEC-VIEW-007](#spec-view-007) |  | 1 |  |  |
-| [SPEC-VIEW-008](#spec-view-008) | 2 |  |  |  |
-| [SPEC-VIEW-009](#spec-view-009) |  |  | 1 |  |
-| [SPEC-VIEW-010](#spec-view-010) |  |  | 1 |  |
-| [SPEC-VIEW-011](#spec-view-011) | 1 |  | 2 |  |
-| [SPEC-VIEW-012](#spec-view-012) |  | 1 | 1 |  |
-| [SPEC-VIEW-013](#spec-view-013) | 1 |  | 1 |  |
-| [SPEC-VIEW-014](#spec-view-014) |  |  | 2 |  |
-| [SPEC-EDIT-001](#spec-edit-001) |  | 1 | 1 |  |
-| [SPEC-EDIT-002](#spec-edit-002) |  |  | 4 |  |
-| [SPEC-EDIT-003](#spec-edit-003) |  |  | 1 |  |
-| [SPEC-EDIT-004](#spec-edit-004) |  | 1 | 3 |  |
-| [SPEC-EDIT-005](#spec-edit-005) |  | 2 | 1 |  |
-| [SPEC-EDIT-006](#spec-edit-006) |  | 1 | 1 |  |
-| [SPEC-EDIT-007](#spec-edit-007) |  | 2 | 2 |  |
-| [SPEC-EDIT-008](#spec-edit-008) |  |  | 1 |  |
-| [SPEC-EDIT-009](#spec-edit-009) |  |  | 5 |  |
-| [SPEC-EDIT-010](#spec-edit-010) |  | 1 | 3 |  |
-| [SPEC-EDIT-011](#spec-edit-011) |  |  | 1 |  |
-| [SPEC-EDIT-012](#spec-edit-012) |  |  | 3 |  |
-| [SPEC-EDIT-013](#spec-edit-013) |  | 2 | 3 |  |
-| [SPEC-MOVE-001](#spec-move-001) |  | 1 | 3 |  |
-| [SPEC-MOVE-002](#spec-move-002) | 1 | 1 | 1 |  |
-| [SPEC-MOVE-003](#spec-move-003) | 1 |  | 1 |  |
-| [SPEC-MOVE-004](#spec-move-004) |  |  | 1 |  |
-| [SPEC-MOVE-005](#spec-move-005) |  | 2 | 1 |  |
-| [SPEC-MOVE-006](#spec-move-006) |  | 1 | 2 |  |
-| [SPEC-HIST-001](#spec-hist-001) |  |  | 9 |  |
-| [SPEC-HIST-002](#spec-hist-002) |  |  | 1 |  |
-| [SPEC-FILE-001](#spec-file-001) |  |  | 2 |  |
-| [SPEC-FILE-002](#spec-file-002) | 1 |  | 1 |  |
-| [SPEC-FILE-003](#spec-file-003) |  |  | 1 |  |
-| [SPEC-FILE-004](#spec-file-004) |  |  | 2 |  |
-| [SPEC-FILE-005](#spec-file-005) |  |  | 1 |  |
-| [SPEC-FILE-006](#spec-file-006) |  |  | 1 |  |
-| [SPEC-FILE-007](#spec-file-007) |  |  | 1 |  |
-| [SPEC-FILE-008](#spec-file-008) |  |  | 2 |  |
-| [SPEC-EXPORT-001](#spec-export-001) | 1 |  | 4 |  |
-| [SPEC-EXPORT-002](#spec-export-002) |  |  | 1 |  |
-| [SPEC-EXPORT-003](#spec-export-003) |  |  | 1 |  |
-| [SPEC-EXPORT-004](#spec-export-004) |  | 1 | 1 |  |
-| [SPEC-EXPORT-005](#spec-export-005) |  |  | 1 |  |
-| [SPEC-EXPORT-006](#spec-export-006) |  | 1 | 1 |  |
-| [SPEC-EXPORT-007](#spec-export-007) |  |  | 1 |  |
-| [SPEC-EXPORT-008](#spec-export-008) |  |  | 1 |  |
-| [SPEC-VSC-001](#spec-vsc-001) |  |  | 1 |  |
-| [SPEC-VSC-002](#spec-vsc-002) |  |  | 1 |  |
-| [SPEC-VSC-003](#spec-vsc-003) |  |  | 2 |  |
-| [SPEC-VSC-004](#spec-vsc-004) |  |  | 1 |  |
-| [SPEC-VSC-005](#spec-vsc-005) |  |  | 3 |  |
-| [SPEC-VSC-006](#spec-vsc-006) |  |  | 1 |  |
-| [SPEC-VSC-007](#spec-vsc-007) |  |  | 1 |  |
-| [SPEC-VSC-008](#spec-vsc-008) | 1 |  |  |  |
-| [SPEC-ARCH-001](#spec-arch-001) |  |  |  | 1 |
-| [SPEC-ARCH-002](#spec-arch-002) | 1 |  |  |  |
-| [SPEC-ARCH-003](#spec-arch-003) | 1 |  |  |  |
+| 仕様 | domain | application | adapters | ui | vscode | spec | UT | IT | ST | SA |
+|---|---|---|---|---|---|---|---|---|---|---|
+| [SPEC-VIEW-001](#spec-view-001) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-VIEW-002](#spec-view-002) |  |  | ●1 |  |  |  |  | ○1 |  |  |
+| [SPEC-VIEW-003](#spec-view-003) |  |  | ●1 |  |  |  |  | ○1 |  |  |
+| [SPEC-VIEW-004](#spec-view-004) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-VIEW-005](#spec-view-005) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-VIEW-006](#spec-view-006) |  |  | ●2 |  |  |  |  | ○2 | ○1 |  |
+| [SPEC-VIEW-007](#spec-view-007) |  |  | ●1 |  |  |  |  | ○1 |  |  |
+| [SPEC-VIEW-008](#spec-view-008) |  | ●2 |  | ●1 |  |  | ○2 |  |  |  |
+| [SPEC-VIEW-009](#spec-view-009) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-VIEW-010](#spec-view-010) |  |  |  |  |  |  |  |  | ○1 |  |
+| [SPEC-VIEW-011](#spec-view-011) |  | ●1 |  | ●1 |  |  | ○1 |  | ○2 |  |
+| [SPEC-VIEW-012](#spec-view-012) |  |  | ●1 | ●2 |  |  |  | ○1 | ○1 |  |
+| [SPEC-VIEW-013](#spec-view-013) |  | ●1 |  |  |  |  | ○1 |  | ○1 |  |
+| [SPEC-VIEW-014](#spec-view-014) |  |  |  |  |  |  |  |  | ○2 |  |
+| [SPEC-EDIT-001](#spec-edit-001) | ●2 |  |  | ●1 |  |  |  | ○1 | ○1 |  |
+| [SPEC-EDIT-002](#spec-edit-002) |  |  |  | ●1 |  |  |  |  | ○4 |  |
+| [SPEC-EDIT-003](#spec-edit-003) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-EDIT-004](#spec-edit-004) | ●1 |  |  | ●1 |  |  |  | ○1 | ○3 |  |
+| [SPEC-EDIT-005](#spec-edit-005) | ●1 |  |  | ●1 |  |  |  | ○2 | ○1 |  |
+| [SPEC-EDIT-006](#spec-edit-006) | ●1 |  |  |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-EDIT-007](#spec-edit-007) | ●1 |  |  | ●1 |  |  |  | ○2 | ○2 |  |
+| [SPEC-EDIT-008](#spec-edit-008) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-EDIT-009](#spec-edit-009) |  |  |  | ●1 |  |  |  |  | ○5 |  |
+| [SPEC-EDIT-010](#spec-edit-010) | ●1 |  |  |  |  |  |  | ○1 | ○3 |  |
+| [SPEC-EDIT-011](#spec-edit-011) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-EDIT-012](#spec-edit-012) |  |  |  | ●1 |  |  |  |  | ○3 |  |
+| [SPEC-EDIT-013](#spec-edit-013) | ●1 | ●1 |  | ●1 |  |  |  | ○2 | ○3 |  |
+| [SPEC-MOVE-001](#spec-move-001) | ●1 |  |  | ●1 |  |  |  | ○1 | ○3 |  |
+| [SPEC-MOVE-002](#spec-move-002) |  | ●1 | ●1 |  |  |  | ○1 | ○1 | ○1 |  |
+| [SPEC-MOVE-003](#spec-move-003) |  | ●1 |  | ●1 |  |  | ○1 |  | ○1 |  |
+| [SPEC-MOVE-004](#spec-move-004) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-MOVE-005](#spec-move-005) | ●1 |  |  | ●1 |  |  |  | ○2 | ○1 |  |
+| [SPEC-MOVE-006](#spec-move-006) | ●1 |  |  |  |  |  |  | ○1 | ○2 |  |
+| [SPEC-HIST-001](#spec-hist-001) |  |  |  | ●2 |  |  |  |  | ○9 |  |
+| [SPEC-HIST-002](#spec-hist-002) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-FILE-001](#spec-file-001) |  |  | ●1 | ●1 |  |  |  |  | ○2 |  |
+| [SPEC-FILE-002](#spec-file-002) |  | ●2 |  |  |  |  | ○1 |  | ○1 |  |
+| [SPEC-FILE-003](#spec-file-003) |  |  | ●1 |  |  |  |  |  | ○1 |  |
+| [SPEC-FILE-004](#spec-file-004) |  |  |  | ●1 |  |  |  |  | ○2 |  |
+| [SPEC-FILE-005](#spec-file-005) |  |  | ●1 | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-FILE-006](#spec-file-006) |  |  | ●1 |  |  |  |  |  | ○1 |  |
+| [SPEC-FILE-007](#spec-file-007) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-FILE-008](#spec-file-008) |  |  | ●1 | ●1 |  |  |  |  | ○2 |  |
+| [SPEC-EXPORT-001](#spec-export-001) |  | ●1 |  | ●1 |  |  | ○1 |  | ○4 |  |
+| [SPEC-EXPORT-002](#spec-export-002) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-EXPORT-003](#spec-export-003) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-EXPORT-004](#spec-export-004) |  |  | ●1 | ●1 |  |  |  | ○1 | ○1 |  |
+| [SPEC-EXPORT-005](#spec-export-005) |  |  |  | ●2 |  |  |  |  | ○1 |  |
+| [SPEC-EXPORT-006](#spec-export-006) |  |  | ●1 | ●1 |  |  |  | ○1 | ○1 |  |
+| [SPEC-EXPORT-007](#spec-export-007) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-EXPORT-008](#spec-export-008) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-VSC-001](#spec-vsc-001) |  |  |  |  | ●2 |  |  |  | ○1 |  |
+| [SPEC-VSC-002](#spec-vsc-002) |  |  |  |  | ●2 |  |  |  | ○1 |  |
+| [SPEC-VSC-003](#spec-vsc-003) |  |  |  |  | ●1 |  |  |  | ○2 |  |
+| [SPEC-VSC-004](#spec-vsc-004) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-VSC-005](#spec-vsc-005) |  | ●2 |  | ●1 |  |  |  |  | ○3 |  |
+| [SPEC-VSC-006](#spec-vsc-006) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-VSC-007](#spec-vsc-007) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-VSC-008](#spec-vsc-008) |  | ●2 |  |  |  |  | ○1 |  |  |  |
+| [SPEC-ARCH-001](#spec-arch-001) |  |  |  |  |  |  |  |  |  | ○1 |
+| [SPEC-ARCH-002](#spec-arch-002) |  |  |  |  |  | ●1 | ○2 |  |  |  |
+| [SPEC-ARCH-003](#spec-arch-003) |  |  |  |  |  | ●1 | ○1 |  |  |  |
 
 ## 4. 実装 → 仕様
 

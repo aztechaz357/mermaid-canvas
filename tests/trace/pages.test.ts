@@ -25,7 +25,7 @@ describe('UT-PAGE 文書をサイトのページにする', () => {
     const markdown = '# 表題\n\n## 節 <1>\n\n```mermaid\nflowchart TD\n```\n\n```ts\na < b\n```\n';
     const html = await renderPage(markdown, target, pages, async (s) => `<svg>${s.trim()}</svg>`);
     expect(html).toContain('<div class="diagram"><svg>flowchart TD</svg></div>');
-    expect(html).toContain('<a href="#h1">節 &lt;1>');
+    expect(html).toContain('<a class="depth2" href="#h1">節 &lt;1>');
     expect(html).toContain('a &lt; b');
     expect(html).toContain('<a href="a.html" aria-current="page">');
   });

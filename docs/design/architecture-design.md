@@ -4,7 +4,7 @@
 |---|---|
 | 状態 | **決定（2026-12-20）。8 章の順に実装する** |
 | 対象 | `mermaid-canvas`（ブラウザ版と、VS Code の拡張機能。最初はフローチャートだけ） |
-| 関連文書 | [要求仕様書](../../spec/generated/requirements-spec.md)、[テスト仕様書](../../spec/generated/test-spec.md)、[トレーサビリティマトリクス](../../spec/generated/traceability-matrix.md)、[用語集](../../GLOSSARY.md) |
+| 関連文書 | [要求仕様書](../../spec/generated/requirements-spec.md)、[仕様書](../../spec/generated/specification.md)、[テスト設計書](test-design.md)、[テスト仕様書](../../spec/generated/test-spec.md)、[トレーサビリティマトリクス](../../spec/generated/traceability-matrix.md)、[用語集](../../GLOSSARY.md) |
 
 ## 1. 目的
 
@@ -293,6 +293,8 @@ flowchart LR
 
 ## 7. テストの方針
 
+くわしくは[テスト設計書](test-design.md)に書く。
+
 1 つの受入条件につき、失敗するテストを先に書き、通してから整理する。
 
 | 接頭辞 | 対象 | 道具 |
@@ -316,7 +318,7 @@ flowchart LR
     Y["spec/usdm/*.yaml<br>要求・理由・仕様"] --> T["spec/tools/generate.ts"]
     C["コードの印<br>@trace・@verifies"] --> T
     L["Vitest と Playwright の<br>テスト一覧"] --> T
-    T --> D["要求仕様書・テスト仕様書<br>トレーサビリティマトリクス"]
+    T --> D["要求仕様書・仕様書・テスト仕様書<br>トレーサビリティマトリクス"]
     T --> K["抜けと食い違いの検査<br>（CI で失敗させる）"]
     D --> S["サイト（dist-site）"]
     V["カバレッジ・ブラウザ版"] --> S

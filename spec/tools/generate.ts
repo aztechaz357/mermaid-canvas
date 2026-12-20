@@ -4,7 +4,7 @@ import { globSync, readFileSync, writeFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { parse } from 'yaml';
-import { requirementsSpec, testSpec, traceabilityMatrix } from './documents.ts';
+import { requirementsSpec, specification, testSpec, traceabilityMatrix } from './documents.ts';
 import {
   allSpecs,
   findProblems,
@@ -114,6 +114,7 @@ const problems = findProblems(data);
 const isCheck = process.argv.includes('--check');
 for (const [name, make] of Object.entries({
   'requirements-spec.md': requirementsSpec,
+  'specification.md': specification,
   'test-spec.md': testSpec,
   'traceability-matrix.md': traceabilityMatrix,
 })) {

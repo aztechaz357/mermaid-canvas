@@ -15,16 +15,28 @@ const pages: readonly Page[] = [
     summary: '何のために、何ができるのか。要求 → 理由 → 仕様の順に書く（USDM）。',
   },
   {
+    source: 'spec/generated/specification.md',
+    path: 'specification.html',
+    title: '仕様書',
+    summary: '仕様ごとの定数・種別・検証の方法。',
+  },
+  {
     source: 'docs/design/architecture-design.md',
     path: 'architecture-design.html',
     title: 'アーキテクチャ設計書',
     summary: '構造と、そう決めた理由。',
   },
   {
+    source: 'docs/design/test-design.md',
+    path: 'test-design.html',
+    title: 'テスト設計書',
+    summary: 'どこで何をどう確かめるか。自動で確かめられないことも書く。',
+  },
+  {
     source: 'spec/generated/test-spec.md',
     path: 'test-spec.html',
     title: 'テスト仕様書',
-    summary: 'テストの一覧と、それぞれが確かめる仕様。自動で確かめていないことも書く。',
+    summary: 'テストの一覧と、それぞれが確かめる仕様。',
   },
   {
     source: 'spec/generated/traceability-matrix.md',
@@ -73,7 +85,7 @@ write(
     'mermaid-canvas',
     `<h1>mermaid-canvas</h1>
 <p>Mermaid のフローチャートを、コードと図の両方から編集するエディタ。ブラウザ版と VS Code の拡張機能がある。</p>
-<p><a href="app/index.html">ブラウザ版を開く</a>　<a href="https://github.com/aztechaz357/mermaid-canvas">GitHub</a></p>
+<p class="actions"><a class="primary" href="app/index.html">ブラウザ版を開く</a><a href="https://github.com/aztechaz357/mermaid-canvas">GitHub</a><a href="https://github.com/aztechaz357/mermaid-canvas/issues">Issue</a></p>
 <h2>文書</h2>
 <dl>
 ${pages.map((p) => entry(p.path, p.title, p.summary)).join('\n')}

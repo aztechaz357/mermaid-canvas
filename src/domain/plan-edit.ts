@@ -1,5 +1,5 @@
 import { appendLine } from './append-line.ts';
-import { ONLY_RELATIONS, planClassEdit } from './class-edit.ts';
+import { ONLY_MEMBERS, ONLY_RELATIONS, planClassEdit } from './class-edit.ts';
 import type {
   Activation,
   FlowEdge,
@@ -53,6 +53,8 @@ export type GraphOperation =
       readonly nodeIds: readonly string[];
       readonly edgeIds: readonly string[];
       readonly noteIds?: readonly string[];
+      /** クラス図の属性と操作 */
+      readonly memberIds?: readonly string[];
     }
   /** `label` はシーケンス図のメッセージの文字。ほかの図では使わない */
   | {
@@ -72,7 +74,13 @@ export type GraphOperation =
   /** シーケンス図で、メッセージを 1 つ上（-1）か下（1）へ動かす */
   | { readonly kind: 'moveMessage'; readonly edgeId: string; readonly by: -1 | 1 }
   /** シーケンス図で、参加者を左から `to` 番目（0 から）に動かす */
-  | { readonly kind: 'moveParticipant'; readonly nodeId: string; readonly to: number };
+  | { readonly kind: 'moveParticipant'; readonly nodeId: string; readonly to: number }
+  /** クラス図で、属性か操作を足す。`text` は本文に書く行 */
+  | { readonly kind: 'addMember'; readonly nodeId: string; readonly text: string }
+  /** クラス図で、属性か操作の行を書き換える */
+  | { readonly kind: 'editMember'; readonly memberId: string; readonly text: string }
+  /** クラス図で、属性か操作を、同じ種類の中で 1 つ上（-1）か下（1）へ動かす */
+  | { readonly kind: 'moveMember'; readonly memberId: string; readonly by: -1 | 1 };
 
 /** GUI から足せる形。 */
 export type WritableShape = Exclude<
@@ -272,6 +280,10 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
       return connect(source, graph, op.from, op.to);
     case 'setRelation':
       return refuse(ONLY_RELATIONS);
+    case 'addMember':
+    case 'editMember':
+    case 'moveMember':
+      return refuse(ONLY_MEMBERS);
     case 'wrapNodes':
     case 'removeFrame':
     case 'relabelFrame':

@@ -1,6 +1,6 @@
 import { endsTooSoon, openTurns, withActivation } from './activation.ts';
 import { appendLine, lineEndAt } from './append-line.ts';
-import { ONLY_RELATIONS } from './class-edit.ts';
+import { ONLY_MEMBERS, ONLY_RELATIONS } from './class-edit.ts';
 import type { FlowEdge, FlowGraph, FlowNode, SequenceDetails, SequenceStatement } from './graph.ts';
 import { encodeSequenceLabel, normalizeLabel } from './label.ts';
 import { type AddNote, EMPTY_NOTE, hasNotes, MISSING_NOTE, planNoteLabel } from './note-edit.ts';
@@ -383,6 +383,10 @@ export function planSequenceEdit(
     case 'wrapNodes':
     case 'setRelation':
       return refuse(ONLY_RELATIONS);
+    case 'addMember':
+    case 'editMember':
+    case 'moveMember':
+      return refuse(ONLY_MEMBERS);
     case 'moveNode':
       return refuse(
         text(

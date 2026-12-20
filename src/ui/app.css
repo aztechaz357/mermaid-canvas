@@ -497,3 +497,39 @@ main.embedded > section {
   stroke: #4a5bb0;
   stroke-width: 3;
 }
+
+/* 属性と操作の行は、押して選べる */
+.class-rows .class-member {
+  pointer-events: all;
+  cursor: pointer;
+  outline: none;
+}
+
+.toolbar button[aria-pressed="true"] {
+  border-color: #6a6fdc;
+  background: #e4e7fb;
+}
+
+.member-hit {
+  fill: transparent;
+  rx: 3px;
+}
+
+.class-member:hover .member-hit {
+  fill: #e4e7fb;
+}
+
+.class-member.selected .member-hit {
+  fill: #c9d0f7;
+}
+
+.member-field {
+  position: absolute;
+  right: 4px;
+  left: 4px;
+  text-align: left;
+}
+
+.member-field .label-field {
+  width: 100%;
+}

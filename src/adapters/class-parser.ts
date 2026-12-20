@@ -13,6 +13,7 @@ import type {
   LabelPlace,
   NodePosition,
   Note,
+  Range,
 } from '../domain/graph.ts';
 import { text } from '../domain/text.ts';
 import { copyRange, lockedLabel, lockedNote, toNoteLabel, toPlainLabel } from './mermaid-text.ts';
@@ -21,6 +22,29 @@ type Result = ReturnType<typeof parseClass>;
 type Statement = Result['ast']['children'][number];
 type ClassNode = Result['model']['classes'][number];
 type Relation = Extract<Statement, { type: 'Relation' }>;
+type ClassStmt = Extract<Statement, { type: 'Class' }>;
+
+/** 本文に書いた属性と操作の行と、`A : +x` と書いたときの文の全体。 */
+type Lines = ReadonlyMap<string, { written: string; range: Range; statement: Range | null }>;
+
+// @trace SPEC-CLASS-009
+function linesIn(source: string, statements: readonly Statement[]): Lines {
+  const lines = new Map<string, { written: string; range: Range; statement: Range | null }>();
+  // 解析器の `text` は文字参照を戻してあるので、本文から切り出す
+  const add = ({ id, range }: { id: string; range: Range }, statement: Range | null) => {
+    const written = source.slice(range.start, range.end).trim();
+    lines.set(id, { written, range: copyRange(range), statement });
+  };
+  const read = (all: readonly Statement[]) => {
+    for (const s of all) {
+      if (s.type === 'Class') for (const m of s.children) add(m, null);
+      if (s.type === 'MemberStatement' && s.children[1]) add(s.children[1], copyRange(s.range));
+      if (s.type === 'Namespace') read(s.children);
+    }
+  };
+  read(statements);
+  return lines;
+}
 
 const NOWHERE: NodePosition = { value: null, blocks: [], mixed: false };
 const LOOKS = { '': 'normal', '*': 'italic', $: 'underline' } as const;
@@ -42,21 +66,34 @@ function readGenerics(written: string): string {
   return isPaired && depth === 0 ? replaced : written;
 }
 
-function toMember(m: Member): ClassMember {
+const NO_LINE = { written: '', range: { start: 0, end: 0 }, statement: null };
+
+function toMember(m: Member & { readonly ast?: string }, lines: Lines): ClassMember {
   const parameters = m.kind === 'method' ? `(${m.parameters})` : '';
   const result = m.returnType ? ` : ${m.returnType}` : '';
   const shown = toPlainLabel(readGenerics(m.name.trim() + parameters + result));
-  return { text: m.visibility + shown, look: LOOKS[m.classifier] };
+  const id = m.ast ?? '';
+  return {
+    id,
+    text: m.visibility + shown,
+    look: LOOKS[m.classifier],
+    ...(lines.get(id) ?? NO_LINE),
+  };
 }
 
 type BoxParts = Pick<ClassNode, 'annotations' | 'type' | 'attributes' | 'methods'>;
 
-const toBox = (c: BoxParts): ClassBox => ({
+const toBox = (c: BoxParts, lines: Lines = new Map()): ClassBox => ({
   annotation: toPlainLabel(c.annotations[0] ?? ''),
   type: toPlainLabel(c.type),
-  attributes: c.attributes.map(toMember),
-  methods: c.methods.map(toMember),
+  attributes: c.attributes.map((m) => toMember(m, lines)),
+  methods: c.methods.map((m) => toMember(m, lines)),
 });
+
+const bodyOf = (s: ClassStmt) =>
+  s.bodyRange
+    ? { range: copyRange(s.bodyRange), members: s.children.map((m) => copyRange(m.range)) }
+    : null;
 
 /** `style A` や `cssClass "A,B"` の、ID の並び。 */
 const REFERENCE = /^(?:style|click|link|callback|cssClass)\s+"?([^\s",]+(?:\s*,\s*[^\s",]+)*)/;
@@ -115,7 +152,7 @@ function readStatements(
           const range = copyRange(s.nameRange);
           const mention = { id: s.classId, range, idRange: range };
           const label = s.label ? copyRange(s.label.range) : null;
-          return [{ ...base, kind: 'class', mention, label }];
+          return [{ ...base, kind: 'class', mention, label, body: bodyOf(s) }];
         }
         case 'Relation': {
           const [from, to] = s.children.map(toMention);
@@ -200,12 +237,13 @@ function toEdges({ model, ast }: Result): FlowEdge[] {
   });
 }
 
-/** 書き換えても変わらないはずの、クラスの性質。 */
+/** 書き換えても変わらないはずの、クラスの性質。属性と操作は、操作によって変わるので別に見る */
 function toTrait(c: BoxParts & Partial<ClassNode>): string {
+  const { annotation, type } = toBox(c);
   return JSON.stringify([
     c.parent ?? '',
     c.annotations,
-    toBox(c),
+    [annotation, type],
     (c.classes ?? []).filter((name) => name !== 'default'),
     c.styles ?? [],
     [c.link ?? '', c.linkTarget ?? '', c.tooltip ?? ''],
@@ -218,6 +256,7 @@ function toGraph(source: string, result: Result): FlowGraph {
   const statements = readStatements(source, result, notes);
   const mentions = statements.flatMap(mentionsIn);
   const mentionsOf = (id: string) => mentions.filter((m) => m.id === id);
+  const lines = linesIn(source, ast.children);
   const frames = outerFirst(
     model.namespaces.map(
       (n): Frame => ({
@@ -238,7 +277,7 @@ function toGraph(source: string, result: Result): FlowGraph {
       labelPlace: toLabelPlace(c, statements),
       position: NOWHERE,
       mentions: mentionsOf(c.id),
-      classBox: toBox(c),
+      classBox: toBox(c, lines),
     }),
   );
   const interfaces = model.interfaces.map((i): FlowNode => {

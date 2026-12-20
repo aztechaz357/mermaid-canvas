@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.9.0
+
+- Attributes and methods of class diagrams can be added, rewritten and deleted from the diagram, where they are written: inside `class A { … }` or in `A : +x`
+- Select an attribute or method to change its visibility (`+`, `-`, `#`, `~`), abstract, static and order with buttons
+
 ## 0.8.0
 
 - Notes of state, sequence and class diagrams are shown in the same places and colors as in Mermaid, and in exported images

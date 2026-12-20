@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { addedMemberId } from '../application/class-edit-check.ts';
 import { type DiagramParser, hasErrors } from '../application/diagram-parser.ts';
 import { nextView, unsupportedNotes } from '../application/diagram-view.ts';
 import { isExpectedEdit, isGroupEdit } from '../application/edit-check.ts';
@@ -26,6 +27,7 @@ import { measureGraph } from './measure.ts';
 const UPDATE_DELAY_MS = 150;
 
 function labelOperation({ kind, id }: LabelTarget, label: string): GraphOperation {
+  if (kind === 'member') return { kind: 'editMember', memberId: id, text: label };
   if (kind === 'frame') return { kind: 'relabelFrame', frameId: id, label };
   if (kind === 'note') return { kind: 'relabelNote', noteId: id, label };
   return kind === 'node'
@@ -44,8 +46,19 @@ function shownLabel(
       : frames.find((f) => f.id === id);
     return frame?.title ?? '';
   }
+  if (kind === 'member') return memberOf(nodes, id)?.member.written ?? '';
   const items = { node: nodes, edge: edges, note: notes }[kind];
   return [...items].find((e) => e.id === id)?.label ?? '';
+}
+
+/** 属性か操作と、同じ種類の並び。 */
+function memberOf(nodes: FlowGraph['nodes'], id: string) {
+  for (const n of nodes)
+    for (const list of n.classBox ? [n.classBox.attributes, n.classBox.methods] : []) {
+      const member = list.find((m) => m.id === id);
+      if (member) return { member, list };
+    }
+  return undefined;
 }
 
 /** 新しい枠と区切りの文字。 */
@@ -188,6 +201,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
         nodeIds: idsOf('node'),
         edgeIds: idsOf('edge'),
         noteIds: idsOf('note'),
+        memberIds: idsOf('member'),
       });
     },
     [run],
@@ -219,6 +233,24 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     const before = parser.parse(document.getSource()).graph;
     if (!run(op)) return null;
     return movedMessageId(before, parser.parse(document.getSource()).graph, op);
+  };
+
+  /** 足した属性か操作の ID を返す。足せなければ `null` */
+  const onAddMember = (nodeId: string, kind: 'attribute' | 'method'): string | null => {
+    const written = say(
+      kind === 'attribute' ? text('+attribute', '+属性') : text('+method()', '+操作()'),
+    );
+    const op = { kind: 'addMember', nodeId, text: written } as const;
+    const before = parser.parse(document.getSource()).graph;
+    return run(op) ? addedMemberId(before, parser.parse(document.getSource()).graph, nodeId) : null;
+  };
+
+  /** 動かした後の ID を返す。動かせなければ `null` */
+  const onMoveMember = (memberId: string, by: -1 | 1): string | null => {
+    const found = memberOf(parser.parse(document.getSource()).graph.nodes, memberId);
+    const other = found?.list[found.list.indexOf(found.member) + by];
+    // 行の中身を入れ替えるので、動かした行は、となりの行の ID になる
+    return other && run({ kind: 'moveMember', memberId, by }) ? other.id : null;
   };
 
   const { source, view } = current;
@@ -279,6 +311,11 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       },
       onResetPositions: () => {
         run({ kind: 'resetPositions' });
+      },
+      onAddMember,
+      onMoveMember,
+      onSetMember: (memberId: string, written: string) => {
+        run({ kind: 'editMember', memberId, text: written });
       },
       onConnect: (from: string, to: string) => {
         const label = say(text('New message', '新しいメッセージ'));

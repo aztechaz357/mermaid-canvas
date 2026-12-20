@@ -12,9 +12,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 106 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 178 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 132 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 109 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 185 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 134 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -26,6 +26,7 @@
 | UT-CLBOX | **クラスの箱の中の並び**<br>・種類・名前・属性・操作を上から並べ、間を線で区切る<br>・属性も操作もなくても、区切りの線を出す<br>・改行のある名前は、行の分だけ高くする | [SPEC-CLASS-001](traceability-matrix.ja.md#spec-class-001) | [class-box.test.ts](../../src/application/class-box.test.ts) |
 | UT-CLMARK | **クラス図の線の先**<br>・… の先を、両端のそれぞれに付ける<br>・先の形に重ならないように、線を短くする | [SPEC-CLASS-002](traceability-matrix.ja.md#spec-class-002) | [route-path.test.ts](../../src/application/route-path.test.ts) |
 | UT-CLSVG | **クラス図の SVG**<br>・箱の中の行・区切り・線の先・多重度を書く | [SPEC-CLASS-008](traceability-matrix.ja.md#spec-class-008) | [diagram-svg.test.ts](../../src/application/diagram-svg.test.ts) |
+| UT-CLVIS | **属性と操作の、公開範囲・抽象・静的の記号**<br>・… の記号を読む<br>・… の公開範囲を … にする<br>・… の抽象・静的を … にする | [SPEC-CLASS-010](traceability-matrix.ja.md#spec-class-010) | [class-member.test.ts](../../src/domain/class-member.test.ts) |
 | UT-DOC | **仕様書とマトリクスの中身**<br>・仕様ごとに、上位の要求・定数・種別・検証の方法をまとめる<br>・仕様とモジュールの交わる所に、実装とテストの数を書く<br>・英語でも、同じ中身を書く | [SPEC-ARCH-002](traceability-matrix.ja.md#spec-arch-002) | [documents.test.ts](../../tests/trace/documents.test.ts) |
 | UT-EOL | **改行コードの維持**<br>・編集欄では \\n にそろえ、BOM を外す<br>・値を変えて繰り返す確認<br>・触っていなければ、元と完全に一致する<br>・何を書いても、本文は変わらない | [SPEC-FILE-002](traceability-matrix.ja.md#spec-file-002) | [line-endings.test.ts](../../src/application/line-endings.test.ts) |
 | UT-FRAME | **動かしたときの枠**<br>・中身を動かすと、同じ余白で囲み直し、外の枠も広がる<br>・中身に関係のない移動では、変わらない<br>・中身を寄せても、題より狭くならない<br>・枠につないだ矢印も、動いた枠の縁に引き直す | [SPEC-VIEW-017](traceability-matrix.ja.md#spec-view-017) | [placement.test.ts](../../src/application/placement.test.ts) |
@@ -59,8 +60,9 @@
 | IT-CLEDIT | **クラス図を、図から足して変える**<br>・クラスを足し、つなぐ<br>・… のクラスの表示名を変える<br>・線の文字を付け、変え、消す<br>・線を … に変える<br>・線の種類を変えても、もとの向きを保つ<br>・線の記号が、となりの名前とくっつかないようにする<br>・表示名と線の文字は、記号を含んでいても、そのまま図に出る | [SPEC-CLASS-003](traceability-matrix.ja.md#spec-class-003)<br>[SPEC-CLASS-004](traceability-matrix.ja.md#spec-class-004) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CLHIDE | **クラス図の、まだ出せないもの**<br>・丸で書くインターフェースを知らせる | [SPEC-CLASS-007](traceability-matrix.ja.md#spec-class-007) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CLLAYOUT | **クラス図の配置**<br>・先の形と多重度の場所を空け、多重度を端の近くに置く<br>・namespace の枠は、中のクラスを囲む | [SPEC-CLASS-002](traceability-matrix.ja.md#spec-class-002) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
+| IT-CLMEMBER | **属性と操作を、図から足し、変え、消す**<br>・属性と操作に、書いた行と ID がある<br>・… のクラスに属性を足す<br>・書いてある場所で、属性と操作を変える<br>・書いてある場所から、属性と操作を消す<br>・クラスと一緒に選んだ属性も、クラスごと消す<br>・同じ種類の中で、並び順を変える | [SPEC-CLASS-009](traceability-matrix.ja.md#spec-class-009) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CLREAD | **クラス図を読む**<br>・名前・種類・属性・操作を読む<br>・… の線と、両端の形を読む<br>・多重度と、線の文字を読む<br>・namespace を、同じ名前のクラスと区別して枠にする | [SPEC-CLASS-001](traceability-matrix.ja.md#spec-class-001)<br>[SPEC-CLASS-002](traceability-matrix.ja.md#spec-class-002) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
-| IT-CLREFUSE | **クラス図で、できないこと**<br>・… は、理由を返す<br>・操作したところ以外も変わった図は、見分ける<br>・誤りのある本文を、誤りと判断する | [SPEC-CLASS-006](traceability-matrix.ja.md#spec-class-006) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
+| IT-CLREFUSE | **クラス図で、できないこと**<br>・… は、理由を返す<br>・操作したところ以外も変わった図は、見分ける<br>・属性の行に書くと、ほかの意味になる文字は、断る<br>・誤りのある本文を、誤りと判断する | [SPEC-CLASS-006](traceability-matrix.ja.md#spec-class-006) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CLREMOVE | **クラス図から消す**<br>・クラスを消すと、線・属性・種類・メモ・色の指定も消し、つながっていたクラスは残す<br>・線を消しても、両端のクラスは残す<br>・中のクラスがなくなった namespace は、一緒に消す<br>・丸で書いたインターフェースを消しても、相手のクラスは残す | [SPEC-CLASS-005](traceability-matrix.ja.md#spec-class-005) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CONNECT | **ノードをつなぐ**<br>・矢印を 1 行足す<br>・矢印の番号で決まる書式が、ずれない<br>・… へは断る | [SPEC-EDIT-007](traceability-matrix.ja.md#spec-edit-007) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
 | IT-DELETE | **矢印を消す**<br>・値を変えて繰り返す確認<br>・linkStyle の番号を合わせ、指す矢印がなくなれば消す<br>・サブグラフの中では、ノードが枠から外れないように残す<br>・… は断る | [SPEC-EDIT-010](traceability-matrix.ja.md#spec-edit-010) | [remove.test.ts](../../src/adapters/remove.test.ts) |
@@ -119,6 +121,8 @@
 | ST-CLASS-05 | クラスを動かそうとすると、理由を出す | [SPEC-CLASS-006](traceability-matrix.ja.md#spec-class-006) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
 | ST-CLASS-06 | SVG に書き出し、本物の Mermaid でも描ける | [SPEC-CLASS-008](traceability-matrix.ja.md#spec-class-008) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
 | ST-CLASS-07 | 見出しだけの本文に、はじめのクラスを足せる | [SPEC-CLASS-003](traceability-matrix.ja.md#spec-class-003) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
+| ST-CLASS-08 | 属性と操作を図から足し、書き換え、消す | [SPEC-CLASS-009](traceability-matrix.ja.md#spec-class-009) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
+| ST-CLASS-09 | 公開範囲・抽象・静的と、並び順を変える | [SPEC-CLASS-010](traceability-matrix.ja.md#spec-class-010) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
 | ST-CONNECT-01 | ノードの端から引いて、別のノードの上で離すとつながる | [SPEC-EDIT-007](traceability-matrix.ja.md#spec-edit-007) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | ST-CONNECT-02 | LR では、右端から引く | [SPEC-EDIT-007](traceability-matrix.ja.md#spec-edit-007) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | ST-CONNECT-03 | 何もない場所や自分の上で離すと、何も起きない | [SPEC-EDIT-008](traceability-matrix.ja.md#spec-edit-008) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |

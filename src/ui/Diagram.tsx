@@ -55,8 +55,15 @@ import { placeNodes, positionsOf } from '../application/placement.ts';
 import { ARROW_HEAD, endMarks, lineStyle, middleOf, routePath } from '../application/route-path.ts';
 import { captionText, rectColor, tabPath } from '../application/sequence-frame-shape.ts';
 import { NUMBER_RADIUS, numberFont } from '../application/sequence-number.ts';
-import { textLines } from '../application/text-lines.ts';
+import { LINE_HEIGHT, textLines } from '../application/text-lines.ts';
 import { type RelationType, relationOf, reversed } from '../domain/class-edit.ts';
+import {
+  type Classifier,
+  memberMarks,
+  type Visibility,
+  withClassifier,
+  withVisibility,
+} from '../domain/class-member.ts';
 import {
   type Activation,
   type ClassBox,
@@ -163,27 +170,75 @@ type ClassRowsProps = {
   readonly width: number;
 };
 
-/** クラスの箱の中身。 */
+/** クラスの箱の中身。属性と操作の行は、押して選び、ダブルクリックで書き換える */
 function ClassRowsView({ data, box, width }: ClassRowsProps) {
   const { label } = data;
   const { rows, dividers } = classRows(label, box);
+  const { target, commit, cancel, chosen = [], choose, edit } = useContext(LabelEditingContext);
+  const members = [...box.attributes, ...box.methods];
+  const editing = rows.find(
+    (r) => r.member !== undefined && target?.kind === 'member' && target.id === r.member,
+  );
+  const isChosen = (id: string) => chosen.some((t) => t.kind === 'member' && t.id === id);
   return (
-    <svg className="class-rows" role="img" aria-label={label}>
-      {dividers.map((y) => (
-        <line key={y} x1={0} x2={width} y1={y} y2={y} stroke={classColors(data.index).stroke} />
-      ))}
-      {rows.map(({ text, y, align, look }) => (
-        <text
-          key={y}
-          className={look}
-          x={align === 'middle' ? width / 2 : CLASS_PADDING}
-          y={y + 14 * 0.35}
-          textAnchor={align}
-        >
-          {text}
-        </text>
-      ))}
-    </svg>
+    <>
+      <svg className="class-rows" role="img" aria-label={label}>
+        {dividers.map((y) => (
+          <line key={y} x1={0} x2={width} y1={y} y2={y} stroke={classColors(data.index).stroke} />
+        ))}
+        {rows.map(({ text, y, align, look, member }) => {
+          const shown = (
+            <text
+              className={look}
+              x={align === 'middle' ? width / 2 : CLASS_PADDING}
+              y={y + 14 * 0.35}
+              textAnchor={align}
+            >
+              {text}
+            </text>
+          );
+          if (member === undefined) return <g key={y}>{shown}</g>;
+          const self = { kind: 'member', id: member } as const;
+          return (
+            // biome-ignore lint/a11y/useSemanticElements: SVG の中には button を置けない
+            <g
+              key={y}
+              className={`class-member${isChosen(member) ? ' selected' : ''}`}
+              role="button"
+              tabIndex={-1}
+              aria-label={text}
+              onClick={(event) => {
+                event.stopPropagation();
+                choose?.(event, self);
+              }}
+              onDoubleClick={(event) => {
+                event.stopPropagation();
+                edit?.(self);
+              }}
+              onKeyDown={() => {}}
+            >
+              <rect
+                className="member-hit"
+                x={2}
+                y={y - LINE_HEIGHT / 2}
+                width={Math.max(0, width - 4)}
+                height={LINE_HEIGHT}
+              />
+              {shown}
+            </g>
+          );
+        })}
+      </svg>
+      {editing?.member !== undefined && (
+        <div className="member-field" style={{ top: editing.y - LINE_HEIGHT / 2 - 4 }}>
+          <LabelField
+            initialLabel={members.find((m) => m.id === editing.member)?.written ?? ''}
+            onCommit={(written) => commit({ kind: 'member', id: editing.member ?? '' }, written)}
+            onCancel={cancel}
+          />
+        </div>
+      )}
+    </>
   );
 }
 
@@ -631,6 +686,12 @@ type Props = {
   readonly onSplit: (edgeId: string) => void;
   /** 参加者を、左から `to` 番目（0 から）に動かす */
   readonly onMoveParticipant: (nodeId: string, to: number) => void;
+  /** 足した属性か操作の ID を返す。足せなければ `null` */
+  readonly onAddMember: (nodeId: string, kind: 'attribute' | 'method') => string | null;
+  /** 属性か操作の行を書き換える */
+  readonly onSetMember: (memberId: string, written: string) => void;
+  /** 動かした後の ID を返す。動かせなければ `null` */
+  readonly onMoveMember: (memberId: string, by: -1 | 1) => string | null;
   /** 消せたら `true` を返す */
   readonly onRemove: (targets: readonly LabelTarget[]) => boolean;
   readonly onExport: (format: ImageFormat) => void;
@@ -653,6 +714,18 @@ const ACTIVATIONS: readonly (readonly [Activation, Text, Text])[] = [
 
 /** 選んだメッセージを囲める枠。 */
 const WRAPS: readonly WrapWord[] = ['alt', 'opt', 'loop'];
+
+/** 公開範囲のボタン。 */
+const VISIBILITIES: readonly (readonly [Exclude<Visibility, ''>, Text])[] = [
+  ['+', text('Public', '公開')],
+  ['-', text('Private', '非公開')],
+  ['#', text('Protected', '保護')],
+  ['~', text('Package', 'パッケージ')],
+];
+const CLASSIFIERS: readonly (readonly [Exclude<Classifier, ''>, Text])[] = [
+  ['*', text('Abstract', '抽象')],
+  ['$', text('Static', '静的')],
+];
 
 /** これより短い移動（画面の px）は、クリックとみなす。 */
 const MIN_DRAG = 5;
@@ -681,6 +754,9 @@ function Canvas({
   onWrap,
   onSplit,
   onMoveParticipant,
+  onAddMember,
+  onSetMember,
+  onMoveMember,
   onRemove,
   onExport,
   onPreview,
@@ -730,6 +806,13 @@ function Canvas({
   );
 
   const [chosen, setChosen] = useState<readonly LabelTarget[]>([]);
+  const members = useMemo(
+    () =>
+      graph.nodes.flatMap((n) =>
+        n.classBox ? [...n.classBox.attributes, ...n.classBox.methods] : [],
+      ),
+    [graph],
+  );
   // コードを変えて消えたものは、選択からも外す
   const selection = useMemo(
     () =>
@@ -737,11 +820,13 @@ function Canvas({
         t.kind === 'frame'
           ? graph.sequence?.statements.some((s) => s.key === t.id && s.frame) ||
             graph.frames.some((f) => f.id === t.id)
-          : [...{ node: graph.nodes, edge: graph.edges, note: graph.notes ?? [] }[t.kind]].some(
-              ({ id }) => id === t.id,
-            ),
+          : [
+              ...{ node: graph.nodes, edge: graph.edges, note: graph.notes ?? [], member: members }[
+                t.kind
+              ],
+            ].some(({ id }) => id === t.id),
       ),
-    [chosen, graph],
+    [chosen, graph, members],
   );
   const shown = useMemo(() => {
     const isSelected = (kind: LabelTarget['kind'], id: string) =>
@@ -786,6 +871,24 @@ function Canvas({
   /** 選んでいる、シーケンス図の枠か区切り。 */
   const onlyFrame =
     only?.kind === 'frame' ? graph.sequence?.statements.find((s) => s.key === only.id) : undefined;
+  /** クラス図で、1 つだけ選んでいるクラス。 */
+  const onlyClass =
+    graph.classes && graph.nodes.some((n) => n.id === only?.id && n.shape === 'class')
+      ? only?.id
+      : undefined;
+  /** クラス図で、1 つだけ選んでいる属性か操作。 */
+  const onlyMember = only?.kind === 'member' ? members.find((m) => m.id === only.id) : undefined;
+  const marks = onlyMember && memberMarks(onlyMember.written);
+  const addMember = (nodeId: string, kind: 'attribute' | 'method') => {
+    const id = onAddMember(nodeId, kind);
+    if (id === null) return;
+    setChosen([{ kind: 'member', id }]);
+    setTarget({ kind: 'member', id });
+  };
+  const moveMember = (by: -1 | 1) => {
+    const moved = onlyMember && onMoveMember(onlyMember.id, by);
+    if (moved) setChosen([{ kind: 'member', id: moved }]);
+  };
   /** 選んでいる、サブグラフか入れ子の状態。 */
   const onlyGroup = only?.kind === 'frame' ? graph.frames.find((f) => f.id === only.id) : undefined;
   /** メモを付けられる相手。付けられなければ `null`。クラス図で何も選ばなければ、全体へのメモになる */
@@ -853,7 +956,9 @@ function Canvas({
   };
 
   return (
-    <LabelEditingContext value={editing}>
+    <LabelEditingContext
+      value={{ ...editing, chosen: selection, choose: select, edit: startEditing }}
+    >
       <ReactFlow
         nodes={shown.nodes}
         edges={shown.edges}
@@ -942,6 +1047,66 @@ function Canvas({
               </button>
               <button type="button" onClick={() => onConnect(only.id, only.id)}>
                 {say(text('Message to self', '自分に送る'))}
+              </button>
+            </>
+          )}
+          {onlyClass && (
+            <>
+              <button
+                type="button"
+                aria-label={say(text('Add an attribute', '属性を足す'))}
+                onClick={() => addMember(onlyClass, 'attribute')}
+              >
+                {say(text('+ Attribute', '+ 属性'))}
+              </button>
+              <button
+                type="button"
+                aria-label={say(text('Add a method', '操作を足す'))}
+                onClick={() => addMember(onlyClass, 'method')}
+              >
+                {say(text('+ Method', '+ 操作'))}
+              </button>
+            </>
+          )}
+          {onlyMember && marks && (
+            <>
+              {VISIBILITIES.map(([sign, name]) => (
+                <button
+                  key={sign}
+                  type="button"
+                  aria-pressed={marks.visibility === sign}
+                  aria-label={say(name)}
+                  onClick={() =>
+                    onSetMember(
+                      onlyMember.id,
+                      withVisibility(onlyMember.written, marks.visibility === sign ? '' : sign),
+                    )
+                  }
+                >
+                  {say(name)} {sign}
+                </button>
+              ))}
+              {CLASSIFIERS.map(([sign, name]) => (
+                <button
+                  key={sign}
+                  type="button"
+                  aria-pressed={marks.classifier === sign}
+                  aria-label={say(name)}
+                  onClick={() =>
+                    onSetMember(
+                      onlyMember.id,
+                      withClassifier(onlyMember.written, marks.classifier === sign ? '' : sign),
+                    )
+                  }
+                >
+                  {say(name)} {sign}
+                </button>
+              ))}
+              <button type="button" onClick={() => moveMember(-1)}>
+                {say(text('Move up', '上へ'))}
+              </button>
+              <button type="button" onClick={() => moveMember(1)}>
+                {say(text('Move down', '下へ'))}
               </button>
             </>
           )}
@@ -1054,7 +1219,7 @@ function Canvas({
   );
 }
 
-// @trace SPEC-VIEW-016 SPEC-VIEW-017 SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-CLASS-001 SPEC-CLASS-002 SPEC-CLASS-003 SPEC-CLASS-004 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-SEQ-010 SPEC-SEQ-011 SPEC-SEQ-012 SPEC-SEQ-013 SPEC-GROUP-001 SPEC-GROUP-002 SPEC-GROUP-003 SPEC-GROUP-004 SPEC-NOTE-001 SPEC-NOTE-002 SPEC-NOTE-003 SPEC-NOTE-004 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
+// @trace SPEC-VIEW-016 SPEC-VIEW-017 SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-CLASS-001 SPEC-CLASS-002 SPEC-CLASS-003 SPEC-CLASS-004 SPEC-CLASS-009 SPEC-CLASS-010 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-SEQ-010 SPEC-SEQ-011 SPEC-SEQ-012 SPEC-SEQ-013 SPEC-GROUP-001 SPEC-GROUP-002 SPEC-GROUP-003 SPEC-GROUP-004 SPEC-NOTE-001 SPEC-NOTE-002 SPEC-NOTE-003 SPEC-NOTE-004 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
 export function Diagram(props: Props) {
   return (
     <ReactFlowProvider>

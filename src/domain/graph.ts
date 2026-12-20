@@ -65,8 +65,16 @@ export type NodePosition = {
 
 /** クラスの属性か操作の 1 行。抽象は斜体、静的は下線になる */
 export type ClassMember = {
+  /** クラスの中で、本文に書いた順に決まる（`m:A#1`） */
+  readonly id: string;
+  /** 図に出る文字 */
   readonly text: string;
   readonly look: 'normal' | 'italic' | 'underline';
+  /** 本文に書いたとおりの行。前後の空白を除く */
+  readonly written: string;
+  readonly range: Range;
+  /** `A : +x` と書いたときの、その文の全体。`class A { … }` の中なら `null` */
+  readonly statement: Range | null;
 };
 
 /** クラスの箱の、名前のほかに出すもの。 */
@@ -263,6 +271,8 @@ export type ClassStatement = { readonly range: Range; readonly parent: string | 
       readonly mention: ChainMention;
       /** `["文字"]` の全体 */
       readonly label: Range | null;
+      /** `{ … }` の全体と、中の属性と操作の行 */
+      readonly body: { readonly range: Range; readonly members: readonly Range[] } | null;
     }
   | {
       readonly kind: 'relation';

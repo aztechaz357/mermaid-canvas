@@ -13,9 +13,9 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 
 | Item | Total | Linked |
 |---|---|---|
-| Implemented specifications → tests | 119 | 119 |
-| Implemented specifications → code (constraints excluded) | 112 | 112 |
-| Tests → specifications | 213 | 213 |
+| Implemented specifications → tests | 121 | 121 |
+| Implemented specifications → code (constraints excluded) | 114 | 114 |
+| Tests → specifications | 217 | 217 |
 | Planned specifications | 0 | — |
 
 ## 2. Requirement → specification → code → test
@@ -163,6 +163,8 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-CLASS-01](requirements-spec.md#class) | <a id="spec-class-004"></a>**SPEC-CLASS-004** The text, kind and direction of a line can be changed | [relationOf](../../src/domain/class-edit.ts)<br>[planClassEdit](../../src/domain/class-edit.ts)<br>[encodeRelationLabel](../../src/domain/label.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-CLEDIT](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-03](../../tests/e2e/class.spec.ts) | ✅ |
 | [REQ-CLASS-01](requirements-spec.md#class) | <a id="spec-class-005"></a>**SPEC-CLASS-005** Deleting a class also deletes its lines and notes, and namespaces left empty. Deleting a line keeps the classes at both ends | [planClassEdit](../../src/domain/class-edit.ts) | [IT-CLREMOVE](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-04](../../tests/e2e/class.spec.ts) | ✅ |
 | [REQ-CLASS-01](requirements-spec.md#class) | <a id="spec-class-008"></a>**SPEC-CLASS-008** The diagram can be exported as an image and checked by drawing it with the real Mermaid | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[toSvg](../../src/application/diagram-svg.ts) | [ST-CLASS-06](../../tests/e2e/class.spec.ts)<br>[UT-CLSVG](../../src/application/diagram-svg.test.ts) | ✅ |
+| [REQ-CLASS-01](requirements-spec.md#class) | <a id="spec-class-009"></a>**SPEC-CLASS-009** Attributes and methods can be added, changed and deleted from the diagram, where they are written (inside class A { … } or in A : …) | [linesIn](../../src/adapters/class-parser.ts)<br>[isExpectedClassEdit](../../src/application/class-edit-check.ts)<br>[planClassEdit](../../src/domain/class-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-CLMEMBER](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-08](../../tests/e2e/class.spec.ts) | ✅ |
+| [REQ-CLASS-01](requirements-spec.md#class) | <a id="spec-class-010"></a>**SPEC-CLASS-010** The visibility (+, -, | [isExpectedClassEdit](../../src/application/class-edit-check.ts)<br>[planClassEdit](../../src/domain/class-edit.ts)<br>[memberMarks](../../src/domain/class-member.ts)<br>[withVisibility](../../src/domain/class-member.ts)<br>[withClassifier](../../src/domain/class-member.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [ST-CLASS-09](../../tests/e2e/class.spec.ts)<br>[UT-CLVIS](../../src/domain/class-member.test.ts) | ✅ |
 | [REQ-CLASS-02](requirements-spec.md#class) | <a id="spec-class-006"></a>**SPEC-CLASS-006** The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [isExpectedClassEdit](../../src/application/class-edit-check.ts)<br>[planClassEdit](../../src/domain/class-edit.ts)<br>[useDiagram](../../src/ui/use-diagram.ts) | [IT-CLANY](../../src/adapters/class-diagram.test.ts)<br>[IT-CLREFUSE](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-05](../../tests/e2e/class.spec.ts) | ✅ |
 | [REQ-CLASS-02](requirements-spec.md#class) | <a id="spec-class-007"></a>**SPEC-CLASS-007** A notice appears if there is something that cannot be shown yet, such as interfaces written with () | [unsupportedNotes](../../src/application/diagram-view.ts) | [IT-CLHIDE](../../src/adapters/class-diagram.test.ts) | ✅ |
 
@@ -309,6 +311,8 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-CLASS-004](#spec-class-004) | ●3 |  |  | ●1 |  |  |  | ○1 | ○1 |  |
 | [SPEC-CLASS-005](#spec-class-005) | ●1 |  |  |  |  |  |  | ○1 | ○1 |  |
 | [SPEC-CLASS-008](#spec-class-008) |  | ●1 | ●1 |  |  |  | ○1 |  | ○1 |  |
+| [SPEC-CLASS-009](#spec-class-009) | ●1 | ●1 | ●1 | ●1 |  |  |  | ○1 | ○1 |  |
+| [SPEC-CLASS-010](#spec-class-010) | ●4 | ●1 |  | ●1 |  |  | ○1 |  | ○1 |  |
 | [SPEC-CLASS-006](#spec-class-006) | ●1 | ●1 |  | ●1 |  |  |  | ○2 | ○1 |  |
 | [SPEC-CLASS-007](#spec-class-007) |  | ●1 |  |  |  |  |  | ○1 |  |  |
 | [SPEC-LANG-001](#spec-lang-001) | ●1 |  |  | ●1 |  |  | ○1 |  | ○4 |  |
@@ -346,7 +350,7 @@ Look up which specifications a file affects before changing it.
 | [spec/tools/release.ts](../../spec/tools/release.ts) | [SPEC-ARCH-007](#spec-arch-007) |
 | [spec/tools/trace.ts](../../spec/tools/trace.ts) | [SPEC-ARCH-002](#spec-arch-002) |
 | [src/adapters/browser-files.ts](../../src/adapters/browser-files.ts) | [SPEC-FILE-001](#spec-file-001), [SPEC-FILE-003](#spec-file-003), [SPEC-FILE-005](#spec-file-005), [SPEC-FILE-006](#spec-file-006) |
-| [src/adapters/class-parser.ts](../../src/adapters/class-parser.ts) | [SPEC-CLASS-001](#spec-class-001), [SPEC-CLASS-002](#spec-class-002), [SPEC-NOTE-001](#spec-note-001) |
+| [src/adapters/class-parser.ts](../../src/adapters/class-parser.ts) | [SPEC-CLASS-001](#spec-class-001), [SPEC-CLASS-002](#spec-class-002), [SPEC-CLASS-009](#spec-class-009), [SPEC-NOTE-001](#spec-note-001) |
 | [src/adapters/local-drafts.ts](../../src/adapters/local-drafts.ts) | [SPEC-FILE-008](#spec-file-008) |
 | [src/adapters/mermaid-layout.ts](../../src/adapters/mermaid-layout.ts) | [SPEC-CLASS-002](#spec-class-002), [SPEC-NOTE-001](#spec-note-001), [SPEC-VIEW-006](#spec-view-006), [SPEC-VIEW-007](#spec-view-007), [SPEC-VIEW-016](#spec-view-016) |
 | [src/adapters/mermaid-parser.ts](../../src/adapters/mermaid-parser.ts) | [SPEC-MOVE-002](#spec-move-002), [SPEC-VIEW-002](#spec-view-002), [SPEC-VIEW-003](#spec-view-003), [SPEC-VIEW-006](#spec-view-006), [SPEC-VIEW-012](#spec-view-012) |
@@ -354,7 +358,7 @@ Look up which specifications a file affects before changing it.
 | [src/adapters/sequence-parser.ts](../../src/adapters/sequence-parser.ts) | [SPEC-SEQ-001](#spec-seq-001), [SPEC-SEQ-009](#spec-seq-009) |
 | [src/adapters/state-parser.ts](../../src/adapters/state-parser.ts) | [SPEC-NOTE-001](#spec-note-001), [SPEC-STATE-001](#spec-state-001), [SPEC-STATE-002](#spec-state-002) |
 | [src/application/class-box.ts](../../src/application/class-box.ts) | [SPEC-CLASS-001](#spec-class-001) |
-| [src/application/class-edit-check.ts](../../src/application/class-edit-check.ts) | [SPEC-CLASS-006](#spec-class-006) |
+| [src/application/class-edit-check.ts](../../src/application/class-edit-check.ts) | [SPEC-CLASS-006](#spec-class-006), [SPEC-CLASS-009](#spec-class-009), [SPEC-CLASS-010](#spec-class-010) |
 | [src/application/code-problems.ts](../../src/application/code-problems.ts) | [SPEC-VSC-011](#spec-vsc-011), [SPEC-VSC-012](#spec-vsc-012) |
 | [src/application/diagram-svg.ts](../../src/application/diagram-svg.ts) | [SPEC-CLASS-008](#spec-class-008), [SPEC-EXPORT-001](#spec-export-001), [SPEC-NOTE-006](#spec-note-006) |
 | [src/application/diagram-view.ts](../../src/application/diagram-view.ts) | [SPEC-CLASS-007](#spec-class-007), [SPEC-SEQ-007](#spec-seq-007), [SPEC-STATE-007](#spec-state-007), [SPEC-VIEW-011](#spec-view-011), [SPEC-VIEW-013](#spec-view-013) |
@@ -374,7 +378,8 @@ Look up which specifications a file affects before changing it.
 | [src/application/sequence-number.ts](../../src/application/sequence-number.ts) | [SPEC-SEQ-009](#spec-seq-009) |
 | [src/application/state-edit-check.ts](../../src/application/state-edit-check.ts) | [SPEC-STATE-006](#spec-state-006) |
 | [src/domain/activation.ts](../../src/domain/activation.ts) | [SPEC-SEQ-010](#spec-seq-010) |
-| [src/domain/class-edit.ts](../../src/domain/class-edit.ts) | [SPEC-CLASS-003](#spec-class-003), [SPEC-CLASS-004](#spec-class-004), [SPEC-CLASS-005](#spec-class-005), [SPEC-CLASS-006](#spec-class-006) |
+| [src/domain/class-edit.ts](../../src/domain/class-edit.ts) | [SPEC-CLASS-003](#spec-class-003), [SPEC-CLASS-004](#spec-class-004), [SPEC-CLASS-005](#spec-class-005), [SPEC-CLASS-006](#spec-class-006), [SPEC-CLASS-009](#spec-class-009), [SPEC-CLASS-010](#spec-class-010) |
+| [src/domain/class-member.ts](../../src/domain/class-member.ts) | [SPEC-CLASS-010](#spec-class-010) |
 | [src/domain/group-edit.ts](../../src/domain/group-edit.ts) | [SPEC-GROUP-001](#spec-group-001), [SPEC-GROUP-002](#spec-group-002), [SPEC-GROUP-003](#spec-group-003), [SPEC-GROUP-004](#spec-group-004), [SPEC-GROUP-005](#spec-group-005) |
 | [src/domain/label.ts](../../src/domain/label.ts) | [SPEC-CLASS-004](#spec-class-004), [SPEC-EDIT-001](#spec-edit-001), [SPEC-NOTE-003](#spec-note-003), [SPEC-SEQ-003](#spec-seq-003), [SPEC-STATE-003](#spec-state-003) |
 | [src/domain/note-edit.ts](../../src/domain/note-edit.ts) | [SPEC-NOTE-003](#spec-note-003), [SPEC-NOTE-005](#spec-note-005) |
@@ -386,7 +391,7 @@ Look up which specifications a file affects before changing it.
 | [src/domain/text.ts](../../src/domain/text.ts) | [SPEC-LANG-001](#spec-lang-001), [SPEC-LANG-003](#spec-lang-003) |
 | [src/ui/App.tsx](../../src/ui/App.tsx) | [SPEC-FILE-001](#spec-file-001), [SPEC-FILE-004](#spec-file-004), [SPEC-FILE-005](#spec-file-005), [SPEC-FILE-007](#spec-file-007), [SPEC-FILE-008](#spec-file-008), [SPEC-HIST-001](#spec-hist-001), [SPEC-VIEW-001](#spec-view-001) |
 | [src/ui/CodeEditor.tsx](../../src/ui/CodeEditor.tsx) | [SPEC-HIST-001](#spec-hist-001), [SPEC-VIEW-005](#spec-view-005), [SPEC-VIEW-012](#spec-view-012) |
-| [src/ui/Diagram.tsx](../../src/ui/Diagram.tsx) | [SPEC-CLASS-001](#spec-class-001), [SPEC-CLASS-002](#spec-class-002), [SPEC-CLASS-003](#spec-class-003), [SPEC-CLASS-004](#spec-class-004), [SPEC-EDIT-001](#spec-edit-001), [SPEC-EDIT-004](#spec-edit-004), [SPEC-EDIT-005](#spec-edit-005), [SPEC-EDIT-007](#spec-edit-007), [SPEC-EDIT-008](#spec-edit-008), [SPEC-EDIT-009](#spec-edit-009), [SPEC-GROUP-001](#spec-group-001), [SPEC-GROUP-002](#spec-group-002), [SPEC-GROUP-003](#spec-group-003), [SPEC-GROUP-004](#spec-group-004), [SPEC-MOVE-001](#spec-move-001), [SPEC-MOVE-003](#spec-move-003), [SPEC-MOVE-004](#spec-move-004), [SPEC-MOVE-005](#spec-move-005), [SPEC-NOTE-001](#spec-note-001), [SPEC-NOTE-002](#spec-note-002), [SPEC-NOTE-003](#spec-note-003), [SPEC-NOTE-004](#spec-note-004), [SPEC-SEQ-002](#spec-seq-002), [SPEC-SEQ-003](#spec-seq-003), [SPEC-SEQ-004](#spec-seq-004), [SPEC-SEQ-010](#spec-seq-010), [SPEC-SEQ-011](#spec-seq-011), [SPEC-SEQ-012](#spec-seq-012), [SPEC-SEQ-013](#spec-seq-013), [SPEC-STATE-002](#spec-state-002), [SPEC-STATE-003](#spec-state-003), [SPEC-STATE-004](#spec-state-004), [SPEC-VIEW-008](#spec-view-008), [SPEC-VIEW-009](#spec-view-009), [SPEC-VIEW-015](#spec-view-015), [SPEC-VIEW-016](#spec-view-016), [SPEC-VIEW-017](#spec-view-017) |
+| [src/ui/Diagram.tsx](../../src/ui/Diagram.tsx) | [SPEC-CLASS-001](#spec-class-001), [SPEC-CLASS-002](#spec-class-002), [SPEC-CLASS-003](#spec-class-003), [SPEC-CLASS-004](#spec-class-004), [SPEC-CLASS-009](#spec-class-009), [SPEC-CLASS-010](#spec-class-010), [SPEC-EDIT-001](#spec-edit-001), [SPEC-EDIT-004](#spec-edit-004), [SPEC-EDIT-005](#spec-edit-005), [SPEC-EDIT-007](#spec-edit-007), [SPEC-EDIT-008](#spec-edit-008), [SPEC-EDIT-009](#spec-edit-009), [SPEC-GROUP-001](#spec-group-001), [SPEC-GROUP-002](#spec-group-002), [SPEC-GROUP-003](#spec-group-003), [SPEC-GROUP-004](#spec-group-004), [SPEC-MOVE-001](#spec-move-001), [SPEC-MOVE-003](#spec-move-003), [SPEC-MOVE-004](#spec-move-004), [SPEC-MOVE-005](#spec-move-005), [SPEC-NOTE-001](#spec-note-001), [SPEC-NOTE-002](#spec-note-002), [SPEC-NOTE-003](#spec-note-003), [SPEC-NOTE-004](#spec-note-004), [SPEC-SEQ-002](#spec-seq-002), [SPEC-SEQ-003](#spec-seq-003), [SPEC-SEQ-004](#spec-seq-004), [SPEC-SEQ-010](#spec-seq-010), [SPEC-SEQ-011](#spec-seq-011), [SPEC-SEQ-012](#spec-seq-012), [SPEC-SEQ-013](#spec-seq-013), [SPEC-STATE-002](#spec-state-002), [SPEC-STATE-003](#spec-state-003), [SPEC-STATE-004](#spec-state-004), [SPEC-VIEW-008](#spec-view-008), [SPEC-VIEW-009](#spec-view-009), [SPEC-VIEW-015](#spec-view-015), [SPEC-VIEW-016](#spec-view-016), [SPEC-VIEW-017](#spec-view-017) |
 | [src/ui/EmbeddedApp.tsx](../../src/ui/EmbeddedApp.tsx) | [SPEC-VSC-004](#spec-vsc-004), [SPEC-VSC-005](#spec-vsc-005), [SPEC-VSC-006](#spec-vsc-006), [SPEC-VSC-007](#spec-vsc-007) |
 | [src/ui/LabelField.tsx](../../src/ui/LabelField.tsx) | [SPEC-EDIT-002](#spec-edit-002), [SPEC-EDIT-003](#spec-edit-003) |
 | [src/ui/Preview.tsx](../../src/ui/Preview.tsx) | [SPEC-EXPORT-004](#spec-export-004), [SPEC-EXPORT-005](#spec-export-005), [SPEC-EXPORT-006](#spec-export-006) |

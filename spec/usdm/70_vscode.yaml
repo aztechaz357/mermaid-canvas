@@ -34,8 +34,7 @@ requirements:
   - id: REQ-VSC-02
     text: VS Code でも、図を画像にし、本物の Mermaid で確かめられること
     reason: ブラウザ版に切り替えなくて済むようにするため
-    status: planned
-    issue: 29
+    status: implemented
     specs:
       - { id: SPEC-VSC-009, text: 見えている配置のまま、SVG と PNG を選んだ場所に保存する }
       - { id: SPEC-VSC-010, text: 本物の Mermaid で描いた図を表示し、SVG と PNG で保存する }

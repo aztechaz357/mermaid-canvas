@@ -2,6 +2,7 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { applyEdits, type TextEdit } from '../domain/text-edit.ts';
 import { type HostDocument, hostEnd, positionOf, type ToHost, viewEnd } from './document-link.ts';
+import type { ImageFile } from './image-file.ts';
 
 const at = (start: number, end: number, insert: string): TextEdit => ({
   range: { start, end },
@@ -16,6 +17,7 @@ function link(text: string) {
   const log = {
     done: [] as string[],
     saved: [] as string[],
+    images: [] as ImageFile[],
     refused: 0,
     shown: [] as string[],
     isReadOnly: false,
@@ -38,6 +40,11 @@ function link(text: string) {
     },
     save: async () => {
       log.saved.push(doc.text);
+    },
+    // 保存先を選ぶ画面を、開いたままにする
+    saveImage: (image) => {
+      log.images.push(image);
+      return new Promise<void>(() => {});
     },
   };
   const host = hostEnd(document, (message) => {
@@ -163,6 +170,17 @@ describe('UT-LINK 図の画面と、外にある文書をつなぐ', () => {
     l.view.redo();
     await l.deliverAll();
     expect(l.log.done).toEqual(['undo Xbc', 'redo Xbc']);
+  });
+
+  it('画像の保存先を選んでいる間も、書き換えは待たせない', async () => {
+    const l = link('abc');
+    await l.start();
+    const image: ImageFile = { drawnBy: 'canvas', format: 'svg', data: new Uint8Array([1]) };
+    l.view.saveImage(image);
+    l.view.apply([at(0, 1, 'X')]);
+    await l.deliverAll();
+    expect(l.log.images).toEqual([image]);
+    expect(l.doc.text).toBe('Xbc');
   });
 
   it('コードと図の編集がどう重なっても、最後は同じ本文になり、図の書き換えは狙った本文にだけ入る', async () => {

@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { dagreLayout } from '../adapters/dagre-layout.ts';
 import { mermaidParser } from '../adapters/mermaid-parser.ts';
+import { mermaidRenderer } from '../adapters/mermaid-renderer.ts';
 import { type ToHost, type ToView, viewEnd } from '../application/document-link.ts';
 import { EmbeddedApp, type EmbeddedEvents } from '../ui/EmbeddedApp.tsx';
 
@@ -35,8 +36,10 @@ window.addEventListener('message', ({ data }: MessageEvent<ToView>) => {
       <EmbeddedApp
         parser={mermaidParser}
         layoutEngine={dagreLayout}
+        renderer={mermaidRenderer}
         document={link}
         onSave={link.save}
+        onSaveImage={link.saveImage}
         onHistory={applyHistory}
         onReady={setEvents}
       />

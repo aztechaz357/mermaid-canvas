@@ -1,6 +1,6 @@
 group: EXPORT
 title: 画像と、Mermaid での確認
-summary: 図を画像にする。今はブラウザ版だけ。VS Code では REQ-VSC-02 で扱う。
+summary: 図を画像にする。VS Code での保存のしかたは REQ-VSC-02 で扱う。
 parameters:
   - { name: png_scale, value: 2, unit: 倍, text: PNG の細かさ（SVG の大きさに対する比） }
 requirements:

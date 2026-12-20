@@ -1,6 +1,5 @@
 import type { SvgImage } from '../application/diagram-svg.ts';
-
-export type ImageFormat = 'svg' | 'png';
+import type { ImageFormat } from '../application/image-file.ts';
 
 /** 貼り付けた先で拡大しても、ぼやけにくくする。 */
 const PNG_SCALE = 2;
@@ -39,15 +38,11 @@ async function toPng({ svg, width, height }: SvgImage): Promise<Blob> {
 }
 
 // @trace SPEC-EXPORT-002 SPEC-EXPORT-005
-/** 画像をファイルとしてダウンロードする。 */
-export async function saveImage(image: SvgImage, format: ImageFormat, name: string): Promise<void> {
-  const blob =
-    format === 'png' ? await toPng(image) : new Blob([image.svg], { type: 'image/svg+xml' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `${name}.${format}`;
-  link.click();
-  // すぐに消すと、ダウンロードが始まらないブラウザがある
-  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+/** 画像のファイルの中身を作る。 */
+export async function imageData(
+  image: SvgImage,
+  format: ImageFormat,
+): Promise<Uint8Array<ArrayBuffer>> {
+  if (format === 'svg') return new TextEncoder().encode(image.svg);
+  return new Uint8Array(await (await toPng(image)).arrayBuffer());
 }

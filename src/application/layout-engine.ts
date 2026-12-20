@@ -1,7 +1,8 @@
-import type { FlowGraph } from '../domain/graph.ts';
+import type { FlowGraph, Point } from '../domain/graph.ts';
+
+export type { Point };
 
 export type Size = { readonly width: number; readonly height: number };
-export type Point = { readonly x: number; readonly y: number };
 export type Box = Point & Size;
 
 export type GraphSizes = {

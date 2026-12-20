@@ -8,6 +8,7 @@ const node = (id: string, shape: FlowNode['shape'] = 'rectangle'): FlowNode => (
   label: id,
   shape,
   labelPlace: { kind: 'absent', insertAt: 0 },
+  position: { value: null, blocks: [], mixed: false },
   mentions: [],
 });
 const graph = (...nodes: FlowNode[]): FlowGraph => ({

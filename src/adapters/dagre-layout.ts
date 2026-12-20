@@ -1,20 +1,23 @@
 import { Graph, layout } from '@dagrejs/dagre';
+import { borderPoint } from '../application/geometry.ts';
 import type { Box, EdgeRoute, LayoutEngine, Point } from '../application/layout-engine.ts';
 
-/** 中心から `toward` へ向かう半直線が、ひし形の辺と交わる点。 */
-function onDiamond(box: Box, toward: Point): Point {
-  const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-  const dx = toward.x - center.x;
-  const dy = toward.y - center.y;
-  const distance = Math.abs(dx) / (box.width / 2) + Math.abs(dy) / (box.height / 2);
-  if (distance === 0) return center;
-  return { x: center.x + dx / distance, y: center.y + dy / distance };
-}
+/**
+ * 自動配置の左上。Mermaid は負の位置を無視するので、原点から離して、
+ * ノードを左や上にも動かせるようにする。
+ */
+const ORIGIN = 500;
 
 export const dagreLayout: LayoutEngine = {
   layout(graph, sizes) {
     const g = new Graph({ multigraph: true });
-    g.setGraph({ rankdir: graph.direction, nodesep: 50, ranksep: 50, marginx: 8, marginy: 8 });
+    g.setGraph({
+      rankdir: graph.direction,
+      nodesep: 50,
+      ranksep: 50,
+      marginx: ORIGIN,
+      marginy: ORIGIN,
+    });
     g.setDefaultEdgeLabel(() => ({}));
 
     for (const { id } of graph.nodes) g.setNode(id, { ...(sizes.nodes.get(id) ?? DEFAULT_SIZE) });
@@ -40,7 +43,8 @@ export const dagreLayout: LayoutEngine = {
       const clip = (nodeId: string, end: number, next: number) => {
         const box = nodes.get(nodeId);
         const toward = points.at(next);
-        if (diamonds.has(nodeId) && box && toward) points.splice(end, 1, onDiamond(box, toward));
+        if (diamonds.has(nodeId) && box && toward)
+          points.splice(end, 1, borderPoint(box, 'diamond', toward));
       };
       clip(e.from, 0, 1);
       clip(e.to, -1, -2);

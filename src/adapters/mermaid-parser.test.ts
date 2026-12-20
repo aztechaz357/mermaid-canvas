@@ -8,12 +8,16 @@ function read(source: string) {
   const outcome = mermaidParser.parse(source);
   const text = (range: Range | null | undefined) =>
     range ? source.slice(range.start, range.end) : null;
+  const labelText = (id: string) => {
+    const place = node(id).labelPlace;
+    return place.kind === 'written' ? text(place.range) : null;
+  };
   const node = (id: string) => {
     const found = outcome.graph.nodes.find((n) => n.id === id);
     if (!found) throw new Error(`ノード ${id} がない`);
     return found;
   };
-  return { ...outcome, text, node };
+  return { ...outcome, text, node, labelText };
 }
 
 describe('IT-PARSE ノード', () => {
@@ -29,31 +33,66 @@ describe('IT-PARSE ノード', () => {
   });
 
   it('ID・全体・ラベルの、本文中の位置が分かる', () => {
-    const { node, text } = read('---\ntitle: 例\n---\nflowchart TD\n  %% メモ\n  A[開始] --> B\n');
+    const { node, text, labelText } = read(
+      '---\ntitle: 例\n---\nflowchart TD\n  %% メモ\n  A[開始] --> B\n',
+    );
     const a = node('A');
-    expect(text(a.labelRange)).toBe('開始');
+    expect(labelText('A')).toBe('開始');
     expect(text(a.mentions[0]?.range)).toBe('A[開始]');
     expect(text(a.mentions[0]?.idRange)).toBe('A');
-    expect(node('B').labelRange).toBeNull();
+    expect(node('B').labelPlace).toEqual({
+      kind: 'absent',
+      insertAt: node('B').mentions[0]?.idRange.end,
+    });
   });
 
   it('引用符つきのラベルは、範囲に引用符を含み、文字には含まない', () => {
-    const { node, text } = read('flowchart TD\n  A["x (y)"]\n');
+    const { node, labelText } = read('flowchart TD\n  A["x (y)"]\n');
     expect(node('A').label).toBe('x (y)');
-    expect(text(node('A').labelRange)).toBe('"x (y)"');
+    expect(labelText('A')).toBe('"x (y)"');
   });
 
   it('何度も現れるノードは 1 つにまとめ、後に書いたラベルを使う', () => {
-    const { graph, node, text } = read('flowchart TD\n  A[前] --> B\n  B --> A\n  A[後]\n');
+    const { graph, node, text, labelText } = read(
+      'flowchart TD\n  A[前] --> B\n  B --> A\n  A[後]\n',
+    );
     expect(graph.nodes.map((n) => n.id)).toEqual(['A', 'B']);
     expect(node('A').mentions.map((m) => text(m.range))).toEqual(['A[前]', 'A', 'A[後]']);
     expect(node('A').label).toBe('後');
-    expect(text(node('A').labelRange)).toBe('後');
+    expect(labelText('A')).toBe('後');
   });
 
-  it('@{ } の中に書いたラベルは、位置なしで読む', () => {
+  it('@{ } の中に書いたラベルは、読めるが書き換えられない', () => {
     const { node } = read('flowchart TD\n  A[前]\n  A@{ label: "後" }\n');
-    expect(node('A')).toMatchObject({ label: '後', labelRange: null });
+    expect(node('A')).toMatchObject({ label: '後', labelPlace: { kind: 'locked' } });
+  });
+});
+
+describe('IT-PARSE ラベルの文字', () => {
+  it.each([
+    ['A["a#quot;b"]', 'a"b'],
+    ['A["#35;1 #amp; #lt;b#gt;"]', '#1 & <b>'],
+    ['A["上\\n下"]', '上\n下'],
+    ['A["C:\\New"]', 'C:\\New'],
+    ['A["1 行目<br>2 行目<br/>3 行目"]', '1 行目\n2 行目\n3 行目'],
+  ])('%s は、図に出る文字 %j として読む', (written, label) => {
+    const { node } = read(`flowchart TD\n  ${written}\n`);
+    expect(node('A')).toMatchObject({ label, labelPlace: { kind: 'written' } });
+  });
+
+  it('矢印のラベルも、図に出る文字として読む', () => {
+    const { graph } = read('flowchart TD\n  A -->|"a#quot;<br>b"| B\n');
+    expect(graph.edges[0]?.label).toBe('a"\nb');
+  });
+
+  it.each([
+    ['A["<b>太字</b>"]'],
+    ['A["`**太字**`"]'],
+    ['A@{ shape: diam }'],
+    ['A@{ shape: diam, label: "x" }'],
+  ])('%s のラベルは、理由をつけて書き換えを止める', (written) => {
+    const { node } = read(`flowchart TD\n  ${written}\n`);
+    expect(node('A').labelPlace).toEqual({ kind: 'locked', reason: expect.stringMatching(/./) });
   });
 });
 
@@ -156,7 +195,7 @@ describe('IT-PARSE 位置の性質（Mermaid の更新で意味が変わった�
         const source = `flowchart TD\n${lines
           .map((l) => `${l.indent}N${l.from}${l.brackets.join(l.label)} --> N${l.to}${l.eol}`)
           .join('')}`;
-        const { graph, problems, text } = read(source);
+        const { graph, problems, text, labelText } = read(source);
         expect(problems).toEqual([]);
         expect(graph.edges.map((e) => `${e.from}>${e.to}`)).toEqual(
           lines.map((l) => `N${l.from}>N${l.to}`),
@@ -166,7 +205,7 @@ describe('IT-PARSE 位置の性質（Mermaid の更新で意味が変わった�
           for (const m of n.mentions) expect(text(m.idRange)).toBe(n.id);
           const last = lines.findLast((l) => `N${l.from}` === n.id);
           expect(n.label).toBe(last?.label ?? n.id);
-          expect(text(n.labelRange)?.replaceAll('"', '') ?? null).toBe(last?.label ?? null);
+          expect(labelText(n.id)?.replaceAll('"', '') ?? null).toBe(last?.label ?? null);
         }
       }),
     );

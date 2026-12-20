@@ -5,14 +5,9 @@ const LINE_HEIGHT = 20;
 const MIN_WIDTH = 60;
 let context: CanvasRenderingContext2D | null = null;
 
-/** Mermaid のラベルでは、`<br>` が改行になる。 */
-export function displayLabel(label: string): string {
-  return label.replace(/<br\s*\/?>/gi, '\n');
-}
-
 function textSize(label: string): Size {
   context ??= document.createElement('canvas').getContext('2d');
-  const lines = displayLabel(label).split('\n');
+  const lines = label.split('\n');
   if (context) context.font = `14px ${getComputedStyle(document.body).fontFamily}`;
   const width = Math.max(...lines.map((l) => context?.measureText(l).width ?? l.length * 14));
   return { width: Math.ceil(width), height: lines.length * LINE_HEIGHT };

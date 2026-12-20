@@ -1,13 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-
-async function write(page: Page, source: string) {
-  await page.getByRole('textbox', { name: 'Mermaid の本文' }).click();
-  await page.keyboard.press('ControlOrMeta+A');
-  await page.keyboard.insertText(source);
-}
-
-const node = (page: Page, id: string) => page.locator(`.react-flow__node[data-id="${id}"]`);
-const edges = (page: Page) => page.locator('.react-flow__edge');
+import { edges, node, write } from './helpers.ts';
 
 async function centers(page: Page, ...ids: string[]) {
   return Promise.all(

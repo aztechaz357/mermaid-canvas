@@ -1,0 +1,110 @@
+import { expect, type Page, test } from '@playwright/test';
+
+async function write(page: Page, source: string) {
+  await page.getByRole('textbox', { name: 'Mermaid の本文' }).click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.insertText(source);
+}
+
+const node = (page: Page, id: string) => page.locator(`.react-flow__node[data-id="${id}"]`);
+const edges = (page: Page) => page.locator('.react-flow__edge');
+
+async function centers(page: Page, ...ids: string[]) {
+  return Promise.all(
+    ids.map(async (id) => {
+      const box = await node(page, id).boundingBox();
+      if (!box) throw new Error(`${id} が見えない`);
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    }),
+  );
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+});
+
+test('ST-VIEW-01 最初の例が図になっている', async ({ page }) => {
+  await expect(page.locator('.react-flow__node').first()).toBeVisible();
+  await expect(edges(page).first()).toBeAttached();
+});
+
+test('ST-VIEW-02 本文を変えると、図が変わる', async ({ page }) => {
+  await write(page, 'flowchart TD\n  X[新しい] -->|はい| Y{判断}\n');
+  await expect(page.locator('.react-flow__node')).toHaveCount(2);
+  await expect(node(page, 'X')).toHaveText('新しい');
+  await expect(node(page, 'Y')).toHaveText('判断');
+  await expect(edges(page)).toHaveCount(1);
+  await expect(edges(page)).toContainText('はい');
+});
+
+test('ST-VIEW-03 TD は縦、LR は横に並ぶ', async ({ page }) => {
+  await write(page, 'flowchart TD\n  X --> Y\n');
+  await expect(node(page, 'Y')).toBeVisible();
+  const [tx, ty] = await centers(page, 'X', 'Y');
+  expect(Math.abs((tx?.x ?? 0) - (ty?.x ?? 0))).toBeLessThan(2);
+  expect(ty?.y).toBeGreaterThan((tx?.y ?? 0) + 10);
+
+  await write(page, 'flowchart LR\n  X --> Y\n');
+  await expect
+    .poll(async () => {
+      const [a, b] = await centers(page, 'X', 'Y');
+      return a && b ? b.x > a.x + 10 && Math.abs(a.y - b.y) < 2 : false;
+    })
+    .toBe(true);
+});
+
+test('ST-VIEW-04 誤りがある間は図が薄く残り、波線が出て、直すと戻る', async ({ page }) => {
+  await write(page, 'flowchart TD\n  X[残る] --> Y\n');
+  await expect(node(page, 'X')).toHaveText('残る');
+  const diagram = page.getByRole('region', { name: '図' });
+
+  await write(page, 'flowchart TD\n  X[閉じ忘れ --> Y\n');
+  await expect(diagram).toHaveAttribute('data-stale', 'true');
+  await expect(node(page, 'X')).toHaveText('残る');
+  await expect(page.locator('.cm-lintRange-error')).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('2 行目');
+
+  await write(page, 'flowchart TD\n  X[直した] --> Y\n');
+  await expect(diagram).toHaveAttribute('data-stale', 'false');
+  await expect(node(page, 'X')).toHaveText('直した');
+  await expect(page.locator('.cm-lintRange-error')).toHaveCount(0);
+});
+
+test('ST-VIEW-05 まだ正確に出せない要素を知らせる', async ({ page }) => {
+  await write(page, 'flowchart TD\n  subgraph S\n    X --> Y\n  end\n');
+  await expect(page.getByRole('status')).toContainText('サブグラフ');
+});
+
+test('ST-VIEW-06 図を変えても、全体が見える位置に収まる', async ({ page }) => {
+  const chain = Array.from({ length: 15 }, (_, i) => `  N${i} --> N${i + 1}`).join('\n');
+  await write(page, `flowchart TD\n${chain}\n`);
+  await expect(node(page, 'N15')).toBeInViewport({ ratio: 0.99 });
+  await expect(node(page, 'N0')).toBeInViewport({ ratio: 0.99 });
+});
+
+test('ST-VIEW-07 画面の警告や例外が出ない', async ({ page }) => {
+  const messages: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error' || m.type() === 'warning') messages.push(m.text());
+  });
+  page.on('pageerror', (e) => messages.push(e.message));
+  await page.reload();
+  await write(page, 'flowchart TD\n  X --> X\n  X --> Y\n  X --> Y\n');
+  await expect(edges(page)).toHaveCount(3);
+  expect(messages).toEqual([]);
+});
+
+test('ST-VIEW-08 日本語入力の変換中は図を変えず、確定すると変える', async ({ page }) => {
+  await write(page, 'flowchart TD\n  X --> Y\n  Z');
+  await expect(node(page, 'Z')).toBeVisible();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.imeSetComposition', { text: 'かんじ', selectionStart: 3, selectionEnd: 3 });
+  await expect(page.getByRole('textbox')).toContainText('Zかんじ');
+  // 更新を待つ時間（150 ms）より長く待っても、変わらないことを確かめる
+  await page.waitForTimeout(500);
+  await expect(node(page, 'Z')).toBeVisible();
+
+  await cdp.send('Input.insertText', { text: '漢字' });
+  await expect(node(page, 'Z漢字')).toBeVisible();
+  await expect(node(page, 'Z')).toHaveCount(0);
+});

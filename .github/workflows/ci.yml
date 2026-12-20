@@ -1,4 +1,4 @@
-# CI: 手元と同じ just all（整形・静的解析、型検査、テスト、ビルド）
+# CI: 手元と同じ just all（整形・静的解析、型検査、テスト、ビルド、ブラウザのテスト）
 name: CI
 
 on:
@@ -27,3 +27,9 @@ jobs:
       - run: npm ci
       - run: pipx install rust-just==1.59.0
       - run: just all
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: test-results/
+          if-no-files-found: ignore

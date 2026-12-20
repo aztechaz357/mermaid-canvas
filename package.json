@@ -12,15 +12,23 @@
     "fix": "biome check --write .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "vite build"
+    "build": "vite build",
+    "e2e": "playwright test"
   },
   "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lint": "6.9.8",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.3",
+    "@dagrejs/dagre": "3.1.5",
     "@mermaid-js/diagram-flowchart": "13.0.0",
+    "@xyflow/react": "13.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

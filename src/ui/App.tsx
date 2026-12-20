@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type DiagramParser, hasErrors } from '../application/diagram-parser.ts';
-import { toSvg } from '../application/diagram-svg.ts';
+import type { DiagramRenderer, RenderedDiagram } from '../application/diagram-renderer.ts';
+import { type SvgImage, toSvg } from '../application/diagram-svg.ts';
 import { nextView, unsupportedNotes } from '../application/diagram-view.ts';
 import {
   type DraftStore,
@@ -25,9 +26,10 @@ import { FileBar } from './FileBar.tsx';
 import './app.css';
 import { CodeEditor, type CodeEditorHandle } from './CodeEditor.tsx';
 import { Diagram } from './Diagram.tsx';
+import { isCovered, isTyping } from './diagram-keys.ts';
 import type { LabelTarget } from './label-editing.ts';
 import { measureGraph } from './measure.ts';
-import { isTyping } from './typing.ts';
+import { Preview } from './Preview.tsx';
 
 /** 入力がこの時間止まったら、図を作り直す。配置は 300 ノードで 0.2 秒ほどかかる。 */
 const UPDATE_DELAY_MS = 150;
@@ -53,6 +55,7 @@ function labelOperation({ kind, id }: LabelTarget, label: string): GraphOperatio
 type Props = {
   readonly parser: DiagramParser;
   readonly layoutEngine: LayoutEngine;
+  readonly renderer: DiagramRenderer;
   readonly files: FileStore;
   readonly drafts: DraftStore;
 };
@@ -66,7 +69,7 @@ type OpenDocument = {
   readonly original: string;
 };
 
-export function App({ parser, layoutEngine, files, drafts }: Props) {
+export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
   const [first] = useState(() => drafts.load() ?? { name: null, original: EXAMPLE, text: EXAMPLE });
   const [opened, setOpened] = useState<OpenDocument>({
     ref: null,
@@ -175,24 +178,43 @@ export function App({ parser, layoutEngine, files, drafts }: Props) {
     return run({ kind: 'addNode', nodeId, label: NEW_LABEL, shape }) ? nodeId : null;
   };
 
+  const imageName = () => opened.name?.replace(/\.[^.]+$/, '') || 'diagram';
+  const saveAs = async (image: SvgImage, format: ImageFormat, name: string) => {
+    try {
+      await saveImage(image, format, name);
+    } catch {
+      refuse('画像を作れませんでした。図が大きすぎるときは、SVG で書き出してください');
+    }
+  };
+  /** 画像にできる今の本文。できなければ理由を出す。 */
+  const drawable = () => {
+    const text = editor.current?.getSource() ?? '';
+    const outcome = parser.parse(text);
+    if (hasErrors(outcome)) refuse('図を描くには、先に本文の誤りを直してください');
+    else if (outcome.graph.nodes.length === 0) refuse('図に何もないので、書き出せません');
+    else {
+      setNotice(null);
+      return { text, graph: outcome.graph };
+    }
+    return null;
+  };
   const exportImage = async (format: ImageFormat) => {
-    const outcome = parser.parse(editor.current?.getSource() ?? '');
-    if (hasErrors(outcome)) return refuse('書き出すには、先に本文の誤りを直してください');
-    const { graph } = outcome;
-    if (graph.nodes.length === 0) return refuse('図に何もないので、書き出せません');
-    setNotice(null);
-    const name = opened.name?.replace(/\.[^.]+$/, '') || 'diagram';
+    const graph = drawable()?.graph;
+    if (!graph) return;
     const sizes = measureGraph(graph);
     const layout = placeNodes(graph, layoutEngine.layout(graph, sizes), positionsOf(graph));
     const { fontFamily } = getComputedStyle(document.body);
+    const image = toSvg(graph, layout, { fontFamily, edgeLabels: sizes.edgeLabels });
+    await saveAs(image, format, imageName());
+  };
+  const [preview, setPreview] = useState<RenderedDiagram | null>(null);
+  const openPreview = async () => {
+    const text = drawable()?.text;
+    if (text === undefined) return;
     try {
-      await saveImage(
-        toSvg(graph, layout, { fontFamily, edgeLabels: sizes.edgeLabels }),
-        format,
-        name,
-      );
+      setPreview(await renderer.render(text));
     } catch {
-      refuse('画像を作れませんでした。図が大きすぎるときは、SVG で書き出してください');
+      refuse('Mermaid で描けませんでした。再読み込みしてから、もう一度試してください');
     }
   };
 
@@ -290,6 +312,7 @@ export function App({ parser, layoutEngine, files, drafts }: Props) {
       if (key !== 'z' && key !== 'y') return;
       // ブラウザの「元に戻す」も編集欄に効くので、二重に戻さない
       event.preventDefault();
+      if (isCovered()) return;
       const handle = editor.current;
       const isRedo = key === 'y' || event.shiftKey;
       if (handle && (isRedo ? handle.redo() : handle.undo())) update(handle.getSource());
@@ -344,9 +367,17 @@ export function App({ parser, layoutEngine, files, drafts }: Props) {
           onResetPositions={() => run({ kind: 'resetPositions' })}
           onRemove={remove}
           onExport={exportImage}
+          onPreview={openPreview}
           onConnect={(from, to) => run({ kind: 'connect', from, to })}
         />
       </section>
+      {preview && (
+        <Preview
+          diagram={preview}
+          onExport={(format) => saveAs(preview, format, `${imageName()}-mermaid`)}
+          onClose={() => setPreview(null)}
+        />
+      )}
       <footer role="status">
         {messages.map((m) => (
           <p key={m}>{m}</p>

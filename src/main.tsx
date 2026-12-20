@@ -4,6 +4,7 @@ import { browserFiles } from './adapters/browser-files.ts';
 import { dagreLayout } from './adapters/dagre-layout.ts';
 import { localDrafts } from './adapters/local-drafts.ts';
 import { mermaidParser } from './adapters/mermaid-parser.ts';
+import { mermaidRenderer } from './adapters/mermaid-renderer.ts';
 import { App } from './ui/App.tsx';
 
 const root = document.getElementById('root');
@@ -14,6 +15,7 @@ createRoot(root).render(
     <App
       parser={mermaidParser}
       layoutEngine={dagreLayout}
+      renderer={mermaidRenderer}
       files={browserFiles}
       drafts={localDrafts}
     />

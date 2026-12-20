@@ -1,0 +1,39 @@
+import type { DiagramRenderer } from '../application/diagram-renderer.ts';
+
+/** 描画の部品は大きいので、はじめて使うときに読み込む。 */
+async function load() {
+  const [{ createMermaid }, { flowchart }] = await Promise.all([
+    import('@mermaid-js/mermaid-base'),
+    import('@mermaid-js/diagram-flowchart'),
+  ]);
+  const mermaid = createMermaid();
+  await mermaid.registerPlugins([flowchart]);
+  return mermaid;
+}
+
+let loading: ReturnType<typeof load> | null = null;
+
+function getMermaid() {
+  // 読み込みに失敗したら、次はやり直す
+  loading ??= load().catch((error: unknown) => {
+    loading = null;
+    throw error;
+  });
+  return loading;
+}
+
+export const mermaidRenderer: DiagramRenderer = {
+  async render(source) {
+    const mermaid = await getMermaid();
+    const { svg, width, height, warnings } = await mermaid.render('mermaid-diagram', source);
+    return {
+      // 幅が 100% のままだと、単独で開いたり画像にしたりするときの大きさが決まらない
+      svg: svg.replace(' width="100%"', ` width="${width}" height="${height}"`),
+      width,
+      height,
+      notes: warnings.map(({ code, message }) =>
+        code === 'LAYOUT_PIN_IGNORED' ? '動かした位置は反映されず、自動配置になります' : message,
+      ),
+    };
+  },
+};

@@ -23,7 +23,13 @@ async function toPng({ svg, width, height }: SvgImage): Promise<Blob> {
     const canvas = document.createElement('canvas');
     canvas.width = Math.floor(width * scale);
     canvas.height = Math.floor(height * scale);
-    canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const context = canvas.getContext('2d');
+    if (context) {
+      // 暗い背景に貼っても読めるように、白で塗る
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    }
     const png = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
     if (!png) throw new Error('PNG を作れない');
     return png;

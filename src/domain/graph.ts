@@ -21,6 +21,8 @@ export type NodeShape =
   | 'actor'
   /** クラス図の、属性と操作を並べる箱 */
   | 'class'
+  /** ER 図の、属性の表を付けた箱 */
+  | 'entity'
   /** 読めるが、GUI ではまだ扱わない形 */
   | 'other';
 
@@ -87,6 +89,14 @@ export type ClassBox = {
   readonly methods: readonly ClassMember[];
 };
 
+/** ER 図のエンティティの属性。`keys` は `PK, FK` のように書いたとおり */
+export type EntityAttribute = {
+  readonly type: string;
+  readonly name: string;
+  readonly keys: string;
+  readonly comment: string;
+};
+
 export type FlowNode = {
   readonly id: string;
   /** 図に出る文字。文字参照は戻し、`<br>` は改行にしてある */
@@ -98,6 +108,8 @@ export type FlowNode = {
   readonly mentions: readonly NodeMention[];
   /** `shape` が `class` のときだけある */
   readonly classBox?: ClassBox;
+  /** `shape` が `entity` のときだけある */
+  readonly attributes?: readonly EntityAttribute[];
 };
 
 /**
@@ -106,14 +118,23 @@ export type FlowNode = {
  */
 export type EdgeKind = 'arrow' | 'dotted' | 'line' | 'dottedLine' | 'other';
 
+/** ER 図の線の端の数。1、0 か 1、0 以上、1 以上 */
+export type Cardinality = 'onlyOne' | 'zeroOrOne' | 'zeroOrMore' | 'oneOrMore';
+
 /**
- * クラス図の線の、端に付く形。`extension` は白い三角、`composition` と `aggregation` は
- * 黒と白のひし形、`dependency` は矢印、`lollipop` は丸。
+ * クラス図と ER 図の線の、端に付く形。`extension` は白い三角、`composition` と `aggregation` は
+ * 黒と白のひし形、`dependency` は矢印、`lollipop` は丸。ER 図では、数の記号（鳥の足の形）。
  */
 export type EndMark =
-  'none' | 'extension' | 'composition' | 'aggregation' | 'dependency' | 'lollipop';
+  | 'none'
+  | 'extension'
+  | 'composition'
+  | 'aggregation'
+  | 'dependency'
+  | 'lollipop'
+  | Cardinality;
 
-/** クラス図の線。 */
+/** クラス図と ER 図の線。 */
 export type Relation = {
   readonly start: EndMark;
   readonly end: EndMark;
@@ -136,7 +157,7 @@ export type FlowEdge = {
   readonly number?: string;
   /** シーケンス図で、送る相手の活性を始めるか（`+`）、自分の活性を終えるか（`-`） */
   readonly activation?: Activation;
-  /** クラス図のときだけある。`startText` と `endText` は多重度で、なければ空 */
+  /** クラス図と ER 図のときだけある。`startText` と `endText` は多重度で、なければ空 */
   readonly relation?: Relation & { readonly startText: string; readonly endText: string };
 };
 
@@ -316,6 +337,42 @@ export type ClassDetails = {
   readonly blankTrait: string;
 };
 
+/** ER 図の文。`parent` は直接入っている subgraph の文の `key` で、いちばん外側なら `null` */
+export type ErStatement = { readonly range: Range; readonly parent: string | null } & (
+  | {
+      readonly kind: 'entity';
+      readonly mention: ChainMention;
+      /** `[表示名]` の中。引用符を含む */
+      readonly alias: Range | null;
+    }
+  | {
+      readonly kind: 'relationship';
+      /** 図に出ない、subgraph につないだ線では `null` */
+      readonly edgeId: string | null;
+      readonly from: ChainMention;
+      readonly to: ChainMention;
+      /** `||--o{` や `one or more to zero or one` */
+      readonly line: Range;
+      /** `:` の後の文字。引用符を含む */
+      readonly label: Range;
+    }
+  | { readonly kind: 'subgraph'; readonly key: string }
+  /** `style`・`class`。`targets` はエンティティの ID の並び */
+  | { readonly kind: 'reference'; readonly targets: Range }
+);
+
+/** ER 図だけにあるもの。 */
+export type ErDetails = {
+  /** subgraph の中も含め、本文に現れた順 */
+  readonly statements: readonly ErStatement[];
+  /** エンティティごとの、属性・色など。書き換えても変わらないことを確かめるために使う */
+  readonly traits: Readonly<Record<string, string>>;
+  /** 足したばかりのエンティティの、`traits` の値 */
+  readonly blankTrait: string;
+  /** subgraph につないだ線の数。図には出ない */
+  readonly hiddenLines: number;
+};
+
 /** 矢印に付ける、活性の始まりと終わり。 */
 export type Activation = 'start' | 'end';
 
@@ -391,6 +448,8 @@ export type FlowGraph = {
   readonly state?: StateDetails;
   /** クラス図のときだけある。`statements` の代わりに使う */
   readonly classes?: ClassDetails;
+  /** ER 図のときだけある。`statements` の代わりに使う */
+  readonly er?: ErDetails;
   /** シーケンス図のときだけある。`statements` の代わりに使う */
   readonly sequence?: SequenceDetails;
   /** 見出し（`flowchart TD`）を除く、いちばん外側の最後の文。なければ `null` */

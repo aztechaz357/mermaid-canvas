@@ -3,16 +3,17 @@ import { text } from '../domain/text.ts';
 
 /** 描画の部品は大きいので、はじめて使うときに読み込む。 */
 async function load() {
-  const [{ createMermaid }, { flowchart }, { sequence }, { state }, { classDiagram }] =
+  const [{ createMermaid }, { flowchart }, { sequence }, { state }, { classDiagram }, { er }] =
     await Promise.all([
       import('@mermaid-js/mermaid-base'),
       import('@mermaid-js/diagram-flowchart'),
       import('@mermaid-js/diagram-sequence'),
       import('@mermaid-js/diagram-state'),
       import('@mermaid-js/diagram-class'),
+      import('@mermaid-js/diagram-er'),
     ]);
   const mermaid = createMermaid();
-  await mermaid.registerPlugins([flowchart, sequence, state, classDiagram]);
+  await mermaid.registerPlugins([flowchart, sequence, state, classDiagram, er]);
   return mermaid;
 }
 

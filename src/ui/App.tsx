@@ -68,21 +68,32 @@ export function App({ parser, layoutEngine }: Props) {
     },
     [parser],
   );
+  /** 待っている更新を先に済ませてから、理由を出す。後から更新が走ると、理由が消えてしまう。 */
+  const refuse = useCallback(
+    (reason: string) => {
+      window.clearTimeout(timer.current);
+      const source = editor.current?.getSource() ?? '';
+      if (source !== current.source) update(source);
+      setNotice(reason);
+    },
+    [current, update],
+  );
   const canRename = useCallback(
     (nodeId: string) => {
       const label = current.view.graph.nodes.find((n) => n.id === nodeId)?.label ?? '';
       const result = plan({ kind: 'renameLabel', nodeId, label });
-      setNotice(result.ok ? null : result.reason);
+      if (result.ok) setNotice(null);
+      else refuse(result.reason);
       return result.ok;
     },
-    [current, plan],
+    [current, plan, refuse],
   );
   /** 書き換えたら `true`。できなければ理由を出す。 */
   const run = useCallback(
     (op: GraphOperation): boolean => {
       const result = plan(op);
       if (!result.ok) {
-        setNotice(result.reason);
+        refuse(result.reason);
         return false;
       }
       if (result.edits.length > 0 && editor.current) {
@@ -91,7 +102,7 @@ export function App({ parser, layoutEngine }: Props) {
       }
       return true;
     },
-    [plan, update],
+    [plan, refuse, update],
   );
   const rename = useCallback(
     (nodeId: string, label: string) => {

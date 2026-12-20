@@ -369,7 +369,7 @@ test.describe('コードだけを開き、誤りがあるとき', () => {
     await page.keyboard.press('Control+Shift+M');
     await expect(list).toContainText('Expected a node id');
     await code(vscode).click();
-    await page.keyboard.press('Control+F4');
+    await page.keyboard.press('Control+W');
     await expect(page.locator('.tab[data-resource-name="sample.mmd"]')).toHaveCount(0);
     await expect(list).not.toContainText('Expected a node id');
   });

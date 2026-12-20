@@ -4,7 +4,7 @@
 
 Mermaid の図を、コードと図の両方から編集できるエディタです。VS Code の拡張機能と、[ブラウザ版](https://aztechaz357.github.io/mermaid-canvas/app/index.html)があります。
 
-**開発中です。** 進み具合は [Issue](https://github.com/aztechaz357/mermaid-canvas/issues) を見てください。
+**開発中です。** ボタンと知らせは、ブラウザか VS Code の表示言語が日本語なら日本語、それ以外なら英語で出ます。進み具合は [Issue](https://github.com/aztechaz357/mermaid-canvas/issues) を見てください。
 
 - コードを変えると図が変わり、図を変えるとコードの該当箇所だけが変わります。コメントや `style` は消えません
 - ノードの追加・接続・移動・削除と、文字の変更が図からできます

@@ -4,9 +4,11 @@ import type { DiagramRenderer } from '../application/diagram-renderer.ts';
 import type { ImageFile } from '../application/image-file.ts';
 import type { LayoutEngine } from '../application/layout-engine.ts';
 import type { SourceDocument } from '../application/source-document.ts';
+import { text } from '../domain/text.ts';
 import './app.css';
 import { Diagram } from './Diagram.tsx';
 import { historyKey, isCovered, isTyping } from './diagram-keys.ts';
+import { useSay } from './language.ts';
 import { Messages } from './Messages.tsx';
 import { useDiagram } from './use-diagram.ts';
 import { useImages } from './use-images.tsx';
@@ -34,6 +36,7 @@ type Props = {
 export function EmbeddedApp(props: Props) {
   const { parser, layoutEngine, renderer, document, onSave, onSaveImage, onHistory, onReady } =
     props;
+  const say = useSay();
   const initialSource = useRef(document.getSource()).current;
   const { stale, notice, setNotice, updateSoon, refuse, remarks, diagram } = useDiagram({
     parser,
@@ -55,7 +58,10 @@ export function EmbeddedApp(props: Props) {
       onText: updateSoon,
       onRefused: () =>
         refuse(
-          '操作の間に本文が変わったか、書き換えられないファイルです。もう一度操作してください',
+          text(
+            'The code changed while you were editing, or the file is read-only. Please try again',
+            '操作の間に本文が変わったか、書き換えられないファイルです。もう一度操作してください',
+          ),
         ),
     });
     return () => onReady(null);
@@ -85,7 +91,7 @@ export function EmbeddedApp(props: Props) {
 
   return (
     <main className="embedded">
-      <section aria-label="図" data-stale={stale}>
+      <section aria-label={say(text('Diagram', '図'))} data-stale={stale}>
         <Diagram {...diagram} {...images.actions} />
       </section>
       {images.preview}

@@ -11,9 +11,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 81 | 81 |
-| 実装済みの仕様 → 実装（制約を除く） | 78 | 78 |
-| テスト → 仕様 | 148 | 148 |
+| 実装済みの仕様 → テスト | 84 | 84 |
+| 実装済みの仕様 → 実装（制約を除く） | 80 | 80 |
+| テスト → 仕様 | 154 | 154 |
 | 計画中の仕様 | 1 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -142,6 +142,14 @@
 | [REQ-SEQ-02](requirements-spec.md#seq) | <a id="spec-seq-006"></a>**SPEC-SEQ-006** 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [isExpectedSequenceEdit](../../src/application/sequence-edit-check.ts)<br>[planSequenceEdit](../../src/domain/sequence-edit.ts)<br>[useDiagram](../../src/ui/use-diagram.ts) | [IT-SQANY](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQDELETE](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQEDIT](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQMOVE](../../src/adapters/sequence-diagram.test.ts)<br>[ST-SEQ-05](../../tests/e2e/sequence.spec.ts) | ✅ |
 | [REQ-SEQ-02](requirements-spec.md#seq) | <a id="spec-seq-007"></a>**SPEC-SEQ-007** loop などの枠とメモなど、まだ表示できないものがあれば知らせる | [unsupportedNotes](../../src/application/diagram-view.ts) | [ST-SEQ-05](../../tests/e2e/sequence.spec.ts) | ✅ |
 
+### LANG — 表示する言語
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-LANG-01](requirements-spec.md#lang) | <a id="spec-lang-001"></a>**SPEC-LANG-001** 表示言語が日本語なら日本語、それ以外なら英語で、ボタン・知らせ・足す文字を出す。VS Code では VS Code の、ブラウザ版ではブラウザの言語に合わせる | [languageOf](../../src/domain/text.ts)<br>[useSay](../../src/ui/language.ts) | [ST-LANG-01](../../tests/e2e/language.spec.ts)<br>[ST-LANG-02](../../tests/e2e/language.spec.ts)<br>[ST-LANG-03](../../tests/e2e/language.spec.ts)<br>[ST-VSCODE-17](../../tests/vscode/extension.spec.ts)<br>[UT-LANG](../../src/domain/text.test.ts) | ✅ |
+| [REQ-LANG-01](requirements-spec.md#lang) | <a id="spec-lang-002"></a>**SPEC-LANG-002** 読み上げと、吹き出しの文字も、同じ言語で出す | [useSay](../../src/ui/language.ts) | [ST-LANG-01](../../tests/e2e/language.spec.ts) | ✅ |
+| [REQ-LANG-01](requirements-spec.md#lang) | <a id="spec-lang-003"></a>**SPEC-LANG-003** 画面に出す文字の片方の言語を書き忘れたら、検査を失敗させる | [text](../../src/domain/text.ts) | [SA-TEXT](../../tests/static/texts.test.ts) | ✅ |
+
 ### ARCH — 構造と開発
 
 | 要求 | 仕様 | 実装 | テスト | 状態 |
@@ -234,6 +242,9 @@
 | [SPEC-SEQ-008](#spec-seq-008) |  |  | ●1 |  |  |  |  |  | ○1 |  |
 | [SPEC-SEQ-006](#spec-seq-006) | ●1 | ●1 |  | ●1 |  |  |  | ○4 | ○1 |  |
 | [SPEC-SEQ-007](#spec-seq-007) |  | ●1 |  |  |  |  |  |  | ○1 |  |
+| [SPEC-LANG-001](#spec-lang-001) | ●1 |  |  | ●1 |  |  | ○1 |  | ○4 |  |
+| [SPEC-LANG-002](#spec-lang-002) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-LANG-003](#spec-lang-003) | ●1 |  |  |  |  |  |  |  |  | ○1 |
 | [SPEC-ARCH-001](#spec-arch-001) |  |  |  |  |  |  |  |  |  | ○1 |
 | [SPEC-ARCH-002](#spec-arch-002) |  |  |  |  |  | ●1 | ○2 |  |  |  |
 | [SPEC-ARCH-003](#spec-arch-003) |  |  |  |  |  | ●1 | ○1 |  |  |  |
@@ -270,6 +281,7 @@
 | [src/domain/remove.ts](../../src/domain/remove.ts) | [SPEC-EDIT-010](#spec-edit-010)、[SPEC-MOVE-006](#spec-move-006) |
 | [src/domain/sequence-edit.ts](../../src/domain/sequence-edit.ts) | [SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-SEQ-005](#spec-seq-005)、[SPEC-SEQ-006](#spec-seq-006) |
 | [src/domain/state-edit.ts](../../src/domain/state-edit.ts) | [SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-004](#spec-state-004)、[SPEC-STATE-005](#spec-state-005)、[SPEC-STATE-006](#spec-state-006) |
+| [src/domain/text.ts](../../src/domain/text.ts) | [SPEC-LANG-001](#spec-lang-001)、[SPEC-LANG-003](#spec-lang-003) |
 | [src/ui/App.tsx](../../src/ui/App.tsx) | [SPEC-FILE-001](#spec-file-001)、[SPEC-FILE-004](#spec-file-004)、[SPEC-FILE-005](#spec-file-005)、[SPEC-FILE-007](#spec-file-007)、[SPEC-FILE-008](#spec-file-008)、[SPEC-HIST-001](#spec-hist-001)、[SPEC-VIEW-001](#spec-view-001) |
 | [src/ui/CodeEditor.tsx](../../src/ui/CodeEditor.tsx) | [SPEC-HIST-001](#spec-hist-001)、[SPEC-VIEW-005](#spec-view-005)、[SPEC-VIEW-012](#spec-view-012) |
 | [src/ui/Diagram.tsx](../../src/ui/Diagram.tsx) | [SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-004](#spec-edit-004)、[SPEC-EDIT-005](#spec-edit-005)、[SPEC-EDIT-007](#spec-edit-007)、[SPEC-EDIT-008](#spec-edit-008)、[SPEC-EDIT-009](#spec-edit-009)、[SPEC-MOVE-001](#spec-move-001)、[SPEC-MOVE-003](#spec-move-003)、[SPEC-MOVE-004](#spec-move-004)、[SPEC-MOVE-005](#spec-move-005)、[SPEC-SEQ-002](#spec-seq-002)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-STATE-002](#spec-state-002)、[SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-004](#spec-state-004)、[SPEC-VIEW-008](#spec-view-008)、[SPEC-VIEW-009](#spec-view-009)、[SPEC-VIEW-015](#spec-view-015) |
@@ -279,6 +291,7 @@
 | [src/ui/diagram-keys.ts](../../src/ui/diagram-keys.ts) | [SPEC-EDIT-011](#spec-edit-011)、[SPEC-EXPORT-008](#spec-export-008)、[SPEC-HIST-002](#spec-hist-002) |
 | [src/ui/download.ts](../../src/ui/download.ts) | [SPEC-EXPORT-001](#spec-export-001)、[SPEC-EXPORT-002](#spec-export-002)、[SPEC-EXPORT-005](#spec-export-005) |
 | [src/ui/image-data.ts](../../src/ui/image-data.ts) | [SPEC-EXPORT-002](#spec-export-002)、[SPEC-EXPORT-005](#spec-export-005) |
+| [src/ui/language.ts](../../src/ui/language.ts) | [SPEC-LANG-001](#spec-lang-001)、[SPEC-LANG-002](#spec-lang-002) |
 | [src/ui/use-diagram.ts](../../src/ui/use-diagram.ts) | [SPEC-EDIT-012](#spec-edit-012)、[SPEC-EDIT-013](#spec-edit-013)、[SPEC-SEQ-006](#spec-seq-006)、[SPEC-STATE-006](#spec-state-006)、[SPEC-VIEW-004](#spec-view-004)、[SPEC-VIEW-011](#spec-view-011)、[SPEC-VIEW-012](#spec-view-012) |
 | [src/ui/use-images.tsx](../../src/ui/use-images.tsx) | [SPEC-EXPORT-001](#spec-export-001)、[SPEC-EXPORT-003](#spec-export-003)、[SPEC-EXPORT-007](#spec-export-007)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010) |
 | [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001)、[SPEC-VSC-002](#spec-vsc-002)、[SPEC-VSC-003](#spec-vsc-003)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010) |

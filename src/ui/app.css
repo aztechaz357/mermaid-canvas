@@ -23,7 +23,7 @@ main {
   height: 100vh;
 }
 
-section[aria-label="コード"] {
+main > section.code {
   display: flex;
   flex-direction: column;
 }

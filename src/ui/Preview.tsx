@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RenderedDiagram } from '../application/diagram-renderer.ts';
-import type { ImageFormat } from '../application/image-file.ts';
+import { FORMATS, type ImageFormat } from '../application/image-file.ts';
+import { text } from '../domain/text.ts';
+import { useSay } from './language.ts';
 
 type Props = {
   readonly diagram: RenderedDiagram;
@@ -10,6 +12,7 @@ type Props = {
 
 // @trace SPEC-EXPORT-004 SPEC-EXPORT-005 SPEC-EXPORT-006
 export function Preview({ diagram, onExport, onClose }: Props) {
+  const say = useSay();
   const dialog = useRef<HTMLDialogElement>(null);
   const [url, setUrl] = useState<string>();
 
@@ -24,30 +27,42 @@ export function Preview({ diagram, onExport, onClose }: Props) {
   return (
     <dialog ref={dialog} className="preview" aria-labelledby="preview-title" onClose={onClose}>
       <header className="toolbar">
-        <h2 id="preview-title">Mermaid での見え方</h2>
-        {(['svg', 'png'] as const).map((format) => (
+        <h2 id="preview-title">{say(text('How Mermaid draws it', 'Mermaid での見え方'))}</h2>
+        {FORMATS.map(([format, name]) => (
           <button
             key={format}
             type="button"
-            aria-label={`Mermaid の ${format.toUpperCase()} を書き出す`}
+            aria-label={say(text(`Export Mermaid ${name}`, `Mermaid の ${name} を書き出す`))}
             onClick={() => onExport(format)}
           >
-            ↓ {format.toUpperCase()}
+            ↓ {name}
           </button>
         ))}
         <button type="button" onClick={() => dialog.current?.close()}>
-          閉じる
+          {say(text('Close', '閉じる'))}
         </button>
       </header>
-      {diagram.notes.map((note) => (
+      {diagram.notes.map(say).map((note) => (
         <p key={note}>{note}</p>
       ))}
       <div className="preview-picture">
         {url && (
-          <img src={url} alt="Mermaid で描いた図" width={diagram.width} height={diagram.height} />
+          <img
+            src={url}
+            alt={say(text('Diagram drawn by Mermaid', 'Mermaid で描いた図'))}
+            width={diagram.width}
+            height={diagram.height}
+          />
         )}
       </div>
-      <p>Mermaid 13 で描いています。貼り付け先の版や配色によって、少し違って見えます。</p>
+      <p>
+        {say(
+          text(
+            'Drawn with Mermaid 13. It may look a little different where you paste it, depending on the version and theme.',
+            'Mermaid 13 で描いています。貼り付け先の版や配色によって、少し違って見えます。',
+          ),
+        )}
+      </p>
     </dialog>
   );
 }

@@ -1,4 +1,5 @@
 import type { DiagramRenderer } from '../application/diagram-renderer.ts';
+import { text } from '../domain/text.ts';
 
 /** 描画の部品は大きいので、はじめて使うときに読み込む。 */
 async function load() {
@@ -35,7 +36,12 @@ export const mermaidRenderer: DiagramRenderer = {
       width,
       height,
       notes: warnings.map(({ code, message }) =>
-        code === 'LAYOUT_PIN_IGNORED' ? '動かした位置は反映されず、自動配置になります' : message,
+        code === 'LAYOUT_PIN_IGNORED'
+          ? text(
+              'Nodes you moved are placed automatically here',
+              '動かした位置は反映されず、自動配置になります',
+            )
+          : message,
       ),
     };
   },

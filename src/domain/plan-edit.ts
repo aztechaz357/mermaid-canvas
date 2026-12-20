@@ -4,6 +4,7 @@ import { encodeLabel, normalizeLabel } from './label.ts';
 import { planRemoval } from './remove.ts';
 import { planSequenceEdit } from './sequence-edit.ts';
 import { planStateEdit } from './state-edit.ts';
+import { type Text, text } from './text.ts';
 import { type TextEdit, wholeLine } from './text-edit.ts';
 
 /** GUI での 1 回の操作。 */
@@ -27,7 +28,13 @@ export type GraphOperation =
       readonly nodeIds: readonly string[];
       readonly edgeIds: readonly string[];
     }
-  | { readonly kind: 'connect'; readonly from: string; readonly to: string }
+  /** `label` はシーケンス図のメッセージの文字。ほかの図では使わない */
+  | {
+      readonly kind: 'connect';
+      readonly from: string;
+      readonly to: string;
+      readonly label?: string;
+    }
   /** シーケンス図で、メッセージを 1 つ上（-1）か下（1）へ動かす */
   | { readonly kind: 'moveMessage'; readonly edgeId: string; readonly by: -1 | 1 }
   /** シーケンス図で、参加者を左から `to` 番目（0 から）に動かす */
@@ -49,13 +56,14 @@ export function newNodeId(source: string): string {
 
 export type EditPlan =
   | { readonly ok: true; readonly edits: readonly TextEdit[] }
-  | { readonly ok: false; readonly reason: string };
+  | { readonly ok: false; readonly reason: Text };
 
-const EMPTY_LABEL = 'ラベルを空にはできません';
-const MISSING_EDGE = '矢印が本文にありません';
-const missingNode = (id: string) => `ノード ${id} が本文にありません`;
+const EMPTY_LABEL = text('A label cannot be empty', 'ラベルを空にはできません');
+const MISSING_EDGE = text('The arrow is not in the code', '矢印が本文にありません');
+const missingNode = (id: string) =>
+  text(`Node ${id} is not in the code`, `ノード ${id} が本文にありません`);
 
-const refuse = (reason: string): EditPlan => ({ ok: false, reason });
+const refuse = (reason: Text): EditPlan => ({ ok: false, reason });
 const accept = (...edits: TextEdit[]): EditPlan => ({ ok: true, edits });
 
 function renameLabel(source: string, node: FlowNode, written: string): EditPlan {
@@ -87,7 +95,12 @@ function removeEdgeLabel(source: string, edge: FlowEdge, label: Range): EditPlan
     const arrowStart = end - after.trimStart().length;
     return accept({ range: { start, end: arrowStart }, insert: '' });
   }
-  return refuse('この書き方の矢印の文字は、コードで消してください');
+  return refuse(
+    text(
+      'Delete the text of an arrow written this way in the code',
+      'この書き方の矢印の文字は、コードで消してください',
+    ),
+  );
 }
 
 function relabelEdge(source: string, edge: FlowEdge, written: string): EditPlan {
@@ -114,7 +127,9 @@ const BRACKETS: Readonly<Record<WritableShape, readonly [string, string]>> = {
 
 function append(source: string, graph: FlowGraph, statement: string): EditPlan {
   const edit = appendLine(source, graph, statement);
-  return edit ? accept(edit) : refuse('フローチャートの見出しが本文にありません');
+  return edit
+    ? accept(edit)
+    : refuse(text('The code has no flowchart header', 'フローチャートの見出しが本文にありません'));
 }
 
 function addNode(
@@ -123,24 +138,31 @@ function addNode(
   { nodeId, label: written, shape }: Extract<GraphOperation, { kind: 'addNode' }>,
 ): EditPlan {
   if (graph.nodes.some((n) => n.id === nodeId) || graph.subgraphIds.includes(nodeId)) {
-    return refuse(`ID ${nodeId} は、もう使われています`);
+    return refuse(text(`The ID ${nodeId} is already used`, `ID ${nodeId} は、もう使われています`));
   }
   const label = normalizeLabel(written);
   if (label === '') return refuse(EMPTY_LABEL);
-  if (shape === 'actor') return refuse('フローチャートには、この形を足せません');
+  if (shape === 'actor')
+    return refuse(
+      text('This shape cannot be added to a flowchart', 'フローチャートには、この形を足せません'),
+    );
   const [open, close] = BRACKETS[shape];
   return append(source, graph, nodeId + open + encodeLabel(label, false) + close);
 }
 
 function connect(source: string, graph: FlowGraph, from: string, to: string): EditPlan {
-  if (from === to) return refuse('自分自身にはつなげません');
+  if (from === to)
+    return refuse(text('A node cannot be connected to itself', '自分自身にはつなげません'));
   const missing = [from, to].find((id) => !graph.nodes.some((n) => n.id === id));
   if (missing !== undefined) return refuse(missingNode(missing));
   return append(source, graph, `${from} --> ${to}`);
 }
 
 const mixedPosition = (id: string) =>
-  `ノード ${id} の位置は、ほかの指定と一緒に書かれているので、コードで変えてください`;
+  text(
+    `The position of node ${id} is written together with other settings, so change it in the code`,
+    `ノード ${id} の位置は、ほかの指定と一緒に書かれているので、コードで変えてください`,
+  );
 
 /** Mermaid は負の位置を無視する。 */
 const toCoordinate = (n: number) => Math.max(0, Math.round(n));
@@ -209,6 +231,11 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
       return connect(source, graph, op.from, op.to);
     case 'moveMessage':
     case 'moveParticipant':
-      return refuse('順番を変えられるのは、シーケンス図だけです');
+      return refuse(
+        text(
+          'Only sequence diagrams can be reordered',
+          '順番を変えられるのは、シーケンス図だけです',
+        ),
+      );
   }
 }

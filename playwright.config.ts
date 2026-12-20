@@ -15,6 +15,7 @@ export default defineConfig({
     channel: 'chrome',
     actionTimeout: 5_000,
     viewport: { width: 1280, height: 720 },
+    locale: 'ja-JP',
     trace: 'retain-on-failure',
   },
   webServer: {

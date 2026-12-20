@@ -1,4 +1,9 @@
 export type ImageFormat = 'svg' | 'png';
+/** 書き出せる形式と、ボタンに出す名前。 */
+export const FORMATS = [
+  ['svg', 'SVG'],
+  ['png', 'PNG'],
+] as const;
 
 type ImageKind = {
   /** 見えている配置のままか、本物の Mermaid で描いたものか */

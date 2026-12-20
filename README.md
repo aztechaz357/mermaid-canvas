@@ -4,7 +4,7 @@
 
 An editor for Mermaid diagrams that lets you work in the code and in the diagram at the same time. It runs as a VS Code extension and [in the browser](https://aztechaz357.github.io/mermaid-canvas/app/index.html).
 
-**This is a work in progress, and its buttons and messages are in Japanese for now** ([#40](https://github.com/aztechaz357/mermaid-canvas/issues/40)). See the [issues](https://github.com/aztechaz357/mermaid-canvas/issues) for what is next.
+**This is a work in progress.** Buttons and messages appear in Japanese when your browser or VS Code is set to Japanese, and in English otherwise. See the [issues](https://github.com/aztechaz357/mermaid-canvas/issues) for what is next.
 
 - Change the code and the diagram follows. Change the diagram and only the matching part of the code is rewritten, so comments and `style` lines stay
 - Add, connect, move, rename and delete nodes in the diagram

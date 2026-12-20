@@ -30,7 +30,7 @@ import {
   useState,
 } from 'react';
 import { actorPath, centerOf, cylinderPath } from '../application/geometry.ts';
-import type { ImageFormat } from '../application/image-file.ts';
+import { FORMATS, type ImageFormat } from '../application/image-file.ts';
 import type {
   GraphLayout,
   GraphSizes,
@@ -49,9 +49,11 @@ import {
   START_ID,
 } from '../domain/graph.ts';
 import type { AddableShape } from '../domain/plan-edit.ts';
+import { type Text, text } from '../domain/text.ts';
 import { isCovered, isTyping } from './diagram-keys.ts';
 import { LabelField } from './LabelField.tsx';
 import { LabelEditingContext, type LabelTarget } from './label-editing.ts';
+import { useSay } from './language.ts';
 
 type ShapeNode = Node<{ label: string; shape: NodeShape; direction: Direction }, 'shape'>;
 /** シーケンス図の縦の線。図の全体と同じ大きさにして、表示を全体に合わせる目安にもする */
@@ -71,21 +73,22 @@ const SIDES: Readonly<Record<Direction, readonly [Position, Position]>> = {
 };
 
 /** 足せる形と、ボタンの文字、その説明。 */
-type Addable = readonly (readonly [AddableShape, string, string?])[];
-const STATES: Addable = [['rounded', '状態', '状態を足す']];
+type Addable = readonly (readonly [AddableShape, name: Text, title: Text])[];
+const STATES: Addable = [['rounded', text('State', '状態'), text('Add a state', '状態を足す')]];
 const PEOPLE: Addable = [
-  ['rectangle', '参加者', '参加者を足す'],
-  ['actor', '人', '人を足す'],
+  ['rectangle', text('Participant', '参加者'), text('Add a participant', '参加者を足す')],
+  ['actor', text('Actor', '人'), text('Add an actor', '人を足す')],
 ];
 const SHAPES: Addable = [
-  ['rectangle', '四角'],
-  ['rounded', '角丸'],
-  ['diamond', 'ひし形'],
-  ['circle', '丸'],
-  ['cylinder', '円柱'],
+  ['rectangle', text('Rectangle', '四角'), text('Add a rectangle node', '四角のノードを足す')],
+  ['rounded', text('Rounded', '角丸'), text('Add a rounded node', '角丸のノードを足す')],
+  ['diamond', text('Diamond', 'ひし形'), text('Add a diamond node', 'ひし形のノードを足す')],
+  ['circle', text('Circle', '丸'), text('Add a circle node', '丸のノードを足す')],
+  ['cylinder', text('Cylinder', '円柱'), text('Add a cylinder node', '円柱のノードを足す')],
 ];
 
 function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<ShapeNode>) {
+  const say = useSay();
   const [inSide, outSide] = SIDES[data.direction];
   // つなぐ先を選んでいる間は、ノードのどこで離してもつながるように、受け口を全体に広げる
   const canReceive = useConnection((c) => c.inProgress && c.fromNode.id !== id);
@@ -122,7 +125,12 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
       ) : (
         <span>{data.label}</span>
       )}
-      <Handle type="source" position={outSide} isConnectableEnd={false} title="引いてつなぐ" />
+      <Handle
+        type="source"
+        position={outSide}
+        isConnectableEnd={false}
+        title={say(text('Drag to connect', '引いてつなぐ'))}
+      />
     </div>
   );
 }
@@ -303,6 +311,7 @@ function Canvas({
   onExport,
   onPreview,
 }: Props) {
+  const say = useSay();
   const { fitView, getZoom } = useReactFlow();
   /** つかんでいるノードの、今の位置。離すまで本文には書かない */
   const [dragging, setDragging] = useState<{ id: string; to: Point } | null>(null);
@@ -451,74 +460,74 @@ function Canvas({
         fitViewOptions={fitOptions(28)}
       >
         <Panel ref={toolbar} position="top-left" className="toolbar">
-          {addable.map(([shape, name, title = `${name}のノードを足す`]) => (
+          {addable.map(([shape, name, title]) => (
             <button
               key={shape}
               type="button"
-              aria-label={title}
+              aria-label={say(title)}
               onClick={() => {
                 const added = onAdd(shape);
                 if (added !== null) setTarget({ kind: 'node', id: added });
               }}
             >
-              + {name}
+              + {say(name)}
             </button>
           ))}
           {onlyState && (
             <>
               <button type="button" onClick={() => onConnect(START_ID, onlyState)}>
-                開始からつなぐ
+                {say(text('Connect from start', '開始からつなぐ'))}
               </button>
               <button type="button" onClick={() => onConnect(onlyState, END_ID)}>
-                終了へつなぐ
+                {say(text('Connect to end', '終了へつなぐ'))}
               </button>
             </>
           )}
           {only && onlyPerson >= 0 && (
             <>
               <button type="button" onClick={() => onMoveParticipant(only.id, onlyPerson - 1)}>
-                左へ
+                {say(text('Move left', '左へ'))}
               </button>
               <button type="button" onClick={() => onMoveParticipant(only.id, onlyPerson + 1)}>
-                右へ
+                {say(text('Move right', '右へ'))}
               </button>
               <button type="button" onClick={() => onConnect(only.id, only.id)}>
-                自分に送る
+                {say(text('Message to self', '自分に送る'))}
               </button>
             </>
           )}
           {graph.sequence && only?.kind === 'edge' && (
             <>
               <button type="button" onClick={() => moveMessage(-1)}>
-                上へ
+                {say(text('Move up', '上へ'))}
               </button>
               <button type="button" onClick={() => moveMessage(1)}>
-                下へ
+                {say(text('Move down', '下へ'))}
               </button>
             </>
           )}
           {positions.size > 0 && (
             <button type="button" onClick={onResetPositions}>
-              自動配置に戻す
+              {say(text('Reset layout', '自動配置に戻す'))}
             </button>
           )}
           {selection.length > 0 && (
             <button type="button" onClick={removeSelection} title="Delete">
-              削除
+              {say(text('Delete', '削除'))}
             </button>
           )}
-          {(['svg', 'png'] as const).map((format) => (
+          {FORMATS.map(([format, name]) => (
             <button
               key={format}
               type="button"
-              aria-label={`${format.toUpperCase()} で書き出す`}
+              aria-label={say(text(`Export ${name}`, `${name} で書き出す`))}
               onClick={() => onExport(format)}
             >
-              ↓ {format.toUpperCase()}
+              ↓ {name}
             </button>
           ))}
           <button type="button" onClick={onPreview}>
-            Mermaid で確認
+            {say(text('Preview in Mermaid', 'Mermaid で確認'))}
           </button>
         </Panel>
         <Background />

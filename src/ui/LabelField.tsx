@@ -1,5 +1,8 @@
 import { type KeyboardEvent, useEffect, useRef } from 'react';
 
+import { text } from '../domain/text.ts';
+import { useSay } from './language.ts';
+
 type Props = {
   readonly initialLabel: string;
   readonly onCommit: (label: string) => void;
@@ -9,6 +12,7 @@ type Props = {
 // @trace SPEC-EDIT-002 SPEC-EDIT-003
 /** Enter か、ほかの場所を押すと確定。Shift+Enter で改行、Escape で取りやめ。 */
 export function LabelField({ initialLabel, onCommit, onCancel }: Props) {
+  const say = useSay();
   const field = useRef<HTMLTextAreaElement>(null);
   // 確定や取りやめで欄が消えるときの blur を、もう一度の確定にしない
   const finished = useRef(false);
@@ -41,7 +45,7 @@ export function LabelField({ initialLabel, onCommit, onCancel }: Props) {
     <textarea
       ref={field}
       className="label-field nodrag nopan nowheel"
-      aria-label="ラベル"
+      aria-label={say(text('Label', 'ラベル'))}
       defaultValue={initialLabel}
       rows={initialLabel.split('\n').length}
       onKeyDown={handleKeyDown}

@@ -4,6 +4,7 @@ import {
   type FileStore,
   type OpenedFile,
 } from '../application/files.ts';
+import { text } from '../domain/text.ts';
 
 // TypeScript の DOM の型には、まだ入っていない
 type PickerOptions = {
@@ -16,7 +17,9 @@ type Pickers = {
 };
 
 const pickers = () => window as Pickers;
-const types = [{ description: 'Mermaid の図', accept: { 'text/plain': ['.mmd', '.mermaid'] } }];
+const typesOf = (description: string) => [
+  { description, accept: { 'text/plain': ['.mmd', '.mermaid'] } },
+];
 
 async function readText(file: File): Promise<string> {
   try {
@@ -24,7 +27,12 @@ async function readText(file: File): Promise<string> {
     return decoder.decode(await file.arrayBuffer());
   } catch (error) {
     if (!(error instanceof TypeError)) throw error;
-    throw new FileProblem(`${file.name} は UTF-8 の文字のファイルではないので、開けません`);
+    throw new FileProblem(
+      text(
+        `${file.name} is not a UTF-8 text file, so it cannot be opened`,
+        `${file.name} は UTF-8 の文字のファイルではないので、開けません`,
+      ),
+    );
   }
 }
 
@@ -94,21 +102,21 @@ function openWithInput(): Promise<OpenedFile | null> {
 
 // @trace SPEC-FILE-001 SPEC-FILE-003 SPEC-FILE-005 SPEC-FILE-006
 export const browserFiles: FileStore = {
-  async open() {
+  async open(kind) {
     const pick = pickers().showOpenFilePicker;
     if (!pick) return openWithInput();
-    const [handle] = (await unlessCancelled(pick({ types }))) ?? [];
+    const [handle] = (await unlessCancelled(pick({ types: typesOf(kind) }))) ?? [];
     if (!handle) return null;
     const file = await handle.getFile();
     return { ref: refTo(handle, file.lastModified), content: await readText(file) };
   },
-  async saveAs(suggestedName, content) {
+  async saveAs(suggestedName, content, kind) {
     const pick = pickers().showSaveFilePicker;
     if (!pick) {
       download(suggestedName, content);
       return downloadRef(suggestedName);
     }
-    const handle = await unlessCancelled(pick({ suggestedName, types }));
+    const handle = await unlessCancelled(pick({ suggestedName, types: typesOf(kind) }));
     return handle && refTo(handle, await write(handle, content));
   },
 };

@@ -11,25 +11,37 @@ import { imageFileName } from '../application/image-file.ts';
 import type { LayoutEngine } from '../application/layout-engine.ts';
 import { restoreEndings, toEditorText } from '../application/line-endings.ts';
 import type { SourceDocument } from '../application/source-document.ts';
+import { text } from '../domain/text.ts';
 import { download } from './download.ts';
 import { FileBar } from './FileBar.tsx';
 import './app.css';
 import { CodeEditor, type CodeEditorHandle } from './CodeEditor.tsx';
 import { Diagram } from './Diagram.tsx';
 import { historyKey, isCovered, isTyping } from './diagram-keys.ts';
+import { useSay } from './language.ts';
 import { Messages } from './Messages.tsx';
 import { useDiagram } from './use-diagram.ts';
 import { useImages } from './use-images.tsx';
 
+const FILE_KIND = text('Mermaid diagram', 'Mermaid の図');
 const NEW_DIAGRAM = 'flowchart TD\n';
 
-const EXAMPLE = `flowchart TD
+const EXAMPLE = text(
+  `flowchart TD
+  %% Change this code and the diagram follows
+  A[Start] --> B{Any problems?}
+  B -->|Yes| C(Fix)
+  C --> B
+  B -->|No| D[Done]
+`,
+  `flowchart TD
   %% 左のコードを変えると、図が変わります
   A[開始] --> B{問題はある?}
   B -->|はい| C(直す)
   C --> B
   B -->|いいえ| D[完了]
-`;
+`,
+);
 
 type Props = {
   readonly parser: DiagramParser;
@@ -50,7 +62,11 @@ type OpenDocument = {
 
 // @trace SPEC-VIEW-001 SPEC-HIST-001 SPEC-FILE-001 SPEC-FILE-004 SPEC-FILE-005 SPEC-FILE-007 SPEC-FILE-008
 export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
-  const [first] = useState(() => drafts.load() ?? { name: null, original: EXAMPLE, text: EXAMPLE });
+  const say = useSay();
+  const [first] = useState(() => {
+    const example = say(EXAMPLE);
+    return drafts.load() ?? { name: null, original: example, text: example };
+  });
   const [opened, setOpened] = useState<OpenDocument>({
     ref: null,
     name: first.name,
@@ -78,8 +94,8 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
   });
 
   const storeDraft = useCallback(() => {
-    const text = editor.current?.getSource() ?? first.text;
-    return drafts.save({ name: opened.name, original: opened.original, text });
+    const current = editor.current?.getSource() ?? first.text;
+    return drafts.save({ name: opened.name, original: opened.original, text: current });
   }, [drafts, first, opened]);
   const [isDraftLost, setIsDraftLost] = useState(false);
   useEffect(() => setIsDraftLost(!storeDraft()), [source, storeDraft]);
@@ -103,8 +119,11 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
     } catch (error) {
       refuse(
         error instanceof FileProblem
-          ? error.message
-          : 'ファイルを読み書きできませんでした。消えたか、許可がないのかもしれません。「別名で保存」なら、別の場所に残せます',
+          ? error.reason
+          : text(
+              'Could not read or write the file. It may be gone, or you may not have permission. "Save as" keeps your work somewhere else',
+              'ファイルを読み書きできませんでした。消えたか、許可がないのかもしれません。「別名で保存」なら、別の場所に残せます',
+            ),
       );
     } finally {
       isBusy.current = false;
@@ -112,12 +131,19 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
   };
   const canDiscard = () =>
     editor.current?.getSource() === toEditorText(opened.original) ||
-    window.confirm('保存していない変更があります。捨ててよいですか?');
+    window.confirm(
+      say(
+        text(
+          'You have unsaved changes. Discard them?',
+          '保存していない変更があります。捨ててよいですか?',
+        ),
+      ),
+    );
   const load = (next: OpenDocument) => {
-    const text = toEditorText(next.original);
-    editor.current?.load(text);
+    const source = toEditorText(next.original);
+    editor.current?.load(source);
     setOpened(next);
-    reset(text);
+    reset(source);
   };
   const startNew = () => {
     if (canDiscard()) load({ ref: null, name: null, original: NEW_DIAGRAM });
@@ -125,7 +151,7 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
   const open = () =>
     withFiles(async () => {
       // 確かめるのは選んだ後。先に確かめると、その間にブラウザが選ぶ画面を出せなくなる
-      const file = await files.open();
+      const file = await files.open(say(FILE_KIND));
       if (file && canDiscard()) {
         load({ ref: file.ref, name: file.ref.name, original: file.content });
       }
@@ -135,10 +161,15 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
       const content = restoreEndings(opened.original, editor.current?.getSource() ?? '');
       let ref = asNew ? null : opened.ref;
       if (!ref) {
-        ref = await files.saveAs(opened.name ?? 'diagram.mmd', content);
+        ref = await files.saveAs(opened.name ?? 'diagram.mmd', content, say(FILE_KIND));
         if (!ref) return;
       } else if ((await ref.save(content, false)) === 'changed') {
-        const question = `${ref.name} は、開いた後にほかで書き換えられています。上書きしてよいですか?`;
+        const question = say(
+          text(
+            `${ref.name} was changed elsewhere after you opened it. Overwrite it?`,
+            `${ref.name} は、開いた後にほかで書き換えられています。上書きしてよいですか?`,
+          ),
+        );
         if (!window.confirm(question)) return;
         await ref.save(content, true);
       }
@@ -180,14 +211,21 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
   const messages = [
     ...(notice ? [notice] : []),
     ...(isDraftLost
-      ? ['下書きを残せません。再読み込みすると消えるので、ファイルに保存してください']
+      ? [
+          say(
+            text(
+              'The draft cannot be kept, and reloading will lose it. Save it to a file',
+              '下書きを残せません。再読み込みすると消えるので、ファイルに保存してください',
+            ),
+          ),
+        ]
       : []),
     ...rest.remarks,
   ];
 
   return (
     <main>
-      <section aria-label="コード">
+      <section className="code" aria-label={say(text('Code', 'コード'))}>
         <FileBar
           name={opened.name}
           isDirty={source !== toEditorText(opened.original)}
@@ -203,7 +241,7 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
           onChange={updateSoon}
         />
       </section>
-      <section aria-label="図" data-stale={stale}>
+      <section aria-label={say(text('Diagram', '図'))} data-stale={stale}>
         <Diagram {...rest.diagram} {...images.actions} />
       </section>
       {images.preview}

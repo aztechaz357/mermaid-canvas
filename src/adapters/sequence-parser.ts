@@ -12,6 +12,7 @@ import type {
   SequenceStatement,
 } from '../domain/graph.ts';
 import { introduces } from '../domain/sequence-edit.ts';
+import { text } from '../domain/text.ts';
 import { copyRange, lockedLabel, toPlainLabel } from './mermaid-text.ts';
 
 type Result = ReturnType<typeof parseSequence>;
@@ -127,8 +128,8 @@ function readStatements(source: string, { model, ast }: Result) {
           const refs = s.children.map((c) => toMention(c.name, c.range));
           const start = refs[0]?.range.start ?? range.end;
           const end = refs.at(-1)?.range.end ?? range.end;
-          const text = source.slice(range.start, start) + source.slice(end, range.end);
-          return [{ ...base, kind: 'note', refs, rest: text }];
+          const content = source.slice(range.start, start) + source.slice(end, range.end);
+          return [{ ...base, kind: 'note', refs, rest: content }];
         }
         case 'Activation': {
           features.add('activation');
@@ -182,10 +183,23 @@ function toLabelPlace(
     return lockedLabel(false, label) ?? { kind: 'written', range: textRange(source, alias) };
   }
   if (label !== id) {
-    return { kind: 'locked', reason: '{ } で付けた名前は、コードで変えてください' };
+    return {
+      kind: 'locked',
+      reason: text(
+        'Change a name set with { } in the code',
+        '{ } で付けた名前は、コードで変えてください',
+      ),
+    };
   }
   const place = declared[0] ?? own[0];
-  if (!place) return { kind: 'locked', reason: 'この参加者の書かれた場所が分かりません' };
+  if (!place)
+    return {
+      kind: 'locked',
+      reason: text(
+        'Could not find where this participant is written',
+        'この参加者の書かれた場所が分かりません',
+      ),
+    };
   return { kind: 'absent', insertAt: place.range.end };
 }
 

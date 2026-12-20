@@ -7,6 +7,7 @@ import type { LayoutEngine } from '../application/layout-engine.ts';
 import { placeNodes, positionsOf } from '../application/placement.ts';
 import { layoutDiagram } from '../application/sequence-layout.ts';
 import type { SourceDocument } from '../application/source-document.ts';
+import { type Text, text } from '../domain/text.ts';
 import { imageData } from './image-data.ts';
 import { measureGraph } from './measure.ts';
 import { Preview } from './Preview.tsx';
@@ -18,7 +19,7 @@ type Options = {
   readonly document: SourceDocument;
   /** `null` を渡すと、出ている理由を消す */
   readonly setNotice: (notice: null) => void;
-  readonly refuse: (reason: string) => void;
+  readonly refuse: (reason: Text) => void;
   readonly onSave: (image: ImageFile) => void;
 };
 
@@ -36,18 +37,35 @@ export function useImages(options: Options) {
     try {
       onSave({ drawnBy, format, data: await imageData(image, format) });
     } catch {
-      refuse('画像を作れませんでした。図が大きすぎるときは、SVG で書き出してください');
+      refuse(
+        text(
+          'Could not make the image. If the diagram is too large, export it as SVG',
+          '画像を作れませんでした。図が大きすぎるときは、SVG で書き出してください',
+        ),
+      );
     }
   };
   /** 画像にできる今の本文。できなければ理由を出す。 */
   const drawable = () => {
-    const text = document.getSource();
-    const outcome = parser.parse(text);
-    if (hasErrors(outcome)) refuse('図を描くには、先に本文の誤りを直してください');
-    else if (outcome.graph.nodes.length === 0) refuse('図に何もないので、書き出せません');
+    const source = document.getSource();
+    const outcome = parser.parse(source);
+    if (hasErrors(outcome))
+      refuse(
+        text(
+          'Fix the errors in the code before drawing the diagram',
+          '図を描くには、先に本文の誤りを直してください',
+        ),
+      );
+    else if (outcome.graph.nodes.length === 0)
+      refuse(
+        text(
+          'The diagram is empty, so there is nothing to export',
+          '図に何もないので、書き出せません',
+        ),
+      );
     else {
       setNotice(null);
-      return { text, graph: outcome.graph };
+      return { source, graph: outcome.graph };
     }
     return null;
   };
@@ -64,12 +82,17 @@ export function useImages(options: Options) {
     );
   };
   const onPreview = async () => {
-    const text = drawable()?.text;
-    if (text === undefined) return;
+    const source = drawable()?.source;
+    if (source === undefined) return;
     try {
-      setPreview(await renderer.render(text));
+      setPreview(await renderer.render(source));
     } catch {
-      refuse('Mermaid で描けませんでした。開き直してから、もう一度試してください');
+      refuse(
+        text(
+          'Mermaid could not draw this. Reopen the editor and try again',
+          'Mermaid で描けませんでした。開き直してから、もう一度試してください',
+        ),
+      );
     }
   };
   const dialog: ReactNode = preview && (

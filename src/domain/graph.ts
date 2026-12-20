@@ -1,3 +1,5 @@
+import type { Text } from './text.ts';
+
 /** 本文中の範囲。`start` を含み、`end` を含まない。単位は文字列の添字。 */
 export type Range = { readonly start: number; readonly end: number };
 
@@ -39,7 +41,7 @@ export type LabelPlace =
   /** 書かれていない。この位置に、かっこごと足せる */
   | { readonly kind: 'absent'; readonly insertAt: number }
   /** 安全に書き換えられない */
-  | { readonly kind: 'locked'; readonly reason: string };
+  | { readonly kind: 'locked'; readonly reason: Text };
 
 /** 位置だけを書いた `@{ x: 1, y: 2 }`。 */
 export type PositionBlock = {

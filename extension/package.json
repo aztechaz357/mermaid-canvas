@@ -1,7 +1,7 @@
 {
   "name": "mermaid-canvas",
   "displayName": "Mermaid Canvas",
-  "description": "Mermaid のフローチャート・状態遷移図・シーケンス図を、コードと図の両方から編集します",
+  "description": "%description%",
   "version": "0.1.0",
   "publisher": "aztechaz357",
   "private": true,
@@ -20,7 +20,9 @@
   ],
   "main": "./dist/extension.cjs",
   "files": [
-    "dist"
+    "dist",
+    "package.nls.json",
+    "package.nls.ja.json"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
@@ -47,14 +49,14 @@
         "mermaidCanvas.openAutomatically": {
           "type": "boolean",
           "default": true,
-          "description": ".mmd と .mermaid のファイルを開いたら、右に図も開く"
+          "description": "%openAutomatically%"
         }
       }
     },
     "customEditors": [
       {
         "viewType": "mermaidCanvas.diagram",
-        "displayName": "Mermaid の図",
+        "displayName": "%diagram%",
         "selector": [
           {
             "filenamePattern": "*.mmd"
@@ -69,13 +71,13 @@
     "commands": [
       {
         "command": "mermaidCanvas.openDiagram",
-        "title": "図を横に開く",
+        "title": "%openDiagram%",
         "category": "Mermaid Canvas",
         "icon": "$(type-hierarchy)"
       },
       {
         "command": "mermaidCanvas.openCode",
-        "title": "コードを横に開く",
+        "title": "%openCode%",
         "category": "Mermaid Canvas",
         "icon": "$(code)"
       }

@@ -1,0 +1,20 @@
+group: LANG
+title: 表示する言語
+summary: 画面の文字を、英語と日本語で出し分ける。ブラウザ版と VS Code に共通。
+requirements:
+  - id: REQ-LANG-01
+    text: 英語と日本語の利用者が、それぞれの言語で使えること
+    reason: Marketplace で公開すると、日本語を読まない人も使うため
+    description: Mermaid が返す誤りの説明は、英語のまま出す。
+    status: implemented
+    specs:
+      - {
+          id: SPEC-LANG-001,
+          text: 表示言語が日本語なら日本語、それ以外なら英語で、ボタン・知らせ・足す文字を出す。VS Code では VS Code の、ブラウザ版ではブラウザの言語に合わせる,
+        }
+      - { id: SPEC-LANG-002, text: 読み上げと、吹き出しの文字も、同じ言語で出す }
+      - {
+          id: SPEC-LANG-003,
+          text: 画面に出す文字の片方の言語を書き忘れたら、検査を失敗させる,
+          kind: constraint,
+        }

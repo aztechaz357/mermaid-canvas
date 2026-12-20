@@ -16,6 +16,7 @@ import type {
   PositionBlock,
   Range,
 } from '../domain/graph.ts';
+import { text } from '../domain/text.ts';
 import { copyRange, lockedLabel, toPlainLabel } from './mermaid-text.ts';
 import { parseSequenceDiagram } from './sequence-parser.ts';
 import { parseStateDiagram } from './state-parser.ts';
@@ -85,13 +86,19 @@ function toPosition(
   return { value: pin ? { x: pin.x, y: pin.y } : null, blocks, mixed };
 }
 
-function toEdgeLabelPlace(link: Link, text: string, arrow: Range, shared: boolean): LabelPlace {
+function toEdgeLabelPlace(link: Link, label: string, arrow: Range, shared: boolean): LabelPlace {
   if (shared) {
-    return { kind: 'locked', reason: '& でまとめた矢印の文字は、コードで変えてください' };
+    return {
+      kind: 'locked',
+      reason: text(
+        'Change the text of arrows joined with & in the code',
+        '& でまとめた矢印の文字は、コードで変えてください',
+      ),
+    };
   }
   if (!link.label) return { kind: 'absent', insertAt: arrow.end };
   return (
-    lockedLabel(link.label.type === 'markdown', text) ?? {
+    lockedLabel(link.label.type === 'markdown', label) ?? {
       kind: 'written',
       range: copyRange(link.label.range),
     }
@@ -100,9 +107,22 @@ function toEdgeLabelPlace(link: Link, text: string, arrow: Range, shared: boolea
 
 function toLabelPlace(source: string, written: readonly Mention[], vertexText: string): LabelPlace {
   const [first] = written;
-  if (!first) return { kind: 'locked', reason: 'このノードの書かれた場所が分かりません' };
+  if (!first)
+    return {
+      kind: 'locked',
+      reason: text(
+        'Could not find where this node is written',
+        'このノードの書かれた場所が分かりません',
+      ),
+    };
   if (written.some((m) => m.dataRange && !isPositionOnly(source, m.dataRange))) {
-    return { kind: 'locked', reason: '@{ } で書かれたノードのラベルは、コードで変えてください' };
+    return {
+      kind: 'locked',
+      reason: text(
+        'Change the label of a node written with @{ } in the code',
+        '@{ } で書かれたノードのラベルは、コードで変えてください',
+      ),
+    };
   }
   const label = written.findLast((m) => m.label)?.label;
   if (!label) return { kind: 'absent', insertAt: first.nameRange.end };

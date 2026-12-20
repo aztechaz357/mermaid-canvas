@@ -4,7 +4,6 @@ import type { GraphOperation } from '../domain/plan-edit.ts';
 import {
   isRemoved,
   type MoveMessage,
-  NEW_MESSAGE,
   reorderMessage,
   reorderParticipant,
 } from '../domain/sequence-edit.ts';
@@ -67,7 +66,7 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
     case 'connect': {
       const ids = [op.from, op.to];
       const message = { kind: 'message', parent: '', rest: '->>', edgeId: null } as const;
-      facts.statements.push({ ...message, ids, label: NEW_MESSAGE });
+      facts.statements.push({ ...message, ids, label: normalizeLabel(op.label ?? '') });
       break;
     }
     case 'remove': {
@@ -80,7 +79,7 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
     }
     case 'moveMessage': {
       const moved = reorderMessage(statements, op);
-      return typeof moved === 'string' ? facts : factsOf(before, moved.statements);
+      return 'en' in moved ? facts : factsOf(before, moved.statements);
     }
     case 'moveParticipant': {
       const ids = facts.people.map((p) => p.id);
@@ -132,7 +131,7 @@ export function movedMessageId(
   op: MoveMessage,
 ): string | null {
   const moved = reorderMessage(before.sequence?.statements ?? [], op);
-  if (typeof moved === 'string') return null;
+  if ('en' in moved) return null;
   const index = moved.statements
     .filter((s) => s.kind === 'message')
     .findIndex((s) => s.edgeId === op.edgeId);

@@ -22,6 +22,11 @@ main {
   height: 100vh;
 }
 
+section[aria-label="コード"] {
+  display: flex;
+  flex-direction: column;
+}
+
 main > section {
   min-width: 0;
   min-height: 0;
@@ -48,9 +53,32 @@ footer p {
   white-space: pre-wrap;
 }
 
-.code-editor,
+.code-editor {
+  flex: 1;
+  min-height: 0;
+}
+
 .code-editor .cm-editor {
   height: 100%;
+}
+
+.file-bar {
+  align-items: center;
+  padding: 6px;
+  border-bottom: 1px solid #d5d9e0;
+}
+
+.file-name {
+  overflow: hidden;
+  max-width: 160px;
+  margin-left: 6px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unsaved {
+  color: #9a4a00;
+  white-space: nowrap;
 }
 
 .shape {

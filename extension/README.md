@@ -1,17 +1,24 @@
 # Mermaid Canvas
 
-Mermaid のフローチャートを、コードと図の両方から編集する VS Code の拡張機能です。
+**English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/README.ja.md)
 
-`.mmd` か `.mermaid` のファイルを開くと、右に図が出ます。自動で開きたくないときは、設定の `mermaidCanvas.openAutomatically` をオフにし、エディタの右上の「図を横に開く」を使います。
+Edit Mermaid flowcharts in the code and in the diagram at the same time.
 
-コードを変えると図が変わり、図を変えるとコードの該当箇所だけが変わります。保存と「元に戻す」は、VS Code のものをそのまま使います。
+Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change the code and the diagram follows. Change the diagram and only the matching part of the code is rewritten. Save and undo work as they do for any other file.
 
-| 操作 | 方法 |
+> Buttons and messages are in Japanese for now. The table below shows what each button says.
+
+| To | Do this in the diagram |
 |---|---|
-| ノードを足す | 図の上の「+ 四角」「+ 角丸」「+ ひし形」「+ 丸」「+ 円柱」 |
-| つなぐ | ノードの端の丸から引いて、別のノードの上で離す |
-| 文字を変える | ノードか矢印をダブルクリック |
-| 動かす | ノードをドラッグ |
-| 消す | 選んで Delete |
-| 画像にする | 図の上の「↓ SVG」「↓ PNG」。見えている配置のまま、選んだ場所に保存する |
-| GitHub などでの見え方を確かめる | 「Mermaid で確認」。本物の Mermaid で描いた図を見て、画像にもできる |
+| Add a node | Click **+ 四角** (rectangle), **+ 角丸** (rounded), **+ ひし形** (diamond), **+ 丸** (circle) or **+ 円柱** (cylinder) |
+| Connect nodes | Drag from the dot on the edge of a node and drop on another node |
+| Change the text | Double-click a node or an arrow |
+| Move a node | Drag it. The position is saved in the code |
+| Go back to automatic layout | Click **自動配置に戻す** |
+| Delete | Select and press Delete |
+| Export an image | Click **↓ SVG** or **↓ PNG**. The layout stays as you see it |
+| See how Mermaid itself draws it | Click **Mermaid で確認**. Node positions you set are not used there |
+
+To stop the diagram from opening by itself, turn off `mermaidCanvas.openAutomatically` in the settings. You can then open it with the button at the top right of the editor.
+
+Flowcharts are supported, including data flow diagrams drawn as flowcharts. State and sequence diagrams are planned. See the [full list](https://github.com/aztechaz357/mermaid-canvas/blob/main/README.md#supported-diagrams).

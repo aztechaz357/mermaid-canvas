@@ -1,17 +1,63 @@
 # mermaid-canvas
 
-Mermaid の図を、コードと GUI の両方から編集できるエディタです。最初はフローチャートに対応します。
+**English** | [日本語](README.ja.md)
 
-**開発中です。** 今は、コードを変えると図が変わり、図からもノードの追加・接続・削除と、ラベルの変更（ノードと矢印）、ノードの移動ができます。見えている配置のまま、SVG と PNG に書き出せます。`.mmd` ファイルを開いて上書き保存でき、書きかけの本文は再読み込みしても残ります。本物の Mermaid で描いた見え方も確かめられます。進み具合は [Issue](https://github.com/aztechaz357/mermaid-canvas/issues) を見てください。
+An editor for Mermaid diagrams that lets you work in the code and in the diagram at the same time. It runs as a VS Code extension and [in the browser](https://aztechaz357.github.io/mermaid-canvas/app/index.html).
 
-## 特徴（予定）
+**This is a work in progress, and its buttons and messages are in Japanese for now** ([#40](https://github.com/aztechaz357/mermaid-canvas/issues/40)). See the [issues](https://github.com/aztechaz357/mermaid-canvas/issues) for what is next.
 
-- Mermaid の本文を正とし、GUI の操作は本文の該当箇所だけを書き換えます。コメントや `style` は消えません
-- ブラウザだけで動きます。VS Code の拡張機能としても使えます
+- Change the code and the diagram follows. Change the diagram and only the matching part of the code is rewritten, so comments and `style` lines stay
+- Add, connect, move, rename and delete nodes in the diagram
+- Export what you see to SVG or PNG, or check how Mermaid itself draws it
+- Your diagrams are never sent anywhere
 
-## VS Code で使う
+## Supported diagrams
 
-`.mmd` ファイルの横に図を開き、どちらからでも編集できます。拡張機能のファイルを作り、VS Code に入れます。
+| Diagram | Status |
+|---|---|
+| Flowchart (`flowchart`, `graph`) | ✅ Supported |
+| Data flow diagram (DFD) | ✅ Written as a flowchart ([example](#data-flow-diagrams)) |
+| State diagram (`stateDiagram-v2`) | 📝 Planned ([#36](https://github.com/aztechaz357/mermaid-canvas/issues/36)) |
+| Sequence diagram (`sequenceDiagram`) | 📝 Planned ([#37](https://github.com/aztechaz357/mermaid-canvas/issues/37)) |
+| Class, ER, Gantt, pie, mindmap, timeline, Git graph, user journey, C4, Sankey, block and all other diagrams | ❌ Not supported |
+
+Opening an unsupported diagram shows an error and leaves the file unchanged.
+
+### Flowchart syntax
+
+| Syntax | Shown in the diagram | Edited from the diagram |
+|---|---|---|
+| Rectangle `[ ]`, rounded `( )`, diamond `{ }`, circle `(( ))`, cylinder `[( )]` | ✅ | ✅ |
+| Other shapes, such as `([ ])` and `{{ }}` | ⚠️ As a dashed rectangle | ✅ Except adding one |
+| Arrow `-->` and its text | ✅ | ✅ |
+| Other lines, such as `---`, `-.->` and `==>` | ⚠️ As a dashed arrow | ✅ Except adding one |
+| Direction (`TB`, `TD`, `BT`, `LR`, `RL`) | ✅ | ❌ Change it in the code |
+| Subgraphs | ⚠️ Nodes only, without the frame | ❌ Change them in the code |
+| Colors (`style`, `classDef`, `linkStyle`) | ❌ | ❌ Kept in the code |
+| Markdown and HTML labels | ⚠️ As plain text | ❌ Change them in the code |
+| Comments (`%%`) | — | Kept in the code |
+
+When an edit cannot be written back safely, the editor refuses it and tells you why.
+
+## Data flow diagrams
+
+Mermaid has no dedicated syntax for DFDs, but a flowchart can express one: rectangles for external entities, circles for processes and cylinders for data stores.
+
+```mermaid
+flowchart LR
+  C[Customer] -->|order| P1((1<br>Take order))
+  P1 -->|order data| D1[(Orders)]
+  D1 -->|open orders| P2((2<br>Ship))
+  P2 -->|goods| C
+```
+
+## Use it in VS Code
+
+The extension is not on the Marketplace yet. Build the package and install it. You need Node.js 24 or later.
+
+```powershell
+npm ci
+```
 
 ```powershell
 npm run package
@@ -21,21 +67,23 @@ npm run package
 code --install-extension mermaid-canvas.vsix
 ```
 
-入れたら `.mmd` ファイルを開くと、右に図が出ます。操作は[拡張機能の説明](extension/README.md)にあります。
+Open a `.mmd` file and the diagram appears on the right. The [extension guide](extension/README.md) explains what you can do there.
 
-## 文書
+## Documents
 
-- [要求仕様書](spec/generated/requirements-spec.md)
-- [仕様書](spec/generated/specification.md)
-- [アーキテクチャ設計書](docs/design/architecture-design.md)
-- [テスト設計書](docs/design/test-design.md)
-- [テスト仕様書](spec/generated/test-spec.md)
-- [トレーサビリティマトリクス](spec/generated/traceability-matrix.md)
-- [用語集](GLOSSARY.md)
+The documents are in Japanese. They are also published [as a site](https://aztechaz357.github.io/mermaid-canvas/), together with test coverage.
 
-## 開発
+- [Requirements](spec/generated/requirements-spec.md)
+- [Specification](spec/generated/specification.md)
+- [Architecture](docs/design/architecture-design.md)
+- [Test design](docs/design/test-design.md)
+- [Test cases](spec/generated/test-spec.md)
+- [Traceability matrix](spec/generated/traceability-matrix.md)
+- [Glossary](GLOSSARY.md)
 
-Node.js 24 以降と [just](https://github.com/casey/just) が必要です。
+## Development
+
+You need Node.js 24 or later, [just](https://github.com/casey/just) and Chrome.
 
 ```powershell
 npm ci
@@ -45,16 +93,14 @@ npm ci
 just all
 ```
 
-| コマンド | 内容 |
+| Command | What it does |
 |---|---|
-| `just all` | 整形・静的解析、型検査、テスト、ビルド、ブラウザのテスト、仕様とテストのつながりの検査（Chrome が必要） |
-| `just e2e-vscode` | 実際の VS Code でのテスト。はじめの 1 回は、テスト専用の VS Code（約 340 MB）を取得する |
-| `just package` | VS Code の拡張機能の配布ファイルを作る |
-| `just trace` | 要求仕様書・テスト仕様書・トレーサビリティマトリクスを作り直す |
-| `just site` | 文書・カバレッジ・ブラウザ版を 1 つのサイトにまとめる（`dist-site/index.html`） |
-| `just fix` | 整形と、自動で直せる指摘の修正 |
-| `just dev` | 開発用サーバ（`just` がなければ `npm run dev`） |
+| `just all` | Lint, type check, tests, build, browser tests, and the check that specifications and tests match |
+| `just e2e-vscode` | Tests in a real VS Code. The first run downloads a separate copy for testing (about 340 MB) |
+| `just package` | Builds the extension package |
+| `just trace` | Regenerates the requirements, specification, test case and traceability documents |
+| `just site` | Builds the site with the documents, coverage and browser version (`dist-site/index.html`) |
+| `just fix` | Formats the code and applies automatic fixes |
+| `just dev` | Starts the development server (`npm run dev` without `just`) |
 
-## 進め方
-
-1 Issue = 1 つの検証可能な変更とし、失敗するテストを先に書きます。ブランチは `feat/…`、PR には `Closes #番号` を書きます。
+Each issue is one change that can be verified, and a failing test comes first. Name branches `feat/…` and put `Closes #number` in the pull request.

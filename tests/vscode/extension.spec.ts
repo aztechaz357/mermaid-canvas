@@ -333,3 +333,44 @@ test('ST-VSCODE-18 配るファイルに、同梱したライブラリのライ�
   for (const name of [...names, 'd3-zoom', 'scheduler']) expect(licenses).toContain(name);
   expect(licenses).toContain('Permission is hereby granted');
 });
+
+test.describe('コードだけを開き、誤りがあるとき', () => {
+  test.use({
+    content: 'flowchart TD\n  A --> B\n  B --> [\n',
+    settings: { 'mermaidCanvas.openAutomatically': false },
+  });
+
+  // @verifies SPEC-VSC-011
+  test('ST-VSCODE-19 コードに波線が、「問題」に理由が出て、直すと消える', async ({ vscode }) => {
+    const { page } = vscode;
+    const wave = page.locator('.monaco-editor .squiggly-error');
+    const list = page.locator('.markers-panel');
+    await expect(wave).toHaveCount(1, { timeout: 30_000 });
+    await page.keyboard.press('Control+Shift+M');
+    await expect(list).toContainText('Expected a node id');
+    await expect(list).toContainText('Ln 3, Col 9');
+
+    await code(vscode).click();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('Backspace');
+    await page.keyboard.insertText('C');
+    await expect(wave).toHaveCount(0);
+    await expect(list).not.toContainText('Expected a node id');
+  });
+
+  // @verifies SPEC-VSC-011
+  test('ST-VSCODE-20 ファイルを閉じると、「問題」からも消える', async ({ vscode }) => {
+    const { page } = vscode;
+    const list = page.locator('.markers-panel');
+    await expect(page.locator('.monaco-editor .squiggly-error')).toHaveCount(1, {
+      timeout: 30_000,
+    });
+    await page.keyboard.press('Control+Shift+M');
+    await expect(list).toContainText('Expected a node id');
+    await code(vscode).click();
+    await page.keyboard.press('Control+F4');
+    await expect(page.locator('.tab[data-resource-name="sample.mmd"]')).toHaveCount(0);
+    await expect(list).not.toContainText('Expected a node id');
+  });
+});

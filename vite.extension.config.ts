@@ -7,6 +7,8 @@ const outDir = 'extension/dist';
 export default defineConfig(({ mode }) =>
   mode === 'host'
     ? {
+        // 配布物に node_modules は入らないので、使うライブラリも 1 つのファイルにまとめる
+        ssr: { noExternal: true },
         build: {
           outDir,
           emptyOutDir: false,

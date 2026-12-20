@@ -294,6 +294,8 @@ Rules:
 - Only programs included in the extension can run on the screen (limited by CSP). Nothing is sent outside.
 - Images are made on the diagram side, and their contents are passed to the VS Code side to be saved. The save dialog can stay open for a long time, so it is handled separately and does not hold up rewrites.
 - The drawing parts of Mermaid are loaded from inside the extension when "Preview in Mermaid" is used.
+- The underlines for errors in the code (`src/vscode/problems.ts`) do not come from the diagram side. The VS Code side runs the same parser, so that errors are noticed even when the diagram is closed and only the code is open. This puts the parser in `extension.cjs` too, which makes it about 430 KB.
+- Code for a kind of diagram that cannot be shown may still be correct Mermaid, so it is reported once as information, not as an error. A misspelled kind is also noticed this way.
 - The distributed file is `mermaid-canvas.vsix`, made by `npm run package`. The extension is defined in `extension/package.json`, separate from the `package.json` of the browser version.
 
 ### 6.16 State diagrams

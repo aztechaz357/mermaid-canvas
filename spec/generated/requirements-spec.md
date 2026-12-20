@@ -19,7 +19,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 8 | Implemented |
-| [VSC VS Code extension](#vsc) | 3 | 11 | Partly planned (requirements: 1) |
+| [VSC VS Code extension](#vsc) | 3 | 12 | Implemented |
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 8 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
@@ -246,9 +246,10 @@ Edit from both the code and the diagram inside VS Code.
 
 | Type | ID | Content | Status |
 |---|---|---|---|
-| **Requirement** | **REQ-VSC-03** | **Errors can also be noticed on the code side** | 📝 Planned [#30](https://github.com/aztechaz357/mermaid-canvas/issues/30) |
+| **Requirement** | **REQ-VSC-03** | **Errors can also be noticed on the code side** | ✅ Implemented |
 | Reason |  | So that the place of an error is clear even when looking only at the code |  |
-| Specification | SPEC-VSC-011 | Errors are underlined in the code and listed with their reason in Problems. They disappear when fixed or closed |  |
+| Specification | SPEC-VSC-011 | Errors are underlined in the code and listed with their reason in Problems. They disappear when fixed or closed. This works without the diagram open |  |
+| Specification | SPEC-VSC-012 | A kind of diagram that cannot be shown is reported once as information, not as an error. Nothing is reported before anything is written |  |
 
 <a id="state"></a>
 

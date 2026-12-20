@@ -23,6 +23,8 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 
 To stop the diagram from opening by itself, turn off `mermaidCanvas.openAutomatically` in the settings. You can then open it with the **Open Diagram to the Side** button at the top right of the editor.
 
+Errors are underlined in the code and listed in **Problems**, even when the diagram is closed.
+
 Buttons and messages follow the display language of VS Code: Japanese when it is Japanese, English otherwise.
 
 Flowcharts, state diagrams and sequence diagrams are supported, and data flow diagrams can be drawn as flowcharts. See the [full list](https://github.com/aztechaz357/mermaid-canvas/blob/main/README.md#supported-diagrams).

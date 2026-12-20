@@ -7,6 +7,7 @@ import {
 } from '../application/document-link.ts';
 import { type ImageFile, imageFileName } from '../application/image-file.ts';
 import { languageOf, say, text } from '../domain/text.ts';
+import { watchProblems } from './problems.ts';
 
 const VIEW_TYPE = 'mermaidCanvas.diagram';
 /** VS Code の表示言語 */
@@ -183,6 +184,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const first = tabGroups.activeTabGroup.activeTab;
   if (first) void openDiagramOf(first);
   context.subscriptions.push(
+    watchProblems(language),
     tabGroups.onDidChangeTabs(({ opened }) => {
       for (const tab of opened) void openDiagramOf(tab);
     }),

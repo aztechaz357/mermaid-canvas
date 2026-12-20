@@ -113,7 +113,8 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-VSC-008** | When a diagram operation crosses with a change to the code, it is refused instead of being written at an outdated position, and the diagram returns to the current code | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | UT 1 | ✅ Implemented |
 | **SPEC-VSC-009** | SVG and PNG are saved to a chosen place with the layout on the screen | [REQ-VSC-02](requirements-spec.md#vsc) | Functional | UT 1, ST 2 | ✅ Implemented |
 | **SPEC-VSC-010** | A diagram drawn by the real Mermaid is shown, and can be saved as SVG and PNG | [REQ-VSC-02](requirements-spec.md#vsc) | Functional | UT 1, ST 1 | ✅ Implemented |
-| **SPEC-VSC-011** | Errors are underlined in the code and listed with their reason in Problems. They disappear when fixed or closed | [REQ-VSC-03](requirements-spec.md#vsc) | Functional | — | 📝 Planned [#30](https://github.com/aztechaz357/mermaid-canvas/issues/30) |
+| **SPEC-VSC-011** | Errors are underlined in the code and listed with their reason in Problems. They disappear when fixed or closed. This works without the diagram open | [REQ-VSC-03](requirements-spec.md#vsc) | Functional | UT 1, ST 2 | ✅ Implemented |
+| **SPEC-VSC-012** | A kind of diagram that cannot be shown is reported once as information, not as an error. Nothing is reported before anything is written | [REQ-VSC-03](requirements-spec.md#vsc) | Functional | UT 1 | ✅ Implemented |
 
 ## STATE — State diagrams
 

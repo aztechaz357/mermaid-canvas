@@ -19,7 +19,7 @@ describe('IT-RENDER 本物の Mermaid で描く', () => {
 
   it('動かした位置が反映されないことを知らせる', async () => {
     const { notes } = await mermaidRenderer.render(chart('A@{ x: 400, y: 300 }'));
-    expect(notes).toEqual(['動かした位置は反映されず、自動配置になります']);
+    expect(notes).toMatchObject([{ ja: '動かした位置は反映されず、自動配置になります' }]);
   });
 
   it('危険なリンクや HTML を入れない', async () => {

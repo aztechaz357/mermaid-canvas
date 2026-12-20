@@ -20,7 +20,10 @@ function remove(source: string, nodeIds: readonly string[], edges: readonly Edge
 }
 const chart = (...lines: string[]) =>
   ['flowchart TD', ...lines.map((l) => `  ${l}`), ''].join('\n');
-const refused = { ok: false, reason: expect.stringMatching(/./) };
+const refused = {
+  ok: false,
+  reason: { en: expect.stringMatching(/./), ja: expect.stringMatching(/./) },
+};
 
 // @verifies SPEC-EDIT-010
 describe('IT-DELETE 矢印を消す', () => {
@@ -199,7 +202,7 @@ describe('IT-DELETE 消したときの性質', () => {
         const edgeIds = graph.edges.map((e) => e.id).filter((id) => ids.has(id));
         const op = { kind: 'remove', nodeIds, edgeIds } as const;
         const plan = planEdit(source, graph, op);
-        if (!plan.ok) throw new Error(plan.reason);
+        if (!plan.ok) throw new Error(plan.reason.en);
         const result = applyEdits(source, plan.edits);
 
         const after = mermaidParser.parse(result);

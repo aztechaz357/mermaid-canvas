@@ -16,7 +16,10 @@ function run(source: string, op: GraphOperation) {
 const add = (nodeId: string, label = '新規', shape: WritableShape = 'rectangle') =>
   ({ kind: 'addNode', nodeId, label, shape }) as const;
 const connect = (from: string, to: string) => ({ kind: 'connect', from, to }) as const;
-const refused = { ok: false, reason: expect.stringMatching(/./) };
+const refused = {
+  ok: false,
+  reason: { en: expect.stringMatching(/./), ja: expect.stringMatching(/./) },
+};
 
 // @verifies SPEC-EDIT-006
 describe('IT-ID 新しいノードの ID', () => {
@@ -151,11 +154,11 @@ describe('IT-APPEND 足した後の本文の性質', () => {
         fc.pre(was.problems.every((p) => p.severity !== 'error'));
         const id = newNodeId(source);
         const added = run(source, add(id));
-        if (typeof added !== 'string') throw new Error(added.reason);
+        if (typeof added !== 'string') throw new Error(added.reason.en);
         const ids = was.graph.nodes.map((n) => n.id);
         const from = ids[0] ?? id;
         const after = from === id ? added : run(added, connect(from, id));
-        if (typeof after !== 'string') throw new Error(after.reason);
+        if (typeof after !== 'string') throw new Error(after.reason.en);
 
         const now = mermaidParser.parse(after);
         expect(now.problems.filter((p) => p.severity === 'error')).toEqual([]);

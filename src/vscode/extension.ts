@@ -6,8 +6,11 @@ import {
   type ToHost,
 } from '../application/document-link.ts';
 import { type ImageFile, imageFileName } from '../application/image-file.ts';
+import { languageOf, say, text } from '../domain/text.ts';
 
 const VIEW_TYPE = 'mermaidCanvas.diagram';
+/** VS Code の表示言語 */
+const language = languageOf(vscode.env.language);
 /** VS Code のふつうのエディタ */
 const CODE = 'default';
 
@@ -24,10 +27,19 @@ async function saveImage({ uri, isUntitled }: vscode.TextDocument, image: ImageF
   if (!target) return;
   try {
     await workspace.fs.writeFile(target, image.data);
-    window.setStatusBarMessage(`${target.path.split('/').at(-1)} を保存しました`, 5000);
+    const saved = target.path.split('/').at(-1);
+    window.setStatusBarMessage(
+      say(text(`Saved ${saved}`, `${saved} を保存しました`), language),
+      5000,
+    );
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    await window.showErrorMessage(`画像を保存できませんでした: ${reason}`);
+    await window.showErrorMessage(
+      say(
+        text(`Could not save the image: ${reason}`, `画像を保存できませんでした: ${reason}`),
+        language,
+      ),
+    );
   }
 }
 
@@ -78,7 +90,7 @@ function pageOf(webview: vscode.Webview, dist: vscode.Uri): string {
     `img-src ${webview.cspSource} data: blob:`,
   ].join('; ');
   return `<!doctype html>
-<html lang="ja">
+<html lang="${language}">
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="Content-Security-Policy" content="${policy}" />

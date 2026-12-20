@@ -11,7 +11,10 @@ function relabel(source: string, index: number, label: string) {
   const plan = planEdit(source, graph, { kind: 'relabelEdge', edgeId, label });
   return plan.ok ? applyEdits(source, plan.edits) : plan;
 }
-const refused = { ok: false, reason: expect.stringMatching(/./) };
+const refused = {
+  ok: false,
+  reason: { en: expect.stringMatching(/./), ja: expect.stringMatching(/./) },
+};
 
 // @verifies SPEC-EDIT-004 SPEC-EDIT-013
 describe('IT-EDGE 矢印のラベルの書き換え', () => {
@@ -89,7 +92,7 @@ describe('IT-EDGE 矢印のラベルの書き換え', () => {
           ['', ''],
         ] as const) {
           const after = relabel(source, 0, next);
-          if (typeof after !== 'string') throw new Error(after.reason);
+          if (typeof after !== 'string') throw new Error(after.reason.en);
           expect(after.startsWith(head) && after.endsWith(tail)).toBe(true);
           expect(read(after)).toEqual(want(shown));
         }

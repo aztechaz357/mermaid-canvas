@@ -5,19 +5,26 @@ import { dagreLayout } from './adapters/dagre-layout.ts';
 import { localDrafts } from './adapters/local-drafts.ts';
 import { mermaidParser } from './adapters/mermaid-parser.ts';
 import { mermaidRenderer } from './adapters/mermaid-renderer.ts';
+import { languageOf } from './domain/text.ts';
 import { App } from './ui/App.tsx';
+import { LanguageContext } from './ui/language.ts';
 
 const root = document.getElementById('root');
-if (!root) throw new Error('#root がありません');
+if (!root) throw new Error('#root is missing');
+
+const language = languageOf(navigator.language);
+document.documentElement.lang = language;
 
 createRoot(root).render(
   <StrictMode>
-    <App
-      parser={mermaidParser}
-      layoutEngine={dagreLayout}
-      renderer={mermaidRenderer}
-      files={browserFiles}
-      drafts={localDrafts}
-    />
+    <LanguageContext value={language}>
+      <App
+        parser={mermaidParser}
+        layoutEngine={dagreLayout}
+        renderer={mermaidRenderer}
+        files={browserFiles}
+        drafts={localDrafts}
+      />
+    </LanguageContext>
   </StrictMode>,
 );

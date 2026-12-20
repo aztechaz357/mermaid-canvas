@@ -15,6 +15,7 @@ import type {
   Range,
   StateStatement,
 } from '../domain/graph.ts';
+import { text } from '../domain/text.ts';
 import { copyRange, lockedLabel, toPlainLabel } from './mermaid-text.ts';
 
 type Result = ReturnType<typeof parseState>;
@@ -108,10 +109,22 @@ function toLabelPlace(
   statements: readonly StateStatement[],
 ): LabelPlace {
   if (state.kind !== 'plain') {
-    return { kind: 'locked', reason: '開始・終了・分岐などには、文字を付けられません' };
+    return {
+      kind: 'locked',
+      reason: text(
+        'Start, end, choice, fork and join cannot have text',
+        '開始・終了・分岐などには、文字を付けられません',
+      ),
+    };
   }
   if (state.descriptions.length > 1) {
-    return { kind: 'locked', reason: '説明が 2 つ以上ある状態は、コードで変えてください' };
+    return {
+      kind: 'locked',
+      reason: text(
+        'Change a state with two or more descriptions in the code',
+        '説明が 2 つ以上ある状態は、コードで変えてください',
+      ),
+    };
   }
   const own = statements.filter((s) =>
     s.kind === 'state'
@@ -131,10 +144,23 @@ function toLabelPlace(
   const alone = own.find((s) => s.kind === 'state');
   // 矢印より後に書いた `<<choice>>` は効かず、ふつうの状態になる。文字は足せない
   if (alone && source.slice(alone.range.start, alone.range.end).includes('<<')) {
-    return { kind: 'locked', reason: '<< >> の付いた状態の文字は、コードで変えてください' };
+    return {
+      kind: 'locked',
+      reason: text(
+        'Change the text of a state written with << >> in the code',
+        '<< >> の付いた状態の文字は、コードで変えてください',
+      ),
+    };
   }
   const place = alone ?? own[0];
-  if (!place) return { kind: 'locked', reason: 'この状態の書かれた場所が分かりません' };
+  if (!place)
+    return {
+      kind: 'locked',
+      reason: text(
+        'Could not find where this state is written',
+        'この状態の書かれた場所が分かりません',
+      ),
+    };
   return { kind: 'absent', insertAt: place.range.end };
 }
 

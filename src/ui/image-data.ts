@@ -30,7 +30,7 @@ async function toPng({ svg, width, height }: SvgImage): Promise<Blob> {
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
     }
     const png = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
-    if (!png) throw new Error('PNG を作れない');
+    if (!png) throw new Error('Could not make a PNG');
     return png;
   } finally {
     URL.revokeObjectURL(url);

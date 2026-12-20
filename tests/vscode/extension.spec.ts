@@ -52,7 +52,7 @@ test('ST-VSCODE-02 コードを変えると図が変わり、誤りがある間�
   await vscode.page.keyboard.insertText('  B --> C[丙]');
   await expect(node(vscode, 'C')).toHaveText('丙');
   await vscode.page.keyboard.insertText('\n  C --> [');
-  await expect(vscode.diagram.getByRole('status')).toContainText('行目');
+  await expect(vscode.diagram.getByRole('status')).toContainText('Line ');
   await expect(node(vscode, 'A')).toBeVisible();
 });
 
@@ -86,7 +86,7 @@ test('ST-VSCODE-04 図の操作を、図からも 1 回ずつ元に戻して、�
 test('ST-VSCODE-05 足す・つなぐ・動かす・消す操作が、コードに反映される', async ({ vscode }) => {
   const { page, diagram } = vscode;
   await vscode.waitForDiagram();
-  await diagram.getByRole('button', { name: '四角のノードを足す' }).click();
+  await diagram.getByRole('button', { name: 'Add a rectangle node' }).click();
   await page.keyboard.insertText('丙');
   await page.keyboard.press('Enter');
   await expect(node(vscode, 'N1')).toHaveText('丙');
@@ -105,7 +105,7 @@ test('ST-VSCODE-05 足す・つなぐ・動かす・消す操作が、コード�
   await page.mouse.down();
   await page.mouse.move(grip.x + 40, grip.y + 30, { steps: 5 });
   await page.mouse.up();
-  await expect(diagram.getByRole('button', { name: '自動配置に戻す' })).toBeVisible();
+  await expect(diagram.getByRole('button', { name: 'Reset layout' })).toBeVisible();
 
   await node(vscode, 'A').click();
   await page.keyboard.press('Delete');
@@ -137,7 +137,7 @@ test('ST-VSCODE-07 図を閉じても勝手には開かず、ボタンで開き�
   await rename(vscode, 'A', '一');
   await page.keyboard.press('Control+S');
   await expect.poll(vscode.saved).toContain('A[一]');
-  await page.getByRole('button', { name: 'コードを横に開く' }).click();
+  await page.getByRole('button', { name: 'Open Code to the Side' }).click();
   await expect(page.locator('.monaco-editor.focused')).toContainText('一');
   await expect(page.locator('.editor-group-container')).toHaveCount(2);
 
@@ -147,7 +147,7 @@ test('ST-VSCODE-07 図を閉じても勝手には開かず、ボタンで開き�
     .click({ button: 'middle' });
   await expect(page.locator('iframe.webview')).toHaveCount(0);
   await code(vscode).click();
-  await page.getByRole('button', { name: '図を横に開く' }).click();
+  await page.getByRole('button', { name: 'Open Diagram to the Side' }).click();
   await expect(node(vscode, 'A')).toHaveText('一');
   await expect(diagram.locator('.react-flow__node')).toHaveCount(2);
 });
@@ -188,14 +188,14 @@ test('ST-VSCODE-11 入力した直後の図を、見えている配置のまま�
   await vscode.page.keyboard.press('Control+End');
   await vscode.page.keyboard.insertText('  B --> C[丙]\n  C@{ x: 900, y: 700 }');
   await expect(node(vscode, 'C')).toHaveText('丙');
-  const svg = (await saveImage(vscode, 'SVG で書き出す', 'sample.svg')).toString('utf8');
+  const svg = (await saveImage(vscode, 'Export SVG', 'sample.svg')).toString('utf8');
   expect(svg).toContain('丙');
   const [, width = 0, height = 0] = (svg.match(/width="(\d+)" height="(\d+)"/) ?? []).map(Number);
   // 自動配置なら、3 つは縦に並んで幅はずっと狭い
   expect(svg).toContain('x="900.75" y="700.75"');
   expect(width).toBeGreaterThan(400);
 
-  const png = await saveImage(vscode, 'PNG で書き出す', 'sample.png');
+  const png = await saveImage(vscode, 'Export PNG', 'sample.png');
   expect(png.subarray(1, 4).toString()).toBe('PNG');
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([width * 2, height * 2]);
   // 画像にしても、本文は保存しない
@@ -207,7 +207,7 @@ test('ST-VSCODE-12 保存先を選ばずにやめると何も保存せず、そ�
   vscode,
 }) => {
   await vscode.waitForDiagram();
-  await vscode.diagram.getByRole('button', { name: 'SVG で書き出す' }).click();
+  await vscode.diagram.getByRole('button', { name: 'Export SVG' }).click();
   const input = vscode.page.locator('.quick-input-widget input[type="text"]');
   await expect(input).toHaveValue(/sample\.svg$/);
   await input.press('Escape');
@@ -222,8 +222,8 @@ test('ST-VSCODE-13 本物の Mermaid で描いた図を見て、SVG と PNG で�
   const { page, diagram } = vscode;
   await vscode.waitForDiagram();
   await rename(vscode, 'A', '開始');
-  await diagram.getByRole('button', { name: 'Mermaid で確認' }).click();
-  const dialog = diagram.getByRole('dialog', { name: 'Mermaid での見え方' });
+  await diagram.getByRole('button', { name: 'Preview in Mermaid' }).click();
+  const dialog = diagram.getByRole('dialog', { name: 'How Mermaid draws it' });
   const picture = dialog.getByRole('img');
   await expect(picture).toBeVisible();
   await expect
@@ -232,11 +232,11 @@ test('ST-VSCODE-13 本物の Mermaid で描いた図を見て、SVG と PNG で�
 
   // 開いている間は、後ろの図を元に戻さない
   await page.keyboard.press('Control+Z');
-  const svg = await saveImage(vscode, 'Mermaid の SVG を書き出す', 'sample-mermaid.svg');
+  const svg = await saveImage(vscode, 'Export Mermaid SVG', 'sample-mermaid.svg');
   expect(svg.toString('utf8')).toContain('開始');
-  const png = await saveImage(vscode, 'Mermaid の PNG を書き出す', 'sample-mermaid.png');
+  const png = await saveImage(vscode, 'Export Mermaid PNG', 'sample-mermaid.png');
   expect(png.subarray(1, 4).toString()).toBe('PNG');
-  await dialog.getByRole('button', { name: '閉じる' }).click();
+  await dialog.getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toHaveCount(0);
   await expect(node(vscode, 'A')).toHaveText('開始');
   await expect(code(vscode)).toContainText('開始');
@@ -249,9 +249,9 @@ test('ST-VSCODE-14 本文に誤りがあれば、書き出しも確認もせず�
   await code(vscode).click();
   await page.keyboard.press('Control+End');
   await page.keyboard.insertText('  C --> [');
-  for (const name of ['SVG で書き出す', 'Mermaid で確認']) {
+  for (const name of ['Export SVG', 'Preview in Mermaid']) {
     await diagram.getByRole('button', { name }).click();
-    await expect(diagram.getByRole('status')).toContainText('先に本文の誤り');
+    await expect(diagram.getByRole('status')).toContainText('Fix the errors in the code');
   }
   await expect(page.locator('.quick-input-widget input[type="text"]')).toBeHidden();
   await expect(diagram.getByRole('dialog')).toHaveCount(0);
@@ -263,7 +263,7 @@ test.describe('自動で開かない設定', () => {
   // @verifies SPEC-VSC-003
   test('ST-VSCODE-10 コードだけが開き、ボタンで右に図を開ける', async ({ vscode }) => {
     const { page } = vscode;
-    const button = page.getByRole('button', { name: '図を横に開く' });
+    const button = page.getByRole('button', { name: 'Open Diagram to the Side' });
     await expect(button).toBeVisible();
     await expect(code(vscode)).toContainText('flowchart');
     await expect(page.locator('iframe.webview')).toHaveCount(0);
@@ -277,7 +277,7 @@ test.describe('状態遷移図', () => {
 
   // @verifies SPEC-STATE-001 SPEC-STATE-003
   test('ST-VSCODE-15 状態遷移図も右に開き、図で変えるとコードに反映される', async ({ vscode }) => {
-    await expect(vscode.diagram.getByRole('button', { name: '状態を足す' })).toBeVisible({
+    await expect(vscode.diagram.getByRole('button', { name: 'Add a state' })).toBeVisible({
       timeout: 30_000,
     });
     await expect(node(vscode, 'root_start')).toBeVisible();
@@ -293,7 +293,7 @@ test.describe('シーケンス図', () => {
   test('ST-VSCODE-16 シーケンス図も右に開き、図で変えるとコードに反映される', async ({
     vscode,
   }) => {
-    await expect(vscode.diagram.getByRole('button', { name: '参加者を足す' })).toBeVisible({
+    await expect(vscode.diagram.getByRole('button', { name: 'Add a participant' })).toBeVisible({
       timeout: 30_000,
     });
     await rename(vscode, 'A', '画面');
@@ -312,5 +312,19 @@ test.describe('CRLF のファイル', () => {
       vscode,
       'flowchart TD\r\n  %% メモ\r\n  A[甲] --> B[乙]\r\n  B --> C[丙]\r\n',
     );
+  });
+});
+
+test.describe('表示言語が日本語', () => {
+  test.use({ displayLanguage: 'ja' });
+
+  // @verifies SPEC-LANG-001
+  test('ST-VSCODE-17 コマンドも図の画面も、日本語で出る', async ({ vscode }) => {
+    const { page, diagram } = vscode;
+    await expect(diagram.getByRole('button', { name: '四角のノードを足す' })).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(diagram.locator('html')).toHaveAttribute('lang', 'ja');
+    await expect(page.getByRole('button', { name: '図を横に開く' })).toBeVisible();
   });
 });

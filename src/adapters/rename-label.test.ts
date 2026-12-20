@@ -64,7 +64,7 @@ describe('IT-RENAME ラベルの書き換え', () => {
   ])('%s は、理由を出して断る', (_name, written, id, label) => {
     expect(rename(`flowchart TD\n  ${written}\n`, id, label)).toEqual({
       ok: false,
-      reason: expect.stringMatching(/./),
+      reason: { en: expect.stringMatching(/./), ja: expect.stringMatching(/./) },
     });
   });
 
@@ -102,7 +102,7 @@ describe('IT-RENAME ラベルの書き換え', () => {
         const tail = ' -->|z| B[そのまま]\n  style A fill:#f9f\n';
         const source = head + before + tail;
         const after = rename(source, 'A', text);
-        if (typeof after !== 'string') throw new Error(after.reason);
+        if (typeof after !== 'string') throw new Error(after.reason.en);
         expect(after.startsWith(head) && after.endsWith(tail)).toBe(true);
         const was = mermaidParser.parse(source);
         const now = mermaidParser.parse(after);

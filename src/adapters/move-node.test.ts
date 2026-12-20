@@ -13,7 +13,10 @@ const move = (nodeId: string, x: number, y: number) =>
 const reset = { kind: 'resetPositions' } as const;
 const chart = (...lines: string[]) =>
   ['flowchart TD', ...lines.map((l) => `  ${l}`), ''].join('\n');
-const refused = { ok: false, reason: expect.stringMatching(/./) };
+const refused = {
+  ok: false,
+  reason: { en: expect.stringMatching(/./), ja: expect.stringMatching(/./) },
+};
 const positions = (source: string) =>
   Object.fromEntries(mermaidParser.parse(source).graph.nodes.map((n) => [n.id, n.position.value]));
 
@@ -144,12 +147,12 @@ describe('IT-MOVE 動かしたときの性質', () => {
         const ids = Object.keys(positions(source));
         const id = ids[pick % ids.length] ?? 'A';
         const moved = run(source, move(id, x, y));
-        if (typeof moved !== 'string') throw new Error(moved.reason);
+        if (typeof moved !== 'string') throw new Error(moved.reason.en);
         expect(shape(moved)).toEqual(shape(source));
         expect(positions(moved)).toEqual({ ...positions(source), [id]: { x, y } });
 
         const cleared = run(moved, reset);
-        if (typeof cleared !== 'string') throw new Error(cleared.reason);
+        if (typeof cleared !== 'string') throw new Error(cleared.reason.en);
         const before = shape(source);
         const after = shape(cleared);
         expect([...after.nodes].sort()).toEqual([...before.nodes].sort());

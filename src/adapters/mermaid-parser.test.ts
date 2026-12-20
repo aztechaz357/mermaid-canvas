@@ -96,7 +96,10 @@ describe('IT-PARSE ラベルの文字', () => {
     ['A@{ shape: diam, label: "x" }'],
   ])('%s のラベルは、理由をつけて書き換えを止める', (written) => {
     const { node } = read(`flowchart TD\n  ${written}\n`);
-    expect(node('A').labelPlace).toEqual({ kind: 'locked', reason: expect.stringMatching(/./) });
+    expect(node('A').labelPlace).toEqual({
+      kind: 'locked',
+      reason: { en: expect.stringMatching(/./), ja: expect.stringMatching(/./) },
+    });
   });
 });
 

@@ -11,7 +11,9 @@ import { EditorState } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers } from '@codemirror/view';
 import { type Ref, useEffect, useImperativeHandle, useRef } from 'react';
 import type { Problem } from '../application/diagram-parser.ts';
+import { text } from '../domain/text.ts';
 import type { TextEdit } from '../domain/text-edit.ts';
+import { useSay } from './language.ts';
 
 export type CodeEditorHandle = {
   /** 今の本文。`onChange` で知らせる前の変更も含む */
@@ -37,6 +39,7 @@ type Props = {
 export function CodeEditor({ ref, initialSource, problems, onChange }: Props) {
   const parent = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
+  const say = useSay();
   const notify = useRef(onChange);
   notify.current = onChange;
   const firstSource = useRef(initialSource);
@@ -48,7 +51,9 @@ export function CodeEditor({ ref, initialSource, problems, onChange }: Props) {
         lineNumbers(),
         history(),
         keymap.of([...defaultKeymap, ...historyKeymap]),
-        EditorView.contentAttributes.of({ 'aria-label': 'Mermaid の本文' }),
+        EditorView.contentAttributes.of({
+          'aria-label': say(text('Mermaid source', 'Mermaid の本文')),
+        }),
         EditorView.updateListener.of((update) => {
           if (update.docChanged && !update.view.composing) {
             notify.current(update.state.doc.toString());

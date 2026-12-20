@@ -15,8 +15,10 @@ import {
   newNodeId,
   planEdit,
 } from '../domain/plan-edit.ts';
+import { type Text, text } from '../domain/text.ts';
 import { applyEdits } from '../domain/text-edit.ts';
 import type { LabelTarget } from './label-editing.ts';
+import { useSay } from './language.ts';
 import { measureGraph } from './measure.ts';
 
 /** 入力がこの時間止まったら、図を作り直す。配置は 300 ノードで 0.2 秒ほどかかる。 */
@@ -35,8 +37,10 @@ function isExpectedEdit(before: FlowGraph, after: FlowGraph, op: GraphOperation)
   return op.kind === 'remove' && isCleanRemoval(before, after, op);
 }
 
-const newLabel = ({ state, sequence }: FlowGraph) =>
-  sequence ? '新しい参加者' : state ? '新しい状態' : '新しいノード';
+function newLabel({ state, sequence }: FlowGraph): Text {
+  if (sequence) return text('New participant', '新しい参加者');
+  return state ? text('New state', '新しい状態') : text('New node', '新しいノード');
+}
 
 type Options = {
   readonly parser: DiagramParser;
@@ -52,8 +56,9 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     source: initialSource,
     view: nextView(null, parser.parse(initialSource)),
   }));
+  const say = useSay();
   const timer = useRef<number | undefined>(undefined);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Text | null>(null);
 
   /** 本文が変わったので、すぐに図を作り直す。 */
   const update = useCallback(
@@ -89,7 +94,13 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       const source = document.getSource();
       const outcome = parser.parse(source);
       if (hasErrors(outcome)) {
-        return { ok: false, reason: '図から編集するには、先に本文の誤りを直してください' };
+        return {
+          ok: false,
+          reason: text(
+            'Fix the errors in the code before editing from the diagram',
+            '図から編集するには、先に本文の誤りを直してください',
+          ),
+        };
       }
       const result = planEdit(source, outcome.graph, op);
       const { graph } = outcome;
@@ -101,14 +112,17 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       if (!hasErrors(after) && isExpectedEdit(graph, after.graph, op)) return result;
       return {
         ok: false,
-        reason: 'この書き方のままでは安全に書き換えられないので、コードで直してください',
+        reason: text(
+          'This cannot be rewritten safely as it is. Change it in the code',
+          'この書き方のままでは安全に書き換えられないので、コードで直してください',
+        ),
       };
     },
     [parser, document],
   );
   /** 待っている更新を先に済ませてから、理由を出す。後から更新が走ると、理由が消えてしまう。 */
   const refuse = useCallback(
-    (reason: string) => {
+    (reason: Text) => {
       window.clearTimeout(timer.current);
       const source = document.getSource();
       if (source !== current.source) update(source);
@@ -159,7 +173,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
   );
   const onAdd = (shape: AddableShape): string | null => {
     const nodeId = newNodeId(document.getSource());
-    const label = newLabel(current.view.graph);
+    const label = say(newLabel(current.view.graph));
     return run({ kind: 'addNode', nodeId, label, shape }) ? nodeId : null;
   };
 
@@ -183,7 +197,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     source,
     problems,
     stale,
-    notice,
+    notice: notice && say(notice),
     setNotice,
     update,
     updateSoon,
@@ -193,9 +207,9 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     remarks: [
       ...problems.map((p) => {
         const line = source.slice(0, p.range.start).split('\n').length;
-        return `${line} 行目: ${p.message}`;
+        return say(text(`Line ${line}: ${p.message}`, `${line} 行目: ${p.message}`));
       }),
-      ...unsupportedNotes(graph),
+      ...unsupportedNotes(graph).map(say),
     ],
     /** `Diagram` にそのまま渡すもの */
     diagram: {
@@ -217,7 +231,8 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
         run({ kind: 'resetPositions' });
       },
       onConnect: (from: string, to: string) => {
-        run({ kind: 'connect', from, to });
+        const label = say(text('New message', '新しいメッセージ'));
+        run({ kind: 'connect', from, to, label });
       },
     },
   };

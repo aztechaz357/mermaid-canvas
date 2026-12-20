@@ -1,4 +1,5 @@
 import type { ChainMention, FlowGraph, FlowStatement, Range } from './graph.ts';
+import { type Text, text } from './text.ts';
 import { deleteStatement, eolOf, indentAt, type TextEdit } from './text-edit.ts';
 
 type Chain = Extract<FlowStatement, { kind: 'chain' }>;
@@ -10,7 +11,7 @@ type Piece = { readonly groups: Written[][]; readonly between: string[] };
 type Removal = { readonly nodes: ReadonlySet<string>; readonly edges: ReadonlySet<string> };
 export type RemovalPlan =
   | { readonly ok: true; readonly edits: readonly TextEdit[] }
-  | { readonly ok: false; readonly reason: string };
+  | { readonly ok: false; readonly reason: Text };
 
 const slice = (source: string, { start, end }: Range) => source.slice(start, end);
 const isLoose = (piece: Piece | undefined) => piece?.groups.length === 1;
@@ -45,7 +46,7 @@ function writeRows(
 }
 
 /** 1 つの文を、残すものだけの文の並びに書き直す。変わらなければ `null`。 */
-function rewriteChain(source: string, chain: Chain, removal: Removal): Piece[] | string | null {
+function rewriteChain(source: string, chain: Chain, removal: Removal): Piece[] | Text | null {
   const isGone = (m: ChainMention) => removal.nodes.has(m.id);
   const isTouched =
     chain.groups.flat().some(isGone) ||
@@ -79,7 +80,10 @@ function rewriteChain(source: string, chain: Chain, removal: Removal): Piece[] |
     const [from = [], to = []] = chain.groups.slice(i, i + 2);
     const [keptFrom = [], keptTo = []] = groups.slice(i, i + 2);
     if (link.edgeIds.length !== from.length * to.length) {
-      return 'この書き方の矢印は、コードで消してください';
+      return text(
+        'Delete an arrow written this way in the code',
+        'この書き方の矢印は、コードで消してください',
+      );
     }
     const isKept = (a: ChainMention, b: ChainMention) =>
       !isGone(a) &&
@@ -88,21 +92,29 @@ function rewriteChain(source: string, chain: Chain, removal: Removal): Piece[] |
     const pairs = keptFrom.flatMap((a) => keptTo.map((b) => isKept(a, b)));
     const keptCount = pairs.filter(Boolean).length;
 
-    const text = slice(source, link.range);
+    const arrow = slice(source, link.range);
     if (keptCount < link.edgeIds.length) {
-      if (link.isNamed) return 'ID の付いた矢印は、コードで消してください';
-      if (/^\s*%%/m.test(text)) return '途中にコメントのある矢印は、コードで消してください';
+      if (link.isNamed)
+        return text(
+          'Delete an arrow that has an ID in the code',
+          'ID の付いた矢印は、コードで消してください',
+        );
+      if (/^\s*%%/m.test(arrow))
+        return text(
+          'Delete an arrow that has a comment inside it in the code',
+          '途中にコメントのある矢印は、コードで消してください',
+        );
     }
     if (keptCount > 0 && keptCount === pairs.length) {
       current.groups.push(toWritten(keptTo));
-      current.between.push(text);
+      current.between.push(arrow);
       continue;
     }
     const rows = writeRows(
       keptFrom,
       keptTo,
       (row, column) => pairs[row * keptTo.length + column] === true,
-      ` ${text.trim()} `,
+      ` ${arrow.trim()} `,
     );
     finish(rows);
     rowsBefore = rows;
@@ -184,7 +196,7 @@ export function planRemoval(
   for (const s of graph.statements) {
     if (s.kind !== 'chain') continue;
     const pieces = rewriteChain(source, s, removal);
-    if (typeof pieces === 'string') return { ok: false, reason: pieces };
+    if (pieces && 'en' in pieces) return { ok: false, reason: pieces };
     if (pieces) rewritten.push({ chain: s, pieces });
     else untouched.push(s);
   }

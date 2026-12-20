@@ -23,7 +23,10 @@ function run(source: string, op: GraphOperation) {
   expect(isExpectedStateEdit(before, graphOf(after), op)).toBe(true);
   return after;
 }
-const refused = { ok: false, reason: expect.stringMatching(/./) };
+const refused = {
+  ok: false,
+  reason: { en: expect.stringMatching(/./), ja: expect.stringMatching(/./) },
+};
 const rename = (nodeId: string, label: string) => ({ kind: 'renameLabel', nodeId, label }) as const;
 const connect = (from: string, to: string) => ({ kind: 'connect', from, to }) as const;
 const remove = (...nodeIds: string[]) => ({ kind: 'remove', nodeIds, edgeIds: [] }) as const;

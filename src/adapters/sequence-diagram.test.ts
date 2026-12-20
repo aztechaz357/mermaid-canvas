@@ -18,7 +18,7 @@ function attempt(source: string, op: GraphOperation): string | null {
   const before = graphOf(source);
   const plan = planEdit(source, before, op);
   if (!plan.ok) {
-    expect(plan.reason).not.toBe('');
+    expect(plan.reason.en).not.toBe('');
     return null;
   }
   const result = applyEdits(source, plan.edits);
@@ -26,7 +26,8 @@ function attempt(source: string, op: GraphOperation): string | null {
   return !hasErrors(after) && isExpectedSequenceEdit(before, after.graph, op) ? result : null;
 }
 const rename = (nodeId: string, label: string) => ({ kind: 'renameLabel', nodeId, label }) as const;
-const connect = (from: string, to: string) => ({ kind: 'connect', from, to }) as const;
+const connect = (from: string, to: string) =>
+  ({ kind: 'connect', from, to, label: '新; 規' }) as const;
 const removeNode = (...nodeIds: string[]) => ({ kind: 'remove', nodeIds, edgeIds: [] }) as const;
 const edgeId = (source: string, index: number) => graphOf(source).edges[index]?.id ?? '';
 const removeEdges = (source: string, ...indexes: number[]) =>
@@ -104,10 +105,10 @@ describe('IT-SQEDIT 参加者とメッセージを足し、文字を変える', 
   it('メッセージを、最後に足す。自分自身にも送れる', () => {
     const source = chart('A->>B: x', 'loop y', 'end');
     expect(attempt(source, connect('B', 'A'))).toBe(
-      chart('A->>B: x', 'loop y', 'end', 'B->>A: 新しいメッセージ'),
+      chart('A->>B: x', 'loop y', 'end', 'B->>A: 新#59; 規'),
     );
     expect(attempt(chart('participant A'), connect('A', 'A'))).toBe(
-      chart('participant A', 'A->>A: 新しいメッセージ'),
+      chart('participant A', 'A->>A: 新#59; 規'),
     );
   });
 

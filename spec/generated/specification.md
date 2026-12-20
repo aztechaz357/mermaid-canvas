@@ -139,6 +139,14 @@
 | **SPEC-SEQ-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | IT 4、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-007** | loop などの枠とメモなど、まだ表示できないものがあれば知らせる | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | ST 1 | ✅ 実装済 |
 
+## LANG — 表示する言語
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-LANG-001** | 表示言語が日本語なら日本語、それ以外なら英語で、ボタン・知らせ・足す文字を出す。VS Code では VS Code の、ブラウザ版ではブラウザの言語に合わせる | [REQ-LANG-01](requirements-spec.md#lang) | 機能 | UT 1、ST 4 | ✅ 実装済 |
+| **SPEC-LANG-002** | 読み上げと、吹き出しの文字も、同じ言語で出す | [REQ-LANG-01](requirements-spec.md#lang) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-LANG-003** | 画面に出す文字の片方の言語を書き忘れたら、検査を失敗させる | [REQ-LANG-01](requirements-spec.md#lang) | 制約 | SA 1 | ✅ 実装済 |
+
 ## ARCH — 構造と開発
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |

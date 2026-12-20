@@ -36,13 +36,32 @@ export type Workbench = {
   readonly waitForDiagram: () => Promise<void>;
 };
 
-type Options = { content: string; settings: Readonly<Record<string, unknown>> };
+type Options = {
+  content: string;
+  settings: Readonly<Record<string, unknown>>;
+  /** VS Code の表示言語 */
+  displayLanguage: string;
+};
+
+/** 言語パックがないと、VS Code は英語に戻る。中身が空のものを登録し、表示言語だけを変える。 */
+function addLanguagePack(userDir: string, language: string) {
+  const translations = join(userDir, 'translations.json');
+  writeFileSync(translations, JSON.stringify({ version: '1.0.0', contents: {} }));
+  const pack = {
+    hash: 'test',
+    label: language,
+    extensions: [],
+    translations: { vscode: translations },
+  };
+  writeFileSync(join(userDir, 'languagepacks.json'), JSON.stringify({ [language]: pack }));
+}
 
 /** ほかの設定や拡張機能の影響を受けない VS Code を、テストごとに開く。 */
 export const test = base.extend<Options & { vscode: Workbench }>({
   content: ['flowchart TD\n  %% メモ\n  A[甲] --> B[乙]\n', { option: true }],
   settings: [{}, { option: true }],
-  vscode: async ({ content, settings }, use) => {
+  displayLanguage: ['en', { option: true }],
+  vscode: async ({ content, settings, displayLanguage }, use) => {
     const root = mkdtempSync(join(tmpdir(), 'mc-'));
     const file = join(root, 'work', 'sample.mmd');
     mkdirSync(join(root, 'work'));
@@ -53,6 +72,7 @@ export const test = base.extend<Options & { vscode: Workbench }>({
       join(root, 'user', 'User', 'settings.json'),
       JSON.stringify({ ...SETTINGS, ...settings }),
     );
+    if (displayLanguage !== 'en') addLanguagePack(join(root, 'user'), displayLanguage);
     // VS Code の中から動かすと、この印のせいで画面のない Node.js として起動してしまう
     const { ELECTRON_RUN_AS_NODE: _, ...env } = process.env;
     const app = await electron.launch({
@@ -62,6 +82,7 @@ export const test = base.extend<Options & { vscode: Workbench }>({
         `--extensionDevelopmentPath=${resolve('extension')}`,
         `--user-data-dir=${join(root, 'user')}`,
         `--extensions-dir=${join(root, 'extensions')}`,
+        `--locale=${displayLanguage}`,
         '--disable-workspace-trust',
         '--skip-welcome',
         '--skip-release-notes',
@@ -84,7 +105,7 @@ export const test = base.extend<Options & { vscode: Workbench }>({
           return existsSync(path) ? readFileSync(path) : null;
         },
         waitForDiagram: async () => {
-          await expect(diagram.getByRole('button', { name: '四角のノードを足す' })).toBeVisible({
+          await expect(diagram.getByRole('button', { name: 'Add a rectangle node' })).toBeVisible({
             timeout: 30_000,
           });
         },

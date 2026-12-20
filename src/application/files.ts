@@ -1,3 +1,5 @@
+import type { Text } from '../domain/text.ts';
+
 /** 保存先のファイル。 */
 export interface FileRef {
   readonly name: string;
@@ -9,12 +11,19 @@ export type OpenedFile = { readonly ref: FileRef; readonly content: string };
 
 /** ファイルの読み書きの差し替え口。利用者が選ぶのをやめたら `null` を返す。 */
 export interface FileStore {
-  open(): Promise<OpenedFile | null>;
-  saveAs(suggestedName: string, content: string): Promise<FileRef | null>;
+  /** `kind` は、選ぶ画面に出すファイルの種類の名前 */
+  open(kind: string): Promise<OpenedFile | null>;
+  saveAs(suggestedName: string, content: string, kind: string): Promise<FileRef | null>;
 }
 
 /** 利用者に見せてよい理由のある失敗。 */
-export class FileProblem extends Error {}
+export class FileProblem extends Error {
+  readonly reason: Text;
+  constructor(reason: Text) {
+    super(reason.en);
+    this.reason = reason;
+  }
+}
 
 /** 再読み込みしても残す、書きかけの本文。 */
 export type Draft = {

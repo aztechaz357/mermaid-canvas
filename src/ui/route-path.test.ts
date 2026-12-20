@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { routePath } from './route-path.ts';
+import { middleOf, routePath } from './route-path.ts';
 
 describe('UT-PATH 折れ線を、角の丸い線にする', () => {
   it('2 点なら直線', () => {
@@ -23,5 +23,23 @@ describe('UT-PATH 折れ線を、角の丸い線にする', () => {
 
   it('点がなければ空', () => {
     expect(routePath([])).toBe('');
+  });
+});
+
+describe('UT-MIDDLE 線の中ほど', () => {
+  it('長さの半分の点を返す', () => {
+    expect(
+      middleOf([
+        { x: 0, y: 0 },
+        { x: 0, y: 10 },
+        { x: 30, y: 10 },
+      ]),
+    ).toEqual({ x: 10, y: 10 });
+  });
+
+  it('長さがなくても失敗しない', () => {
+    const p = { x: 3, y: 4 };
+    expect(middleOf([p, p])).toEqual(p);
+    expect(middleOf([])).toEqual({ x: 0, y: 0 });
   });
 });

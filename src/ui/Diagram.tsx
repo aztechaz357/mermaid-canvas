@@ -4,6 +4,7 @@ import {
   ConnectionLineType,
   Controls,
   type Edge,
+  EdgeLabelRenderer,
   type EdgeProps,
   type FitViewOptions,
   Handle,
@@ -23,11 +24,12 @@ import type { GraphLayout, Point } from '../application/layout-engine.ts';
 import type { Direction, FlowGraph, NodeShape } from '../domain/graph.ts';
 import type { WritableShape } from '../domain/plan-edit.ts';
 import { LabelField } from './LabelField.tsx';
-import { LabelEditingContext } from './label-editing.ts';
-import { routePath } from './route-path.ts';
+import { LabelEditingContext, type LabelTarget } from './label-editing.ts';
+import { middleOf, routePath } from './route-path.ts';
 
 type ShapeNode = Node<{ label: string; shape: NodeShape; direction: Direction }, 'shape'>;
-type RoutedEdge = Edge<{ path: string; labelCenter: Point | null }, 'routed'>;
+/** `anchor` は文字を置く場所。文字がなければ線の中ほど */
+type RoutedEdge = Edge<{ path: string; label: string; anchor: Point }, 'routed'>;
 
 /** 矢印が入る側と、出る側。 */
 const SIDES: Readonly<Record<Direction, readonly [Position, Position]>> = {
@@ -47,7 +49,7 @@ function ShapeNodeView({ id, data }: NodeProps<ShapeNode>) {
   const [inSide, outSide] = SIDES[data.direction];
   // つなぐ先を選んでいる間は、ノードのどこで離してもつながるように、受け口を全体に広げる
   const canReceive = useConnection((c) => c.inProgress && c.fromNode.id !== id);
-  const { editingId, commit, cancel } = useContext(LabelEditingContext);
+  const { target, commit, cancel } = useContext(LabelEditingContext);
   return (
     <div className={`shape shape-${data.shape}`}>
       {data.shape === 'diamond' && (
@@ -61,10 +63,10 @@ function ShapeNodeView({ id, data }: NodeProps<ShapeNode>) {
         isConnectableStart={false}
         className={canReceive ? 'receiving' : ''}
       />
-      {editingId === id ? (
+      {target?.kind === 'node' && target.id === id ? (
         <LabelField
           initialLabel={data.label}
-          onCommit={(label) => commit(id, label)}
+          onCommit={(label) => commit({ kind: 'node', id }, label)}
           onCancel={cancel}
         />
       ) : (
@@ -75,17 +77,35 @@ function ShapeNodeView({ id, data }: NodeProps<ShapeNode>) {
   );
 }
 
-function RoutedEdgeView({ id, data, label, markerEnd, style }: EdgeProps<RoutedEdge>) {
+function RoutedEdgeView({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
+  const { target, commit, cancel } = useContext(LabelEditingContext);
   if (!data) return null;
-  const center = data.labelCenter;
+  const { path, label, anchor } = data;
+  const isEditing = target?.kind === 'edge' && target.id === id;
   return (
-    <BaseEdge
-      id={id}
-      path={data.path}
-      {...(markerEnd ? { markerEnd } : {})}
-      {...(style ? { style } : {})}
-      {...(center ? { label, labelX: center.x, labelY: center.y } : {})}
-    />
+    <>
+      <BaseEdge
+        id={id}
+        path={path}
+        {...(markerEnd ? { markerEnd } : {})}
+        {...(style ? { style } : {})}
+        {...(label !== '' && !isEditing ? { label, labelX: anchor.x, labelY: anchor.y } : {})}
+      />
+      {isEditing && (
+        <EdgeLabelRenderer>
+          <div
+            className="edge-label-field"
+            style={{ transform: `translate(-50%, -50%) translate(${anchor.x}px, ${anchor.y}px)` }}
+          >
+            <LabelField
+              initialLabel={label}
+              onCommit={(next) => commit({ kind: 'edge', id }, next)}
+              onCancel={cancel}
+            />
+          </div>
+        </EdgeLabelRenderer>
+      )}
+    </>
   );
 }
 
@@ -113,8 +133,11 @@ function toFlow(graph: FlowGraph, layout: GraphLayout) {
         type: 'routed',
         source: e.from,
         target: e.to,
-        label: e.label,
-        data: { path: routePath(route.points), labelCenter: route.labelCenter },
+        data: {
+          path: routePath(route.points),
+          label: e.label,
+          anchor: route.labelCenter ?? middleOf(route.points),
+        },
         markerEnd: { type: MarkerType.ArrowClosed, color: '#555d70', width: 18, height: 18 },
         ...(e.kind === 'other' ? { style: { strokeDasharray: '4 4' } } : {}),
       },
@@ -127,14 +150,14 @@ type Props = {
   readonly graph: FlowGraph;
   readonly layout: GraphLayout;
   /** ラベルの編集を始めてよければ `true` を返す */
-  readonly canRename: (nodeId: string) => boolean;
-  readonly onRename: (nodeId: string, label: string) => void;
+  readonly canEditLabel: (target: LabelTarget) => boolean;
+  readonly onEditLabel: (target: LabelTarget, label: string) => void;
   /** 足したノードの ID を返す。足せなければ `null` */
   readonly onAdd: (shape: WritableShape) => string | null;
   readonly onConnect: (from: string, to: string) => void;
 };
 
-function Canvas({ graph, layout, canRename, onRename, onAdd, onConnect }: Props) {
+function Canvas({ graph, layout, canEditLabel, onEditLabel, onAdd, onConnect }: Props) {
   const { fitView } = useReactFlow();
   const flow = useMemo(() => toFlow(graph, layout), [graph, layout]);
 
@@ -142,18 +165,22 @@ function Canvas({ graph, layout, canRename, onRename, onAdd, onConnect }: Props)
     void fitView(FIT_OPTIONS);
   }, [layout, fitView]);
 
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [target, setTarget] = useState<LabelTarget | null>(null);
   const editing = useMemo(
     () => ({
-      editingId,
-      commit: (nodeId: string, label: string) => {
-        setEditingId(null);
-        onRename(nodeId, label);
+      target,
+      commit: (edited: LabelTarget, label: string) => {
+        setTarget(null);
+        onEditLabel(edited, label);
       },
-      cancel: () => setEditingId(null),
+      cancel: () => setTarget(null),
     }),
-    [editingId, onRename],
+    [target, onEditLabel],
   );
+
+  const startEditing = (next: LabelTarget) => {
+    if (canEditLabel(next)) setTarget(next);
+  };
 
   return (
     <LabelEditingContext value={editing}>
@@ -168,9 +195,8 @@ function Canvas({ graph, layout, canRename, onRename, onAdd, onConnect }: Props)
         onConnect={({ source, target }) => onConnect(source, target)}
         deleteKeyCode={null}
         zoomOnDoubleClick={false}
-        onNodeDoubleClick={(_event, { id }) => {
-          if (canRename(id)) setEditingId(id);
-        }}
+        onNodeDoubleClick={(_event, { id }) => startEditing({ kind: 'node', id })}
+        onEdgeDoubleClick={(_event, { id }) => startEditing({ kind: 'edge', id })}
         minZoom={0.05}
         fitView
         fitViewOptions={FIT_OPTIONS}
@@ -183,7 +209,7 @@ function Canvas({ graph, layout, canRename, onRename, onAdd, onConnect }: Props)
               aria-label={`${name}のノードを足す`}
               onClick={() => {
                 const added = onAdd(shape);
-                if (added !== null) setEditingId(added);
+                if (added !== null) setTarget({ kind: 'node', id: added });
               }}
             >
               + {name}

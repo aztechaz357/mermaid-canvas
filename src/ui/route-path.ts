@@ -18,3 +18,20 @@ export function routePath(points: readonly Point[]): string {
   parts.push(`L${write(last)}`);
   return parts.join(' ');
 }
+
+/** 折れ線の長さの、ちょうど半分の点。 */
+export function middleOf(points: readonly Point[]): Point {
+  const segments = points.slice(1).flatMap((to, i) => {
+    const from = points[i];
+    return from ? [{ from, to, length: Math.hypot(to.x - from.x, to.y - from.y) }] : [];
+  });
+  let rest = segments.reduce((sum, s) => sum + s.length, 0) / 2;
+  for (const { from, to, length } of segments) {
+    if (length > 0 && rest <= length) {
+      const t = rest / length;
+      return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+    }
+    rest -= length;
+  }
+  return points[0] ?? { x: 0, y: 0 };
+}

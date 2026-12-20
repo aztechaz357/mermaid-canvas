@@ -37,6 +37,7 @@ import type { WritableShape } from '../domain/plan-edit.ts';
 import type { ImageFormat } from './export-image.ts';
 import { LabelField } from './LabelField.tsx';
 import { LabelEditingContext, type LabelTarget } from './label-editing.ts';
+import { isTyping } from './typing.ts';
 
 type ShapeNode = Node<{ label: string; shape: NodeShape; direction: Direction }, 'shape'>;
 /** `anchor` は文字を置く場所。文字がなければ線の中ほど */
@@ -285,11 +286,7 @@ function Canvas({
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Delete' && event.key !== 'Backspace') return;
-      const { target: at } = event;
-      const isTyping = at instanceof HTMLElement && (at.isContentEditable || 'value' in at);
-      // ボタンにも value があるが、文字は入らない
-      if (isTyping && !(at instanceof HTMLButtonElement)) return;
-      removeSelection();
+      if (!isTyping(event)) removeSelection();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);

@@ -1,4 +1,11 @@
-import { defaultKeymap, history, historyKeymap, isolateHistory } from '@codemirror/commands';
+import {
+  defaultKeymap,
+  history,
+  historyKeymap,
+  isolateHistory,
+  redo,
+  undo,
+} from '@codemirror/commands';
 import { type Diagnostic, setDiagnostics } from '@codemirror/lint';
 import { EditorState } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers } from '@codemirror/view';
@@ -11,6 +18,9 @@ export type CodeEditorHandle = {
   readonly getSource: () => string;
   /** GUI の操作による書き換え。1 回で元に戻せる */
   readonly apply: (edits: readonly TextEdit[]) => void;
+  /** 図の側から元に戻す。戻すものがなければ `false` */
+  readonly undo: () => boolean;
+  readonly redo: () => boolean;
   /** 別の図に入れ替える。元に戻す履歴も消す。`onChange` は呼ばない */
   readonly load: (source: string) => void;
 };
@@ -63,6 +73,8 @@ export function CodeEditor({ ref, initialSource, problems, onChange }: Props) {
           annotations: isolateHistory.of('full'),
           userEvent: 'input.diagram',
         }),
+      undo: () => !!view.current && undo(view.current),
+      redo: () => !!view.current && redo(view.current),
       load: (source) => view.current?.setState(createState.current(source)),
     }),
     [],

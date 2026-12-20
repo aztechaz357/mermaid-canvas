@@ -27,6 +27,7 @@ import { CodeEditor, type CodeEditorHandle } from './CodeEditor.tsx';
 import { Diagram } from './Diagram.tsx';
 import type { LabelTarget } from './label-editing.ts';
 import { measureGraph } from './measure.ts';
+import { isTyping } from './typing.ts';
 
 /** 入力がこの時間止まったら、図を作り直す。配置は 300 ノードで 0.2 秒ほどかかる。 */
 const UPDATE_DELAY_MS = 150;
@@ -280,6 +281,22 @@ export function App({ parser, layoutEngine, files, drafts }: Props) {
     window.addEventListener('keydown', onKeyDown, { capture: true });
     return () => window.removeEventListener('keydown', onKeyDown, { capture: true });
   }, []);
+
+  useEffect(() => {
+    // 履歴はコードの編集欄の 1 本だけ。図を操作しているときも、そこに伝える
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || isTyping(event)) return;
+      const key = event.key.toLowerCase();
+      if (key !== 'z' && key !== 'y') return;
+      // ブラウザの「元に戻す」も編集欄に効くので、二重に戻さない
+      event.preventDefault();
+      const handle = editor.current;
+      const isRedo = key === 'y' || event.shiftKey;
+      if (handle && (isRedo ? handle.redo() : handle.undo())) update(handle.getSource());
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [update]);
 
   const { source, view } = current;
   const { graph, problems, stale } = view;

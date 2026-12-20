@@ -14,6 +14,24 @@ Mermaid の図を、コードと GUI の両方から編集できるエディタ�
 - [設計書](docs/design/architecture-design.md)
 - [用語集](GLOSSARY.md)
 
+## 開発
+
+Node.js 24 以降と [just](https://github.com/casey/just) が必要です。
+
+```powershell
+npm ci
+```
+
+```powershell
+just all
+```
+
+| コマンド | 内容 |
+|---|---|
+| `just all` | 整形・静的解析、型検査、テスト、ビルド（CI と同じ） |
+| `just fix` | 整形と、自動で直せる指摘の修正 |
+| `just dev` | 開発用サーバ |
+
 ## 進め方
 
 1 Issue = 1 つの検証可能な変更とし、失敗するテストを先に書きます。ブランチは `feat/…`、PR には `Closes #番号` を書きます。

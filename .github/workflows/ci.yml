@@ -1,0 +1,29 @@
+# CI: 手元と同じ just all（整形・静的解析、型検査、テスト、ビルド）
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# 同じブランチ / PR の古い実行は、新しい push で中断する
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  all:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: pipx install rust-just==1.59.0
+      - run: just all

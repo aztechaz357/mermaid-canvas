@@ -1,3 +1,4 @@
+import { endsTooSoon, openTurns, withActivation } from './activation.ts';
 import { appendLine, lineEndAt } from './append-line.ts';
 import { ONLY_RELATIONS } from './class-edit.ts';
 import type { FlowEdge, FlowGraph, FlowNode, SequenceDetails, SequenceStatement } from './graph.ts';
@@ -7,6 +8,7 @@ import { type Text, text } from './text.ts';
 import { deleteStatement, eolOf, indentAt, type TextEdit } from './text-edit.ts';
 
 type Statements = readonly SequenceStatement[];
+type SetActivation = Extract<GraphOperation, { kind: 'setActivation' }>;
 type Remove = Extract<GraphOperation, { kind: 'remove' }>;
 export type MoveMessage = Extract<GraphOperation, { kind: 'moveMessage' }>;
 
@@ -37,6 +39,37 @@ export function isRemoved(s: SequenceStatement, op: Remove): boolean {
   const gone = s.refs.filter((r) => op.nodeIds.includes(r.id));
   // 2 人にかかるメモは、残る人に付ける
   return gone.length > 0 && (s.kind !== 'note' || gone.length === s.refs.length);
+}
+
+/** 操作の後に、始まりのない終わりができるなら、断る理由を返す。 */
+function activationProblem(statements: Statements): Text | null {
+  const id = endsTooSoon(statements);
+  if (id === undefined) return null;
+  return text(
+    `The activation of ${id} would end before it starts. Change its start or end first`,
+    `${id} の活性が、始まる前に終わってしまいます。先に活性の始まりか終わりを変えてください`,
+  );
+}
+
+// @trace SPEC-SEQ-011
+function setActivation(
+  source: string,
+  graph: FlowGraph,
+  statements: Statements,
+  { edgeId, activation }: SetActivation,
+): EditPlan {
+  const edge = graph.edges.find((e) => e.id === edgeId);
+  if (!edge) return refuse(text('The message is not in the code', 'メッセージが本文にありません'));
+  if ((edge.activation ?? null) === activation) return accept();
+  const [id, by] = activation === 'start' ? [edge.to, 1] : [edge.from, -1];
+  const after = statements.map((s) =>
+    s.edgeId === edgeId ? { ...s, turns: activation ? [{ id, by }] : [] } : s,
+  );
+  const problem = activationProblem(after);
+  if (problem) return refuse(problem);
+  const { start, end } = edge.arrowRange;
+  const sign = withActivation(source.slice(start, end), edge.activation !== undefined, activation);
+  return accept({ range: edge.arrowRange, insert: sign });
 }
 
 type Reordered = {
@@ -128,10 +161,17 @@ function remove(source: string, graph: FlowGraph, statements: Statements, op: Re
     return refuse(text('What you are deleting is not in the code', '消すものが本文にありません'));
   }
   const isLeft = (id: string) => !op.nodeIds.includes(id);
-  const keepsOrder = isSame(
-    orderOf(statements.filter((s) => !isRemoved(s, op))).filter(isLeft),
-    ids.filter(isLeft),
-  );
+  const kept = statements.filter((s) => !isRemoved(s, op));
+  const isUneven = (id: string) => openTurns(kept, id) !== openTurns(statements, id);
+  if (ids.filter(isLeft).some(isUneven)) {
+    return refuse(
+      text(
+        'This would leave an activation with only its start or only its end. Remove the start and end of the activation first, or delete both messages together',
+        '活性の始まりと終わりの片方だけが残ります。先に活性の始まりと終わりを外すか、両方のメッセージを一緒に消してください',
+      ),
+    );
+  }
+  const keepsOrder = isSame(orderOf(kept).filter(isLeft), ids.filter(isLeft));
   const seen = new Set<string>();
   const edits = statements.flatMap((s): TextEdit[] => {
     const first = introduces(s) ? orderOf([s]).filter((id) => !seen.has(id)) : [];
@@ -155,6 +195,8 @@ function remove(source: string, graph: FlowGraph, statements: Statements, op: Re
 function moveMessage(source: string, statements: Statements, op: MoveMessage): EditPlan {
   const reordered = reorderMessage(statements, op);
   if ('en' in reordered) return refuse(reordered);
+  const problem = activationProblem(reordered.statements);
+  if (problem) return refuse(problem);
   const { moved, neighbor } = reordered;
   const separator = eolOf(source) + indentAt(source, moved.range.start);
   const message = write(source, moved);
@@ -290,6 +332,8 @@ export function planSequenceEdit(
       );
     case 'remove':
       return remove(source, graph, statements, op);
+    case 'setActivation':
+      return setActivation(source, graph, statements, op);
     case 'moveMessage':
       return moveMessage(source, statements, op);
     case 'moveParticipant':

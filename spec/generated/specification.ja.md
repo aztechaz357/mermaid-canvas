@@ -143,7 +143,9 @@
 | **SPEC-SEQ-005** | 参加者を消すと、そのメッセージも消す。メッセージを消しても、参加者とその並びは残す | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-008** | 本物の Mermaid で描いて確かめられる | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-009** | autonumber で付けたメッセージの番号を、Mermaid と同じ数え方で、線の始まりに表示する | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、IT 1、ST 1 | ✅ 実装済 |
-| **SPEC-SEQ-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | IT 4、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-010** | 活性を、縦の線の上の帯として、Mermaid と同じ重ね方で表示し、矢印を帯の縁につなぐ | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-011** | 図からメッセージに、活性の始まりと終わりを付け外しできる。始まる前に終わる活性ができるなら、理由を出す | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | IT 5、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-007** | loop などの枠とメモなど、まだ表示できないものがあれば知らせる | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | ST 1 | ✅ 実装済 |
 
 ## CLASS — クラス図

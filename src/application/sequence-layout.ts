@@ -1,4 +1,5 @@
-import type { FlowGraph } from '../domain/graph.ts';
+import { barsIn } from '../domain/activation.ts';
+import type { FlowEdge, FlowGraph } from '../domain/graph.ts';
 import type { Box, EdgeRoute, GraphLayout, GraphSizes, LayoutEngine } from './layout-engine.ts';
 import { NUMBER_RADIUS } from './sequence-number.ts';
 
@@ -12,10 +13,15 @@ const LOOP = { width: 36, height: 24 };
 /** 折り返しと、その文字の間隔。 */
 const LOOP_GAP = 6;
 
+/** 活性の帯の幅と、いちばん短い長さ。 */
+const BAR = { width: 10, height: 18 };
+/** 短い帯を、最後の線から上に伸ばす長さ。 */
+const BAR_LEAD = 6;
+
 /** 番号の丸どうしの、縦の間隔。 */
 const NUMBER_STEP = NUMBER_RADIUS * 2 + 2;
 
-// @trace SPEC-SEQ-002 SPEC-SEQ-009
+// @trace SPEC-SEQ-002 SPEC-SEQ-009 SPEC-SEQ-010
 /** 参加者を左から、メッセージを上から順に並べる。文字が収まるように、間を広げる。 */
 export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout {
   const columns = new Map(graph.nodes.map((n, i) => [n.id, i]));
@@ -57,10 +63,38 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
     lastNumber = line + drop;
     return drop;
   };
-  for (const edge of graph.edges) {
-    const from = centers[columns.get(edge.from) ?? -1];
-    const to = centers[columns.get(edge.to) ?? -1];
-    if (from === undefined || to === undefined) continue;
+  const statements = graph.sequence?.statements ?? [];
+  // 終わりのない帯は、Mermaid と同じく描かない
+  const spans = barsIn(statements).filter((b) => b.end !== null);
+  const barX = ({ id, depth }: (typeof spans)[number]) =>
+    (centers[columns.get(id) ?? -1] ?? 0) + ((depth - 1) * BAR.width) / 2;
+  /** 文ごとの、その文が終わった所の線の高さ */
+  const ends: number[] = [];
+  let line = top;
+  statements.forEach(({ edgeId }, index) => {
+    const edge = graph.edges.find((e) => e.id === edgeId);
+    if (edge) place(edge, index);
+    ends.push(line);
+  });
+  function place(edge: FlowEdge, index: number) {
+    const fromCenter = centers[columns.get(edge.from) ?? -1];
+    const toCenter = centers[columns.get(edge.to) ?? -1];
+    if (fromCenter === undefined || toCenter === undefined) return;
+    /** 縦の線と、この文の前から続いている帯の、左右の端 */
+    const boundsOf = (id: string, center: number) => {
+      const open = spans.filter((b) => b.id === id && b.start < index && (b.end ?? 0) >= index);
+      const lefts = open.map(barX);
+      return [Math.min(center, ...lefts), Math.max(center, ...lefts.map((x) => x + BAR.width))];
+    };
+    const [fromLeft = 0, fromRight = 0] = boundsOf(edge.from, fromCenter);
+    const [toLeft = 0, toRight = 0] = boundsOf(edge.to, toCenter);
+    const isRight = fromCenter <= toCenter;
+    const from = isRight ? fromRight : fromLeft;
+    let to = isRight ? toLeft : toRight;
+    // このメッセージで始まる帯の縁で止める
+    const starts = spans.some((b) => b.id === edge.to && b.start === index);
+    if (starts && toLeft === toRight) to += ((isRight ? -1 : 1) * BAR.width) / 2;
+    const badge = (y: number) => (edge.number === undefined ? {} : { badge: { x: fromCenter, y } });
     const label = sizes.edgeLabels.get(edge.id);
     if (edge.from === edge.to) {
       const height = Math.max(LOOP.height, label?.height ?? 0);
@@ -77,7 +111,9 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
           { x: from, y: lower },
         ],
         labelCenter: label ? { x: turn + LOOP_GAP + label.width / 2, y: middle } : null,
+        ...badge(upper),
       });
+      line = lower;
       width = Math.max(width, turn + labelWidth);
       y += height + ROW_GAP;
     } else {
@@ -86,13 +122,26 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
       const labelCenter = label ? { x: (from + to) / 2, y: y + label.height / 2 } : null;
       y += toLine;
       const points = [from, to].map((x) => ({ x, y }));
-      edges.set(edge.id, { points, labelCenter });
+      edges.set(edge.id, { points, labelCenter, ...badge(y) });
+      line = y;
       y += ROW_GAP;
     }
   }
+  const bars = spans.map((b) => {
+    const [start, end] = [ends[b.start] ?? top, ends[b.end ?? -1] ?? top];
+    const place = { x: barX(b), width: BAR.width };
+    // すぐに終わる活性も見えるようにする
+    if (end - start < BAR.height) return { ...place, y: end - BAR_LEAD, height: BAR.height };
+    return { ...place, y: start, height: end - start };
+  });
   const height = y + ROW_GAP;
   const lifelines = centers.map((x) => ({ x, top, bottom: height }));
-  return { nodes, edges, frames: new Map(), sequence: { lifelines, size: { width, height } } };
+  return {
+    nodes,
+    edges,
+    frames: new Map(),
+    sequence: { lifelines, bars, size: { width, height } },
+  };
 }
 
 /** 図の種類に合った配置をする。 */

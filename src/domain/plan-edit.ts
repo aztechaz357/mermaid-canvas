@@ -1,6 +1,15 @@
 import { appendLine } from './append-line.ts';
 import { ONLY_RELATIONS, planClassEdit } from './class-edit.ts';
-import type { FlowEdge, FlowGraph, FlowNode, NodeShape, Point, Range, Relation } from './graph.ts';
+import type {
+  Activation,
+  FlowEdge,
+  FlowGraph,
+  FlowNode,
+  NodeShape,
+  Point,
+  Range,
+  Relation,
+} from './graph.ts';
 import { encodeLabel, normalizeLabel } from './label.ts';
 import { planRemoval } from './remove.ts';
 import { planSequenceEdit } from './sequence-edit.ts';
@@ -38,6 +47,12 @@ export type GraphOperation =
     }
   /** クラス図で、線の種類と向きを変える */
   | { readonly kind: 'setRelation'; readonly edgeId: string; readonly relation: Relation }
+  /** シーケンス図で、メッセージに付けた活性の始まりか終わりを変える。`null` なら外す */
+  | {
+      readonly kind: 'setActivation';
+      readonly edgeId: string;
+      readonly activation: Activation | null;
+    }
   /** シーケンス図で、メッセージを 1 つ上（-1）か下（1）へ動かす */
   | { readonly kind: 'moveMessage'; readonly edgeId: string; readonly by: -1 | 1 }
   /** シーケンス図で、参加者を左から `to` 番目（0 から）に動かす */
@@ -238,6 +253,7 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
       return connect(source, graph, op.from, op.to);
     case 'setRelation':
       return refuse(ONLY_RELATIONS);
+    case 'setActivation':
     case 'moveMessage':
     case 'moveParticipant':
       return refuse(

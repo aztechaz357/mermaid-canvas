@@ -29,7 +29,7 @@ import {
   useState,
 } from 'react';
 import { CLASS_PADDING, classRows } from '../application/class-box.ts';
-import { classColors, frameRects } from '../application/frame-shape.ts';
+import { classColors, frameRects, NODE_FILL, NODE_STROKE } from '../application/frame-shape.ts';
 import { actorPath, centerOf, cylinderPath } from '../application/geometry.ts';
 import { FORMATS, type ImageFormat } from '../application/image-file.ts';
 import type {
@@ -47,6 +47,7 @@ import { NUMBER_RADIUS, numberFont } from '../application/sequence-number.ts';
 import { textLines } from '../application/text-lines.ts';
 import { type RelationType, relationOf, reversed } from '../domain/class-edit.ts';
 import {
+  type Activation,
   type ClassBox,
   type Direction,
   END_ID,
@@ -74,7 +75,7 @@ type ShapeNode = Node<
   'shape'
 >;
 /** シーケンス図の縦の線。図の全体と同じ大きさにして、表示を全体に合わせる目安にもする */
-type LifelinesNode = Node<{ lifelines: readonly Lifeline[] }, 'lifelines'>;
+type LifelinesNode = Node<{ lifelines: readonly Lifeline[]; bars: readonly Box[] }, 'lifelines'>;
 type FrameNode = Node<
   { frame: Frame; index: number; box: FrameBox; direction: Direction },
   'frame'
@@ -268,6 +269,9 @@ function LifelinesView({ data }: NodeProps<LifelinesNode>) {
       {data.lifelines.map(({ x, top, bottom }) => (
         <line key={x} x1={x} x2={x} y1={top} y2={bottom} />
       ))}
+      {data.bars.map((bar) => (
+        <rect key={`${bar.x} ${bar.y}`} {...bar} fill={NODE_FILL} stroke={NODE_STROKE} />
+      ))}
     </svg>
   );
 }
@@ -399,14 +403,14 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
   });
   const nodes: (ShapeNode | LifelinesNode | FrameNode)[] = [...frames, ...shapes];
   if (layout.sequence) {
-    const { lifelines, size } = layout.sequence;
+    const { lifelines, bars, size } = layout.sequence;
     nodes.unshift({
       id: LIFELINES_ID,
       type: 'lifelines',
       position: { x: 0, y: 0 },
       ...size,
       measured: size,
-      data: { lifelines },
+      data: { lifelines, bars },
       ...BEHIND,
     });
   }
@@ -415,7 +419,6 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
     if (!route) return [];
     const { dash, head } = lineStyle(e.kind);
     const { relation } = e;
-    const [start] = route.points;
     const ends = [
       { side: 'start', text: relation?.startText, at: route.startLabel },
       { side: 'end', text: relation?.endText, at: route.endLabel },
@@ -430,7 +433,7 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
           path: routePath(route, head, relation),
           marks: relation ? endMarks(route, relation) : [],
           ends,
-          number: e.number && start ? { text: e.number, at: start } : undefined,
+          number: e.number && route.badge ? { text: e.number, at: route.badge } : undefined,
           label: e.label,
           labelSize: sizes.edgeLabels.get(e.id),
           hasBorder: !graph.sequence,
@@ -460,6 +463,7 @@ type Props = {
   /** 動かした後のメッセージの ID を返す。動かせなければ `null` */
   readonly onMoveMessage: (edgeId: string, by: -1 | 1) => string | null;
   readonly onSetRelation: (edgeId: string, relation: Relation) => void;
+  readonly onSetActivation: (edgeId: string, activation: Activation | null) => void;
   /** 参加者を、左から `to` 番目（0 から）に動かす */
   readonly onMoveParticipant: (nodeId: string, to: number) => void;
   /** 消せたら `true` を返す */
@@ -467,6 +471,20 @@ type Props = {
   readonly onExport: (format: ImageFormat) => void;
   readonly onPreview: () => void;
 };
+
+/** 活性の種類と、付けるボタン、外すボタンの文字。 */
+const ACTIVATIONS: readonly (readonly [Activation, Text, Text])[] = [
+  [
+    'start',
+    text('Start activation', '活性を始める'),
+    text('Remove activation start', '活性の始まりを外す'),
+  ],
+  [
+    'end',
+    text('End activation', '活性を終える'),
+    text('Remove activation end', '活性の終わりを外す'),
+  ],
+];
 
 /** これより短い移動（画面の px）は、クリックとみなす。 */
 const MIN_DRAG = 5;
@@ -489,6 +507,7 @@ function Canvas({
   onResetPositions,
   onMoveMessage,
   onSetRelation,
+  onSetActivation,
   onMoveParticipant,
   onRemove,
   onExport,
@@ -566,6 +585,9 @@ function Canvas({
   /** クラス図で、1 つだけ選んでいる線。 */
   const onlyRelation =
     graph.classes && only?.kind === 'edge' ? graph.edges.find((e) => e.id === only.id) : undefined;
+  /** シーケンス図で、1 つだけ選んでいるメッセージ。 */
+  const onlyMessage =
+    graph.sequence && only?.kind === 'edge' ? graph.edges.find((e) => e.id === only.id) : undefined;
   const moveMessage = (by: -1 | 1) => {
     const moved = only && onMoveMessage(only.id, by);
     if (moved) setChosen([{ kind: 'edge', id: moved }]);
@@ -706,7 +728,7 @@ function Canvas({
               </button>
             </>
           )}
-          {graph.sequence && only?.kind === 'edge' && (
+          {onlyMessage && (
             <>
               <button type="button" onClick={() => moveMessage(-1)}>
                 {say(text('Move up', '上へ'))}
@@ -714,6 +736,19 @@ function Canvas({
               <button type="button" onClick={() => moveMessage(1)}>
                 {say(text('Move down', '下へ'))}
               </button>
+              {ACTIVATIONS.filter(([a]) => (onlyMessage.activation ?? a) === a).map(
+                ([activation, set, unset]) => (
+                  <button
+                    key={activation}
+                    type="button"
+                    onClick={() =>
+                      onSetActivation(onlyMessage.id, onlyMessage.activation ? null : activation)
+                    }
+                  >
+                    {say(onlyMessage.activation ? unset : set)}
+                  </button>
+                ),
+              )}
             </>
           )}
           {positions.size > 0 && (
@@ -748,7 +783,7 @@ function Canvas({
   );
 }
 
-// @trace SPEC-VIEW-016 SPEC-VIEW-017 SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-CLASS-001 SPEC-CLASS-002 SPEC-CLASS-003 SPEC-CLASS-004 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
+// @trace SPEC-VIEW-016 SPEC-VIEW-017 SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-CLASS-001 SPEC-CLASS-002 SPEC-CLASS-003 SPEC-CLASS-004 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-SEQ-010 SPEC-SEQ-011 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
 export function Diagram(props: Props) {
   return (
     <ReactFlowProvider>

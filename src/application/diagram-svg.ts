@@ -145,8 +145,7 @@ function writeEdge(
     [relation?.startText, route.startLabel] as const,
     [relation?.endText, route.endLabel] as const,
   ].map(([text, at]) => (text && at ? writeText(text, at, END_FONT) : ''));
-  const [first] = route.points;
-  const badge = edge.number && first ? writeNumber(edge.number, first) : '';
+  const badge = edge.number && route.badge ? writeNumber(edge.number, route.badge) : '';
   const line = `<path d="${path}" fill="none" stroke="${LINE}" stroke-width="2"${dash}${head}/>${marks.join('')}${ends.join('')}${badge}`;
   if (!label) return line;
   const { x, y, width, height } = label;
@@ -164,6 +163,13 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     covered.push({ x, y: top, width: 0, height: bottom - top });
     parts.push(`<line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}" stroke="${LIFELINE}"/>`);
   }
+  for (const bar of layout.sequence?.bars ?? []) {
+    const { x, y, width, height } = bar;
+    covered.push(bar);
+    parts.push(
+      `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${NODE_FILL}" stroke="${NODE_STROKE}"/>`,
+    );
+  }
   graph.frames.forEach((frame, i) => {
     const box = layout.frames.get(frame.id);
     if (!box) return;
@@ -177,9 +183,8 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     const label = size ? labelBox(route.labelCenter ?? middleOf(route.points), size) : null;
     covered.push(...route.points.map((p) => ({ ...p, width: 0, height: 0 })));
     if (label) covered.push(label);
-    const [first] = route.points;
-    if (edge.number && first) {
-      covered.push(labelBox(first, { width: NUMBER_RADIUS * 2, height: NUMBER_RADIUS * 2 }));
+    if (route.badge) {
+      covered.push(labelBox(route.badge, { width: NUMBER_RADIUS * 2, height: NUMBER_RADIUS * 2 }));
     }
     parts.push(writeEdge(edge, route, label, !graph.sequence));
   }

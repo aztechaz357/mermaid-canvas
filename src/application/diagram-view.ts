@@ -27,8 +27,8 @@ const HIDDEN: Readonly<Record<SequenceFeature, Text>> = {
     'loop や alt などの枠は出ません。中のメッセージは、順に出ます',
   ),
   activation: text(
-    'Activation bars (activate, + and -) are not shown',
-    '活性（activate や + -）の帯は出ません',
+    'Activations with no end are not shown, as in Mermaid',
+    '終わりのない活性は、Mermaid と同じく帯が出ません',
   ),
   note: text('Notes are not shown', 'メモは出ません'),
   arrow: text(

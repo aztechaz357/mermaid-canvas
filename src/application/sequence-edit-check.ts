@@ -1,3 +1,4 @@
+import { openTurns, withActivation } from '../domain/activation.ts';
 import type { FlowGraph, SequenceStatement } from '../domain/graph.ts';
 import { normalizeLabel } from '../domain/label.ts';
 import type { GraphOperation } from '../domain/plan-edit.ts';
@@ -9,7 +10,8 @@ import {
 } from '../domain/sequence-edit.ts';
 
 /** 比べるための、文の中身。`edgeId` は操作の前だけで使う */
-type Fact = Pick<SequenceStatement, 'kind' | 'parent' | 'rest' | 'edgeId'> & {
+type Fact = Pick<SequenceStatement, 'kind' | 'parent' | 'edgeId'> & {
+  rest: string;
   ids: readonly string[];
   label: string;
 };
@@ -57,6 +59,15 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
         if (s.edgeId === op.edgeId) s.label = normalizeLabel(op.label);
       }
       break;
+    case 'setActivation': {
+      const now = before.edges.find((e) => e.id === op.edgeId)?.activation;
+      for (const s of facts.statements) {
+        if (s.edgeId === op.edgeId && now !== (op.activation ?? undefined)) {
+          s.rest = withActivation(s.rest, now !== undefined, op.activation);
+        }
+      }
+      break;
+    }
     case 'addNode': {
       const kind = op.shape === 'actor' ? TRAITS.actor : TRAITS.rectangle;
       const traits = JSON.stringify([kind, null, null, null, null]);
@@ -94,13 +105,6 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
 const comparable = ({ people, statements }: Facts) =>
   JSON.stringify([people, statements.map((s) => ({ ...s, edgeId: null }))]);
 
-/** 参加者の、活性の始まりと終わりの差。 */
-function openTurns({ sequence }: FlowGraph, id: string): number {
-  return (sequence?.statements ?? [])
-    .flatMap((s) => s.turns)
-    .reduce((sum, t) => (t.id === id ? sum + t.by : sum), 0);
-}
-
 /** 途中で現れるかいなくなる参加者と、そのメッセージ。 */
 const lifetimesOf = ({ sequence, edges }: FlowGraph, gone: readonly string[]) =>
   JSON.stringify(
@@ -117,9 +121,12 @@ export function isExpectedSequenceEdit(
   op: GraphOperation,
 ): boolean {
   const gone = op.kind === 'remove' ? op.nodeIds : [];
+  const turnsOf = ({ sequence }: FlowGraph, id: string) =>
+    openTurns(sequence?.statements ?? [], id);
   return (
     comparable(expectedAfter(before, op)) === comparable(factsOf(after)) &&
-    after.nodes.every(({ id }) => openTurns(before, id) === openTurns(after, id)) &&
+    (op.kind === 'setActivation' ||
+      after.nodes.every(({ id }) => turnsOf(before, id) === turnsOf(after, id))) &&
     lifetimesOf(before, gone) === lifetimesOf(after, [])
   );
 }

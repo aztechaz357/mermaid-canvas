@@ -20,6 +20,8 @@ export type EdgeRoute = {
   readonly points: readonly Point[];
   /** ラベルの中心。ラベルがなければ `null` */
   readonly labelCenter: Point | null;
+  /** シーケンス図の番号の、丸の中心。番号がなければ持たない */
+  readonly badge?: Point;
   /** 途中の点を、角ではなく曲線の制御点にする */
   readonly smooth?: boolean;
   /** 多重度の中心。なければ持たない */
@@ -39,7 +41,12 @@ export type GraphLayout = {
   readonly edges: ReadonlyMap<string, EdgeRoute>;
   readonly frames: ReadonlyMap<string, FrameBox>;
   /** シーケンス図のときだけある。`size` は左上を原点とした、図の全体 */
-  readonly sequence?: { readonly lifelines: readonly Lifeline[]; readonly size: Size };
+  readonly sequence?: {
+    readonly lifelines: readonly Lifeline[];
+    /** 活性の帯。始まった順で、後のものを上に重ねる */
+    readonly bars: readonly Box[];
+    readonly size: Size;
+  };
 };
 
 /** 自動配置の差し替え口。 */

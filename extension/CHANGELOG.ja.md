@@ -2,6 +2,11 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.5.0
+
+- シーケンス図に、活性（`activate`、`+`、`-`）の帯が出る
+- 選んだメッセージに、活性の始まりと終わりを図から付け外しできる
+
 ## 0.4.0
 
 - クラス図（`classDiagram`）に対応した。属性と操作・線の種類・多重度・namespace の枠が出る

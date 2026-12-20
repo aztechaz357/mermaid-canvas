@@ -17,6 +17,7 @@ const refused = { ok: false, reason: expect.stringMatching(/./) };
 const positions = (source: string) =>
   Object.fromEntries(mermaidParser.parse(source).graph.nodes.map((n) => [n.id, n.position.value]));
 
+// @verifies SPEC-MOVE-002
 describe('IT-POS 位置を読む', () => {
   it('書かれた位置を読み、なければ null にする', () => {
     expect(positions(chart('A@{ x: 400, y: 300 }', 'A --> B'))).toEqual({
@@ -36,6 +37,7 @@ describe('IT-POS 位置を読む', () => {
   });
 });
 
+// @verifies SPEC-MOVE-001
 describe('IT-MOVE ノードを動かす', () => {
   it.each([
     ['位置がなければ、最後に 1 行足す', ['A[あ] --> B'], ['A[あ] --> B', 'A@{ x: 10, y: 20 }']],
@@ -81,6 +83,7 @@ describe('IT-MOVE ノードを動かす', () => {
   });
 });
 
+// @verifies SPEC-MOVE-005
 describe('IT-RESET 自動の配置に戻す', () => {
   it('位置だけの行は行ごと、ほかと一緒なら位置だけを消す', () => {
     const source = chart('A[あ]@{ x: 1, y: 2 } --> B', 'A@{ x: 3, y: 4 }', 'B@{ x: 5, y: 6 }', 'C');
@@ -96,6 +99,7 @@ describe('IT-RESET 自動の配置に戻す', () => {
   });
 });
 
+// @verifies SPEC-MOVE-001 SPEC-MOVE-005
 describe('IT-MOVE 動かしたときの性質', () => {
   const statement = fc.constantFrom(
     'A[a] --> B',

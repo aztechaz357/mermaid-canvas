@@ -33,6 +33,7 @@ type Props = {
   readonly onChange: (source: string) => void;
 };
 
+// @trace SPEC-VIEW-005 SPEC-VIEW-012 SPEC-HIST-001
 export function CodeEditor({ ref, initialSource, problems, onChange }: Props) {
   const parent = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);

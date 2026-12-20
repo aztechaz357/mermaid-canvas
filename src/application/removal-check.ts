@@ -3,6 +3,7 @@ import type { GraphOperation } from '../domain/plan-edit.ts';
 
 type Removal = Extract<GraphOperation, { kind: 'remove' }>;
 
+// @trace SPEC-EDIT-013
 /** 消したもの以外が、すべて元のまま残っているか。 */
 export function isCleanRemoval(before: FlowGraph, after: FlowGraph, op: Removal): boolean {
   const nodes = (graph: FlowGraph, gone: readonly string[]) =>

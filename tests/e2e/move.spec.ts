@@ -51,6 +51,7 @@ test.beforeEach(async ({ page }) => {
   await node(page, 'R').hover();
 });
 
+// @verifies SPEC-MOVE-001
 test('ST-MOVE-01 動かすと、位置が本文に書かれ、ほかのノードと表示は動かない', async ({ page }) => {
   const [p, r] = [await box(page, 'P'), await box(page, 'R')];
   await dragNode(page, 'R', 150, -60);
@@ -65,6 +66,7 @@ test('ST-MOVE-01 動かすと、位置が本文に書かれ、ほかのノード
   await expectAttached(page, 1, 'R');
 });
 
+// @verifies SPEC-MOVE-001
 test('ST-MOVE-02 左や上にも動かせる', async ({ page }) => {
   const [before, other] = [await box(page, 'P'), await box(page, 'R')];
   await dragNode(page, 'P', -200, -80);
@@ -74,6 +76,7 @@ test('ST-MOVE-02 左や上にも動かせる', async ({ page }) => {
   expect(Math.abs(after.y - before.y + 80)).toBeLessThan(3);
 });
 
+// @verifies SPEC-MOVE-003
 test('ST-MOVE-03 つかんでいる間も、矢印が付いてくる', async ({ page }) => {
   const other = await box(page, 'P');
   await dragNode(page, 'R', 150, -60, false);
@@ -83,6 +86,7 @@ test('ST-MOVE-03 つかんでいる間も、矢印が付いてくる', async ({ 
   await page.mouse.up();
 });
 
+// @verifies SPEC-MOVE-002
 test('ST-MOVE-04 同じ本文を開き直すと、同じ配置になる', async ({ page }) => {
   await dragNode(page, 'R', 150, -60);
   await dragNode(page, 'Q', -120, 30);
@@ -101,6 +105,7 @@ test('ST-MOVE-04 同じ本文を開き直すと、同じ配置になる', async 
   for (const [i, gap] of (await gaps()).entries()) expect(gap).toBeCloseTo(before[i] ?? 0, 1);
 });
 
+// @verifies SPEC-MOVE-006
 test('ST-MOVE-05 動かした後もラベルを変えられ、位置は残る', async ({ page }) => {
   await dragNode(page, 'R', 150, -60);
   await node(page, 'R').dblclick();
@@ -110,6 +115,7 @@ test('ST-MOVE-05 動かした後もラベルを変えられ、位置は残る', 
   expect(await source(page)).toMatch(/R\[変更\]\n {2}R@\{ x: \d+, y: \d+ \}$/);
 });
 
+// @verifies SPEC-HIST-001
 test('ST-MOVE-06 1 回の Ctrl+Z で、動かす前に戻る', async ({ page }) => {
   const before = await box(page, 'R');
   await dragNode(page, 'R', 150, -60);
@@ -119,6 +125,7 @@ test('ST-MOVE-06 1 回の Ctrl+Z で、動かす前に戻る', async ({ page }) 
   expect(await source(page)).toBe(SOURCE);
 });
 
+// @verifies SPEC-MOVE-005
 test('ST-MOVE-07 ボタンで、すべて自動配置に戻せる', async ({ page }) => {
   await expect(resetButton(page)).toHaveCount(0);
   await dragNode(page, 'R', 150, -60);
@@ -128,6 +135,7 @@ test('ST-MOVE-07 ボタンで、すべて自動配置に戻せる', async ({ pag
   await expect(resetButton(page)).toHaveCount(0);
 });
 
+// @verifies SPEC-MOVE-004
 test('ST-MOVE-08 クリックやダブルクリックだけでは、位置を書かない', async ({ page }) => {
   await node(page, 'R').click();
   await node(page, 'R').dblclick();
@@ -136,6 +144,7 @@ test('ST-MOVE-08 クリックやダブルクリックだけでは、位置を書
   expect(await source(page)).toBe(SOURCE);
 });
 
+// @verifies SPEC-EDIT-012
 test('ST-MOVE-09 本文に誤りがある間は動かせず、理由が出て元の場所に戻る', async ({ page }) => {
   await write(page, `${SOURCE}\n  Z[`);
   await expect(page.getByRole('region', { name: '図' })).toHaveAttribute('data-stale', 'true');
@@ -146,6 +155,7 @@ test('ST-MOVE-09 本文に誤りがある間は動かせず、理由が出て元
   expect(await source(page)).toBe(`${SOURCE}\n  Z[`);
 });
 
+// @verifies SPEC-VIEW-014
 test('ST-MOVE-10 動かしている間に、警告やエラーを出さない', async ({ page }) => {
   const messages: string[] = [];
   page.on('console', (m) => {

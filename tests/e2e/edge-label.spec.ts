@@ -26,6 +26,7 @@ test.beforeEach(async ({ page }) => {
   await node(page, 'R').hover();
 });
 
+// @verifies SPEC-EDIT-004
 test('ST-EDGE-01 文字のない矢印に、文字を足せる', async ({ page }) => {
   await openEdge(page, 0);
   await expect(field(page)).toBeFocused();
@@ -38,6 +39,7 @@ test('ST-EDGE-01 文字のない矢印に、文字を足せる', async ({ page }
   );
 });
 
+// @verifies SPEC-EDIT-004 SPEC-HIST-001
 test('ST-EDGE-02 文字をダブルクリックして変えられ、1 回の Ctrl+Z で戻る', async ({ page }) => {
   const before = await source(page);
   await page.locator('.edge-label').dblclick();
@@ -52,6 +54,7 @@ test('ST-EDGE-02 文字をダブルクリックして変えられ、1 回の Ctr
   expect(await source(page)).toBe(before);
 });
 
+// @verifies SPEC-EDIT-004
 test('ST-EDGE-03 空にすると、文字だけが消える', async ({ page }) => {
   await page.locator('.edge-label').dblclick();
   await field(page).fill('');
@@ -61,6 +64,7 @@ test('ST-EDGE-03 空にすると、文字だけが消える', async ({ page }) =
   expect(await source(page)).toBe('flowchart TD\n  P[甲] --> Q[乙]\n  Q --> R[丙]');
 });
 
+// @verifies SPEC-EDIT-002
 test('ST-EDGE-04 Escape でやめると、何も変わらない', async ({ page }) => {
   const before = await source(page);
   await openEdge(page, 0);
@@ -70,6 +74,7 @@ test('ST-EDGE-04 Escape でやめると、何も変わらない', async ({ page 
   expect(await source(page)).toBe(before);
 });
 
+// @verifies SPEC-EDIT-013
 test('ST-EDGE-05 安全に書き換えられない矢印は、理由が出る', async ({ page }) => {
   await write(page, 'flowchart TD\n  P --> Q & R');
   await expect(node(page, 'P')).toHaveText('P');

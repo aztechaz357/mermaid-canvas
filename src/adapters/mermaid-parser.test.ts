@@ -20,6 +20,7 @@ function read(source: string) {
   return { ...outcome, text, node, labelText };
 }
 
+// @verifies SPEC-VIEW-002
 describe('IT-PARSE ノード', () => {
   it.each([
     ['A[開始]', 'rectangle', '開始'],
@@ -68,6 +69,7 @@ describe('IT-PARSE ノード', () => {
   });
 });
 
+// @verifies SPEC-VIEW-003
 describe('IT-PARSE ラベルの文字', () => {
   it.each([
     ['A["a#quot;b"]', 'a"b'],
@@ -96,6 +98,7 @@ describe('IT-PARSE ラベルの文字', () => {
   });
 });
 
+// @verifies SPEC-VIEW-002
 describe('IT-PARSE 矢印', () => {
   it('つなぐ先・ラベルと、前後の空白を除いた位置を読む', () => {
     const { graph, text } = read('flowchart TD\n  A --> B -->|はい| C\n');
@@ -118,6 +121,7 @@ describe('IT-PARSE 矢印', () => {
   });
 });
 
+// @verifies SPEC-VIEW-002 SPEC-VIEW-006
 describe('IT-PARSE 図の全体', () => {
   it.each([
     ['flowchart TD', 'TB'],
@@ -152,6 +156,7 @@ describe('IT-PARSE 図の全体', () => {
   });
 });
 
+// @verifies SPEC-VIEW-012
 describe('IT-PARSE 誤り', () => {
   it('位置と理由を返し、読めた部分の図も返す', () => {
     const source = 'flowchart TD\n  A --> B\n  C[閉じ忘れ\n  D --> E\n';
@@ -174,6 +179,7 @@ describe('IT-PARSE 誤り', () => {
   });
 });
 
+// @verifies SPEC-VIEW-002
 describe('IT-PARSE 位置の性質（Mermaid の更新で意味が変わったら失敗する）', () => {
   const label = fc.string({
     unit: fc.constantFrom(...'あいカ漢字abXY019', '😀'),

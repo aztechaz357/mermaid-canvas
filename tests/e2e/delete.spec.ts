@@ -27,6 +27,7 @@ test.beforeEach(async ({ page }) => {
   await node(page, 'R').hover();
 });
 
+// @verifies SPEC-EDIT-009 SPEC-EDIT-010
 test('ST-DELETE-01 ノードを選んで Delete を押すと、つながる矢印と style も消える', async ({
   page,
 }) => {
@@ -38,6 +39,7 @@ test('ST-DELETE-01 ノードを選んで Delete を押すと、つながる矢�
   await expect(deleteButton(page)).toHaveCount(0);
 });
 
+// @verifies SPEC-EDIT-009 SPEC-EDIT-010
 test('ST-DELETE-02 矢印を選んで Backspace を押すと、両端のノードは残る', async ({ page }) => {
   await clickEdge(page, 0);
   await page.keyboard.press('Backspace');
@@ -45,6 +47,7 @@ test('ST-DELETE-02 矢印を選んで Backspace を押すと、両端のノー�
   expect(await source(page)).toBe('flowchart TD\n  P[甲]\n  Q[乙] --> R[丙]\n  style Q fill:#f9f');
 });
 
+// @verifies SPEC-EDIT-009 SPEC-HIST-001
 test('ST-DELETE-03 ボタンでも消せて、1 回の Ctrl+Z で戻る', async ({ page }) => {
   await expect(deleteButton(page)).toHaveCount(0);
   await node(page, 'Q').click();
@@ -56,6 +59,7 @@ test('ST-DELETE-03 ボタンでも消せて、1 回の Ctrl+Z で戻る', async 
   expect(await source(page)).toBe(SOURCE);
 });
 
+// @verifies SPEC-EDIT-009
 test('ST-DELETE-04 Ctrl を押しながら選ぶと、まとめて消せる', async ({ page }) => {
   await node(page, 'P').click();
   await clickEdge(page, 1, ['Control']);
@@ -64,6 +68,7 @@ test('ST-DELETE-04 Ctrl を押しながら選ぶと、まとめて消せる', as
   expect(await source(page)).toBe('flowchart TD\n  Q[乙]\n  R[丙]\n  style Q fill:#f9f');
 });
 
+// @verifies SPEC-EDIT-009
 test('ST-DELETE-05 何もない所か、選んだものをもう一度 Ctrl で選ぶと、選択が外れる', async ({
   page,
 }) => {
@@ -77,6 +82,7 @@ test('ST-DELETE-05 何もない所か、選んだものをもう一度 Ctrl で�
   expect(await source(page)).toBe(SOURCE);
 });
 
+// @verifies SPEC-EDIT-011
 test('ST-DELETE-06 文字を編集している間の Delete や Backspace では、図から消さない', async ({
   page,
 }) => {
@@ -93,6 +99,7 @@ test('ST-DELETE-06 文字を編集している間の Delete や Backspace では
   expect(await source(page)).toBe(SOURCE);
 });
 
+// @verifies SPEC-EDIT-013
 test('ST-DELETE-07 安全に消せない矢印は、理由が出て残る', async ({ page }) => {
   const named = 'flowchart TD\n  P e1@--> Q\n  e1@{ animate: true }';
   await write(page, named);
@@ -104,6 +111,7 @@ test('ST-DELETE-07 安全に消せない矢印は、理由が出て残る', asyn
   expect(await source(page)).toBe(named);
 });
 
+// @verifies SPEC-MOVE-006
 test('ST-DELETE-08 動かしたノードを消すと、位置の行も消える', async ({ page }) => {
   const moved = `${SOURCE}\n  R@{ x: 700, y: 700 }`;
   await write(page, moved);

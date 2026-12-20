@@ -16,7 +16,10 @@
     "e2e": "playwright test",
     "build:extension": "vite build -c vite.extension.config.ts --mode view && vite build -c vite.extension.config.ts --mode host",
     "e2e:vscode": "npm run build:extension && playwright test -c playwright.vscode.config.ts",
-    "package": "npm run build:extension && cd extension && vsce package --no-dependencies --skip-license --out ../mermaid-canvas.vsix"
+    "package": "npm run build:extension && cd extension && vsce package --no-dependencies --skip-license --out ../mermaid-canvas.vsix",
+    "trace": "node spec/tools/generate.ts",
+    "coverage": "vitest run --coverage",
+    "site": "npm run trace -- --check && npm run coverage && npm run build && node spec/tools/site.ts"
   },
   "dependencies": {
     "@codemirror/commands": "6.11.2",
@@ -39,11 +42,14 @@
     "@types/react-dom": "19.3.0",
     "@types/vscode": "1.125.0",
     "@vitejs/plugin-react": "6.3.1",
+    "@vitest/coverage-v8": "5.1.2",
     "@vscode/test-electron": "4.0.0",
     "@vscode/vsce": "4.1.1",
     "fast-check": "5.0.1",
+    "marked": "18.4.2",
     "typescript": "7.1.2",
     "vite": "8.4.4",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
   }
 }

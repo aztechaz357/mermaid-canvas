@@ -9,6 +9,7 @@ export type DiagramView = {
   readonly problems: readonly Problem[];
 };
 
+// @trace SPEC-VIEW-011
 /** 誤りがある間は、直近の正しい図を残す。 */
 export function nextView(previous: DiagramView | null, outcome: ParseOutcome): DiagramView {
   const stale = hasErrors(outcome);
@@ -19,6 +20,7 @@ export function nextView(previous: DiagramView | null, outcome: ParseOutcome): D
   };
 }
 
+// @trace SPEC-VIEW-013
 /** まだ正確に表示できない要素の説明。 */
 export function unsupportedNotes(graph: FlowGraph): string[] {
   const notes: string[] = [];

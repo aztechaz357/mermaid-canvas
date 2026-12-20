@@ -22,6 +22,7 @@ const chart = (...lines: string[]) =>
   ['flowchart TD', ...lines.map((l) => `  ${l}`), ''].join('\n');
 const refused = { ok: false, reason: expect.stringMatching(/./) };
 
+// @verifies SPEC-EDIT-010
 describe('IT-DELETE 矢印を消す', () => {
   it.each<[string, string[], Edge[], string[]]>([
     ['ほかに現れないノードは残す', ['A[a] --> B'], [['A', 'B']], ['A[a]', 'B']],
@@ -83,6 +84,7 @@ describe('IT-DELETE 矢印を消す', () => {
   });
 });
 
+// @verifies SPEC-EDIT-010 SPEC-MOVE-006
 describe('IT-DELETE ノードを消す', () => {
   it.each<[string, string[], string[], string[]]>([
     ['つながる矢印も消し、相手は残す', ['A[a] --> B', 'C'], ['B'], ['A[a]', 'C']],
@@ -127,6 +129,7 @@ describe('IT-DELETE ノードを消す', () => {
   });
 });
 
+// @verifies SPEC-EDIT-010
 describe('IT-DELETE 消したときの性質', () => {
   const name = fc.constantFrom('A', 'B', 'C', 'D', 'E');
   const mention = fc

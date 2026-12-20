@@ -16,6 +16,7 @@ const add = (
 const connect = (from: string, to: string) => ({ kind: 'connect', from, to }) as const;
 const refused = { ok: false, reason: expect.stringMatching(/./) };
 
+// @verifies SPEC-EDIT-006
 describe('IT-ID 新しいノードの ID', () => {
   it.each([
     ['flowchart TD\n  A --> B\n', 'N1'],
@@ -29,6 +30,7 @@ describe('IT-ID 新しいノードの ID', () => {
   });
 });
 
+// @verifies SPEC-EDIT-005
 describe('IT-ADD ノードを足す', () => {
   it.each([
     ['rectangle', 'N1[新規]'],
@@ -78,6 +80,7 @@ describe('IT-ADD ノードを足す', () => {
   });
 });
 
+// @verifies SPEC-EDIT-007
 describe('IT-CONNECT ノードをつなぐ', () => {
   it('矢印を 1 行足す', () => {
     expect(run('flowchart TD\n  A --> B\n  C[c]\n', connect('B', 'C'))).toBe(
@@ -99,6 +102,7 @@ describe('IT-CONNECT ノードをつなぐ', () => {
   });
 });
 
+// @verifies SPEC-EDIT-005 SPEC-EDIT-007
 describe('IT-APPEND 足した後の本文の性質', () => {
   const statement = fc.constantFrom(
     'A[a] --> B',

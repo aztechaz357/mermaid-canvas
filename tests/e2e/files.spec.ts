@@ -66,6 +66,7 @@ test.beforeEach(async ({ page }) => {
   await put(page, 'a.mmd', CRLF);
 });
 
+// @verifies SPEC-FILE-001
 test('ST-FILE-01 開いて GUI で変え、上書き保存すると、そこだけが変わる', async ({ page }) => {
   await open(page, 'a.mmd');
   await expect(node(page, 'A')).toHaveText('甲');
@@ -81,6 +82,7 @@ test('ST-FILE-01 開いて GUI で変え、上書き保存すると、そこだ�
   await expect(bar(page)).not.toContainText('未保存');
 });
 
+// @verifies SPEC-FILE-002
 test('ST-FILE-02 変えずに保存すると、元と完全に一致する', async ({ page }) => {
   const mixed = '\uFEFFflowchart TD\r\n  A --> B\n  B --> C\r\n\r\n';
   await put(page, 'b.mmd', mixed);
@@ -93,6 +95,7 @@ test('ST-FILE-02 変えずに保存すると、元と完全に一致する', asy
   expect(await page.evaluate(() => sessionStorage.getItem('suggested'))).toBe('b.mmd');
 });
 
+// @verifies SPEC-FILE-001
 test('ST-FILE-03 新しい図は、保存先を選んで保存し、次からは上書きする', async ({ page }) => {
   await button(page, '新規').click();
   expect(await source(page)).toBe('flowchart TD\n');
@@ -110,6 +113,7 @@ test('ST-FILE-03 新しい図は、保存先を選んで保存し、次からは
   });
 });
 
+// @verifies SPEC-FILE-004
 test('ST-FILE-04 保存していない変更は、確かめてから捨てる', async ({ page }) => {
   await write(page, 'flowchart TD\n  大事');
   await expect(bar(page)).toContainText('未保存');
@@ -119,6 +123,7 @@ test('ST-FILE-04 保存していない変更は、確かめてから捨てる', 
   await expect(node(page, 'A')).toHaveText('甲');
 });
 
+// @verifies SPEC-FILE-004
 test('ST-FILE-05 選ぶのをやめても、何も変わらない', async ({ page }) => {
   const before = await source(page);
   await button(page, '開く').click();
@@ -127,6 +132,7 @@ test('ST-FILE-05 選ぶのをやめても、何も変わらない', async ({ pag
   await expect(page.getByRole('status')).toHaveText('');
 });
 
+// @verifies SPEC-FILE-005
 test('ST-FILE-06 ほかで書き換えられたファイルを、黙って上書きしない', async ({ page }) => {
   await open(page, 'a.mmd');
   await expect(node(page, 'A')).toHaveText('甲');
@@ -142,6 +148,7 @@ test('ST-FILE-06 ほかで書き換えられたファイルを、黙って上書
   });
 });
 
+// @verifies SPEC-FILE-006
 test('ST-FILE-07 UTF-8 でないファイルは、壊さないように断る', async ({ page }) => {
   // Shift_JIS の「図」
   await put(page, 'sjis.mmd', [0x90, 0x7d, 0x0a]);
@@ -151,6 +158,7 @@ test('ST-FILE-07 UTF-8 でないファイルは、壊さないように断る', 
   expect(await source(page)).toBe(before);
 });
 
+// @verifies SPEC-FILE-007
 test('ST-FILE-08 誤りのあるファイルを開いても、前の図が残らず、Ctrl+Z で前の本文に戻らない', async ({
   page,
 }) => {
@@ -164,6 +172,7 @@ test('ST-FILE-08 誤りのあるファイルを開いても、前の図が残ら
   expect(await source(page)).toContain('K[新]');
 });
 
+// @verifies SPEC-FILE-008
 test('ST-DRAFT-01 入力した直後に再読み込みしても、本文とファイル名と改行コードが残る', async ({
   page,
 }) => {
@@ -183,6 +192,7 @@ test('ST-DRAFT-01 入力した直後に再読み込みしても、本文とフ�
   expect(await read(page, 'again.mmd')).toBe(`${CRLF}  B --> 追加`);
 });
 
+// @verifies SPEC-FILE-008
 test('ST-DRAFT-02 壊れた下書きがあっても、起動できる', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('mermaid-canvas:draft', '{"text":1'));
   // 閉じるときの書き込みで直らないように、別のタブで開く
@@ -191,6 +201,7 @@ test('ST-DRAFT-02 壊れた下書きがあっても、起動できる', async ({
   await expect(node(other, 'A')).toHaveText('開始');
 });
 
+// @verifies SPEC-FILE-003
 test('ST-FILE-09 ファイルを直接扱えないブラウザでは、ダウンロードで保存する', async ({ page }) => {
   await page.addInitScript(() => {
     Object.assign(window, { showOpenFilePicker: undefined, showSaveFilePicker: undefined });

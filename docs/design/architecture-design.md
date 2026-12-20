@@ -4,7 +4,7 @@
 |---|---|
 | 状態 | **決定（2026-12-20）。8 章の順に実装する** |
 | 対象 | `mermaid-canvas`（ブラウザ版と、VS Code の拡張機能。最初はフローチャートだけ） |
-| 関連文書 | [用語集](../../GLOSSARY.md) |
+| 関連文書 | [要求仕様書](../../spec/generated/requirements-spec.md)、[仕様書](../../spec/generated/specification.md)、[テスト設計書](test-design.md)、[テスト仕様書](../../spec/generated/test-spec.md)、[トレーサビリティマトリクス](../../spec/generated/traceability-matrix.md)、[用語集](../../GLOSSARY.md) |
 
 ## 1. 目的
 
@@ -264,7 +264,7 @@ flowchart LR
     H -->|"text / answer"| V
     V --> U
     U -->|"書き換える位置と文字列"| V
-    V -->|"edit / save"| H
+    V -->|"edit / save / undo / redo"| H
     H -->|WorkspaceEdit| D
 ```
 
@@ -293,6 +293,8 @@ flowchart LR
 
 ## 7. テストの方針
 
+くわしくは[テスト設計書](test-design.md)に書く。
+
 1 つの受入条件につき、失敗するテストを先に書き、通してから整理する。
 
 | 接頭辞 | 対象 | 道具 |
@@ -308,6 +310,26 @@ flowchart LR
 1. 書き換えた本文を解析すると、操作を図のモデルに適用した結果と一致する
 2. 書き換えた範囲の外は、1 文字も変わらない
 3. 元に戻すと、最初の本文と完全に一致する
+
+### 7.1 要求・仕様・実装・テストのつながり
+
+```mermaid
+flowchart LR
+    Y["spec/usdm/*.yaml<br>要求・理由・仕様"] --> T["spec/tools/generate.ts"]
+    C["コードの印<br>@trace・@verifies"] --> T
+    L["Vitest と Playwright の<br>テスト一覧"] --> T
+    T --> D["要求仕様書・仕様書・テスト仕様書<br>トレーサビリティマトリクス"]
+    T --> K["抜けと食い違いの検査<br>（CI で失敗させる）"]
+    D --> S["サイト（dist-site）"]
+    V["カバレッジ・ブラウザ版"] --> S
+```
+
+- 要求と仕様は `spec/usdm/` の YAML に書く。形式は [embedded-dx-starter](https://github.com/aztechaz357/embedded-dx-starter) の USDM にそろえる。
+- 実装には `// @trace SPEC-…`、テストには `// @verifies SPEC-…` を、宣言の直前に書く。Vitest では `describe` ごと、Playwright では `test` ごとに付ける。
+- 機能を足すときは、仕様を YAML に足し、印を付けたテストと実装を書き、`just trace` で文書を作り直す。まだ作っていない要求は `status: planned` と Issue の番号を書いておく。
+- 次のどれかがあると、`just trace-check`（`just all` に入っている）が失敗する: テストか実装のない仕様（計画中のものと、`kind: constraint` の実装を除く）、仕様に結び付かないテスト、存在しない仕様への参照、ID の重複や形の違い、作り直していない文書。
+- カバレッジは Vitest で測れる `domain`・`application`・`adapters` だけ。`ui` はブラウザと VS Code のテストで確かめていて、数字には入らない。合格の基準にはしない。
+- `main` に入るたびに、サイトを GitHub Pages に公開する（`.github/workflows/pages.yml`）。
 
 ## 8. 進め方とイシュー案
 
@@ -330,7 +352,7 @@ flowchart LR
 
 その後の候補: 矢印のつなぎ替え、サブグラフの編集、状態遷移図、シーケンス図。シーケンス図は自由に配置する図ではないので、別の画面として設計し直す。
 
-要求仕様（USDM）の YAML とトレーサビリティの自動生成は、最初は入れない。受入条件とテスト名を Issue 番号で結べば足りる規模だからである。進捗の自動集計も、Issue が増えてから検討する。
+要求仕様（USDM）の YAML とトレーサビリティの自動生成は、はじめは入れないと決めていたが、要望を受けて #32 で追加した（7.1）。進捗の自動集計は、Issue が増えてから検討する。
 
 **親 Issue: [Epic] VS Code の中で、コードと図の両方から編集できる（#27）** の子 Issue は、#28（横に図を開いて編集する）、#29（画像の書き出しと Mermaid での確認）、#30（コードに誤りの波線を出す）。
 

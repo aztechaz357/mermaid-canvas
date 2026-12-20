@@ -24,6 +24,7 @@ export interface HostDocument {
   redo(): Promise<void>;
 }
 
+// @trace SPEC-VSC-005 SPEC-VSC-006 SPEC-VSC-007 SPEC-VSC-008
 export function hostEnd(document: HostDocument, post: (message: ToView) => void) {
   const sendText = () => post({ type: 'text', text: document.getText() });
   const edit = async (base: string, edits: readonly TextEdit[]) => {
@@ -57,6 +58,7 @@ type ViewEvents = {
   readonly onRefused: () => void;
 };
 
+// @trace SPEC-VSC-004 SPEC-VSC-008
 export function viewEnd(post: (message: ToHost) => void, { onText, onRefused }: ViewEvents) {
   let text: string | null = null;
   let waiting = 0;
@@ -95,6 +97,7 @@ export function viewEnd(post: (message: ToHost) => void, { onText, onRefused }: 
   };
 }
 
+// @trace SPEC-VSC-005
 /** 本文の先頭からの文字数を、行と桁(どちらも 0 から)にする。 */
 export function positionOf(text: string, offset: number) {
   const lines = text.slice(0, offset).split('\n');

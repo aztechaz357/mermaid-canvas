@@ -12,6 +12,7 @@ function isDraft(value: unknown): value is Draft {
   );
 }
 
+// @trace SPEC-FILE-008
 /** ブラウザの中に、下書きを 1 つだけ残す。 */
 export const localDrafts: DraftStore = {
   load() {

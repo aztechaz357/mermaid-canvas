@@ -5,5 +5,14 @@ export default defineConfig({
   // GitHub Pages では /mermaid-canvas/ の下に置かれるので、相対パスで参照する
   base: './',
   plugins: [react()],
-  test: { include: ['src/**/*.test.ts', 'tests/**/*.test.ts'] },
+  test: {
+    include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
+    // 乱数で多数の例を試すテストは、カバレッジを測ると 5 秒を超えることがある
+    testTimeout: 30_000,
+    coverage: {
+      // 画面（ui）は、ブラウザと VS Code のテストで確かめる
+      include: ['src/{domain,application,adapters}/**/*.ts'],
+      reporter: ['text-summary', 'html', 'json-summary'],
+    },
+  },
 });

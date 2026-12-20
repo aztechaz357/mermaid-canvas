@@ -92,6 +92,7 @@ function openWithInput(): Promise<OpenedFile | null> {
   });
 }
 
+// @trace SPEC-FILE-001 SPEC-FILE-003 SPEC-FILE-005 SPEC-FILE-006
 export const browserFiles: FileStore = {
   async open() {
     const pick = pickers().showOpenFilePicker;

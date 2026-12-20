@@ -32,6 +32,7 @@ test.beforeEach(async ({ page }) => {
   await expect(edges(page)).toHaveCount(2);
 });
 
+// @verifies SPEC-EXPORT-001
 test('ST-EXPORT-01 見えている配置のまま、SVG に書き出す', async ({ page }) => {
   const { name, data } = await download(page, 'SVG');
   expect(name).toBe('diagram.svg');
@@ -45,6 +46,7 @@ test('ST-EXPORT-01 見えている配置のまま、SVG に書き出す', async 
   expect(await source(page)).toBe(SOURCE);
 });
 
+// @verifies SPEC-EXPORT-002
 test('ST-EXPORT-02 PNG は、SVG の 2 倍の細かさで書き出す', async ({ page }) => {
   const svg = await inspect(page, (await download(page, 'SVG')).data);
   const { name, data } = await download(page, 'PNG');
@@ -53,6 +55,7 @@ test('ST-EXPORT-02 PNG は、SVG の 2 倍の細かさで書き出す', async ({
   expect([data.readUInt32BE(16), data.readUInt32BE(20)]).toEqual([svg.width * 2, svg.height * 2]);
 });
 
+// @verifies SPEC-EXPORT-001
 test('ST-EXPORT-03 拡大や選択をしても、同じ画像になる', async ({ page }) => {
   const before = await download(page, 'SVG');
   await page.getByRole('button', { name: 'Zoom In' }).click();
@@ -61,6 +64,7 @@ test('ST-EXPORT-03 拡大や選択をしても、同じ画像になる', async (
   expect(after.data.equals(before.data)).toBe(true);
 });
 
+// @verifies SPEC-EXPORT-001
 test('ST-EXPORT-04 入力した直後でも、今の本文の図を書き出す', async ({ page }) => {
   await editor(page).click();
   await page.keyboard.press('ControlOrMeta+End');
@@ -69,6 +73,7 @@ test('ST-EXPORT-04 入力した直後でも、今の本文の図を書き出す'
   expect(texts).toContain('追加');
 });
 
+// @verifies SPEC-EXPORT-003
 test('ST-EXPORT-05 書き出せないときは、理由が出る', async ({ page }) => {
   const button = page.getByRole('button', { name: 'SVG で書き出す' });
   await write(page, `${SOURCE}\n  Z[`);
@@ -79,6 +84,7 @@ test('ST-EXPORT-05 書き出せないときは、理由が出る', async ({ page
   await expect(page.getByRole('status')).toContainText('図に何もない');
 });
 
+// @verifies SPEC-EXPORT-001
 test('ST-EXPORT-06 矢印の文字の改行が、画面でも行に分かれる', async ({ page }) => {
   const lines = edges(page).nth(0).locator('tspan');
   await expect(lines).toHaveText(['はい', '次へ']);

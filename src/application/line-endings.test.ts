@@ -2,6 +2,7 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { restoreEndings, toEditorText } from './line-endings.ts';
 
+// @verifies SPEC-FILE-002
 describe('UT-EOL 改行コードの維持', () => {
   it('編集欄では \\n にそろえ、BOM を外す', () => {
     expect(toEditorText('\uFEFFa\r\nb\rc\n')).toBe('a\nb\nc\n');

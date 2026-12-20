@@ -1,0 +1,225 @@
+:root {
+  --bg: #f7f8fa;
+  --card: #fff;
+  --text: #1f2430;
+  --muted: #5b6377;
+  --border: #d5d9e0;
+  --accent: #3d4da3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--bg);
+  font-family: system-ui, "Segoe UI", "Yu Gothic UI", "Hiragino Sans", sans-serif;
+  line-height: 1.7;
+}
+
+a {
+  color: var(--accent);
+}
+
+body > header {
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+
+body > header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+body > header [aria-current] {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+main {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+h1 {
+  font-size: 26px;
+  line-height: 1.4;
+}
+
+h2 {
+  margin-top: 48px;
+  font-size: 20px;
+}
+
+h3 {
+  margin-top: 32px;
+  font-size: 16px;
+}
+
+.table {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  background: var(--card);
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #eef0f5;
+  white-space: nowrap;
+}
+
+/* ID は途中で折り返さない */
+td a {
+  white-space: nowrap;
+}
+
+code {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #eceef3;
+  font-size: 0.92em;
+}
+
+pre {
+  overflow-x: auto;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+}
+
+pre code {
+  padding: 0;
+  background: none;
+}
+
+.diagram {
+  overflow-x: auto;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+}
+
+.diagram svg {
+  display: block;
+  width: 100%; /* 元の大きさより広げない指定は、図の側にある */
+  height: auto;
+  margin: 0 auto;
+}
+
+.with-toc {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+}
+
+.toc {
+  position: sticky;
+  top: 0;
+  overflow-y: auto;
+  max-height: 100vh;
+  padding: 24px 8px 24px 24px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.toc summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toc a {
+  display: block;
+  padding: 3px 0;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.toc .depth3 {
+  padding-left: 14px;
+}
+
+/* 格子の中でも、広い表は表の中だけで横に動かす */
+.with-toc main {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions a {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.actions .primary {
+  border-color: var(--accent);
+  color: #fff;
+  background: var(--accent);
+}
+
+dl {
+  border-top: 1px solid var(--border);
+}
+
+dl > div {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) 3fr;
+  gap: 4px 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .with-toc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .toc {
+    position: static;
+    max-height: 40vh;
+    padding: 16px 24px 0;
+  }
+}
+
+@media (max-width: 640px) {
+  dl > div {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,20 @@
+group: ARCH
+title: 構造と開発
+summary: 変更しやすさを保つための制約。
+requirements:
+  - id: REQ-ARCH-01
+    text: 外部の部品や動かす場所を、ほかに影響させずに取り替えられること
+    reason: 使っている部品の更新が速く、動かす場所もブラウザと VS Code の 2 つあるため
+    status: implemented
+    specs:
+      - { id: SPEC-ARCH-001, text: 層の依存は、設計書 6.2 の向きだけにする, kind: constraint }
+  - id: REQ-ARCH-02
+    text: 要求・仕様・実装・テストのつながりを、いつでも追えること
+    reason: 確かめていない仕様や、目的の分からないテストに気づけるようにするため
+    status: implemented
+    specs:
+      - { id: SPEC-ARCH-002, text: つながりの抜けと食い違いを見つけたら、失敗させる }
+      - {
+          id: SPEC-ARCH-003,
+          text: 要求仕様書・設計書・テスト仕様書・マトリクス・カバレッジを、1 つのサイトからたどれる,
+        }

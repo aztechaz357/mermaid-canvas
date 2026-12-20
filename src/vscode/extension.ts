@@ -88,6 +88,7 @@ function columnFor(uri: vscode.Uri, viewType: string, from: vscode.TabGroup): vs
   return isFree ? others.viewColumn : from.viewColumn + 1;
 }
 
+// @trace SPEC-VSC-001 SPEC-VSC-002
 async function openBeside(
   uri: vscode.Uri,
   viewType: string,
@@ -106,6 +107,7 @@ async function openBeside(
   if (preserveFocus) await executeCommand('workbench.action.focusPreviousGroup');
 }
 
+// @trace SPEC-VSC-001 SPEC-VSC-002 SPEC-VSC-003
 /** 利用者が開いたコードの右に、図も開く。図を閉じた後は、コードを開き直すまで開かない。 */
 async function openDiagramOf(tab: vscode.Tab) {
   const content = contentOf(tab);

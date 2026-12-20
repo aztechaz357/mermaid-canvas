@@ -65,6 +65,7 @@ const graph = graphOf(
 );
 const pins = (o: Record<string, Point>) => new Map(Object.entries(o));
 
+// @verifies SPEC-MOVE-002 SPEC-MOVE-003
 describe('UT-PLACE 決めた位置への配置', () => {
   it('決めた位置がなければ、自動配置のまま', () => {
     expect(placeNodes(graph, auto, pins({}))).toEqual(auto);

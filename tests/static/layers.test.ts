@@ -38,6 +38,7 @@ const all = [...forbidden, ...allowed];
 const fileOf = ([dir, specifier]: Case) =>
   `${dir}/case${all.findIndex(([d, s]) => d === dir && s === specifier)}.ts`;
 
+// @verifies SPEC-ARCH-001
 describe('SA-LAYER 層の依存の向き', () => {
   let root = '';
   let violations = '';

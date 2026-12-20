@@ -26,6 +26,7 @@ async function expectSaved(vscode: Workbench, content: string) {
   }).toPass({ timeout: 10_000 });
 }
 
+// @verifies SPEC-VSC-001
 test('ST-VSCODE-01 .mmd を開くと、コードの右に図が出て、入力の位置はコードに残る', async ({
   vscode,
 }) => {
@@ -45,6 +46,7 @@ test('ST-VSCODE-01 .mmd を開くと、コードの右に図が出て、入力�
   await expect(node(vscode, 'C')).toBeVisible();
 });
 
+// @verifies SPEC-VSC-004 SPEC-VIEW-011
 test('ST-VSCODE-02 コードを変えると図が変わり、誤りがある間は図が残る', async ({ vscode }) => {
   await vscode.waitForDiagram();
   await code(vscode).click();
@@ -56,6 +58,7 @@ test('ST-VSCODE-02 コードを変えると図が変わり、誤りがある間�
   await expect(node(vscode, 'A')).toBeVisible();
 });
 
+// @verifies SPEC-VSC-005
 test('ST-VSCODE-03 図で変えて Ctrl+S を押すと、そこだけが変わって保存される', async ({
   vscode,
 }) => {
@@ -64,6 +67,7 @@ test('ST-VSCODE-03 図で変えて Ctrl+S を押すと、そこだけが変わ�
   await expectSaved(vscode, 'flowchart TD\n  %% メモ\n  A[開始] --> B[乙]\n');
 });
 
+// @verifies SPEC-VSC-006
 test('ST-VSCODE-04 図の操作を、図からも 1 回ずつ元に戻して、やり直せる', async ({ vscode }) => {
   await vscode.waitForDiagram();
   const original = vscode.saved();
@@ -80,6 +84,7 @@ test('ST-VSCODE-04 図の操作を、図からも 1 回ずつ元に戻して、�
   await expect(node(vscode, 'B')).toHaveText('乙');
 });
 
+// @verifies SPEC-VSC-005 SPEC-MOVE-001 SPEC-EDIT-010
 test('ST-VSCODE-05 足す・つなぐ・動かす・消す操作が、コードに反映される', async ({ vscode }) => {
   const { page, diagram } = vscode;
   await vscode.waitForDiagram();
@@ -116,6 +121,7 @@ test('ST-VSCODE-05 足す・つなぐ・動かす・消す操作が、コード�
   }).toPass({ timeout: 10_000 });
 });
 
+// @verifies SPEC-VSC-007
 test('ST-VSCODE-06 文字を入れている途中の Ctrl+S で、その文字も保存される', async ({ vscode }) => {
   await vscode.waitForDiagram();
   await node(vscode, 'A').dblclick();
@@ -124,6 +130,7 @@ test('ST-VSCODE-06 文字を入れている途中の Ctrl+S で、その文字�
   await expect.poll(vscode.saved).toBe('flowchart TD\n  %% メモ\n  A[途中] --> B[乙]\n');
 });
 
+// @verifies SPEC-VSC-003
 test('ST-VSCODE-07 図を閉じても勝手には開かず、ボタンで開き直すと今の本文の図が出る', async ({
   vscode,
 }) => {
@@ -147,6 +154,7 @@ test('ST-VSCODE-07 図を閉じても勝手には開かず、ボタンで開き�
   await expect(diagram.locator('.react-flow__node')).toHaveCount(2);
 });
 
+// @verifies SPEC-VSC-002
 test('ST-VSCODE-09 図を操作した後に別のファイルを選んでも、左にコード、右にその図が出る', async ({
   vscode,
 }) => {
@@ -164,6 +172,7 @@ test('ST-VSCODE-09 図を操作した後に別のファイルを選んでも、�
 test.describe('自動で開かない設定', () => {
   test.use({ settings: { 'mermaidCanvas.openAutomatically': false } });
 
+  // @verifies SPEC-VSC-003
   test('ST-VSCODE-10 コードだけが開き、ボタンで右に図を開ける', async ({ vscode }) => {
     const { page } = vscode;
     const button = page.getByRole('button', { name: '図を横に開く' });
@@ -178,6 +187,7 @@ test.describe('自動で開かない設定', () => {
 test.describe('CRLF のファイル', () => {
   test.use({ content: 'flowchart TD\r\n  %% メモ\r\n  A[甲] --> B[乙]\r\n  B --> C\r\n' });
 
+  // @verifies SPEC-VSC-005
   test('ST-VSCODE-08 後ろの行を変えても、位置も改行コードもずれない', async ({ vscode }) => {
     await vscode.waitForDiagram();
     await rename(vscode, 'C', '丙');

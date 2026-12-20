@@ -15,11 +15,13 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
 
+// @verifies SPEC-VIEW-001
 test('ST-VIEW-01 最初の例が図になっている', async ({ page }) => {
   await expect(page.locator('.react-flow__node').first()).toBeVisible();
   await expect(edges(page).first()).toBeAttached();
 });
 
+// @verifies SPEC-VIEW-004
 test('ST-VIEW-02 本文を変えると、図が変わる', async ({ page }) => {
   await write(page, 'flowchart TD\n  X[新しい] -->|はい| Y{判断}\n');
   await expect(page.locator('.react-flow__node')).toHaveCount(2);
@@ -29,6 +31,7 @@ test('ST-VIEW-02 本文を変えると、図が変わる', async ({ page }) => {
   await expect(edges(page)).toContainText('はい');
 });
 
+// @verifies SPEC-VIEW-006
 test('ST-VIEW-03 TD は縦、LR は横に並ぶ', async ({ page }) => {
   await write(page, 'flowchart TD\n  X --> Y\n');
   await expect(node(page, 'Y')).toBeVisible();
@@ -45,6 +48,7 @@ test('ST-VIEW-03 TD は縦、LR は横に並ぶ', async ({ page }) => {
     .toBe(true);
 });
 
+// @verifies SPEC-VIEW-011 SPEC-VIEW-012
 test('ST-VIEW-04 誤りがある間は図が薄く残り、波線が出て、直すと戻る', async ({ page }) => {
   await write(page, 'flowchart TD\n  X[残る] --> Y\n');
   await expect(node(page, 'X')).toHaveText('残る');
@@ -62,11 +66,13 @@ test('ST-VIEW-04 誤りがある間は図が薄く残り、波線が出て、直
   await expect(page.locator('.cm-lintRange-error')).toHaveCount(0);
 });
 
+// @verifies SPEC-VIEW-013
 test('ST-VIEW-05 まだ正確に出せない要素を知らせる', async ({ page }) => {
   await write(page, 'flowchart TD\n  subgraph S\n    X --> Y\n  end\n');
   await expect(page.getByRole('status')).toContainText('サブグラフ');
 });
 
+// @verifies SPEC-VIEW-009
 test('ST-VIEW-06 図を変えても、全体が見える位置に収まる', async ({ page }) => {
   const chain = Array.from({ length: 15 }, (_, i) => `  N${i} --> N${i + 1}`).join('\n');
   await write(page, `flowchart TD\n${chain}\n`);
@@ -74,6 +80,7 @@ test('ST-VIEW-06 図を変えても、全体が見える位置に収まる', asy
   await expect(node(page, 'N0')).toBeInViewport({ ratio: 0.99 });
 });
 
+// @verifies SPEC-VIEW-014
 test('ST-VIEW-07 画面の警告や例外が出ない', async ({ page }) => {
   const messages: string[] = [];
   page.on('console', (m) => {
@@ -86,6 +93,7 @@ test('ST-VIEW-07 画面の警告や例外が出ない', async ({ page }) => {
   expect(messages).toEqual([]);
 });
 
+// @verifies SPEC-VIEW-005
 test('ST-VIEW-08 日本語入力の変換中は図を変えず、確定すると変える', async ({ page }) => {
   await write(page, 'flowchart TD\n  X --> Y\n  Z');
   await expect(node(page, 'Z')).toBeVisible();
@@ -102,6 +110,7 @@ test('ST-VIEW-08 日本語入力の変換中は図を変えず、確定すると
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {
+  // @verifies SPEC-VIEW-010
   test(`ST-VIEW-09 OS の配色が ${colorScheme} でも、図の背景は白い`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await page.reload();

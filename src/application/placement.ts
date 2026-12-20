@@ -14,6 +14,7 @@ export function positionsOf(graph: FlowGraph): Map<string, Point> {
   return new Map(graph.nodes.flatMap((n) => (n.position.value ? [[n.id, n.position.value]] : [])));
 }
 
+// @trace SPEC-MOVE-002 SPEC-MOVE-003
 /** 自動配置のうち、位置を決めたノードだけを動かし、つながる矢印を引き直す。 */
 export function placeNodes(
   graph: FlowGraph,

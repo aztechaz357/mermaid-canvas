@@ -22,6 +22,7 @@ function getMermaid() {
   return loading;
 }
 
+// @trace SPEC-EXPORT-004 SPEC-EXPORT-006
 export const mermaidRenderer: DiagramRenderer = {
   async render(source) {
     const mermaid = await getMermaid();

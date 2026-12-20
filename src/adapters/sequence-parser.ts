@@ -223,7 +223,7 @@ function toGraph(source: string, result: Result): FlowGraph {
     direction: 'TB',
     nodes,
     edges,
-    subgraphIds: [],
+    frames: [],
     statements: [],
     sequence: {
       statements,

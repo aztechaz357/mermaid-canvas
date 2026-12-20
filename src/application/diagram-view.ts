@@ -63,19 +63,6 @@ export function unsupportedNotes(graph: FlowGraph): Text[] {
     }
     return notes;
   }
-  if (graph.subgraphIds.length > 0) {
-    notes.push(
-      graph.state
-        ? text(
-            'Frames of nested states, and arrows connected to them, are not shown',
-            '入れ子の状態の枠と、枠につないだ矢印は出ません',
-          )
-        : text(
-            'Subgraph frames, and arrows connected to them, are not shown',
-            'サブグラフの枠と、枠につないだ矢印は出ません',
-          ),
-    );
-  }
   if (graph.state?.hasNotes) notes.push(text('Notes are not shown', 'メモは出ません'));
   if (graph.nodes.some((n) => n.shape === 'other')) {
     notes.push(

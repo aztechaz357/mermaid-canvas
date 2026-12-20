@@ -5,11 +5,13 @@ import {
   type StateRegionNode,
   type StateStmt,
 } from '@mermaid-js/diagram-state/language';
+import { outerFirst } from '../domain/frames.ts';
 import type {
   ChainMention,
   FlowEdge,
   FlowGraph,
   FlowNode,
+  Frame,
   LabelPlace,
   NodeShape,
   Range,
@@ -167,10 +169,35 @@ function toLabelPlace(
 function toGraph(source: string, result: Result): FlowGraph {
   const { model, ast } = result;
   const statements = readStatements(source, result);
-  const composites = model.states.filter((s) => s.kind === 'composite').map((s) => s.id);
+  const isFrame = (s: (typeof model.states)[number]) => s.kind === 'composite';
+  const nodesIn = (id: string) =>
+    model.states.filter((s) => !isFrame(s) && s.parent === id).map((s) => s.id);
+  const frames = outerFirst([
+    ...model.states.filter(isFrame).map(
+      (s): Frame => ({
+        id: s.id,
+        kind: 'state',
+        title: toPlainLabel(s.descriptions.length === 1 ? (s.descriptions[0] ?? '') : s.id),
+        parent: s.parent ?? null,
+        nodeIds: nodesIn(s.id),
+        // 向きを書かない入れ子は、Mermaid では上から下になる
+        direction: s.dir ?? 'TB',
+      }),
+    ),
+    ...model.regions.map(
+      (r): Frame => ({
+        id: r.id,
+        kind: 'region',
+        title: '',
+        parent: r.parent,
+        nodeIds: nodesIn(r.id),
+        direction: r.dir ?? null,
+      }),
+    ),
+  ]);
 
   const nodes = model.states
-    .filter((s) => s.kind !== 'composite')
+    .filter((s) => !isFrame(s))
     .map((s): FlowNode => {
       const shape = SHAPES[s.kind] ?? 'other';
       const [title] = s.descriptions;
@@ -225,7 +252,7 @@ function toGraph(source: string, result: Result): FlowGraph {
     direction: direction === 'LR' || direction === 'RL' || direction === 'BT' ? direction : 'TB',
     nodes,
     edges,
-    subgraphIds: composites,
+    frames,
     statements: [],
     state: {
       statements,

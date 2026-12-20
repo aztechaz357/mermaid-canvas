@@ -27,6 +27,15 @@ async function expectSaved(vscode: Workbench, content: string) {
   }).toPass({ timeout: 10_000 });
 }
 
+// @verifies SPEC-VSC-013
+test('ST-VSCODE-21 図のタブは、図エディタだと分かる名前になる', async ({ vscode }) => {
+  await vscode.waitForDiagram();
+  await expect(vscode.page.locator('.tab')).toHaveText([
+    'sample.mmd',
+    'Diagram Editor: sample.mmd',
+  ]);
+});
+
 // @verifies SPEC-VSC-001
 test('ST-VSCODE-01 .mmd を開くと、コードの右に図が出て、入力の位置はコードに残る', async ({
   vscode,
@@ -148,7 +157,7 @@ test('ST-VSCODE-07 図を閉じても勝手には開かず、ボタンで開き�
     .click({ button: 'middle' });
   await expect(page.locator('iframe.webview')).toHaveCount(0);
   await code(vscode).click();
-  await page.getByRole('button', { name: 'Open Diagram to the Side' }).click();
+  await page.getByRole('button', { name: 'Open Diagram Editor to the Side' }).click();
   await expect(node(vscode, 'A')).toHaveText('一');
   await expect(diagram.locator('.react-flow__node')).toHaveCount(2);
 });
@@ -193,7 +202,7 @@ test('ST-VSCODE-11 入力した直後の図を、見えている配置のまま�
   expect(svg).toContain('丙');
   const [, width = 0, height = 0] = (svg.match(/width="(\d+)" height="(\d+)"/) ?? []).map(Number);
   // 自動配置なら、3 つは縦に並んで幅はずっと狭い
-  expect(svg).toContain('x="900.75" y="700.75"');
+  expect(svg).toContain('x="901" y="701"');
   expect(width).toBeGreaterThan(400);
 
   const png = await saveImage(vscode, 'Export PNG', 'sample.png');
@@ -264,7 +273,7 @@ test.describe('自動で開かない設定', () => {
   // @verifies SPEC-VSC-003
   test('ST-VSCODE-10 コードだけが開き、ボタンで右に図を開ける', async ({ vscode }) => {
     const { page } = vscode;
-    const button = page.getByRole('button', { name: 'Open Diagram to the Side' });
+    const button = page.getByRole('button', { name: 'Open Diagram Editor to the Side' });
     await expect(button).toBeVisible();
     await expect(code(vscode)).toContainText('flowchart');
     await expect(page.locator('iframe.webview')).toHaveCount(0);
@@ -315,12 +324,13 @@ test.describe('CRLF のファイル', () => {
 test.describe('表示言語が日本語', () => {
   test.use({ displayLanguage: 'ja' });
 
-  // @verifies SPEC-LANG-001
+  // @verifies SPEC-LANG-001 SPEC-VSC-013
   test('ST-VSCODE-17 コマンドも図の画面も、日本語で出る', async ({ vscode }) => {
     const { page, diagram } = vscode;
     await vscode.waitForDiagram('四角のノードを足す');
     await expect(diagram.locator('html')).toHaveAttribute('lang', 'ja');
-    await expect(page.getByRole('button', { name: '図を横に開く' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '図エディタを横に開く' })).toBeVisible();
+    await expect(page.locator('.tab').last()).toHaveText('図エディタ: sample.mmd');
   });
 });
 

@@ -28,7 +28,6 @@
     "@codemirror/lint": "6.9.8",
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.44.3",
-    "@dagrejs/dagre": "3.1.5",
     "@mermaid-js/core": "13.0.0",
     "@mermaid-js/diagram-flowchart": "13.0.0",
     "@mermaid-js/diagram-sequence": "13.0.0",

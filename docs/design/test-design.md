@@ -11,7 +11,7 @@ Automated tests check repeatedly that the specifications in the [requirements](.
 ```mermaid
 flowchart LR
     SA["Static checks SA<br>layers, both languages"] --> UT["Component tests UT<br>calculations without a screen or outside libraries"]
-    UT --> IT["Component integration tests IT<br>with the real Mermaid and dagre"]
+    UT --> IT["Component integration tests IT<br>with the real Mermaid"]
     IT --> ST["System tests ST<br>use in Chrome and VS Code"]
     ST --> M["Checks by hand<br>what cannot be automated"]
 ```
@@ -41,7 +41,7 @@ Real parts are used wherever possible. Only what cannot be operated automaticall
 
 | Target | What is used |
 |---|---|
-| Mermaid, dagre | The real ones |
+| Mermaid | The real one |
 | Browser | The installed Chrome, set to Japanese. Only `ST-LANG` also checks English. The development build of React is used so that its warnings are caught |
 | VS Code | A fixed version used only for tests (`.vscode-test`). Settings, extensions and files are created fresh for each test |
 | File dialogs | A stand-in that acts as if a file was chosen and passes a real file inside the browser |

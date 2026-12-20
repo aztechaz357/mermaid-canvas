@@ -1,7 +1,7 @@
 {
   "description": "Edit Mermaid flowcharts, state diagrams and sequence diagrams in the code and in the diagram",
   "openAutomatically": "Open the diagram on the right when you open a .mmd or .mermaid file",
-  "diagram": "Mermaid Diagram",
-  "openDiagram": "Open Diagram to the Side",
+  "diagram": "Mermaid Diagram Editor",
+  "openDiagram": "Open Diagram Editor to the Side",
   "openCode": "Open Code to the Side"
 }

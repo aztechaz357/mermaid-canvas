@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { edges, node, write } from './helpers.ts';
+import { edges, node, source, write } from './helpers.ts';
 
 async function centers(page: Page, ...ids: string[]) {
   return Promise.all(
@@ -68,8 +68,47 @@ test('ST-VIEW-04 誤りがある間は図が薄く残り、波線が出て、直
 
 // @verifies SPEC-VIEW-013
 test('ST-VIEW-05 まだ正確に出せない要素を知らせる', async ({ page }) => {
-  await write(page, 'flowchart TD\n  subgraph S\n    X --> Y\n  end\n');
-  await expect(page.getByRole('status')).toContainText('サブグラフ');
+  await write(page, 'flowchart TD\n  X --> Y\n  Y -.-> Z\n');
+  await expect(page.getByRole('status')).toContainText('点線で出ます');
+});
+
+// @verifies SPEC-VIEW-016 SPEC-VIEW-017 SPEC-EDIT-001
+test('ST-FRAME-01 枠が中身を囲み、中身を動かすと付いてきて、枠の矢印も直せる', async ({ page }) => {
+  await write(
+    page,
+    'flowchart TD\n  subgraph S [まとまり]\n    X --> Y\n  end\n  S -->|次| Z\n  A --> Z\n',
+  );
+  const frame = page.locator('.react-flow__node-frame[data-id="S"]');
+  await expect(frame).toHaveText('まとまり');
+  await expect(edges(page)).toHaveCount(3);
+  await expect(page.getByRole('status')).toBeEmpty();
+  const boxes = () =>
+    Promise.all([frame, node(page, 'X'), node(page, 'Y')].map((l) => l.boundingBox()));
+  const expectInside = async () => {
+    const [f, ...inside] = await boxes();
+    for (const b of inside) {
+      if (!f || !b) throw new Error('見えない');
+      expect(b.x).toBeGreaterThan(f.x);
+      expect(b.y).toBeGreaterThan(f.y);
+      expect(b.x + b.width).toBeLessThan(f.x + f.width);
+      expect(b.y + b.height).toBeLessThan(f.y + f.height);
+    }
+  };
+  await expectInside();
+  const [before] = await boxes();
+  await node(page, 'Y').hover({ position: { x: 8, y: 12 } });
+  const y = await node(page, 'Y').boundingBox();
+  if (!y) throw new Error('見えない');
+  await page.mouse.down();
+  await page.mouse.move(y.x - 60, y.y + 50, { steps: 6 });
+  await page.mouse.up();
+  await expectInside();
+  expect((await boxes())[0]?.width).toBeGreaterThan(before?.width ?? 0);
+
+  await page.locator('.edge-label').dblclick();
+  await page.keyboard.insertText('後');
+  await page.keyboard.press('Enter');
+  expect(await source(page)).toContain('S -->|後| Z');
 });
 
 // @verifies SPEC-VIEW-009

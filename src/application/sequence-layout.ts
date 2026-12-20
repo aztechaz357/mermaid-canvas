@@ -77,7 +77,7 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
   }
   const height = y + ROW_GAP;
   const lifelines = centers.map((x) => ({ x, top, bottom: height }));
-  return { nodes, edges, sequence: { lifelines, size: { width, height } } };
+  return { nodes, edges, frames: new Map(), sequence: { lifelines, size: { width, height } } };
 }
 
 /** 図の種類に合った配置をする。 */

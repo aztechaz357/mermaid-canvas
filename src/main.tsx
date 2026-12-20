@@ -1,8 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { browserFiles } from './adapters/browser-files.ts';
-import { dagreLayout } from './adapters/dagre-layout.ts';
 import { localDrafts } from './adapters/local-drafts.ts';
+import { mermaidLayout } from './adapters/mermaid-layout.ts';
 import { mermaidParser } from './adapters/mermaid-parser.ts';
 import { mermaidRenderer } from './adapters/mermaid-renderer.ts';
 import { languageOf } from './domain/text.ts';
@@ -20,7 +20,7 @@ createRoot(root).render(
     <LanguageContext value={language}>
       <App
         parser={mermaidParser}
-        layoutEngine={dagreLayout}
+        layoutEngine={mermaidLayout}
         renderer={mermaidRenderer}
         files={browserFiles}
         drafts={localDrafts}

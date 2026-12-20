@@ -74,7 +74,7 @@ test('ST-EXPORT-07 円柱のふたの中も、同じ色で塗る', async ({ page
       ...(context?.getImageData(image.width / 2, y * 2, 1, 1).data.slice(0, 3) ?? []),
     ]);
   }, data.toString('base64'));
-  for (const color of colors) expect(color).toEqual([0xee, 0xf0, 0xfb]);
+  for (const color of colors) expect(color).toEqual([0xf0, 0xf1, 0xfe]);
 });
 
 // @verifies SPEC-EXPORT-001

@@ -7,6 +7,7 @@ const layoutOf = (...lines: string[]) => {
   const { graph } = mermaidParser.parse(`sequenceDiagram\n${lines.join('\n')}\n`);
   const sizes = {
     nodes: new Map(graph.nodes.map((n) => [n.id, { width: 80, height: 40 }])),
+    frameTitles: new Map(),
     edgeLabels: new Map(
       graph.edges
         .filter((e) => e.label)

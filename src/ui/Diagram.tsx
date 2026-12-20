@@ -9,7 +9,6 @@ import {
   type EdgeProps,
   type FitViewOptions,
   Handle,
-  MarkerType,
   type Node,
   type NodeProps,
   Panel,
@@ -29,9 +28,12 @@ import {
   useRef,
   useState,
 } from 'react';
+import { frameRects } from '../application/frame-shape.ts';
 import { actorPath, centerOf, cylinderPath } from '../application/geometry.ts';
 import { FORMATS, type ImageFormat } from '../application/image-file.ts';
 import type {
+  Box,
+  FrameBox,
   GraphLayout,
   GraphSizes,
   Lifeline,
@@ -39,12 +41,13 @@ import type {
   Size,
 } from '../application/layout-engine.ts';
 import { placeNodes, positionsOf } from '../application/placement.ts';
-import { lineStyle, middleOf, routePath } from '../application/route-path.ts';
+import { ARROW_HEAD, lineStyle, middleOf, routePath } from '../application/route-path.ts';
 import { textLines } from '../application/text-lines.ts';
 import {
   type Direction,
   END_ID,
   type FlowGraph,
+  type Frame,
   type NodeShape,
   START_ID,
 } from '../domain/graph.ts';
@@ -58,9 +61,13 @@ import { useSay } from './language.ts';
 type ShapeNode = Node<{ label: string; shape: NodeShape; direction: Direction }, 'shape'>;
 /** シーケンス図の縦の線。図の全体と同じ大きさにして、表示を全体に合わせる目安にもする */
 type LifelinesNode = Node<{ lifelines: readonly Lifeline[] }, 'lifelines'>;
+type FrameNode = Node<
+  { frame: Frame; index: number; box: FrameBox; direction: Direction },
+  'frame'
+>;
 /** `anchor` は文字を置く場所。文字がなければ線の中ほど */
 type RoutedEdge = Edge<
-  { path: string; label: string; anchor: Point; labelSize: Size | undefined },
+  { path: string; label: string; anchor: Point; labelSize: Size | undefined; hasBorder: boolean },
   'routed'
 >;
 
@@ -102,7 +109,7 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
       )}
       {data.shape === 'cylinder' && (
         <svg aria-hidden="true">
-          <path d={cylinderPath({ x: 0.75, y: 0.75, width: width - 1.5, height: height - 1.5 })} />
+          <path d={cylinderPath({ x: 1, y: 1, width: width - 2, height: height - 2 })} />
         </svg>
       )}
       {data.shape === 'actor' && (
@@ -135,6 +142,47 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
   );
 }
 
+function FrameView({ data: { frame, index, box, direction } }: NodeProps<FrameNode>) {
+  const within = <T extends Box>(b: T): T => ({ ...b, x: b.x - box.x, y: b.y - box.y });
+  const [inSide, outSide] = SIDES[direction];
+  return (
+    <>
+      <svg className="frame" role="img" aria-label={frame.title || frame.id}>
+        {frameRects(frame.kind, index, box).map((r) => {
+          const { x, y, width, height } = within(r);
+          return (
+            <rect
+              key={r.y}
+              {...{ x, y, width, height }}
+              rx={r.radius}
+              fill={r.fill}
+              stroke={r.stroke}
+              strokeWidth={r.strokeWidth}
+              {...(r.dash ? { strokeDasharray: '4 4' } : {})}
+            />
+          );
+        })}
+        {box.title && <Lines label={frame.title} center={centerOf(within(box.title))} size={14} />}
+      </svg>
+      {/* 枠につないだ矢印を出すために要る。枠からは引けない */}
+      <Handle type="target" position={inSide} isConnectable={false} />
+      <Handle type="source" position={outSide} isConnectable={false} />
+    </>
+  );
+}
+
+function Lines({ label, center, size }: { label: string; center: Point; size: number }) {
+  return (
+    <text>
+      {textLines(label, center, size).map(({ text, x, y }) => (
+        <tspan key={y} x={x} y={y}>
+          {text}
+        </tspan>
+      ))}
+    </text>
+  );
+}
+
 function LifelinesView({ data }: NodeProps<LifelinesNode>) {
   return (
     <svg aria-hidden="true" className="lifelines">
@@ -148,7 +196,7 @@ function LifelinesView({ data }: NodeProps<LifelinesNode>) {
 function RoutedEdgeView({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
   const { target, commit, cancel } = useContext(LabelEditingContext);
   if (!data) return null;
-  const { path, label, anchor, labelSize } = data;
+  const { path, label, anchor, labelSize, hasBorder } = data;
   const isEditing = target?.kind === 'edge' && target.id === id;
   return (
     <>
@@ -164,14 +212,9 @@ function RoutedEdgeView({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
             x={anchor.x - labelSize.width / 2}
             y={anchor.y - labelSize.height / 2}
             {...labelSize}
+            {...(hasBorder ? { className: 'boxed', rx: 6 } : {})}
           />
-          <text>
-            {textLines(label, anchor, 13).map(({ text, x, y }) => (
-              <tspan key={y} x={x} y={y}>
-                {text}
-              </tspan>
-            ))}
-          </text>
+          <Lines label={label} center={anchor} size={13} />
         </g>
       )}
       {isEditing && (
@@ -197,23 +240,55 @@ const fitOptions = (toolbarHeight: number): FitViewOptions => ({
   maxZoom: 1,
   padding: { top: `${toolbarHeight + 28}px`, x: '24px', bottom: '24px' },
 });
-const nodeTypes = { shape: ShapeNodeView, lifelines: LifelinesView };
+const nodeTypes = { shape: ShapeNodeView, lifelines: LifelinesView, frame: FrameView };
 const edgeTypes = { routed: RoutedEdgeView };
 
 /** 本文の ID とは重ならない、縦の線のノードの ID。 */
 const LIFELINES_ID = '\n';
 
-const ARROW_HEAD = {
-  type: MarkerType.ArrowClosed,
-  color: '#555d70',
-  width: 18,
-  height: 18,
-  // 選んで線を太くしても、矢印の先の大きさを変えない
-  markerUnits: 'userSpaceOnUse',
-};
+const ARROW_ID = 'arrow-head';
+
+/** 矢印の先。選んで線を太くしても、大きさは変わらない。 */
+function ArrowHead() {
+  const { length, width } = ARROW_HEAD;
+  return (
+    <svg aria-hidden="true" className="definitions">
+      <marker
+        id={ARROW_ID}
+        markerUnits="userSpaceOnUse"
+        markerWidth={length}
+        markerHeight={width}
+        refX={1}
+        refY={width / 2}
+        orient="auto"
+      >
+        <path d={`M0,0 L${length},${width / 2} L0,${width} Z`} />
+      </marker>
+    </svg>
+  );
+}
+
+/** 後ろに置き、押せないようにするノード。 */
+const BEHIND = {
+  zIndex: -1,
+  draggable: false,
+  connectable: false,
+  focusable: false,
+  style: { pointerEvents: 'none' },
+} as const;
 
 function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
-  const nodes = graph.nodes.flatMap((n): (ShapeNode | LifelinesNode)[] => {
+  const frames = graph.frames.flatMap((frame, index): FrameNode[] => {
+    const box = layout.frames.get(frame.id);
+    if (!box) return [];
+    const { x, y, width, height } = box;
+    const size = { width, height };
+    const data = { frame, index, box, direction: graph.direction };
+    return [
+      { id: frame.id, type: 'frame', position: { x, y }, ...size, measured: size, data, ...BEHIND },
+    ];
+  });
+  const shapes = graph.nodes.flatMap((n): ShapeNode[] => {
     const box = layout.nodes.get(n.id);
     if (!box) return [];
     const { x, y, width, height } = box;
@@ -222,6 +297,7 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
     const size = { width, height };
     return [{ id: n.id, type: 'shape', position: { x, y }, ...size, measured: size, data }];
   });
+  const nodes: (ShapeNode | LifelinesNode | FrameNode)[] = [...frames, ...shapes];
   if (layout.sequence) {
     const { lifelines, size } = layout.sequence;
     nodes.unshift({
@@ -231,12 +307,7 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
       ...size,
       measured: size,
       data: { lifelines },
-      // メッセージの文字の後ろに描き、押せないようにする
-      zIndex: -1,
-      draggable: false,
-      connectable: false,
-      focusable: false,
-      style: { pointerEvents: 'none' },
+      ...BEHIND,
     });
   }
   const edges = graph.edges.flatMap((e): RoutedEdge[] => {
@@ -250,12 +321,13 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
         source: e.from,
         target: e.to,
         data: {
-          path: routePath(route.points),
+          path: routePath(route, head),
           label: e.label,
           labelSize: sizes.edgeLabels.get(e.id),
+          hasBorder: !graph.sequence,
           anchor: route.labelCenter ?? middleOf(route.points),
         },
-        ...(head ? { markerEnd: ARROW_HEAD } : {}),
+        ...(head ? { markerEnd: ARROW_ID } : {}),
         ...(dash ? { style: { strokeDasharray: '4 4' } } : {}),
       },
     ];
@@ -530,6 +602,7 @@ function Canvas({
             {say(text('Preview in Mermaid', 'Mermaid で確認'))}
           </button>
         </Panel>
+        <ArrowHead />
         <Background />
         <Controls showInteractive={false} />
       </ReactFlow>
@@ -537,7 +610,7 @@ function Canvas({
   );
 }
 
-// @trace SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
+// @trace SPEC-VIEW-016 SPEC-VIEW-017 SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
 export function Diagram(props: Props) {
   return (
     <ReactFlowProvider>

@@ -94,7 +94,7 @@ test('ST-STATE-05 できない操作と、表示できない書き方は、理�
 
   await write(page, `${SOURCE}\n  state Outer {\n    In\n  }\n  note right of Run : メモ`);
   await expect(node(page, 'In')).toBeVisible();
-  await expect(status).toContainText('入れ子の状態の枠');
+  await expect(page.locator('.react-flow__node-frame[data-id="Outer"]')).toHaveText('Outer');
   await expect(status).toContainText('メモは出ません');
 });
 

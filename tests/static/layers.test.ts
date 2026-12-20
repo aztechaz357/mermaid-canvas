@@ -19,7 +19,7 @@ const forbidden: Case[] = [
   ['src/adapters', 'react'],
   ['src/ui', '../adapters/y.ts'],
   ['src/ui', 'mermaid'],
-  ['src/ui', '@dagrejs/dagre'],
+  ['src/ui', '@mermaid-js/core/layout'],
 ];
 
 const allowed: Case[] = [

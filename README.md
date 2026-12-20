@@ -32,7 +32,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Arrow `-->` and its text | ✅ | ✅ |
 | Other lines, such as `---`, `-.->` and `==>` | ⚠️ As a dashed arrow | ✅ Except adding one |
 | Direction (`TB`, `TD`, `BT`, `LR`, `RL`) | ✅ | ❌ Change it in the code |
-| Subgraphs | ⚠️ Nodes only, without the frame | ❌ Change them in the code |
+| Subgraphs | ✅ | ⚠️ The nodes inside and arrows connected to the frame can be edited. The frame itself only in the code |
 | Colors (`style`, `classDef`, `linkStyle`) | ❌ | ❌ Kept in the code |
 | Markdown and HTML labels | ⚠️ As plain text | ❌ Change them in the code |
 | Comments (`%%`) | — | Kept in the code |
@@ -45,7 +45,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Start and end `[*]` | ✅ | ✅ Select a state and use the buttons |
 | Transition `-->` and its text | ✅ | ✅ |
 | `<<choice>>`, `<<fork>>`, `<<join>>` | ✅ | ✅ Except adding one |
-| Nested states | ⚠️ The states inside, without the frame | ⚠️ The frame itself only in the code |
+| Nested states | ✅ | ⚠️ The frame itself only in the code |
 | Notes | ❌ | ❌ Kept in the code |
 | Node positions | — | ❌ Mermaid has no syntax for them in state diagrams |
 | Colors (`style`, `classDef`, `class`) | ❌ | ❌ Kept in the code |

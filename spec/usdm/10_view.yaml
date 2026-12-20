@@ -70,6 +70,14 @@ requirements:
         text:
           en: Rectangles, rounded boxes, diamonds, circles and cylinders are drawn in their own shapes, and text stays inside them
           ja: 四角・角丸・ひし形・丸・円柱を、それぞれの形で描く。文字ははみ出さない
+      - id: SPEC-VIEW-016
+        text:
+          en: Subgraphs and nested states are drawn as frames with their titles. Nodes, frames and arrows are placed with the standard layout of Mermaid
+          ja: サブグラフと入れ子の状態を、題の付いた枠で描く。ノード・枠・矢印は、Mermaid の標準の配置で並べる
+      - id: SPEC-VIEW-017
+        text:
+          en: When a node is moved, the frames around it are fitted to their contents
+          ja: ノードを動かしたら、それを囲む枠を中身に合わせる
       - id: SPEC-VIEW-008
         text:
           en: Arrows are drawn as lines with rounded corners, with their text along the line
@@ -102,8 +110,8 @@ requirements:
           ja: 誤りの場所と理由を、画面の下に出す。ブラウザ版では本文に波線も引く
       - id: SPEC-VIEW-013
         text:
-          en: A notice appears if the diagram has something that cannot be shown exactly yet (subgraphs, other shapes or lines)
-          ja: まだ正確に表示できない要素（サブグラフ、ほかの形や線）があれば、知らせる
+          en: A notice appears if the diagram has something that cannot be shown exactly yet (other shapes or lines)
+          ja: まだ正確に表示できない要素（ほかの形や線）があれば、知らせる
       - id: SPEC-VIEW-014
         text:
           en: Showing and operating the diagram causes no internal warnings or exceptions

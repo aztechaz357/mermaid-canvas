@@ -30,7 +30,7 @@ What it must keep to:
 
 ## 3. Changes from the Gemini proposal
 
-React, React Flow, dagre, CodeMirror 6 and the split into layers are used as proposed. Four things change.
+React, React Flow, CodeMirror 6 and the split into layers are used as proposed. Four things change.
 
 | Gemini proposal | This design | Reason |
 |---|---|---|
@@ -64,7 +64,7 @@ Versions are the latest as of 2026-12-20.
 | Language and build | TypeScript 7 / Vite 8 | A standard setup |
 | Screen | React 19 | Needed by React Flow |
 | Operating the diagram | React Flow 13 (`@xyflow/react`) | Has selection, connection and zoom |
-| Automatic layout | dagre 3 (`@dagrejs/dagre`) | Easy to add and MIT licensed. Switch to elkjs if it is not enough for subgraphs |
+| Automatic layout | The standard layout of Mermaid 13 (`layered` in `@mermaid-js/core/layout`) | Nodes and arrows are arranged as they will be where the code is pasted. dagre 3 was used at first. It was replaced because subgraph frames were not handled and the result looked too different |
 | Editing code | CodeMirror 6 | Handles changes as position and text, which fits the approach in section 3. Lighter than Monaco |
 | Parsing and export | Mermaid 13 (**fixed version**) | Besides parsing, the real Mermaid is also used to export SVG |
 | Screen state | Zustand 5 | Would hold the selected elements. Not added yet, because `useState` in React is enough for now |
@@ -96,7 +96,7 @@ The code can only be changed through CodeMirror in the browser version, and thro
 flowchart TD
     UI["ui<br>React screen"] --> APP["application<br>flow of editing, ports"]
     APP --> DOM["domain<br>graph model, edit plans"]
-    AD["adapters<br>Mermaid, dagre"] --> APP
+    AD["adapters<br>Mermaid"] --> APP
     AD --> DOM
     MAIN["main, vscode<br>assembly"] --> UI
     MAIN --> AD
@@ -106,7 +106,7 @@ flowchart TD
 |---|---|---|
 | `src/domain` | The graph model, and working out what to rewrite for an operation | None |
 | `src/application` | Ports for parsing and layout, and the flow of editing | None |
-| `src/adapters` | Turning Mermaid parse results into the graph model, layout with dagre | Mermaid, dagre |
+| `src/adapters` | Turning Mermaid parse results into the graph model, layout with Mermaid's own calculation | Mermaid |
 | `src/ui` | The code editor and the diagram | React, React Flow, CodeMirror, Zustand |
 | `src/main.tsx` | Assembling the browser version | All |
 | `src/vscode` | Assembling the VS Code version. `extension.ts` runs on the VS Code side and `view.tsx` on the diagram side | All |
@@ -154,7 +154,7 @@ Some parts of the Mermaid parse result are hard to use as they are. `adapters` a
 | Mermaid result | Graph model |
 |---|---|
 | The range of an arrow includes the spaces around it | Spaces are removed |
-| A subgraph connected by an arrow also appears in the list of nodes | Removed from the nodes and put in `subgraphIds` |
+| A subgraph connected by an arrow also appears in the list of nodes | Removed from the nodes and put in the frames (`frames`) |
 | The range of a label includes the quotes | Kept. Rewriting replaces the quotes too |
 | Character references such as `#quot;` are returned as `&quot;` | Turned back into the original character |
 | `<br>` and `\n` are returned as they are (they become line breaks when drawn) | Turned into line breaks |
@@ -162,10 +162,14 @@ Some parts of the Mermaid parse result are hard to use as they are. `adapters` a
 
 ### 6.6 Display
 
-- The diagram is rebuilt when typing pauses for 150 ms. The dagre layout takes about 60 ms for 100 nodes and about 200 ms for 300 nodes, which is too slow for every character.
+- The diagram is rebuilt when typing pauses for 150 ms. The layout takes about 100 ms for 100 nodes and about 240 ms for 300 nodes, which is too slow for every character.
 - Node sizes are decided first by measuring the text. Measuring after display would move the diagram twice.
-- Arrows follow the routes found by dagre. Arrows between the same pair and arrows to the same node do not overlap.
-- If something cannot be shown exactly yet (subgraphs, other shapes, other lines), a notice appears at the bottom of the screen. Nothing is left out silently.
+- Arrows follow the routes found by the layout, with only the corners rounded. Arrows between the same pair and arrows to the same node do not overlap.
+- The padding and spacing given to the layout are the standard values of Mermaid. IT-SAME checks that nodes of the same size are placed where the real Mermaid places them.
+- Sizes are measured with the font on the screen, so the diagram can differ from Mermaid by the difference in fonts. Long text is not wrapped.
+- Subgraphs and nested states are drawn as frames behind their contents. The colors are the standard palette of Mermaid, in order.
+- When a node is moved, frames are fitted again with the same padding as in the automatic layout. The arrows of a moved node go straight to the other end.
+- If something cannot be shown exactly yet (other shapes, other lines), a notice appears at the bottom of the screen. Nothing is left out silently.
 
 ### 6.7 Rewriting labels
 
@@ -322,7 +326,7 @@ Participants are nodes and messages are arrows in the same graph model (`FlowGra
 | Part | File |
 |---|---|
 | Reading | `adapters/sequence-parser.ts` (uses the official `@mermaid-js/diagram-sequence`) |
-| Layout | `application/sequence-layout.ts`. It depends only on the order, so dagre is not used |
+| Layout | `application/sequence-layout.ts`. It depends only on the order, so the layout of Mermaid is not used |
 | Working out the rewrite | `domain/sequence-edit.ts` |
 | Checking the result | `application/sequence-edit-check.ts`, for every operation |
 
@@ -361,7 +365,7 @@ For each acceptance criterion, write a failing test first, make it pass, then ti
 | Prefix | Target | Tool |
 |---|---|---|
 | `UT-` | `domain`, `application` | Vitest |
-| `IT-` | `adapters` with the real Mermaid and dagre | Vitest |
+| `IT-` | `adapters` with the real Mermaid | Vitest |
 | `ST-` | Use in the browser | Playwright |
 | `ST-VSCODE-` | Use in the real VS Code, with settings and extensions separate from the ones in daily use | Playwright |
 | `SA-` | Layer dependencies (Biome), and text in both languages | Vitest |

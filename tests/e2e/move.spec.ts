@@ -38,10 +38,11 @@ function ends(page: Page, index: number) {
 async function expectAttached(page: Page, index: number, id: string) {
   const b = await box(page, id);
   const [, end] = await ends(page, index);
-  expect(end?.x).toBeGreaterThan(b.x - 2);
-  expect(end?.x).toBeLessThan(b.x + b.width + 2);
-  expect(end?.y).toBeGreaterThan(b.y - 2);
-  expect(end?.y).toBeLessThan(b.y + b.height + 2);
+  // 線は、矢印の先の分だけ手前で終わる
+  expect(end?.x).toBeGreaterThan(b.x - 15);
+  expect(end?.x).toBeLessThan(b.x + b.width + 15);
+  expect(end?.y).toBeGreaterThan(b.y - 15);
+  expect(end?.y).toBeLessThan(b.y + b.height + 15);
 }
 
 test.beforeEach(async ({ page }) => {

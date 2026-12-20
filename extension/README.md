@@ -21,7 +21,7 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 | Export an image | Click **↓ SVG** or **↓ PNG**. The layout stays as you see it |
 | See how Mermaid itself draws it | Click **Preview in Mermaid**. Node positions you set are not used there |
 
-To stop the diagram from opening by itself, turn off `mermaidCanvas.openAutomatically` in the settings. You can then open it with the **Open Diagram to the Side** button at the top right of the editor.
+To stop the diagram from opening by itself, turn off `mermaidCanvas.openAutomatically` in the settings. You can then open it with the **Open Diagram Editor to the Side** button at the top right of the editor.
 
 Errors are underlined in the code and listed in **Problems**, even when the diagram is closed.
 

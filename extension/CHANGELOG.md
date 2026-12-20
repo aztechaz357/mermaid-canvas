@@ -2,6 +2,13 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.3.0
+
+- The diagram looks much closer to Mermaid itself: the order of nodes, the routes of arrows and the colors are almost the same as where the code is pasted
+- Frames of subgraphs and nested states are shown, with the arrows connected to them
+- Frames follow their contents when a node is moved
+- The tab of the diagram is now named "Diagram Editor: file name"
+
 ## 0.2.0
 
 - Errors are underlined in the code and listed in Problems, even when the diagram is not open

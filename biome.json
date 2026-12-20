@@ -98,13 +98,7 @@
               "options": {
                 "patterns": [
                   {
-                    "group": [
-                      "**/adapters/**",
-                      "mermaid",
-                      "mermaid/**",
-                      "@mermaid-js/**",
-                      "@dagrejs/**"
-                    ],
+                    "group": ["**/adapters/**", "mermaid", "mermaid/**", "@mermaid-js/**"],
                     "message": "ui は Mermaid と配置の実装を直接使えない。application の差し替え口を使う"
                   }
                 ]

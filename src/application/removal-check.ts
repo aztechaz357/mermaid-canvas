@@ -20,6 +20,6 @@ export function isCleanRemoval(before: FlowGraph, after: FlowGraph, op: Removal)
   return (
     JSON.stringify(nodes(before, op.nodeIds)) === JSON.stringify(nodes(after, [])) &&
     JSON.stringify(edges(before, op)) === JSON.stringify(edges(after, nothing)) &&
-    JSON.stringify(before.subgraphIds) === JSON.stringify(after.subgraphIds)
+    JSON.stringify(before.frames.map((f) => f.id)) === JSON.stringify(after.frames.map((f) => f.id))
   );
 }

@@ -137,7 +137,7 @@ function addNode(
   graph: FlowGraph,
   { nodeId, label: written, shape }: Extract<GraphOperation, { kind: 'addNode' }>,
 ): EditPlan {
-  if (graph.nodes.some((n) => n.id === nodeId) || graph.subgraphIds.includes(nodeId)) {
+  if ([...graph.nodes, ...graph.frames].some(({ id }) => id === nodeId)) {
     return refuse(text(`The ID ${nodeId} is already used`, `ID ${nodeId} は、もう使われています`));
   }
   const label = normalizeLabel(written);

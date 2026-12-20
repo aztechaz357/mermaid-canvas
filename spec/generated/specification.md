@@ -26,22 +26,24 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-VIEW-003** | Labels are read as the text Mermaid shows in the diagram, including character references and line breaks | [REQ-VIEW-01](requirements-spec.md#view) | Functional | IT 1 | ✅ Implemented |
 | **SPEC-VIEW-004** | The diagram is rebuilt when typing pauses for `update_delay` (150 ms) | [REQ-VIEW-01](requirements-spec.md#view) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VIEW-005** | The diagram does not change while Japanese input is being converted. It changes once the text is confirmed | [REQ-VIEW-01](requirements-spec.md#view) | Functional | ST 1 | ✅ Implemented |
-| **SPEC-VIEW-006** | Nodes are arranged in the direction given in the code (TB, TD, BT, LR or RL) | [REQ-VIEW-01](requirements-spec.md#view) | Functional | IT 2, ST 1 | ✅ Implemented |
+| **SPEC-VIEW-006** | Nodes are arranged in the direction given in the code (TB, TD, BT, LR or RL) | [REQ-VIEW-01](requirements-spec.md#view) | Functional | IT 3, ST 1 | ✅ Implemented |
 | **SPEC-VIEW-007** | Nodes are placed automatically without overlapping | [REQ-VIEW-02](requirements-spec.md#view) | Functional | IT 1 | ✅ Implemented |
 | **SPEC-VIEW-015** | Rectangles, rounded boxes, diamonds, circles and cylinders are drawn in their own shapes, and text stays inside them | [REQ-VIEW-02](requirements-spec.md#view) | Functional | ST 2 | ✅ Implemented |
+| **SPEC-VIEW-016** | Subgraphs and nested states are drawn as frames with their titles. Nodes, frames and arrows are placed with the standard layout of Mermaid | [REQ-VIEW-02](requirements-spec.md#view) | Functional | IT 3, ST 1 | ✅ Implemented |
+| **SPEC-VIEW-017** | When a node is moved, the frames around it are fitted to their contents | [REQ-VIEW-02](requirements-spec.md#view) | Functional | UT 1, ST 1 | ✅ Implemented |
 | **SPEC-VIEW-008** | Arrows are drawn as lines with rounded corners, with their text along the line | [REQ-VIEW-02](requirements-spec.md#view) | Functional | UT 2 | ✅ Implemented |
 | **SPEC-VIEW-009** | When nodes or arrows are added or removed, the view is fitted to show the whole diagram | [REQ-VIEW-02](requirements-spec.md#view) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VIEW-010** | The diagram keeps a white background even when the OS uses a dark theme | [REQ-VIEW-02](requirements-spec.md#view) | Constraint | ST 1 | ✅ Implemented |
 | **SPEC-VIEW-011** | While there is an error, the last valid diagram is shown dimmed | [REQ-VIEW-03](requirements-spec.md#view) | Functional | UT 1, ST 2 | ✅ Implemented |
 | **SPEC-VIEW-012** | The place and reason of an error are shown at the bottom of the screen. In the browser the code is also underlined | [REQ-VIEW-03](requirements-spec.md#view) | Functional | IT 1, ST 1 | ✅ Implemented |
-| **SPEC-VIEW-013** | A notice appears if the diagram has something that cannot be shown exactly yet (subgraphs, other shapes or lines) | [REQ-VIEW-03](requirements-spec.md#view) | Functional | UT 1, ST 1 | ✅ Implemented |
+| **SPEC-VIEW-013** | A notice appears if the diagram has something that cannot be shown exactly yet (other shapes or lines) | [REQ-VIEW-03](requirements-spec.md#view) | Functional | UT 1, ST 1 | ✅ Implemented |
 | **SPEC-VIEW-014** | Showing and operating the diagram causes no internal warnings or exceptions | [REQ-VIEW-03](requirements-spec.md#view) | Constraint | ST 2 | ✅ Implemented |
 
 ## EDIT — Editing from the diagram
 
 | Specification | Content | Requirement | Kind | Verified by | Status |
 |---|---|---|---|---|---|
-| **SPEC-EDIT-001** | Double-clicking a node and changing its label rewrites only that label | [REQ-EDIT-01-01](requirements-spec.md#edit) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-EDIT-001** | Double-clicking a node and changing its label rewrites only that label | [REQ-EDIT-01-01](requirements-spec.md#edit) | Functional | IT 1, ST 2 | ✅ Implemented |
 | **SPEC-EDIT-002** | Enter or a click outside the field confirms, Shift+Enter adds a line break, and Escape cancels | [REQ-EDIT-01-01](requirements-spec.md#edit) | Functional | ST 4 | ✅ Implemented |
 | **SPEC-EDIT-003** | Enter during Japanese input conversion does not confirm the edit | [REQ-EDIT-01-01](requirements-spec.md#edit) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-EDIT-004** | Double-clicking an arrow adds, changes or removes its text | [REQ-EDIT-01-01](requirements-spec.md#edit) | Functional | IT 1, ST 3 | ✅ Implemented |
@@ -104,6 +106,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | Specification | Content | Requirement | Kind | Verified by | Status |
 |---|---|---|---|---|---|
 | **SPEC-VSC-001** | Opening a .mmd or .mermaid file also opens the diagram in the column to the right. The cursor stays in the code | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
+| **SPEC-VSC-013** | The tab of the diagram is named Diagram Editor with the file name, so that it is not mistaken for the code | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 2 | ✅ Implemented |
 | **SPEC-VSC-002** | When another file is selected, its code opens on the left and its diagram on the right | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-003** | There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram does not reopen by itself | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 2 | ✅ Implemented |
 | **SPEC-VSC-004** | Changes to the code appear in the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
@@ -127,7 +130,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-STATE-005** | Deleting a state also deletes its arrows and notes. Deleting an arrow keeps the states at both ends | [REQ-STATE-01](requirements-spec.md#state) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-STATE-008** | The diagram can be checked by drawing it with the real Mermaid | [REQ-STATE-01](requirements-spec.md#state) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-STATE-006** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-STATE-02](requirements-spec.md#state) | Functional | IT 3, ST 1 | ✅ Implemented |
-| **SPEC-STATE-007** | A notice appears if there is something that cannot be shown yet, such as nested frames and notes | [REQ-STATE-02](requirements-spec.md#state) | Functional | ST 1 | ✅ Implemented |
+| **SPEC-STATE-007** | A notice appears if there is something that cannot be shown yet, such as notes | [REQ-STATE-02](requirements-spec.md#state) | Functional | ST 1 | ✅ Implemented |
 
 ## SEQ — Sequence diagrams
 

@@ -171,7 +171,7 @@ describe('IT-APPEND 足した後の本文の性質', () => {
           ...pairs(was.graph),
           ...(from === id ? [] : [`${from}>${id}`]),
         ]);
-        expect(now.graph.subgraphIds).toEqual(was.graph.subgraphIds);
+        expect(now.graph.frames.map((f) => f.id)).toEqual(was.graph.frames.map((f) => f.id));
         // 足した行を除くと、もとの本文に戻る
         const eol = source.includes('\r\n') ? '\r\n' : '\n';
         const isAdded = (l: string) => [`${id}[新規]`, `${from} --> ${id}`].includes(l.trim());

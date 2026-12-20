@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { dagreLayout } from '../adapters/dagre-layout.ts';
+import { mermaidLayout } from '../adapters/mermaid-layout.ts';
 import { mermaidParser } from '../adapters/mermaid-parser.ts';
 import { mermaidRenderer } from '../adapters/mermaid-renderer.ts';
 import { type ToHost, type ToView, viewEnd } from '../application/document-link.ts';
@@ -38,7 +38,7 @@ window.addEventListener('message', ({ data }: MessageEvent<ToView>) => {
       <LanguageContext value={languageOf(document.documentElement.lang)}>
         <EmbeddedApp
           parser={mermaidParser}
-          layoutEngine={dagreLayout}
+          layoutEngine={mermaidLayout}
           renderer={mermaidRenderer}
           document={link}
           onSave={link.save}

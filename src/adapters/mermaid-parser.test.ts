@@ -156,7 +156,16 @@ describe('IT-PARSE 図の全体', () => {
     );
     expect(problems).toEqual([]);
     expect(graph.nodes.map((n) => n.id)).toEqual(['A', 'B', 'C', 'D']);
-    expect(graph.subgraphIds).toEqual(['S']);
+    expect(graph.frames).toEqual([
+      {
+        id: 'S',
+        kind: 'subgraph',
+        title: 'まとまり',
+        parent: null,
+        nodeIds: expect.arrayContaining(['C', 'D']),
+        direction: null,
+      },
+    ]);
     expect(graph.edges.map((e) => `${e.from}>${e.to}`)).toEqual(['A>B', 'C>D', 'S>A']);
   });
 });
@@ -217,5 +226,38 @@ describe('IT-PARSE 位置の性質（Mermaid の更新で意味が変わった�
         }
       }),
     );
+  });
+});
+
+// @verifies SPEC-VIEW-016
+describe('IT-SUBGRAPH サブグラフの枠', () => {
+  const framesOf = (...lines: string[]) =>
+    mermaidParser.parse(['flowchart TD', ...lines].join('\n')).graph.frames;
+
+  it('入れ子は、外側から書かれた順に並べ、題と向きを読む', () => {
+    const frames = framesOf(
+      'subgraph A["外<br>側"]',
+      'subgraph B',
+      'direction RL',
+      'x --> y',
+      'end',
+      'z',
+      'end',
+      'subgraph C [三]',
+      'w',
+      'end',
+    );
+    expect(frames.map((f) => [f.id, f.title, f.parent, f.nodeIds.toSorted(), f.direction])).toEqual(
+      [
+        ['A', '外\n側', null, ['z'], null],
+        ['B', 'B', 'A', ['x', 'y'], 'RL'],
+        ['C', '三', null, ['w'], null],
+      ],
+    );
+  });
+
+  it('2 つの枠に書かれたノードは、片方だけに入る', () => {
+    const frames = framesOf('subgraph A', 'x', 'end', 'subgraph B', 'x', 'y', 'end');
+    expect(frames.flatMap((f) => f.nodeIds).sort()).toEqual(['x', 'y']);
   });
 });

@@ -69,10 +69,28 @@ describe('IT-STREAD 状態遷移図を読む', () => {
     ]);
   });
 
-  it('入れ子の状態は、中の状態だけをノードにする', () => {
-    const graph = graphOf(chart('state O {', '  [*] --> In', '}', 'O --> Z'));
-    expect(graph.subgraphIds).toEqual(['O']);
+  it('入れ子の状態は、枠にする', () => {
+    const graph = graphOf(chart('state "外" as O {', '  [*] --> In', '}', 'O --> Z'));
+    expect(graph.frames).toEqual([
+      {
+        id: 'O',
+        kind: 'state',
+        title: '外',
+        parent: null,
+        nodeIds: ['O_start', 'In'],
+        direction: 'TB',
+      },
+    ]);
     expect(graph.nodes.map((n) => n.id)).toEqual(['O_start', 'In', 'Z']);
+  });
+
+  it('-- で区切った部分も、題のない枠にする', () => {
+    const { frames } = graphOf(chart('state O {', '  A', '  --', '  B', '}'));
+    expect(frames.map((f) => [f.kind, f.title, f.parent, f.nodeIds])).toEqual([
+      ['state', 'O', null, []],
+      ['region', '', 'O', ['A']],
+      ['region', '', 'O', ['B']],
+    ]);
   });
 
   it.each(['stateDiagram', 'stateDiagram-v2'])(

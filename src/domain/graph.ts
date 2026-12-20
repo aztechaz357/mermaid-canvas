@@ -88,6 +88,22 @@ export type FlowEdge = {
   readonly labelPlace: LabelPlace;
   /** 矢印の部分。矢印のラベルを含み、前後の空白を含まない */
   readonly arrowRange: Range;
+  /** `--->` のように長く書いて、離す段の数。書かなければ 1 段 */
+  readonly length?: number;
+};
+
+/** ノードを囲む枠。`region` は、入れ子の状態の中を `--` で区切った部分 */
+export type Frame = {
+  readonly id: string;
+  readonly kind: 'subgraph' | 'state' | 'region';
+  /** 図に出る文字。なければ空 */
+  readonly title: string;
+  /** 直接入っている枠。いちばん外側なら `null` */
+  readonly parent: string | null;
+  /** 直接入っているノード */
+  readonly nodeIds: readonly string[];
+  /** 枠の中だけの向き。書かれていなければ `null` */
+  readonly direction: Direction | null;
 };
 
 export type ChainMention = NodeMention & { readonly id: string };
@@ -198,7 +214,8 @@ export type FlowGraph = {
   readonly direction: Direction;
   readonly nodes: readonly FlowNode[];
   readonly edges: readonly FlowEdge[];
-  readonly subgraphIds: readonly string[];
+  /** 外側の枠が先に並ぶ */
+  readonly frames: readonly Frame[];
   /** サブグラフの中も含め、本文に現れた順 */
   readonly statements: readonly FlowStatement[];
   /** 状態遷移図のときだけある。`statements` の代わりに使う */

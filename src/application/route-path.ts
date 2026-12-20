@@ -1,23 +1,39 @@
 import type { EdgeKind } from '../domain/graph.ts';
-import type { Point } from './layout-engine.ts';
+import type { EdgeRoute, Point } from './layout-engine.ts';
 
-const middle = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const write = (p: Point) => `${p.x},${p.y}`;
 
+const RADIUS = 5;
+/** 矢印の先の三角。`gap` は、つなぐ相手との間 */
+export const ARROW_HEAD = { length: 10, width: 12, gap: 4 };
+
+/** `from` から `to` へ、`length` だけ進んだ点。半分より先へは進まない。 */
+function toward(from: Point, to: Point, length: number): Point {
+  const whole = Math.hypot(to.x - from.x, to.y - from.y);
+  const t = whole === 0 ? 0 : Math.min(length / whole, 0.5);
+  return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+}
+
 // @trace SPEC-VIEW-008
-/** 折れ線の途中の点を制御点にして、角の丸い SVG の線にする。 */
-export function routePath(points: readonly Point[]): string {
+/** 折れ線を、角だけを丸めた SVG の線にする。`hasHead` なら、矢印の先の分だけ手前で終える。 */
+export function routePath({ points, smooth = false }: EdgeRoute, hasHead: boolean): string {
   const [first] = points;
   const last = points.at(-1);
-  if (!first || !last) return '';
+  const beforeLast = points.at(-2);
+  if (!first || !last || !beforeLast) return '';
   const parts = [`M${write(first)}`];
   for (let i = 1; i < points.length - 1; i++) {
     const [before, corner, after] = points.slice(i - 1, i + 2);
     if (!before || !corner || !after) continue;
-    if (i === 1) parts.push(`L${write(middle(before, corner))}`);
-    parts.push(`Q${write(corner)} ${write(middle(corner, after))}`);
+    // となりの角と重ならないように、短いほうの半分までにする
+    const half = (to: Point) => Math.hypot(to.x - corner.x, to.y - corner.y) / 2;
+    const radius = smooth ? Number.POSITIVE_INFINITY : Math.min(RADIUS, half(before), half(after));
+    parts.push(`L${write(toward(corner, before, radius))}`);
+    parts.push(`Q${write(corner)} ${write(toward(corner, after, radius))}`);
   }
-  parts.push(`L${write(last)}`);
+  // 先の三角と 1px 重ねて、すき間を作らない
+  const { length, gap } = ARROW_HEAD;
+  parts.push(`L${write(hasHead ? toward(last, beforeLast, gap + length - 1) : last)}`);
   return parts.join(' ');
 }
 

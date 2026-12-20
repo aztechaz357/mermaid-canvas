@@ -6,12 +6,14 @@ import {
 import { detectSequence } from '@mermaid-js/diagram-sequence/language';
 import { detectState } from '@mermaid-js/diagram-state/language';
 import type { DiagramParser, Problem } from '../application/diagram-parser.ts';
+import { outerFirst } from '../domain/frames.ts';
 import type {
   Direction,
   FlowEdge,
   FlowGraph,
   FlowNode,
   FlowStatement,
+  Frame,
   LabelPlace,
   NodeMention,
   NodePosition,
@@ -209,6 +211,33 @@ function toStatements(
   });
 }
 
+/** 同じものが 2 つの枠に書かれていたら、Mermaid と同じく、先に閉じた枠に入れる。 */
+function toFrames({ subgraphs }: FlowParseResult['model']): Frame[] {
+  const ids = new Set(subgraphs.map((s) => s.id));
+  const parents = new Map<string, string>();
+  const isInside = (id: string, outer: string) => {
+    for (let at: string | undefined = id; at !== undefined; at = parents.get(at))
+      if (at === outer) return true;
+    return false;
+  };
+  // 互いに入っている枠は、片方だけを中に入れる
+  for (const { id, nodes } of subgraphs.toReversed())
+    for (const member of nodes)
+      if (!ids.has(member) || !isInside(id, member)) parents.set(member, id);
+  return outerFirst(
+    subgraphs.map(
+      ({ id, title, dir, nodes }): Frame => ({
+        id,
+        kind: 'subgraph',
+        title: toPlainLabel(title),
+        parent: parents.get(id) ?? null,
+        nodeIds: [...new Set(nodes)].filter((n) => !ids.has(n) && parents.get(n) === id),
+        direction: dir === undefined ? null : toDirection(dir.toUpperCase()),
+      }),
+    ),
+  );
+}
+
 function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
   const mentions = new Map<string, Mention[]>();
   const links = new Map<string, Link>();
@@ -231,8 +260,7 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
   }
 
   // サブグラフを矢印でつなぐと、Mermaid はノードの一覧にも入れる
-  const subgraphIds = model.subgraphs.map((s) => s.id);
-  const isSubgraph = new Set(subgraphIds);
+  const isSubgraph = new Set(model.subgraphs.map((s) => s.id));
 
   const nodes = model.vertices
     .filter((v) => !isSubgraph.has(v.id))
@@ -264,6 +292,7 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
         kind: e.type === 'arrow_point' && e.stroke === 'normal' ? 'arrow' : 'other',
         labelPlace: toEdgeLabelPlace(link, e.text, arrowRange, shared),
         arrowRange,
+        ...(e.length === undefined ? {} : { length: e.length }),
       },
     ];
   });
@@ -274,7 +303,7 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
     direction: toDirection(model.direction),
     nodes,
     edges,
-    subgraphIds,
+    frames: toFrames(model),
     statements: toStatements(source, ast.children, null),
     lastStatement: lastStatement ? copyRange(lastStatement.range) : null,
     header: header ? copyRange(header.range) : null,

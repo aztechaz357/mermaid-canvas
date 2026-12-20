@@ -6,7 +6,7 @@ Mermaid のフローチャート・状態遷移図・シーケンス図を、コ
 
 ![VS Code で、左にコード、右に図を開いた画面](https://raw.githubusercontent.com/aztechaz357/mermaid-canvas/main/docs/images/vscode.ja.png)
 
-`.mmd` か `.mermaid` のファイルを開くと、右に図が出ます。自動で開きたくないときは、設定の `mermaidCanvas.openAutomatically` をオフにし、エディタの右上の「図を横に開く」を使います。
+`.mmd` か `.mermaid` のファイルを開くと、右に図が出ます。自動で開きたくないときは、設定の `mermaidCanvas.openAutomatically` をオフにし、エディタの右上の「図エディタを横に開く」を使います。
 
 コードを変えると図が変わり、図を変えるとコードの該当箇所だけが変わります。保存と「元に戻す」は、VS Code のものをそのまま使います。
 

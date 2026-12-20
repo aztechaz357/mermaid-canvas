@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { FlowEdge, FlowGraph, FlowNode, Point } from '../domain/graph.ts';
+import type { FlowEdge, FlowGraph, FlowNode, Frame, Point } from '../domain/graph.ts';
 import type { GraphLayout } from './layout-engine.ts';
 import { placeNodes } from './placement.ts';
 
@@ -25,13 +25,14 @@ const graphOf = (nodes: FlowNode[], edges: FlowEdge[]): FlowGraph => ({
   direction: 'TB',
   nodes,
   edges,
-  subgraphIds: [],
+  frames: [],
   statements: [],
   lastStatement: null,
   header: at,
 });
 /** A・B・C を縦に並べた自動配置。どれも 100×40 */
 const auto: GraphLayout = {
+  frames: new Map(),
   nodes: new Map(
     ['A', 'B', 'C'].map((id, i) => [id, { x: 0, y: i * 100, width: 100, height: 40 }]),
   ),
@@ -140,5 +141,82 @@ describe('UT-PLACE 決めた位置への配置', () => {
     for (const p of edges.get('bc')?.points ?? []) {
       expect(Number.isFinite(p.x) && Number.isFinite(p.y)).toBe(true);
     }
+  });
+});
+
+// @verifies SPEC-VIEW-017
+describe('UT-FRAME 動かしたときの枠', () => {
+  const frame = (id: string, parent: string | null, nodeIds: string[]): Frame => ({
+    id,
+    kind: 'subgraph',
+    title: id,
+    parent,
+    nodeIds,
+    direction: null,
+  });
+  // 外の枠 O に、C と、A・B の入った枠 I がある
+  const framed = { ...graph, frames: [frame('O', null, ['C']), frame('I', 'O', ['A', 'B'])] };
+  const layout: GraphLayout = {
+    ...auto,
+    frames: new Map([
+      [
+        'O',
+        {
+          ...{ x: -40, y: -80, width: 180, height: 360 },
+          title: { x: 30, y: -70, width: 40, height: 16 },
+        },
+      ],
+      [
+        'I',
+        {
+          ...{ x: -20, y: -36, width: 140, height: 196 },
+          title: { x: 30, y: -30, width: 40, height: 16 },
+        },
+      ],
+    ]),
+  };
+
+  it('中身を動かすと、同じ余白で囲み直し、外の枠も広がる', () => {
+    const { frames } = placeNodes(framed, layout, pins({ B: { x: 200, y: 100 } }));
+    expect(frames.get('I')).toEqual({
+      ...{ x: -20, y: -36, width: 340, height: 196 },
+      title: { x: 130, y: -30, width: 40, height: 16 },
+    });
+    expect(frames.get('O')).toMatchObject({ x: -40, y: -80, width: 380, height: 360 });
+  });
+
+  it('中身に関係のない移動では、変わらない', () => {
+    const { frames } = placeNodes(framed, layout, pins({ C: { x: 0, y: 200 } }));
+    expect(frames).toEqual(layout.frames);
+  });
+
+  it('中身を寄せても、題より狭くならない', () => {
+    const narrow = { ...framed, frames: [frame('I', null, ['A', 'B'])] };
+    const title = { x: 50, y: -30, width: 250, height: 16 };
+    const box = { x: -20, y: -36, width: 340, height: 196, title };
+    const nodes = new Map(auto.nodes).set('B', { x: 200, y: 100, width: 100, height: 40 });
+    const wide: GraphLayout = { ...auto, nodes, frames: new Map([['I', box]]) };
+    const placed = placeNodes(narrow, wide, pins({ B: { x: 0, y: 100 } })).frames.get('I');
+    expect(placed).toMatchObject({ x: -75, width: 250, title: { x: -75, width: 250 } });
+  });
+
+  it('枠につないだ矢印も、動いた枠の縁に引き直す', () => {
+    const g = { ...framed, frames: [frame('I', null, ['A', 'B'])] };
+    const linked = { ...g, edges: [edge('ic', 'I', 'C')] };
+    const route = {
+      points: [
+        { x: 50, y: 160 },
+        { x: 50, y: 200 },
+      ],
+      labelCenter: null,
+    };
+    const { edges, frames } = placeNodes(
+      linked,
+      { ...layout, edges: new Map([['ic', route]]) },
+      pins({ B: { x: 200, y: 100 } }),
+    );
+    const start = edges.get('ic')?.points[0];
+    const i = frames.get('I');
+    expect(start?.y).toBeCloseTo((i?.y ?? 0) + (i?.height ?? 0));
   });
 });

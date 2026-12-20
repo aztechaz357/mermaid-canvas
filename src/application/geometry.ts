@@ -15,11 +15,34 @@ export function borderPoint(box: Box, shape: NodeShape, toward: Point): Point {
   const distance =
     shape === 'diamond'
       ? across + down
-      : shape === 'circle' || shape === 'start' || shape === 'end'
+      : isRound(shape)
         ? Math.hypot(across, down)
         : Math.max(across, down);
   if (distance === 0) return center;
   return { x: center.x + dx / distance, y: center.y + dy / distance };
+}
+
+const isRound = (shape: NodeShape) => shape === 'circle' || shape === 'start' || shape === 'end';
+
+// @trace SPEC-VIEW-007
+/** 外枠の辺の上の点 `at` から、まっすぐ中へ進んで、形の縁に着くまでの長さ。 */
+export function edgeInset(
+  box: Box,
+  shape: NodeShape,
+  side: 'vertical' | 'horizontal',
+  at: Point,
+): number {
+  const center = centerOf(box);
+  const [off, along, deep] =
+    side === 'vertical'
+      ? [Math.abs(at.x - center.x), box.width / 2, box.height / 2]
+      : [Math.abs(at.y - center.y), box.height / 2, box.width / 2];
+  const ratio = Math.min(1, off / along);
+  const arc = 1 - Math.sqrt(1 - ratio * ratio);
+  if (shape === 'diamond') return deep * ratio;
+  if (isRound(shape)) return deep * arc;
+  if (shape === 'cylinder' && side === 'vertical') return CYLINDER_RIM * arc;
+  return 0;
 }
 
 /** 人の絵の高さ。名前はその下に書く。 */

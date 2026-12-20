@@ -13,13 +13,13 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
-| [VIEW Showing the diagram](#view) | 3 | 15 | Implemented |
+| [VIEW Showing the diagram](#view) | 3 | 17 | Implemented |
 | [EDIT Editing from the diagram](#edit) | 2 | 13 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 8 | Implemented |
-| [VSC VS Code extension](#vsc) | 3 | 12 | Implemented |
+| [VSC VS Code extension](#vsc) | 3 | 13 | Implemented |
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 8 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
@@ -57,6 +57,8 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Reason |  | So that the flow can be followed without placing anything by hand |  |
 | Specification | SPEC-VIEW-007 | Nodes are placed automatically without overlapping |  |
 | Specification | SPEC-VIEW-015 | Rectangles, rounded boxes, diamonds, circles and cylinders are drawn in their own shapes, and text stays inside them |  |
+| Specification | SPEC-VIEW-016 | Subgraphs and nested states are drawn as frames with their titles. Nodes, frames and arrows are placed with the standard layout of Mermaid |  |
+| Specification | SPEC-VIEW-017 | When a node is moved, the frames around it are fitted to their contents |  |
 | Specification | SPEC-VIEW-008 | Arrows are drawn as lines with rounded corners, with their text along the line |  |
 | Specification | SPEC-VIEW-009 | When nodes or arrows are added or removed, the view is fitted to show the whole diagram |  |
 | Specification | SPEC-VIEW-010 | The diagram keeps a white background even when the OS uses a dark theme | Constraint |
@@ -69,7 +71,7 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Reason |  | Code is normally invalid while it is being typed, and a diagram that disappears each time would be unusable |  |
 | Specification | SPEC-VIEW-011 | While there is an error, the last valid diagram is shown dimmed |  |
 | Specification | SPEC-VIEW-012 | The place and reason of an error are shown at the bottom of the screen. In the browser the code is also underlined |  |
-| Specification | SPEC-VIEW-013 | A notice appears if the diagram has something that cannot be shown exactly yet (subgraphs, other shapes or lines) |  |
+| Specification | SPEC-VIEW-013 | A notice appears if the diagram has something that cannot be shown exactly yet (other shapes or lines) |  |
 | Specification | SPEC-VIEW-014 | Showing and operating the diagram causes no internal warnings or exceptions | Constraint |
 
 <a id="edit"></a>
@@ -225,6 +227,7 @@ Edit from both the code and the diagram inside VS Code.
 | Reason |  | So that diagrams can be fixed without leaving the usual editor |  |
 | Notes |  | Editing, saving and undoing in the code use the features of VS Code as they are. |  |
 | Specification | SPEC-VSC-001 | Opening a .mmd or .mermaid file also opens the diagram in the column to the right. The cursor stays in the code |  |
+| Specification | SPEC-VSC-013 | The tab of the diagram is named Diagram Editor with the file name, so that it is not mistaken for the code |  |
 | Specification | SPEC-VSC-002 | When another file is selected, its code opens on the left and its diagram on the right |  |
 | Specification | SPEC-VSC-003 | There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram does not reopen by itself |  |
 | Specification | SPEC-VSC-004 | Changes to the code appear in the diagram |  |
@@ -278,7 +281,7 @@ Edits state diagrams (stateDiagram-v2) on the same screen as flowcharts. Common 
 | **Requirement** | **REQ-STATE-02** | **Operating a state diagram never breaks the code either** | ✅ Implemented |
 | Reason |  | One added line can change the meaning of the diagram: for example, the frame a state belongs to also depends on the order of the lines |  |
 | Specification | SPEC-STATE-006 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
-| Specification | SPEC-STATE-007 | A notice appears if there is something that cannot be shown yet, such as nested frames and notes |  |
+| Specification | SPEC-STATE-007 | A notice appears if there is something that cannot be shown yet, such as notes |  |
 
 <a id="seq"></a>
 

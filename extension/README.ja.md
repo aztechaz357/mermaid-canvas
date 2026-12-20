@@ -4,7 +4,7 @@
 
 Mermaid のフローチャート・状態遷移図・シーケンス図・クラス図を、コードと図の両方から編集する VS Code の拡張機能です。
 
-![VS Code で、左にコード、右に図を開いた画面](https://raw.githubusercontent.com/aztechaz357/mermaid-canvas/main/docs/images/vscode.ja.png)
+![コードを1行書くと図に箱が増え、図で文字を変えたり線を引いたりするとコードが変わる様子](https://raw.githubusercontent.com/aztechaz357/mermaid-canvas/main/docs/images/guide.ja.gif)
 
 `.mmd` か `.mermaid` のファイルを開くと、右に図が出ます。自動で開きたくないときは、設定の `mermaidCanvas.openAutomatically` をオフにし、エディタの右上の「図エディタを横に開く」を使います。
 

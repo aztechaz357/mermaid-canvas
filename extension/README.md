@@ -4,7 +4,7 @@
 
 Edit Mermaid flowcharts, state diagrams, sequence diagrams and class diagrams in the code and in the diagram at the same time.
 
-![The code on the left and the diagram on the right in VS Code](https://raw.githubusercontent.com/aztechaz357/mermaid-canvas/main/docs/images/vscode.png)
+![Typing a line of code adds a box to the diagram. Renaming a box and drawing a line in the diagram update the code](https://raw.githubusercontent.com/aztechaz357/mermaid-canvas/main/docs/images/guide.gif)
 
 Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change the code and the diagram follows. Change the diagram and only the matching part of the code is rewritten. Save and undo work as they do for any other file.
 

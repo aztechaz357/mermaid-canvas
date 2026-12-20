@@ -40,7 +40,7 @@ git push origin v0.2.0
 4. [Release in GitHub Actions](https://github.com/aztechaz357/mermaid-canvas/actions/workflows/release.yml) runs the tests, publishes the package on the Marketplace and adds it to GitHub Releases.
 5. After the Marketplace finishes checking it, install it from VS Code and make sure it works.
 
-If the screen has changed, rebuild the images with `npm run images`.
+If the screen has changed, rebuild the images and the usage GIFs with `npm run images`. The GIFs need [ffmpeg](https://ffmpeg.org/). VS Code opens and runs on your screen, so leave the mouse and keyboard alone until it finishes.
 
 ## When it stops
 

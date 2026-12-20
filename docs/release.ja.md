@@ -40,7 +40,7 @@ git push origin v0.2.0
 4. [GitHub Actions の Release](https://github.com/aztechaz357/mermaid-canvas/actions/workflows/release.yml) が、テストを通してから Marketplace に公開し、GitHub Releases にも残す。
 5. Marketplace の確認が終わったら、VS Code から入れて動くことを確かめる。
 
-画面が変わったときは、`npm run images` で画像を作り直す。
+画面が変わったときは、`npm run images` で画像と使い方の GIF を作り直す。GIF には [ffmpeg](https://ffmpeg.org/) が要る。VS Code が実際に開いて動くので、終わるまでマウスとキーボードに触らない。
 
 ## 途中で止まったとき
 

@@ -26,6 +26,7 @@ const graphOf = (nodes: FlowNode[], edges: FlowEdge[]): FlowGraph => ({
   nodes,
   edges,
   subgraphIds: [],
+  statements: [],
   lastStatement: null,
   header: at,
 });

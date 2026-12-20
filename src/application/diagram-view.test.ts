@@ -16,6 +16,7 @@ const graph = (...nodes: FlowNode[]): FlowGraph => ({
   nodes,
   edges: [],
   subgraphIds: [],
+  statements: [],
   lastStatement: null,
   header: null,
 });
@@ -69,6 +70,7 @@ describe('UT-NOTE まだ正確に表示できない要素', () => {
     const notes = unsupportedNotes({
       ...graph(node('A', 'other')),
       subgraphIds: ['S'],
+      statements: [],
       edges: [
         {
           id: 'e',

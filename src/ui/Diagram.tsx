@@ -20,7 +20,14 @@ import {
   useReactFlow,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { useContext, useEffect, useMemo, useState } from 'react';
+import {
+  type MouseEvent as ReactMouseEvent,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import type { GraphLayout, GraphSizes, Point, Size } from '../application/layout-engine.ts';
 import { placeNodes, positionsOf } from '../application/placement.ts';
 import { middleOf, routePath } from '../application/route-path.ts';
@@ -52,13 +59,13 @@ const ADDABLE: readonly (readonly [WritableShape, string])[] = [
   ['diamond', 'ひし形'],
 ];
 
-function ShapeNodeView({ id, data }: NodeProps<ShapeNode>) {
+function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNode>) {
   const [inSide, outSide] = SIDES[data.direction];
   // つなぐ先を選んでいる間は、ノードのどこで離してもつながるように、受け口を全体に広げる
   const canReceive = useConnection((c) => c.inProgress && c.fromNode.id !== id);
   const { target, commit, cancel } = useContext(LabelEditingContext);
   return (
-    <div className={`shape shape-${data.shape}`}>
+    <div className={`shape shape-${data.shape}${selected ? ' selected' : ''}`}>
       {data.shape === 'diamond' && (
         <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
           <polygon points="50,0 100,50 50,100 0,50" vectorEffect="non-scaling-stroke" />
@@ -163,7 +170,14 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
           labelSize: sizes.edgeLabels.get(e.id),
           anchor: route.labelCenter ?? middleOf(route.points),
         },
-        markerEnd: { type: MarkerType.ArrowClosed, color: '#555d70', width: 18, height: 18 },
+        markerEnd: {
+          type: MarkerType.ArrowClosed,
+          color: '#555d70',
+          width: 18,
+          height: 18,
+          // 選んで線を太くしても、矢印の先の大きさを変えない
+          markerUnits: 'userSpaceOnUse',
+        },
         ...(e.kind === 'other' ? { style: { strokeDasharray: '4 4' } } : {}),
       },
     ];
@@ -184,6 +198,8 @@ type Props = {
   readonly onConnect: (from: string, to: string) => void;
   readonly onMove: (nodeId: string, to: Point) => void;
   readonly onResetPositions: () => void;
+  /** 消せたら `true` を返す */
+  readonly onRemove: (targets: readonly LabelTarget[]) => boolean;
   readonly onExport: (format: ImageFormat) => void;
 };
 
@@ -206,6 +222,7 @@ function Canvas({
   onConnect,
   onMove,
   onResetPositions,
+  onRemove,
   onExport,
 }: Props) {
   const { fitView, getZoom } = useReactFlow();
@@ -239,6 +256,45 @@ function Canvas({
     [target, onEditLabel],
   );
 
+  const [chosen, setChosen] = useState<readonly LabelTarget[]>([]);
+  // コードを変えて消えたものは、選択からも外す
+  const selection = useMemo(
+    () =>
+      chosen.filter((t) =>
+        (t.kind === 'node' ? graph.nodes : graph.edges).some(({ id }) => id === t.id),
+      ),
+    [chosen, graph],
+  );
+  const shown = useMemo(() => {
+    const isSelected = (kind: LabelTarget['kind'], id: string) =>
+      selection.some((t) => t.kind === kind && t.id === id);
+    return {
+      nodes: flow.nodes.map((n) => (isSelected('node', n.id) ? { ...n, selected: true } : n)),
+      edges: flow.edges.map((e) => (isSelected('edge', e.id) ? { ...e, selected: true } : e)),
+    };
+  }, [flow, selection]);
+
+  const select = (event: ReactMouseEvent, next: LabelTarget) => {
+    if (!(event.ctrlKey || event.metaKey || event.shiftKey)) return setChosen([next]);
+    const others = selection.filter((t) => t.kind !== next.kind || t.id !== next.id);
+    setChosen(others.length < selection.length ? others : [...selection, next]);
+  };
+  const removeSelection = useCallback(() => {
+    if (selection.length > 0 && onRemove(selection)) setChosen([]);
+  }, [selection, onRemove]);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Delete' && event.key !== 'Backspace') return;
+      const { target: at } = event;
+      const isTyping = at instanceof HTMLElement && (at.isContentEditable || 'value' in at);
+      // ボタンにも value があるが、文字は入らない
+      if (isTyping && !(at instanceof HTMLButtonElement)) return;
+      removeSelection();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [removeSelection]);
+
   /** クリックのときのわずかなずれは、動かしたことにしない。 */
   const isMoved = (id: string, to: Point) => {
     const from = positions.get(id) ?? autoLayout.nodes.get(id);
@@ -252,8 +308,8 @@ function Canvas({
   return (
     <LabelEditingContext value={editing}>
       <ReactFlow
-        nodes={flow.nodes}
-        edges={flow.edges}
+        nodes={shown.nodes}
+        edges={shown.edges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         nodeExtent={NODE_EXTENT}
@@ -270,6 +326,12 @@ function Canvas({
         connectionLineType={ConnectionLineType.Straight}
         onConnect={({ source, target }) => onConnect(source, target)}
         deleteKeyCode={null}
+        // 選択は、消す操作と合わせてこちらで持つ
+        elementsSelectable={false}
+        selectionKeyCode={null}
+        onNodeClick={(event, { id }) => select(event, { kind: 'node', id })}
+        onEdgeClick={(event, { id }) => select(event, { kind: 'edge', id })}
+        onPaneClick={() => setChosen([])}
         zoomOnDoubleClick={false}
         onNodeDoubleClick={(_event, { id }) => startEditing({ kind: 'node', id })}
         onEdgeDoubleClick={(_event, { id }) => startEditing({ kind: 'edge', id })}
@@ -294,6 +356,11 @@ function Canvas({
           {positions.size > 0 && (
             <button type="button" onClick={onResetPositions}>
               自動配置に戻す
+            </button>
+          )}
+          {selection.length > 0 && (
+            <button type="button" onClick={removeSelection} title="Delete">
+              削除
             </button>
           )}
           {(['svg', 'png'] as const).map((format) => (

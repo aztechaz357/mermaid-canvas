@@ -29,6 +29,7 @@ function draw(nodes: FlowNode[], edges: FlowEdge[] = [], layout: Partial<GraphLa
     nodes,
     edges,
     subgraphIds: [],
+    statements: [],
     lastStatement: null,
     header: at,
   };

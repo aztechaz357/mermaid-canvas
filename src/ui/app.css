@@ -228,3 +228,13 @@ main .react-flow {
   stroke: #4a5bb0;
   stroke-width: 2;
 }
+
+.shape.selected {
+  outline: 2px solid #e07a1f;
+  outline-offset: 3px;
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: #e07a1f;
+  stroke-width: 2.5;
+}

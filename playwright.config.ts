@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 const port = 5199;
+const outDir = 'node_modules/.cache/e2e';
 
 export default defineConfig({
   timeout: 15_000,
@@ -17,7 +18,9 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: `npx vite --port ${port} --strictPort`,
+    // 開発用の React（警告が出る）を使い、1 つにまとめてから配信する。開発サーバより速く読み込める
+    command: `npx vite build --mode development --outDir ${outDir} && npx vite preview --outDir ${outDir} --port ${port} --strictPort`,
+    env: { NODE_ENV: 'development' },
     url: `http://localhost:${port}`,
     reuseExistingServer: false,
   },

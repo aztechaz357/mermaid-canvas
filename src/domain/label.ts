@@ -1,0 +1,31 @@
+/** 引用符なしで書いても、意味が変わらない文字だけでできたラベル。 */
+const PLAIN = /^[\p{L}\p{N} _、。・！？]+$/u;
+
+const REFERENCES: Readonly<Record<string, string>> = {
+  '"': '#quot;',
+  '#': '#35;',
+  '&': '#amp;',
+  '<': '#lt;',
+  '>': '#gt;',
+  '`': '#96;',
+};
+
+/** 入力された文字をラベルとしてそろえる。前後と改行の周りの空白は、Mermaid が無視するので除く。 */
+export function normalizeLabel(text: string): string {
+  return text
+    .replace(/\r\n?/g, '\n')
+    .replace(/[^\S\n]+(?=\n)|(?<=\n)[^\S\n]+/g, '')
+    .trim();
+}
+
+/** ラベルを、図にその文字のまま出るように Mermaid の書き方へ変える。 */
+export function encodeLabel(label: string, quoted: boolean): string {
+  if (!quoted && PLAIN.test(label)) return label;
+  const body = label
+    .replace(/["#&<>`]/g, (c) => REFERENCES[c] ?? c)
+    .replace(/%(?=%)/g, '#37;') // %% はコメントや設定の始まり
+    .replace(/\$(?=\$)/g, '#36;') // $$ は数式の始まり
+    .replace(/\\(?=n)/g, '#92;') // \n は改行として描かれることがある
+    .replace(/\n/g, '<br>');
+  return `"${body}"`;
+}

@@ -15,16 +15,18 @@ import {
   useReactFlow,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { useEffect, useMemo } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import type { GraphLayout, Point } from '../application/layout-engine.ts';
 import type { FlowGraph, NodeShape } from '../domain/graph.ts';
-import { displayLabel } from './measure.ts';
+import { LabelField } from './LabelField.tsx';
+import { LabelEditingContext } from './label-editing.ts';
 import { routePath } from './route-path.ts';
 
 type ShapeNode = Node<{ label: string; shape: NodeShape }, 'shape'>;
 type RoutedEdge = Edge<{ path: string; labelCenter: Point | null }, 'routed'>;
 
-function ShapeNodeView({ data }: NodeProps<ShapeNode>) {
+function ShapeNodeView({ id, data }: NodeProps<ShapeNode>) {
+  const { editingId, commit, cancel } = useContext(LabelEditingContext);
   return (
     <div className={`shape shape-${data.shape}`}>
       {data.shape === 'diamond' && (
@@ -33,7 +35,15 @@ function ShapeNodeView({ data }: NodeProps<ShapeNode>) {
         </svg>
       )}
       <Handle type="target" position={Position.Top} isConnectable={false} />
-      <span>{displayLabel(data.label)}</span>
+      {editingId === id ? (
+        <LabelField
+          initialLabel={data.label}
+          onCommit={(label) => commit(id, label)}
+          onCancel={cancel}
+        />
+      ) : (
+        <span>{data.label}</span>
+      )}
       <Handle type="source" position={Position.Bottom} isConnectable={false} />
     </div>
   );
@@ -74,7 +84,7 @@ function toFlow(graph: FlowGraph, layout: GraphLayout) {
         type: 'routed',
         source: e.from,
         target: e.to,
-        label: displayLabel(e.label),
+        label: e.label,
         data: { path: routePath(route.points), labelCenter: route.labelCenter },
         markerEnd: { type: MarkerType.ArrowClosed, color: '#555d70', width: 18, height: 18 },
         ...(e.kind === 'other' ? { style: { strokeDasharray: '4 4' } } : {}),
@@ -84,9 +94,15 @@ function toFlow(graph: FlowGraph, layout: GraphLayout) {
   return { nodes, edges };
 }
 
-type Props = { readonly graph: FlowGraph; readonly layout: GraphLayout };
+type Props = {
+  readonly graph: FlowGraph;
+  readonly layout: GraphLayout;
+  /** ラベルの編集を始めてよければ `true` を返す */
+  readonly canRename: (nodeId: string) => boolean;
+  readonly onRename: (nodeId: string, label: string) => void;
+};
 
-function Canvas({ graph, layout }: Props) {
+function Canvas({ graph, layout, canRename, onRename }: Props) {
   const { fitView } = useReactFlow();
   const flow = useMemo(() => toFlow(graph, layout), [graph, layout]);
 
@@ -94,22 +110,41 @@ function Canvas({ graph, layout }: Props) {
     void fitView(FIT_OPTIONS);
   }, [layout, fitView]);
 
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const editing = useMemo(
+    () => ({
+      editingId,
+      commit: (nodeId: string, label: string) => {
+        setEditingId(null);
+        onRename(nodeId, label);
+      },
+      cancel: () => setEditingId(null),
+    }),
+    [editingId, onRename],
+  );
+
   return (
-    <ReactFlow
-      nodes={flow.nodes}
-      edges={flow.edges}
-      nodeTypes={nodeTypes}
-      edgeTypes={edgeTypes}
-      nodesDraggable={false}
-      nodesConnectable={false}
-      deleteKeyCode={null}
-      minZoom={0.05}
-      fitView
-      fitViewOptions={FIT_OPTIONS}
-    >
-      <Background />
-      <Controls showInteractive={false} />
-    </ReactFlow>
+    <LabelEditingContext value={editing}>
+      <ReactFlow
+        nodes={flow.nodes}
+        edges={flow.edges}
+        nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
+        nodesDraggable={false}
+        nodesConnectable={false}
+        deleteKeyCode={null}
+        zoomOnDoubleClick={false}
+        onNodeDoubleClick={(_event, { id }) => {
+          if (canRename(id)) setEditingId(id);
+        }}
+        minZoom={0.05}
+        fitView
+        fitViewOptions={FIT_OPTIONS}
+      >
+        <Background />
+        <Controls showInteractive={false} />
+      </ReactFlow>
+    </LabelEditingContext>
   );
 }
 

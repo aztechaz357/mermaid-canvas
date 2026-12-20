@@ -1,3 +1,4 @@
+import { decodeEntities } from '@mermaid-js/core/parser-kit';
 import { type FlowParseResult, parseFlowchart } from '@mermaid-js/diagram-flowchart/language';
 import type { DiagramParser, Problem } from '../application/diagram-parser.ts';
 import type {
@@ -5,6 +6,7 @@ import type {
   FlowEdge,
   FlowGraph,
   FlowNode,
+  LabelPlace,
   NodeMention,
   NodeShape,
   Range,
@@ -44,6 +46,30 @@ function chainItems(statements: readonly Statement[]): ChainItem[] {
   });
 }
 
+/** Mermaid が返すラベルを、図に出る文字に直す。 */
+function toPlainLabel(text: string): string {
+  return decodeEntities(text.replace(/<[bB][rR]\s*\/?>|\\n/g, '\n'));
+}
+
+const HTML_TAG = /<(?!br\s*\/?>)[a-z/!][^>]*>/i;
+
+function toLabelPlace(written: readonly Mention[], vertexText: string): LabelPlace {
+  const [first] = written;
+  if (!first) return { kind: 'locked', reason: 'このノードの書かれた場所が分かりません' };
+  if (written.some((m) => m.dataRange)) {
+    return { kind: 'locked', reason: '@{ } で書かれたノードのラベルは、コードで変えてください' };
+  }
+  const label = written.findLast((m) => m.label)?.label;
+  if (!label) return { kind: 'absent', insertAt: first.nameRange.end };
+  if (label.type === 'markdown') {
+    return { kind: 'locked', reason: 'Markdown のラベルは、コードで変えてください' };
+  }
+  if (HTML_TAG.test(vertexText)) {
+    return { kind: 'locked', reason: 'HTML を含むラベルは、コードで変えてください' };
+  }
+  return { kind: 'written', range: copyRange(label.range) };
+}
+
 function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
   const mentions = new Map<string, Mention[]>();
   const links = new Map<string, Link>();
@@ -60,13 +86,11 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
     .filter((v) => !isSubgraph.has(v.id))
     .map((v): FlowNode => {
       const written = mentions.get(v.id) ?? [];
-      const inDataBlock = v.metadata?.label !== undefined;
-      const label = inDataBlock ? undefined : written.findLast((m) => m.label)?.label;
       return {
         id: v.id,
-        label: v.text,
+        label: toPlainLabel(v.text),
         shape: v.type === undefined ? 'rectangle' : (SHAPES[v.type] ?? 'other'),
-        labelRange: label ? copyRange(label.range) : null,
+        labelPlace: toLabelPlace(written, v.text),
         mentions: written.map(
           (m): NodeMention => ({ range: copyRange(m.range), idRange: copyRange(m.nameRange) }),
         ),
@@ -81,7 +105,7 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
         id: e.ast,
         from: e.start,
         to: e.end,
-        label: e.text,
+        label: toPlainLabel(e.text),
         kind: e.type === 'arrow_point' && e.stroke === 'normal' ? 'arrow' : 'other',
         arrowRange: trimRange(source, link.linkRange),
       },

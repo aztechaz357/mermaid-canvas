@@ -14,12 +14,21 @@ export type NodeMention = {
   readonly idRange: Range;
 };
 
+/** ラベルを書き換えるときに、本文のどこに書くか。 */
+export type LabelPlace =
+  /** すでに書いてある。範囲は引用符を含む */
+  | { readonly kind: 'written'; readonly range: Range }
+  /** 書かれていない。この位置に、かっこごと足せる */
+  | { readonly kind: 'absent'; readonly insertAt: number }
+  /** 安全に書き換えられない */
+  | { readonly kind: 'locked'; readonly reason: string };
+
 export type FlowNode = {
   readonly id: string;
+  /** 図に出る文字。文字参照は戻し、`<br>` は改行にしてある */
   readonly label: string;
   readonly shape: NodeShape;
-  /** 今のラベルが書かれた範囲。引用符を含む。角かっこなどの中に書かれていなければ `null` */
-  readonly labelRange: Range | null;
+  readonly labelPlace: LabelPlace;
   /** 本文に現れた順 */
   readonly mentions: readonly NodeMention[];
 };

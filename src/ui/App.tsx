@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { DiagramParser } from '../application/diagram-parser.ts';
+import { type DiagramParser, hasErrors } from '../application/diagram-parser.ts';
 import { nextView, unsupportedNotes } from '../application/diagram-view.ts';
 import type { LayoutEngine } from '../application/layout-engine.ts';
+import { type EditPlan, type GraphOperation, planEdit } from '../domain/plan-edit.ts';
 import './app.css';
-import { CodeEditor } from './CodeEditor.tsx';
+import { CodeEditor, type CodeEditorHandle } from './CodeEditor.tsx';
 import { Diagram } from './Diagram.tsx';
 import { measureGraph } from './measure.ts';
 
@@ -27,19 +28,59 @@ export function App({ parser, layoutEngine }: Props) {
   }));
   const timer = useRef<number | undefined>(undefined);
 
-  const handleChange = useCallback(
+  const editor = useRef<CodeEditorHandle>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const update = useCallback(
     (source: string) => {
       window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => {
-        setCurrent((previous) => ({
-          source,
-          view: nextView(previous.view, parser.parse(source)),
-        }));
-      }, UPDATE_DELAY_MS);
+      setNotice(null);
+      setCurrent((previous) => ({ source, view: nextView(previous.view, parser.parse(source)) }));
     },
     [parser],
   );
+  const handleChange = useCallback(
+    (source: string) => {
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => update(source), UPDATE_DELAY_MS);
+    },
+    [update],
+  );
   useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  /** 図の表示は少し遅れるので、いつも今の本文を解析し直してから書き換え箇所を決める。 */
+  const plan = useCallback(
+    (op: GraphOperation): EditPlan => {
+      const source = editor.current?.getSource() ?? '';
+      const outcome = parser.parse(source);
+      if (hasErrors(outcome)) {
+        return { ok: false, reason: '図から編集するには、先に本文の誤りを直してください' };
+      }
+      return planEdit(source, outcome.graph, op);
+    },
+    [parser],
+  );
+  const canRename = useCallback(
+    (nodeId: string) => {
+      const label = current.view.graph.nodes.find((n) => n.id === nodeId)?.label ?? '';
+      const result = plan({ kind: 'renameLabel', nodeId, label });
+      setNotice(result.ok ? null : result.reason);
+      return result.ok;
+    },
+    [current, plan],
+  );
+  const rename = useCallback(
+    (nodeId: string, label: string) => {
+      const result = plan({ kind: 'renameLabel', nodeId, label });
+      if (!result.ok) {
+        setNotice(result.reason);
+      } else if (result.edits.length > 0 && editor.current) {
+        editor.current.apply(result.edits);
+        update(editor.current.getSource());
+      }
+    },
+    [plan, update],
+  );
 
   const { source, view } = current;
   const { graph, problems, stale } = view;
@@ -48,6 +89,7 @@ export function App({ parser, layoutEngine }: Props) {
     [graph, layoutEngine],
   );
   const messages = [
+    ...(notice ? [notice] : []),
     ...problems.map((p) => {
       const line = source.slice(0, p.range.start).split('\n').length;
       return `${line} 行目: ${p.message}`;
@@ -58,10 +100,15 @@ export function App({ parser, layoutEngine }: Props) {
   return (
     <main>
       <section aria-label="コード">
-        <CodeEditor initialSource={EXAMPLE} problems={problems} onChange={handleChange} />
+        <CodeEditor
+          ref={editor}
+          initialSource={EXAMPLE}
+          problems={problems}
+          onChange={handleChange}
+        />
       </section>
       <section aria-label="図" data-stale={stale}>
-        <Diagram graph={graph} layout={layout} />
+        <Diagram graph={graph} layout={layout} canRename={canRename} onRename={rename} />
       </section>
       <footer role="status">
         {messages.map((m) => (

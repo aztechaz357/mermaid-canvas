@@ -1,23 +1,46 @@
-import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, isolateHistory } from '@codemirror/commands';
 import { type Diagnostic, setDiagnostics } from '@codemirror/lint';
 import { EditorState } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers } from '@codemirror/view';
-import { useEffect, useRef } from 'react';
+import { type Ref, useEffect, useImperativeHandle, useRef } from 'react';
 import type { Problem } from '../application/diagram-parser.ts';
+import type { TextEdit } from '../domain/text-edit.ts';
+
+export type CodeEditorHandle = {
+  /** 今の本文。`onChange` で知らせる前の変更も含む */
+  readonly getSource: () => string;
+  /** GUI の操作による書き換え。1 回で元に戻せる */
+  readonly apply: (edits: readonly TextEdit[]) => void;
+};
 
 type Props = {
+  readonly ref: Ref<CodeEditorHandle>;
   readonly initialSource: string;
   readonly problems: readonly Problem[];
   /** 日本語入力の変換中は呼ばない */
   readonly onChange: (source: string) => void;
 };
 
-export function CodeEditor({ initialSource, problems, onChange }: Props) {
+export function CodeEditor({ ref, initialSource, problems, onChange }: Props) {
   const parent = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const notify = useRef(onChange);
   notify.current = onChange;
   const firstSource = useRef(initialSource);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      getSource: () => view.current?.state.doc.toString() ?? firstSource.current,
+      apply: (edits) =>
+        view.current?.dispatch({
+          changes: edits.map(({ range, insert }) => ({ from: range.start, to: range.end, insert })),
+          annotations: isolateHistory.of('full'),
+          userEvent: 'input.diagram',
+        }),
+    }),
+    [],
+  );
 
   useEffect(() => {
     if (!parent.current) return;

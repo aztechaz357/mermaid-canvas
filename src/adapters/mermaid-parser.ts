@@ -8,7 +8,10 @@ import type {
   FlowNode,
   LabelPlace,
   NodeMention,
+  NodePosition,
   NodeShape,
+  Point,
+  PositionBlock,
   Range,
 } from '../domain/graph.ts';
 
@@ -53,6 +56,39 @@ function toPlainLabel(text: string): string {
 
 const HTML_TAG = /<(?!br\s*\/?>)[a-z/!][^>]*>/i;
 
+/** 位置だけを書いた `@{ x: 1, y: 2 }`。 */
+const POSITION_ONLY =
+  /^@\{\s*(?:["']?[xy]["']?\s*:\s*-?[\d.]+(?:e\d+)?\s*(?:,\s*|(?=["'xy}])))+\}$/;
+/** ほかの指定と混ざった位置。文字列の中の `x:` にも当たるが、その場合も安全な側に断るだけで済む。 */
+const HAS_POSITION = /[{,\n]\s*["']?[xy]["']?\s*:/;
+
+function isPositionOnly(source: string, { start, end }: Range): boolean {
+  return POSITION_ONLY.test(source.slice(start, end));
+}
+
+function toPosition(
+  source: string,
+  pin: Point | undefined,
+  written: readonly Mention[],
+  ownStatements: ReadonlySet<ChainItem>,
+): NodePosition {
+  const blocks: PositionBlock[] = [];
+  let mixed = false;
+  for (const m of written) {
+    if (!m.dataRange) continue;
+    if (isPositionOnly(source, m.dataRange)) {
+      const isAlone = ownStatements.has(m) && m.dataRange.start === m.nameRange.end;
+      blocks.push({
+        range: copyRange(m.dataRange),
+        statement: isAlone ? copyRange(m.range) : null,
+      });
+    } else {
+      mixed ||= HAS_POSITION.test(source.slice(m.dataRange.start, m.dataRange.end));
+    }
+  }
+  return { value: pin ? { x: pin.x, y: pin.y } : null, blocks, mixed };
+}
+
 function lockedLabel(type: string, text: string): LabelPlace | null {
   if (type === 'markdown') {
     return { kind: 'locked', reason: 'Markdown のラベルは、コードで変えてください' };
@@ -73,10 +109,10 @@ function toEdgeLabelPlace(link: Link, text: string, arrow: Range, shared: boolea
   );
 }
 
-function toLabelPlace(written: readonly Mention[], vertexText: string): LabelPlace {
+function toLabelPlace(source: string, written: readonly Mention[], vertexText: string): LabelPlace {
   const [first] = written;
   if (!first) return { kind: 'locked', reason: 'このノードの書かれた場所が分かりません' };
-  if (written.some((m) => m.dataRange)) {
+  if (written.some((m) => m.dataRange && !isPositionOnly(source, m.dataRange))) {
     return { kind: 'locked', reason: '@{ } で書かれたノードのラベルは、コードで変えてください' };
   }
   const label = written.findLast((m) => m.label)?.label;
@@ -98,6 +134,13 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
     linksAt.set(linkRange.start, (linksAt.get(linkRange.start) ?? 0) + 1);
   }
 
+  // サブグラフの中の文は、消すとノードが枠から外れることがあるので含めない
+  const ownStatements = new Set<ChainItem>();
+  for (const s of ast.children) {
+    const [only] = s.type === 'Chain' && s.children.length === 1 ? s.children : [];
+    if (only) ownStatements.add(only);
+  }
+
   // サブグラフを矢印でつなぐと、Mermaid はノードの一覧にも入れる
   const subgraphIds = model.subgraphs.map((s) => s.id);
   const isSubgraph = new Set(subgraphIds);
@@ -110,7 +153,8 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
         id: v.id,
         label: toPlainLabel(v.text),
         shape: v.type === undefined ? 'rectangle' : (SHAPES[v.type] ?? 'other'),
-        labelPlace: toLabelPlace(written, v.text),
+        labelPlace: toLabelPlace(source, written, v.text),
+        position: toPosition(source, v.pin, written, ownStatements),
         mentions: written.map(
           (m): NodeMention => ({ range: copyRange(m.range), idRange: copyRange(m.nameRange) }),
         ),

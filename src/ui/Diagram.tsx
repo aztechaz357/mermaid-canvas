@@ -3,6 +3,7 @@ import {
   BaseEdge,
   ConnectionLineType,
   Controls,
+  type CoordinateExtent,
   type Edge,
   EdgeLabelRenderer,
   type EdgeProps,
@@ -21,6 +22,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import type { GraphLayout, Point } from '../application/layout-engine.ts';
+import { placeNodes } from '../application/placement.ts';
 import type { Direction, FlowGraph, NodeShape } from '../domain/graph.ts';
 import type { WritableShape } from '../domain/plan-edit.ts';
 import { LabelField } from './LabelField.tsx';
@@ -122,7 +124,9 @@ function toFlow(graph: FlowGraph, layout: GraphLayout) {
     if (!box) return [];
     const { x, y, width, height } = box;
     const data = { label: n.label, shape: n.shape, direction: graph.direction };
-    return [{ id: n.id, type: 'shape', position: { x, y }, width, height, data }];
+    // 大きさは計算済みなので、React Flow に測り直させない
+    const size = { width, height };
+    return [{ id: n.id, type: 'shape', position: { x, y }, ...size, measured: size, data }];
   });
   const edges = graph.edges.flatMap((e): RoutedEdge[] => {
     const route = layout.edges.get(e.id);
@@ -148,22 +152,57 @@ function toFlow(graph: FlowGraph, layout: GraphLayout) {
 
 type Props = {
   readonly graph: FlowGraph;
-  readonly layout: GraphLayout;
+  /** 利用者が決めた位置を反映する前の、自動配置 */
+  readonly autoLayout: GraphLayout;
   /** ラベルの編集を始めてよければ `true` を返す */
   readonly canEditLabel: (target: LabelTarget) => boolean;
   readonly onEditLabel: (target: LabelTarget, label: string) => void;
   /** 足したノードの ID を返す。足せなければ `null` */
   readonly onAdd: (shape: WritableShape) => string | null;
   readonly onConnect: (from: string, to: string) => void;
+  readonly onMove: (nodeId: string, to: Point) => void;
+  readonly onResetPositions: () => void;
 };
 
-function Canvas({ graph, layout, canEditLabel, onEditLabel, onAdd, onConnect }: Props) {
-  const { fitView } = useReactFlow();
-  const flow = useMemo(() => toFlow(graph, layout), [graph, layout]);
+/** これより短い移動（画面の px）は、クリックとみなす。 */
+const MIN_DRAG = 5;
 
+/** 負の位置は本文に書けないので、そこへは動かさない。 */
+const NODE_EXTENT: CoordinateExtent = [
+  [0, 0],
+  [Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY],
+];
+
+function Canvas({
+  graph,
+  autoLayout,
+  canEditLabel,
+  onEditLabel,
+  onAdd,
+  onConnect,
+  onMove,
+  onResetPositions,
+}: Props) {
+  const { fitView, getZoom } = useReactFlow();
+  /** つかんでいるノードの、今の位置。離すまで本文には書かない */
+  const [dragging, setDragging] = useState<{ id: string; to: Point } | null>(null);
+  const positions = useMemo(
+    () => new Map(graph.nodes.flatMap((n) => (n.position.value ? [[n.id, n.position.value]] : []))),
+    [graph],
+  );
+  const flow = useMemo(() => {
+    const shown = dragging ? new Map(positions).set(dragging.id, dragging.to) : positions;
+    return toFlow(graph, placeNodes(graph, autoLayout, shown));
+  }, [graph, autoLayout, positions, dragging]);
+
+  // 図の中身が変わったときだけ、全体を収め直す。動かすたびに収めると、動かした先が分からなくなる
+  const contents = useMemo(
+    () => JSON.stringify([[...autoLayout.nodes], [...autoLayout.edges.keys()]]),
+    [autoLayout],
+  );
   useEffect(() => {
     void fitView(FIT_OPTIONS);
-  }, [layout, fitView]);
+  }, [contents, fitView]);
 
   const [target, setTarget] = useState<LabelTarget | null>(null);
   const editing = useMemo(
@@ -178,6 +217,12 @@ function Canvas({ graph, layout, canEditLabel, onEditLabel, onAdd, onConnect }: 
     [target, onEditLabel],
   );
 
+  /** クリックのときのわずかなずれは、動かしたことにしない。 */
+  const isMoved = (id: string, to: Point) => {
+    const from = positions.get(id) ?? autoLayout.nodes.get(id);
+    return !!from && Math.hypot(to.x - from.x, to.y - from.y) * getZoom() >= MIN_DRAG;
+  };
+
   const startEditing = (next: LabelTarget) => {
     if (canEditLabel(next)) setTarget(next);
   };
@@ -189,7 +234,16 @@ function Canvas({ graph, layout, canEditLabel, onEditLabel, onAdd, onConnect }: 
         edges={flow.edges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
-        nodesDraggable={false}
+        nodeExtent={NODE_EXTENT}
+        // しきい値を使うと、超えるまでに動かした分だけ、つかんだ場所からずれる
+        nodeDragThreshold={0}
+        onNodeDrag={(_event, { id, position }) => {
+          if (dragging || isMoved(id, position)) setDragging({ id, to: position });
+        }}
+        onNodeDragStop={(_event, { id, position }) => {
+          setDragging(null);
+          if (isMoved(id, position)) onMove(id, position);
+        }}
         connectionRadius={0}
         connectionLineType={ConnectionLineType.Straight}
         onConnect={({ source, target }) => onConnect(source, target)}
@@ -215,6 +269,11 @@ function Canvas({ graph, layout, canEditLabel, onEditLabel, onAdd, onConnect }: 
               + {name}
             </button>
           ))}
+          {positions.size > 0 && (
+            <button type="button" onClick={onResetPositions}>
+              自動配置に戻す
+            </button>
+          )}
         </Panel>
         <Background />
         <Controls showInteractive={false} />

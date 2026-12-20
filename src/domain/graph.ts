@@ -1,6 +1,8 @@
 /** 本文中の範囲。`start` を含み、`end` を含まない。単位は文字列の添字。 */
 export type Range = { readonly start: number; readonly end: number };
 
+export type Point = { readonly x: number; readonly y: number };
+
 export type Direction = 'TB' | 'BT' | 'LR' | 'RL';
 
 /** `other` は、読めるが GUI ではまだ扱わない形。 */
@@ -23,12 +25,31 @@ export type LabelPlace =
   /** 安全に書き換えられない */
   | { readonly kind: 'locked'; readonly reason: string };
 
+/** 位置だけを書いた `@{ x: 1, y: 2 }`。 */
+export type PositionBlock = {
+  /** `@{` から `}` まで */
+  readonly range: Range;
+  /** `A@{ … }` だけの文なら、その文の全体。ほかと一緒に書かれていれば `null` */
+  readonly statement: Range | null;
+};
+
+/** 利用者が決めたノードの位置。 */
+export type NodePosition = {
+  /** 左上の座標。決めていなければ `null` */
+  readonly value: Point | null;
+  /** 本文に現れた順 */
+  readonly blocks: readonly PositionBlock[];
+  /** 形やラベルの指定と混ざっていて、位置だけを安全に書き換えられない */
+  readonly mixed: boolean;
+};
+
 export type FlowNode = {
   readonly id: string;
   /** 図に出る文字。文字参照は戻し、`<br>` は改行にしてある */
   readonly label: string;
   readonly shape: NodeShape;
   readonly labelPlace: LabelPlace;
+  readonly position: NodePosition;
   /** 本文に現れた順 */
   readonly mentions: readonly NodeMention[];
 };

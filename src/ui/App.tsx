@@ -125,7 +125,7 @@ export function App({ parser, layoutEngine }: Props) {
 
   const { source, view } = current;
   const { graph, problems, stale } = view;
-  const layout = useMemo(
+  const autoLayout = useMemo(
     () => layoutEngine.layout(graph, measureGraph(graph)),
     [graph, layoutEngine],
   );
@@ -151,10 +151,12 @@ export function App({ parser, layoutEngine }: Props) {
       <section aria-label="図" data-stale={stale}>
         <Diagram
           graph={graph}
-          layout={layout}
+          autoLayout={autoLayout}
           canEditLabel={canEditLabel}
           onEditLabel={editLabel}
           onAdd={addNode}
+          onMove={(nodeId, to) => run({ kind: 'moveNode', nodeId, to })}
+          onResetPositions={() => run({ kind: 'resetPositions' })}
           onConnect={(from, to) => run({ kind: 'connect', from, to })}
         />
       </section>

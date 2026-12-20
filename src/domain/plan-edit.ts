@@ -1,4 +1,4 @@
-import type { FlowEdge, FlowGraph, FlowNode, NodeShape, Range } from './graph.ts';
+import type { FlowEdge, FlowGraph, FlowNode, NodeShape, Point, Range } from './graph.ts';
 import { encodeLabel, normalizeLabel } from './label.ts';
 import type { TextEdit } from './text-edit.ts';
 
@@ -14,6 +14,9 @@ export type GraphOperation =
     }
   /** 矢印のラベルを変える。空なら消す */
   | { readonly kind: 'relabelEdge'; readonly edgeId: string; readonly label: string }
+  | { readonly kind: 'moveNode'; readonly nodeId: string; readonly to: Point }
+  /** すべての位置の指定を消し、自動の配置に戻す */
+  | { readonly kind: 'resetPositions' }
   | { readonly kind: 'connect'; readonly from: string; readonly to: string };
 
 /** GUI から足せる形。 */
@@ -126,6 +129,46 @@ function connect(source: string, graph: FlowGraph, from: string, to: string): Ed
   return appendLine(source, graph, `${from} --> ${to}`);
 }
 
+const mixedPosition = (id: string) =>
+  `ノード ${id} の位置は、ほかの指定と一緒に書かれているので、コードで変えてください`;
+
+/** Mermaid は負の位置を無視する。 */
+const toCoordinate = (n: number) => Math.max(0, Math.round(n));
+
+function moveNode(source: string, graph: FlowGraph, node: FlowNode, to: Point): EditPlan {
+  const { value, blocks, mixed } = node.position;
+  if (mixed) return refuse(mixedPosition(node.id));
+  const x = toCoordinate(to.x);
+  const y = toCoordinate(to.y);
+  if (value?.x === x && value.y === y) return accept();
+  const block = `@{ x: ${x}, y: ${y} }`;
+  const last = blocks.at(-1);
+  if (last) return accept({ range: last.range, insert: block });
+  return appendLine(source, graph, node.id + block);
+}
+
+/** その文だけが書かれた行なら、前の改行から行末までの範囲。 */
+function wholeLine(source: string, statement: Range): Range | null {
+  const before = /\r?\n[ \t]*$/.exec(source.slice(0, statement.start));
+  const after = /^[ \t]*;?[ \t]*(?=\r?\n|$)/.exec(source.slice(statement.end));
+  return before && after ? { start: before.index, end: statement.end + after[0].length } : null;
+}
+
+function resetPositions(source: string, graph: FlowGraph): EditPlan {
+  const mixed = graph.nodes.find((n) => n.position.mixed);
+  if (mixed) return refuse(mixedPosition(mixed.id));
+  const edits = graph.nodes.flatMap(({ position: { blocks }, mentions }) => {
+    const lines = blocks.map((b) => (b.statement ? wholeLine(source, b.statement) : null));
+    // 位置の行にしか現れないノードは、最初の 1 行に ID を残す
+    const isOnlyHere = lines.filter((l) => l !== null).length === mentions.length;
+    return blocks.map(({ range }, i): TextEdit => {
+      const line = isOnlyHere && i === 0 ? null : lines[i];
+      return { range: line ?? range, insert: '' };
+    });
+  });
+  return accept(...edits);
+}
+
 /**
  * GUI の操作を、本文の書き換えに変える。`graph` は `source` を解析した結果であること。
  * 安全に書き換えられないときは、推測せずに理由を返す。
@@ -142,6 +185,12 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
       const edge = graph.edges.find((e) => e.id === op.edgeId);
       return edge ? relabelEdge(source, edge, op.label) : refuse('矢印が本文にありません');
     }
+    case 'moveNode': {
+      const node = graph.nodes.find((n) => n.id === op.nodeId);
+      return node ? moveNode(source, graph, node, op.to) : refuse(missingNode(op.nodeId));
+    }
+    case 'resetPositions':
+      return resetPositions(source, graph);
     case 'connect':
       return connect(source, graph, op.from, op.to);
   }

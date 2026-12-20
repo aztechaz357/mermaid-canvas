@@ -4,6 +4,8 @@
 
 Edit Mermaid flowcharts, state diagrams and sequence diagrams in the code and in the diagram at the same time.
 
+![The code on the left and the diagram on the right in VS Code](https://raw.githubusercontent.com/aztechaz357/mermaid-canvas/main/docs/images/vscode.png)
+
 Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change the code and the diagram follows. Change the diagram and only the matching part of the code is rewritten. Save and undo work as they do for any other file.
 
 | To | Do this in the diagram |
@@ -24,3 +26,9 @@ To stop the diagram from opening by itself, turn off `mermaidCanvas.openAutomati
 Buttons and messages follow the display language of VS Code: Japanese when it is Japanese, English otherwise.
 
 Flowcharts, state diagrams and sequence diagrams are supported, and data flow diagrams can be drawn as flowcharts. See the [full list](https://github.com/aztechaz357/mermaid-canvas/blob/main/README.md#supported-diagrams).
+
+## Privacy and licenses
+
+The extension works without a network connection and sends nothing outside. The licenses of the libraries it includes are in `dist/licenses.md` of the extension.
+
+Report problems and requests in [Issues](https://github.com/aztechaz357/mermaid-canvas/issues). Changes are in the [changelog](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md).

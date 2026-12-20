@@ -62,6 +62,12 @@ const documents: readonly (readonly [string, string, Text, Text])[] = [
     ),
   ],
   [
+    'docs/release',
+    'release',
+    text('Releasing', '公開のしかた'),
+    text('How to publish the extension on the Marketplace.', '拡張機能を Marketplace に出す手順。'),
+  ],
+  [
     'GLOSSARY',
     'glossary',
     text('Glossary', '用語集'),

@@ -13,9 +13,9 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 
 | Item | Total | Linked |
 |---|---|---|
-| Implemented specifications → tests | 86 | 86 |
+| Implemented specifications → tests | 88 | 88 |
 | Implemented specifications → code (constraints excluded) | 82 | 82 |
-| Tests → specifications | 156 | 156 |
+| Tests → specifications | 158 | 158 |
 | Planned specifications | 1 | — |
 
 ## 2. Requirement → specification → code → test
@@ -161,6 +161,8 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-ARCH-01](requirements-spec.md#arch) | <a id="spec-arch-001"></a>**SPEC-ARCH-001** Layers depend on each other only in the directions given in section 6.2 of the architecture document | — | [SA-LAYER](../../tests/static/layers.test.ts) | ✅ |
 | [REQ-ARCH-02](requirements-spec.md#arch) | <a id="spec-arch-002"></a>**SPEC-ARCH-002** Missing or inconsistent links are found and make the check fail | [findProblems](../../spec/tools/trace.ts) | [UT-DOC](../../tests/trace/documents.test.ts)<br>[UT-TRACE](../../tests/trace/trace.test.ts) | ✅ |
 | [REQ-ARCH-02](requirements-spec.md#arch) | <a id="spec-arch-003"></a>**SPEC-ARCH-003** Requirements, design documents, test cases, the matrix and coverage can all be reached from one site | [renderPage](../../spec/tools/pages.ts) | [UT-PAGE](../../tests/trace/pages.test.ts) | ✅ |
+| [REQ-ARCH-03](requirements-spec.md#arch) | <a id="spec-arch-004"></a>**SPEC-ARCH-004** The distributed file includes the license texts of the libraries in it | — | [ST-VSCODE-18](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-ARCH-03](requirements-spec.md#arch) | <a id="spec-arch-005"></a>**SPEC-ARCH-005** The listing has an icon, a screenshot, search keywords and a changelog for the current version | — | [SA-PACKAGE](../../tests/static/package.test.ts) | ✅ |
 
 ## 3. Specifications × modules (XDDP style)
 
@@ -254,6 +256,8 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-ARCH-001](#spec-arch-001) |  |  |  |  |  |  |  |  |  | ○1 |
 | [SPEC-ARCH-002](#spec-arch-002) |  |  |  |  |  | ●1 | ○2 |  |  |  |
 | [SPEC-ARCH-003](#spec-arch-003) |  |  |  |  |  | ●1 | ○1 |  |  |  |
+| [SPEC-ARCH-004](#spec-arch-004) |  |  |  |  |  |  |  |  | ○1 |  |
+| [SPEC-ARCH-005](#spec-arch-005) |  |  |  |  |  |  |  |  |  | ○1 |
 
 ## 4. Code → specification
 

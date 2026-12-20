@@ -98,6 +98,7 @@ code --install-extension mermaid-canvas.vsix
 - [テスト設計書](docs/design/test-design.ja.md)
 - [テスト仕様書](spec/generated/test-spec.ja.md)
 - [トレーサビリティマトリクス](spec/generated/traceability-matrix.ja.md)
+- [拡張機能の公開のしかた](docs/release.ja.md)
 - [用語集](GLOSSARY.ja.md)
 
 ## 開発

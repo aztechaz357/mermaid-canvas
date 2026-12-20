@@ -17,6 +17,7 @@
     "build:extension": "vite build -c vite.extension.config.ts --mode view && vite build -c vite.extension.config.ts --mode host",
     "e2e:vscode": "npm run build:extension && playwright test -c playwright.vscode.config.ts",
     "package": "npm run build:extension && cd extension && vsce package --no-dependencies --skip-license --out ../mermaid-canvas.vsix",
+    "images": "npm run build:extension && playwright test -c playwright.vscode.config.ts",
     "trace": "node spec/tools/generate.ts",
     "coverage": "vitest run --coverage",
     "site": "npm run trace -- --check && npm run coverage && npm run build && node spec/tools/site.ts"

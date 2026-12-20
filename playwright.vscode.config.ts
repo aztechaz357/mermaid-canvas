@@ -3,6 +3,7 @@ import { defineConfig } from '@playwright/test';
 // 実際の VS Code を起動し、拡張機能を操作する
 export default defineConfig({
   testDir: 'tests/vscode',
+  testMatch: process.env.npm_lifecycle_event === 'images' ? '*.capture.ts' : '*.spec.ts',
   outputDir: 'test-results/vscode',
   globalSetup: './tests/vscode/get-vscode.ts',
   timeout: 60_000,

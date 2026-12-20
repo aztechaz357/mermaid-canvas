@@ -1,0 +1,47 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { hasJapanese } from '../../spec/tools/languages.ts';
+
+const read = (file: string) => readFileSync(`extension/${file}`, 'utf8');
+const manifest = JSON.parse(read('package.json'));
+
+// @verifies SPEC-ARCH-005
+describe('SA-PACKAGE Marketplace に出すもの', () => {
+  it('アイコンは、正方形で 128 px 以上の PNG', () => {
+    const icon = readFileSync(`extension/${manifest.icon}`);
+    expect(icon.subarray(1, 4).toString()).toBe('PNG');
+    const [width, height] = [icon.readUInt32BE(16), icon.readUInt32BE(20)];
+    expect(width).toBe(height);
+    expect(width).toBeGreaterThanOrEqual(128);
+  });
+
+  it('今の版の変更点が、両方の言語の変更履歴にある', () => {
+    for (const file of ['CHANGELOG.md', 'CHANGELOG.ja.md']) {
+      expect(read(file)).toContain(`## ${manifest.version}`);
+    }
+  });
+
+  it('説明の画像は、公開先からも見える場所にあり、ファイルもある', () => {
+    const base = 'https://raw.githubusercontent.com/aztechaz357/mermaid-canvas/main/';
+    for (const file of ['README.md', 'README.ja.md']) {
+      const images = [...read(file).matchAll(/!\[[^\]]+\]\(([^)]+)\)/g)].map(([, url = '']) => url);
+      expect(images.length).toBeGreaterThan(0);
+      for (const url of images) {
+        expect(url.startsWith(base), url).toBe(true);
+        expect(existsSync(url.slice(base.length)), url).toBe(true);
+      }
+    }
+  });
+
+  it('探すための語と、問い合わせ先がある', () => {
+    expect(manifest.keywords).toContain('mermaid');
+    expect(manifest.bugs.url).toMatch(/\/issues$/);
+    expect(hasJapanese(read('README.md') + read('CHANGELOG.md'))).toBe(false);
+  });
+
+  it('配るファイルに、変更履歴とアイコンと日本語の文言を含める', () => {
+    expect(manifest.files).toEqual(
+      expect.arrayContaining(['dist', 'CHANGELOG.md', manifest.icon, 'package.nls.ja.json']),
+    );
+  });
+});

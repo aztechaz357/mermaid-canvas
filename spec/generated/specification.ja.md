@@ -158,3 +158,5 @@
 | **SPEC-ARCH-001** | 層の依存は、設計書 6.2 の向きだけにする | [REQ-ARCH-01](requirements-spec.ja.md#arch) | 制約 | SA 1 | ✅ 実装済 |
 | **SPEC-ARCH-002** | つながりの抜けと食い違いを見つけたら、失敗させる | [REQ-ARCH-02](requirements-spec.ja.md#arch) | 機能 | UT 2 | ✅ 実装済 |
 | **SPEC-ARCH-003** | 要求仕様書・設計書・テスト仕様書・マトリクス・カバレッジを、1 つのサイトからたどれる | [REQ-ARCH-02](requirements-spec.ja.md#arch) | 機能 | UT 1 | ✅ 実装済 |
+| **SPEC-ARCH-004** | 配るファイルに、同梱したライブラリのライセンスの文を入れる | [REQ-ARCH-03](requirements-spec.ja.md#arch) | 制約 | ST 1 | ✅ 実装済 |
+| **SPEC-ARCH-005** | 説明に、アイコン・画面の画像・探すための語と、今の版の変更履歴をそろえる | [REQ-ARCH-03](requirements-spec.ja.md#arch) | 制約 | SA 1 | ✅ 実装済 |

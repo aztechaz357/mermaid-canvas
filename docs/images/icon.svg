@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Mermaid Canvas</title>
+  <rect width="256" height="256" rx="52" fill="#3d4da3" />
+  <g fill="none" stroke="#c9d1f5" stroke-width="14" stroke-linecap="round">
+    <path d="M40 78h56M40 112h38M40 146h56M40 180h26" />
+  </g>
+  <g fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round">
+    <path d="M174 88v18M174 166v18" />
+    <path d="M174 106l36 30-36 30-36-30z" fill="#5b6dd0" />
+    <rect x="140" y="46" width="68" height="42" rx="7" fill="#5b6dd0" />
+    <rect x="140" y="184" width="68" height="34" rx="17" fill="#5b6dd0" />
+  </g>
+</svg>

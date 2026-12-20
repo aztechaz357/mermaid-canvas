@@ -42,6 +42,10 @@ requirements:
         text:
           en: The diagram can be checked by drawing it with the real Mermaid
           ja: 本物の Mermaid で描いて確かめられる
+      - id: SPEC-SEQ-009
+        text:
+          en: Message numbers set with autonumber are shown at the start of each line and counted as Mermaid does
+          ja: autonumber で付けたメッセージの番号を、Mermaid と同じ数え方で、線の始まりに表示する
   - id: REQ-SEQ-02
     text:
       en: Operating a sequence diagram never breaks the code either

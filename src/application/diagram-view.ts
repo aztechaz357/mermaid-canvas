@@ -40,10 +40,6 @@ const HIDDEN: Readonly<Record<SequenceFeature, Text>> = {
     'Participants that appear or leave partway (create, destroy) are shown from top to bottom',
     '途中で現れる参加者（create）も、はじめから終わりまで出ます',
   ),
-  number: text(
-    'Message numbers (autonumber) are not shown',
-    'メッセージの番号（autonumber）は出ません',
-  ),
   title: text('The title is not shown', '題（title）は出ません'),
 };
 

@@ -142,6 +142,7 @@
 | **SPEC-SEQ-004** | 図からメッセージの上下の順番と、参加者の左右の順番を変えられる | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-005** | 参加者を消すと、そのメッセージも消す。メッセージを消しても、参加者とその並びは残す | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-008** | 本物の Mermaid で描いて確かめられる | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-009** | autonumber で付けたメッセージの番号を、Mermaid と同じ数え方で、線の始まりに表示する | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | IT 4、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-007** | loop などの枠とメモなど、まだ表示できないものがあれば知らせる | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | ST 1 | ✅ 実装済 |
 

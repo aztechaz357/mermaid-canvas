@@ -132,3 +132,16 @@ test('ST-SEQ-06 画像に書き出し、本物の Mermaid で確かめる', asyn
     .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBeGreaterThan(50);
 });
+
+// @verifies SPEC-SEQ-009
+test('ST-SEQ-07 autonumber の番号を出し、順番を変えると付け直す', async ({ page }) => {
+  await write(page, 'sequenceDiagram\n  autonumber\n  A->>B: 先\n  B->>A: 後');
+  const numbers = page.locator('.sequence-number');
+  await expect(numbers).toHaveText(['1', '2']);
+  await expect(page.getByRole('status')).toHaveText('');
+  await label(page, '後').click();
+  await button(page, '上へ').click();
+  await expect.poll(() => source(page)).toContain('B->>A: 後\n  A->>B: 先');
+  await expect(numbers).toHaveText(['1', '2']);
+  await expect(edges(page).filter({ hasText: '後' }).locator('.sequence-number')).toHaveText('1');
+});

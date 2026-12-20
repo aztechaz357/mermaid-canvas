@@ -4,6 +4,7 @@ import { classColors, frameRects, NODE_FILL, NODE_STROKE } from './frame-shape.t
 import { ACTOR_HEIGHT, actorPath, centerOf, cylinderPath } from './geometry.ts';
 import type { Box, EdgeRoute, FrameBox, GraphLayout, Size } from './layout-engine.ts';
 import { ARROW_HEAD, endMarks, lineStyle, middleOf, routePath } from './route-path.ts';
+import { NUMBER_RADIUS, numberFont } from './sequence-number.ts';
 import { textLines } from './text-lines.ts';
 
 export type SvgStyle = {
@@ -118,6 +119,13 @@ function writeFrame({ kind, title }: Frame, index: number, frame: FrameBox): str
   return rects.join('') + (frame.title ? writeText(title, centerOf(frame.title), NODE_FONT) : '');
 }
 
+/** 線の始まりに置く、番号の丸。 */
+function writeNumber(number: string, { x, y }: Point): string {
+  const size = numberFont(number);
+  const at = `x="${x}" y="${y + size * 0.35}" font-size="${size}"`;
+  return `<circle cx="${x}" cy="${y}" r="${NUMBER_RADIUS}" fill="${LINE}"/><text ${at} fill="#fff">${number}</text>`;
+}
+
 function writeEdge(
   edge: FlowEdge,
   route: EdgeRoute,
@@ -137,7 +145,9 @@ function writeEdge(
     [relation?.startText, route.startLabel] as const,
     [relation?.endText, route.endLabel] as const,
   ].map(([text, at]) => (text && at ? writeText(text, at, END_FONT) : ''));
-  const line = `<path d="${path}" fill="none" stroke="${LINE}" stroke-width="2"${dash}${head}/>${marks.join('')}${ends.join('')}`;
+  const [first] = route.points;
+  const badge = edge.number && first ? writeNumber(edge.number, first) : '';
+  const line = `<path d="${path}" fill="none" stroke="${LINE}" stroke-width="2"${dash}${head}/>${marks.join('')}${ends.join('')}${badge}`;
   if (!label) return line;
   const { x, y, width, height } = label;
   const border = hasBorder ? ` rx="6" stroke="${LINE}"` : '';
@@ -167,6 +177,10 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     const label = size ? labelBox(route.labelCenter ?? middleOf(route.points), size) : null;
     covered.push(...route.points.map((p) => ({ ...p, width: 0, height: 0 })));
     if (label) covered.push(label);
+    const [first] = route.points;
+    if (edge.number && first) {
+      covered.push(labelBox(first, { width: NUMBER_RADIUS * 2, height: NUMBER_RADIUS * 2 }));
+    }
     parts.push(writeEdge(edge, route, label, !graph.sequence));
   }
   for (const [i, { id, label, shape, classBox }] of graph.nodes.entries()) {

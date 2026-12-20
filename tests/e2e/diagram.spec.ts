@@ -100,3 +100,20 @@ test('ST-VIEW-08 日本語入力の変換中は図を変えず、確定すると
   await expect(node(page, 'Z漢字')).toBeVisible();
   await expect(node(page, 'Z')).toHaveCount(0);
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`ST-VIEW-09 OS の配色が ${colorScheme} でも、図の背景は白い`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.reload();
+    await expect(node(page, 'A')).toBeVisible();
+    // 透けている要素を飛ばし、図の後ろに実際に見えている色を調べる
+    const background = await page.locator('.react-flow').evaluate((start) => {
+      for (let e: Element | null = start; e; e = e.parentElement) {
+        const color = getComputedStyle(e).backgroundColor;
+        if (color !== 'rgba(0, 0, 0, 0)') return color;
+      }
+      return null;
+    });
+    expect(background).toBe('rgb(255, 255, 255)');
+  });
+}

@@ -13,10 +13,10 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 
 | Item | Total | Linked |
 |---|---|---|
-| Implemented specifications → tests | 88 | 88 |
-| Implemented specifications → code (constraints excluded) | 82 | 82 |
-| Tests → specifications | 158 | 158 |
-| Planned specifications | 1 | — |
+| Implemented specifications → tests | 90 | 90 |
+| Implemented specifications → code (constraints excluded) | 84 | 84 |
+| Tests → specifications | 161 | 161 |
+| Planned specifications | 0 | — |
 
 ## 2. Requirement → specification → code → test
 
@@ -116,7 +116,8 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-008"></a>**SPEC-VSC-008** When a diagram operation crosses with a change to the code, it is refused instead of being written at an outdated position, and the diagram returns to the current code | [hostEnd](../../src/application/document-link.ts)<br>[viewEnd](../../src/application/document-link.ts) | [UT-LINK](../../src/application/document-link.test.ts) | ✅ |
 | [REQ-VSC-02](requirements-spec.md#vsc) | <a id="spec-vsc-009"></a>**SPEC-VSC-009** SVG and PNG are saved to a chosen place with the layout on the screen | [imageFileName](../../src/application/image-file.ts)<br>[useImages](../../src/ui/use-images.tsx)<br>[saveImage](../../src/vscode/extension.ts) | [ST-VSCODE-11](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-12](../../tests/vscode/extension.spec.ts)<br>[UT-IMAGE](../../src/application/image-file.test.ts) | ✅ |
 | [REQ-VSC-02](requirements-spec.md#vsc) | <a id="spec-vsc-010"></a>**SPEC-VSC-010** A diagram drawn by the real Mermaid is shown, and can be saved as SVG and PNG | [imageFileName](../../src/application/image-file.ts)<br>[useImages](../../src/ui/use-images.tsx)<br>[saveImage](../../src/vscode/extension.ts) | [ST-VSCODE-13](../../tests/vscode/extension.spec.ts)<br>[UT-IMAGE](../../src/application/image-file.test.ts) | ✅ |
-| [REQ-VSC-03](requirements-spec.md#vsc) | <a id="spec-vsc-011"></a>**SPEC-VSC-011** Errors are underlined in the code and listed with their reason in Problems. They disappear when fixed or closed | — | — | 📝 Planned [#30](https://github.com/aztechaz357/mermaid-canvas/issues/30) |
+| [REQ-VSC-03](requirements-spec.md#vsc) | <a id="spec-vsc-011"></a>**SPEC-VSC-011** Errors are underlined in the code and listed with their reason in Problems. They disappear when fixed or closed. This works without the diagram open | [codeProblems](../../src/application/code-problems.ts)<br>[watchProblems](../../src/vscode/problems.ts) | [ST-VSCODE-19](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-20](../../tests/vscode/extension.spec.ts)<br>[UT-PROBLEMS](../../src/application/code-problems.test.ts) | ✅ |
+| [REQ-VSC-03](requirements-spec.md#vsc) | <a id="spec-vsc-012"></a>**SPEC-VSC-012** A kind of diagram that cannot be shown is reported once as information, not as an error. Nothing is reported before anything is written | [codeProblems](../../src/application/code-problems.ts) | [UT-PROBLEMS](../../src/application/code-problems.test.ts) | ✅ |
 
 ### STATE — State diagrams
 
@@ -232,6 +233,8 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-VSC-008](#spec-vsc-008) |  | ●2 |  |  |  |  | ○1 |  |  |  |
 | [SPEC-VSC-009](#spec-vsc-009) |  | ●1 |  | ●1 | ●1 |  | ○1 |  | ○2 |  |
 | [SPEC-VSC-010](#spec-vsc-010) |  | ●1 |  | ●1 | ●1 |  | ○1 |  | ○1 |  |
+| [SPEC-VSC-011](#spec-vsc-011) |  | ●1 |  |  | ●1 |  | ○1 |  | ○2 |  |
+| [SPEC-VSC-012](#spec-vsc-012) |  | ●1 |  |  |  |  | ○1 |  |  |  |
 | [SPEC-STATE-001](#spec-state-001) |  |  | ●1 |  |  |  |  | ○1 | ○2 |  |
 | [SPEC-STATE-002](#spec-state-002) |  |  | ●1 | ●1 |  |  |  | ○1 | ○2 |  |
 | [SPEC-STATE-003](#spec-state-003) | ●2 |  |  | ●1 |  |  |  | ○1 | ○3 |  |
@@ -275,6 +278,7 @@ Look up which specifications a file affects before changing it.
 | [src/adapters/mermaid-renderer.ts](../../src/adapters/mermaid-renderer.ts) | [SPEC-EXPORT-004](#spec-export-004), [SPEC-EXPORT-006](#spec-export-006), [SPEC-SEQ-008](#spec-seq-008), [SPEC-STATE-008](#spec-state-008) |
 | [src/adapters/sequence-parser.ts](../../src/adapters/sequence-parser.ts) | [SPEC-SEQ-001](#spec-seq-001) |
 | [src/adapters/state-parser.ts](../../src/adapters/state-parser.ts) | [SPEC-STATE-001](#spec-state-001), [SPEC-STATE-002](#spec-state-002) |
+| [src/application/code-problems.ts](../../src/application/code-problems.ts) | [SPEC-VSC-011](#spec-vsc-011), [SPEC-VSC-012](#spec-vsc-012) |
 | [src/application/diagram-svg.ts](../../src/application/diagram-svg.ts) | [SPEC-EXPORT-001](#spec-export-001) |
 | [src/application/diagram-view.ts](../../src/application/diagram-view.ts) | [SPEC-SEQ-007](#spec-seq-007), [SPEC-STATE-007](#spec-state-007), [SPEC-VIEW-011](#spec-view-011), [SPEC-VIEW-013](#spec-view-013) |
 | [src/application/document-link.ts](../../src/application/document-link.ts) | [SPEC-VSC-004](#spec-vsc-004), [SPEC-VSC-005](#spec-vsc-005), [SPEC-VSC-006](#spec-vsc-006), [SPEC-VSC-007](#spec-vsc-007), [SPEC-VSC-008](#spec-vsc-008) |
@@ -306,3 +310,4 @@ Look up which specifications a file affects before changing it.
 | [src/ui/use-diagram.ts](../../src/ui/use-diagram.ts) | [SPEC-EDIT-012](#spec-edit-012), [SPEC-EDIT-013](#spec-edit-013), [SPEC-SEQ-006](#spec-seq-006), [SPEC-STATE-006](#spec-state-006), [SPEC-VIEW-004](#spec-view-004), [SPEC-VIEW-011](#spec-view-011), [SPEC-VIEW-012](#spec-view-012) |
 | [src/ui/use-images.tsx](../../src/ui/use-images.tsx) | [SPEC-EXPORT-001](#spec-export-001), [SPEC-EXPORT-003](#spec-export-003), [SPEC-EXPORT-007](#spec-export-007), [SPEC-VSC-009](#spec-vsc-009), [SPEC-VSC-010](#spec-vsc-010) |
 | [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001), [SPEC-VSC-002](#spec-vsc-002), [SPEC-VSC-003](#spec-vsc-003), [SPEC-VSC-009](#spec-vsc-009), [SPEC-VSC-010](#spec-vsc-010) |
+| [src/vscode/problems.ts](../../src/vscode/problems.ts) | [SPEC-VSC-011](#spec-vsc-011) |

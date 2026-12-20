@@ -74,10 +74,13 @@ requirements:
     reason:
       en: So that the place of an error is clear even when looking only at the code
       ja: コードだけを見ているときにも、誤りの場所が分かるようにするため
-    status: planned
-    issue: 30
+    status: implemented
     specs:
       - id: SPEC-VSC-011
         text:
-          en: Errors are underlined in the code and listed with their reason in Problems. They disappear when fixed or closed
-          ja: 誤りのある場所に波線を引き、「問題」の一覧に理由を出す。直すか閉じると消す
+          en: Errors are underlined in the code and listed with their reason in Problems. They disappear when fixed or closed. This works without the diagram open
+          ja: 誤りのある場所に波線を引き、「問題」の一覧に理由を出す。直すか閉じると消す。図を開いていなくても働く
+      - id: SPEC-VSC-012
+        text:
+          en: A kind of diagram that cannot be shown is reported once as information, not as an error. Nothing is reported before anything is written
+          ja: 図にできない種類の本文は、誤りとはせず、情報として 1 つだけ知らせる。何も書いていない本文には何も出さない

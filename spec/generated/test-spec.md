@@ -12,9 +12,9 @@ Every test. Each name gives the condition and the expected result; the steps are
 
 | ID prefix | Level | What it checks | Tests |
 |---|---|---|---|
-| `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 71 |
+| `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 77 |
 | `IT-` | Component integration tests | Behavior together with the real Mermaid and dagre. Run with Vitest | 101 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 109 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 111 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 12 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -34,6 +34,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | UT-PAGELANG | **Switching the language of the documents**<br>• An English page leads to the Japanese version of the same page<br>• A Japanese page leads back, and links between documents stay in the same language | [SPEC-LANG-004](traceability-matrix.md#spec-lang-004) | [pages.test.ts](../../tests/trace/pages.test.ts) |
 | UT-PATH | **Turning a polyline into a line with rounded corners**<br>• Two points give a straight line<br>• Points in between become control points of the curve<br>• Empty when there are no points | [SPEC-VIEW-008](traceability-matrix.md#spec-view-008) | [route-path.test.ts](../../src/application/route-path.test.ts) |
 | UT-PLACE | **Placing nodes at set positions**<br>• Without set positions, keeps the automatic layout<br>• Only nodes with a set position move, and unrelated arrows do not change<br>• Arrows of a moved node join the edges of both nodes, with text at the middle of the line<br>• Keeps the shape of the line when both ends moved by the same amount<br>• With a diamond, stops at its edge, not at its bounding box<br>• With a circle, stops at its edge, not at its bounding box<br>• Arrows between the same pair do not overlap even in opposite directions<br>• Placing nodes exactly on top of each other gives no invalid numbers | [SPEC-MOVE-002](traceability-matrix.md#spec-move-002)<br>[SPEC-MOVE-003](traceability-matrix.md#spec-move-003) | [placement.test.ts](../../src/application/placement.test.ts) |
+| UT-PROBLEMS | **Errors shown in the code**<br>• Reports nothing for correct code<br>• Returns the place of an error as line and column<br>• Positions do not shift in CRLF files<br>• Checks repeated with different values<br>• Reports nothing before anything is written: …<br>• Reports a kind of diagram it cannot show (…) only once, and not as an error | [SPEC-VSC-011](traceability-matrix.md#spec-vsc-011)<br>[SPEC-VSC-012](traceability-matrix.md#spec-vsc-012) | [code-problems.test.ts](../../src/application/code-problems.test.ts) |
 | UT-SQLAYOUT | **Layout of sequence diagrams**<br>• Places participants in order from the left without overlapping<br>• Places messages in order from the top without overlapping text<br>• Long text fits between the lines at both ends<br>• Draws the vertical lines and the kinds of line in the SVG | [SPEC-SEQ-002](traceability-matrix.md#spec-seq-002) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | UT-SVG | **SVG as seen on the screen**<br>• Uses a size that just fits the diagram, with a margin<br>• Includes lines and text that stick out<br>• Uses whole-number sizes that cut nothing off, even at fractional positions<br>• Draws each shape in its own way<br>• Writes symbols so that they do not break the file<br>• Removes characters that cannot be written in XML<br>• Writes line breaks as separate lines<br>• Adds arrowheads and dashed lines<br>• Without nodes, the diagram still has a size | [SPEC-EXPORT-001](traceability-matrix.md#spec-export-001) | [diagram-svg.test.ts](../../src/application/diagram-svg.test.ts) |
 | UT-TRACE | **Checking the links between requirements, specifications and tests**<br>• Says nothing when everything is in place<br>• Finds …<br>• Finds repeated numbers in browser tests<br>• Asks for neither code nor tests for specifications that are not built yet<br>• Asks for no code tag for constraints<br>• Links a tag to the declaration right after it | [SPEC-ARCH-002](traceability-matrix.md#spec-arch-002) | [trace.test.ts](../../tests/trace/trace.test.ts) |
@@ -188,6 +189,8 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-VSCODE-16 | Sequence diagrams open on the right too, and changes in the diagram reach the code | [SPEC-SEQ-001](traceability-matrix.md#spec-seq-001)<br>[SPEC-SEQ-003](traceability-matrix.md#spec-seq-003) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-17 | Commands and the diagram are both in Japanese | [SPEC-LANG-001](traceability-matrix.md#spec-lang-001) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-18 | The distributed file includes the license texts of the libraries in it | [SPEC-ARCH-004](traceability-matrix.md#spec-arch-004) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-19 | The code is underlined and Problems shows the reason, and both disappear when fixed | [SPEC-VSC-011](traceability-matrix.md#spec-vsc-011) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-20 | Closing the file also clears it from Problems | [SPEC-VSC-011](traceability-matrix.md#spec-vsc-011) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## Static checks (SA)
 

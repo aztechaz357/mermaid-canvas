@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.2.0
+
+- Errors are underlined in the code and listed in Problems, even when the diagram is not open
+- Code for a kind of diagram that cannot be shown is reported as information
+
 ## 0.1.0
 
 The first release.

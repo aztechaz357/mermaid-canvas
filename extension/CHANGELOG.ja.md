@@ -2,6 +2,11 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.2.0
+
+- 本文の誤りに波線を引き、「問題」の一覧に理由を出す。図を開いていなくても働く
+- 図にできない種類の本文は、情報として知らせる
+
 ## 0.1.0
 
 はじめての公開です。

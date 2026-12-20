@@ -113,7 +113,8 @@
 | **SPEC-VSC-008** | 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | UT 1 | ✅ 実装済 |
 | **SPEC-VSC-009** | 見えている配置のまま、SVG と PNG を選んだ場所に保存する | [REQ-VSC-02](requirements-spec.ja.md#vsc) | 機能 | UT 1、ST 2 | ✅ 実装済 |
 | **SPEC-VSC-010** | 本物の Mermaid で描いた図を表示し、SVG と PNG で保存する | [REQ-VSC-02](requirements-spec.ja.md#vsc) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-VSC-011** | 誤りのある場所に波線を引き、「問題」の一覧に理由を出す。直すか閉じると消す | [REQ-VSC-03](requirements-spec.ja.md#vsc) | 機能 | — | 📝 計画 [#30](https://github.com/aztechaz357/mermaid-canvas/issues/30) |
+| **SPEC-VSC-011** | 誤りのある場所に波線を引き、「問題」の一覧に理由を出す。直すか閉じると消す。図を開いていなくても働く | [REQ-VSC-03](requirements-spec.ja.md#vsc) | 機能 | UT 1、ST 2 | ✅ 実装済 |
+| **SPEC-VSC-012** | 図にできない種類の本文は、誤りとはせず、情報として 1 つだけ知らせる。何も書いていない本文には何も出さない | [REQ-VSC-03](requirements-spec.ja.md#vsc) | 機能 | UT 1 | ✅ 実装済 |
 
 ## STATE — 状態遷移図
 

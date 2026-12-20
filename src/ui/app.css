@@ -1,0 +1,105 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: #1f2430;
+  background: #fff;
+  font-family: system-ui, "Segoe UI", "Yu Gothic UI", "Hiragino Sans", sans-serif;
+  font-size: 14px;
+}
+
+main {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(280px, 2fr) 3fr;
+  height: 100vh;
+}
+
+main > section {
+  min-width: 0;
+  min-height: 0;
+}
+
+section[data-stale] {
+  border-left: 1px solid #d5d9e0;
+}
+
+section[data-stale="true"] .react-flow__viewport {
+  opacity: 0.35;
+}
+
+footer {
+  grid-column: 1 / -1;
+  max-height: 20vh;
+  overflow: auto;
+  border-top: 1px solid #d5d9e0;
+  background: #f6f7f9;
+}
+
+footer p {
+  margin: 6px 12px;
+  white-space: pre-wrap;
+}
+
+.code-editor,
+.code-editor .cm-editor {
+  height: 100%;
+}
+
+.shape {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  line-height: 20px;
+  text-align: center;
+  white-space: pre;
+}
+
+.shape-rectangle,
+.shape-rounded,
+.shape-other {
+  border: 1.5px solid #4a5bb0;
+  background: #eef0fb;
+}
+
+.shape-rounded {
+  border-radius: 12px;
+}
+
+.shape-other {
+  border-style: dashed;
+}
+
+.shape svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.shape polygon {
+  fill: #eef0fb;
+  stroke: #4a5bb0;
+  stroke-width: 1.5;
+}
+
+.shape span {
+  position: relative;
+}
+
+.react-flow {
+  --xy-edge-stroke: #555d70;
+  --xy-edge-stroke-selected: #555d70;
+}
+
+.react-flow__edge-text {
+  font-size: 13px;
+}
+
+.shape .react-flow__handle {
+  visibility: hidden;
+}

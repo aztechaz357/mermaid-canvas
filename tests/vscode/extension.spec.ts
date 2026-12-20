@@ -277,9 +277,7 @@ test.describe('状態遷移図', () => {
 
   // @verifies SPEC-STATE-001 SPEC-STATE-003
   test('ST-VSCODE-15 状態遷移図も右に開き、図で変えるとコードに反映される', async ({ vscode }) => {
-    await expect(vscode.diagram.getByRole('button', { name: 'Add a state' })).toBeVisible({
-      timeout: 30_000,
-    });
+    await vscode.waitForDiagram('Add a state');
     await expect(node(vscode, 'root_start')).toBeVisible();
     await rename(vscode, 'A', '待機中');
     await expectSaved(vscode, 'stateDiagram-v2\n  [*] --> A\n  A : 待機中\n  A --> B : 開始\n');
@@ -293,9 +291,7 @@ test.describe('シーケンス図', () => {
   test('ST-VSCODE-16 シーケンス図も右に開き、図で変えるとコードに反映される', async ({
     vscode,
   }) => {
-    await expect(vscode.diagram.getByRole('button', { name: 'Add a participant' })).toBeVisible({
-      timeout: 30_000,
-    });
+    await vscode.waitForDiagram('Add a participant');
     await rename(vscode, 'A', '画面');
     await expectSaved(vscode, 'sequenceDiagram\n  A->>B: 開始\n  participant A as 画面\n');
   });
@@ -321,9 +317,7 @@ test.describe('表示言語が日本語', () => {
   // @verifies SPEC-LANG-001
   test('ST-VSCODE-17 コマンドも図の画面も、日本語で出る', async ({ vscode }) => {
     const { page, diagram } = vscode;
-    await expect(diagram.getByRole('button', { name: '四角のノードを足す' })).toBeVisible({
-      timeout: 30_000,
-    });
+    await vscode.waitForDiagram('四角のノードを足す');
     await expect(diagram.locator('html')).toHaveAttribute('lang', 'ja');
     await expect(page.getByRole('button', { name: '図を横に開く' })).toBeVisible();
   });

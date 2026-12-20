@@ -132,13 +132,31 @@ async function openBeside(
   const { executeCommand } = vscode.commands;
   const open = (viewColumn: vscode.ViewColumn, keepsFocus: boolean) =>
     executeCommand('vscode.openWith', uri, viewType, { viewColumn, preserveFocus: keepsFocus });
-  const before = vscode.window.tabGroups.all.length;
-  await open(columnFor(uri, viewType, from), preserveFocus);
-  if (viewType !== VIEW_TYPE || vscode.window.tabGroups.all.length <= before) return;
-  // 図のために増えた列には、ほかのファイルを開かせない。固定できるのは、今使っている列だけ
-  await open(columnFor(uri, viewType, from), false);
-  await executeCommand('workbench.action.lockEditorGroup');
-  if (preserveFocus) await executeCommand('workbench.action.focusPreviousGroup');
+  const { tabGroups } = vscode.window;
+  const column = columnFor(uri, viewType, from);
+  // 図のために列を増やすときは、ほかのファイルを開かせないように固定する
+  const isNewColumn =
+    viewType === VIEW_TYPE && !tabGroups.all.some((group) => group.viewColumn === column);
+  if (!isNewColumn) {
+    await open(column, preserveFocus);
+  } else if (!preserveFocus) {
+    await open(column, false);
+    await executeCommand('workbench.action.lockEditorGroup');
+  } else if (tabGroups.activeTabGroup.viewColumn !== from.viewColumn) {
+    // 固定できるのは使っている列だけ。ほかの列を使っているなら、そちらの邪魔をしない
+    await open(column, true);
+  } else {
+    // 図の画面は、読み込みが終わったときにもカーソルを取ることがあり、コードに戻せなくなる。
+    // 先に空の列を固定し、コードに戻ってから開いて、図の画面には一度もカーソルを渡さない
+    await executeCommand('workbench.action.newGroupRight');
+    await executeCommand('workbench.action.lockEditorGroup');
+    await executeCommand('workbench.action.focusLeftGroup');
+    await open(column, true);
+    // 空の列に開くと、カーソルを渡さなくても、その列が使用中になる
+    if (tabGroups.activeTabGroup.viewColumn === column) {
+      await executeCommand('workbench.action.focusLeftGroup');
+    }
+  }
 }
 
 // @trace SPEC-VSC-001 SPEC-VSC-002 SPEC-VSC-003

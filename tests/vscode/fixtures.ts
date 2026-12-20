@@ -32,8 +32,8 @@ export type Workbench = {
   readonly saved: () => string;
   /** 同じフォルダのファイル。なければ `null` */
   readonly read: (name: string) => Buffer | null;
-  /** 図が自動で開くのを待つ */
-  readonly waitForDiagram: () => Promise<void>;
+  /** 図が自動で開き、カーソルがコードに戻るのを待つ。`button` は、その図の画面にあるボタン */
+  readonly waitForDiagram: (button?: string) => Promise<void>;
 };
 
 type Options = {
@@ -104,10 +104,15 @@ export const test = base.extend<Options & { vscode: Workbench }>({
           const path = join(root, 'work', name);
           return existsSync(path) ? readFileSync(path) : null;
         },
-        waitForDiagram: async () => {
-          await expect(diagram.getByRole('button', { name: 'Add a rectangle node' })).toBeVisible({
+        waitForDiagram: async (button = 'Add a rectangle node') => {
+          await expect(diagram.getByRole('button', { name: button })).toBeVisible({
             timeout: 30_000,
           });
+          // 図の列を固定する間、カーソルは図の側に移る。コードに戻る前に入力すると、反対側に入ってしまう
+          await expect(page.locator('.editor-group-container.locked')).toHaveCount(1);
+          await expect(page.locator('.editor-group-container').first()).toHaveClass(
+            /(^| )active( |$)/,
+          );
         },
       });
     } finally {

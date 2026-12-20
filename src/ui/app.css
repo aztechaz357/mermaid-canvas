@@ -171,3 +171,19 @@ main .react-flow {
   resize: none;
   field-sizing: content;
 }
+
+.edge-label-field {
+  position: absolute;
+  z-index: 1;
+  width: 120px;
+  pointer-events: all;
+}
+
+.react-flow__edge {
+  cursor: pointer;
+}
+
+.react-flow__edge:hover .react-flow__edge-path {
+  stroke: #4a5bb0;
+  stroke-width: 2;
+}

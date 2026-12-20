@@ -12,6 +12,7 @@ import {
 import './app.css';
 import { CodeEditor, type CodeEditorHandle } from './CodeEditor.tsx';
 import { Diagram } from './Diagram.tsx';
+import type { LabelTarget } from './label-editing.ts';
 import { measureGraph } from './measure.ts';
 
 /** 入力がこの時間止まったら、図を作り直す。配置は 300 ノードで 0.2 秒ほどかかる。 */
@@ -26,6 +27,12 @@ const EXAMPLE = `flowchart TD
   C --> B
   B -->|いいえ| D[完了]
 `;
+
+function labelOperation({ kind, id }: LabelTarget, label: string): GraphOperation {
+  return kind === 'node'
+    ? { kind: 'renameLabel', nodeId: id, label }
+    : { kind: 'relabelEdge', edgeId: id, label };
+}
 
 type Props = { readonly parser: DiagramParser; readonly layoutEngine: LayoutEngine };
 
@@ -78,10 +85,11 @@ export function App({ parser, layoutEngine }: Props) {
     },
     [current, update],
   );
-  const canRename = useCallback(
-    (nodeId: string) => {
-      const label = current.view.graph.nodes.find((n) => n.id === nodeId)?.label ?? '';
-      const result = plan({ kind: 'renameLabel', nodeId, label });
+  const canEditLabel = useCallback(
+    (target: LabelTarget) => {
+      const { nodes, edges } = current.view.graph;
+      const shown = [...(target.kind === 'node' ? nodes : edges)].find((e) => e.id === target.id);
+      const result = plan(labelOperation(target, shown?.label ?? ''));
       if (result.ok) setNotice(null);
       else refuse(result.reason);
       return result.ok;
@@ -104,9 +112,9 @@ export function App({ parser, layoutEngine }: Props) {
     },
     [plan, refuse, update],
   );
-  const rename = useCallback(
-    (nodeId: string, label: string) => {
-      run({ kind: 'renameLabel', nodeId, label });
+  const editLabel = useCallback(
+    (target: LabelTarget, label: string) => {
+      run(labelOperation(target, label));
     },
     [run],
   );
@@ -144,8 +152,8 @@ export function App({ parser, layoutEngine }: Props) {
         <Diagram
           graph={graph}
           layout={layout}
-          canRename={canRename}
-          onRename={rename}
+          canEditLabel={canEditLabel}
+          onEditLabel={editLabel}
           onAdd={addNode}
           onConnect={(from, to) => run({ kind: 'connect', from, to })}
         />

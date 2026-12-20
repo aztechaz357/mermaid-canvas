@@ -43,6 +43,7 @@ export type FlowEdge = {
   readonly to: string;
   readonly label: string;
   readonly kind: EdgeKind;
+  readonly labelPlace: LabelPlace;
   /** 矢印の部分。矢印のラベルを含み、前後の空白を含まない */
   readonly arrowRange: Range;
 };

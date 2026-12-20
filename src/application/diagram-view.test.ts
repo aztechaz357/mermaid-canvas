@@ -75,6 +75,7 @@ describe('UT-NOTE まだ正確に表示できない要素', () => {
           to: 'A',
           label: '',
           kind: 'other',
+          labelPlace: { kind: 'absent', insertAt: 1 },
           arrowRange: { start: 0, end: 1 },
         },
       ],

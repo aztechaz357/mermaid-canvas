@@ -1,4 +1,4 @@
-import type { FlowGraph, FlowNode, NodeShape } from './graph.ts';
+import type { FlowEdge, FlowGraph, FlowNode, NodeShape, Range } from './graph.ts';
 import { encodeLabel, normalizeLabel } from './label.ts';
 import type { TextEdit } from './text-edit.ts';
 
@@ -12,6 +12,8 @@ export type GraphOperation =
       readonly label: string;
       readonly shape: WritableShape;
     }
+  /** 矢印のラベルを変える。空なら消す */
+  | { readonly kind: 'relabelEdge'; readonly edgeId: string; readonly label: string }
   | { readonly kind: 'connect'; readonly from: string; readonly to: string };
 
 /** GUI から足せる形。 */
@@ -46,6 +48,37 @@ function renameLabel(source: string, node: FlowNode, written: string): EditPlan 
     const at = place.insertAt;
     return accept({ range: { start: at, end: at }, insert: `[${encodeLabel(label, false)}]` });
   }
+  const quoted = source[place.range.start] === '"';
+  return accept({ range: place.range, insert: encodeLabel(label, quoted) });
+}
+
+/** `-->|文字|` や `-- 文字 -->` から、文字を取り除く。 */
+function removeEdgeLabel(source: string, edge: FlowEdge, label: Range): EditPlan {
+  const { start, end } = edge.arrowRange;
+  const before = source.slice(start, label.start);
+  const after = source.slice(label.end, end);
+  const piped = /\s*\|\s*$/.exec(before);
+  if (piped && /^\s*\|$/.test(after)) {
+    return accept({ range: { start: start + piped.index, end }, insert: '' });
+  }
+  // `-- 文字 -->` は、後ろの部分だけで矢印になる
+  if (edge.kind === 'arrow' && /^--\s*$/.test(before) && /^\s*-{2,}>$/.test(after)) {
+    const arrowStart = end - after.trimStart().length;
+    return accept({ range: { start, end: arrowStart }, insert: '' });
+  }
+  return refuse('この書き方の矢印の文字は、コードで消してください');
+}
+
+function relabelEdge(source: string, edge: FlowEdge, written: string): EditPlan {
+  const place = edge.labelPlace;
+  if (place.kind === 'locked') return refuse(place.reason);
+  const label = normalizeLabel(written);
+  if (label === edge.label) return accept();
+  if (place.kind === 'absent') {
+    const at = place.insertAt;
+    return accept({ range: { start: at, end: at }, insert: `|${encodeLabel(label, false)}|` });
+  }
+  if (label === '') return removeEdgeLabel(source, edge, place.range);
   const quoted = source[place.range.start] === '"';
   return accept({ range: place.range, insert: encodeLabel(label, quoted) });
 }
@@ -105,6 +138,10 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
     }
     case 'addNode':
       return addNode(source, graph, op);
+    case 'relabelEdge': {
+      const edge = graph.edges.find((e) => e.id === op.edgeId);
+      return edge ? relabelEdge(source, edge, op.label) : refuse('矢印が本文にありません');
+    }
     case 'connect':
       return connect(source, graph, op.from, op.to);
   }

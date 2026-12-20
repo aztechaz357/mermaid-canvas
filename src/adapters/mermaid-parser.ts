@@ -53,6 +53,26 @@ function toPlainLabel(text: string): string {
 
 const HTML_TAG = /<(?!br\s*\/?>)[a-z/!][^>]*>/i;
 
+function lockedLabel(type: string, text: string): LabelPlace | null {
+  if (type === 'markdown') {
+    return { kind: 'locked', reason: 'Markdown のラベルは、コードで変えてください' };
+  }
+  if (HTML_TAG.test(text)) {
+    return { kind: 'locked', reason: 'HTML を含むラベルは、コードで変えてください' };
+  }
+  return null;
+}
+
+function toEdgeLabelPlace(link: Link, text: string, arrow: Range, shared: boolean): LabelPlace {
+  if (shared) {
+    return { kind: 'locked', reason: '& でまとめた矢印の文字は、コードで変えてください' };
+  }
+  if (!link.label) return { kind: 'absent', insertAt: arrow.end };
+  return (
+    lockedLabel(link.label.type, text) ?? { kind: 'written', range: copyRange(link.label.range) }
+  );
+}
+
 function toLabelPlace(written: readonly Mention[], vertexText: string): LabelPlace {
   const [first] = written;
   if (!first) return { kind: 'locked', reason: 'このノードの書かれた場所が分かりません' };
@@ -61,13 +81,7 @@ function toLabelPlace(written: readonly Mention[], vertexText: string): LabelPla
   }
   const label = written.findLast((m) => m.label)?.label;
   if (!label) return { kind: 'absent', insertAt: first.nameRange.end };
-  if (label.type === 'markdown') {
-    return { kind: 'locked', reason: 'Markdown のラベルは、コードで変えてください' };
-  }
-  if (HTML_TAG.test(vertexText)) {
-    return { kind: 'locked', reason: 'HTML を含むラベルは、コードで変えてください' };
-  }
-  return { kind: 'written', range: copyRange(label.range) };
+  return lockedLabel(label.type, vertexText) ?? { kind: 'written', range: copyRange(label.range) };
 }
 
 function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
@@ -76,6 +90,12 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
   for (const item of chainItems(ast.children)) {
     if (item.type === 'Edge') links.set(item.id, item);
     else mentions.set(item.name, [...(mentions.get(item.name) ?? []), item]);
+  }
+
+  /** 同じ場所に書かれた矢印の数。`A --> B & C` なら 2 */
+  const linksAt = new Map<number, number>();
+  for (const { linkRange } of links.values()) {
+    linksAt.set(linkRange.start, (linksAt.get(linkRange.start) ?? 0) + 1);
   }
 
   // サブグラフを矢印でつなぐと、Mermaid はノードの一覧にも入れる
@@ -100,6 +120,8 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
   const edges = model.edges.flatMap((e): FlowEdge[] => {
     const link = links.get(e.ast);
     if (!link) return [];
+    const arrowRange = trimRange(source, link.linkRange);
+    const shared = (linksAt.get(link.linkRange.start) ?? 0) > 1;
     return [
       {
         id: e.ast,
@@ -107,7 +129,8 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
         to: e.end,
         label: toPlainLabel(e.text),
         kind: e.type === 'arrow_point' && e.stroke === 'normal' ? 'arrow' : 'other',
-        arrowRange: trimRange(source, link.linkRange),
+        labelPlace: toEdgeLabelPlace(link, e.text, arrowRange, shared),
+        arrowRange,
       },
     ];
   });

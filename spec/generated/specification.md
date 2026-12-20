@@ -173,6 +173,16 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-LANG-004** | The document site opens in English, and every page has a link to the same page in the other language | [REQ-LANG-02](requirements-spec.md#lang) | Functional | UT 1 | ✅ Implemented |
 | **SPEC-LANG-005** | The traceability check fails if a requirement, specification, test name or handwritten document is missing in either language | [REQ-LANG-02](requirements-spec.md#lang) | Functional | UT 1 | ✅ Implemented |
 
+## GROUP — Frames of flowcharts and state diagrams
+
+| Specification | Content | Requirement | Kind | Verified by | Status |
+|---|---|---|---|---|---|
+| **SPEC-GROUP-001** | When a frame is selected, nodes and states are added inside it | [REQ-GROUP-01](requirements-spec.md#group) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-GROUP-002** | Any number of selected nodes or states can be wrapped in a new frame, also inside another frame | [REQ-GROUP-01](requirements-spec.md#group) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-GROUP-003** | Only the frame can be removed. What is inside stays | [REQ-GROUP-01](requirements-spec.md#group) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-GROUP-004** | The title of a frame can be changed in the diagram | [REQ-GROUP-01](requirements-spec.md#group) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-GROUP-005** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-GROUP-02](requirements-spec.md#group) | Functional | IT 1, ST 1 | ✅ Implemented |
+
 ## ARCH — Structure and development
 
 | Specification | Content | Requirement | Kind | Verified by | Status |

@@ -173,6 +173,16 @@
 | **SPEC-LANG-004** | 文書のサイトは英語で開き、どのページにも、もう一方の言語の同じページへのリンクがある | [REQ-LANG-02](requirements-spec.ja.md#lang) | 機能 | UT 1 | ✅ 実装済 |
 | **SPEC-LANG-005** | 要求・仕様・テストの名前と、手で書く文書の、片方の言語が欠けていたら、つながりの検査を失敗させる | [REQ-LANG-02](requirements-spec.ja.md#lang) | 機能 | UT 1 | ✅ 実装済 |
 
+## GROUP — フローチャートと状態遷移図の枠
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-GROUP-001** | 枠を選んでいるときは、ノードや状態をその枠の中に足す | [REQ-GROUP-01](requirements-spec.ja.md#group) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-GROUP-002** | 選んだノードや状態を、いくつでも、新しい枠で囲める。枠の中でも同じように囲める | [REQ-GROUP-01](requirements-spec.ja.md#group) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-GROUP-003** | 枠だけを外せる。中身は残る | [REQ-GROUP-01](requirements-spec.ja.md#group) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-GROUP-004** | 枠の題を、図から変えられる | [REQ-GROUP-01](requirements-spec.ja.md#group) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-GROUP-005** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-GROUP-02](requirements-spec.ja.md#group) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+
 ## ARCH — 構造と開発
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |

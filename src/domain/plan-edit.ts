@@ -10,6 +10,7 @@ import type {
   Range,
   Relation,
 } from './graph.ts';
+import { addInside, planGroupEdit } from './group-edit.ts';
 import { encodeLabel, normalizeLabel } from './label.ts';
 import { planRemoval } from './remove.ts';
 import { planSequenceEdit } from './sequence-edit.ts';
@@ -28,6 +29,16 @@ export type GraphOperation =
       readonly nodeId: string;
       readonly label: string;
       readonly shape: AddableShape;
+      /** 中に足す枠の ID。なければ、いちばん外側に足す */
+      readonly parent?: string;
+    }
+  /** 選んだノードを、新しい枠で囲む */
+  | {
+      readonly kind: 'wrapNodes';
+      readonly nodeIds: readonly string[];
+      /** `newNodeId` で決めた ID */
+      readonly frameId: string;
+      readonly title: string;
     }
   /** 矢印のラベルを変える。空なら消す */
   | { readonly kind: 'relabelEdge'; readonly edgeId: string; readonly label: string }
@@ -158,7 +169,7 @@ function append(source: string, graph: FlowGraph, statement: string): EditPlan {
 function addNode(
   source: string,
   graph: FlowGraph,
-  { nodeId, label: written, shape }: Extract<GraphOperation, { kind: 'addNode' }>,
+  { nodeId, label: written, shape, parent }: Extract<GraphOperation, { kind: 'addNode' }>,
 ): EditPlan {
   if ([...graph.nodes, ...graph.frames].some(({ id }) => id === nodeId)) {
     return refuse(text(`The ID ${nodeId} is already used`, `ID ${nodeId} は、もう使われています`));
@@ -170,7 +181,10 @@ function addNode(
       text('This shape cannot be added to a flowchart', 'フローチャートには、この形を足せません'),
     );
   const [open, close] = BRACKETS[shape];
-  return append(source, graph, nodeId + open + encodeLabel(label, false) + close);
+  const line = nodeId + open + encodeLabel(label, false) + close;
+  return parent === undefined
+    ? append(source, graph, line)
+    : addInside(source, graph, parent, line);
 }
 
 function connect(source: string, graph: FlowGraph, from: string, to: string): EditPlan {
@@ -255,10 +269,12 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
       return connect(source, graph, op.from, op.to);
     case 'setRelation':
       return refuse(ONLY_RELATIONS);
-    case 'wrapMessages':
-    case 'splitFrame':
+    case 'wrapNodes':
     case 'removeFrame':
     case 'relabelFrame':
+      return planGroupEdit(source, graph, op);
+    case 'wrapMessages':
+    case 'splitFrame':
     case 'setActivation':
     case 'moveMessage':
     case 'moveParticipant':

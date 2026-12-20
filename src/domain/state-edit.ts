@@ -8,6 +8,7 @@ import {
   START_ID,
   type StateDetails,
 } from './graph.ts';
+import { addInside, planGroupEdit } from './group-edit.ts';
 import { encodeStateLabel, normalizeLabel } from './label.ts';
 import type { EditPlan, GraphOperation } from './plan-edit.ts';
 import { rewriteTargets } from './remove.ts';
@@ -174,7 +175,10 @@ export function planStateEdit(
         return refuse(
           text(`The ID ${op.nodeId} is already used`, `ID ${op.nodeId} は、もう使われています`),
         );
-      return append(source, graph, `${op.nodeId} : ${encodeStateLabel(label)}`);
+      const line = `${op.nodeId} : ${encodeStateLabel(label)}`;
+      return op.parent === undefined
+        ? append(source, graph, line)
+        : addInside(source, graph, op.parent, line);
     }
     case 'connect':
       return connect(source, graph, op.from, op.to);
@@ -191,10 +195,12 @@ export function planStateEdit(
       return refuse(ONLY_RELATIONS);
     case 'resetPositions':
       return accept();
-    case 'wrapMessages':
-    case 'splitFrame':
+    case 'wrapNodes':
     case 'removeFrame':
     case 'relabelFrame':
+      return planGroupEdit(source, graph, op);
+    case 'wrapMessages':
+    case 'splitFrame':
     case 'setActivation':
     case 'moveMessage':
     case 'moveParticipant':

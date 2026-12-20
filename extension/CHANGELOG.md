@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.7.0
+
+- Subgraphs and nested states can be made from the diagram: select nodes or states and click **Wrap in a frame**
+- Select a frame by its title to add nodes inside it, change its title with a double-click, or remove only the frame
+
 ## 0.6.0
 
 - Sequence diagrams show frames such as `alt`, `opt`, `loop` and `par`, with their conditions and dividers, and the background color of `rect`

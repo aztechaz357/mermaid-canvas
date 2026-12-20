@@ -15,6 +15,7 @@ import type {
   FlowNode,
   FlowStatement,
   Frame,
+  FramePlace,
   LabelPlace,
   NodeMention,
   NodePosition,
@@ -23,9 +24,10 @@ import type {
   PositionBlock,
   Range,
 } from '../domain/graph.ts';
+import { newNodeId } from '../domain/plan-edit.ts';
 import { text } from '../domain/text.ts';
 import { parseClassDiagram } from './class-parser.ts';
-import { copyRange, lockedLabel, toPlainLabel } from './mermaid-text.ts';
+import { copyRange, framePlace, lockedLabel, toPlainLabel } from './mermaid-text.ts';
 import { parseSequenceDiagram } from './sequence-parser.ts';
 import { parseStateDiagram } from './state-parser.ts';
 
@@ -213,8 +215,35 @@ function toStatements(
   });
 }
 
+type Subgraph = Extract<Statement, { type: 'Subgraph' }>;
+
+function subgraphsIn(statements: readonly Statement[]): Subgraph[] {
+  return statements.flatMap((s) => (s.type === 'Subgraph' ? [s, ...subgraphsIn(s.children)] : []));
+}
+
+/** サブグラフの書き方。ID がなければ、題を変えるときに付ける。 */
+function toPlace(source: string, { name, title, range, children }: Subgraph): FramePlace | null {
+  const open = /^subgraph(?:"[^"]*"|[^\n;"])*/i;
+  const place = framePlace(source, range, open, 'end', children);
+  if (!place) return null;
+  const id = /^subGraph\d+$/.test(name) ? newNodeId(source) : name;
+  if (!title) {
+    const at = place.header.end;
+    return {
+      ...place,
+      title: { kind: 'place', range: { start: at, end: at }, before: ` ${id}[`, after: ']' },
+    };
+  }
+  const locked = lockedLabel(title.type === 'markdown' || /^["\s]*`/.test(title.text), title.text);
+  if (locked?.kind === 'locked') return { ...place, title: locked };
+  const isOnlyTitle = /^subgraph\s+$/i.test(source.slice(range.start, title.range.start));
+  const [before, after] = isOnlyTitle ? [`${id}[`, ']'] : ['', ''];
+  return { ...place, title: { kind: 'place', range: copyRange(title.range), before, after } };
+}
+
 /** 同じものが 2 つの枠に書かれていたら、Mermaid と同じく、先に閉じた枠に入れる。 */
-function toFrames({ subgraphs }: FlowParseResult['model']): Frame[] {
+function toFrames(source: string, { model: { subgraphs }, ast }: FlowParseResult): Frame[] {
+  const written = Map.groupBy(subgraphsIn(ast.children), (s) => s.name);
   const ids = new Set(subgraphs.map((s) => s.id));
   const parents = new Map<string, string>();
   const isInside = (id: string, outer: string) => {
@@ -227,16 +256,19 @@ function toFrames({ subgraphs }: FlowParseResult['model']): Frame[] {
     for (const member of nodes)
       if (!ids.has(member) || !isInside(id, member)) parents.set(member, id);
   return outerFirst(
-    subgraphs.map(
-      ({ id, title, dir, nodes }): Frame => ({
+    subgraphs.map(({ id, title, dir, nodes }): Frame => {
+      const [block, ...others] = written.get(id) ?? [];
+      const place = block && others.length === 0 && toPlace(source, block);
+      return {
         id,
         kind: 'subgraph',
         title: toPlainLabel(title),
         parent: parents.get(id) ?? null,
         nodeIds: [...new Set(nodes)].filter((n) => !ids.has(n) && parents.get(n) === id),
         direction: dir === undefined ? null : toDirection(dir.toUpperCase()),
-      }),
-    ),
+        ...(place ? { place } : {}),
+      };
+    }),
   );
 }
 
@@ -305,7 +337,7 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
     direction: toDirection(model.direction),
     nodes,
     edges,
-    frames: toFrames(model),
+    frames: toFrames(source, { model, ast } as FlowParseResult),
     statements: toStatements(source, ast.children, null),
     lastStatement: lastStatement ? copyRange(lastStatement.range) : null,
     header: header ? copyRange(header.range) : null,

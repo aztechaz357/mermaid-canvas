@@ -29,6 +29,26 @@ export function wholeLine(source: string, statement: Range): Range | null {
   return before && after ? { start: before.index, end: statement.end + after[0].length } : null;
 }
 
+/** 枠の始まりや終わりの行を消し、`body` の字下げを `depth` だけ戻す。 */
+export function removeLines(
+  source: string,
+  lines: readonly Range[],
+  body: Range,
+  depth: number,
+): TextEdit[] {
+  const deletions = lines.map((range) => deleteStatement(source, range));
+  const inside = source.slice(body.start, body.end);
+  const shifts = [...inside.matchAll(/\n([ \t]*)(?=[^\s])/g)].flatMap(
+    ({ index, 1: space = '' }) => {
+      const start = body.start + index + 1;
+      const range = { start, end: start + Math.min(depth, space.length) };
+      const isGone = deletions.some((d) => range.start < d.range.end && d.range.start < range.end);
+      return isGone || range.end === range.start ? [] : [{ range, insert: '' }];
+    },
+  );
+  return [...deletions, ...shifts];
+}
+
 /** 文を消す。その行にほかの文がなければ、行ごと消す。 */
 export function deleteStatement(source: string, statement: Range): TextEdit {
   const line = wholeLine(source, statement);

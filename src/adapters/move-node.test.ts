@@ -136,7 +136,8 @@ describe('IT-MOVE 動かしたときの性質', () => {
     return {
       nodes: graph.nodes.map((n) => [n.id, n.label, n.shape]),
       edges: graph.edges.map((e) => e.id),
-      frames: graph.frames,
+      // 枠を書いた場所は、ほかの行が変わるとずれる
+      frames: graph.frames.map(({ place: _, ...frame }) => frame),
     };
   };
 

@@ -24,6 +24,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [SEQ Sequence diagrams](#seq) | 2 | 13 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 8 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
+| [GROUP Frames of flowcharts and state diagrams](#group) | 2 | 5 | Implemented |
 | [ARCH Structure and development](#arch) | 4 | 7 | Implemented |
 
 <a id="view"></a>
@@ -373,6 +374,31 @@ Shows the screen and the documents in English or Japanese.
 | Notes |  | Coverage reports and the steps in the test code are outside this requirement. |  |
 | Specification | SPEC-LANG-004 | The document site opens in English, and every page has a link to the same page in the other language |  |
 | Specification | SPEC-LANG-005 | The traceability check fails if a requirement, specification, test name or handwritten document is missing in either language |  |
+
+<a id="group"></a>
+
+## GROUP — Frames of flowcharts and state diagrams
+
+Makes, changes and removes subgraphs and nested states from the diagram. Common to the browser and VS Code.
+
+### REQ-GROUP-01 Subgraphs and nested states can be edited from the diagram
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-GROUP-01** | **Subgraphs and nested states can be edited from the diagram** | ✅ Implemented |
+| Reason |  | When frames are shown but cannot be made from the diagram, people do not know how to add one |  |
+| Specification | SPEC-GROUP-001 | When a frame is selected, nodes and states are added inside it |  |
+| Specification | SPEC-GROUP-002 | Any number of selected nodes or states can be wrapped in a new frame, also inside another frame |  |
+| Specification | SPEC-GROUP-003 | Only the frame can be removed. What is inside stays |  |
+| Specification | SPEC-GROUP-004 | The title of a frame can be changed in the diagram |  |
+
+### REQ-GROUP-02 Operating frames never breaks the code
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-GROUP-02** | **Operating frames never breaks the code** | ✅ Implemented |
+| Reason |  | A node written in two frames belongs to only one of them, so one line can change the meaning of the diagram |  |
+| Specification | SPEC-GROUP-005 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
 
 <a id="arch"></a>
 

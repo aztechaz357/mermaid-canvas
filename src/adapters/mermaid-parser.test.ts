@@ -164,6 +164,7 @@ describe('IT-PARSE 図の全体', () => {
         parent: null,
         nodeIds: expect.arrayContaining(['C', 'D']),
         direction: null,
+        place: expect.anything(),
       },
     ]);
     expect(graph.edges.map((e) => `${e.from}>${e.to}`)).toEqual(['A>B', 'C>D', 'S>A']);

@@ -288,6 +288,7 @@ export function planClassEdit(
       );
     case 'resetPositions':
       return accept();
+    case 'wrapNodes':
     case 'wrapMessages':
     case 'splitFrame':
     case 'removeFrame':

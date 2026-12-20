@@ -26,7 +26,7 @@ export function unsupportedNotes(graph: FlowGraph): string[] {
   const notes: string[] = [];
   if (graph.subgraphIds.length > 0) notes.push('サブグラフの枠と、枠につないだ矢印は出ません');
   if (graph.nodes.some((n) => n.shape === 'other')) {
-    notes.push('四角・角丸・ひし形以外の形は、点線の四角で出ます');
+    notes.push('四角・角丸・ひし形・丸・円柱以外の形は、点線の四角で出ます');
   }
   if (graph.edges.some((e) => e.kind === 'other')) notes.push('--> 以外の線は、点線で出ます');
   return notes;

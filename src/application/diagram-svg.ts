@@ -1,5 +1,5 @@
 import type { FlowEdge, FlowGraph, FlowNode, Point } from '../domain/graph.ts';
-import { centerOf } from './geometry.ts';
+import { centerOf, cylinderPath } from './geometry.ts';
 import type { Box, EdgeRoute, GraphLayout, Size } from './layout-engine.ts';
 import { middleOf, routePath } from './route-path.ts';
 import { textLines } from './text-lines.ts';
@@ -46,7 +46,13 @@ function writeShape({ x, y, width, height }: Box, shape: FlowNode['shape']): str
   }
   // 画面の枠線は箱の内側に付くので、線の太さの半分だけ内側に描く
   const half = BORDER / 2;
-  const rect = `x="${x + half}" y="${y + half}" width="${width - BORDER}" height="${height - BORDER}"`;
+  const inner = { x: x + half, y: y + half, width: width - BORDER, height: height - BORDER };
+  if (shape === 'circle') {
+    const { x: cx, y: cy } = centerOf(inner);
+    return `<ellipse cx="${cx}" cy="${cy}" rx="${inner.width / 2}" ry="${inner.height / 2}" ${SHAPE}/>`;
+  }
+  if (shape === 'cylinder') return `<path d="${cylinderPath(inner)}" ${SHAPE}/>`;
+  const rect = `x="${inner.x}" y="${inner.y}" width="${inner.width}" height="${inner.height}"`;
   const extra = { rectangle: '', rounded: ' rx="11.25"', other: ' stroke-dasharray="4 3"' }[shape];
   return `<rect ${rect}${extra} ${SHAPE}/>`;
 }

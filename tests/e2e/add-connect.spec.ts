@@ -3,7 +3,7 @@ import { edges, editor, node, source, write } from './helpers.ts';
 
 const field = (page: Page) => page.getByRole('textbox', { name: 'ラベル' });
 const addButton = (page: Page, shape: string) =>
-  page.getByRole('button', { name: `${shape}のノードを足す` });
+  page.getByRole('button', { name: `${shape}のノードを足す`, exact: true });
 
 /** ノードの中心から見た位置（-0.5〜0.5）を、画面の座標にする。 */
 async function pointOn(page: Page, id: string, dx = 0, dy = 0) {
@@ -37,6 +37,8 @@ for (const [shape, written] of [
   ['四角', 'N1[確認]'],
   ['角丸', 'N1(確認)'],
   ['ひし形', 'N1{確認}'],
+  ['丸', 'N1((確認))'],
+  ['円柱', 'N1[(確認)]'],
 ] as const) {
   // @verifies SPEC-EDIT-005
   test(`ST-ADD-01 ${shape}のノードを足し、続けてラベルを書ける`, async ({ page }) => {

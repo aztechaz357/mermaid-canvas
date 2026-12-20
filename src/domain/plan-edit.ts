@@ -99,6 +99,8 @@ const BRACKETS: Readonly<Record<WritableShape, readonly [string, string]>> = {
   rectangle: ['[', ']'],
   rounded: ['(', ')'],
   diamond: ['{', '}'],
+  circle: ['((', '))'],
+  cylinder: ['[(', ')]'],
 };
 
 /**

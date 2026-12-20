@@ -91,6 +91,8 @@ describe('UT-SVG 見たままの SVG', () => {
     expect(draw([node('A', 'a', 'rectangle')]).svg).not.toContain('rx=');
     expect(draw([node('A', 'a', 'rounded')]).svg).toContain('rx=');
     expect(draw([node('A', 'a', 'diamond')]).svg).toContain('<polygon points="550,500 600,520');
+    expect(draw([node('A', 'a', 'circle')]).svg).toContain('<ellipse cx="550" cy="520"');
+    expect(draw([node('A', 'a', 'cylinder')]).svg).toMatch(/<path d="M500.75,[^"]* A/);
     expect(draw([node('A', 'a', 'other')]).svg).toContain('stroke-dasharray');
   });
 

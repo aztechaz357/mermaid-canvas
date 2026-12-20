@@ -37,6 +37,10 @@ requirements:
     status: implemented
     specs:
       - { id: SPEC-VIEW-007, text: ノードを、重ならないように自動で配置する }
+      - {
+          id: SPEC-VIEW-015,
+          text: 四角・角丸・ひし形・丸・円柱を、それぞれの形で描く。文字ははみ出さない,
+        }
       - { id: SPEC-VIEW-008, text: 矢印は角の丸い線で描き、文字は線の途中に置く }
       - { id: SPEC-VIEW-009, text: ノードや矢印が増減したら、図の全体が見えるように収め直す }
       - { id: SPEC-VIEW-010, text: OS の配色が暗くても、図の背景を白くする, kind: constraint }

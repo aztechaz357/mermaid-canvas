@@ -1,3 +1,4 @@
+import { CYLINDER_RIM } from '../application/geometry.ts';
 import type { GraphSizes, Size } from '../application/layout-engine.ts';
 import { LINE_HEIGHT } from '../application/text-lines.ts';
 import type { FlowGraph, NodeShape } from '../domain/graph.ts';
@@ -19,7 +20,13 @@ function nodeSize(label: string, shape: NodeShape): Size {
   if (shape === 'diamond') {
     return { width: 2 * (text.width + 12), height: 2 * (text.height + 8) };
   }
-  return { width: Math.max(MIN_WIDTH, text.width + 32), height: text.height + 20 };
+  if (shape === 'circle') {
+    const diameter = Math.max(MIN_WIDTH, Math.ceil(Math.hypot(text.width, text.height)) + 16);
+    return { width: diameter, height: diameter };
+  }
+  // 円柱は、文字を真ん中に置いたまま、上下の丸みの分だけ高くする
+  const rims = shape === 'cylinder' ? CYLINDER_RIM * 2 : 0;
+  return { width: Math.max(MIN_WIDTH, text.width + 32), height: text.height + 20 + rims };
 }
 
 export function measureGraph(graph: FlowGraph): GraphSizes {

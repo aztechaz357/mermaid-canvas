@@ -1,6 +1,11 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { type GraphOperation, newNodeId, planEdit } from '../domain/plan-edit.ts';
+import {
+  type GraphOperation,
+  newNodeId,
+  planEdit,
+  type WritableShape,
+} from '../domain/plan-edit.ts';
 import { applyEdits } from '../domain/text-edit.ts';
 import { mermaidParser } from './mermaid-parser.ts';
 
@@ -8,11 +13,8 @@ function run(source: string, op: GraphOperation) {
   const plan = planEdit(source, mermaidParser.parse(source).graph, op);
   return plan.ok ? applyEdits(source, plan.edits) : plan;
 }
-const add = (
-  nodeId: string,
-  label = '新規',
-  shape: 'rectangle' | 'rounded' | 'diamond' = 'rectangle',
-) => ({ kind: 'addNode', nodeId, label, shape }) as const;
+const add = (nodeId: string, label = '新規', shape: WritableShape = 'rectangle') =>
+  ({ kind: 'addNode', nodeId, label, shape }) as const;
 const connect = (from: string, to: string) => ({ kind: 'connect', from, to }) as const;
 const refused = { ok: false, reason: expect.stringMatching(/./) };
 
@@ -36,6 +38,8 @@ describe('IT-ADD ノードを足す', () => {
     ['rectangle', 'N1[新規]'],
     ['rounded', 'N1(新規)'],
     ['diamond', 'N1{新規}'],
+    ['circle', 'N1((新規))'],
+    ['cylinder', 'N1[(新規)]'],
   ] as const)('%s は %s と書く', (shape, written) => {
     expect(run('flowchart TD\n  A --> B\n', add('N1', '新規', shape))).toBe(
       `flowchart TD\n  A --> B\n  ${written}\n`,

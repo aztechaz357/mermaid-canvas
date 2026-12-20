@@ -10,9 +10,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 54 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid・dagre と組み合わせた動き。Vitest で動かす | 67 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 88 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 55 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid・dagre と組み合わせた動き。Vitest で動かす | 68 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 90 |
 | `SA-` | 静的な検査 | 層の依存の向き。動かす前のコードを調べる | 2 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -29,7 +29,7 @@
 | UT-NOTE | **まだ正確に表示できない要素**<br>・なければ空<br>・サブグラフ・ほかの形・ほかの線を知らせる | [SPEC-VIEW-013](traceability-matrix.md#spec-view-013) | [diagram-view.test.ts](../../src/application/diagram-view.test.ts) |
 | UT-PAGE | **文書をサイトのページにする**<br>・…へのリンクを、サイトで開ける先にする<br>・図を描き、見出しから目次を作る | [SPEC-ARCH-003](traceability-matrix.md#spec-arch-003) | [pages.test.ts](../../tests/trace/pages.test.ts) |
 | UT-PATH | **折れ線を、角の丸い線にする**<br>・2 点なら直線<br>・途中の点は、曲線の制御点になる<br>・点がなければ空 | [SPEC-VIEW-008](traceability-matrix.md#spec-view-008) | [route-path.test.ts](../../src/application/route-path.test.ts) |
-| UT-PLACE | **決めた位置への配置**<br>・決めた位置がなければ、自動配置のまま<br>・決めたノードだけが動き、関係のない矢印は変わらない<br>・動いたノードの矢印は、両端のノードの辺を結び、文字は線の中ほどに置く<br>・両端が同じだけ動いたら、線の形を保つ<br>・ひし形では、外枠ではなく辺で止まる<br>・同じ組を結ぶ矢印は、向きが逆でも重ならない<br>・ぴったり重ねても、計算できない値にならない | [SPEC-MOVE-002](traceability-matrix.md#spec-move-002)<br>[SPEC-MOVE-003](traceability-matrix.md#spec-move-003) | [placement.test.ts](../../src/application/placement.test.ts) |
+| UT-PLACE | **決めた位置への配置**<br>・決めた位置がなければ、自動配置のまま<br>・決めたノードだけが動き、関係のない矢印は変わらない<br>・動いたノードの矢印は、両端のノードの辺を結び、文字は線の中ほどに置く<br>・両端が同じだけ動いたら、線の形を保つ<br>・ひし形では、外枠ではなく辺で止まる<br>・丸では、外枠ではなく縁で止まる<br>・同じ組を結ぶ矢印は、向きが逆でも重ならない<br>・ぴったり重ねても、計算できない値にならない | [SPEC-MOVE-002](traceability-matrix.md#spec-move-002)<br>[SPEC-MOVE-003](traceability-matrix.md#spec-move-003) | [placement.test.ts](../../src/application/placement.test.ts) |
 | UT-SVG | **見たままの SVG**<br>・図がちょうど収まる大きさに、余白を付ける<br>・はみ出した線と文字も収める<br>・端数のある位置でも、欠けない整数の大きさにする<br>・形ごとに描き分ける<br>・記号を、壊れない形で書く<br>・XML に書けない文字を除く<br>・改行を、行に分けて書く<br>・矢印の先と、点線を付ける<br>・ノードがなければ、大きさのない図にしない | [SPEC-EXPORT-001](traceability-matrix.md#spec-export-001) | [diagram-svg.test.ts](../../src/application/diagram-svg.test.ts) |
 | UT-TRACE | **要求・仕様・テストのつながりの検査**<br>・そろっていれば、何も言わない<br>・…を見つける<br>・ブラウザのテストの番号が重なっていれば見つける<br>・まだ作っていない仕様には、実装もテストも求めない<br>・制約には、実装の印を求めない<br>・印を、すぐ後ろの宣言と結び付ける | [SPEC-ARCH-002](traceability-matrix.md#spec-arch-002) | [trace.test.ts](../../tests/trace/trace.test.ts) |
 | UT-VIEW | **本文の変化と図の状態**<br>・正しい本文なら、その図を出す<br>・誤りがある間は、直近の正しい図を残し、誤りも返す<br>・誤りを直すと、新しい図に替わる<br>・警告だけなら、図を替える<br>・最初から誤りがあるときは、読めた部分を出す | [SPEC-VIEW-011](traceability-matrix.md#spec-view-011) | [diagram-view.test.ts](../../src/application/diagram-view.test.ts) |
@@ -46,7 +46,7 @@
 | IT-DELETE | **消したときの性質**<br>・消したもの以外は、色や枠も含めて変わらない | [SPEC-EDIT-010](traceability-matrix.md#spec-edit-010) | [remove.test.ts](../../src/adapters/remove.test.ts) |
 | IT-EDGE | **矢印のラベルの書き換え**<br>・値を変えて繰り返す確認<br>・続けて書いた矢印のうち、指定したものだけを変える<br>・… は、理由を出して断る<br>・どんな文字を入れても読み戻せ、消せば矢印だけが残り、ほかは変わらない | [SPEC-EDIT-004](traceability-matrix.md#spec-edit-004)<br>[SPEC-EDIT-013](traceability-matrix.md#spec-edit-013) | [relabel-edge.test.ts](../../src/adapters/relabel-edge.test.ts) |
 | IT-ID | **新しいノードの ID**<br>・… では … | [SPEC-EDIT-006](traceability-matrix.md#spec-edit-006) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
-| IT-LAYOUT | **自動配置**<br>・… の向きに並ぶ<br>・ノードは重ならず、渡した大きさのままになる<br>・同じ組の矢印と、自分に戻る矢印にも、別々の線を引く<br>・ラベルのある矢印だけ、ラベルの位置を返す<br>・ひし形につなぐ線は、外枠ではなく辺で止まる<br>・サブグラフにつないだ矢印は飛ばし、残りを配置する<br>・空の図でも失敗しない | [SPEC-VIEW-006](traceability-matrix.md#spec-view-006)<br>[SPEC-VIEW-007](traceability-matrix.md#spec-view-007) | [dagre-layout.test.ts](../../src/adapters/dagre-layout.test.ts) |
+| IT-LAYOUT | **自動配置**<br>・… の向きに並ぶ<br>・ノードは重ならず、渡した大きさのままになる<br>・同じ組の矢印と、自分に戻る矢印にも、別々の線を引く<br>・ラベルのある矢印だけ、ラベルの位置を返す<br>・ひし形につなぐ線は、外枠ではなく辺で止まる<br>・丸につなぐ線は、外枠ではなく縁で止まる<br>・サブグラフにつないだ矢印は飛ばし、残りを配置する<br>・空の図でも失敗しない | [SPEC-VIEW-006](traceability-matrix.md#spec-view-006)<br>[SPEC-VIEW-007](traceability-matrix.md#spec-view-007) | [dagre-layout.test.ts](../../src/adapters/dagre-layout.test.ts) |
 | IT-MOVE | **ノードを動かす**<br>・値を変えて繰り返す確認<br>・整数に丸め、負の値は 0 にする（Mermaid は負の位置を無視する）<br>・同じ位置なら何も変えない<br>・… は断る<br>・形だけの指定があるノードも動かせる | [SPEC-MOVE-001](traceability-matrix.md#spec-move-001) | [move-node.test.ts](../../src/adapters/move-node.test.ts) |
 | IT-MOVE | **動かしたときの性質**<br>・動かしたノードの位置だけが変わり、戻すと位置だけがなくなる | [SPEC-MOVE-001](traceability-matrix.md#spec-move-001)<br>[SPEC-MOVE-005](traceability-matrix.md#spec-move-005) | [move-node.test.ts](../../src/adapters/move-node.test.ts) |
 | IT-PARSE | **ノード**<br>・… の形とラベルを読む<br>・ID・全体・ラベルの、本文中の位置が分かる<br>・引用符つきのラベルは、範囲に引用符を含み、文字には含まない<br>・何度も現れるノードは 1 つにまとめ、後に書いたラベルを使う<br>・@{ } の中に書いたラベルは、読めるが書き換えられない | [SPEC-VIEW-002](traceability-matrix.md#spec-view-002) | [mermaid-parser.test.ts](../../src/adapters/mermaid-parser.test.ts) |
@@ -92,6 +92,7 @@
 | ST-EXPORT-04 | 入力した直後でも、今の本文の図を書き出す | [SPEC-EXPORT-001](traceability-matrix.md#spec-export-001) | [export.spec.ts](../../tests/e2e/export.spec.ts) |
 | ST-EXPORT-05 | 書き出せないときは、理由が出る | [SPEC-EXPORT-003](traceability-matrix.md#spec-export-003) | [export.spec.ts](../../tests/e2e/export.spec.ts) |
 | ST-EXPORT-06 | 矢印の文字の改行が、画面でも行に分かれる | [SPEC-EXPORT-001](traceability-matrix.md#spec-export-001) | [export.spec.ts](../../tests/e2e/export.spec.ts) |
+| ST-EXPORT-07 | 円柱のふたの中も、同じ色で塗る | [SPEC-EXPORT-001](traceability-matrix.md#spec-export-001)<br>[SPEC-VIEW-015](traceability-matrix.md#spec-view-015) | [export.spec.ts](../../tests/e2e/export.spec.ts) |
 | ST-FILE-01 | 開いて GUI で変え、上書き保存すると、そこだけが変わる | [SPEC-FILE-001](traceability-matrix.md#spec-file-001) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
 | ST-FILE-02 | 変えずに保存すると、元と完全に一致する | [SPEC-FILE-002](traceability-matrix.md#spec-file-002) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
 | ST-FILE-03 | 新しい図は、保存先を選んで保存し、次からは上書きする | [SPEC-FILE-001](traceability-matrix.md#spec-file-001) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
@@ -138,6 +139,7 @@
 | ST-VIEW-07 | 画面の警告や例外が出ない | [SPEC-VIEW-014](traceability-matrix.md#spec-view-014) | [diagram.spec.ts](../../tests/e2e/diagram.spec.ts) |
 | ST-VIEW-08 | 日本語入力の変換中は図を変えず、確定すると変える | [SPEC-VIEW-005](traceability-matrix.md#spec-view-005) | [diagram.spec.ts](../../tests/e2e/diagram.spec.ts) |
 | ST-VIEW-09 | OS の配色が light でも、図の背景は白い | [SPEC-VIEW-010](traceability-matrix.md#spec-view-010) | [diagram.spec.ts](../../tests/e2e/diagram.spec.ts) |
+| ST-VIEW-10 | DFD の丸と円柱を、文字がはみ出さない大きさで描く | [SPEC-VIEW-015](traceability-matrix.md#spec-view-015) | [diagram.spec.ts](../../tests/e2e/diagram.spec.ts) |
 | ST-VSCODE-01 | .mmd を開くと、コードの右に図が出て、入力の位置はコードに残る | [SPEC-VSC-001](traceability-matrix.md#spec-vsc-001) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-02 | コードを変えると図が変わり、誤りがある間は図が残る | [SPEC-VSC-004](traceability-matrix.md#spec-vsc-004)<br>[SPEC-VIEW-011](traceability-matrix.md#spec-view-011) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-03 | 図で変えて Ctrl+S を押すと、そこだけが変わって保存される | [SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |

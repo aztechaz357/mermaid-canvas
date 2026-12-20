@@ -26,7 +26,9 @@ describe('IT-PARSE ノード', () => {
     ['A[開始]', 'rectangle', '開始'],
     ['A(開始)', 'rounded', '開始'],
     ['A{開始}', 'diamond', '開始'],
-    ['A((開始))', 'other', '開始'],
+    ['A((開始))', 'circle', '開始'],
+    ['A[(開始)]', 'cylinder', '開始'],
+    ['A([開始])', 'other', '開始'],
     ['A', 'rectangle', 'A'],
   ])('%s の形とラベルを読む', (written, shape, label) => {
     const { node } = read(`flowchart TD\n  ${written}\n`);

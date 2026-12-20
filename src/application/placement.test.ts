@@ -107,6 +107,13 @@ describe('UT-PLACE 決めた位置への配置', () => {
     );
   });
 
+  it('丸では、外枠ではなく縁で止まる', () => {
+    const g = graphOf([node('A', 'circle'), node('B')], [edge('ab', 'A', 'B')]);
+    const { edges } = placeNodes(g, auto, pins({ B: { x: 200, y: 200 } }));
+    const start = edges.get('ab')?.points[0];
+    expect(Math.hypot(((start?.x ?? 0) - 50) / 50, ((start?.y ?? 0) - 20) / 20)).toBeCloseTo(1);
+  });
+
   it('同じ組を結ぶ矢印は、向きが逆でも重ならない', () => {
     const g = graphOf([node('A'), node('B')], [edge('1', 'A', 'B', 'x'), edge('2', 'B', 'A', 'y')]);
     const route = {

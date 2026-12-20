@@ -55,6 +55,28 @@ test('ST-EXPORT-02 PNG は、SVG の 2 倍の細かさで書き出す', async ({
   expect([data.readUInt32BE(16), data.readUInt32BE(20)]).toEqual([svg.width * 2, svg.height * 2]);
 });
 
+// @verifies SPEC-EXPORT-001 SPEC-VIEW-015
+test('ST-EXPORT-07 円柱のふたの中も、同じ色で塗る', async ({ page }) => {
+  await write(page, 'flowchart TD\n  D[(台帳)]');
+  await expect(node(page, 'P')).toHaveCount(0);
+  const { data } = await download(page, 'PNG');
+  const colors = await page.evaluate(async (base64) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${base64}`;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext('2d');
+    context?.drawImage(image, 0, 0);
+    // 余白 16 px の内側で、上のふたの真ん中から、その少し下まで（2 倍の細かさ）
+    return [18.5, 20, 24, 26.5].map((y) => [
+      ...(context?.getImageData(image.width / 2, y * 2, 1, 1).data.slice(0, 3) ?? []),
+    ]);
+  }, data.toString('base64'));
+  for (const color of colors) expect(color).toEqual([0xee, 0xf0, 0xfb]);
+});
+
 // @verifies SPEC-EXPORT-001
 test('ST-EXPORT-03 拡大や選択をしても、同じ画像になる', async ({ page }) => {
   const before = await download(page, 'SVG');

@@ -2,7 +2,7 @@
 
 Mermaid の図を、コードと GUI の両方から編集できるエディタです。最初はフローチャートに対応します。
 
-**開発中です。** 今は、コードを変えると図が変わり、図のノードをダブルクリックするとラベルを変えられます。 進み具合は [Issue](https://github.com/aztechaz357/mermaid-canvas/issues) を見てください。
+**開発中です。** 今は、コードを変えると図が変わり、図からもノードの追加・接続と、ラベルの変更ができます。削除はまだできません。 進み具合は [Issue](https://github.com/aztechaz357/mermaid-canvas/issues) を見てください。
 
 ## 特徴（予定）
 
@@ -30,7 +30,7 @@ just all
 |---|---|
 | `just all` | 整形・静的解析、型検査、テスト、ビルド、ブラウザのテスト（CI と同じ。Chrome が必要） |
 | `just fix` | 整形と、自動で直せる指摘の修正 |
-| `just dev` | 開発用サーバ |
+| `just dev` | 開発用サーバ（`just` がなければ `npm run dev`） |
 
 ## 進め方
 

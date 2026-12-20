@@ -2,7 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type DiagramParser, hasErrors } from '../application/diagram-parser.ts';
 import { nextView, unsupportedNotes } from '../application/diagram-view.ts';
 import type { LayoutEngine } from '../application/layout-engine.ts';
-import { type EditPlan, type GraphOperation, planEdit } from '../domain/plan-edit.ts';
+import {
+  type EditPlan,
+  type GraphOperation,
+  newNodeId,
+  planEdit,
+  type WritableShape,
+} from '../domain/plan-edit.ts';
 import './app.css';
 import { CodeEditor, type CodeEditorHandle } from './CodeEditor.tsx';
 import { Diagram } from './Diagram.tsx';
@@ -10,6 +16,8 @@ import { measureGraph } from './measure.ts';
 
 /** 入力がこの時間止まったら、図を作り直す。配置は 300 ノードで 0.2 秒ほどかかる。 */
 const UPDATE_DELAY_MS = 150;
+
+const NEW_LABEL = '新しいノード';
 
 const EXAMPLE = `flowchart TD
   %% 左のコードを変えると、図が変わります
@@ -60,27 +68,52 @@ export function App({ parser, layoutEngine }: Props) {
     },
     [parser],
   );
+  /** 待っている更新を先に済ませてから、理由を出す。後から更新が走ると、理由が消えてしまう。 */
+  const refuse = useCallback(
+    (reason: string) => {
+      window.clearTimeout(timer.current);
+      const source = editor.current?.getSource() ?? '';
+      if (source !== current.source) update(source);
+      setNotice(reason);
+    },
+    [current, update],
+  );
   const canRename = useCallback(
     (nodeId: string) => {
       const label = current.view.graph.nodes.find((n) => n.id === nodeId)?.label ?? '';
       const result = plan({ kind: 'renameLabel', nodeId, label });
-      setNotice(result.ok ? null : result.reason);
+      if (result.ok) setNotice(null);
+      else refuse(result.reason);
       return result.ok;
     },
-    [current, plan],
+    [current, plan, refuse],
   );
-  const rename = useCallback(
-    (nodeId: string, label: string) => {
-      const result = plan({ kind: 'renameLabel', nodeId, label });
+  /** 書き換えたら `true`。できなければ理由を出す。 */
+  const run = useCallback(
+    (op: GraphOperation): boolean => {
+      const result = plan(op);
       if (!result.ok) {
-        setNotice(result.reason);
-      } else if (result.edits.length > 0 && editor.current) {
+        refuse(result.reason);
+        return false;
+      }
+      if (result.edits.length > 0 && editor.current) {
         editor.current.apply(result.edits);
         update(editor.current.getSource());
       }
+      return true;
     },
-    [plan, update],
+    [plan, refuse, update],
   );
+  const rename = useCallback(
+    (nodeId: string, label: string) => {
+      run({ kind: 'renameLabel', nodeId, label });
+    },
+    [run],
+  );
+  const addNode = (shape: WritableShape): string | null => {
+    const nodeId = newNodeId(editor.current?.getSource() ?? '');
+    return run({ kind: 'addNode', nodeId, label: NEW_LABEL, shape }) ? nodeId : null;
+  };
 
   const { source, view } = current;
   const { graph, problems, stale } = view;
@@ -108,7 +141,14 @@ export function App({ parser, layoutEngine }: Props) {
         />
       </section>
       <section aria-label="図" data-stale={stale}>
-        <Diagram graph={graph} layout={layout} canRename={canRename} onRename={rename} />
+        <Diagram
+          graph={graph}
+          layout={layout}
+          canRename={canRename}
+          onRename={rename}
+          onAdd={addNode}
+          onConnect={(from, to) => run({ kind: 'connect', from, to })}
+        />
       </section>
       <footer role="status">
         {messages.map((m) => (

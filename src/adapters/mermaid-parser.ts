@@ -112,7 +112,16 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
     ];
   });
 
-  return { direction: toDirection(model.direction), nodes, edges, subgraphIds };
+  const header = ast.children.find((s) => s.type === 'Header');
+  const lastStatement = ast.children.findLast((s) => s.type !== 'Header');
+  return {
+    direction: toDirection(model.direction),
+    nodes,
+    edges,
+    subgraphIds,
+    lastStatement: lastStatement ? copyRange(lastStatement.range) : null,
+    header: header ? copyRange(header.range) : null,
+  };
 }
 
 /** Mermaid の公開の解析器を使う。Mermaid の型は、このファイルの外に出さない。 */

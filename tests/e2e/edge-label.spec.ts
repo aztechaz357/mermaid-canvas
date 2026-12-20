@@ -40,7 +40,7 @@ test('ST-EDGE-01 文字のない矢印に、文字を足せる', async ({ page }
 
 test('ST-EDGE-02 文字をダブルクリックして変えられ、1 回の Ctrl+Z で戻る', async ({ page }) => {
   const before = await source(page);
-  await page.locator('.react-flow__edge-textwrapper').dblclick();
+  await page.locator('.edge-label').dblclick();
   await expect(field(page)).toHaveValue('前');
   await page.keyboard.insertText('後');
   await page.keyboard.press('Enter');
@@ -53,10 +53,10 @@ test('ST-EDGE-02 文字をダブルクリックして変えられ、1 回の Ctr
 });
 
 test('ST-EDGE-03 空にすると、文字だけが消える', async ({ page }) => {
-  await page.locator('.react-flow__edge-textwrapper').dblclick();
+  await page.locator('.edge-label').dblclick();
   await field(page).fill('');
   await field(page).press('Enter');
-  await expect(page.locator('.react-flow__edge-text')).toHaveCount(0);
+  await expect(page.locator('.edge-label')).toHaveCount(0);
   await expect(edges(page)).toHaveCount(2);
   expect(await source(page)).toBe('flowchart TD\n  P[甲] --> Q[乙]\n  Q --> R[丙]');
 });

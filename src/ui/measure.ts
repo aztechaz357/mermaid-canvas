@@ -1,7 +1,7 @@
 import type { GraphSizes, Size } from '../application/layout-engine.ts';
+import { LINE_HEIGHT } from '../application/text-lines.ts';
 import type { FlowGraph, NodeShape } from '../domain/graph.ts';
 
-const LINE_HEIGHT = 20;
 const MIN_WIDTH = 60;
 let context: CanvasRenderingContext2D | null = null;
 

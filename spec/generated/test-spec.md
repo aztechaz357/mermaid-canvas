@@ -14,7 +14,7 @@ Every test. Each name gives the condition and the expected result; the steps are
 |---|---|---|---|
 | `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 85 |
 | `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 109 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 113 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 115 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 20 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -197,6 +197,8 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-VSCODE-19 | The code is underlined and Problems shows the reason, and both disappear when fixed | [SPEC-VSC-011](traceability-matrix.md#spec-vsc-011) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-20 | Closing the file also clears it from Problems | [SPEC-VSC-011](traceability-matrix.md#spec-vsc-011) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-21 | The tab of the diagram is named so that it is recognized as the diagram editor | [SPEC-VSC-013](traceability-matrix.md#spec-vsc-013) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-22 | Switching code tabs brings the diagram along and reopens a closed one | [SPEC-VSC-002](traceability-matrix.md#spec-vsc-002)<br>[SPEC-VSC-003](traceability-matrix.md#spec-vsc-003) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-23 | The code can still be seen when the code and the diagram are in the same column | [SPEC-VSC-002](traceability-matrix.md#spec-vsc-002) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## Static checks (SA)
 

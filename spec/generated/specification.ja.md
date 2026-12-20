@@ -107,8 +107,8 @@
 |---|---|---|---|---|---|
 | **SPEC-VSC-001** | .mmd か .mermaid を開くと、コードの右の列に図も開く。入力の位置はコードに残す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-013** | 図のタブには「図エディタ」とファイル名を出し、コードのタブと見分けられるようにする | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 2 | ✅ 実装済 |
-| **SPEC-VSC-002** | 別のファイルを選んだときも、コードは左、図は右の列に開く | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-VSC-003** | 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、勝手に開き直さない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 2 | ✅ 実装済 |
+| **SPEC-VSC-002** | 別のファイルやタブを選んだときも、コードは左、図は右の列に出す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
+| **SPEC-VSC-003** | 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-004** | コードを変えると、図に反映する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-006** | 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |

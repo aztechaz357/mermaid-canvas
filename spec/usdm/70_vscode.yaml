@@ -28,12 +28,12 @@ requirements:
           ja: 図のタブには「図エディタ」とファイル名を出し、コードのタブと見分けられるようにする
       - id: SPEC-VSC-002
         text:
-          en: When another file is selected, its code opens on the left and its diagram on the right
-          ja: 別のファイルを選んだときも、コードは左、図は右の列に開く
+          en: When another file or tab is selected, its code is on the left and its diagram on the right
+          ja: 別のファイルやタブを選んだときも、コードは左、図は右の列に出す
       - id: SPEC-VSC-003
         text:
-          en: There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram does not reopen by itself
-          ja: 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、勝手に開き直さない
+          en: There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again
+          ja: 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない
       - id: SPEC-VSC-004
         text:
           en: Changes to the code appear in the diagram

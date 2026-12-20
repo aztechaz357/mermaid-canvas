@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 85 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 109 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 113 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 115 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -197,6 +197,8 @@
 | ST-VSCODE-19 | コードに波線が、「問題」に理由が出て、直すと消える | [SPEC-VSC-011](traceability-matrix.ja.md#spec-vsc-011) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-20 | ファイルを閉じると、「問題」からも消える | [SPEC-VSC-011](traceability-matrix.ja.md#spec-vsc-011) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-21 | 図のタブは、図エディタだと分かる名前になる | [SPEC-VSC-013](traceability-matrix.ja.md#spec-vsc-013) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-22 | コードのタブを切り替えると、図も付いてきて、閉じた図は開き直す | [SPEC-VSC-002](traceability-matrix.ja.md#spec-vsc-002)<br>[SPEC-VSC-003](traceability-matrix.ja.md#spec-vsc-003) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-23 | コードと図を同じ列に置いても、コードを見られる | [SPEC-VSC-002](traceability-matrix.ja.md#spec-vsc-002) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

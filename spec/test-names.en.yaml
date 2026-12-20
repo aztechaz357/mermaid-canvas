@@ -360,3 +360,5 @@
 "矢印の先を付ける線は、先の分だけ短くする": "Lines with an arrowhead are shortened by the arrowhead"
 "枠と題を、ノードより後ろに描き、はみ出さないようにする": "Draws frames and titles behind nodes, all inside the image"
 "図のタブは、図エディタだと分かる名前になる": "The tab of the diagram is named so that it is recognized as the diagram editor"
+"コードのタブを切り替えると、図も付いてきて、閉じた図は開き直す": "Switching code tabs brings the diagram along and reopens a closed one"
+"コードと図を同じ列に置いても、コードを見られる": "The code can still be seen when the code and the diagram are in the same column"

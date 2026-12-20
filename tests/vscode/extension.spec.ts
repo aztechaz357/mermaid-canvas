@@ -177,6 +177,51 @@ test('ST-VSCODE-09 図を操作した後に別のファイルを選んでも、�
   await expect(shown.contentFrame().locator('.react-flow__node[data-id="Z"]')).toHaveText('別の図');
 });
 
+/** 左の列と右の列の、前に出ているタブ。 */
+const fronts = ({ page }: Workbench) => page.locator('.editor-group-container .tab.active');
+const codeTab = ({ page }: Workbench, name: string) =>
+  page.locator('.editor-group-container').first().locator(`.tab[data-resource-name="${name}"]`);
+
+// @verifies SPEC-VSC-002 SPEC-VSC-003
+test('ST-VSCODE-22 コードのタブを切り替えると、図も付いてきて、閉じた図は開き直す', async ({
+  vscode,
+}) => {
+  const { page } = vscode;
+  await vscode.waitForDiagram();
+  await page.getByRole('treeitem', { name: 'other.mmd' }).dblclick();
+  await expect(fronts(vscode)).toHaveText(['other.mmd', 'Diagram Editor: other.mmd']);
+  await codeTab(vscode, 'sample.mmd').click();
+  await expect(fronts(vscode)).toHaveText(['sample.mmd', 'Diagram Editor: sample.mmd']);
+
+  const diagrams = page.locator('.tab', { hasText: 'Diagram Editor' });
+  await diagrams.last().click({ button: 'middle' });
+  await expect(diagrams).toHaveCount(1);
+  await diagrams.last().click({ button: 'middle' });
+  // 閉じた直後は、勝手に開き直さない
+  await page.waitForTimeout(1000);
+  await expect(fronts(vscode)).toHaveText(['sample.mmd']);
+
+  await codeTab(vscode, 'other.mmd').click();
+  await expect(fronts(vscode)).toHaveText(['other.mmd', 'Diagram Editor: other.mmd']);
+  await expect(page.locator('.editor-group-container').first()).toHaveClass(/(^| )active( |$)/);
+});
+
+// @verifies SPEC-VSC-002
+test('ST-VSCODE-23 コードと図を同じ列に置いても、コードを見られる', async ({ vscode }) => {
+  const { page } = vscode;
+  await vscode.waitForDiagram();
+  await code(vscode).click();
+  await page.keyboard.press('F1');
+  const input = page.locator('.quick-input-widget input[type="text"]');
+  await input.fill('>Join All Editor Groups');
+  await page.locator('.quick-input-widget .monaco-list-row').first().click();
+  await expect(page.locator('.editor-group-container')).toHaveCount(1);
+  await page.locator('.tab', { hasText: 'Diagram Editor' }).click();
+  await page.locator('.tab', { hasText: /^sample/ }).click();
+  await page.waitForTimeout(1000);
+  await expect(fronts(vscode)).toHaveText(['sample.mmd']);
+});
+
 /** 保存先を選ぶ画面で、はじめに入っている名前のまま保存する。 */
 async function saveImage({ page, diagram, read }: Workbench, button: string, name: string) {
   await diagram.getByRole('button', { name: button }).click();

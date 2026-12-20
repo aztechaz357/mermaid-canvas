@@ -107,8 +107,8 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 |---|---|---|---|---|---|
 | **SPEC-VSC-001** | Opening a .mmd or .mermaid file also opens the diagram in the column to the right. The cursor stays in the code | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-013** | The tab of the diagram is named Diagram Editor with the file name, so that it is not mistaken for the code | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 2 | ✅ Implemented |
-| **SPEC-VSC-002** | When another file is selected, its code opens on the left and its diagram on the right | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
-| **SPEC-VSC-003** | There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram does not reopen by itself | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 2 | ✅ Implemented |
+| **SPEC-VSC-002** | When another file or tab is selected, its code is on the left and its diagram on the right | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
+| **SPEC-VSC-003** | There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-004** | Changes to the code appear in the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-006** | Diagram operations can also be undone and redone one at a time from the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |

@@ -15,6 +15,8 @@ const graph = (...nodes: FlowNode[]): FlowGraph => ({
   nodes,
   edges: [],
   subgraphIds: [],
+  lastStatement: null,
+  header: null,
 });
 const problem = (severity: Problem['severity']): Problem => ({
   severity,

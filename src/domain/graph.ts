@@ -53,4 +53,8 @@ export type FlowGraph = {
   readonly nodes: readonly FlowNode[];
   readonly edges: readonly FlowEdge[];
   readonly subgraphIds: readonly string[];
+  /** 見出し（`flowchart TD`）を除く、いちばん外側の最後の文。なければ `null` */
+  readonly lastStatement: Range | null;
+  /** 見出しの範囲。見出しがなければ `null` */
+  readonly header: Range | null;
 };

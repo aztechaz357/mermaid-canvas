@@ -1,0 +1,46 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { dagreLayout } from '../adapters/dagre-layout.ts';
+import { mermaidParser } from '../adapters/mermaid-parser.ts';
+import { type ToHost, type ToView, viewEnd } from '../application/document-link.ts';
+import { EmbeddedApp, type EmbeddedEvents } from '../ui/EmbeddedApp.tsx';
+
+declare function acquireVsCodeApi(): { postMessage(message: ToHost): void };
+
+const root = document.getElementById('root');
+if (!root) throw new Error('#root がありません');
+
+const vscode = acquireVsCodeApi();
+let events: EmbeddedEvents | null = null;
+let isShown = false;
+
+const link = viewEnd((message) => vscode.postMessage(message), {
+  onText: (source) => events?.onText(source),
+  onRefused: () => events?.onRefused(),
+});
+
+const setEvents = (next: EmbeddedEvents | null) => {
+  events = next;
+};
+
+const applyHistory = (action: 'undo' | 'redo') => link[action]();
+
+window.addEventListener('message', ({ data }: MessageEvent<ToView>) => {
+  link.receive(data);
+  if (isShown) return;
+  // 最初の本文が届いてから描く。空の図を一瞬見せない
+  isShown = true;
+  createRoot(root).render(
+    <StrictMode>
+      <EmbeddedApp
+        parser={mermaidParser}
+        layoutEngine={dagreLayout}
+        document={link}
+        onSave={link.save}
+        onHistory={applyHistory}
+        onReady={setEvents}
+      />
+    </StrictMode>,
+  );
+});
+link.start();

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type DiagramParser, hasErrors } from '../application/diagram-parser.ts';
 import type { DiagramRenderer, RenderedDiagram } from '../application/diagram-renderer.ts';
 import { type SvgImage, toSvg } from '../application/diagram-svg.ts';
-import { nextView, unsupportedNotes } from '../application/diagram-view.ts';
 import {
   type DraftStore,
   FileProblem,
@@ -12,31 +11,19 @@ import {
 import type { LayoutEngine } from '../application/layout-engine.ts';
 import { restoreEndings, toEditorText } from '../application/line-endings.ts';
 import { placeNodes, positionsOf } from '../application/placement.ts';
-import { isCleanRemoval } from '../application/removal-check.ts';
-import {
-  type EditPlan,
-  type GraphOperation,
-  newNodeId,
-  planEdit,
-  type WritableShape,
-} from '../domain/plan-edit.ts';
-import { applyEdits } from '../domain/text-edit.ts';
+import type { SourceDocument } from '../application/source-document.ts';
 import { type ImageFormat, saveImage } from './export-image.ts';
 import { FileBar } from './FileBar.tsx';
 import './app.css';
 import { CodeEditor, type CodeEditorHandle } from './CodeEditor.tsx';
 import { Diagram } from './Diagram.tsx';
-import { isCovered, isTyping } from './diagram-keys.ts';
-import type { LabelTarget } from './label-editing.ts';
+import { historyKey, isCovered, isTyping } from './diagram-keys.ts';
+import { Messages } from './Messages.tsx';
 import { measureGraph } from './measure.ts';
 import { Preview } from './Preview.tsx';
-
-/** 入力がこの時間止まったら、図を作り直す。配置は 300 ノードで 0.2 秒ほどかかる。 */
-const UPDATE_DELAY_MS = 150;
+import { useDiagram } from './use-diagram.ts';
 
 const NEW_DIAGRAM = 'flowchart TD\n';
-
-const NEW_LABEL = '新しいノード';
 
 const EXAMPLE = `flowchart TD
   %% 左のコードを変えると、図が変わります
@@ -45,12 +32,6 @@ const EXAMPLE = `flowchart TD
   C --> B
   B -->|いいえ| D[完了]
 `;
-
-function labelOperation({ kind, id }: LabelTarget, label: string): GraphOperation {
-  return kind === 'node'
-    ? { kind: 'renameLabel', nodeId: id, label }
-    : { kind: 'relabelEdge', edgeId: id, label };
-}
 
 type Props = {
   readonly parser: DiagramParser;
@@ -76,107 +57,16 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
     name: first.name,
     original: first.original,
   });
-  const [current, setCurrent] = useState(() => ({
-    source: first.text,
-    view: nextView(null, parser.parse(first.text)),
-  }));
-  const timer = useRef<number | undefined>(undefined);
-
   const editor = useRef<CodeEditorHandle>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-
-  const update = useCallback(
-    (source: string) => {
-      window.clearTimeout(timer.current);
-      setNotice(null);
-      setCurrent((previous) => ({ source, view: nextView(previous.view, parser.parse(source)) }));
-    },
-    [parser],
+  const document = useMemo<SourceDocument>(
+    () => ({
+      getSource: () => editor.current?.getSource() ?? first.text,
+      apply: (edits) => editor.current?.apply(edits),
+    }),
+    [first],
   );
-  const handleChange = useCallback(
-    (source: string) => {
-      window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => update(source), UPDATE_DELAY_MS);
-    },
-    [update],
-  );
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  /** 図の表示は少し遅れるので、いつも今の本文を解析し直してから書き換え箇所を決める。 */
-  const plan = useCallback(
-    (op: GraphOperation): EditPlan => {
-      const source = editor.current?.getSource() ?? '';
-      const outcome = parser.parse(source);
-      if (hasErrors(outcome)) {
-        return { ok: false, reason: '図から編集するには、先に本文の誤りを直してください' };
-      }
-      const result = planEdit(source, outcome.graph, op);
-      if (op.kind !== 'remove' || !result.ok) return result;
-      // 消す操作は書き換える所が多いので、ほかに影響がないことを、書き換えた本文で確かめる
-      const after = parser.parse(applyEdits(source, result.edits));
-      if (!hasErrors(after) && isCleanRemoval(outcome.graph, after.graph, op)) return result;
-      return {
-        ok: false,
-        reason: 'この書き方のままでは安全に消せないので、コードで消してください',
-      };
-    },
-    [parser],
-  );
-  /** 待っている更新を先に済ませてから、理由を出す。後から更新が走ると、理由が消えてしまう。 */
-  const refuse = useCallback(
-    (reason: string) => {
-      window.clearTimeout(timer.current);
-      const source = editor.current?.getSource() ?? '';
-      if (source !== current.source) update(source);
-      setNotice(reason);
-    },
-    [current, update],
-  );
-  const canEditLabel = useCallback(
-    (target: LabelTarget) => {
-      const { nodes, edges } = current.view.graph;
-      const shown = [...(target.kind === 'node' ? nodes : edges)].find((e) => e.id === target.id);
-      const result = plan(labelOperation(target, shown?.label ?? ''));
-      if (result.ok) setNotice(null);
-      else refuse(result.reason);
-      return result.ok;
-    },
-    [current, plan, refuse],
-  );
-  /** 書き換えたら `true`。できなければ理由を出す。 */
-  const run = useCallback(
-    (op: GraphOperation): boolean => {
-      const result = plan(op);
-      if (!result.ok) {
-        refuse(result.reason);
-        return false;
-      }
-      if (result.edits.length > 0 && editor.current) {
-        editor.current.apply(result.edits);
-        update(editor.current.getSource());
-      }
-      return true;
-    },
-    [plan, refuse, update],
-  );
-  const editLabel = useCallback(
-    (target: LabelTarget, label: string) => {
-      run(labelOperation(target, label));
-    },
-    [run],
-  );
-  const remove = useCallback(
-    (targets: readonly LabelTarget[]) => {
-      const idsOf = (kind: LabelTarget['kind']) =>
-        targets.filter((t) => t.kind === kind).map((t) => t.id);
-      return run({ kind: 'remove', nodeIds: idsOf('node'), edgeIds: idsOf('edge') });
-    },
-    [run],
-  );
-  const addNode = (shape: WritableShape): string | null => {
-    const nodeId = newNodeId(editor.current?.getSource() ?? '');
-    return run({ kind: 'addNode', nodeId, label: NEW_LABEL, shape }) ? nodeId : null;
-  };
+  const { source, problems, stale, notice, setNotice, update, updateSoon, reset, refuse, ...rest } =
+    useDiagram({ parser, layoutEngine, document, initialSource: first.text });
 
   const imageName = () => opened.name?.replace(/\.[^.]+$/, '') || 'diagram';
   const saveAs = async (image: SvgImage, format: ImageFormat, name: string) => {
@@ -203,7 +93,7 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
     if (!graph) return;
     const sizes = measureGraph(graph);
     const layout = placeNodes(graph, layoutEngine.layout(graph, sizes), positionsOf(graph));
-    const { fontFamily } = getComputedStyle(document.body);
+    const { fontFamily } = getComputedStyle(window.document.body);
     const image = toSvg(graph, layout, { fontFamily, edgeLabels: sizes.edgeLabels });
     await saveAs(image, format, imageName());
   };
@@ -223,7 +113,7 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
     return drafts.save({ name: opened.name, original: opened.original, text });
   }, [drafts, first, opened]);
   const [isDraftLost, setIsDraftLost] = useState(false);
-  useEffect(() => setIsDraftLost(!storeDraft()), [current, storeDraft]);
+  useEffect(() => setIsDraftLost(!storeDraft()), [source, storeDraft]);
   useEffect(() => {
     // 入力してすぐ閉じても残るようにする
     window.addEventListener('pagehide', storeDraft);
@@ -238,7 +128,8 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
     try {
       setNotice(null);
       // 図の中で入力している文字を、先に本文へ入れる
-      if (document.activeElement instanceof HTMLTextAreaElement) document.activeElement.blur();
+      const focused = window.document.activeElement;
+      if (focused instanceof HTMLTextAreaElement) focused.blur();
       await action();
     } catch (error) {
       refuse(
@@ -255,11 +146,9 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
     window.confirm('保存していない変更があります。捨ててよいですか?');
   const load = (next: OpenDocument) => {
     const text = toEditorText(next.original);
-    window.clearTimeout(timer.current);
     editor.current?.load(text);
-    setNotice(null);
     setOpened(next);
-    setCurrent({ source: text, view: nextView(null, parser.parse(text)) });
+    reset(text);
   };
   const startNew = () => {
     if (canDiscard()) load({ ref: null, name: null, original: NEW_DIAGRAM });
@@ -307,34 +196,24 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
   useEffect(() => {
     // 履歴はコードの編集欄の 1 本だけ。図を操作しているときも、そこに伝える
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey || isTyping(event)) return;
-      const key = event.key.toLowerCase();
-      if (key !== 'z' && key !== 'y') return;
+      const action = historyKey(event);
+      if (!action || isTyping(event)) return;
       // ブラウザの「元に戻す」も編集欄に効くので、二重に戻さない
       event.preventDefault();
       if (isCovered()) return;
       const handle = editor.current;
-      const isRedo = key === 'y' || event.shiftKey;
-      if (handle && (isRedo ? handle.redo() : handle.undo())) update(handle.getSource());
+      if (handle?.[action]()) update(handle.getSource());
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [update]);
 
-  const { source, view } = current;
-  const { graph, problems, stale } = view;
-  const sizes = useMemo(() => measureGraph(graph), [graph]);
-  const autoLayout = useMemo(() => layoutEngine.layout(graph, sizes), [graph, sizes, layoutEngine]);
   const messages = [
     ...(notice ? [notice] : []),
     ...(isDraftLost
       ? ['下書きを残せません。再読み込みすると消えるので、ファイルに保存してください']
       : []),
-    ...problems.map((p) => {
-      const line = source.slice(0, p.range.start).split('\n').length;
-      return `${line} 行目: ${p.message}`;
-    }),
-    ...unsupportedNotes(graph),
+    ...rest.remarks,
   ];
 
   return (
@@ -352,24 +231,11 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
           ref={editor}
           initialSource={first.text}
           problems={problems}
-          onChange={handleChange}
+          onChange={updateSoon}
         />
       </section>
       <section aria-label="図" data-stale={stale}>
-        <Diagram
-          graph={graph}
-          sizes={sizes}
-          autoLayout={autoLayout}
-          canEditLabel={canEditLabel}
-          onEditLabel={editLabel}
-          onAdd={addNode}
-          onMove={(nodeId, to) => run({ kind: 'moveNode', nodeId, to })}
-          onResetPositions={() => run({ kind: 'resetPositions' })}
-          onRemove={remove}
-          onExport={exportImage}
-          onPreview={openPreview}
-          onConnect={(from, to) => run({ kind: 'connect', from, to })}
-        />
+        <Diagram {...rest.diagram} onExport={exportImage} onPreview={openPreview} />
       </section>
       {preview && (
         <Preview
@@ -378,11 +244,7 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
           onClose={() => setPreview(null)}
         />
       )}
-      <footer role="status">
-        {messages.map((m) => (
-          <p key={m}>{m}</p>
-        ))}
-      </footer>
+      <Messages messages={messages} />
     </main>
   );
 }

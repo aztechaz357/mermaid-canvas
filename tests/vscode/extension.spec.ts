@@ -1,0 +1,189 @@
+import type { Locator } from '@playwright/test';
+import { expect, test, type Workbench } from './fixtures.ts';
+
+const node = ({ diagram }: Workbench, id: string) =>
+  diagram.locator(`.react-flow__node[data-id="${id}"]`);
+const code = ({ page }: Workbench) => page.locator('.monaco-editor .view-lines').first();
+
+async function centerOf(target: Locator) {
+  const box = await target.boundingBox();
+  if (!box) throw new Error('見えない');
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+async function rename(vscode: Workbench, id: string, label: string) {
+  await node(vscode, id).dblclick();
+  await vscode.page.keyboard.insertText(label);
+  await vscode.page.keyboard.press('Enter');
+  await expect(node(vscode, id)).toHaveText(label);
+}
+
+async function expectSaved(vscode: Workbench, content: string) {
+  await expect(async () => {
+    await vscode.page.keyboard.press('Control+S');
+    await vscode.page.waitForTimeout(200);
+    expect(vscode.saved()).toBe(content);
+  }).toPass({ timeout: 10_000 });
+}
+
+test('ST-VSCODE-01 .mmd を開くと、コードの右に図が出て、入力の位置はコードに残る', async ({
+  vscode,
+}) => {
+  const { page } = vscode;
+  await vscode.waitForDiagram();
+  await expect(node(vscode, 'A')).toHaveText('甲');
+  await expect(node(vscode, 'B')).toHaveText('乙');
+  await expect(page.locator('.editor-group-container')).toHaveCount(2);
+  const left = await code(vscode).boundingBox();
+  const right = await page.locator('iframe.webview').boundingBox();
+  expect(left?.x).toBeLessThan(right?.x ?? 0);
+  // ブラウザ版だけの操作は出さない
+  await expect(vscode.diagram.getByRole('button', { name: 'Mermaid で確認' })).toHaveCount(0);
+
+  await page.keyboard.press('Control+End');
+  await page.keyboard.insertText('  B --> C');
+  await expect(node(vscode, 'C')).toBeVisible();
+});
+
+test('ST-VSCODE-02 コードを変えると図が変わり、誤りがある間は図が残る', async ({ vscode }) => {
+  await vscode.waitForDiagram();
+  await code(vscode).click();
+  await vscode.page.keyboard.press('Control+End');
+  await vscode.page.keyboard.insertText('  B --> C[丙]');
+  await expect(node(vscode, 'C')).toHaveText('丙');
+  await vscode.page.keyboard.insertText('\n  C --> [');
+  await expect(vscode.diagram.getByRole('status')).toContainText('行目');
+  await expect(node(vscode, 'A')).toBeVisible();
+});
+
+test('ST-VSCODE-03 図で変えて Ctrl+S を押すと、そこだけが変わって保存される', async ({
+  vscode,
+}) => {
+  await vscode.waitForDiagram();
+  await rename(vscode, 'A', '開始');
+  await expectSaved(vscode, 'flowchart TD\n  %% メモ\n  A[開始] --> B[乙]\n');
+});
+
+test('ST-VSCODE-04 図の操作を、図からも 1 回ずつ元に戻して、やり直せる', async ({ vscode }) => {
+  await vscode.waitForDiagram();
+  const original = vscode.saved();
+  await rename(vscode, 'A', '一');
+  await rename(vscode, 'B', '二');
+  await vscode.page.keyboard.press('Control+Z');
+  await expect(node(vscode, 'B')).toHaveText('乙');
+  await expect(node(vscode, 'A')).toHaveText('一');
+  await vscode.page.keyboard.press('Control+Z');
+  await expect(node(vscode, 'A')).toHaveText('甲');
+  await expectSaved(vscode, original);
+  await vscode.page.keyboard.press('Control+Y');
+  await expect(node(vscode, 'A')).toHaveText('一');
+  await expect(node(vscode, 'B')).toHaveText('乙');
+});
+
+test('ST-VSCODE-05 足す・つなぐ・動かす・消す操作が、コードに反映される', async ({ vscode }) => {
+  const { page, diagram } = vscode;
+  await vscode.waitForDiagram();
+  await diagram.getByRole('button', { name: '四角のノードを足す' }).click();
+  await page.keyboard.insertText('丙');
+  await page.keyboard.press('Enter');
+  await expect(node(vscode, 'N1')).toHaveText('丙');
+
+  await node(vscode, 'B').hover();
+  const from = await centerOf(node(vscode, 'B').locator('.source'));
+  const to = await centerOf(node(vscode, 'N1'));
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 10 });
+  await page.mouse.up();
+  await expect(diagram.locator('.react-flow__edge')).toHaveCount(2);
+
+  const grip = await centerOf(node(vscode, 'N1'));
+  await page.mouse.move(grip.x, grip.y);
+  await page.mouse.down();
+  await page.mouse.move(grip.x + 40, grip.y + 30, { steps: 5 });
+  await page.mouse.up();
+  await expect(diagram.getByRole('button', { name: '自動配置に戻す' })).toBeVisible();
+
+  await node(vscode, 'A').click();
+  await page.keyboard.press('Delete');
+  await expect(node(vscode, 'A')).toHaveCount(0);
+  await expect(async () => {
+    await page.keyboard.press('Control+S');
+    await page.waitForTimeout(200);
+    expect(vscode.saved()).toMatch(
+      /^flowchart TD\n {2}%% メモ\n {2}B\[乙\]\n {2}N1\[丙\]\n {2}B --> N1\n {2}N1@\{ x: \d+, y: \d+ \}\n$/,
+    );
+  }).toPass({ timeout: 10_000 });
+});
+
+test('ST-VSCODE-06 文字を入れている途中の Ctrl+S で、その文字も保存される', async ({ vscode }) => {
+  await vscode.waitForDiagram();
+  await node(vscode, 'A').dblclick();
+  await vscode.page.keyboard.insertText('途中');
+  await vscode.page.keyboard.press('Control+S');
+  await expect.poll(vscode.saved).toBe('flowchart TD\n  %% メモ\n  A[途中] --> B[乙]\n');
+});
+
+test('ST-VSCODE-07 図を閉じても勝手には開かず、ボタンで開き直すと今の本文の図が出る', async ({
+  vscode,
+}) => {
+  const { page, diagram } = vscode;
+  await vscode.waitForDiagram();
+  await rename(vscode, 'A', '一');
+  await page.keyboard.press('Control+S');
+  await expect.poll(vscode.saved).toContain('A[一]');
+  await page.getByRole('button', { name: 'コードを横に開く' }).click();
+  await expect(page.locator('.monaco-editor.focused')).toContainText('一');
+  await expect(page.locator('.editor-group-container')).toHaveCount(2);
+
+  await page
+    .getByRole('tab', { name: /sample\.mmd/ })
+    .last()
+    .click({ button: 'middle' });
+  await expect(page.locator('iframe.webview')).toHaveCount(0);
+  await code(vscode).click();
+  await page.getByRole('button', { name: '図を横に開く' }).click();
+  await expect(node(vscode, 'A')).toHaveText('一');
+  await expect(diagram.locator('.react-flow__node')).toHaveCount(2);
+});
+
+test('ST-VSCODE-09 図を操作した後に別のファイルを選んでも、左にコード、右にその図が出る', async ({
+  vscode,
+}) => {
+  const { page } = vscode;
+  await vscode.waitForDiagram();
+  await node(vscode, 'A').click();
+  await page.getByRole('treeitem', { name: 'other.mmd' }).click();
+  await expect(code(vscode)).toContainText('Z');
+  await expect(page.locator('.editor-group-container')).toHaveCount(2);
+  // 隠れた図の画面も、しばらく残る
+  const shown = page.locator('iframe.webview:visible').contentFrame().locator('iframe');
+  await expect(shown.contentFrame().locator('.react-flow__node[data-id="Z"]')).toHaveText('別の図');
+});
+
+test.describe('自動で開かない設定', () => {
+  test.use({ settings: { 'mermaidCanvas.openAutomatically': false } });
+
+  test('ST-VSCODE-10 コードだけが開き、ボタンで右に図を開ける', async ({ vscode }) => {
+    const { page } = vscode;
+    const button = page.getByRole('button', { name: '図を横に開く' });
+    await expect(button).toBeVisible();
+    await expect(code(vscode)).toContainText('flowchart');
+    await expect(page.locator('iframe.webview')).toHaveCount(0);
+    await button.click();
+    await expect(node(vscode, 'A')).toHaveText('甲');
+  });
+});
+
+test.describe('CRLF のファイル', () => {
+  test.use({ content: 'flowchart TD\r\n  %% メモ\r\n  A[甲] --> B[乙]\r\n  B --> C\r\n' });
+
+  test('ST-VSCODE-08 後ろの行を変えても、位置も改行コードもずれない', async ({ vscode }) => {
+    await vscode.waitForDiagram();
+    await rename(vscode, 'C', '丙');
+    await expectSaved(
+      vscode,
+      'flowchart TD\r\n  %% メモ\r\n  A[甲] --> B[乙]\r\n  B --> C[丙]\r\n',
+    );
+  });
+});

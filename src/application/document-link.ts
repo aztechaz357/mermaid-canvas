@@ -1,0 +1,102 @@
+import { applyEdits, type TextEdit } from '../domain/text-edit.ts';
+import type { SourceDocument } from './source-document.ts';
+
+/** 図の画面から、文書を持つ側へ送るもの。 */
+export type ToHost =
+  | { readonly type: 'ready' }
+  /** `base` は書き換える前の本文。今の本文と違えば、位置がずれているので書き換えない */
+  | { readonly type: 'edit'; readonly base: string; readonly edits: readonly TextEdit[] }
+  | { readonly type: 'save' | 'undo' | 'redo' };
+
+/** 文書を持つ側から、図の画面へ送るもの。 */
+export type ToView =
+  | { readonly type: 'text'; readonly text: string }
+  /** `edit` への返事。1 つの `edit` に必ず 1 つ返す */
+  | { readonly type: 'answer'; readonly accepted: boolean; readonly text: string };
+
+/** 文書を持つ側で、文書そのものを扱う差し替え口。本文の改行は `\n` で受け渡す。 */
+export interface HostDocument {
+  getText(): string;
+  /** 書き換えられなければ `false` */
+  replace(edits: readonly TextEdit[]): Promise<boolean>;
+  save(): Promise<void>;
+  undo(): Promise<void>;
+  redo(): Promise<void>;
+}
+
+export function hostEnd(document: HostDocument, post: (message: ToView) => void) {
+  const sendText = () => post({ type: 'text', text: document.getText() });
+  const edit = async (base: string, edits: readonly TextEdit[]) => {
+    let accepted = false;
+    try {
+      accepted = document.getText() === base && (await document.replace(edits));
+    } finally {
+      post({ type: 'answer', accepted, text: document.getText() });
+    }
+  };
+  const handle = async (message: ToHost) => {
+    if (message.type === 'ready') sendText();
+    else if (message.type === 'edit') await edit(message.base, message.edits);
+    else await document[message.type]();
+  };
+  // 書き換えは時間がかかるので、前のものが終わってから次を行う
+  let last = Promise.resolve();
+  return {
+    receive(message: ToHost): void {
+      last = last.then(() => handle(message)).catch((error: unknown) => console.error(error));
+    },
+    /** 文書が変わったら呼ぶ */
+    changed: sendText,
+  };
+}
+
+type ViewEvents = {
+  /** 文書の側で本文が変わった */
+  readonly onText: (text: string) => void;
+  /** 図からの書き換えが断られた。本文は、断られた後のものになっている */
+  readonly onRefused: () => void;
+};
+
+export function viewEnd(post: (message: ToHost) => void, { onText, onRefused }: ViewEvents) {
+  let text: string | null = null;
+  let waiting = 0;
+  let isRefused = false;
+  const show = (next: string) => {
+    if (next === text) return;
+    text = next;
+    onText(next);
+  };
+  const document: SourceDocument = {
+    getSource: () => text ?? '',
+    apply(edits) {
+      const base = text ?? '';
+      text = applyEdits(base, edits);
+      waiting++;
+      post({ type: 'edit', base, edits });
+    },
+  };
+  return {
+    ...document,
+    start: () => post({ type: 'ready' }),
+    save: () => post({ type: 'save' }),
+    undo: () => post({ type: 'undo' }),
+    redo: () => post({ type: 'redo' }),
+    receive(message: ToView): void {
+      if (message.type === 'answer') {
+        waiting--;
+        isRefused ||= !message.accepted;
+      }
+      // 返事を待つ間に届く本文は、こちらの書き換えより古い。最後の返事に、最新の本文が付いてくる
+      if (waiting > 0) return;
+      show(message.text);
+      if (isRefused) onRefused();
+      isRefused = false;
+    },
+  };
+}
+
+/** 本文の先頭からの文字数を、行と桁(どちらも 0 から)にする。 */
+export function positionOf(text: string, offset: number) {
+  const lines = text.slice(0, offset).split('\n');
+  return { line: lines.length - 1, character: lines.at(-1)?.length ?? 0 };
+}

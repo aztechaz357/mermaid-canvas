@@ -201,8 +201,9 @@ type Props = {
   readonly onResetPositions: () => void;
   /** 消せたら `true` を返す */
   readonly onRemove: (targets: readonly LabelTarget[]) => boolean;
-  readonly onExport: (format: ImageFormat) => void;
-  readonly onPreview: () => void;
+  /** なければ、そのボタンを出さない */
+  readonly onExport?: (format: ImageFormat) => void;
+  readonly onPreview?: () => void;
 };
 
 /** これより短い移動（画面の px）は、クリックとみなす。 */
@@ -362,19 +363,22 @@ function Canvas({
               削除
             </button>
           )}
-          {(['svg', 'png'] as const).map((format) => (
-            <button
-              key={format}
-              type="button"
-              aria-label={`${format.toUpperCase()} で書き出す`}
-              onClick={() => onExport(format)}
-            >
-              ↓ {format.toUpperCase()}
+          {onExport &&
+            (['svg', 'png'] as const).map((format) => (
+              <button
+                key={format}
+                type="button"
+                aria-label={`${format.toUpperCase()} で書き出す`}
+                onClick={() => onExport(format)}
+              >
+                ↓ {format.toUpperCase()}
+              </button>
+            ))}
+          {onPreview && (
+            <button type="button" onClick={onPreview}>
+              Mermaid で確認
             </button>
-          ))}
-          <button type="button" onClick={onPreview}>
-            Mermaid で確認
-          </button>
+          )}
         </Panel>
         <Background />
         <Controls showInteractive={false} />

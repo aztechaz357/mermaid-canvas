@@ -238,3 +238,43 @@ main .react-flow {
   stroke: #e07a1f;
   stroke-width: 2.5;
 }
+
+.preview {
+  max-width: 90vw;
+  max-height: 90vh;
+  padding: 16px;
+  border: 1px solid #c3c8d4;
+  border-radius: 8px;
+}
+
+.preview[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.preview::backdrop {
+  background: rgb(31 36 48 / 0.4);
+}
+
+.preview h2 {
+  margin: 0 auto 0 0;
+  padding-right: 24px;
+  font-size: 16px;
+}
+
+.preview header {
+  align-items: center;
+}
+
+.preview p {
+  margin: 0;
+}
+
+.preview-picture {
+  overflow: auto;
+  min-height: 0;
+  padding: 8px;
+  border: 1px solid #d5d9e0;
+  text-align: center;
+}

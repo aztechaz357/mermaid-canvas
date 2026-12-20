@@ -34,10 +34,10 @@ import { middleOf, routePath } from '../application/route-path.ts';
 import { textLines } from '../application/text-lines.ts';
 import type { Direction, FlowGraph, NodeShape } from '../domain/graph.ts';
 import type { WritableShape } from '../domain/plan-edit.ts';
+import { isCovered, isTyping } from './diagram-keys.ts';
 import type { ImageFormat } from './export-image.ts';
 import { LabelField } from './LabelField.tsx';
 import { LabelEditingContext, type LabelTarget } from './label-editing.ts';
-import { isTyping } from './typing.ts';
 
 type ShapeNode = Node<{ label: string; shape: NodeShape; direction: Direction }, 'shape'>;
 /** `anchor` は文字を置く場所。文字がなければ線の中ほど */
@@ -202,6 +202,7 @@ type Props = {
   /** 消せたら `true` を返す */
   readonly onRemove: (targets: readonly LabelTarget[]) => boolean;
   readonly onExport: (format: ImageFormat) => void;
+  readonly onPreview: () => void;
 };
 
 /** これより短い移動（画面の px）は、クリックとみなす。 */
@@ -225,6 +226,7 @@ function Canvas({
   onResetPositions,
   onRemove,
   onExport,
+  onPreview,
 }: Props) {
   const { fitView, getZoom } = useReactFlow();
   /** つかんでいるノードの、今の位置。離すまで本文には書かない */
@@ -286,7 +288,7 @@ function Canvas({
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Delete' && event.key !== 'Backspace') return;
-      if (!isTyping(event)) removeSelection();
+      if (!isTyping(event) && !isCovered()) removeSelection();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -370,6 +372,9 @@ function Canvas({
               ↓ {format.toUpperCase()}
             </button>
           ))}
+          <button type="button" onClick={onPreview}>
+            Mermaid で確認
+          </button>
         </Panel>
         <Background />
         <Controls showInteractive={false} />

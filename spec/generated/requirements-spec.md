@@ -25,6 +25,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [CLASS Class diagrams](#class) | 2 | 8 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
 | [GROUP Frames of flowcharts and state diagrams](#group) | 2 | 5 | Implemented |
+| [NOTE Notes](#note) | 2 | 6 | Implemented |
 | [ARCH Structure and development](#arch) | 4 | 7 | Implemented |
 
 <a id="view"></a>
@@ -283,7 +284,7 @@ Edits state diagrams (stateDiagram-v2) on the same screen as flowcharts. Common 
 | **Requirement** | **REQ-STATE-02** | **Operating a state diagram never breaks the code either** | ✅ Implemented |
 | Reason |  | One added line can change the meaning of the diagram: for example, the frame a state belongs to also depends on the order of the lines |  |
 | Specification | SPEC-STATE-006 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
-| Specification | SPEC-STATE-007 | A notice appears if there is something that cannot be shown yet, such as notes |  |
+| Specification | SPEC-STATE-007 | A notice appears if there is something that cannot be shown yet, such as history states |  |
 
 <a id="seq"></a>
 
@@ -317,7 +318,7 @@ Edits sequence diagrams (sequenceDiagram) as a series of participants and messag
 | **Requirement** | **REQ-SEQ-02** | **Operating a sequence diagram never breaks the code either** | ✅ Implemented |
 | Reason |  | Moving one line can change the meaning of the diagram: for example, participants are ordered by where they first appear |  |
 | Specification | SPEC-SEQ-006 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
-| Specification | SPEC-SEQ-007 | A notice appears if there is something that cannot be shown yet, such as notes |  |
+| Specification | SPEC-SEQ-007 | A notice appears if there is something that cannot be shown yet, such as boxes around participants |  |
 
 <a id="class"></a>
 
@@ -346,7 +347,7 @@ Edits class diagrams (classDiagram) on the same screen as flowcharts. Common to 
 | **Requirement** | **REQ-CLASS-02** | **Operating a class diagram never breaks the code either** | ✅ Implemented |
 | Reason |  | A class can be written in several places, so changing one of them can also change something else |  |
 | Specification | SPEC-CLASS-006 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
-| Specification | SPEC-CLASS-007 | A notice appears if there is something that cannot be shown yet, such as notes |  |
+| Specification | SPEC-CLASS-007 | A notice appears if there is something that cannot be shown yet, such as interfaces written with () |  |
 
 <a id="lang"></a>
 
@@ -399,6 +400,32 @@ Makes, changes and removes subgraphs and nested states from the diagram. Common 
 | **Requirement** | **REQ-GROUP-02** | **Operating frames never breaks the code** | ✅ Implemented |
 | Reason |  | A node written in two frames belongs to only one of them, so one line can change the meaning of the diagram |  |
 | Specification | SPEC-GROUP-005 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
+
+<a id="note"></a>
+
+## NOTE — Notes
+
+Shows and edits the notes of state, sequence and class diagrams. Common to the browser and VS Code.
+
+### REQ-NOTE-01 Notes can be read and edited in the diagram
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-NOTE-01** | **Notes can be read and edited in the diagram** | ✅ Implemented |
+| Reason |  | When the diagram leaves out the notes, people have to read the code to learn what they say |  |
+| Specification | SPEC-NOTE-001 | Notes are shown in the same places and colors as in Mermaid. Long notes of state diagrams are wrapped |  |
+| Specification | SPEC-NOTE-002 | A note can be added to the selected state, class or participant, below the selected message, and to a whole class diagram |  |
+| Specification | SPEC-NOTE-003 | The text of a note can be changed in the diagram. A note written over several lines stays that way |  |
+| Specification | SPEC-NOTE-004 | Only the note can be deleted. The states, classes and participants it is attached to stay |  |
+| Specification | SPEC-NOTE-006 | Notes also appear in exported images |  |
+
+### REQ-NOTE-02 Operating notes never breaks the code
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-NOTE-02** | **Operating notes never breaks the code** | ✅ Implemented |
+| Reason |  | A symbol in a note can be read as the end of the statement, so one character can change the diagram |  |
+| Specification | SPEC-NOTE-005 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
 
 <a id="arch"></a>
 

@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.8.0
+
+- Notes of state, sequence and class diagrams are shown in the same places and colors as in Mermaid, and in exported images
+- Select a state, class, participant or message to add a note. Change its text with a double-click, or delete only the note
+
 ## 0.7.0
 
 - Subgraphs and nested states can be made from the diagram: select nodes or states and click **Wrap in a frame**

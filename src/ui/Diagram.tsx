@@ -38,11 +38,19 @@ import type {
   GraphLayout,
   GraphSizes,
   Lifeline,
+  NoteBox,
   Point,
   SequenceCaption,
   SequenceFrameBox,
   Size,
 } from '../application/layout-engine.ts';
+import {
+  NOTE_FILL,
+  NOTE_STROKE,
+  type NoteLook,
+  noteLines,
+  noteLook,
+} from '../application/note-shape.ts';
 import { placeNodes, positionsOf } from '../application/placement.ts';
 import { ARROW_HEAD, endMarks, lineStyle, middleOf, routePath } from '../application/route-path.ts';
 import { captionText, rectColor, tabPath } from '../application/sequence-frame-shape.ts';
@@ -92,6 +100,8 @@ type CaptionNode = Node<
   { name: string; shown: string | null; caption: SequenceCaption },
   'caption'
 >;
+/** メモと、相手につなぐ点線。`label` は、折り返す前の文字 */
+type NoteNode = Node<{ label: string; note: NoteBox; look: NoteLook }, 'note'>;
 type FrameNode = Node<
   { frame: Frame; index: number; box: FrameBox; direction: Direction; isSelected: boolean },
   'frame'
@@ -337,6 +347,40 @@ function CaptionView({ data: { name, shown, caption }, selected }: NodeProps<Cap
   );
 }
 
+function NoteView({ id, data: { label, note, look }, selected }: NodeProps<NoteNode>) {
+  const { target, commit, cancel } = useContext(LabelEditingContext);
+  const { box, line } = note;
+  const isEditing = target?.kind === 'note' && target.id === id;
+  const lines = noteLines(note, look);
+  return (
+    <div className={selected ? 'note selected' : 'note'}>
+      <svg role="img" aria-label={label}>
+        {/* 線も文字も、図の全体での位置で持っている */}
+        <g transform={`translate(${-box.x}, ${-box.y})`}>
+          {line && <path d={routePath(line, false)} strokeDasharray={look.dash} />}
+          <rect {...box} fill={NOTE_FILL} stroke={NOTE_STROKE} strokeWidth={look.borderWidth} />
+          {!isEditing && (
+            <text textAnchor={look.align}>
+              {lines.map(({ text, x, y }) => (
+                <tspan key={y} x={x} y={y}>
+                  {text}
+                </tspan>
+              ))}
+            </text>
+          )}
+        </g>
+      </svg>
+      {isEditing && (
+        <LabelField
+          initialLabel={label}
+          onCommit={(next) => commit({ kind: 'note', id }, next)}
+          onCancel={cancel}
+        />
+      )}
+    </div>
+  );
+}
+
 function RoutedEdgeView({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
   const { target, commit, cancel } = useContext(LabelEditingContext);
   if (!data) return null;
@@ -408,6 +452,7 @@ const nodeTypes = {
   shape: ShapeNodeView,
   lifelines: LifelinesView,
   caption: CaptionView,
+  note: NoteView,
   frame: FrameView,
 };
 const edgeTypes = { routed: RoutedEdgeView };
@@ -468,7 +513,21 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
     const size = { width, height };
     return [{ id: n.id, type: 'shape', position: { x, y }, ...size, measured: size, data }];
   });
-  const nodes: (ShapeNode | LifelinesNode | CaptionNode | FrameNode)[] = [...frames, ...shapes];
+  const look = noteLook(graph);
+  const notes = (graph.notes ?? []).flatMap(({ id, label }): NoteNode[] => {
+    const note = layout.notes?.get(id);
+    if (!note) return [];
+    const { x, y, width, height } = note.box;
+    const size = { width, height };
+    const place = { position: { x, y }, ...size, measured: size };
+    const data = { label, note, look };
+    return [{ id, type: 'note', ...place, data, draggable: false, connectable: false }];
+  });
+  const nodes: (ShapeNode | LifelinesNode | CaptionNode | NoteNode | FrameNode)[] = [
+    ...frames,
+    ...shapes,
+    ...notes,
+  ];
   for (const { id, title: written, place } of graph.frames) {
     const box = layout.frames.get(id);
     if (!box || !place) continue;
@@ -555,6 +614,8 @@ type Props = {
   readonly onEditLabel: (target: LabelTarget, label: string) => void;
   /** 足したノードの ID を返す。足せなければ `null`。`parent` は、中に足す枠 */
   readonly onAdd: (shape: AddableShape, parent?: string) => string | null;
+  /** 足したメモの ID を返す。足せなければ `null`。`after` は、すぐ下に足すメッセージ */
+  readonly onAddNote: (targets: readonly string[], after?: string) => string | null;
   /** 選んだノードを枠で囲み、枠の ID を返す。囲めなければ `null` */
   readonly onGroup: (nodeIds: readonly string[]) => string | null;
   readonly onConnect: (from: string, to: string) => void;
@@ -609,6 +670,7 @@ function Canvas({
   canEditLabel,
   onEditLabel,
   onAdd,
+  onAddNote,
   onGroup,
   onConnect,
   onMove,
@@ -641,7 +703,12 @@ function Canvas({
 
   // 図の中身が変わったときだけ、全体を収め直す。動かすたびに収めると、動かした先が分からなくなる
   const contents = useMemo(
-    () => JSON.stringify([[...autoLayout.nodes], [...autoLayout.edges.keys()]]),
+    () =>
+      JSON.stringify([
+        [...autoLayout.nodes],
+        [...autoLayout.edges.keys()],
+        [...(autoLayout.notes ?? [])].map(([id, { box }]) => [id, box]),
+      ]),
     [autoLayout],
   );
   const toolbar = useRef<HTMLDivElement>(null);
@@ -670,7 +737,9 @@ function Canvas({
         t.kind === 'frame'
           ? graph.sequence?.statements.some((s) => s.key === t.id && s.frame) ||
             graph.frames.some((f) => f.id === t.id)
-          : (t.kind === 'node' ? graph.nodes : graph.edges).some(({ id }) => id === t.id),
+          : [...{ node: graph.nodes, edge: graph.edges, note: graph.notes ?? [] }[t.kind]].some(
+              ({ id }) => id === t.id,
+            ),
       ),
     [chosen, graph],
   );
@@ -683,7 +752,9 @@ function Canvas({
         if (n.type === 'frame')
           return { ...n, data: { ...n.data, isSelected: isSelected('frame', n.id) } };
         const isChosen =
-          n.type === 'caption' ? isSelected('frame', n.data.caption.id) : isSelected('node', n.id);
+          n.type === 'caption'
+            ? isSelected('frame', n.data.caption.id)
+            : isSelected(n.type === 'note' ? 'note' : 'node', n.id);
         return isChosen ? { ...n, selected: true } : n;
       }),
       edges: flow.edges.map((e) => (isSelected('edge', e.id) ? { ...e, selected: true } : e)),
@@ -717,6 +788,17 @@ function Canvas({
     only?.kind === 'frame' ? graph.sequence?.statements.find((s) => s.key === only.id) : undefined;
   /** 選んでいる、サブグラフか入れ子の状態。 */
   const onlyGroup = only?.kind === 'frame' ? graph.frames.find((f) => f.id === only.id) : undefined;
+  /** メモを付けられる相手。付けられなければ `null`。クラス図で何も選ばなければ、全体へのメモになる */
+  const noteTargets = ((): readonly string[] | null => {
+    if (onlyMessage) return [...new Set([onlyMessage.from, onlyMessage.to])];
+    if (graph.classes && !first) return [];
+    const canHave =
+      onlyState !== null ||
+      onlyPerson >= 0 ||
+      (graph.state && onlyGroup?.kind === 'state') ||
+      (graph.classes && graph.nodes.some((n) => n.id === only?.id && n.shape === 'class'));
+    return only && canHave ? [only.id] : null;
+  })();
   /** 枠で囲めるノード。ほかのものも選んでいれば空 */
   const groupable =
     !graph.sequence && !graph.classes && selection.every((t) => t.kind === 'node')
@@ -765,7 +847,7 @@ function Canvas({
   const targetOf = (node: (typeof shown.nodes)[number]): LabelTarget =>
     node.type === 'caption'
       ? { kind: 'frame', id: node.data.caption.id }
-      : { kind: 'node', id: node.id };
+      : { kind: node.type === 'note' ? 'note' : 'node', id: node.id };
   const startEditing = (next: LabelTarget) => {
     if (canEditLabel(next)) setTarget(next);
   };
@@ -823,6 +905,23 @@ function Canvas({
               {onlyGroup && say(text(' (inside)', '（枠の中）'))}
             </button>
           ))}
+          {noteTargets && (
+            <button
+              type="button"
+              onClick={() => {
+                const id = onAddNote(noteTargets, onlyMessage?.id);
+                if (id !== null) setTarget({ kind: 'note', id });
+              }}
+            >
+              {say(
+                onlyMessage
+                  ? text('+ Note below', '+ 下にメモ')
+                  : noteTargets.length > 0
+                    ? text('+ Note here', '+ メモを付ける')
+                    : text('+ Note', '+ メモ'),
+              )}
+            </button>
+          )}
           {onlyState && (
             <>
               <button type="button" onClick={() => onConnect(START_ID, onlyState)}>
@@ -955,7 +1054,7 @@ function Canvas({
   );
 }
 
-// @trace SPEC-VIEW-016 SPEC-VIEW-017 SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-CLASS-001 SPEC-CLASS-002 SPEC-CLASS-003 SPEC-CLASS-004 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-SEQ-010 SPEC-SEQ-011 SPEC-SEQ-012 SPEC-SEQ-013 SPEC-GROUP-001 SPEC-GROUP-002 SPEC-GROUP-003 SPEC-GROUP-004 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
+// @trace SPEC-VIEW-016 SPEC-VIEW-017 SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-CLASS-001 SPEC-CLASS-002 SPEC-CLASS-003 SPEC-CLASS-004 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-SEQ-010 SPEC-SEQ-011 SPEC-SEQ-012 SPEC-SEQ-013 SPEC-GROUP-001 SPEC-GROUP-002 SPEC-GROUP-003 SPEC-GROUP-004 SPEC-NOTE-001 SPEC-NOTE-002 SPEC-NOTE-003 SPEC-NOTE-004 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
 export function Diagram(props: Props) {
   return (
     <ReactFlowProvider>

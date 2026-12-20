@@ -15,6 +15,8 @@ type Fact = Pick<SequenceStatement, 'kind' | 'key' | 'parent' | 'edgeId'> & {
   rest: string;
   ids: readonly string[];
   label: string;
+  /** `edgeId` と同じく、操作の前だけで使う */
+  noteId: string | null;
 };
 type Person = { readonly id: string; label: string; readonly traits: string };
 /** どちらも、並んでいる順番も比べる */
@@ -43,14 +45,15 @@ function factsOf(
     })),
     statements: statements
       .filter((s) => s.kind !== 'participant')
-      .map(({ kind, key, parent, rest, refs, edgeId, frame }) => ({
+      .map(({ kind, key, parent, rest, refs, edgeId, frame, note }) => ({
         kind,
         key,
         parent: places.get(parent) ?? parent,
         rest,
         edgeId,
         ids: refs.map((r) => r.id),
-        label: frame?.title ?? labels.get(edgeId ?? '') ?? '',
+        label: frame?.title ?? note?.label ?? labels.get(edgeId ?? '') ?? '',
+        noteId: note?.id ?? null,
       })),
   };
 }
@@ -73,6 +76,22 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts | null {
         if (s.key === op.frameId) s.label = normalizeLabel(op.label);
       }
       break;
+    case 'relabelNote':
+      for (const s of facts.statements) {
+        if (s.noteId === op.noteId) s.label = normalizeLabel(op.label);
+      }
+      break;
+    case 'addNote': {
+      const at = facts.statements.findIndex((s) => op.after !== undefined && s.edgeId === op.after);
+      const note: Fact = {
+        ...{ kind: 'note', key: null, edgeId: null, noteId: null, rest: 'over ' },
+        parent: facts.statements[at]?.parent ?? '',
+        ids: op.targets,
+        label: normalizeLabel(op.label),
+      };
+      facts.statements.splice(at < 0 ? facts.statements.length : at + 1, 0, note);
+      break;
+    }
     case 'wrapMessages':
     case 'splitFrame':
     case 'removeFrame': {
@@ -102,6 +121,7 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts | null {
         parent: '',
         rest: '->>',
         edgeId: null,
+        noteId: null,
       } as const;
       facts.statements.push({ ...message, ids, label: normalizeLabel(op.label ?? '') });
       break;
@@ -129,7 +149,10 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts | null {
 }
 
 const comparable = ({ people, statements }: Facts) =>
-  JSON.stringify([people, statements.map((s) => ({ ...s, edgeId: null, key: null }))]);
+  JSON.stringify([
+    people,
+    statements.map(({ kind, parent, rest, ids, label }) => [kind, parent, rest, ids, label]),
+  ]);
 
 /** 途中で現れるかいなくなる参加者と、そのメッセージ。 */
 const lifetimesOf = ({ sequence, edges }: FlowGraph, gone: readonly string[]) =>

@@ -9,6 +9,7 @@ import type {
   Relation,
 } from './graph.ts';
 import { encodeLabel, encodeRelationLabel, normalizeLabel } from './label.ts';
+import { EMPTY_NOTE, hasNotes, MISSING_NOTE, planNoteLabel } from './note-edit.ts';
 import type { EditPlan, GraphOperation } from './plan-edit.ts';
 import { rewriteTargets } from './remove.ts';
 import { type Text, text } from './text.ts';
@@ -179,6 +180,7 @@ function goneStatements(
   statements: readonly ClassStatement[],
   nodes: ReadonlySet<string>,
   edges: ReadonlySet<string>,
+  notes: ReadonlySet<string>,
 ): Set<ClassStatement> {
   const gone = new Set<ClassStatement>();
   const isGone = (s: ClassStatement): boolean => {
@@ -187,7 +189,7 @@ function goneStatements(
       case 'member':
         return nodes.has(s.mention.id);
       case 'about':
-        return s.target !== null && nodes.has(s.target);
+        return (s.target !== null && nodes.has(s.target)) || (!!s.note && notes.has(s.note.id));
       case 'relation':
         return edges.has(s.edgeId) || nodes.has(s.from.id) || nodes.has(s.to.id);
       case 'namespace':
@@ -212,7 +214,9 @@ function remove(
   if (missing !== undefined) return refuse(missingClass(missing));
   if (op.edgeIds.some((id) => !graph.edges.some((e) => e.id === id))) return refuse(MISSING_LINE);
 
-  const gone = goneStatements(statements, nodes, new Set(op.edgeIds));
+  if (!hasNotes(graph, op.noteIds)) return refuse(MISSING_NOTE);
+
+  const gone = goneStatements(statements, nodes, new Set(op.edgeIds), new Set(op.noteIds));
   const goneKeys = new Set([...gone].flatMap((s) => (s.kind === 'namespace' ? [s.key] : [])));
   const classes = new Set(graph.nodes.filter((n) => n.shape === 'class').map((n) => n.id));
   const placed = new Set(
@@ -275,6 +279,19 @@ export function planClassEdit(
     }
     case 'addNode':
       return addClass(source, graph, op);
+    case 'addNote': {
+      const label = normalizeLabel(op.label);
+      if (label === '') return refuse(EMPTY_NOTE);
+      const written = encodeLabel(label, true);
+      const [target] = op.targets;
+      if (target === undefined) return append(source, graph, `note ${written}`);
+      const mention = mentionOf(details, target);
+      return mention && graph.nodes.some((n) => n.id === target && n.shape === 'class')
+        ? append(source, graph, `note for ${nameIn(source, mention)} ${written}`)
+        : refuse(missingClass(target));
+    }
+    case 'relabelNote':
+      return planNoteLabel(graph, op.noteId, op.label, (label) => encodeLabel(label, true));
     case 'connect':
       return connect(source, graph, details, op.from, op.to);
     case 'remove':

@@ -2,7 +2,7 @@ import { createContext } from 'react';
 
 /** 図の中で選び、文字を編集する相手。`frame` は、枠か、シーケンス図の区切り */
 export type LabelTarget = {
-  readonly kind: 'node' | 'edge' | 'frame';
+  readonly kind: 'node' | 'edge' | 'frame' | 'note';
   readonly id: string;
 };
 

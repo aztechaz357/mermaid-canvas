@@ -313,7 +313,7 @@ State diagrams are turned into the same graph model (`FlowGraph`) as flowcharts,
 | Checking the result | Deletion only (`application/removal-check.ts`) | Every operation (`application/state-edit-check.ts`) |
 
 - Whether `FlowGraph` has `state` tells the two apart. It also decides which buttons the screen shows.
-- The frame and color of a state also depend on the order and place of the lines. The rewritten code is read back, and the operation is refused if it does not match the diagram it should produce. Frames, colors and notes are gathered in `traits` and compared.
+- The frame and color of a state also depend on the order and place of the lines. The rewritten code is read back, and the operation is refused if it does not match the diagram it should produce. Frames and colors are gathered in `traits` and compared. Notes are compared separately (6.20).
 - The text of a state is rewritten on its description line if there is one. Otherwise `A : text` is added after the line where the state first appears, so that it stays in the same frame.
 - If deleting an arrow would also remove a state, a line with only `A` is kept. A start or end cannot be written without an arrow, so it disappears with its last one.
 - Mermaid has no syntax for positions in state diagrams, so nodes cannot be moved. Trying to do so shows the reason.
@@ -358,7 +358,7 @@ Classes are nodes and lines are arrows in the same graph model (`FlowGraph`). Wh
 - The name shown is written as `["text"]` on the declaration if there is one. For a class that only appears in lines, `class A["text"]` is added at the end.
 - Changing the kind of a line keeps its direction. `Animal <|-- Dog` is treated as drawn from Dog.
 - If deleting a line would also remove a class, a `class A` line is kept. A `namespace` left without classes is deleted too, because an empty one is an error.
-- A class can be written in several places, so its attributes, annotation, colors, notes and frame are gathered in `traits` and checked to be the same before and after.
+- A class can be written in several places, so its attributes, annotation, colors and frame are gathered in `traits` and checked to be the same before and after.
 - A namespace or an interface written with a circle can have the same name as a class. Their IDs start with `namespace ` or `()` to tell them apart.
 - Code with only the header is an error in Mermaid but is lowered to a warning here, so that the first class can be added from the diagram.
 
@@ -371,7 +371,17 @@ Classes are nodes and lines are arrows in the same graph model (`FlowGraph`). Wh
 - A frame used by an arrow is not removed, because Mermaid would make a node with the same ID.
 - The check compares the nesting of frames and what is in each. IDs that Mermaid numbers in order (`subGraph0`) are left out.
 
-### 6.20 Language
+### 6.20 Notes
+
+Notes are kept in the `notes` of the model, separate from nodes. `domain/note-edit.ts` rewrites the text, and each kind of diagram decides how a note is added and deleted.
+
+- In state and class diagrams a note is given to Mermaid's layout as a node, with a line to what it is attached to. The order of nodes and lines follows Mermaid too, because it changes the layout. A note on the left comes before the state in the flow, and one on the right comes after.
+- In sequence diagrams a note takes a row between messages. The participants are moved apart so that a long note does not cover the next one.
+- Only state diagrams wrap long notes, at the same width as Mermaid. The layout keeps the wrapped text, so the screen and exported images break lines in the same places.
+- The place of the text is kept in the `place` of the note. A note written over several lines stays that way. Notes with comments, HTML or Markdown cannot be changed from the diagram.
+- `application/note-check.ts` compares the text, target, side and frame of every note. In sequence diagrams the order with the messages is compared as well.
+
+### 6.21 Language
 
 Text shown to the user is written as a pair, `text('English', '日本語')` (`domain/text.ts`). Reasons returned by domain and adapters are also passed on as pairs, not strings, and the language is chosen where they are shown (`useSay`).
 
@@ -382,7 +392,7 @@ Text shown to the user is written as a pair, `text('English', '日本語')` (`do
 - A static check (SA-TEXT) makes sure that the code has no Japanese outside pairs and that both languages insert the same values.
 - Text added to the code, such as "New node", also follows the language of the screen.
 
-### 6.21 Language of the documents
+### 6.22 Language of the documents
 
 English is the main language of the documents, in `name.md`. Japanese is in `name.ja.md`. On the site, English is at the top level and Japanese has the same names under `ja/`, with links to each other on every page.
 

@@ -1,14 +1,16 @@
 import { barsIn } from '../domain/activation.ts';
-import type { FlowEdge, FlowGraph, SequenceStatement } from '../domain/graph.ts';
+import type { FlowEdge, FlowGraph, Note, SequenceStatement } from '../domain/graph.ts';
 import type {
   Box,
   EdgeRoute,
   GraphLayout,
   GraphSizes,
   LayoutEngine,
+  NoteBox,
   SequenceFrameBox,
   Size,
 } from './layout-engine.ts';
+import { notePadding } from './note-shape.ts';
 import { NUMBER_RADIUS } from './sequence-number.ts';
 
 /** となりの参加者との、最小の間隔。 */
@@ -35,7 +37,12 @@ const CAPTION_GAP = 10;
 /** 番号の丸どうしの、縦の間隔。 */
 const NUMBER_STEP = NUMBER_RADIUS * 2 + 2;
 
-// @trace SPEC-SEQ-002 SPEC-SEQ-009 SPEC-SEQ-010 SPEC-SEQ-012
+/** 縦の線と、その横に置くメモの間隔。2 人にかかるメモは、この分だけ外にはみ出す。 */
+const NOTE_GAP = 25;
+/** メモと、となりの縦の線の間隔。 */
+const NOTE_MARGIN = 10;
+
+// @trace SPEC-SEQ-002 SPEC-SEQ-009 SPEC-SEQ-010 SPEC-SEQ-012 SPEC-NOTE-001
 /** 参加者を左から、メッセージを上から順に並べる。文字が収まるように、間を広げる。 */
 export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout {
   const columns = new Map(graph.nodes.map((n, i) => [n.id, i]));
@@ -52,6 +59,22 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
   };
   const deepest = Math.max(0, ...statements.map((s) => framesAround(s).length));
 
+  /** 左右の端の参加者の中心から、メモの左右の端までの長さ。`needs` は、文字に要る幅 */
+  const noteReach = (note: Note) => {
+    const at = note.targets.map((id) => columns.get(id) ?? 0);
+    const [left, right] = [Math.min(...at), Math.max(...at)];
+    const text = sizes.notes?.get(note.id);
+    const padding = notePadding(graph) * 2;
+    const needs = (text?.width ?? 0) + padding;
+    const common = { left, right, needs, height: (text?.height ?? 0) + padding };
+    if (left !== right) return { ...common, before: NOTE_GAP, after: NOTE_GAP };
+    const width = Math.max(needs, sizeOf(note.targets[0] ?? '').width);
+    if (note.side === 'left') return { ...common, before: NOTE_GAP + width, after: -NOTE_GAP };
+    if (note.side === 'right') return { ...common, before: -NOTE_GAP, after: NOTE_GAP + width };
+    return { ...common, before: width / 2, after: width / 2 };
+  };
+  const reaches = (graph.notes ?? []).map(noteReach);
+
   const centers: number[] = [];
   graph.nodes.forEach(({ id }, column) => {
     const previous = graph.nodes[column - 1];
@@ -66,6 +89,17 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
       if (isLoop ? left !== column - 1 : right !== column) continue;
       const label = (sizes.edgeLabels.get(edgeId)?.width ?? 0) + LABEL_MARGIN * 2;
       x = Math.max(x, (centers[left] ?? 0) + label + (isLoop ? LOOP.width : 0));
+    }
+    const before = centers[column - 1] ?? 0;
+    for (const note of reaches) {
+      if (note.left === column) {
+        const room = previous ? before + NOTE_MARGIN : FRAME_GAP * deepest;
+        x = Math.max(x, room + note.before);
+      }
+      if (note.right === column - 1) x = Math.max(x, before + note.after + NOTE_MARGIN);
+      if (note.left < column && note.right === column) {
+        x = Math.max(x, (centers[note.left] ?? 0) + note.needs - NOTE_GAP * 2);
+      }
     }
     centers.push(x);
   });
@@ -96,6 +130,7 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
   /** 文ごとの、その文が終わった所の線の高さ */
   const ends: number[] = [];
   let line = top;
+  const notes = new Map<string, NoteBox>();
   const frames: FrameDraft[] = [];
   const open: FrameDraft[] = [];
   /** 開いている枠を、中身が収まるまで左右に広げる。外側ほど広くする */
@@ -152,9 +187,21 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
     }
     const edge = graph.edges.find((e) => e.id === edgeId);
     if (edge) place(edge, index);
+    if (statement.note) placeNote(statement.note);
     ends.push(line);
   });
   while (open.length > 0) close();
+  function placeNote(note: Note) {
+    const { left, right, before, after, height } = noteReach(note);
+    const x = (centers[left] ?? 0) - before;
+    const end = (centers[right] ?? 0) + after;
+    const box = { x, y, width: end - x, height };
+    notes.set(note.id, { box, text: sizes.notes?.get(note.id)?.text ?? note.label, line: null });
+    cover(x, end);
+    width = Math.max(width, end);
+    line = y + height;
+    y = line + ROW_GAP;
+  }
   function place(edge: FlowEdge, index: number) {
     const fromCenter = centers[columns.get(edge.from) ?? -1];
     const toCenter = centers[columns.get(edge.to) ?? -1];
@@ -221,6 +268,7 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
     nodes,
     edges,
     frames: new Map(),
+    notes,
     sequence: { lifelines, bars, frames: frames.map(toFrameBox), size: { width, height } },
   };
 }

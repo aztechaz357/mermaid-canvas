@@ -61,7 +61,7 @@ describe('IT-SQREAD シーケンス図を読む', () => {
       chart('A->>+B: 1', 'loop x', '  B-xA: 2', 'end', 'Note over A,B: m', 'B-->>-A: 3'),
     );
     expect(graph.edges.map((e) => e.label)).toEqual(['1', '2', '3']);
-    expect(graph.sequence?.hidden).toEqual(['arrow', 'note']);
+    expect(graph.sequence?.hidden).toEqual(['arrow']);
   });
 
   it('誤りは、場所と理由を返す', () => {

@@ -132,6 +132,36 @@ export type FlowEdge = {
   readonly relation?: Relation & { readonly startText: string; readonly endText: string };
 };
 
+/** 枠の題やメモを書いた場所。変えるときに、`range` を `before`・文字・`after` で置き換える */
+export type TextPlace =
+  | {
+      readonly kind: 'place';
+      readonly range: Range;
+      readonly before: string;
+      readonly after: string;
+      /** 行を分けて書くメモのときだけある、次の行までの改行と字下げ */
+      readonly lineBreak?: string;
+    }
+  | { readonly kind: 'locked'; readonly reason: Text };
+
+/** メモ。 */
+export type Note = {
+  /** 本文に現れた順に決まる */
+  readonly id: string;
+  /** 図に出る文字 */
+  readonly label: string;
+  /** 付いている状態・クラス・参加者。クラス図の全体へのメモでは空 */
+  readonly targets: readonly string[];
+  /** 状態遷移図とクラス図では、`left` が相手の前、`right` が後ろに並ぶ */
+  readonly side: 'left' | 'right' | 'over';
+  /** 直接入っている枠。シーケンス図では使わない */
+  readonly parent: string | null;
+  /** シーケンス図の `wrap:`。幅に合わせて折り返す */
+  readonly wraps?: boolean;
+  readonly range: Range;
+  readonly place: TextPlace;
+};
+
 /** 枠を書いた場所。 */
 export type FramePlace = {
   /** `subgraph S[題]` や `state S {` */
@@ -142,15 +172,7 @@ export type FramePlace = {
   readonly directions: readonly Range[];
   /** 中の最後の文 */
   readonly last: Range | null;
-  /** 題を変えるときに、`range` を `before`・題・`after` で置き換える */
-  readonly title:
-    | {
-        readonly kind: 'place';
-        readonly range: Range;
-        readonly before: string;
-        readonly after: string;
-      }
-    | { readonly kind: 'locked'; readonly reason: Text };
+  readonly title: TextPlace;
 };
 
 /** ノードを囲む枠。`region` は、入れ子の状態の中を `--` で区切った部分 */
@@ -216,7 +238,13 @@ export type StateStatement =
       readonly from: ChainMention;
       readonly to: ChainMention;
     }
-  | { readonly kind: 'note'; readonly range: Range; readonly target: string }
+  /** `note` は、図に出ないメモでは `null` */
+  | {
+      readonly kind: 'note';
+      readonly range: Range;
+      readonly target: string;
+      readonly note: Note | null;
+    }
   /** `class`・`style`・`click`。`targets` は状態の ID の並び */
   | { readonly kind: 'reference'; readonly range: Range; readonly targets: Range };
 
@@ -224,9 +252,8 @@ export type StateStatement =
 export type StateDetails = {
   /** 入れ子の中も含め、本文に現れた順 */
   readonly statements: readonly StateStatement[];
-  /** 状態ごとの、入っている枠・色・メモ。書き換えても変わらないことを確かめるために使う */
+  /** 状態ごとの、入っている枠と色。書き換えても変わらないことを確かめるために使う */
   readonly traits: Readonly<Record<string, string>>;
-  readonly hasNotes: boolean;
 };
 
 /** クラス図の文。`parent` は直接入っている namespace の文の `key` で、いちばん外側なら `null` */
@@ -246,7 +273,7 @@ export type ClassStatement = { readonly range: Range; readonly parent: string | 
   /** `A : +x` */
   | { readonly kind: 'member'; readonly mention: ChainMention }
   /** `<<interface>> A` や `note for A`。`target` がなければ、図全体へのメモ */
-  | { readonly kind: 'about'; readonly target: string | null }
+  | { readonly kind: 'about'; readonly target: string | null; readonly note?: Note }
   | { readonly kind: 'namespace'; readonly key: string }
   /** `style`・`cssClass`・`click` など。`targets` はクラスの ID の並び */
   | { readonly kind: 'reference'; readonly targets: Range }
@@ -256,11 +283,10 @@ export type ClassStatement = { readonly range: Range; readonly parent: string | 
 export type ClassDetails = {
   /** namespace の中も含め、本文に現れた順 */
   readonly statements: readonly ClassStatement[];
-  /** クラスごとの、属性・色・メモなど。書き換えても変わらないことを確かめるために使う */
+  /** クラスごとの、属性・色など。書き換えても変わらないことを確かめるために使う */
   readonly traits: Readonly<Record<string, string>>;
   /** 足したばかりのクラスの、`traits` の値 */
   readonly blankTrait: string;
-  readonly hasNotes: boolean;
 };
 
 /** 矢印に付ける、活性の始まりと終わり。 */
@@ -300,14 +326,16 @@ export type SequenceStatement = {
   readonly edgeId: string | null;
   /** `box` を除く枠と、区切りのときだけある */
   readonly frame?: SequenceFrame;
-  /** 参加者と文字を除いた部分。メッセージなら矢印、枠なら種類 */
+  /** `kind` が `note` のときだけある */
+  readonly note?: Note;
+  /** 参加者と文字を除いた部分。メッセージなら矢印、枠なら種類、メモなら置き場所 */
   readonly rest: string;
   /** 活性の始まり（1）と終わり（-1） */
   readonly turns: readonly { readonly id: string; readonly by: number }[];
 };
 
 /** シーケンス図の、まだ図にそのまま出せないもの。`activation` は、終わりのない活性 */
-export type SequenceFeature = 'activation' | 'arrow' | 'box' | 'lifetime' | 'note' | 'title';
+export type SequenceFeature = 'activation' | 'arrow' | 'box' | 'lifetime' | 'title';
 
 /** シーケンス図だけにあるもの。参加者はノード、メッセージは矢印として持つ。 */
 export type SequenceDetails = {
@@ -330,6 +358,8 @@ export type FlowGraph = {
   readonly frames: readonly Frame[];
   /** サブグラフの中も含め、本文に現れた順 */
   readonly statements: readonly FlowStatement[];
+  /** 本文に現れた順。フローチャートにはない */
+  readonly notes?: readonly Note[];
   /** 状態遷移図のときだけある。`statements` の代わりに使う */
   readonly state?: StateDetails;
   /** クラス図のときだけある。`statements` の代わりに使う */

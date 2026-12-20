@@ -139,8 +139,8 @@ function unwrap(source: string, graph: FlowGraph, frame: Frame, place: FramePlac
   if (statements.some((s) => s.kind === 'note' && s.target === id))
     return refuse(
       text(
-        'This frame has a note. Delete the note in the code first',
-        'この枠にはメモが付いています。先にコードでメモを消してください',
+        'This frame has a note. Delete the note first',
+        'この枠にはメモが付いています。先にメモを消してください',
       ),
     );
   // 枠の文字や色だけを書いた文も、残すと同じ名前のノードができてしまう

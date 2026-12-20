@@ -12,6 +12,7 @@ import type {
 } from './graph.ts';
 import { addInside, planGroupEdit } from './group-edit.ts';
 import { encodeLabel, normalizeLabel } from './label.ts';
+import { NO_NOTES, type NoteOperation } from './note-edit.ts';
 import { planRemoval } from './remove.ts';
 import { planSequenceEdit } from './sequence-edit.ts';
 import type { FrameOperation } from './sequence-frame.ts';
@@ -22,6 +23,7 @@ import { type TextEdit, wholeLine } from './text-edit.ts';
 /** GUI での 1 回の操作。 */
 export type GraphOperation =
   | FrameOperation
+  | NoteOperation
   | { readonly kind: 'renameLabel'; readonly nodeId: string; readonly label: string }
   | {
       readonly kind: 'addNode';
@@ -50,6 +52,7 @@ export type GraphOperation =
       readonly kind: 'remove';
       readonly nodeIds: readonly string[];
       readonly edgeIds: readonly string[];
+      readonly noteIds?: readonly string[];
     }
   /** `label` はシーケンス図のメッセージの文字。ほかの図では使わない */
   | {
@@ -273,6 +276,9 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
     case 'removeFrame':
     case 'relabelFrame':
       return planGroupEdit(source, graph, op);
+    case 'addNote':
+    case 'relabelNote':
+      return refuse(NO_NOTES);
     case 'wrapMessages':
     case 'splitFrame':
     case 'setActivation':

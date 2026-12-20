@@ -77,5 +77,5 @@ requirements:
           ja: 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す
       - id: SPEC-SEQ-007
         text:
-          en: A notice appears if there is something that cannot be shown yet, such as notes
-          ja: メモなど、まだ表示できないものがあれば知らせる
+          en: A notice appears if there is something that cannot be shown yet, such as boxes around participants
+          ja: 参加者の囲みなど、まだ表示できないものがあれば知らせる

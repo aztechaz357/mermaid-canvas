@@ -130,7 +130,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-STATE-005** | Deleting a state also deletes its arrows and notes. Deleting an arrow keeps the states at both ends | [REQ-STATE-01](requirements-spec.md#state) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-STATE-008** | The diagram can be checked by drawing it with the real Mermaid | [REQ-STATE-01](requirements-spec.md#state) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-STATE-006** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-STATE-02](requirements-spec.md#state) | Functional | IT 3, ST 1 | ✅ Implemented |
-| **SPEC-STATE-007** | A notice appears if there is something that cannot be shown yet, such as notes | [REQ-STATE-02](requirements-spec.md#state) | Functional | ST 1 | ✅ Implemented |
+| **SPEC-STATE-007** | A notice appears if there is something that cannot be shown yet, such as history states | [REQ-STATE-02](requirements-spec.md#state) | Functional | ST 1 | ✅ Implemented |
 
 ## SEQ — Sequence diagrams
 
@@ -148,7 +148,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-SEQ-012** | Frames such as alt and loop surround their messages and the participants involved, with the kind, the conditions and the dividers. Inner frames are smaller, and rect is shown as a background color | [REQ-SEQ-01](requirements-spec.md#seq) | Functional | UT 1, IT 1, ST 1 | ✅ Implemented |
 | **SPEC-SEQ-013** | Selected messages can be wrapped in alt, opt or loop. Dividers can be added, conditions changed, and a frame or divider removed while keeping its messages | [REQ-SEQ-01](requirements-spec.md#seq) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-SEQ-006** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-SEQ-02](requirements-spec.md#seq) | Functional | IT 6, ST 1 | ✅ Implemented |
-| **SPEC-SEQ-007** | A notice appears if there is something that cannot be shown yet, such as notes | [REQ-SEQ-02](requirements-spec.md#seq) | Functional | ST 1 | ✅ Implemented |
+| **SPEC-SEQ-007** | A notice appears if there is something that cannot be shown yet, such as boxes around participants | [REQ-SEQ-02](requirements-spec.md#seq) | Functional | ST 1 | ✅ Implemented |
 
 ## CLASS — Class diagrams
 
@@ -161,7 +161,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-CLASS-005** | Deleting a class also deletes its lines and notes, and namespaces left empty. Deleting a line keeps the classes at both ends | [REQ-CLASS-01](requirements-spec.md#class) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-CLASS-008** | The diagram can be exported as an image and checked by drawing it with the real Mermaid | [REQ-CLASS-01](requirements-spec.md#class) | Functional | UT 1, ST 1 | ✅ Implemented |
 | **SPEC-CLASS-006** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-CLASS-02](requirements-spec.md#class) | Functional | IT 2, ST 1 | ✅ Implemented |
-| **SPEC-CLASS-007** | A notice appears if there is something that cannot be shown yet, such as notes | [REQ-CLASS-02](requirements-spec.md#class) | Functional | IT 1 | ✅ Implemented |
+| **SPEC-CLASS-007** | A notice appears if there is something that cannot be shown yet, such as interfaces written with () | [REQ-CLASS-02](requirements-spec.md#class) | Functional | IT 1 | ✅ Implemented |
 
 ## LANG — Language
 
@@ -182,6 +182,17 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-GROUP-003** | Only the frame can be removed. What is inside stays | [REQ-GROUP-01](requirements-spec.md#group) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-GROUP-004** | The title of a frame can be changed in the diagram | [REQ-GROUP-01](requirements-spec.md#group) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-GROUP-005** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-GROUP-02](requirements-spec.md#group) | Functional | IT 1, ST 1 | ✅ Implemented |
+
+## NOTE — Notes
+
+| Specification | Content | Requirement | Kind | Verified by | Status |
+|---|---|---|---|---|---|
+| **SPEC-NOTE-001** | Notes are shown in the same places and colors as in Mermaid. Long notes of state diagrams are wrapped | [REQ-NOTE-01](requirements-spec.md#note) | Functional | UT 1, IT 2, ST 3 | ✅ Implemented |
+| **SPEC-NOTE-002** | A note can be added to the selected state, class or participant, below the selected message, and to a whole class diagram | [REQ-NOTE-01](requirements-spec.md#note) | Functional | IT 2, ST 3 | ✅ Implemented |
+| **SPEC-NOTE-003** | The text of a note can be changed in the diagram. A note written over several lines stays that way | [REQ-NOTE-01](requirements-spec.md#note) | Functional | IT 2, ST 1 | ✅ Implemented |
+| **SPEC-NOTE-004** | Only the note can be deleted. The states, classes and participants it is attached to stay | [REQ-NOTE-01](requirements-spec.md#note) | Functional | IT 2, ST 1 | ✅ Implemented |
+| **SPEC-NOTE-006** | Notes also appear in exported images | [REQ-NOTE-01](requirements-spec.md#note) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-NOTE-005** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-NOTE-02](requirements-spec.md#note) | Functional | IT 2, ST 1 | ✅ Implemented |
 
 ## ARCH — Structure and development
 

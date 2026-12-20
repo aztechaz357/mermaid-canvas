@@ -8,6 +8,7 @@ import type {
   FlowNode,
   LabelPlace,
   NodeShape,
+  Note,
   Range,
   SequenceFeature,
   SequenceFrame,
@@ -15,7 +16,7 @@ import type {
 } from '../domain/graph.ts';
 import { introduces } from '../domain/sequence-edit.ts';
 import { text } from '../domain/text.ts';
-import { copyRange, lockedLabel, toPlainLabel } from './mermaid-text.ts';
+import { copyRange, lockedLabel, lockedNote, toNoteLabel, toPlainLabel } from './mermaid-text.ts';
 
 type Result = ReturnType<typeof parseSequence>;
 type Participant = Result['model']['participants'][number];
@@ -174,12 +175,26 @@ function readStatements(source: string, { model, ast }: Result) {
           return [{ ...base, kind: 'message', refs, edgeId: s.id, rest: sign, turns }];
         }
         case 'Note': {
-          features.add('note');
           const refs = s.children.map((c) => toMention(c.name, c.range));
-          const start = refs[0]?.range.start ?? range.end;
-          const end = refs.at(-1)?.range.end ?? range.end;
-          const content = source.slice(range.start, start) + source.slice(end, range.end);
-          return [{ ...base, kind: 'note', refs, rest: content }];
+          const start = source.indexOf(':', refs.at(-1)?.range.end ?? range.end) + 1;
+          const textAt = textRange(source, { start, end: range.end });
+          const prefix = source.slice(start, textAt.start).trim().toLowerCase();
+          const note: Note = {
+            id: s.id,
+            label: toNoteLabel(s.text),
+            targets: refs.map((r) => r.id),
+            side: s.placement,
+            parent: null,
+            wraps: prefix === 'wrap:',
+            range,
+            place: lockedNote(false, s.text) ?? {
+              kind: 'place',
+              range: s.text === '' ? { start: range.end, end: range.end } : textAt,
+              before: s.text === '' ? ' ' : '',
+              after: '',
+            },
+          };
+          return [{ ...base, kind: 'note', refs, rest: `${s.placement} ${prefix}`, note }];
         }
         case 'Activation': {
           const refs = [toMention(s.participant, s.nameRange)];
@@ -281,6 +296,7 @@ function toGraph(source: string, result: Result): FlowGraph {
     edges,
     frames: [],
     statements: [],
+    notes: statements.flatMap((s) => s.note ?? []),
     sequence: {
       statements,
       hidden,

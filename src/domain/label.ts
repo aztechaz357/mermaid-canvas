@@ -33,6 +33,12 @@ export function encodeStateLabel(label: string): string {
   return encodeText(label, /["#&<>`;]|^:|:(?=:|$)/g);
 }
 
+// @trace SPEC-NOTE-003
+/** 状態遷移図の 1 行のメモ。途中の `:` も、文の終わりと読まれる。 */
+export function encodeStateNote(label: string): string {
+  return encodeText(label, /["#&<>`;:]/g);
+}
+
 // @trace SPEC-SEQ-003
 /** シーケンス図の文字。折り返しの指定と読まれる `wrap:` も避ける。 */
 export function encodeSequenceLabel(label: string): string {

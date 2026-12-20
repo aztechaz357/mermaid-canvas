@@ -95,7 +95,8 @@ test('ST-STATE-05 できない操作と、表示できない書き方は、理�
   await write(page, `${SOURCE}\n  state Outer {\n    In\n  }\n  note right of Run : メモ`);
   await expect(node(page, 'In')).toBeVisible();
   await expect(page.locator('.react-flow__node-frame[data-id="Outer"]')).toHaveText('Outer');
-  await expect(status).toContainText('メモは出ません');
+  await expect(page.locator('.react-flow__node-note')).toHaveText(['メモ']);
+  await expect(status).toHaveText('');
 });
 
 // @verifies SPEC-STATE-002 SPEC-STATE-008

@@ -12,9 +12,10 @@ import type {
   Frame,
   LabelPlace,
   NodePosition,
+  Note,
 } from '../domain/graph.ts';
 import { text } from '../domain/text.ts';
-import { copyRange, lockedLabel, toPlainLabel } from './mermaid-text.ts';
+import { copyRange, lockedLabel, lockedNote, toNoteLabel, toPlainLabel } from './mermaid-text.ts';
 
 type Result = ReturnType<typeof parseClass>;
 type Statement = Result['ast']['children'][number];
@@ -60,7 +61,47 @@ const toBox = (c: BoxParts): ClassBox => ({
 /** `style A` や `cssClass "A,B"` の、ID の並び。 */
 const REFERENCE = /^(?:style|click|link|callback|cssClass)\s+"?([^\s",]+(?:\s*,\s*[^\s",]+)*)/;
 
-function readStatements(source: string, { ast }: Result): ClassStatement[] {
+function notesIn(statements: readonly Statement[]): Extract<Statement, { type: 'Note' }>[] {
+  return statements.flatMap((s) => {
+    if (s.type === 'Note') return [s];
+    return s.type === 'Namespace' ? notesIn(s.children) : [];
+  });
+}
+
+// @trace SPEC-NOTE-001
+function toNotes({ model, ast }: Result): Map<string, Note> {
+  const written = new Map(notesIn(ast.children).map((n) => [n.id, n]));
+  const classes = new Set(model.classes.map((c) => c.id));
+  return new Map(
+    model.notes.flatMap((n): [string, Note][] => {
+      const statement = written.get(n.ast);
+      if (!statement) return [];
+      const name = n.class?.replace(/~.*$/, '');
+      const note: Note = {
+        id: n.ast,
+        label: toNoteLabel(n.text),
+        // 本文のどこにもないクラスへのメモには、Mermaid は線を引かない
+        targets: name !== undefined && classes.has(name) ? [name] : [],
+        side: 'left',
+        parent: n.parent === undefined ? null : namespaceId(n.parent),
+        range: copyRange(statement.range),
+        place: lockedNote(n.markdown === true || /^`[\s\S]*`$/.test(n.text), n.text) ?? {
+          kind: 'place',
+          range: copyRange(statement.text.range),
+          before: '',
+          after: '',
+        },
+      };
+      return [[n.ast, note]];
+    }),
+  );
+}
+
+function readStatements(
+  source: string,
+  { ast }: Result,
+  notes: ReadonlyMap<string, Note>,
+): ClassStatement[] {
   const toMention = (end: Relation['children'][number]): ChainMention => {
     const range = copyRange(end.range);
     const id = end.type === 'ClassRef' ? end.classId : interfaceId(end.id);
@@ -83,8 +124,12 @@ function readStatements(source: string, { ast }: Result): ClassStatement[] {
         }
         case 'MemberStatement':
           return [{ ...base, kind: 'member', mention: toMention(s.children[0]) }];
+        case 'Note': {
+          const note = notes.get(s.id);
+          const target = s.children[0]?.classId ?? null;
+          return [{ ...base, kind: 'about', target, ...(note ? { note } : {}) }];
+        }
         case 'Annotation':
-        case 'Note':
           return [{ ...base, kind: 'about', target: s.children[0]?.classId ?? null }];
         case 'ClassRef':
           return [{ ...base, kind: 'about', target: s.classId }];
@@ -156,9 +201,7 @@ function toEdges({ model, ast }: Result): FlowEdge[] {
 }
 
 /** 書き換えても変わらないはずの、クラスの性質。 */
-function toTrait(c: BoxParts & Partial<ClassNode>, { notes }: Result['model']): string {
-  const about = (name: string | undefined) =>
-    notes.filter((n) => n.class?.replace(/~.*$/, '') === name).map((n) => [n.parent ?? '', n.text]);
+function toTrait(c: BoxParts & Partial<ClassNode>): string {
   return JSON.stringify([
     c.parent ?? '',
     c.annotations,
@@ -166,15 +209,13 @@ function toTrait(c: BoxParts & Partial<ClassNode>, { notes }: Result['model']): 
     (c.classes ?? []).filter((name) => name !== 'default'),
     c.styles ?? [],
     [c.link ?? '', c.linkTarget ?? '', c.tooltip ?? ''],
-    c.id === undefined ? [] : about(c.id),
-    // 図全体へのメモ
-    about(undefined),
   ]);
 }
 
 function toGraph(source: string, result: Result): FlowGraph {
   const { model, ast } = result;
-  const statements = readStatements(source, result);
+  const notes = toNotes(result);
+  const statements = readStatements(source, result, notes);
   const mentions = statements.flatMap(mentionsIn);
   const mentionsOf = (id: string) => mentions.filter((m) => m.id === id);
   const frames = outerFirst(
@@ -225,11 +266,11 @@ function toGraph(source: string, result: Result): FlowGraph {
     edges: toEdges(result),
     frames,
     statements: [],
+    notes: [...notes.values()],
     classes: {
       statements,
-      traits: Object.fromEntries(model.classes.map((c) => [c.id, toTrait(c, model)])),
-      blankTrait: toTrait(blank, model),
-      hasNotes: model.notes.length > 0,
+      traits: Object.fromEntries(model.classes.map((c) => [c.id, toTrait(c)])),
+      blankTrait: toTrait(blank),
     },
     lastStatement: last ? copyRange(last.range) : null,
     header: header ? copyRange(header.range) : null,

@@ -1,0 +1,27 @@
+import type { FlowGraph } from '../domain/graph.ts';
+import type { GraphOperation } from '../domain/plan-edit.ts';
+import { isExpectedClassEdit } from './class-edit-check.ts';
+import { isExpectedGroupEdit } from './group-edit-check.ts';
+import { isExpectedNotes } from './note-check.ts';
+import { isCleanRemoval } from './removal-check.ts';
+import { isExpectedSequenceEdit } from './sequence-edit-check.ts';
+import { isExpectedStateEdit } from './state-edit-check.ts';
+
+/** サブグラフか入れ子の状態についての操作か。 */
+export function isGroupEdit({ sequence, classes }: FlowGraph, op: GraphOperation): boolean {
+  if (sequence || classes) return false;
+  if (op.kind === 'addNode') return op.parent !== undefined;
+  return op.kind === 'wrapNodes' || op.kind === 'removeFrame' || op.kind === 'relabelFrame';
+}
+
+/** 書き換えた本文の図が、操作で決まるとおりになったか。 */
+export function isExpectedEdit(before: FlowGraph, after: FlowGraph, op: GraphOperation): boolean {
+  if (before.sequence) return isExpectedSequenceEdit(before, after, op);
+  if (isGroupEdit(before, op))
+    return isExpectedGroupEdit(before, after, op) && isExpectedNotes(before, after, op, false);
+  if (before.classes)
+    return isExpectedClassEdit(before, after, op) && isExpectedNotes(before, after, op);
+  if (before.state)
+    return isExpectedStateEdit(before, after, op) && isExpectedNotes(before, after, op);
+  return op.kind === 'remove' && isCleanRemoval(before, after, op);
+}

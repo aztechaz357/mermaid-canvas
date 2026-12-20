@@ -7,9 +7,18 @@ import type {
   EdgeRoute,
   FrameBox,
   GraphLayout,
+  NoteBox,
   SequenceFrameBox,
   Size,
 } from './layout-engine.ts';
+import {
+  NOTE_FILL,
+  NOTE_INK,
+  NOTE_STROKE,
+  type NoteLook,
+  noteLines,
+  noteLook,
+} from './note-shape.ts';
 import { ARROW_HEAD, endMarks, lineStyle, middleOf, routePath } from './route-path.ts';
 import { captionText, rectColor, tabPath } from './sequence-frame-shape.ts';
 import { NUMBER_RADIUS, numberFont } from './sequence-number.ts';
@@ -183,7 +192,22 @@ function writeEdge(
   return `${line}\n${back}${writeText(edge.label, centerOf(label), EDGE_FONT)}`;
 }
 
-// @trace SPEC-EXPORT-001 SPEC-CLASS-008
+function writeNote(note: NoteBox, look: NoteLook): string {
+  const { x, y, width, height } = note.box;
+  const path = note.line && routePath(note.line, false);
+  const line = path
+    ? `<path d="${path}" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="${look.dash}"/>`
+    : '';
+  const place = `x="${x}" y="${y}" width="${width}" height="${height}"`;
+  const box = `<rect ${place} fill="${NOTE_FILL}" stroke="${NOTE_STROKE}" stroke-width="${look.borderWidth}"/>`;
+  const spans = noteLines(note, look).map(
+    (l) => `<tspan x="${l.x}" y="${l.y}">${escapeXml(l.text)}</tspan>`,
+  );
+  const style = `font-size="${NODE_FONT}" fill="${NOTE_INK}" text-anchor="${look.align}"`;
+  return `${line}${box}<text ${style}>${spans.join('')}</text>`;
+}
+
+// @trace SPEC-EXPORT-001 SPEC-CLASS-008 SPEC-NOTE-006
 /** 画面と同じ配置と見た目の、単独で開ける SVG を作る。 */
 export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): SvgImage {
   const covered: Box[] = [];
@@ -238,6 +262,11 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     const drop = shape === 'actor' ? ACTOR_HEIGHT : 0;
     const place = { ...box, y: box.y + drop, height: box.height - drop };
     parts.push(writeShape(box, shape) + writeText(label, centerOf(place), NODE_FONT));
+  }
+  for (const note of layout.notes?.values() ?? []) {
+    covered.push(note.box);
+    for (const p of note.line?.points ?? []) covered.push({ ...p, width: 0, height: 0 });
+    parts.push(writeNote(note, noteLook(graph)));
   }
   if (covered.length === 0) covered.push({ x: 0, y: 0, width: 0, height: 0 });
 

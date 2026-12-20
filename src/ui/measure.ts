@@ -1,9 +1,10 @@
 import { CLASS_PADDING, classRows } from '../application/class-box.ts';
 import { ACTOR_HEIGHT, CYLINDER_RIM } from '../application/geometry.ts';
 import type { GraphSizes, Size } from '../application/layout-engine.ts';
+import { STATE_NOTE_WIDTH, WRAP_WIDTH, wrapLines } from '../application/note-shape.ts';
 import { captionText } from '../application/sequence-frame-shape.ts';
 import { LINE_HEIGHT } from '../application/text-lines.ts';
-import type { FlowGraph, FlowNode } from '../domain/graph.ts';
+import type { FlowGraph, FlowNode, Note } from '../domain/graph.ts';
 
 const MIN_WIDTH = 60;
 /** Mermaid が、文字の短いノードにも取る幅。丸には使わない */
@@ -58,6 +59,13 @@ function endSize(text: string) {
   return { width: textSize(text, '12px').width + 4, height: 16 };
 }
 
+/** Mermaid が折り返すメモは、同じように折り返してから測る */
+function noteSize(graph: FlowGraph, { label, wraps }: Note) {
+  const limit = graph.state ? STATE_NOTE_WIDTH : wraps ? WRAP_WIDTH : null;
+  const text = limit === null ? label : wrapLines(label, limit, (s) => textSize(s).width);
+  return { ...textSize(text), text };
+}
+
 export function measureGraph(graph: FlowGraph): GraphSizes {
   return {
     nodes: new Map(graph.nodes.map((n) => [n.id, nodeSize(graph, n)])),
@@ -77,6 +85,7 @@ export function measureGraph(graph: FlowGraph): GraphSizes {
         return [[id, { ...start, ...(endText ? { end: endSize(endText) } : {}) }] as const];
       }),
     ),
+    notes: new Map((graph.notes ?? []).map((n) => [n.id, noteSize(graph, n)])),
     frameTitles: new Map([
       ...graph.frames.filter((f) => f.title !== '').map((f) => [f.id, textSize(f.title)] as const),
       ...(graph.sequence?.statements ?? []).flatMap(({ key, frame }) =>

@@ -49,7 +49,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Transition `-->` and its text | ✅ | ✅ |
 | `<<choice>>`, `<<fork>>`, `<<join>>` | ✅ | ✅ Except adding one |
 | Nested states | ✅ | ✅ Wrapping states, adding states inside, changing the title and removing only the frame. Frames split with `--` only in the code |
-| Notes | ❌ | ❌ Kept in the code |
+| Notes `note left of`, `note right of` | ✅ | ✅ Adding to the selected state, changing the text and deleting. Moving to the other side only in the code |
 | Node positions | — | ❌ Mermaid has no syntax for them in state diagrams |
 | Colors (`style`, `classDef`, `class`) | ❌ | ❌ Kept in the code |
 
@@ -65,7 +65,8 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | `rect` | ✅ | ⚠️ The messages inside. The color and the `rect` itself only in the code |
 | Activation (`activate`, `+`, `-`) | ✅ Activations with no end are not shown, as in Mermaid | ✅ Starts and ends can be added to and removed from messages. Edits that would break a pair are refused |
 | Numbers (`autonumber`, `autonumber 10 5`, `autonumber off`) | ✅ | ⚠️ Renumbered when messages move. How they are numbered is changed in the code |
-| Notes, `box`, `title` | ❌ | ❌ Kept in the code |
+| Notes `Note over`, `Note left of`, `Note right of` | ✅ | ✅ Adding below the selected message or to a participant, changing the text and deleting. Changing the place only in the code |
+| `box`, `title` | ❌ | ❌ Kept in the code |
 
 ### Class diagram syntax
 
@@ -78,7 +79,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Multiplicities `"1" --> "*"` | ✅ | ❌ Change them in the code |
 | `namespace` | ✅ | ⚠️ The classes inside can be edited. The frame itself only in the code |
 | Interfaces written with `()--` | ⚠️ As a dashed rectangle | ⚠️ Can only be deleted |
-| Notes | ❌ | ❌ Kept in the code |
+| Notes `note for`, `note` | ✅ | ✅ Adding to the selected class or the whole diagram, changing the text and deleting |
 | Node positions | — | ❌ Mermaid has no syntax for them in class diagrams |
 | Colors (`style`, `classDef`, `cssClass`) | ❌ | ❌ Kept in the code |
 

@@ -12,9 +12,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 105 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 159 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 128 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 106 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 178 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 132 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -34,6 +34,7 @@
 | UT-LINK | **図の画面と、外にある文書をつなぐ**<br>・始めると本文が届き、文書が変わると届き直す<br>・図からの書き換えは、画面ではすぐに、文書には届いたときに反映される<br>・返事を待たずに続けて書き換えても、すべて順に入る<br>・続けて届いた 2 つの書き換えを、1 つずつ順に行う<br>・先に本文が変わっていたら、古い位置で書き換えずに断る<br>・書き換えられない文書なら、断って元の本文に戻す<br>・書き換えた直後の保存は、書き換えの後に行う<br>・書き換えた直後に元に戻すと、書き換えの後に行う<br>・画像の保存先を選んでいる間も、書き換えは待たせない<br>・コードと図の編集がどう重なっても、最後は同じ本文になり、図の書き換えは狙った本文にだけ入る<br>・… 文字目を、行と桁にする | [SPEC-VSC-008](traceability-matrix.ja.md#spec-vsc-008) | [document-link.test.ts](../../src/application/document-link.test.ts) |
 | UT-MIDDLE | **線の中ほど**<br>・長さの半分の点を返す<br>・長さがなくても失敗しない | [SPEC-VIEW-008](traceability-matrix.ja.md#spec-view-008) | [route-path.test.ts](../../src/application/route-path.test.ts) |
 | UT-NOTE | **まだ正確に表示できない要素**<br>・なければ空<br>・ほかの形・ほかの線を知らせる | [SPEC-VIEW-013](traceability-matrix.ja.md#spec-view-013) | [diagram-view.test.ts](../../src/application/diagram-view.test.ts) |
+| UT-NOTEWRAP | **長いメモの折り返し**<br>・… を … にする | [SPEC-NOTE-001](traceability-matrix.ja.md#spec-note-001) | [note.test.ts](../../src/adapters/note.test.ts) |
 | UT-PAGE | **文書をサイトのページにする**<br>・…へのリンクを、サイトで開ける先にする<br>・図を描き、見出しから目次を作る | [SPEC-ARCH-003](traceability-matrix.ja.md#spec-arch-003) | [pages.test.ts](../../tests/trace/pages.test.ts) |
 | UT-PAGELANG | **文書の言語を切り替える**<br>・英語のページから、同じページの日本語版へ移れる<br>・日本語のページからも戻れ、文書の間のリンクは同じ言語の中でつながる | [SPEC-LANG-004](traceability-matrix.ja.md#spec-lang-004) | [pages.test.ts](../../tests/trace/pages.test.ts) |
 | UT-PATH | **折れ線を、角の丸い線にする**<br>・2 点なら直線<br>・途中の点は、角だけを丸める<br>・短い線では、となりの角と重ならない<br>・滑らかな線では、途中の点を曲線の制御点にする<br>・矢印の先を付ける線は、先の分だけ短くする<br>・点がなければ空 | [SPEC-VIEW-008](traceability-matrix.ja.md#spec-view-008) | [route-path.test.ts](../../src/application/route-path.test.ts) |
@@ -56,7 +57,7 @@
 | IT-APPEND | **足した後の本文の性質**<br>・もとの図はそのままで、足したものだけが最後に増える | [SPEC-EDIT-005](traceability-matrix.ja.md#spec-edit-005)<br>[SPEC-EDIT-007](traceability-matrix.ja.md#spec-edit-007) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
 | IT-CLANY | **どんなクラス図でも、操作したところだけが変わる**<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-CLASS-006](traceability-matrix.ja.md#spec-class-006) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CLEDIT | **クラス図を、図から足して変える**<br>・クラスを足し、つなぐ<br>・… のクラスの表示名を変える<br>・線の文字を付け、変え、消す<br>・線を … に変える<br>・線の種類を変えても、もとの向きを保つ<br>・線の記号が、となりの名前とくっつかないようにする<br>・表示名と線の文字は、記号を含んでいても、そのまま図に出る | [SPEC-CLASS-003](traceability-matrix.ja.md#spec-class-003)<br>[SPEC-CLASS-004](traceability-matrix.ja.md#spec-class-004) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
-| IT-CLHIDE | **クラス図の、まだ出せないもの**<br>・メモと、丸で書くインターフェースを知らせる | [SPEC-CLASS-007](traceability-matrix.ja.md#spec-class-007) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
+| IT-CLHIDE | **クラス図の、まだ出せないもの**<br>・丸で書くインターフェースを知らせる | [SPEC-CLASS-007](traceability-matrix.ja.md#spec-class-007) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CLLAYOUT | **クラス図の配置**<br>・先の形と多重度の場所を空け、多重度を端の近くに置く<br>・namespace の枠は、中のクラスを囲む | [SPEC-CLASS-002](traceability-matrix.ja.md#spec-class-002) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
 | IT-CLREAD | **クラス図を読む**<br>・名前・種類・属性・操作を読む<br>・… の線と、両端の形を読む<br>・多重度と、線の文字を読む<br>・namespace を、同じ名前のクラスと区別して枠にする | [SPEC-CLASS-001](traceability-matrix.ja.md#spec-class-001)<br>[SPEC-CLASS-002](traceability-matrix.ja.md#spec-class-002) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CLREFUSE | **クラス図で、できないこと**<br>・… は、理由を返す<br>・操作したところ以外も変わった図は、見分ける<br>・誤りのある本文を、誤りと判断する | [SPEC-CLASS-006](traceability-matrix.ja.md#spec-class-006) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
@@ -73,6 +74,11 @@
 | IT-LAYOUT | **自動配置**<br>・… の向きに並ぶ<br>・ノードは重ならず、渡した大きさのままになる<br>・同じ組の矢印と、自分に戻る矢印にも、別々の線を引く<br>・ラベルのある矢印だけ、ラベルの位置を返す<br>・ひし形につなぐ線は、外枠ではなく辺で止まる<br>・丸につなぐ線は、外枠ではなく縁で止まる<br>・長く書いた矢印は、その分だけ離す<br>・空の図でも失敗しない | [SPEC-VIEW-006](traceability-matrix.ja.md#spec-view-006)<br>[SPEC-VIEW-007](traceability-matrix.ja.md#spec-view-007) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
 | IT-MOVE | **ノードを動かす**<br>・値を変えて繰り返す確認<br>・整数に丸め、負の値は 0 にする（Mermaid は負の位置を無視する）<br>・同じ位置なら何も変えない<br>・… は断る<br>・形だけの指定があるノードも動かせる | [SPEC-MOVE-001](traceability-matrix.ja.md#spec-move-001) | [move-node.test.ts](../../src/adapters/move-node.test.ts) |
 | IT-MOVE | **動かしたときの性質**<br>・動かしたノードの位置だけが変わり、戻すと位置だけがなくなる | [SPEC-MOVE-001](traceability-matrix.ja.md#spec-move-001)<br>[SPEC-MOVE-005](traceability-matrix.ja.md#spec-move-005) | [move-node.test.ts](../../src/adapters/move-node.test.ts) |
+| IT-NOTE | **メモを読み取る**<br>・状態遷移図の、1 行と複数行のメモを読む<br>・枠の中の状態のメモは、同じ枠に入る<br>・シーケンス図のメモを、付いた参加者と一緒に読む<br>・クラス図の、クラスへのメモと全体へのメモを読む | [SPEC-NOTE-001](traceability-matrix.ja.md#spec-note-001) | [note.test.ts](../../src/adapters/note.test.ts) |
+| IT-NOTEEDIT | **メモを足し、変え、消す**<br>・…に、メモを足す<br>・枠の中の状態にも、枠にも、メモを足せる<br>・メッセージのすぐ下に、両方の参加者にかかるメモを足し、その ID を返す<br>・…の文字を、書き方を保って変える<br>・改行コードが CRLF でも、同じように変える<br>・複数行のメモの終わりと読まれる文字も、そのまま出るように書く<br>・変わっていなければ、書き換えない<br>・メモだけを消す。メモにしか現れない相手は残す | [SPEC-NOTE-002](traceability-matrix.ja.md#spec-note-002)<br>[SPEC-NOTE-003](traceability-matrix.ja.md#spec-note-003)<br>[SPEC-NOTE-004](traceability-matrix.ja.md#spec-note-004) | [note.test.ts](../../src/adapters/note.test.ts) |
+| IT-NOTENO | **安全に書き換えられないメモは、理由を出す**<br>・…メモの文字は変えない<br>・空の文字、本文にない相手やメモ、フローチャートは断る | [SPEC-NOTE-005](traceability-matrix.ja.md#spec-note-005) | [note.test.ts](../../src/adapters/note.test.ts) |
+| IT-NOTEPBT | **どんな本文でも、操作したメモだけが変わる**<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-NOTE-002](traceability-matrix.ja.md#spec-note-002)<br>[SPEC-NOTE-003](traceability-matrix.ja.md#spec-note-003)<br>[SPEC-NOTE-004](traceability-matrix.ja.md#spec-note-004)<br>[SPEC-NOTE-005](traceability-matrix.ja.md#spec-note-005) | [note.test.ts](../../src/adapters/note.test.ts) |
+| IT-NOTEVIEW | **メモの置き場所と、書き出し**<br>・状態のメモを、書いた側に応じて流れの前か後に置き、点線でつなぐ<br>・全体へのメモは、線でつながない<br>・シーケンス図のメモを、メッセージの間に、参加者に合わせて置く<br>・枠の中のメモも、枠に収める | [SPEC-NOTE-001](traceability-matrix.ja.md#spec-note-001)<br>[SPEC-NOTE-006](traceability-matrix.ja.md#spec-note-006) | [note.test.ts](../../src/adapters/note.test.ts) |
 | IT-PARSE | **ノード**<br>・… の形とラベルを読む<br>・ID・全体・ラベルの、本文中の位置が分かる<br>・引用符つきのラベルは、範囲に引用符を含み、文字には含まない<br>・何度も現れるノードは 1 つにまとめ、後に書いたラベルを使う<br>・@{ } の中に書いたラベルは、読めるが書き換えられない | [SPEC-VIEW-002](traceability-matrix.ja.md#spec-view-002) | [mermaid-parser.test.ts](../../src/adapters/mermaid-parser.test.ts) |
 | IT-PARSE | **ラベルの文字**<br>・… は、図に出る文字 … として読む<br>・矢印のラベルも、図に出る文字として読む<br>・… のラベルは、理由をつけて書き換えを止める | [SPEC-VIEW-003](traceability-matrix.ja.md#spec-view-003) | [mermaid-parser.test.ts](../../src/adapters/mermaid-parser.test.ts) |
 | IT-PARSE | **矢印**<br>・つなぐ先・ラベルと、前後の空白を除いた位置を読む<br>・& で書いた矢印と、同じ組の重複した矢印を、別の ID で区別する<br>・… は、ほかの種類として読む | [SPEC-VIEW-002](traceability-matrix.ja.md#spec-view-002) | [mermaid-parser.test.ts](../../src/adapters/mermaid-parser.test.ts) |
@@ -165,6 +171,10 @@
 | ST-MOVE-08 | クリックやダブルクリックだけでは、位置を書かない | [SPEC-MOVE-004](traceability-matrix.ja.md#spec-move-004) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
 | ST-MOVE-09 | 本文に誤りがある間は動かせず、理由が出て元の場所に戻る | [SPEC-EDIT-012](traceability-matrix.ja.md#spec-edit-012) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
 | ST-MOVE-10 | 動かしている間に、警告やエラーを出さない | [SPEC-VIEW-014](traceability-matrix.ja.md#spec-view-014) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
+| ST-NOTE-01 | 状態にメモを付け、文字を変え、消す | [SPEC-NOTE-001](traceability-matrix.ja.md#spec-note-001)<br>[SPEC-NOTE-002](traceability-matrix.ja.md#spec-note-002)<br>[SPEC-NOTE-003](traceability-matrix.ja.md#spec-note-003)<br>[SPEC-NOTE-004](traceability-matrix.ja.md#spec-note-004) | [note.spec.ts](../../tests/e2e/note.spec.ts) |
+| ST-NOTE-02 | シーケンス図で、選んだメッセージのすぐ下にメモを足す | [SPEC-NOTE-001](traceability-matrix.ja.md#spec-note-001)<br>[SPEC-NOTE-002](traceability-matrix.ja.md#spec-note-002) | [note.spec.ts](../../tests/e2e/note.spec.ts) |
+| ST-NOTE-03 | クラス図にメモを足し、画像にも出す | [SPEC-NOTE-001](traceability-matrix.ja.md#spec-note-001)<br>[SPEC-NOTE-002](traceability-matrix.ja.md#spec-note-002)<br>[SPEC-NOTE-006](traceability-matrix.ja.md#spec-note-006) | [note.spec.ts](../../tests/e2e/note.spec.ts) |
+| ST-NOTE-04 | 図から変えられないメモは、本文を変えずに理由を出す | [SPEC-NOTE-005](traceability-matrix.ja.md#spec-note-005) | [note.spec.ts](../../tests/e2e/note.spec.ts) |
 | ST-PREVIEW-01 | 本物の Mermaid で描いた図を見て、閉じられる | [SPEC-EXPORT-004](traceability-matrix.ja.md#spec-export-004) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | ST-PREVIEW-02 | 入力した直後の本文で描き、SVG と PNG に書き出す | [SPEC-EXPORT-005](traceability-matrix.ja.md#spec-export-005) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | ST-PREVIEW-03 | 動かした位置が反映されないことを知らせる | [SPEC-EXPORT-006](traceability-matrix.ja.md#spec-export-006) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |

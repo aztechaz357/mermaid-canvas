@@ -1,22 +1,30 @@
+import { CLASS_PADDING, classRows } from '../application/class-box.ts';
 import { ACTOR_HEIGHT, CYLINDER_RIM } from '../application/geometry.ts';
 import type { GraphSizes, Size } from '../application/layout-engine.ts';
 import { LINE_HEIGHT } from '../application/text-lines.ts';
-import type { FlowGraph, NodeShape } from '../domain/graph.ts';
+import type { FlowGraph, FlowNode } from '../domain/graph.ts';
 
 const MIN_WIDTH = 60;
 /** Mermaid が、文字の短いノードにも取る幅。丸には使わない */
 const MIN_TEXT = 120;
 let context: CanvasRenderingContext2D | null = null;
 
-function textSize(label: string): Size {
+function textSize(label: string, font = '14px'): Size {
   context ??= document.createElement('canvas').getContext('2d');
   const lines = label.split('\n');
-  if (context) context.font = `14px ${getComputedStyle(document.body).fontFamily}`;
+  if (context) context.font = `${font} ${getComputedStyle(document.body).fontFamily}`;
   const width = Math.max(...lines.map((l) => context?.measureText(l).width ?? l.length * 14));
   return { width: Math.ceil(width), height: lines.length * LINE_HEIGHT };
 }
 
-function nodeSize({ direction, sequence }: FlowGraph, label: string, shape: NodeShape): Size {
+function nodeSize({ direction, sequence }: FlowGraph, node: FlowNode): Size {
+  const { label, shape, classBox } = node;
+  if (classBox) {
+    const { rows, height } = classRows(label, classBox);
+    const fonts = { normal: '14px', underline: '14px', bold: 'bold 14px', italic: 'italic 14px' };
+    const widths = rows.map((r) => textSize(r.text, fonts[r.look]).width);
+    return { width: Math.max(MIN_WIDTH, ...widths) + CLASS_PADDING * 2, height };
+  }
   // 文字のない形
   if (shape === 'start' || shape === 'end') return { width: 22, height: 22 };
   // 流れの向きに対して、横向きに置く
@@ -44,9 +52,14 @@ function nodeSize({ direction, sequence }: FlowGraph, label: string, shape: Node
   return { width: Math.max(MIN_WIDTH, wide + 32), height: text.height + 20 + rims };
 }
 
+/** 多重度の大きさ。線からの間は、配置の計算が空ける */
+function endSize(text: string) {
+  return { width: textSize(text, '12px').width + 4, height: 16 };
+}
+
 export function measureGraph(graph: FlowGraph): GraphSizes {
   return {
-    nodes: new Map(graph.nodes.map((n) => [n.id, nodeSize(graph, n.label, n.shape)])),
+    nodes: new Map(graph.nodes.map((n) => [n.id, nodeSize(graph, n)])),
     edgeLabels: new Map(
       graph.edges
         .filter((e) => e.label !== '')
@@ -54,6 +67,14 @@ export function measureGraph(graph: FlowGraph): GraphSizes {
           const { width, height } = textSize(e.label);
           return [e.id, { width: width + 16, height: height + 4 }];
         }),
+    ),
+    endLabels: new Map(
+      graph.edges.flatMap(({ id, relation }) => {
+        if (!relation) return [];
+        const { startText, endText } = relation;
+        const start = startText ? { start: endSize(startText) } : {};
+        return [[id, { ...start, ...(endText ? { end: endSize(endText) } : {}) }] as const];
+      }),
     ),
     frameTitles: new Map(
       graph.frames.filter((f) => f.title !== '').map((f) => [f.id, textSize(f.title)]),

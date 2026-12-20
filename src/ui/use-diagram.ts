@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { isExpectedClassEdit } from '../application/class-edit-check.ts';
 import { type DiagramParser, hasErrors } from '../application/diagram-parser.ts';
 import { nextView, unsupportedNotes } from '../application/diagram-view.ts';
 import type { LayoutEngine } from '../application/layout-engine.ts';
@@ -7,7 +8,7 @@ import { isExpectedSequenceEdit, movedMessageId } from '../application/sequence-
 import { layoutDiagram } from '../application/sequence-layout.ts';
 import type { SourceDocument } from '../application/source-document.ts';
 import { isExpectedStateEdit } from '../application/state-edit-check.ts';
-import type { FlowGraph } from '../domain/graph.ts';
+import type { FlowGraph, Relation } from '../domain/graph.ts';
 import {
   type AddableShape,
   type EditPlan,
@@ -33,11 +34,13 @@ function labelOperation({ kind, id }: LabelTarget, label: string): GraphOperatio
 /** 書き換えた本文の図が、操作で決まるとおりになったか。 */
 function isExpectedEdit(before: FlowGraph, after: FlowGraph, op: GraphOperation): boolean {
   if (before.sequence) return isExpectedSequenceEdit(before, after, op);
+  if (before.classes) return isExpectedClassEdit(before, after, op);
   if (before.state) return isExpectedStateEdit(before, after, op);
   return op.kind === 'remove' && isCleanRemoval(before, after, op);
 }
 
-function newLabel({ state, sequence }: FlowGraph): Text {
+function newLabel({ state, sequence, classes }: FlowGraph): Text {
+  if (classes) return text('New class', '新しいクラス');
   if (sequence) return text('New participant', '新しい参加者');
   return state ? text('New state', '新しい状態') : text('New node', '新しいノード');
 }
@@ -49,7 +52,7 @@ type Options = {
   readonly initialSource: string;
 };
 
-// @trace SPEC-VIEW-004 SPEC-VIEW-011 SPEC-VIEW-012 SPEC-EDIT-012 SPEC-EDIT-013 SPEC-STATE-006 SPEC-SEQ-006
+// @trace SPEC-VIEW-004 SPEC-VIEW-011 SPEC-VIEW-012 SPEC-EDIT-012 SPEC-EDIT-013 SPEC-STATE-006 SPEC-SEQ-006 SPEC-CLASS-006
 /** 本文から図を作り、図の操作を本文の書き換えにする。本文をどこで持つかによらない。 */
 export function useDiagram({ parser, layoutEngine, document, initialSource }: Options) {
   const [current, setCurrent] = useState(() => ({
@@ -104,7 +107,8 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       }
       const result = planEdit(source, outcome.graph, op);
       const { graph } = outcome;
-      if (!result.ok || (op.kind !== 'remove' && !graph.state && !graph.sequence)) {
+      const isFlowchart = !graph.state && !graph.sequence && !graph.classes;
+      if (!result.ok || (op.kind !== 'remove' && isFlowchart)) {
         return result;
       }
       // 消す操作と、フローチャート以外の操作は、ほかに影響することがあるので、書き換えた本文を読み直して確かめる
@@ -224,6 +228,9 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
         run({ kind: 'moveNode', nodeId, to });
       },
       onMoveMessage,
+      onSetRelation: (edgeId: string, relation: Relation) => {
+        run({ kind: 'setRelation', edgeId, relation });
+      },
       onMoveParticipant: (nodeId: string, to: number) => {
         run({ kind: 'moveParticipant', nodeId, to });
       },

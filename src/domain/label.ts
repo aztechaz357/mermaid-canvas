@@ -39,6 +39,12 @@ export function encodeSequenceLabel(label: string): string {
   return encodeText(label, /["#&<>`;]|^:|(?<=^(?:no)?wrap\s*):/gi);
 }
 
+// @trace SPEC-CLASS-004
+/** クラス図の線の文字。途中の `:` も、文の終わりと読まれる。 */
+export function encodeRelationLabel(label: string): string {
+  return encodeText(label, /["#&<>`;:]/g);
+}
+
 function encodeText(label: string, special: RegExp): string {
   return label
     .replace(special, (c) => REFERENCES[c] ?? c)

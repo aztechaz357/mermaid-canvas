@@ -14,8 +14,8 @@ export type CodeProblem = {
 };
 
 const UNSUPPORTED = text(
-  'Mermaid Canvas can show flowcharts, state diagrams and sequence diagrams. It cannot show this one.',
-  'Mermaid Canvas で図にできるのは、フローチャート・状態遷移図・シーケンス図です。この本文は図にできません。',
+  'Mermaid Canvas can show flowcharts, state diagrams, sequence diagrams and class diagrams. It cannot show this one.',
+  'Mermaid Canvas で図にできるのは、フローチャート・状態遷移図・シーケンス図・クラス図です。この本文は図にできません。',
 );
 
 /** 空白や改行だけの範囲には波線が見えないので、その前の語に付ける。 */

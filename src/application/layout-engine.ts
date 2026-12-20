@@ -11,6 +11,8 @@ export type GraphSizes = {
   readonly edgeLabels: ReadonlyMap<string, Size>;
   /** 題のある枠だけ */
   readonly frameTitles: ReadonlyMap<string, Size>;
+  /** クラス図の、多重度のある線だけ */
+  readonly endLabels?: ReadonlyMap<string, { readonly start?: Size; readonly end?: Size }>;
 };
 
 export type EdgeRoute = {
@@ -20,6 +22,9 @@ export type EdgeRoute = {
   readonly labelCenter: Point | null;
   /** 途中の点を、角ではなく曲線の制御点にする */
   readonly smooth?: boolean;
+  /** 多重度の中心。なければ持たない */
+  readonly startLabel?: Point;
+  readonly endLabel?: Point;
 };
 
 /** 枠の場所と、題の場所。 */

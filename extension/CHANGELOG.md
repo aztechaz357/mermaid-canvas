@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.4.0
+
+- Class diagrams (`classDiagram`) are supported, with attributes and methods, kinds of lines, multiplicities and namespace frames
+- Classes can be added and connected, and the kind and direction of lines changed, from the diagram
+
 ## 0.3.0
 
 - The diagram looks much closer to Mermaid itself: the order of nodes, the routes of arrows and the colors are almost the same as where the code is pasted

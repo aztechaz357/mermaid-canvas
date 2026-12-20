@@ -1,4 +1,4 @@
-import type { EdgeKind } from '../domain/graph.ts';
+import type { EdgeKind, EndMark, Relation } from '../domain/graph.ts';
 import type { EdgeRoute, Point } from './layout-engine.ts';
 
 const write = (p: Point) => `${p.x},${p.y}`;
@@ -14,14 +14,82 @@ function toward(from: Point, to: Point, length: number): Point {
   return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
 }
 
+type Ends = Pick<Relation, 'start' | 'end'>;
+
+/** 線の先の形の長さと、線が届く所までの長さ。どちらも、つなぐ相手の縁から測る */
+const MARKS: Readonly<Record<EndMark, { readonly length: number; readonly line: number }>> = {
+  none: { length: 0, line: 0 },
+  extension: { length: 17, line: 17 },
+  composition: { length: 18, line: 17 },
+  aggregation: { length: 18, line: 18 },
+  dependency: { length: 11, line: 7 },
+  lollipop: { length: 12, line: 12 },
+};
+/** 先の形の幅の半分。輪郭の線の太さを除く */
+const MARK_HALF = 5;
+/** 先の形の先端と、つなぐ相手の縁との間。 */
+const MARK_GAP = 1;
+
+/** 配置のときに、先の形のために空ける大きさ。 */
+export const markRoom = (mark: EndMark) =>
+  mark === 'none' ? null : { length: MARKS[mark].length + 2, width: 12 };
+
+/** `tip` から `from` の向きに描いた、先の形の輪郭。 */
+function markPath(mark: EndMark, tip: Point, from: Point): string {
+  const whole = Math.hypot(from.x - tip.x, from.y - tip.y) || 1;
+  const [dx, dy] = [(from.x - tip.x) / whole, (from.y - tip.y) / whole];
+  /** 線に沿って `along`、横に `across` だけ離れた点 */
+  const at = (along: number, across = 0) =>
+    write({ x: tip.x + dx * along - dy * across, y: tip.y + dy * along + dx * across });
+  const { length, line } = MARKS[mark];
+  const [half, middle] = [MARK_HALF, (MARK_GAP + length) / 2];
+  switch (mark) {
+    case 'none':
+      return '';
+    case 'extension':
+      return `M${at(MARK_GAP)} L${at(length, half)} L${at(length, -half)} Z`;
+    case 'dependency':
+      return `M${at(MARK_GAP)} L${at(length, half)} L${at(line - 1)} L${at(length, -half)} Z`;
+    case 'composition':
+    case 'aggregation':
+      return `M${at(MARK_GAP)} L${at(middle, half)} L${at(length)} L${at(middle, -half)} Z`;
+    case 'lollipop': {
+      const arc = `A${half},${half} 0 1 1`;
+      return `M${at(MARK_GAP)} ${arc} ${at(MARK_GAP + half * 2)} ${arc} ${at(MARK_GAP)} Z`;
+    }
+  }
+}
+
+// @trace SPEC-CLASS-002
+/** クラス図の線の、両端に描く形。`hollow` なら中を白く塗る。 */
+export function endMarks(
+  { points }: EdgeRoute,
+  { start, end }: Ends,
+): { readonly path: string; readonly hollow: boolean }[] {
+  const sides = [
+    [start, points[0], points[1]],
+    [end, points.at(-1), points.at(-2)],
+  ] as const;
+  return sides.flatMap(([mark, tip, from]) => {
+    if (mark === 'none' || !tip || !from) return [];
+    const hollow = mark !== 'composition' && mark !== 'dependency';
+    return [{ path: markPath(mark, tip, from), hollow }];
+  });
+}
+
 // @trace SPEC-VIEW-008
-/** 折れ線を、角だけを丸めた SVG の線にする。`hasHead` なら、矢印の先の分だけ手前で終える。 */
-export function routePath({ points, smooth = false }: EdgeRoute, hasHead: boolean): string {
+/** 折れ線を、角だけを丸めた SVG の線にする。`hasHead` なら矢印の先の分だけ、`ends` があれば両端の形の分だけ短くする。 */
+export function routePath(
+  { points, smooth = false }: EdgeRoute,
+  hasHead: boolean,
+  ends: Ends = { start: 'none', end: 'none' },
+): string {
   const [first] = points;
   const last = points.at(-1);
   const beforeLast = points.at(-2);
   if (!first || !last || !beforeLast) return '';
-  const parts = [`M${write(first)}`];
+  const second = points[1] ?? last;
+  const parts = [`M${write(toward(first, second, MARKS[ends.start].line))}`];
   for (let i = 1; i < points.length - 1; i++) {
     const [before, corner, after] = points.slice(i - 1, i + 2);
     if (!before || !corner || !after) continue;
@@ -33,7 +101,8 @@ export function routePath({ points, smooth = false }: EdgeRoute, hasHead: boolea
   }
   // 先の三角と 1px 重ねて、すき間を作らない
   const { length, gap } = ARROW_HEAD;
-  parts.push(`L${write(hasHead ? toward(last, beforeLast, gap + length - 1) : last)}`);
+  const trim = hasHead ? gap + length - 1 : MARKS[ends.end].line;
+  parts.push(`L${write(toward(last, beforeLast, trim))}`);
   return parts.join(' ');
 }
 

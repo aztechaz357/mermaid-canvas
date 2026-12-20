@@ -20,6 +20,11 @@ const PALETTE = FILLS.split(' ').map((fill, i) => ({
   stroke: STROKES.split(' ')[i] ?? fill,
 }));
 
+// @trace SPEC-CLASS-001
+/** クラスの箱の色。Mermaid は、本文に現れた順番ごとに変える。 */
+export const classColors = (index: number) =>
+  PALETTE[index % PALETTE.length] ?? { fill: NODE_FILL, stroke: NODE_STROKE };
+
 export const NODE_FILL = '#f0f1fe';
 export const NODE_STROKE = '#6a6fdc';
 
@@ -30,6 +35,10 @@ export function frameRects(kind: Frame['kind'], index: number, frame: FrameBox):
   const box = { x, y, width, height };
   if (kind === 'region') {
     const style = { fill: 'none', stroke: NODE_STROKE, strokeWidth: 1, radius: 0, dash: true };
+    return [{ ...box, ...style }];
+  }
+  if (kind === 'namespace') {
+    const style = { fill: '#f9f9fb', stroke: '#d4d4de', strokeWidth: 1, radius: 0, dash: false };
     return [{ ...box, ...style }];
   }
   if (kind === 'state') {

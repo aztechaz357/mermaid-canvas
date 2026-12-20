@@ -28,7 +28,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { frameRects } from '../application/frame-shape.ts';
+import { CLASS_PADDING, classRows } from '../application/class-box.ts';
+import { classColors, frameRects } from '../application/frame-shape.ts';
 import { actorPath, centerOf, cylinderPath } from '../application/geometry.ts';
 import { FORMATS, type ImageFormat } from '../application/image-file.ts';
 import type {
@@ -41,14 +42,17 @@ import type {
   Size,
 } from '../application/layout-engine.ts';
 import { placeNodes, positionsOf } from '../application/placement.ts';
-import { ARROW_HEAD, lineStyle, middleOf, routePath } from '../application/route-path.ts';
+import { ARROW_HEAD, endMarks, lineStyle, middleOf, routePath } from '../application/route-path.ts';
 import { textLines } from '../application/text-lines.ts';
+import { type RelationType, relationOf, reversed } from '../domain/class-edit.ts';
 import {
+  type ClassBox,
   type Direction,
   END_ID,
   type FlowGraph,
   type Frame,
   type NodeShape,
+  type Relation,
   START_ID,
 } from '../domain/graph.ts';
 import type { AddableShape } from '../domain/plan-edit.ts';
@@ -58,7 +62,16 @@ import { LabelField } from './LabelField.tsx';
 import { LabelEditingContext, type LabelTarget } from './label-editing.ts';
 import { useSay } from './language.ts';
 
-type ShapeNode = Node<{ label: string; shape: NodeShape; direction: Direction }, 'shape'>;
+type ShapeNode = Node<
+  {
+    label: string;
+    shape: NodeShape;
+    direction: Direction;
+    classBox: ClassBox | undefined;
+    index: number;
+  },
+  'shape'
+>;
 /** シーケンス図の縦の線。図の全体と同じ大きさにして、表示を全体に合わせる目安にもする */
 type LifelinesNode = Node<{ lifelines: readonly Lifeline[] }, 'lifelines'>;
 type FrameNode = Node<
@@ -67,7 +80,16 @@ type FrameNode = Node<
 >;
 /** `anchor` は文字を置く場所。文字がなければ線の中ほど */
 type RoutedEdge = Edge<
-  { path: string; label: string; anchor: Point; labelSize: Size | undefined; hasBorder: boolean },
+  {
+    path: string;
+    label: string;
+    anchor: Point;
+    labelSize: Size | undefined;
+    hasBorder: boolean;
+    marks: ReturnType<typeof endMarks>;
+    /** 多重度 */
+    ends: readonly { readonly side: string; readonly text: string; readonly at: Point }[];
+  },
   'routed'
 >;
 
@@ -82,6 +104,7 @@ const SIDES: Readonly<Record<Direction, readonly [Position, Position]>> = {
 /** 足せる形と、ボタンの文字、その説明。 */
 type Addable = readonly (readonly [AddableShape, name: Text, title: Text])[];
 const STATES: Addable = [['rounded', text('State', '状態'), text('Add a state', '状態を足す')]];
+const CLASSES: Addable = [['class', text('Class', 'クラス'), text('Add a class', 'クラスを足す')]];
 const PEOPLE: Addable = [
   ['rectangle', text('Participant', '参加者'), text('Add a participant', '参加者を足す')],
   ['actor', text('Actor', '人'), text('Add an actor', '人を足す')],
@@ -94,6 +117,46 @@ const SHAPES: Addable = [
   ['cylinder', text('Cylinder', '円柱'), text('Add a cylinder node', '円柱のノードを足す')],
 ];
 
+/** 線の種類を選ぶボタン。 */
+const RELATIONS: readonly (readonly [RelationType, Text])[] = [
+  ['association', text('Association', '関連')],
+  ['inheritance', text('Inheritance', '継承')],
+  ['realization', text('Realization', '実現')],
+  ['composition', text('Composition', 'コンポジション')],
+  ['aggregation', text('Aggregation', '集約')],
+  ['dependency', text('Dependency', '依存')],
+];
+
+type ClassRowsProps = {
+  readonly data: ShapeNode['data'];
+  readonly box: ClassBox;
+  readonly width: number;
+};
+
+/** クラスの箱の中身。 */
+function ClassRowsView({ data, box, width }: ClassRowsProps) {
+  const { label } = data;
+  const { rows, dividers } = classRows(label, box);
+  return (
+    <svg className="class-rows" role="img" aria-label={label}>
+      {dividers.map((y) => (
+        <line key={y} x1={0} x2={width} y1={y} y2={y} stroke={classColors(data.index).stroke} />
+      ))}
+      {rows.map(({ text, y, align, look }) => (
+        <text
+          key={y}
+          className={look}
+          x={align === 'middle' ? width / 2 : CLASS_PADDING}
+          y={y + 14 * 0.35}
+          textAnchor={align}
+        >
+          {text}
+        </text>
+      ))}
+    </svg>
+  );
+}
+
 function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<ShapeNode>) {
   const say = useSay();
   const [inSide, outSide] = SIDES[data.direction];
@@ -101,7 +164,19 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
   const canReceive = useConnection((c) => c.inProgress && c.fromNode.id !== id);
   const { target, commit, cancel } = useContext(LabelEditingContext);
   return (
-    <div className={`shape shape-${data.shape}${selected ? ' selected' : ''}`}>
+    <div
+      className={`shape shape-${data.shape}${selected ? ' selected' : ''}`}
+      // 名前を編集する欄を、名前の行に重ねる。種類があれば、名前は 2 行目になる
+      {...(data.classBox
+        ? {
+            style: {
+              paddingTop: data.classBox.annotation ? 27 : 7,
+              background: classColors(data.index).fill,
+              borderColor: classColors(data.index).stroke,
+            },
+          }
+        : {})}
+    >
       {data.shape === 'diamond' && (
         <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
           <polygon points="50,0 100,50 50,100 0,50" vectorEffect="non-scaling-stroke" />
@@ -117,6 +192,7 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
           <path d={actorPath({ x: 0, y: 0, width, height })} />
         </svg>
       )}
+      {data.classBox && <ClassRowsView data={data} box={data.classBox} width={width} />}
       <Handle
         type="target"
         position={inSide}
@@ -130,7 +206,7 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
           onCancel={cancel}
         />
       ) : (
-        <span>{data.label}</span>
+        !data.classBox && <span>{data.label}</span>
       )}
       <Handle
         type="source"
@@ -196,7 +272,7 @@ function LifelinesView({ data }: NodeProps<LifelinesNode>) {
 function RoutedEdgeView({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
   const { target, commit, cancel } = useContext(LabelEditingContext);
   if (!data) return null;
-  const { path, label, anchor, labelSize, hasBorder } = data;
+  const { path, label, anchor, labelSize, hasBorder, marks, ends } = data;
   const isEditing = target?.kind === 'edge' && target.id === id;
   return (
     <>
@@ -206,6 +282,14 @@ function RoutedEdgeView({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
         {...(markerEnd ? { markerEnd } : {})}
         {...(style ? { style } : {})}
       />
+      {marks.map((m) => (
+        <path key={m.path} className={m.hollow ? 'mark hollow' : 'mark'} d={m.path} />
+      ))}
+      {ends.map(({ side, text, at }) => (
+        <g key={side} className="edge-label end-label">
+          <Lines label={text} center={at} size={12} />
+        </g>
+      ))}
       {labelSize && !isEditing && (
         <g className="edge-label">
           <rect
@@ -288,11 +372,12 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
       { id: frame.id, type: 'frame', position: { x, y }, ...size, measured: size, data, ...BEHIND },
     ];
   });
-  const shapes = graph.nodes.flatMap((n): ShapeNode[] => {
+  const shapes = graph.nodes.flatMap((n, index): ShapeNode[] => {
     const box = layout.nodes.get(n.id);
     if (!box) return [];
     const { x, y, width, height } = box;
-    const data = { label: n.label, shape: n.shape, direction: graph.direction };
+    const { label, shape, classBox } = n;
+    const data = { label, shape, classBox, index, direction: graph.direction };
     // 大きさは計算済みなので、React Flow に測り直させない
     const size = { width, height };
     return [{ id: n.id, type: 'shape', position: { x, y }, ...size, measured: size, data }];
@@ -314,6 +399,11 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
     const route = layout.edges.get(e.id);
     if (!route) return [];
     const { dash, head } = lineStyle(e.kind);
+    const { relation } = e;
+    const ends = [
+      { side: 'start', text: relation?.startText, at: route.startLabel },
+      { side: 'end', text: relation?.endText, at: route.endLabel },
+    ].flatMap(({ side, text, at }) => (text && at ? [{ side, text, at }] : []));
     return [
       {
         id: e.id,
@@ -321,7 +411,9 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
         source: e.from,
         target: e.to,
         data: {
-          path: routePath(route, head),
+          path: routePath(route, head, relation),
+          marks: relation ? endMarks(route, relation) : [],
+          ends,
           label: e.label,
           labelSize: sizes.edgeLabels.get(e.id),
           hasBorder: !graph.sequence,
@@ -350,6 +442,7 @@ type Props = {
   readonly onResetPositions: () => void;
   /** 動かした後のメッセージの ID を返す。動かせなければ `null` */
   readonly onMoveMessage: (edgeId: string, by: -1 | 1) => string | null;
+  readonly onSetRelation: (edgeId: string, relation: Relation) => void;
   /** 参加者を、左から `to` 番目（0 から）に動かす */
   readonly onMoveParticipant: (nodeId: string, to: number) => void;
   /** 消せたら `true` を返す */
@@ -378,6 +471,7 @@ function Canvas({
   onMove,
   onResetPositions,
   onMoveMessage,
+  onSetRelation,
   onMoveParticipant,
   onRemove,
   onExport,
@@ -452,6 +546,9 @@ function Canvas({
   /** シーケンス図で、1 つだけ選んでいる参加者の番号。なければ -1 */
   const onlyPerson =
     graph.sequence && only?.kind === 'node' ? graph.nodes.findIndex((n) => n.id === only.id) : -1;
+  /** クラス図で、1 つだけ選んでいる線。 */
+  const onlyRelation =
+    graph.classes && only?.kind === 'edge' ? graph.edges.find((e) => e.id === only.id) : undefined;
   const moveMessage = (by: -1 | 1) => {
     const moved = only && onMoveMessage(only.id, by);
     if (moved) setChosen([{ kind: 'edge', id: moved }]);
@@ -488,7 +585,7 @@ function Canvas({
     return !!from && Math.hypot(to.x - from.x, to.y - from.y) * getZoom() >= MIN_DRAG;
   };
 
-  const addable = graph.sequence ? PEOPLE : graph.state ? STATES : SHAPES;
+  const addable = graph.sequence ? PEOPLE : graph.state ? STATES : graph.classes ? CLASSES : SHAPES;
   const startEditing = (next: LabelTarget) => {
     if (canEditLabel(next)) setTarget(next);
   };
@@ -504,8 +601,8 @@ function Canvas({
         // しきい値を使うと、超えるまでに動かした分だけ、つかんだ場所からずれる
         nodeDragThreshold={0}
         onNodeDrag={(_event, { id, position }) => {
-          // 状態遷移図には位置を書けない。動かさずにおき、離したときに理由を出す
-          if (graph.state) return;
+          // 状態遷移図とクラス図には位置を書けない。動かさずにおき、離したときに理由を出す
+          if (graph.state || graph.classes) return;
           if (dragging || isMoved(id, position)) setDragging({ id, to: position });
         }}
         onNodeDragStop={(_event, { id, position }) => {
@@ -568,6 +665,30 @@ function Canvas({
               </button>
             </>
           )}
+          {onlyRelation?.relation && (
+            <>
+              {RELATIONS.map(([type, name]) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() =>
+                    onSetRelation(onlyRelation.id, relationOf(type, onlyRelation.relation))
+                  }
+                >
+                  {say(name)}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() =>
+                  onlyRelation.relation &&
+                  onSetRelation(onlyRelation.id, reversed(onlyRelation.relation))
+                }
+              >
+                {say(text('Reverse', '向きを逆に'))}
+              </button>
+            </>
+          )}
           {graph.sequence && only?.kind === 'edge' && (
             <>
               <button type="button" onClick={() => moveMessage(-1)}>
@@ -610,7 +731,7 @@ function Canvas({
   );
 }
 
-// @trace SPEC-VIEW-016 SPEC-VIEW-017 SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
+// @trace SPEC-VIEW-016 SPEC-VIEW-017 SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-CLASS-001 SPEC-CLASS-002 SPEC-CLASS-003 SPEC-CLASS-004 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
 export function Diagram(props: Props) {
   return (
     <ReactFlowProvider>

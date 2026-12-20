@@ -1,0 +1,250 @@
+import { type ClassMember as Member, parseClass } from '@mermaid-js/diagram-class/language';
+import { mentionsIn } from '../domain/class-edit.ts';
+import { outerFirst } from '../domain/frames.ts';
+import type {
+  ChainMention,
+  ClassBox,
+  ClassMember,
+  ClassStatement,
+  FlowEdge,
+  FlowGraph,
+  FlowNode,
+  Frame,
+  LabelPlace,
+  NodePosition,
+} from '../domain/graph.ts';
+import { text } from '../domain/text.ts';
+import { copyRange, lockedLabel, toPlainLabel } from './mermaid-text.ts';
+
+type Result = ReturnType<typeof parseClass>;
+type Statement = Result['ast']['children'][number];
+type ClassNode = Result['model']['classes'][number];
+type Relation = Extract<Statement, { type: 'Relation' }>;
+
+const NOWHERE: NodePosition = { value: null, blocks: [], mixed: false };
+const LOOKS = { '': 'normal', '*': 'italic', $: 'underline' } as const;
+
+/** クラスと同じ名前の namespace や、丸で書いたインターフェースと区別できる ID にする。 */
+const namespaceId = (id: string) => `namespace ${id}`;
+const interfaceId = (ast: string) => ast.replace(/^i:/, '()');
+
+/** `List~int~` を `List<int>` にする。組にならない `~` は、そのまま残す。 */
+function readGenerics(written: string): string {
+  let depth = 0;
+  let isPaired = true;
+  const replaced = written.replace(/~/g, (_, at: number) => {
+    const opens = /[\p{L}\p{N}_]/u.test(written[at + 1] ?? '');
+    depth += opens ? 1 : -1;
+    if (depth < 0) isPaired = false;
+    return opens ? '<' : '>';
+  });
+  return isPaired && depth === 0 ? replaced : written;
+}
+
+function toMember(m: Member): ClassMember {
+  const parameters = m.kind === 'method' ? `(${m.parameters})` : '';
+  const result = m.returnType ? ` : ${m.returnType}` : '';
+  const shown = toPlainLabel(readGenerics(m.name.trim() + parameters + result));
+  return { text: m.visibility + shown, look: LOOKS[m.classifier] };
+}
+
+type BoxParts = Pick<ClassNode, 'annotations' | 'type' | 'attributes' | 'methods'>;
+
+const toBox = (c: BoxParts): ClassBox => ({
+  annotation: toPlainLabel(c.annotations[0] ?? ''),
+  type: toPlainLabel(c.type),
+  attributes: c.attributes.map(toMember),
+  methods: c.methods.map(toMember),
+});
+
+/** `style A` や `cssClass "A,B"` の、ID の並び。 */
+const REFERENCE = /^(?:style|click|link|callback|cssClass)\s+"?([^\s",]+(?:\s*,\s*[^\s",]+)*)/;
+
+function readStatements(source: string, { ast }: Result): ClassStatement[] {
+  const toMention = (end: Relation['children'][number]): ChainMention => {
+    const range = copyRange(end.range);
+    const id = end.type === 'ClassRef' ? end.classId : interfaceId(end.id);
+    return { id, range, idRange: range };
+  };
+  const read = (statements: readonly Statement[], parent: string | null): ClassStatement[] =>
+    statements.flatMap((s): ClassStatement[] => {
+      const base = { range: copyRange(s.range), parent };
+      switch (s.type) {
+        case 'Class': {
+          const range = copyRange(s.nameRange);
+          const mention = { id: s.classId, range, idRange: range };
+          const label = s.label ? copyRange(s.label.range) : null;
+          return [{ ...base, kind: 'class', mention, label }];
+        }
+        case 'Relation': {
+          const [from, to] = s.children.map(toMention);
+          if (!from || !to) return [];
+          return [{ ...base, kind: 'relation', edgeId: s.id, from, to }];
+        }
+        case 'MemberStatement':
+          return [{ ...base, kind: 'member', mention: toMention(s.children[0]) }];
+        case 'Annotation':
+        case 'Note':
+          return [{ ...base, kind: 'about', target: s.children[0]?.classId ?? null }];
+        case 'ClassRef':
+          return [{ ...base, kind: 'about', target: s.classId }];
+        case 'Namespace':
+          return [{ ...base, kind: 'namespace', key: s.id }, ...read(s.children, s.id)];
+        case 'Style':
+        case 'CssClass':
+        case 'Click': {
+          const written = source.slice(base.range.start, base.range.end);
+          const [whole, targets] = REFERENCE.exec(written) ?? [];
+          if (whole === undefined || targets === undefined) return [];
+          const end = base.range.start + whole.length;
+          return [{ ...base, kind: 'reference', targets: { start: end - targets.length, end } }];
+        }
+        default:
+          return [];
+      }
+    });
+  return read(ast.children, null);
+}
+
+function toLabelPlace(node: ClassNode, statements: readonly ClassStatement[]): LabelPlace {
+  const own = statements.flatMap((s) =>
+    s.kind === 'class' && s.mention.id === node.id ? [s] : [],
+  );
+  // 表示名を 2 か所に書くと、後のほうが使われる
+  const written = own.findLast((s) => s.label)?.label;
+  if (!written) return { kind: 'absent', insertAt: own[0]?.mention.range.end ?? 0 };
+  const isMarkdown = node.markdown === true || /^`[\s\S]*`$/.test(node.label);
+  return lockedLabel(isMarkdown, node.label) ?? { kind: 'written', range: written };
+}
+
+function toEdges({ model, ast }: Result): FlowEdge[] {
+  const interfaces = new Map(model.interfaces.map((i) => [i.id, interfaceId(i.ast)]));
+  const idOf = ({ id, type }: Result['model']['relations'][number]['start']) =>
+    (type === 'lollipop' ? interfaces.get(id) : undefined) ?? id;
+  // Mermaid は、`none` と書いた多重度を出さない
+  const textOf = (written = '') => (written === 'none' ? '' : toPlainLabel(written));
+  return model.relations.flatMap((r): FlowEdge[] => {
+    const s = ast.children.find((c): c is Relation => c.type === 'Relation' && c.id === r.ast);
+    if (!s) return [];
+    // 文字を消すと、前の空白も消えるようにする
+    const start = s.children[1].range.end;
+    const dotted = r.line === 'dotted';
+    return [
+      {
+        id: r.ast,
+        from: idOf(r.start),
+        to: idOf(r.end),
+        label: toPlainLabel(r.label ?? ''),
+        kind: dotted ? 'dottedLine' : 'line',
+        labelPlace: s.label
+          ? (lockedLabel(false, r.label ?? '') ?? {
+              kind: 'written',
+              range: { start, end: s.range.end },
+            })
+          : { kind: 'absent', insertAt: s.range.end },
+        arrowRange: copyRange(s.arrowRange),
+        relation: {
+          start: r.start.type,
+          end: r.end.type,
+          dotted,
+          startText: textOf(r.start.multiplicity),
+          endText: textOf(r.end.multiplicity),
+        },
+      },
+    ];
+  });
+}
+
+/** 書き換えても変わらないはずの、クラスの性質。 */
+function toTrait(c: BoxParts & Partial<ClassNode>, { notes }: Result['model']): string {
+  const about = (name: string | undefined) =>
+    notes.filter((n) => n.class?.replace(/~.*$/, '') === name).map((n) => [n.parent ?? '', n.text]);
+  return JSON.stringify([
+    c.parent ?? '',
+    c.annotations,
+    toBox(c),
+    (c.classes ?? []).filter((name) => name !== 'default'),
+    c.styles ?? [],
+    [c.link ?? '', c.linkTarget ?? '', c.tooltip ?? ''],
+    c.id === undefined ? [] : about(c.id),
+    // 図全体へのメモ
+    about(undefined),
+  ]);
+}
+
+function toGraph(source: string, result: Result): FlowGraph {
+  const { model, ast } = result;
+  const statements = readStatements(source, result);
+  const mentions = statements.flatMap(mentionsIn);
+  const mentionsOf = (id: string) => mentions.filter((m) => m.id === id);
+  const frames = outerFirst(
+    model.namespaces.map(
+      (n): Frame => ({
+        id: namespaceId(n.id),
+        kind: 'namespace',
+        title: toPlainLabel(n.label),
+        parent: n.parent === undefined ? null : namespaceId(n.parent),
+        nodeIds: n.classes,
+        direction: null,
+      }),
+    ),
+  );
+  const classes = model.classes.map(
+    (c): FlowNode => ({
+      id: c.id,
+      label: toPlainLabel(c.label),
+      shape: 'class',
+      labelPlace: toLabelPlace(c, statements),
+      position: NOWHERE,
+      mentions: mentionsOf(c.id),
+      classBox: toBox(c),
+    }),
+  );
+  const interfaces = model.interfaces.map((i): FlowNode => {
+    const id = interfaceId(i.ast);
+    const reason = text(
+      'Change the name of an interface written with () in the code',
+      '() で書いたインターフェースの名前は、コードで変えてください',
+    );
+    return {
+      id,
+      label: toPlainLabel(i.label),
+      shape: 'other',
+      labelPlace: { kind: 'locked', reason },
+      position: NOWHERE,
+      mentions: mentionsOf(id),
+    };
+  });
+
+  const header = ast.children.find((s) => s.type === 'Header');
+  const last = ast.children.findLast((s) => s.type !== 'Header');
+  const blank = { annotations: [], type: '', attributes: [], methods: [] };
+  return {
+    direction: model.direction,
+    nodes: [...classes, ...interfaces],
+    edges: toEdges(result),
+    frames,
+    statements: [],
+    classes: {
+      statements,
+      traits: Object.fromEntries(model.classes.map((c) => [c.id, toTrait(c, model)])),
+      blankTrait: toTrait(blank, model),
+      hasNotes: model.notes.length > 0,
+    },
+    lastStatement: last ? copyRange(last.range) : null,
+    header: header ? copyRange(header.range) : null,
+  };
+}
+
+// @trace SPEC-CLASS-001 SPEC-CLASS-002
+/** クラス図を、フローチャートと同じ図のモデルにする。 */
+export function parseClassDiagram(source: string) {
+  const result = parseClass(source);
+  const graph = toGraph(source, result);
+  // 見出しだけの本文は Mermaid では誤りになるが、図からはじめのクラスを足せるようにする
+  const isEmpty = graph.header && source.slice(graph.header.end).trim() === '';
+  const diagnostics = isEmpty
+    ? result.diagnostics.map((d) => ({ ...d, severity: 'warning' as const }))
+    : result.diagnostics;
+  return { graph, diagnostics };
+}

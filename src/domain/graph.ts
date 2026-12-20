@@ -19,6 +19,8 @@ export type NodeShape =
   | 'bar'
   /** シーケンス図の人 */
   | 'actor'
+  /** クラス図の、属性と操作を並べる箱 */
+  | 'class'
   /** 読めるが、GUI ではまだ扱わない形 */
   | 'other';
 
@@ -61,6 +63,22 @@ export type NodePosition = {
   readonly mixed: boolean;
 };
 
+/** クラスの属性か操作の 1 行。抽象は斜体、静的は下線になる */
+export type ClassMember = {
+  readonly text: string;
+  readonly look: 'normal' | 'italic' | 'underline';
+};
+
+/** クラスの箱の、名前のほかに出すもの。 */
+export type ClassBox = {
+  /** `<<interface>>` の中の文字。なければ空 */
+  readonly annotation: string;
+  /** `Name~T~` の `T`。なければ空 */
+  readonly type: string;
+  readonly attributes: readonly ClassMember[];
+  readonly methods: readonly ClassMember[];
+};
+
 export type FlowNode = {
   readonly id: string;
   /** 図に出る文字。文字参照は戻し、`<br>` は改行にしてある */
@@ -70,6 +88,8 @@ export type FlowNode = {
   readonly position: NodePosition;
   /** 本文に現れた順 */
   readonly mentions: readonly NodeMention[];
+  /** `shape` が `class` のときだけある */
+  readonly classBox?: ClassBox;
 };
 
 /**
@@ -77,6 +97,20 @@ export type FlowNode = {
  * `other` は、フローチャートの `-->` 以外の線。
  */
 export type EdgeKind = 'arrow' | 'dotted' | 'line' | 'dottedLine' | 'other';
+
+/**
+ * クラス図の線の、端に付く形。`extension` は白い三角、`composition` と `aggregation` は
+ * 黒と白のひし形、`dependency` は矢印、`lollipop` は丸。
+ */
+export type EndMark =
+  'none' | 'extension' | 'composition' | 'aggregation' | 'dependency' | 'lollipop';
+
+/** クラス図の線。 */
+export type Relation = {
+  readonly start: EndMark;
+  readonly end: EndMark;
+  readonly dotted: boolean;
+};
 
 export type FlowEdge = {
   readonly id: string;
@@ -90,12 +124,14 @@ export type FlowEdge = {
   readonly arrowRange: Range;
   /** `--->` のように長く書いて、離す段の数。書かなければ 1 段 */
   readonly length?: number;
+  /** クラス図のときだけある。`startText` と `endText` は多重度で、なければ空 */
+  readonly relation?: Relation & { readonly startText: string; readonly endText: string };
 };
 
 /** ノードを囲む枠。`region` は、入れ子の状態の中を `--` で区切った部分 */
 export type Frame = {
   readonly id: string;
-  readonly kind: 'subgraph' | 'state' | 'region';
+  readonly kind: 'subgraph' | 'state' | 'region' | 'namespace';
   /** 図に出る文字。なければ空 */
   readonly title: string;
   /** 直接入っている枠。いちばん外側なら `null` */
@@ -166,6 +202,40 @@ export type StateDetails = {
   readonly hasNotes: boolean;
 };
 
+/** クラス図の文。`parent` は直接入っている namespace の文の `key` で、いちばん外側なら `null` */
+export type ClassStatement = { readonly range: Range; readonly parent: string | null } & (
+  | {
+      readonly kind: 'class';
+      readonly mention: ChainMention;
+      /** `["文字"]` の全体 */
+      readonly label: Range | null;
+    }
+  | {
+      readonly kind: 'relation';
+      readonly edgeId: string;
+      readonly from: ChainMention;
+      readonly to: ChainMention;
+    }
+  /** `A : +x` */
+  | { readonly kind: 'member'; readonly mention: ChainMention }
+  /** `<<interface>> A` や `note for A`。`target` がなければ、図全体へのメモ */
+  | { readonly kind: 'about'; readonly target: string | null }
+  | { readonly kind: 'namespace'; readonly key: string }
+  /** `style`・`cssClass`・`click` など。`targets` はクラスの ID の並び */
+  | { readonly kind: 'reference'; readonly targets: Range }
+);
+
+/** クラス図だけにあるもの。 */
+export type ClassDetails = {
+  /** namespace の中も含め、本文に現れた順 */
+  readonly statements: readonly ClassStatement[];
+  /** クラスごとの、属性・色・メモなど。書き換えても変わらないことを確かめるために使う */
+  readonly traits: Readonly<Record<string, string>>;
+  /** 足したばかりのクラスの、`traits` の値 */
+  readonly blankTrait: string;
+  readonly hasNotes: boolean;
+};
+
 /** シーケンス図の文。枠は、中の文より先に並ぶ */
 export type SequenceStatement = {
   /** `moment` は `create` と `destroy`。`section` は `else` などで始まる、枠の後半 */
@@ -220,6 +290,8 @@ export type FlowGraph = {
   readonly statements: readonly FlowStatement[];
   /** 状態遷移図のときだけある。`statements` の代わりに使う */
   readonly state?: StateDetails;
+  /** クラス図のときだけある。`statements` の代わりに使う */
+  readonly classes?: ClassDetails;
   /** シーケンス図のときだけある。`statements` の代わりに使う */
   readonly sequence?: SequenceDetails;
   /** 見出し（`flowchart TD`）を除く、いちばん外側の最後の文。なければ `null` */

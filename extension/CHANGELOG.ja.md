@@ -2,6 +2,11 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.4.0
+
+- クラス図（`classDiagram`）に対応した。属性と操作・線の種類・多重度・namespace の枠が出る
+- クラスを足し、つなぎ、線の種類と向きを、図から変えられる
+
 ## 0.3.0
 
 - 図の見え方を、本物の Mermaid に近づけた。ノードの並び・矢印の道筋・色が、貼り付けた先とほぼ同じになる

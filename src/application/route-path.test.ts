@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { middleOf, routePath } from './route-path.ts';
+import { endMarks, middleOf, routePath } from './route-path.ts';
 
 // @verifies SPEC-VIEW-008
 describe('UT-PATH 折れ線を、角の丸い線にする', () => {
@@ -59,5 +59,40 @@ describe('UT-MIDDLE 線の中ほど', () => {
     const p = { x: 3, y: 4 };
     expect(middleOf([p, p])).toEqual(p);
     expect(middleOf([])).toEqual({ x: 0, y: 0 });
+  });
+});
+
+// @verifies SPEC-CLASS-002
+describe('UT-CLMARK クラス図の線の先', () => {
+  const route = {
+    points: [
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+    ],
+    labelCenter: null,
+  };
+  const numbers = (path: string) => (path.match(/-?[\d.]+/g) ?? []).map(Number);
+
+  it.each([
+    ['extension', true],
+    ['composition', false],
+    ['aggregation', true],
+    ['dependency', false],
+    ['lollipop', true],
+  ] as const)('%s の先を、両端のそれぞれに付ける', (mark, hollow) => {
+    const [start, end] = endMarks(route, { start: mark, end: mark });
+    expect([start?.hollow, end?.hollow]).toEqual([hollow, hollow]);
+    expect(Math.min(...numbers(start?.path ?? ''))).toBeGreaterThanOrEqual(-10);
+    expect(Math.max(...numbers(start?.path ?? ''))).toBeLessThan(30);
+    expect(Math.max(...numbers(end?.path ?? ''))).toBeLessThanOrEqual(100);
+    expect(Math.max(...numbers(end?.path ?? ''))).toBeGreaterThan(80);
+  });
+
+  it('先の形に重ならないように、線を短くする', () => {
+    const ends = { start: 'aggregation', end: 'extension' } as const;
+    const [fromX = 0, , toX = 0] = numbers(routePath(route, false, ends));
+    expect(fromX).toBeGreaterThan(10);
+    expect(toX).toBeLessThan(90);
+    expect(endMarks(route, { start: 'none', end: 'none' })).toEqual([]);
   });
 });

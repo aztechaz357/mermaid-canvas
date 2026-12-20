@@ -38,6 +38,8 @@ The terms used in the documents of this repository. When you start using a new t
 | CI | Running the checks and tests automatically on every change |
 | State diagram | A diagram of the states of a device or screen and what moves it to the next state. `stateDiagram-v2` in Mermaid |
 | Sequence diagram | A diagram of the exchanges between people or devices, in order of time from the top. `sequenceDiagram` in Mermaid |
+| Class diagram | A diagram of the attributes and methods of the parts of a program (classes) and how they relate. `classDiagram` in Mermaid |
+| Multiplicity | The number written at the end of a line in a class diagram, such as `1` or `0..*` |
 | Participant | A person or device that sends and receives messages in a sequence diagram |
 | Activation | The time during which a participant is working in a sequence diagram. Written in Mermaid with `activate`, or `+` and `-` on arrows |
 | DFD | Data flow diagram. Shows where data comes from, how it is processed and where it is stored |

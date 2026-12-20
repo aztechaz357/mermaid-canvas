@@ -8,7 +8,7 @@ import type {
   Point,
   Size,
 } from '../application/layout-engine.ts';
-import { lineStyle } from '../application/route-path.ts';
+import { lineStyle, markRoom } from '../application/route-path.ts';
 import type { Frame, NodeShape } from '../domain/graph.ts';
 
 /**
@@ -65,7 +65,7 @@ function reachShape(points: Point[], end: 0 | -1, box: Box, shape: NodeShape): v
   );
 }
 
-// @trace SPEC-VIEW-006 SPEC-VIEW-007 SPEC-VIEW-016
+// @trace SPEC-VIEW-006 SPEC-VIEW-007 SPEC-VIEW-016 SPEC-CLASS-002
 /** Mermaid が標準で使う配置の計算を、そのまま使う。 */
 export const mermaidLayout: LayoutEngine = {
   layout(graph, sizes) {
@@ -107,10 +107,21 @@ export const mermaidLayout: LayoutEngine = {
         .filter((e) => known.has(e.from) && known.has(e.to))
         .map((e) => {
           const label = sizes.edgeLabels.get(e.id);
+          const ends = sizes.endLabels?.get(e.id);
+          const { start = 'none', end = 'none' } = e.relation ?? {};
+          const [startMarker, endMarker] = [markRoom(start), markRoom(end)];
+          const heads = e.relation
+            ? { source: start !== 'none', target: end !== 'none' }
+            : { source: false, target: lineStyle(e.kind).head };
           return {
             ...{ id: e.id, source: e.from, target: e.to, minLen: e.length ?? 1 },
             ...(label ? { label: { width: label.width, height: label.height } } : {}),
-            ...(lineStyle(e.kind).head ? {} : { heads: { source: false, target: false } }),
+            ...(ends?.start ? { startLabel: { ...ends.start } } : {}),
+            ...(ends?.end ? { endLabel: { ...ends.end } } : {}),
+            ...(startMarker ? { startMarker } : {}),
+            ...(endMarker ? { endMarker } : {}),
+            // 終わりの側だけに先があるのが、はじめからの決まり
+            ...(!heads.source && heads.target ? {} : { heads }),
           };
         }),
     });
@@ -148,10 +159,12 @@ export const mermaidLayout: LayoutEngine = {
         const [box, shape] = [nodes.get(id), shapes.get(id)];
         if (box && shape) reachShape(points, end, box, shape);
       }
-      const { label } = placed;
+      const { label, startLabel, endLabel } = placed;
       edges.set(e.id, {
         points,
         labelCenter: label && sizes.edgeLabels.has(e.id) ? shifted(label) : null,
+        ...(startLabel ? { startLabel: shifted(startLabel) } : {}),
+        ...(endLabel ? { endLabel: shifted(endLabel) } : {}),
       });
     }
     return { nodes, edges, frames };

@@ -152,3 +152,38 @@ describe('UT-SVG 見たままの SVG', () => {
     expect(Math.min(width, height)).toBeGreaterThan(0);
   });
 });
+
+// @verifies SPEC-CLASS-008
+describe('UT-CLSVG クラス図の SVG', () => {
+  it('箱の中の行・区切り・線の先・多重度を書く', () => {
+    const member = { text: '+x() : List<int>', look: 'italic' } as const;
+    const classBox = { annotation: 'interface', type: '', attributes: [], methods: [member] };
+    const relation = {
+      ...({ start: 'none', end: 'extension', dotted: true, startText: '1', endText: '' } as const),
+    };
+    const { svg } = draw(
+      [{ ...node('A', '犬', 'class'), classBox }, node('B')],
+      [{ ...edge('', 'dottedLine'), relation }],
+      {
+        edges: new Map([
+          [
+            'e',
+            {
+              points: [
+                { x: 550, y: 540 },
+                { x: 550, y: 600 },
+              ],
+              labelCenter: null,
+              startLabel: { x: 570, y: 550 },
+            },
+          ],
+        ]),
+      },
+    );
+    for (const part of ['«interface»', '犬', '+x() : List&lt;int&gt;', '>1<'])
+      expect(svg).toContain(part);
+    expect(svg).toContain('font-style="italic"');
+    expect(svg).toContain('stroke-dasharray');
+    expect(svg).not.toContain('marker-end');
+  });
+});

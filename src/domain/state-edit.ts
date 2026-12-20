@@ -1,4 +1,5 @@
 import { appendLine, lineEndAt } from './append-line.ts';
+import { ONLY_RELATIONS } from './class-edit.ts';
 import {
   END_ID,
   type FlowEdge,
@@ -186,6 +187,8 @@ export function planStateEdit(
           '状態遷移図には位置の書き方がないので、動かせません',
         ),
       );
+    case 'setRelation':
+      return refuse(ONLY_RELATIONS);
     case 'resetPositions':
       return accept();
     case 'moveMessage':

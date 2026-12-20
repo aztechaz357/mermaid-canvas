@@ -10,6 +10,7 @@ import type {
   NodeShape,
   Range,
   SequenceFeature,
+  SequenceFrame,
   SequenceStatement,
 } from '../domain/graph.ts';
 import { introduces } from '../domain/sequence-edit.ts';
@@ -56,6 +57,24 @@ function toMention(id: string, range: Range): ChainMention {
   return { id, range: copyRange(range), idRange: copyRange(range) };
 }
 
+/** 枠か区切りの、始まりの行を読む。文字は `;` か行末まで続く。 */
+function toFrame(source: string, { start }: Range, label: string): SequenceFrame {
+  const line = /^(\w+)([ \t]*)((?:#\w+;|[^;\r\n])*)/.exec(source.slice(start));
+  const [, word = '', space = '', rest = ''] = line ?? [];
+  const at = start + word.length;
+  const end = at + space.length + rest.trimEnd().length;
+  const range = textRange(source, { start: at + space.length, end: Math.max(end, at) });
+  return {
+    word: word.toLowerCase(),
+    title: toPlainLabel(label),
+    labelPlace:
+      label === ''
+        ? { kind: 'absent', insertAt: at }
+        : (lockedLabel(false, label) ?? { kind: 'written', range }),
+    header: { start, end: label === '' ? at : end },
+  };
+}
+
 /** Mermaid と同じ数え方で、メッセージに番号を付ける。出していない間も数は進む。 */
 function messageCounter() {
   let [next, step, isShown] = [1, 1, false];
@@ -89,11 +108,13 @@ function readStatements(source: string, { model, ast }: Result) {
     s: { readonly range: Range; readonly children: readonly SequenceStatementNode[] },
     kind: 'block' | 'section',
     parent: string,
-    title: string,
+    rest: string,
+    frame?: SequenceFrame,
   ): SequenceStatement[] => {
     const key = `${parent}/${blocks++}`;
     const range = copyRange(s.range);
-    const own = { kind, range, parent, key, refs: [], edgeId: null, rest: title, turns: [] };
+    const common = { kind, range, parent, key, refs: [], edgeId: null, rest, turns: [] };
+    const own = frame ? { ...common, frame } : common;
     return [own, ...read(s.children, key)];
   };
 
@@ -166,13 +187,19 @@ function readStatements(source: string, { model, ast }: Result) {
           return [{ ...base, kind: 'activation', refs, turns }];
         }
         case 'Fragment':
-          features.add('block');
-          return readBlock(s, 'block', parent, `${s.fragment} ${s.label}`);
-        case 'Section':
-          return readBlock(s, 'section', parent, s.label);
+          return readBlock(s, 'block', parent, s.fragment, toFrame(source, range, s.label));
+        case 'Section': {
+          const frame = toFrame(source, range, s.label);
+          return readBlock(s, 'section', parent, frame.word, frame);
+        }
         case 'Rect':
-          features.add('block');
-          return readBlock(s, 'block', parent, `rect ${s.color}`);
+          return readBlock(s, 'block', parent, 'rect', {
+            ...toFrame(source, range, s.color),
+            labelPlace: {
+              kind: 'locked',
+              reason: text('Change the color in the code', '色は、コードで変えてください'),
+            },
+          });
         case 'Box':
           features.add('box');
           return readBlock(s, 'block', parent, `box ${s.color} ${s.label}`);

@@ -13,12 +13,14 @@ import type {
 import { encodeLabel, normalizeLabel } from './label.ts';
 import { planRemoval } from './remove.ts';
 import { planSequenceEdit } from './sequence-edit.ts';
+import type { FrameOperation } from './sequence-frame.ts';
 import { planStateEdit } from './state-edit.ts';
 import { type Text, text } from './text.ts';
 import { type TextEdit, wholeLine } from './text-edit.ts';
 
 /** GUI での 1 回の操作。 */
 export type GraphOperation =
+  | FrameOperation
   | { readonly kind: 'renameLabel'; readonly nodeId: string; readonly label: string }
   | {
       readonly kind: 'addNode';
@@ -253,6 +255,10 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
       return connect(source, graph, op.from, op.to);
     case 'setRelation':
       return refuse(ONLY_RELATIONS);
+    case 'wrapMessages':
+    case 'splitFrame':
+    case 'removeFrame':
+    case 'relabelFrame':
     case 'setActivation':
     case 'moveMessage':
     case 'moveParticipant':

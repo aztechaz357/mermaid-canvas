@@ -8,9 +8,10 @@ import {
   reorderMessage,
   reorderParticipant,
 } from '../domain/sequence-edit.ts';
+import { planFrameEdit } from '../domain/sequence-frame.ts';
 
-/** 比べるための、文の中身。`edgeId` は操作の前だけで使う */
-type Fact = Pick<SequenceStatement, 'kind' | 'parent' | 'edgeId'> & {
+/** 比べるための、文の中身。`edgeId` と `key` は操作の前だけで使う */
+type Fact = Pick<SequenceStatement, 'kind' | 'key' | 'parent' | 'edgeId'> & {
   rest: string;
   ids: readonly string[];
   label: string;
@@ -21,12 +22,19 @@ type Facts = { people: Person[]; statements: Fact[] };
 
 const TRAITS = { rectangle: 'participant', actor: 'actor' } as const;
 
+/** 枠の `key` は本文での位置で決まるので、現れた順の番号に直して比べる。 */
+function placesOf(statements: readonly SequenceStatement[]): Map<string, string> {
+  const keys = statements.flatMap((s) => s.key ?? []);
+  return new Map([['', ''], ...keys.map((key, i): [string, string] => [key, String(i)])]);
+}
+
 /** 参加者の宣言は、参加者の並びと名前で見るので除く。 */
 function factsOf(
   graph: FlowGraph,
   statements: readonly SequenceStatement[] = graph.sequence?.statements ?? [],
 ): Facts {
   const labels = new Map(graph.edges.map((e) => [e.id, e.label]));
+  const places = placesOf(statements);
   return {
     people: graph.nodes.map(({ id, label }) => ({
       id,
@@ -35,19 +43,20 @@ function factsOf(
     })),
     statements: statements
       .filter((s) => s.kind !== 'participant')
-      .map(({ kind, parent, rest, refs, edgeId }) => ({
+      .map(({ kind, key, parent, rest, refs, edgeId, frame }) => ({
         kind,
-        parent,
+        key,
+        parent: places.get(parent) ?? parent,
         rest,
         edgeId,
         ids: refs.map((r) => r.id),
-        label: labels.get(edgeId ?? '') ?? '',
+        label: frame?.title ?? labels.get(edgeId ?? '') ?? '',
       })),
   };
 }
 
 /** 操作をしたら、そうなるはずの図。 */
-function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
+function expectedAfter(before: FlowGraph, op: GraphOperation): Facts | null {
   const statements = before.sequence?.statements ?? [];
   const facts = factsOf(before);
   switch (op.kind) {
@@ -59,6 +68,17 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
         if (s.edgeId === op.edgeId) s.label = normalizeLabel(op.label);
       }
       break;
+    case 'relabelFrame':
+      for (const s of facts.statements) {
+        if (s.key === op.frameId) s.label = normalizeLabel(op.label);
+      }
+      break;
+    case 'wrapMessages':
+    case 'splitFrame':
+    case 'removeFrame': {
+      const planned = planFrameEdit('', statements, op);
+      return 'en' in planned ? null : factsOf(before, planned.statements);
+    }
     case 'setActivation': {
       const now = before.edges.find((e) => e.id === op.edgeId)?.activation;
       for (const s of facts.statements) {
@@ -76,7 +96,13 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
     }
     case 'connect': {
       const ids = [op.from, op.to];
-      const message = { kind: 'message', parent: '', rest: '->>', edgeId: null } as const;
+      const message = {
+        kind: 'message',
+        key: null,
+        parent: '',
+        rest: '->>',
+        edgeId: null,
+      } as const;
       facts.statements.push({ ...message, ids, label: normalizeLabel(op.label ?? '') });
       break;
     }
@@ -103,7 +129,7 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
 }
 
 const comparable = ({ people, statements }: Facts) =>
-  JSON.stringify([people, statements.map((s) => ({ ...s, edgeId: null }))]);
+  JSON.stringify([people, statements.map((s) => ({ ...s, edgeId: null, key: null }))]);
 
 /** 途中で現れるかいなくなる参加者と、そのメッセージ。 */
 const lifetimesOf = ({ sequence, edges }: FlowGraph, gone: readonly string[]) =>
@@ -121,10 +147,12 @@ export function isExpectedSequenceEdit(
   op: GraphOperation,
 ): boolean {
   const gone = op.kind === 'remove' ? op.nodeIds : [];
+  const expected = expectedAfter(before, op);
   const turnsOf = ({ sequence }: FlowGraph, id: string) =>
     openTurns(sequence?.statements ?? [], id);
   return (
-    comparable(expectedAfter(before, op)) === comparable(factsOf(after)) &&
+    expected !== null &&
+    comparable(expected) === comparable(factsOf(after)) &&
     (op.kind === 'setActivation' ||
       after.nodes.every(({ id }) => turnsOf(before, id) === turnsOf(after, id))) &&
     lifetimesOf(before, gone) === lifetimesOf(after, [])

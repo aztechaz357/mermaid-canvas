@@ -16,6 +16,7 @@ import {
   newNodeId,
   planEdit,
 } from '../domain/plan-edit.ts';
+import type { WrapWord } from '../domain/sequence-frame.ts';
 import { type Text, text } from '../domain/text.ts';
 import { applyEdits } from '../domain/text-edit.ts';
 import type { LabelTarget } from './label-editing.ts';
@@ -26,6 +27,7 @@ import { measureGraph } from './measure.ts';
 const UPDATE_DELAY_MS = 150;
 
 function labelOperation({ kind, id }: LabelTarget, label: string): GraphOperation {
+  if (kind === 'frame') return { kind: 'relabelFrame', frameId: id, label };
   return kind === 'node'
     ? { kind: 'renameLabel', nodeId: id, label }
     : { kind: 'relabelEdge', edgeId: id, label };
@@ -38,6 +40,15 @@ function isExpectedEdit(before: FlowGraph, after: FlowGraph, op: GraphOperation)
   if (before.state) return isExpectedStateEdit(before, after, op);
   return op.kind === 'remove' && isCleanRemoval(before, after, op);
 }
+
+/** 今の図に出ている文字。 */
+function shownLabel({ nodes, edges, sequence }: FlowGraph, { kind, id }: LabelTarget): string {
+  if (kind === 'frame') return sequence?.statements.find((s) => s.key === id)?.frame?.title ?? '';
+  return [...(kind === 'node' ? nodes : edges)].find((e) => e.id === id)?.label ?? '';
+}
+
+/** 新しい枠と区切りの文字。 */
+const NEW_CONDITION = text('condition', '条件');
 
 function newLabel({ state, sequence, classes }: FlowGraph): Text {
   if (classes) return text('New class', '新しいクラス');
@@ -136,9 +147,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
   );
   const canEditLabel = useCallback(
     (target: LabelTarget) => {
-      const { nodes, edges } = current.view.graph;
-      const shown = [...(target.kind === 'node' ? nodes : edges)].find((e) => e.id === target.id);
-      const result = plan(labelOperation(target, shown?.label ?? ''));
+      const result = plan(labelOperation(target, shownLabel(current.view.graph, target)));
       if (result.ok) setNotice(null);
       else refuse(result.reason);
       return result.ok;
@@ -169,6 +178,8 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
   );
   const onRemove = useCallback(
     (targets: readonly LabelTarget[]) => {
+      const frame = targets.find((t) => t.kind === 'frame');
+      if (frame) return run({ kind: 'removeFrame', frameId: frame.id });
       const idsOf = (kind: LabelTarget['kind']) =>
         targets.filter((t) => t.kind === kind).map((t) => t.id);
       return run({ kind: 'remove', nodeIds: idsOf('node'), edgeIds: idsOf('edge') });
@@ -233,6 +244,12 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       },
       onSetActivation: (edgeId: string, activation: Activation | null) => {
         run({ kind: 'setActivation', edgeId, activation });
+      },
+      onWrap: (edgeIds: readonly string[], word: WrapWord) => {
+        run({ kind: 'wrapMessages', edgeIds, word, title: say(NEW_CONDITION) });
+      },
+      onSplit: (edgeId: string) => {
+        run({ kind: 'splitFrame', edgeId, title: say(NEW_CONDITION) });
       },
       onMoveParticipant: (nodeId: string, to: number) => {
         run({ kind: 'moveParticipant', nodeId, to });

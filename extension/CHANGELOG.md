@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.6.0
+
+- Sequence diagrams show frames such as `alt`, `opt`, `loop` and `par`, with their conditions and dividers, and the background color of `rect`
+- Selected messages can be wrapped in `alt`, `opt` or `loop`. Dividers such as `else` can be added, conditions changed, and only the frame removed, from the diagram
+
 ## 0.5.0
 
 - Sequence diagrams show activation bars (`activate`, `+`, `-`)

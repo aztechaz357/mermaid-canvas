@@ -13,6 +13,7 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 | Add a node | Click **+ Rectangle**, **+ Rounded**, **+ Diamond**, **+ Circle** or **+ Cylinder** |
 | Add a state (state diagrams) | Click **+ State**. Select a state and click **Connect from start** or **Connect to end** |
 | Edit a sequence diagram | Click **+ Participant** or **+ Actor**. Select a message and click **Move up** or **Move down**; drag a participant sideways to reorder |
+| Add conditions and loops to a sequence diagram | Select messages (**Shift**+click for more) and click **Wrap in alt**, **opt** or **loop**. Double-click the condition to change it |
 | Edit a class diagram | Click **+ Class**. Select a line and click **Inheritance**, **Aggregation** and so on to change its kind. Attributes and methods are changed in the code |
 | Connect nodes | Drag from the dot on the edge of a node and drop on another node |
 | Change the text | Double-click a node or an arrow |

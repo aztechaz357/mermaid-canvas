@@ -2,8 +2,16 @@ import type { ClassBox, FlowEdge, FlowGraph, FlowNode, Frame, Point } from '../d
 import { CLASS_PADDING, type ClassRow, classRows } from './class-box.ts';
 import { classColors, frameRects, NODE_FILL, NODE_STROKE } from './frame-shape.ts';
 import { ACTOR_HEIGHT, actorPath, centerOf, cylinderPath } from './geometry.ts';
-import type { Box, EdgeRoute, FrameBox, GraphLayout, Size } from './layout-engine.ts';
+import type {
+  Box,
+  EdgeRoute,
+  FrameBox,
+  GraphLayout,
+  SequenceFrameBox,
+  Size,
+} from './layout-engine.ts';
 import { ARROW_HEAD, endMarks, lineStyle, middleOf, routePath } from './route-path.ts';
+import { captionText, rectColor, tabPath } from './sequence-frame-shape.ts';
 import { NUMBER_RADIUS, numberFont } from './sequence-number.ts';
 import { textLines } from './text-lines.ts';
 
@@ -119,6 +127,27 @@ function writeFrame({ kind, title }: Frame, index: number, frame: FrameBox): str
   return rects.join('') + (frame.title ? writeText(title, centerOf(frame.title), NODE_FONT) : '');
 }
 
+/** シーケンス図の枠。`rect` は、ほかの枠と違って色の付いた四角だけ。 */
+function writeSequenceFrame({ box, word, tab, captions }: SequenceFrameBox): string {
+  if (word === 'rect') return '';
+  const stroke = `stroke="${NODE_STROKE}" stroke-width="2"`;
+  const place = `x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}"`;
+  const lines = captions.slice(1).map(({ y }) => {
+    const ends = `x1="${box.x}" y1="${y}" x2="${box.x + box.width}" y2="${y}"`;
+    return `<line ${ends} ${stroke} stroke-dasharray="3 3"/>`;
+  });
+  const titles = captions.flatMap(({ title, text }) =>
+    title ? [writeText(captionText(text), centerOf(title), NODE_FONT)] : [],
+  );
+  return [
+    `<rect ${place} fill="none" ${stroke} stroke-dasharray="2 2"/>`,
+    ...lines,
+    `<path d="${tabPath(tab)}" fill="${NODE_FILL}" stroke="${NODE_STROKE}"/>`,
+    writeText(word === 'par_over' ? 'par' : word, centerOf(tab), NODE_FONT),
+    ...titles,
+  ].join('');
+}
+
 /** 線の始まりに置く、番号の丸。 */
 function writeNumber(number: string, { x, y }: Point): string {
   const size = numberFont(number);
@@ -159,6 +188,14 @@ function writeEdge(
 export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): SvgImage {
   const covered: Box[] = [];
   const parts: string[] = [];
+  const frames = layout.sequence?.frames ?? [];
+  for (const { box, word, color } of frames) {
+    covered.push(box);
+    if (word !== 'rect') continue;
+    const { x, y, width, height } = box;
+    const place = `x="${x}" y="${y}" width="${width}" height="${height}"`;
+    parts.push(`<rect ${place} fill="${rectColor(color)}"/>`);
+  }
   for (const { x, top, bottom } of layout.sequence?.lifelines ?? []) {
     covered.push({ x, y: top, width: 0, height: bottom - top });
     parts.push(`<line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}" stroke="${LIFELINE}"/>`);
@@ -170,6 +207,7 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
       `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${NODE_FILL}" stroke="${NODE_STROKE}"/>`,
     );
   }
+  parts.push(...frames.map(writeSequenceFrame));
   graph.frames.forEach((frame, i) => {
     const box = layout.frames.get(frame.id);
     if (!box) return;

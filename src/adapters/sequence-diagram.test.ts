@@ -61,7 +61,7 @@ describe('IT-SQREAD シーケンス図を読む', () => {
       chart('A->>+B: 1', 'loop x', '  B-xA: 2', 'end', 'Note over A,B: m', 'B-->>-A: 3'),
     );
     expect(graph.edges.map((e) => e.label)).toEqual(['1', '2', '3']);
-    expect(graph.sequence?.hidden).toEqual(['block', 'arrow', 'note']);
+    expect(graph.sequence?.hidden).toEqual(['arrow', 'note']);
   });
 
   it('誤りは、場所と理由を返す', () => {
@@ -235,6 +235,8 @@ describe('IT-SQANY どんな図でも、操作したところだけが変わる'
     id.map((a) => `activate ${a}\n  deactivate ${a}`),
     fc.tuple(simple, simple).map(([a, b]) => `alt x\n    ${a}\n  else y\n    ${b}\n  end`),
     simple.map((a) => `loop x\n    ${a}\n  end`),
+    simple.map((a) => `par a\n    opt b; ${a}\n    end\n  and c\n  end`),
+    simple.map((a) => `rect rgb(1, 2, 3)\n ${a}\n  end`),
   );
   const source = fc
     .tuple(fc.array(line, { minLength: 1, maxLength: 8 }), fc.constantFrom('\n', '\r\n'))
@@ -244,7 +246,7 @@ describe('IT-SQANY どんな図でも、操作したところだけが変わる'
     let accepted = 0;
     let refused = 0;
     await fc.assert(
-      fc.property(source, fc.nat(), fc.nat(), fc.nat(10), label, (text, n, m, kind, written) => {
+      fc.property(source, fc.nat(), fc.nat(), fc.nat(16), label, (text, n, m, kind, written) => {
         const before = mermaidParser.parse(text);
         fc.pre(!hasErrors(before));
         const { graph } = before;
@@ -252,6 +254,10 @@ describe('IT-SQANY どんな図でも、操作したところだけが変わる'
         const other = graph.nodes[m % graph.nodes.length];
         const edge = graph.edges[n % graph.edges.length];
         if (!node || !other) return;
+        const frames = graph.sequence?.statements.filter((s) => s.frame) ?? [];
+        const frameId = frames[m % frames.length]?.key;
+        const frameOp = (op: 'removeFrame' | 'relabelFrame') =>
+          frameId ? ({ kind: op, frameId, label: written } as GraphOperation) : null;
         const ops: (GraphOperation | null)[] = [
           rename(node.id, written),
           { kind: 'addNode', nodeId: 'N1', label: written, shape: 'rectangle' },
@@ -261,6 +267,18 @@ describe('IT-SQANY どんな図でも、操作したところだけが変わる'
           edge ? { kind: 'remove', nodeIds: [], edgeIds: [edge.id] } : null,
           edge ? { kind: 'moveMessage', edgeId: edge.id, by: m % 2 ? 1 : -1 } : null,
           moveNode(node.id, m % graph.nodes.length),
+          ...(['alt', 'opt', 'loop'] as const).map((word, i) => ({
+            kind: 'wrapMessages' as const,
+            edgeIds: graph.edges
+              .slice(n % (graph.edges.length + 1))
+              .slice(0, (m % 3) + i + 1)
+              .map((e) => e.id),
+            word,
+            title: written,
+          })),
+          edge ? { kind: 'splitFrame', edgeId: edge.id, title: written } : null,
+          frameOp('removeFrame'),
+          frameOp('relabelFrame'),
           ...(['start', 'end', null] as const).map((activation) =>
             edge ? ({ kind: 'setActivation', edgeId: edge.id, activation } as const) : null,
           ),
@@ -393,5 +411,130 @@ describe('IT-SQACT 活性の始まりと終わり', () => {
   it('終わりのない活性だけを、出せないものとして知らせる', () => {
     expect(graphOf(chart('A->>+B: 1', 'B-->>-A: 2')).sequence?.hidden).toEqual([]);
     expect(graphOf(chart('activate A', 'A->>B: 1')).sequence?.hidden).toEqual(['activation']);
+  });
+});
+
+// @verifies SPEC-SEQ-012
+describe('IT-SQFRAME 枠を読む', () => {
+  const framesOf = (source: string) =>
+    (graphOf(source).sequence?.statements ?? []).flatMap((s) =>
+      s.frame ? [[s.frame.word, s.frame.title]] : [],
+    );
+
+  it('枠と区切りの種類と文字を、入れ子も含めて順に読む', () => {
+    const source = chart(
+      'alt 在庫 #35; あり; %% メモ',
+      '  A->>B: 1',
+      'else',
+      '  loop  毎日  ',
+      '    B->>B: 2',
+      '  end',
+      'end',
+      'rect rgb(200, 220, 255)',
+      '  A->>B: 3',
+      'end',
+    );
+    expect(framesOf(source)).toEqual([
+      ['alt', '在庫 # あり'],
+      ['else', ''],
+      ['loop', '毎日'],
+      ['rect', 'rgb(200, 220, 255)'],
+    ]);
+  });
+
+  it('枠は、まだ出せないものに挙げない', () => {
+    expect(graphOf(chart('opt x', 'A->>B: 1', 'end')).sequence?.hidden).toEqual([]);
+  });
+});
+
+// @verifies SPEC-SEQ-013 SPEC-SEQ-006
+describe('IT-SQWRAP 枠で囲み、区切り、外す', () => {
+  const all = (source: string, ...indexes: number[]) => indexes.map((i) => edgeId(source, i));
+  const wrap = (source: string, word: 'alt' | 'opt' | 'loop', ...indexes: number[]) =>
+    ({ kind: 'wrapMessages', edgeIds: all(source, ...indexes), word, title: '条件' }) as const;
+  const keyOf = (source: string, index: number) =>
+    graphOf(source).sequence?.statements.filter((s) => s.frame)[index]?.key ?? '';
+
+  it.each([
+    ['1 つを囲む', ['A->>B: 1', 'B->>A: 2'], [1], ['A->>B: 1', 'loop 条件', '  B->>A: 2', 'end']],
+    [
+      '間のメモも一緒に囲む',
+      ['A->>B: 1', 'Note over A: m', 'B->>A: 2'],
+      [0, 1],
+      ['loop 条件', '  A->>B: 1', '  Note over A: m', '  B->>A: 2', 'end'],
+    ],
+    [
+      '枠の中で囲む',
+      ['alt x', '  A->>B: 1', '  B->>A: 2', 'end'],
+      [0],
+      ['alt x', '  loop 条件', '    A->>B: 1', '  end', '  B->>A: 2', 'end'],
+    ],
+    [
+      '枠ごと囲む',
+      ['opt x', '  A->>B: 1', 'end', 'B->>A: 2'],
+      [0, 1],
+      ['loop 条件', '  opt x', '    A->>B: 1', '  end', '  B->>A: 2', 'end'],
+    ],
+  ])('%s', (_name, lines, indexes, expected) => {
+    const source = chart(...lines);
+    expect(attempt(source, wrap(source, 'loop', ...indexes))).toBe(chart(...expected));
+  });
+
+  it('離れたメッセージは、囲めない理由を返す', () => {
+    const source = chart('A->>B: 1', 'B->>A: 2', 'A->>B: 3');
+    const plan = planEdit(source, graphOf(source), wrap(source, 'alt', 0, 2));
+    expect(plan).toMatchObject({ ok: false, reason: { ja: expect.stringContaining('続いた') } });
+  });
+
+  it.each([
+    ['alt', 'else'],
+    ['par', 'and'],
+    ['critical', 'option'],
+  ])('%s の中のメッセージの前に、%s の区切りを入れる', (word, divider) => {
+    const source = chart(`${word} x`, '  A->>B: 1', '  B->>A: 2', 'end');
+    const op = { kind: 'splitFrame', edgeId: edgeId(source, 1), title: '条件' } as const;
+    expect(attempt(source, op)).toBe(
+      chart(`${word} x`, '  A->>B: 1', `${divider} 条件`, '  B->>A: 2', 'end'),
+    );
+  });
+
+  it('loop の中は区切れない', () => {
+    const source = chart('loop x', '  A->>B: 1', 'end');
+    expect(
+      attempt(source, { kind: 'splitFrame', edgeId: edgeId(source, 0), title: 'y' }),
+    ).toBeNull();
+  });
+
+  it('枠を外すと、区切りもなくなり、中身は順に残る', () => {
+    const source = chart(
+      'alt x',
+      '  A->>B: 1',
+      'else y',
+      '  %% メモ',
+      '  B->>A: 2',
+      'end',
+      'A->>B: 3',
+    );
+    expect(attempt(source, { kind: 'removeFrame', frameId: keyOf(source, 0) })).toBe(
+      chart('A->>B: 1', '%% メモ', 'B->>A: 2', 'A->>B: 3'),
+    );
+  });
+
+  it('区切りだけを外す', () => {
+    const source = chart('alt x', '  A->>B: 1', 'else y', '  B->>A: 2', 'end');
+    expect(attempt(source, { kind: 'removeFrame', frameId: keyOf(source, 1) })).toBe(
+      chart('alt x', '  A->>B: 1', '  B->>A: 2', 'end'),
+    );
+  });
+
+  it.each([
+    ['変える', 'loop 旧', '新; 規', 'loop 新#59; 規'],
+    ['足す', 'loop', '新', 'loop 新'],
+    ['消す', 'loop 旧', '', 'loop'],
+  ])('枠の文字を%s', (_name, before, label, expected) => {
+    const source = chart(before, '  A->>B: 1', 'end');
+    expect(attempt(source, { kind: 'relabelFrame', frameId: keyOf(source, 0), label })).toBe(
+      chart(expected, '  A->>B: 1', 'end'),
+    );
   });
 });

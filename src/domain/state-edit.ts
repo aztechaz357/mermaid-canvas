@@ -191,6 +191,10 @@ export function planStateEdit(
       return refuse(ONLY_RELATIONS);
     case 'resetPositions':
       return accept();
+    case 'wrapMessages':
+    case 'splitFrame':
+    case 'removeFrame':
+    case 'relabelFrame':
     case 'setActivation':
     case 'moveMessage':
     case 'moveParticipant':

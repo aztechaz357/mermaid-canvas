@@ -105,11 +105,11 @@ test('ST-SEQ-04 名前を変え、消して、元に戻せる', async ({ page })
 // @verifies SPEC-SEQ-006 SPEC-SEQ-007
 test('ST-SEQ-05 できない操作と、表示できない書き方は、理由を出す', async ({ page }) => {
   const text =
-    'sequenceDiagram\n  A->>+B: 始め\n  loop 毎日\n    B->>B: 続き\n  end\n  B-->>-A: 終わり';
+    'sequenceDiagram\n  A->>+B: 始め\n  loop 毎日\n    B->>B: 続き\n  end\n  Note over A: メモ\n  B-->>-A: 終わり';
   await write(page, text);
   await expect(edges(page)).toHaveCount(3);
   const status = page.getByRole('status');
-  await expect(status).toContainText('loop や alt などの枠');
+  await expect(status).toContainText('メモ');
   await label(page, '始め').click();
   await page.keyboard.press('Delete');
   await expect(status).toContainText('活性');
@@ -163,4 +163,39 @@ test('ST-SEQ-08 活性の帯を出し、図から始まりと終わりを付け�
   await button(page, '活性の始まりを外す').click();
   await expect.poll(() => source(page)).toBe(text);
   await expect(page.locator('.lifelines rect')).toHaveCount(0);
+});
+
+// @verifies SPEC-SEQ-012 SPEC-SEQ-013
+test('ST-SEQ-09 メッセージを枠で囲み、区切り、文字を変えて、枠だけを外す', async ({ page }) => {
+  const text = 'sequenceDiagram\n  A->>B: 買う\n  B-->>A: 渡す\n  B-->>A: 断る';
+  await write(page, text);
+  await label(page, '買う').click();
+  await label(page, '渡す').click({ modifiers: ['Shift'] });
+  await label(page, '断る').click({ modifiers: ['Shift'] });
+  await button(page, 'alt で囲む').click();
+  await expect
+    .poll(() => source(page))
+    .toBe(
+      'sequenceDiagram\n  alt 条件\n    A->>B: 買う\n    B-->>A: 渡す\n    B-->>A: 断る\n  end',
+    );
+  await expect(page.locator('.sequence-frame')).toHaveCount(1);
+  await expect(page.getByRole('status')).toHaveText('');
+
+  await label(page, '断る').click();
+  await button(page, '上に else を入れる').click();
+  const captions = page.locator('.caption');
+  await expect(captions).toHaveText(['[条件]', '[条件]']);
+  await captions.nth(1).dblclick();
+  await page.keyboard.insertText('在庫なし');
+  await page.keyboard.press('Enter');
+  await expect(captions).toHaveText(['[条件]', '[在庫なし]']);
+  expect(await source(page)).toContain('  else 在庫なし\n    B-->>A: 断る');
+
+  await captions.nth(1).click();
+  await button(page, '区切りだけ外す').click();
+  await expect(captions).toHaveCount(1);
+  await captions.click();
+  await button(page, '枠だけ外す').click();
+  await expect.poll(() => source(page)).toBe(text);
+  await expect(page.locator('.sequence-frame')).toHaveCount(0);
 });

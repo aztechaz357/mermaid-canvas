@@ -2,6 +2,11 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.6.0
+
+- シーケンス図に、`alt`・`opt`・`loop`・`par` などの枠が、条件と区切り付きで出る。`rect` の背景の色も出る
+- 選んだメッセージを、図から `alt`・`opt`・`loop` で囲める。`else` などの区切りを足し、条件を変え、枠だけを外すこともできる
+
 ## 0.5.0
 
 - シーケンス図に、活性（`activate`、`+`、`-`）の帯が出る

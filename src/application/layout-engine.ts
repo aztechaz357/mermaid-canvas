@@ -35,6 +35,25 @@ export type FrameBox = Box & { readonly title: Box | null };
 /** シーケンス図で、参加者から下に伸びる縦の線。 */
 export type Lifeline = { readonly x: number; readonly top: number; readonly bottom: number };
 
+/** シーケンス図の枠か区切りの、題の行。`title` は文字の場所で、文字がなければ `null` */
+export type SequenceCaption = Box & {
+  readonly id: string;
+  readonly text: string;
+  readonly title: Box | null;
+};
+
+/** シーケンス図の枠。外側の枠が先に並ぶ */
+export type SequenceFrameBox = {
+  readonly box: Box;
+  readonly word: string;
+  /** `rect` の色。ほかの枠では空 */
+  readonly color: string;
+  /** 種類を書く札 */
+  readonly tab: Box;
+  /** はじめが枠の題で、後は区切り。`rect` では空 */
+  readonly captions: readonly SequenceCaption[];
+};
+
 export type GraphLayout = {
   /** 左上の座標と大きさ */
   readonly nodes: ReadonlyMap<string, Box>;
@@ -45,6 +64,7 @@ export type GraphLayout = {
     readonly lifelines: readonly Lifeline[];
     /** 活性の帯。始まった順で、後のものを上に重ねる */
     readonly bars: readonly Box[];
+    readonly frames: readonly SequenceFrameBox[];
     readonly size: Size;
   };
 };

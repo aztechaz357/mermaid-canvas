@@ -21,7 +21,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 8 | Implemented |
 | [VSC VS Code extension](#vsc) | 3 | 13 | Implemented |
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
-| [SEQ Sequence diagrams](#seq) | 2 | 11 | Implemented |
+| [SEQ Sequence diagrams](#seq) | 2 | 13 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 8 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
 | [ARCH Structure and development](#arch) | 4 | 7 | Implemented |
@@ -306,6 +306,8 @@ Edits sequence diagrams (sequenceDiagram) as a series of participants and messag
 | Specification | SPEC-SEQ-009 | Message numbers set with autonumber are shown at the start of each line and counted as Mermaid does |  |
 | Specification | SPEC-SEQ-010 | Activations are shown as bars on the vertical line, stacked as Mermaid does, and lines connect to the edge of the bar |  |
 | Specification | SPEC-SEQ-011 | The start and end of an activation can be added to and removed from a message in the diagram. If an activation would end before it starts, the reason is shown |  |
+| Specification | SPEC-SEQ-012 | Frames such as alt and loop surround their messages and the participants involved, with the kind, the conditions and the dividers. Inner frames are smaller, and rect is shown as a background color |  |
+| Specification | SPEC-SEQ-013 | Selected messages can be wrapped in alt, opt or loop. Dividers can be added, conditions changed, and a frame or divider removed while keeping its messages |  |
 
 ### REQ-SEQ-02 Operating a sequence diagram never breaks the code either
 
@@ -314,7 +316,7 @@ Edits sequence diagrams (sequenceDiagram) as a series of participants and messag
 | **Requirement** | **REQ-SEQ-02** | **Operating a sequence diagram never breaks the code either** | ✅ Implemented |
 | Reason |  | Moving one line can change the meaning of the diagram: for example, participants are ordered by where they first appear |  |
 | Specification | SPEC-SEQ-006 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
-| Specification | SPEC-SEQ-007 | A notice appears if there is something that cannot be shown yet, such as frames like loop, and notes |  |
+| Specification | SPEC-SEQ-007 | A notice appears if there is something that cannot be shown yet, such as notes |  |
 
 <a id="class"></a>
 

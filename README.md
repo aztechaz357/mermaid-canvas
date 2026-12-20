@@ -61,7 +61,8 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Messages `->>` | ✅ | ✅ Including the top-to-bottom order |
 | Messages `-->>`, `->`, `-->` | ✅ | ✅ Except adding one or changing the arrow |
 | Other arrows, such as `-x` and `-)` | ⚠️ As a similar arrow | ✅ Except adding one or changing the arrow |
-| `loop`, `alt`, `opt`, `par`, `critical`, `break`, `rect` | ⚠️ The messages inside, without the frame | ⚠️ The frame itself only in the code |
+| `loop`, `alt`, `opt`, `par`, `critical`, `break` | ✅ With conditions and dividers (`else`, `and`, `option`) | ✅ Wrapping messages in `alt`, `opt` or `loop`, adding dividers, changing conditions and removing only the frame. Other kinds of frames are added in the code |
+| `rect` | ✅ | ⚠️ The messages inside. The color and the `rect` itself only in the code |
 | Activation (`activate`, `+`, `-`) | ✅ Activations with no end are not shown, as in Mermaid | ✅ Starts and ends can be added to and removed from messages. Edits that would break a pair are refused |
 | Numbers (`autonumber`, `autonumber 10 5`, `autonumber off`) | ✅ | ⚠️ Renumbered when messages move. How they are numbered is changed in the code |
 | Notes, `box`, `title` | ❌ | ❌ Kept in the code |

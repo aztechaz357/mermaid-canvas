@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mermaidParser } from '../adapters/mermaid-parser.ts';
 import { mermaidRenderer } from '../adapters/mermaid-renderer.ts';
 import { toSvg } from './diagram-svg.ts';
+import { rectColor } from './sequence-frame-shape.ts';
 import { layoutSequence } from './sequence-layout.ts';
 import { NUMBER_RADIUS, numberFont } from './sequence-number.ts';
 
@@ -9,7 +10,11 @@ const layoutOf = (...lines: string[]) => {
   const { graph } = mermaidParser.parse(`sequenceDiagram\n${lines.join('\n')}\n`);
   const sizes = {
     nodes: new Map(graph.nodes.map((n) => [n.id, { width: 80, height: 40 }])),
-    frameTitles: new Map(),
+    frameTitles: new Map(
+      (graph.sequence?.statements ?? []).flatMap(({ key, frame }) =>
+        key && frame?.title ? [[key, { width: frame.title.length * 10, height: 16 }] as const] : [],
+      ),
+    ),
     edgeLabels: new Map(
       graph.edges
         .filter((e) => e.label)
@@ -169,5 +174,112 @@ describe('UT-SQACT 活性の帯', () => {
     const { graph, layout, sizes, bars } = barsOf('A->>+B: 1', 'B-->>-A: 2');
     const { svg } = toSvg(graph, layout, { fontFamily: 'x', edgeLabels: sizes.edgeLabels });
     expect(svg).toContain(`<rect x="${bars[0]?.x}" y="${bars[0]?.y}" width="10"`);
+  });
+});
+
+// @verifies SPEC-SEQ-012
+describe('UT-SQFRAME シーケンス図の枠', () => {
+  const NESTED = [
+    'A->>B: 0',
+    'alt 在庫あり',
+    '  B->>C: 1',
+    '  loop 毎日',
+    '    C->>C: 2',
+    '  end',
+    'else なし',
+    '  B-->>A: 3',
+    'end',
+    'A->>B: 4',
+  ];
+  const framesOf = (...lines: string[]) => {
+    const drawn = layoutOf(...lines);
+    const routes = drawn.graph.edges.map((e) => drawn.layout.edges.get(e.id)?.points ?? []);
+    return { ...drawn, routes, frames: drawn.layout.sequence?.frames ?? [] };
+  };
+  const sidesOf = (box: { x: number; y: number; width: number; height: number } | undefined) => {
+    const { x = 0, y = 0, width = 0, height = 0 } = box ?? {};
+    return { left: x, top: y, right: x + width, bottom: y + height };
+  };
+
+  it.each([
+    [NESTED],
+    [['par 一', 'A->>B: 1', 'and 二', 'A->>B: 2', 'and', 'A->>B: 3', 'end']],
+    [['critical x', 'A->>B: 1', 'option y', 'end', 'break z', 'A->>B: 2', 'end']],
+    [['opt', 'end', 'par_over p', 'A->>B: 1', 'end']],
+  ])('%j の枠の種類・題・区切りが、本物の Mermaid と同じになる', async (lines) => {
+    const { frames } = framesOf(...lines);
+    const own = frames.map(({ word, captions }) => [
+      word === 'par_over' ? 'par' : word,
+      captions.length - 1,
+      captions.flatMap((c) => (c.text ? [`[${c.text}]`] : [])),
+    ]);
+    const { svg } = await mermaidRenderer.render(`sequenceDiagram\n${lines.join('\n')}\n`);
+    const real = svg
+      .split(/<g class="fragment fragment-/)
+      .slice(1)
+      .map((part) => [
+        />([^<]+)<\/text>/.exec(part.slice(part.indexOf('class="labelText"')))?.[1],
+        part.match(/class="loopSection"/g)?.length ?? 0,
+        [...part.matchAll(/class="(?:loopText|sectionTitle)"[^>]*>([^<]+)</g)].map((m) => m[1]),
+      ]);
+    expect(own).toEqual(real);
+  });
+
+  it('枠は中のメッセージだけを囲み、内側の枠は外側より小さい', () => {
+    const { frames, routes } = framesOf(...NESTED);
+    const [outer, inner] = [sidesOf(frames[0]?.box), sidesOf(frames[1]?.box)];
+    const ys = routes.map((r) => r.map((p) => p.y));
+    expect(outer.top).toBeGreaterThan(Math.max(...(ys[0] ?? [])));
+    expect(outer.bottom).toBeGreaterThan(Math.max(...(ys[3] ?? [])));
+    expect(outer.bottom).toBeLessThan(Math.min(...(ys[4] ?? [])));
+    for (const p of routes[1] ?? []) {
+      expect(p.x).toBeGreaterThan(outer.left);
+      expect(p.x).toBeLessThan(outer.right);
+    }
+    expect(inner.left).toBeGreaterThan(outer.left);
+    expect(inner.right).toBeLessThan(outer.right);
+    expect(inner.top).toBeGreaterThan(outer.top);
+    expect(inner.bottom).toBeLessThan(frames[0]?.captions[1]?.y ?? 0);
+  });
+
+  it('題の行は、メッセージの文字と重ならない', () => {
+    const { frames, graph, layout } = framesOf(...NESTED);
+    const rows = [
+      ...frames.flatMap((f) => f.captions.map((c) => [c.y, c.y + c.height])),
+      ...graph.edges.map((e) => {
+        const y = layout.edges.get(e.id)?.labelCenter?.y ?? 0;
+        return [y - 12, y + 12];
+      }),
+    ].sort(([a = 0], [b = 0]) => a - b);
+    rows.slice(1).forEach(([top], i) => {
+      expect(top).toBeGreaterThanOrEqual(rows[i]?.[1] ?? 0);
+    });
+  });
+
+  it('長い題と、深い入れ子でも、枠が図からはみ出さない', () => {
+    const open = Array.from({ length: 6 }, () => `loop ${'長'.repeat(60)}`);
+    const { frames, layout } = framesOf(...open, 'A->>B: 1', ...open.map(() => 'end'));
+    const size = layout.sequence?.size;
+    for (const { box, captions } of frames) {
+      const { left, right, bottom } = sidesOf(box);
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(right).toBeLessThanOrEqual(size?.width ?? 0);
+      expect(bottom).toBeLessThanOrEqual(size?.height ?? 0);
+      expect(sidesOf(captions[0]?.title ?? undefined).right).toBeLessThanOrEqual(right);
+    }
+  });
+
+  it('SVG に、枠・区切り・題と、rect の色を描く', () => {
+    const { graph, layout, sizes } = framesOf(...NESTED, 'rect rgb(1, 2, 3)', 'A->>B: 5', 'end');
+    const { svg } = toSvg(graph, layout, { fontFamily: 'x', edgeLabels: sizes.edgeLabels });
+    expect(svg.match(/stroke-dasharray="2 2"/g)).toHaveLength(2);
+    expect(svg.match(/stroke-dasharray="3 3"/g)).toHaveLength(1);
+    for (const text of ['[在庫あり]', '[なし]', '[毎日]']) expect(svg).toContain(`>${text}<`);
+    expect(svg).toContain('fill="rgb(1, 2, 3)"');
+  });
+
+  it('色として読めない文字は、SVG に入れない', () => {
+    expect(rectColor('url(https://example.com/x)')).toBe('#f0f0f4');
+    expect(rectColor('rgba(0, 0, 255, .1)')).toBe('rgba(0, 0, 255, .1)');
   });
 });

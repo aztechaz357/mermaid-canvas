@@ -1,6 +1,7 @@
 import { CLASS_PADDING, classRows } from '../application/class-box.ts';
 import { ACTOR_HEIGHT, CYLINDER_RIM } from '../application/geometry.ts';
 import type { GraphSizes, Size } from '../application/layout-engine.ts';
+import { captionText } from '../application/sequence-frame-shape.ts';
 import { LINE_HEIGHT } from '../application/text-lines.ts';
 import type { FlowGraph, FlowNode } from '../domain/graph.ts';
 
@@ -76,8 +77,11 @@ export function measureGraph(graph: FlowGraph): GraphSizes {
         return [[id, { ...start, ...(endText ? { end: endSize(endText) } : {}) }] as const];
       }),
     ),
-    frameTitles: new Map(
-      graph.frames.filter((f) => f.title !== '').map((f) => [f.id, textSize(f.title)]),
-    ),
+    frameTitles: new Map([
+      ...graph.frames.filter((f) => f.title !== '').map((f) => [f.id, textSize(f.title)] as const),
+      ...(graph.sequence?.statements ?? []).flatMap(({ key, frame }) =>
+        key !== null && frame?.title ? [[key, textSize(captionText(frame.title))] as const] : [],
+      ),
+    ]),
   };
 }

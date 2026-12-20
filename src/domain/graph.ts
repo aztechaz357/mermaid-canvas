@@ -243,6 +243,17 @@ export type ClassDetails = {
 /** 矢印に付ける、活性の始まりと終わり。 */
 export type Activation = 'start' | 'end';
 
+/** シーケンス図の枠（`alt` など）か、その区切り（`else` など）。 */
+export type SequenceFrame = {
+  /** `alt`・`loop`・`else` など、種類を表す言葉。`rect` もある */
+  readonly word: string;
+  /** 条件などの文字。`rect` では、書かれたとおりの色 */
+  readonly title: string;
+  readonly labelPlace: LabelPlace;
+  /** 始まりの行の、種類と文字の範囲 */
+  readonly header: Range;
+};
+
 /** シーケンス図の文。枠は、中の文より先に並ぶ */
 export type SequenceStatement = {
   /** `moment` は `create` と `destroy`。`section` は `else` などで始まる、枠の後半 */
@@ -264,15 +275,16 @@ export type SequenceStatement = {
   readonly refs: readonly ChainMention[];
   /** メッセージの ID */
   readonly edgeId: string | null;
-  /** 参加者と文字を除いた部分。メッセージなら矢印 */
+  /** `box` を除く枠と、区切りのときだけある */
+  readonly frame?: SequenceFrame;
+  /** 参加者と文字を除いた部分。メッセージなら矢印、枠なら種類 */
   readonly rest: string;
   /** 活性の始まり（1）と終わり（-1） */
   readonly turns: readonly { readonly id: string; readonly by: number }[];
 };
 
 /** シーケンス図の、まだ図にそのまま出せないもの。`activation` は、終わりのない活性 */
-export type SequenceFeature =
-  'activation' | 'arrow' | 'block' | 'box' | 'lifetime' | 'note' | 'title';
+export type SequenceFeature = 'activation' | 'arrow' | 'box' | 'lifetime' | 'note' | 'title';
 
 /** シーケンス図だけにあるもの。参加者はノード、メッセージは矢印として持つ。 */
 export type SequenceDetails = {

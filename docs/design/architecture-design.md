@@ -327,7 +327,7 @@ Participants are nodes and messages are arrows in the same graph model (`FlowGra
 |---|---|
 | Reading | `adapters/sequence-parser.ts` (uses the official `@mermaid-js/diagram-sequence`) |
 | Layout | `application/sequence-layout.ts`. It depends only on the order, so the layout of Mermaid is not used |
-| Working out the rewrite | `domain/sequence-edit.ts` |
+| Working out the rewrite | `domain/sequence-edit.ts`, and `domain/sequence-frame.ts` for frames |
 | Checking the result | `application/sequence-edit-check.ts`, for every operation |
 
 - Participants are ordered by where they first appear in the code. If deleting or moving a message would change the order, `participant A` is added there to keep it. Otherwise nothing is added.
@@ -337,6 +337,9 @@ Participants are nodes and messages are arrows in the same graph model (`FlowGra
 - The check compares the order of participants, and the order of statements including frames, notes and activations, with what the operation should produce. For activations it also checks that the difference between starts and ends of each participant does not change.
 - Numbers of `autonumber` are worked out while reading, counted as Mermaid does, and kept in `number` of the arrow. Counting goes on while they are hidden. The layout widens the rows so that the circles do not overlap.
 - `domain/activation.ts` works out the activation bars by pairing starts and ends in the order of statements. An end closes the activation that started last. Activations with no end are not drawn, and a notice is shown. The layout puts the ends of arrows on the edge of the bars.
+- Frames such as `alt` are kept as statements: the word, the text and the range of the header line in `frame`, and the frame around a statement in `parent`. While placing messages from the top, the layout widens every open frame to fit its contents, outer frames by more.
+- Wrapping, dividing and removing frames work out the rewrite and the order of statements it should produce in the same place, and the check compares them. Only messages next to each other can be wrapped; if a frame lies between them, all of its messages must be chosen.
+- The row of a condition is a node that can be selected. The outline of the frame cannot be clicked, so it does not get in the way of the messages inside.
 - The vertical lines are drawn as a node the size of the whole diagram that cannot be clicked. React Flow decides the visible range from nodes alone, so this makes the whole diagram fit.
 
 ### 6.18 Class diagrams

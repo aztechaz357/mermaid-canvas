@@ -1,7 +1,10 @@
 import { createContext } from 'react';
 
-/** ラベルを編集する相手。 */
-export type LabelTarget = { readonly kind: 'node' | 'edge'; readonly id: string };
+/** 図の中で選び、文字を編集する相手。`frame` は、シーケンス図の枠か区切り */
+export type LabelTarget = {
+  readonly kind: 'node' | 'edge' | 'frame';
+  readonly id: string;
+};
 
 type LabelEditing = {
   readonly target: LabelTarget | null;

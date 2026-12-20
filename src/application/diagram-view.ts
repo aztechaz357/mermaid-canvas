@@ -22,10 +22,6 @@ export function nextView(previous: DiagramView | null, outcome: ParseOutcome): D
 }
 
 const HIDDEN: Readonly<Record<SequenceFeature, Text>> = {
-  block: text(
-    'Frames such as loop and alt are not shown. The messages inside are shown in order',
-    'loop や alt などの枠は出ません。中のメッセージは、順に出ます',
-  ),
   activation: text(
     'Activations with no end are not shown, as in Mermaid',
     '終わりのない活性は、Mermaid と同じく帯が出ません',

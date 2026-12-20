@@ -39,10 +39,13 @@ import type {
   GraphSizes,
   Lifeline,
   Point,
+  SequenceCaption,
+  SequenceFrameBox,
   Size,
 } from '../application/layout-engine.ts';
 import { placeNodes, positionsOf } from '../application/placement.ts';
 import { ARROW_HEAD, endMarks, lineStyle, middleOf, routePath } from '../application/route-path.ts';
+import { captionText, rectColor, tabPath } from '../application/sequence-frame-shape.ts';
 import { NUMBER_RADIUS, numberFont } from '../application/sequence-number.ts';
 import { textLines } from '../application/text-lines.ts';
 import { type RelationType, relationOf, reversed } from '../domain/class-edit.ts';
@@ -58,6 +61,7 @@ import {
   START_ID,
 } from '../domain/graph.ts';
 import type { AddableShape } from '../domain/plan-edit.ts';
+import { dividerAt, type WrapWord } from '../domain/sequence-frame.ts';
 import { type Text, text } from '../domain/text.ts';
 import { isCovered, isTyping } from './diagram-keys.ts';
 import { LabelField } from './LabelField.tsx';
@@ -75,7 +79,16 @@ type ShapeNode = Node<
   'shape'
 >;
 /** シーケンス図の縦の線。図の全体と同じ大きさにして、表示を全体に合わせる目安にもする */
-type LifelinesNode = Node<{ lifelines: readonly Lifeline[]; bars: readonly Box[] }, 'lifelines'>;
+type LifelinesNode = Node<
+  {
+    lifelines: readonly Lifeline[];
+    bars: readonly Box[];
+    frames: readonly SequenceFrameBox[];
+  },
+  'lifelines'
+>;
+/** シーケンス図の枠の題か、区切りの行。押して選べる */
+type CaptionNode = Node<{ word: string; caption: SequenceCaption }, 'caption'>;
 type FrameNode = Node<
   { frame: Frame; index: number; box: FrameBox; direction: Direction },
   'frame'
@@ -266,13 +279,57 @@ function Lines({ label, center, size }: { label: string; center: Point; size: nu
 function LifelinesView({ data }: NodeProps<LifelinesNode>) {
   return (
     <svg aria-hidden="true" className="lifelines">
+      {data.frames
+        .filter((f) => f.word === 'rect')
+        .map(({ box, color }) => (
+          <rect key={box.y} className="sequence-rect" {...box} fill={rectColor(color)} />
+        ))}
       {data.lifelines.map(({ x, top, bottom }) => (
         <line key={x} x1={x} x2={x} y1={top} y2={bottom} />
       ))}
       {data.bars.map((bar) => (
         <rect key={`${bar.x} ${bar.y}`} {...bar} fill={NODE_FILL} stroke={NODE_STROKE} />
       ))}
+      {data.frames
+        .filter((f) => f.word !== 'rect')
+        .map(({ box, word, tab, captions }) => (
+          <g key={box.y} className="sequence-frame" stroke={NODE_STROKE}>
+            <rect {...box} />
+            {captions.slice(1).map(({ id, y }) => (
+              <line key={id} x1={box.x} x2={box.x + box.width} y1={y} y2={y} />
+            ))}
+            <path d={tabPath(tab)} fill={NODE_FILL} />
+            <Lines label={word === 'par_over' ? 'par' : word} center={centerOf(tab)} size={13} />
+          </g>
+        ))}
     </svg>
+  );
+}
+
+function CaptionView({ data: { word, caption }, selected }: NodeProps<CaptionNode>) {
+  const { target, commit, cancel } = useContext(LabelEditingContext);
+  const { id, text: title, x, y, title: place } = caption;
+  const isEditing = target?.kind === 'frame' && target.id === id;
+  const center = centerOf(place ?? caption);
+  return (
+    <div className={selected ? 'caption selected' : 'caption'}>
+      {place && !isEditing && (
+        <svg role="img" aria-label={`${word} ${title}`}>
+          <Lines
+            label={captionText(title)}
+            center={{ x: center.x - x, y: center.y - y }}
+            size={14}
+          />
+        </svg>
+      )}
+      {isEditing && (
+        <LabelField
+          initialLabel={title}
+          onCommit={(next) => commit({ kind: 'frame', id }, next)}
+          onCancel={cancel}
+        />
+      )}
+    </div>
   );
 }
 
@@ -343,11 +400,17 @@ const fitOptions = (toolbarHeight: number): FitViewOptions => ({
   maxZoom: 1,
   padding: { top: `${toolbarHeight + 28}px`, x: '24px', bottom: '24px' },
 });
-const nodeTypes = { shape: ShapeNodeView, lifelines: LifelinesView, frame: FrameView };
+const nodeTypes = {
+  shape: ShapeNodeView,
+  lifelines: LifelinesView,
+  caption: CaptionView,
+  frame: FrameView,
+};
 const edgeTypes = { routed: RoutedEdgeView };
 
 /** 本文の ID とは重ならない、縦の線のノードの ID。 */
 const LIFELINES_ID = '\n';
+const captionId = (key: string) => `${LIFELINES_ID}${key}`;
 
 const ARROW_ID = 'arrow-head';
 
@@ -401,18 +464,28 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
     const size = { width, height };
     return [{ id: n.id, type: 'shape', position: { x, y }, ...size, measured: size, data }];
   });
-  const nodes: (ShapeNode | LifelinesNode | FrameNode)[] = [...frames, ...shapes];
+  const nodes: (ShapeNode | LifelinesNode | CaptionNode | FrameNode)[] = [...frames, ...shapes];
   if (layout.sequence) {
-    const { lifelines, bars, size } = layout.sequence;
+    const { lifelines, bars, frames, size } = layout.sequence;
     nodes.unshift({
       id: LIFELINES_ID,
       type: 'lifelines',
       position: { x: 0, y: 0 },
       ...size,
       measured: size,
-      data: { lifelines, bars },
+      data: { lifelines, bars, frames },
       ...BEHIND,
     });
+    for (const { word, captions } of frames) {
+      for (const caption of captions) {
+        const { x, y, width, height } = caption;
+        const size = { width, height };
+        const data = { word, caption };
+        const place = { position: { x, y }, ...size, measured: size };
+        const id = captionId(caption.id);
+        nodes.push({ id, type: 'caption', ...place, data, draggable: false, connectable: false });
+      }
+    }
   }
   const edges = graph.edges.flatMap((e): RoutedEdge[] => {
     const route = layout.edges.get(e.id);
@@ -464,6 +537,10 @@ type Props = {
   readonly onMoveMessage: (edgeId: string, by: -1 | 1) => string | null;
   readonly onSetRelation: (edgeId: string, relation: Relation) => void;
   readonly onSetActivation: (edgeId: string, activation: Activation | null) => void;
+  /** 続いたメッセージを、新しい枠で囲む */
+  readonly onWrap: (edgeIds: readonly string[], word: WrapWord) => void;
+  /** メッセージの前に、枠の区切りを入れる */
+  readonly onSplit: (edgeId: string) => void;
   /** 参加者を、左から `to` 番目（0 から）に動かす */
   readonly onMoveParticipant: (nodeId: string, to: number) => void;
   /** 消せたら `true` を返す */
@@ -485,6 +562,9 @@ const ACTIVATIONS: readonly (readonly [Activation, Text, Text])[] = [
     text('Remove activation end', '活性の終わりを外す'),
   ],
 ];
+
+/** 選んだメッセージを囲める枠。 */
+const WRAPS: readonly WrapWord[] = ['alt', 'opt', 'loop'];
 
 /** これより短い移動（画面の px）は、クリックとみなす。 */
 const MIN_DRAG = 5;
@@ -508,6 +588,8 @@ function Canvas({
   onMoveMessage,
   onSetRelation,
   onSetActivation,
+  onWrap,
+  onSplit,
   onMoveParticipant,
   onRemove,
   onExport,
@@ -557,7 +639,9 @@ function Canvas({
   const selection = useMemo(
     () =>
       chosen.filter((t) =>
-        (t.kind === 'node' ? graph.nodes : graph.edges).some(({ id }) => id === t.id),
+        t.kind === 'frame'
+          ? graph.sequence?.statements.some((s) => s.key === t.id && s.frame)
+          : (t.kind === 'node' ? graph.nodes : graph.edges).some(({ id }) => id === t.id),
       ),
     [chosen, graph],
   );
@@ -565,7 +649,11 @@ function Canvas({
     const isSelected = (kind: LabelTarget['kind'], id: string) =>
       selection.some((t) => t.kind === kind && t.id === id);
     return {
-      nodes: flow.nodes.map((n) => (isSelected('node', n.id) ? { ...n, selected: true } : n)),
+      nodes: flow.nodes.map((n) => {
+        const isChosen =
+          n.type === 'caption' ? isSelected('frame', n.data.caption.id) : isSelected('node', n.id);
+        return isChosen ? { ...n, selected: true } : n;
+      }),
       edges: flow.edges.map((e) => (isSelected('edge', e.id) ? { ...e, selected: true } : e)),
     };
   }, [flow, selection]);
@@ -588,6 +676,13 @@ function Canvas({
   /** シーケンス図で、1 つだけ選んでいるメッセージ。 */
   const onlyMessage =
     graph.sequence && only?.kind === 'edge' ? graph.edges.find((e) => e.id === only.id) : undefined;
+  /** シーケンス図で、選んでいるメッセージ。ほかのものも選んでいれば空 */
+  const messages =
+    graph.sequence && selection.every((t) => t.kind === 'edge') ? selection.map((t) => t.id) : [];
+  const divider = onlyMessage && dividerAt(graph.sequence?.statements ?? [], onlyMessage.id);
+  /** 選んでいる、シーケンス図の枠か区切り。 */
+  const onlyFrame =
+    only?.kind === 'frame' ? graph.sequence?.statements.find((s) => s.key === only.id) : undefined;
   const moveMessage = (by: -1 | 1) => {
     const moved = only && onMoveMessage(only.id, by);
     if (moved) setChosen([{ kind: 'edge', id: moved }]);
@@ -603,8 +698,11 @@ function Canvas({
 
   const select = (event: ReactMouseEvent, next: LabelTarget) => {
     if (!(event.ctrlKey || event.metaKey || event.shiftKey)) return setChosen([next]);
-    const others = selection.filter((t) => t.kind !== next.kind || t.id !== next.id);
-    setChosen(others.length < selection.length ? others : [...selection, next]);
+    // 枠は、ほかのものと一緒には選べない
+    if (next.kind === 'frame') return setChosen([next]);
+    const rest = selection.filter((t) => t.kind !== 'frame');
+    const others = rest.filter((t) => t.kind !== next.kind || t.id !== next.id);
+    setChosen(others.length < rest.length ? others : [...rest, next]);
   };
   const removeSelection = useCallback(() => {
     if (selection.length > 0 && onRemove(selection)) setChosen([]);
@@ -625,6 +723,10 @@ function Canvas({
   };
 
   const addable = graph.sequence ? PEOPLE : graph.state ? STATES : graph.classes ? CLASSES : SHAPES;
+  const targetOf = (node: (typeof shown.nodes)[number]): LabelTarget =>
+    node.type === 'caption'
+      ? { kind: 'frame', id: node.data.caption.id }
+      : { kind: 'node', id: node.id };
   const startEditing = (next: LabelTarget) => {
     if (canEditLabel(next)) setTarget(next);
   };
@@ -657,11 +759,11 @@ function Canvas({
         // 選択は、消す操作と合わせてこちらで持つ
         elementsSelectable={false}
         selectionKeyCode={null}
-        onNodeClick={(event, { id }) => select(event, { kind: 'node', id })}
+        onNodeClick={(event, node) => select(event, targetOf(node))}
         onEdgeClick={(event, { id }) => select(event, { kind: 'edge', id })}
         onPaneClick={() => setChosen([])}
         zoomOnDoubleClick={false}
-        onNodeDoubleClick={(_event, { id }) => startEditing({ kind: 'node', id })}
+        onNodeDoubleClick={(_event, node) => startEditing(targetOf(node))}
         onEdgeDoubleClick={(_event, { id }) => startEditing({ kind: 'edge', id })}
         minZoom={0.05}
         fitView
@@ -751,6 +853,17 @@ function Canvas({
               )}
             </>
           )}
+          {messages.length > 0 &&
+            WRAPS.map((word) => (
+              <button key={word} type="button" onClick={() => onWrap(messages, word)}>
+                {say(text(`Wrap in ${word}`, `${word} で囲む`))}
+              </button>
+            ))}
+          {onlyMessage && divider && (
+            <button type="button" onClick={() => onSplit(onlyMessage.id)}>
+              {say(text(`Add ${divider} above`, `上に ${divider} を入れる`))}
+            </button>
+          )}
           {positions.size > 0 && (
             <button type="button" onClick={onResetPositions}>
               {say(text('Reset layout', '自動配置に戻す'))}
@@ -758,7 +871,13 @@ function Canvas({
           )}
           {selection.length > 0 && (
             <button type="button" onClick={removeSelection} title="Delete">
-              {say(text('Delete', '削除'))}
+              {say(
+                !onlyFrame
+                  ? text('Delete', '削除')
+                  : onlyFrame.kind === 'section'
+                    ? text('Remove divider only', '区切りだけ外す')
+                    : text('Remove frame only', '枠だけ外す'),
+              )}
             </button>
           )}
           {FORMATS.map(([format, name]) => (
@@ -783,7 +902,7 @@ function Canvas({
   );
 }
 
-// @trace SPEC-VIEW-016 SPEC-VIEW-017 SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-CLASS-001 SPEC-CLASS-002 SPEC-CLASS-003 SPEC-CLASS-004 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-SEQ-010 SPEC-SEQ-011 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
+// @trace SPEC-VIEW-016 SPEC-VIEW-017 SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-CLASS-001 SPEC-CLASS-002 SPEC-CLASS-003 SPEC-CLASS-004 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-SEQ-010 SPEC-SEQ-011 SPEC-SEQ-012 SPEC-SEQ-013 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
 export function Diagram(props: Props) {
   return (
     <ReactFlowProvider>

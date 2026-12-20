@@ -4,6 +4,7 @@ import { ONLY_RELATIONS } from './class-edit.ts';
 import type { FlowEdge, FlowGraph, FlowNode, SequenceDetails, SequenceStatement } from './graph.ts';
 import { encodeSequenceLabel, normalizeLabel } from './label.ts';
 import type { EditPlan, GraphOperation } from './plan-edit.ts';
+import { planFrameEdit } from './sequence-frame.ts';
 import { type Text, text } from './text.ts';
 import { deleteStatement, eolOf, indentAt, type TextEdit } from './text-edit.ts';
 
@@ -137,7 +138,7 @@ function rename(source: string, statements: Statements, node: FlowNode, to: stri
 
 function relabel(
   source: string,
-  { labelPlace: place, label: current }: FlowEdge,
+  { labelPlace: place, label: current }: Pick<FlowEdge, 'labelPlace' | 'label'>,
   to: string,
 ): EditPlan {
   if (place.kind === 'locked') return refuse(place.reason);
@@ -332,6 +333,17 @@ export function planSequenceEdit(
       );
     case 'remove':
       return remove(source, graph, statements, op);
+    case 'relabelFrame': {
+      const frame = statements.find((s) => s.key === op.frameId)?.frame;
+      if (!frame) return refuse(text('The frame is not in the code', '枠が本文にありません'));
+      return relabel(source, { labelPlace: frame.labelPlace, label: frame.title }, op.label);
+    }
+    case 'wrapMessages':
+    case 'splitFrame':
+    case 'removeFrame': {
+      const planned = planFrameEdit(source, statements, op);
+      return 'en' in planned ? refuse(planned) : accept(...planned.edits);
+    }
     case 'setActivation':
       return setActivation(source, graph, statements, op);
     case 'moveMessage':

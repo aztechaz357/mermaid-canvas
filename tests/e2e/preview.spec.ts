@@ -13,6 +13,7 @@ test.beforeEach(async ({ page }) => {
   await expect(edges(page)).toHaveCount(1);
 });
 
+// @verifies SPEC-EXPORT-004
 test('ST-PREVIEW-01 本物の Mermaid で描いた図を見て、閉じられる', async ({ page }) => {
   await openPreview(page);
   await expect(picture(page)).toBeVisible();
@@ -26,6 +27,7 @@ test('ST-PREVIEW-01 本物の Mermaid で描いた図を見て、閉じられる
   await expect(dialog(page)).toHaveCount(0);
 });
 
+// @verifies SPEC-EXPORT-005
 test('ST-PREVIEW-02 入力した直後の本文で描き、SVG と PNG に書き出す', async ({ page }) => {
   await write(page, `${SOURCE}\n  Q --> 追加`);
   await openPreview(page);
@@ -47,12 +49,14 @@ test('ST-PREVIEW-02 入力した直後の本文で描き、SVG と PNG に書き
   expect(png.data.subarray(1, 4).toString()).toBe('PNG');
 });
 
+// @verifies SPEC-EXPORT-006
 test('ST-PREVIEW-03 動かした位置が反映されないことを知らせる', async ({ page }) => {
   await write(page, `${SOURCE}\n  P@{ x: 700, y: 700 }`);
   await openPreview(page);
   await expect(dialog(page)).toContainText('動かした位置は反映されず');
 });
 
+// @verifies SPEC-EXPORT-007
 test('ST-PREVIEW-04 本文に誤りがあれば、理由が出て開かない', async ({ page }) => {
   await write(page, `${SOURCE}\n  Z[`);
   await openPreview(page);
@@ -60,6 +64,7 @@ test('ST-PREVIEW-04 本文に誤りがあれば、理由が出て開かない', 
   await expect(dialog(page)).toHaveCount(0);
 });
 
+// @verifies SPEC-EXPORT-008
 test('ST-PREVIEW-05 開いている間のキーは、後ろの図に効かない', async ({ page }) => {
   await node(page, 'P').click();
   await openPreview(page);

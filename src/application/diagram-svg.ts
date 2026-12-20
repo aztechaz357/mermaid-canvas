@@ -64,6 +64,7 @@ function writeEdge(edge: FlowEdge, route: EdgeRoute, label: Box | null): string 
   return `${line}\n${back}${writeText(edge.label, centerOf(label), EDGE_FONT)}`;
 }
 
+// @trace SPEC-EXPORT-001
 /** 画面と同じ配置と見た目の、単独で開ける SVG を作る。 */
 export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): SvgImage {
   const covered: Box[] = [];

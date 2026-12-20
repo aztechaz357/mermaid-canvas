@@ -3,6 +3,7 @@ import type { Point } from './layout-engine.ts';
 const middle = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const write = (p: Point) => `${p.x},${p.y}`;
 
+// @trace SPEC-VIEW-008
 /** 折れ線の途中の点を制御点にして、角の丸い SVG の線にする。 */
 export function routePath(points: readonly Point[]): string {
   const [first] = points;
@@ -19,6 +20,7 @@ export function routePath(points: readonly Point[]): string {
   return parts.join(' ');
 }
 
+// @trace SPEC-VIEW-008
 /** 折れ線の長さの、ちょうど半分の点。 */
 export function middleOf(points: readonly Point[]): Point {
   const segments = points.slice(1).flatMap((to, i) => {

@@ -13,6 +13,7 @@ function relabel(source: string, index: number, label: string) {
 }
 const refused = { ok: false, reason: expect.stringMatching(/./) };
 
+// @verifies SPEC-EDIT-004 SPEC-EDIT-013
 describe('IT-EDGE 矢印のラベルの書き換え', () => {
   it.each([
     ['足す', '-->', 'はい', '-->|はい|'],

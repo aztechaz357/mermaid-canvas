@@ -1,0 +1,14 @@
+group: HIST
+title: 元に戻す
+summary: コードの編集と図の操作を、1 本の履歴で扱う。VS Code では SPEC-VSC-006 による。
+requirements:
+  - id: REQ-HIST-01
+    text: コードの編集と図の操作を、行った順に元に戻せること
+    reason: 履歴が 2 本に分かれると、どちらの操作が戻るのか予想できないため
+    status: implemented
+    specs:
+      - {
+          id: SPEC-HIST-001,
+          text: コードの編集と図の操作を、行った順に 1 つずつ元に戻し、やり直す。どちらの側からでも同じ,
+        }
+      - { id: SPEC-HIST-002, text: 図の文字を編集している間は、その欄の中だけで戻す }

@@ -29,6 +29,7 @@ export type GraphOperation =
 /** GUI から足せる形。 */
 export type WritableShape = Exclude<NodeShape, 'other'>;
 
+// @trace SPEC-EDIT-006
 /** 本文のどこにも現れない、新しいノードの ID。 */
 export function newNodeId(source: string): string {
   const words = new Set(source.match(/[\p{L}\p{N}_]+/gu));
@@ -168,6 +169,7 @@ function resetPositions(source: string, graph: FlowGraph): EditPlan {
   return accept(...edits);
 }
 
+// @trace SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-013 SPEC-MOVE-001 SPEC-MOVE-005
 /**
  * GUI の操作を、本文の書き換えに変える。`graph` は `source` を解析した結果であること。
  * 安全に書き換えられないときは、推測せずに理由を返す。

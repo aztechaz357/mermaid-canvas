@@ -50,6 +50,7 @@ type OpenDocument = {
   readonly original: string;
 };
 
+// @trace SPEC-VIEW-001 SPEC-HIST-001 SPEC-FILE-001 SPEC-FILE-004 SPEC-FILE-005 SPEC-FILE-007 SPEC-FILE-008 SPEC-EXPORT-001 SPEC-EXPORT-003 SPEC-EXPORT-007
 export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
   const [first] = useState(() => drafts.load() ?? { name: null, original: EXAMPLE, text: EXAMPLE });
   const [opened, setOpened] = useState<OpenDocument>({

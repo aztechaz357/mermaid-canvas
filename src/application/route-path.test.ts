@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { middleOf, routePath } from './route-path.ts';
 
+// @verifies SPEC-VIEW-008
 describe('UT-PATH 折れ線を、角の丸い線にする', () => {
   it('2 点なら直線', () => {
     expect(
@@ -26,6 +27,7 @@ describe('UT-PATH 折れ線を、角の丸い線にする', () => {
   });
 });
 
+// @verifies SPEC-VIEW-008
 describe('UT-MIDDLE 線の中ほど', () => {
   it('長さの半分の点を返す', () => {
     expect(

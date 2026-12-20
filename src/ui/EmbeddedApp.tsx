@@ -24,6 +24,7 @@ type Props = {
   readonly onReady: (events: EmbeddedEvents | null) => void;
 };
 
+// @trace SPEC-VSC-004 SPEC-VSC-005 SPEC-VSC-006 SPEC-VSC-007
 /** 本文の編集欄を持たない、図だけの画面。本文は、埋め込む側のエディタが持つ。 */
 export function EmbeddedApp({ parser, layoutEngine, document, onSave, onHistory, onReady }: Props) {
   const initialSource = useRef(document.getSource()).current;

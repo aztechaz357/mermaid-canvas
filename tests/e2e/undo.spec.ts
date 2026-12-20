@@ -19,6 +19,7 @@ test.beforeEach(async ({ page }) => {
   await node(page, 'Q').hover();
 });
 
+// @verifies SPEC-HIST-001
 test('ST-UNDO-01 消した直後に、図から戻して、やり直せる', async ({ page }) => {
   await node(page, 'Q').click();
   await page.keyboard.press('Delete');
@@ -35,6 +36,7 @@ test('ST-UNDO-01 消した直後に、図から戻して、やり直せる', asy
   expect(await source(page)).toBe(removed);
 });
 
+// @verifies SPEC-HIST-001
 test('ST-UNDO-02 コードの編集と図の操作を、行った順に 1 つずつ戻せる', async ({ page }) => {
   await rename(page, 'P', '一');
   const first = await source(page);
@@ -60,6 +62,7 @@ test('ST-UNDO-02 コードの編集と図の操作を、行った順に 1 つず
   }
 });
 
+// @verifies SPEC-HIST-001
 test('ST-UNDO-03 すぐに続けた図の操作も、1 つずつ戻る', async ({ page }) => {
   await page.evaluate(() => {
     const add = document.querySelector<HTMLButtonElement>('[aria-label="四角のノードを足す"]');
@@ -72,6 +75,7 @@ test('ST-UNDO-03 すぐに続けた図の操作も、1 つずつ戻る', async (
   expect((await source(page)).match(/新しいノード/g)).toHaveLength(1);
 });
 
+// @verifies SPEC-HIST-002
 test('ST-UNDO-04 図の文字を編集している間は、その欄の中だけで戻る', async ({ page }) => {
   await rename(page, 'P', '一');
   const before = await source(page);
@@ -82,6 +86,7 @@ test('ST-UNDO-04 図の文字を編集している間は、その欄の中だけ
   expect(await source(page)).toBe(before);
 });
 
+// @verifies SPEC-HIST-001
 test('ST-UNDO-05 コードの側で戻しても、二重には戻らない', async ({ page }) => {
   await rename(page, 'P', '一');
   const first = await source(page);

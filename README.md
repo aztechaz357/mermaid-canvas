@@ -25,7 +25,10 @@ code --install-extension mermaid-canvas.vsix
 
 ## 文書
 
-- [設計書](docs/design/architecture-design.md)
+- [要求仕様書](spec/generated/requirements-spec.md)
+- [アーキテクチャ設計書](docs/design/architecture-design.md)
+- [テスト仕様書](spec/generated/test-spec.md)
+- [トレーサビリティマトリクス](spec/generated/traceability-matrix.md)
 - [用語集](GLOSSARY.md)
 
 ## 開発
@@ -42,9 +45,11 @@ just all
 
 | コマンド | 内容 |
 |---|---|
-| `just all` | 整形・静的解析、型検査、テスト、ビルド、ブラウザのテスト（Chrome が必要） |
+| `just all` | 整形・静的解析、型検査、テスト、ビルド、ブラウザのテスト、仕様とテストのつながりの検査（Chrome が必要） |
 | `just e2e-vscode` | 実際の VS Code でのテスト。はじめの 1 回は、テスト専用の VS Code（約 340 MB）を取得する |
 | `just package` | VS Code の拡張機能の配布ファイルを作る |
+| `just trace` | 要求仕様書・テスト仕様書・トレーサビリティマトリクスを作り直す |
+| `just site` | 文書・カバレッジ・ブラウザ版を 1 つのサイトにまとめる（`dist-site/index.html`） |
 | `just fix` | 整形と、自動で直せる指摘の修正 |
 | `just dev` | 開発用サーバ（`just` がなければ `npm run dev`） |
 

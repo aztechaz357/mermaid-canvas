@@ -38,6 +38,7 @@ async function toPng({ svg, width, height }: SvgImage): Promise<Blob> {
   }
 }
 
+// @trace SPEC-EXPORT-002 SPEC-EXPORT-005
 /** 画像をファイルとしてダウンロードする。 */
 export async function saveImage(image: SvgImage, format: ImageFormat, name: string): Promise<void> {
   const blob =

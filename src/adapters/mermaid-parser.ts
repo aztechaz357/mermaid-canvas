@@ -264,6 +264,7 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
   };
 }
 
+// @trace SPEC-VIEW-002 SPEC-VIEW-003 SPEC-VIEW-006 SPEC-VIEW-012 SPEC-MOVE-002
 /** Mermaid の公開の解析器を使う。Mermaid の型は、このファイルの外に出さない。 */
 export const mermaidParser: DiagramParser = {
   parse(source) {

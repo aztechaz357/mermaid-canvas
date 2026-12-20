@@ -2,7 +2,7 @@ set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
 # 手元と CI の共通の入口。互いに依存しないので、同時に動かす（VS Code のテストは重いので e2e-vscode に分ける）
 [parallel]
-all: check typecheck test build e2e
+all: check typecheck test build e2e trace-check
 
 # 整形と静的解析（層の依存を含む）
 check:
@@ -32,6 +32,18 @@ package:
 
 build:
     npm run build
+
+# 要求仕様書・テスト仕様書・トレーサビリティマトリクスを作る
+trace:
+    npm run trace
+
+# つながりの抜けと、生成した文書が古くないかを調べる
+trace-check:
+    npm run trace -- --check
+
+# 文書・カバレッジ・ブラウザ版を 1 つのサイトにまとめる（dist-site/index.html）
+site:
+    npm run site
 
 # 開発用サーバ
 dev:

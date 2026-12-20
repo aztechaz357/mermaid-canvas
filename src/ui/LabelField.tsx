@@ -6,6 +6,7 @@ type Props = {
   readonly onCancel: () => void;
 };
 
+// @trace SPEC-EDIT-002 SPEC-EDIT-003
 /** Enter か、ほかの場所を押すと確定。Shift+Enter で改行、Escape で取りやめ。 */
 export function LabelField({ initialLabel, onCommit, onCancel }: Props) {
   const field = useRef<HTMLTextAreaElement>(null);

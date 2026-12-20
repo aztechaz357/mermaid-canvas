@@ -8,6 +8,7 @@ type Props = {
   readonly onClose: () => void;
 };
 
+// @trace SPEC-EXPORT-004 SPEC-EXPORT-005 SPEC-EXPORT-006
 export function Preview({ diagram, onExport, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [url, setUrl] = useState<string>();

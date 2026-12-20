@@ -38,6 +38,7 @@ for (const [shape, written] of [
   ['角丸', 'N1(確認)'],
   ['ひし形', 'N1{確認}'],
 ] as const) {
+  // @verifies SPEC-EDIT-005
   test(`ST-ADD-01 ${shape}のノードを足し、続けてラベルを書ける`, async ({ page }) => {
     await addButton(page, shape).click();
     await expect(field(page)).toBeFocused();
@@ -48,6 +49,7 @@ for (const [shape, written] of [
   });
 }
 
+// @verifies SPEC-EDIT-006
 test('ST-ADD-02 続けて足しても、ID が重ならない', async ({ page }) => {
   for (const id of ['N1', 'N2']) {
     await addButton(page, '四角').click();
@@ -57,6 +59,7 @@ test('ST-ADD-02 続けて足しても、ID が重ならない', async ({ page })
   }
 });
 
+// @verifies SPEC-EDIT-012
 test('ST-ADD-03 本文に誤りがある間は足せず、理由が出る', async ({ page }) => {
   await write(page, 'flowchart TD\n  A[甲');
   await addButton(page, '四角').click();
@@ -64,6 +67,7 @@ test('ST-ADD-03 本文に誤りがある間は足せず、理由が出る', asyn
   expect(await source(page)).toBe('flowchart TD\n  A[甲');
 });
 
+// @verifies SPEC-EDIT-007
 test('ST-CONNECT-01 ノードの端から引いて、別のノードの上で離すとつながる', async ({ page }) => {
   // 端の小さな点ではなく、ノードの上ならどこで離してもよい
   await pull(page, 'B', 'bottom', () => pointOn(page, 'C', 0.2, 0.2));
@@ -71,6 +75,7 @@ test('ST-CONNECT-01 ノードの端から引いて、別のノードの上で離
   expect(await source(page)).toBe('flowchart TD\n  A[甲] --> B[乙]\n  A --> C[丙]\n  B --> C');
 });
 
+// @verifies SPEC-EDIT-007
 test('ST-CONNECT-02 LR では、右端から引く', async ({ page }) => {
   await write(page, 'flowchart LR\n  A[甲] --> B[乙]\n  A --> C[丙]');
   await pull(page, 'B', 'right', () => pointOn(page, 'C'));
@@ -78,6 +83,7 @@ test('ST-CONNECT-02 LR では、右端から引く', async ({ page }) => {
   expect(await source(page)).toContain('\n  B --> C');
 });
 
+// @verifies SPEC-EDIT-008
 test('ST-CONNECT-03 何もない場所や自分の上で離すと、何も起きない', async ({ page }) => {
   const before = await source(page);
   await pull(page, 'B', 'bottom', async () => {
@@ -90,6 +96,7 @@ test('ST-CONNECT-03 何もない場所や自分の上で離すと、何も起き
   await expect(edges(page)).toHaveCount(2);
 });
 
+// @verifies SPEC-HIST-001
 test('ST-CONNECT-04 1 回の Ctrl+Z で、つなぐ前に戻る', async ({ page }) => {
   const before = await source(page);
   await pull(page, 'B', 'bottom', () => pointOn(page, 'C'));

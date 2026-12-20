@@ -1,0 +1,58 @@
+group: EDIT
+title: 図からの編集
+summary: 図の画面での操作を、本文の書き換えにする。ブラウザ版と VS Code に共通。
+requirements:
+  - id: REQ-EDIT-01
+    text: 図を操作して、本文を編集できること
+    reason: Mermaid の書き方を覚えていなくても、図を直せるようにするため
+    description: 書き換えるのは操作に関係する箇所だけで、ほかの本文（コメント・書式・未対応の構文）は 1 文字も変えない。
+    status: implemented
+    children:
+      - id: REQ-EDIT-01-01
+        text: ノードと矢印の文字を変えられること
+        reason: 最もよく行う編集のため
+        specs:
+          - {
+              id: SPEC-EDIT-001,
+              text: ノードをダブルクリックしてラベルを変えると、そのラベルの範囲だけを書き換える,
+            }
+          - {
+              id: SPEC-EDIT-002,
+              text: Enter か欄の外のクリックで確定し、Shift+Enter で改行し、Escape で取りやめる,
+            }
+          - { id: SPEC-EDIT-003, text: 日本語入力の変換中の Enter では、確定しない }
+          - { id: SPEC-EDIT-004, text: 矢印をダブルクリックして、文字を足す・変える・消す }
+      - id: REQ-EDIT-01-02
+        text: ノードを足して、つなげること
+        reason: 図を新しく作るときの基本の操作のため
+        specs:
+          - { id: SPEC-EDIT-005, text: 四角・角丸・ひし形のノードを足し、続けてラベルを入力できる }
+          - { id: SPEC-EDIT-006, text: 足すノードの ID は、本文のどこにも現れないものにする }
+          - { id: SPEC-EDIT-007, text: ノードの端から線を引き、別のノードの上で離すと矢印でつなぐ }
+          - {
+              id: SPEC-EDIT-008,
+              text: 何もない場所や、引き始めたノードの上で離したときは、何もしない,
+            }
+      - id: REQ-EDIT-01-03
+        text: ノードと矢印を消せること
+        reason: 関係する記述を手で探して消すのは、漏れやすいため
+        specs:
+          - {
+              id: SPEC-EDIT-009,
+              text: 選んだノードと矢印を、Delete・Backspace・ボタンで消す。Ctrl か Shift を押しながら選ぶと、まとめて消せる,
+            }
+          - {
+              id: SPEC-EDIT-010,
+              text: ノードを消すと、つながる矢印と、それを指す書式なども消す。矢印を消しても、両端のノードは残す,
+            }
+          - {
+              id: SPEC-EDIT-011,
+              text: 文字を入力している間の Delete と Backspace では、図から消さない,
+            }
+  - id: REQ-EDIT-02
+    text: 図の操作で、本文を壊さないこと
+    reason: 推測で書き換えると、利用者が気づかないうちに図の意味が変わるため
+    status: implemented
+    specs:
+      - { id: SPEC-EDIT-012, text: 本文に誤りがある間は、図からの編集を断り、理由を出す }
+      - { id: SPEC-EDIT-013, text: 安全に書き換えられない書き方なら、断って理由を出す }

@@ -1,0 +1,51 @@
+group: VSC
+title: VS Code の拡張機能
+summary: VS Code の中で、コードと図の両方から編集する。
+requirements:
+  - id: REQ-VSC-01
+    text: VS Code で開いた .mmd ファイルを、コードと図の両方から編集できること
+    reason: ふだん使うエディタから離れずに、図を直せるようにするため
+    description: コードの編集・保存・元に戻す操作は、VS Code のものをそのまま使う。
+    status: implemented
+    specs:
+      - {
+          id: SPEC-VSC-001,
+          text: .mmd か .mermaid を開くと、コードの右の列に図も開く。入力の位置はコードに残す,
+        }
+      - { id: SPEC-VSC-002, text: 別のファイルを選んだときも、コードは左、図は右の列に開く }
+      - {
+          id: SPEC-VSC-003,
+          text: 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、勝手に開き直さない,
+        }
+      - { id: SPEC-VSC-004, text: コードを変えると、図に反映する }
+      - {
+          id: SPEC-VSC-005,
+          text: 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない,
+        }
+      - { id: SPEC-VSC-006, text: 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる }
+      - {
+          id: SPEC-VSC-007,
+          text: 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する,
+        }
+      - {
+          id: SPEC-VSC-008,
+          text: 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す,
+        }
+  - id: REQ-VSC-02
+    text: VS Code でも、図を画像にし、本物の Mermaid で確かめられること
+    reason: ブラウザ版に切り替えなくて済むようにするため
+    status: planned
+    issue: 29
+    specs:
+      - { id: SPEC-VSC-009, text: 見えている配置のまま、SVG と PNG を選んだ場所に保存する }
+      - { id: SPEC-VSC-010, text: 本物の Mermaid で描いた図を表示し、SVG と PNG で保存する }
+  - id: REQ-VSC-03
+    text: 本文の誤りに、コードの側でも気づけること
+    reason: コードだけを見ているときにも、誤りの場所が分かるようにするため
+    status: planned
+    issue: 30
+    specs:
+      - {
+          id: SPEC-VSC-011,
+          text: 誤りのある場所に波線を引き、「問題」の一覧に理由を出す。直すか閉じると消す,
+        }

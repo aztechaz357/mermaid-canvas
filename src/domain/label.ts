@@ -18,6 +18,7 @@ export function normalizeLabel(text: string): string {
     .trim();
 }
 
+// @trace SPEC-EDIT-001
 /** ラベルを、図にその文字のまま出るように Mermaid の書き方へ変える。 */
 export function encodeLabel(label: string, quoted: boolean): string {
   if (!quoted && PLAIN.test(label)) return label;

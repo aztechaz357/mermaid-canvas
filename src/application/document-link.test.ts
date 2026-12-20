@@ -80,6 +80,7 @@ function link(text: string) {
   };
 }
 
+// @verifies SPEC-VSC-008
 describe('UT-LINK 図の画面と、外にある文書をつなぐ', () => {
   it('始めると本文が届き、文書が変わると届き直す', async () => {
     const l = link('abc');

@@ -33,6 +33,7 @@ type Options = {
   readonly initialSource: string;
 };
 
+// @trace SPEC-VIEW-004 SPEC-VIEW-011 SPEC-VIEW-012 SPEC-EDIT-012 SPEC-EDIT-013
 /** 本文から図を作り、図の操作を本文の書き換えにする。本文をどこで持つかによらない。 */
 export function useDiagram({ parser, layoutEngine, document, initialSource }: Options) {
   const [current, setCurrent] = useState(() => ({

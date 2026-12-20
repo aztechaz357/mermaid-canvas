@@ -3,6 +3,7 @@ const ENDING = /\r\n|\r|\n/;
 
 const withoutBom = (content: string) => (content.startsWith(BOM) ? content.slice(1) : content);
 
+// @trace SPEC-FILE-002
 /** ファイルの中身を、編集欄で扱う形（改行は `\n`、BOM なし）にする。 */
 export function toEditorText(content: string): string {
   return withoutBom(content).split(ENDING).join('\n');
@@ -14,6 +15,7 @@ function mostCommon(endings: readonly string[]): string {
   return first?.[0] ?? '\n';
 }
 
+// @trace SPEC-FILE-002
 /**
  * 編集後の本文を、元のファイルの改行コードと BOM に合わせる。
  * 先頭と末尾から見て変わっていない行は、元の改行コードのままにする。

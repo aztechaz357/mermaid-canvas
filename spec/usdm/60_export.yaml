@@ -1,0 +1,31 @@
+group: EXPORT
+title: 画像と、Mermaid での確認
+summary: 図を画像にする。今はブラウザ版だけ。VS Code では REQ-VSC-02 で扱う。
+parameters:
+  - { name: png_scale, value: 2, unit: 倍, text: PNG の細かさ（SVG の大きさに対する比） }
+requirements:
+  - id: REQ-EXPORT-01
+    text: 見えている配置のまま、画像にできること
+    reason: 資料などに、調整した配置の図を貼れるようにするため
+    status: implemented
+    specs:
+      - {
+          id: SPEC-EXPORT-001,
+          text: 今の本文の図を、見えている配置のまま SVG に書き出す。拡大や選択の状態は入れない,
+        }
+      - {
+          id: SPEC-EXPORT-002,
+          text: PNG は、SVG の png_scale の細かさで書き出す,
+          params: [png_scale],
+        }
+      - { id: SPEC-EXPORT-003, text: 書き出せないときは、理由を出す }
+  - id: REQ-EXPORT-02
+    text: 本物の Mermaid での見え方を確かめられること
+    reason: GitHub などに貼ったときの見え方は、このエディタの図と完全には一致しないため
+    status: implemented
+    specs:
+      - { id: SPEC-EXPORT-004, text: 今の本文を、本物の Mermaid で描いて表示する }
+      - { id: SPEC-EXPORT-005, text: その図を、SVG と PNG に書き出す }
+      - { id: SPEC-EXPORT-006, text: 動かした位置が反映されないときは、そのことを知らせる }
+      - { id: SPEC-EXPORT-007, text: 本文に誤りがあれば、開かずに理由を出す }
+      - { id: SPEC-EXPORT-008, text: 確認の画面を開いている間のキー操作は、後ろの図に効かせない }

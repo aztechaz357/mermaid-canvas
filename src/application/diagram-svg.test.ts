@@ -60,6 +60,7 @@ function draw(nodes: FlowNode[], edges: FlowEdge[] = [], layout: Partial<GraphLa
   );
 }
 
+// @verifies SPEC-EXPORT-001
 describe('UT-SVG 見たままの SVG', () => {
   it('図がちょうど収まる大きさに、余白を付ける', () => {
     const { svg, width, height } = draw([node('A'), node('B')]);

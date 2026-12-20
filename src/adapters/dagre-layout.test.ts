@@ -22,6 +22,7 @@ function box(result: GraphLayout, id: string): Box {
 
 const center = (b: Box): Point => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
 
+// @verifies SPEC-VIEW-006 SPEC-VIEW-007
 describe('IT-LAYOUT 自動配置', () => {
   it.each([
     ['TD', 0, 1],

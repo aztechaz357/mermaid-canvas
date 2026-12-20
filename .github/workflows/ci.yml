@@ -27,6 +27,7 @@ jobs:
       - run: npm ci
       - run: pipx install rust-just==1.59.0
       - run: just all
+      - run: just site
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

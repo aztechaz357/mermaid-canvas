@@ -170,6 +170,7 @@ function rewriteTargets(
   return [{ range: statement.targets, insert: kept.join(',') }];
 }
 
+// @trace SPEC-EDIT-010 SPEC-MOVE-006
 /** ノードと、つながる矢印と、それらを指す文を消す。 */
 export function planRemoval(
   source: string,

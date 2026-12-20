@@ -26,6 +26,7 @@ const problem = (severity: Problem['severity']): Problem => ({
   range: { start: 0, end: 1 },
 });
 
+// @verifies SPEC-VIEW-011
 describe('UT-VIEW 本文の変化と図の状態', () => {
   const good = nextView(null, { graph: graph(node('A')), problems: [] });
 
@@ -61,6 +62,7 @@ describe('UT-VIEW 本文の変化と図の状態', () => {
   });
 });
 
+// @verifies SPEC-VIEW-013
 describe('UT-NOTE まだ正確に表示できない要素', () => {
   it('なければ空', () => {
     expect(unsupportedNotes(graph(node('A')))).toEqual([]);

@@ -3,6 +3,7 @@ import { mermaidRenderer } from './mermaid-renderer.ts';
 
 const chart = (...lines: string[]) => ['flowchart TD', ...lines].join('\n');
 
+// @verifies SPEC-EXPORT-004 SPEC-EXPORT-006
 describe('IT-RENDER 本物の Mermaid で描く', () => {
   it('単独で開ける大きさの SVG を返す', async () => {
     const { svg, width, height, notes } = await mermaidRenderer.render(

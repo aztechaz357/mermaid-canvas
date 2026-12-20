@@ -13,6 +13,7 @@ function rename(source: string, nodeId: string, label: string) {
   return plan.ok ? applyEdits(source, plan.edits) : plan;
 }
 
+// @verifies SPEC-EDIT-001 SPEC-EDIT-013
 describe('IT-RENAME ラベルの書き換え', () => {
   it('ほかの本文を変えずに、ラベルだけを書き換える', () => {
     const source = [

@@ -8,6 +8,7 @@ import type { Box, EdgeRoute, LayoutEngine, Point } from '../application/layout-
  */
 const ORIGIN = 500;
 
+// @trace SPEC-VIEW-006 SPEC-VIEW-007
 export const dagreLayout: LayoutEngine = {
   layout(graph, sizes) {
     const g = new Graph({ multigraph: true });

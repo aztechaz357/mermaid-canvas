@@ -2,6 +2,7 @@ import { appendLine } from './append-line.ts';
 import type { FlowEdge, FlowGraph, FlowNode, NodeShape, Point, Range } from './graph.ts';
 import { encodeLabel, normalizeLabel } from './label.ts';
 import { planRemoval } from './remove.ts';
+import { planSequenceEdit } from './sequence-edit.ts';
 import { planStateEdit } from './state-edit.ts';
 import { type TextEdit, wholeLine } from './text-edit.ts';
 
@@ -13,7 +14,7 @@ export type GraphOperation =
       /** `newNodeId` で決めた ID */
       readonly nodeId: string;
       readonly label: string;
-      readonly shape: WritableShape;
+      readonly shape: AddableShape;
     }
   /** 矢印のラベルを変える。空なら消す */
   | { readonly kind: 'relabelEdge'; readonly edgeId: string; readonly label: string }
@@ -26,10 +27,16 @@ export type GraphOperation =
       readonly nodeIds: readonly string[];
       readonly edgeIds: readonly string[];
     }
-  | { readonly kind: 'connect'; readonly from: string; readonly to: string };
+  | { readonly kind: 'connect'; readonly from: string; readonly to: string }
+  /** シーケンス図で、メッセージを 1 つ上（-1）か下（1）へ動かす */
+  | { readonly kind: 'moveMessage'; readonly edgeId: string; readonly by: -1 | 1 }
+  /** シーケンス図で、参加者を左から `to` 番目（0 から）に動かす */
+  | { readonly kind: 'moveParticipant'; readonly nodeId: string; readonly to: number };
 
 /** GUI から足せる形。 */
-export type WritableShape = Exclude<NodeShape, 'start' | 'end' | 'bar' | 'other'>;
+export type WritableShape = Exclude<NodeShape, 'start' | 'end' | 'bar' | 'actor' | 'other'>;
+/** 図の種類ごとに、このうちのいくつかを足せる。 */
+export type AddableShape = WritableShape | 'actor';
 
 // @trace SPEC-EDIT-006
 /** 本文のどこにも現れない、新しいノードの ID。 */
@@ -120,6 +127,7 @@ function addNode(
   }
   const label = normalizeLabel(written);
   if (label === '') return refuse(EMPTY_LABEL);
+  if (shape === 'actor') return refuse('フローチャートには、この形を足せません');
   const [open, close] = BRACKETS[shape];
   return append(source, graph, nodeId + open + encodeLabel(label, false) + close);
 }
@@ -170,6 +178,7 @@ function resetPositions(source: string, graph: FlowGraph): EditPlan {
  * 安全に書き換えられないときは、推測せずに理由を返す。
  */
 export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): EditPlan {
+  if (graph.sequence) return planSequenceEdit(source, graph, graph.sequence, op);
   if (graph.state) return planStateEdit(source, graph, graph.state, op);
   switch (op.kind) {
     case 'renameLabel': {
@@ -198,5 +207,8 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
     }
     case 'connect':
       return connect(source, graph, op.from, op.to);
+    case 'moveMessage':
+    case 'moveParticipant':
+      return refuse('順番を変えられるのは、シーケンス図だけです');
   }
 }

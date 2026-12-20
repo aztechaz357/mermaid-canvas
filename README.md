@@ -18,7 +18,7 @@ An editor for Mermaid diagrams that lets you work in the code and in the diagram
 | Flowchart (`flowchart`, `graph`) | ✅ Supported |
 | Data flow diagram (DFD) | ✅ Written as a flowchart ([example](#data-flow-diagrams)) |
 | State diagram (`stateDiagram-v2`) | ✅ Supported ([details](#state-diagram-syntax)) |
-| Sequence diagram (`sequenceDiagram`) | 📝 Planned ([#37](https://github.com/aztechaz357/mermaid-canvas/issues/37)) |
+| Sequence diagram (`sequenceDiagram`) | ✅ Supported ([details](#sequence-diagram-syntax)) |
 | Class, ER, Gantt, pie, mindmap, timeline, Git graph, user journey, C4, Sankey, block and all other diagrams | ❌ Not supported |
 
 Opening an unsupported diagram shows an error and leaves the file unchanged.
@@ -49,6 +49,18 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Notes | ❌ | ❌ Kept in the code |
 | Node positions | — | ❌ Mermaid has no syntax for them in state diagrams |
 | Colors (`style`, `classDef`, `class`) | ❌ | ❌ Kept in the code |
+
+### Sequence diagram syntax
+
+| Syntax | Shown in the diagram | Edited from the diagram |
+|---|---|---|
+| `participant`, `actor`, and `as` names | ✅ | ✅ Including the left-to-right order |
+| Messages `->>` | ✅ | ✅ Including the top-to-bottom order |
+| Messages `-->>`, `->`, `-->` | ✅ | ✅ Except adding one or changing the arrow |
+| Other arrows, such as `-x` and `-)` | ⚠️ As a similar arrow | ✅ Except adding one or changing the arrow |
+| `loop`, `alt`, `opt`, `par`, `critical`, `break`, `rect` | ⚠️ The messages inside, without the frame | ⚠️ The frame itself only in the code |
+| Activation (`activate`, `+`, `-`) | ❌ | ⚠️ Edits that would break a start/end pair are refused |
+| Notes, `box`, `autonumber`, `title` | ❌ | ❌ Kept in the code |
 
 When an edit cannot be written back safely, the editor refuses it and tells you why.
 

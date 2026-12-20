@@ -22,6 +22,19 @@ export function borderPoint(box: Box, shape: NodeShape, toward: Point): Point {
   return { x: center.x + dx / distance, y: center.y + dy / distance };
 }
 
+/** 人の絵の高さ。名前はその下に書く。 */
+export const ACTOR_HEIGHT = 34;
+
+// @trace SPEC-SEQ-002
+/** 箱の上の端に描く、人の絵。 */
+export function actorPath({ x, y, width }: Box): string {
+  const cx = x + width / 2;
+  const head = `M${cx - 5},${y + 6} a5,5 0 1 1 10,0 a5,5 0 1 1 -10,0`;
+  const body = `M${cx},${y + 11} V${y + 22} M${cx - 9},${y + 15} H${cx + 9}`;
+  const legs = `M${cx},${y + 22} L${cx - 7},${y + 32} M${cx},${y + 22} L${cx + 7},${y + 32}`;
+  return `${head} ${body} ${legs}`;
+}
+
 /** 円柱の、上と下の丸みの高さの半分。 */
 export const CYLINDER_RIM = 6;
 

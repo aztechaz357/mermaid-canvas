@@ -5,6 +5,7 @@ import { type SvgImage, toSvg } from '../application/diagram-svg.ts';
 import type { ImageFile, ImageFormat } from '../application/image-file.ts';
 import type { LayoutEngine } from '../application/layout-engine.ts';
 import { placeNodes, positionsOf } from '../application/placement.ts';
+import { layoutDiagram } from '../application/sequence-layout.ts';
 import type { SourceDocument } from '../application/source-document.ts';
 import { imageData } from './image-data.ts';
 import { measureGraph } from './measure.ts';
@@ -54,7 +55,7 @@ export function useImages(options: Options) {
     const graph = drawable()?.graph;
     if (!graph) return;
     const sizes = measureGraph(graph);
-    const layout = placeNodes(graph, layoutEngine.layout(graph, sizes), positionsOf(graph));
+    const layout = placeNodes(graph, layoutDiagram(layoutEngine, graph, sizes), positionsOf(graph));
     const { fontFamily } = getComputedStyle(window.document.body);
     await save(
       toSvg(graph, layout, { fontFamily, edgeLabels: sizes.edgeLabels }),

@@ -33,6 +33,12 @@ export function encodeStateLabel(label: string): string {
   return encodeText(label, /["#&<>`;]|^:|:(?=:|$)/g);
 }
 
+// @trace SPEC-SEQ-003
+/** シーケンス図の文字。折り返しの指定と読まれる `wrap:` も避ける。 */
+export function encodeSequenceLabel(label: string): string {
+  return encodeText(label, /["#&<>`;]|^:|(?<=^(?:no)?wrap\s*):/gi);
+}
+
 function encodeText(label: string, special: RegExp): string {
   return label
     .replace(special, (c) => REFERENCES[c] ?? c)

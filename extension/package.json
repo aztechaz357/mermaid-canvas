@@ -1,7 +1,7 @@
 {
   "name": "mermaid-canvas",
   "displayName": "Mermaid Canvas",
-  "description": "Mermaid のフローチャートと状態遷移図を、コードと図の両方から編集します",
+  "description": "Mermaid のフローチャート・状態遷移図・シーケンス図を、コードと図の両方から編集します",
   "version": "0.1.0",
   "publisher": "aztechaz357",
   "private": true,

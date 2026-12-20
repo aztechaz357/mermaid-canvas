@@ -29,11 +29,17 @@ import {
   useRef,
   useState,
 } from 'react';
-import { cylinderPath } from '../application/geometry.ts';
+import { actorPath, centerOf, cylinderPath } from '../application/geometry.ts';
 import type { ImageFormat } from '../application/image-file.ts';
-import type { GraphLayout, GraphSizes, Point, Size } from '../application/layout-engine.ts';
+import type {
+  GraphLayout,
+  GraphSizes,
+  Lifeline,
+  Point,
+  Size,
+} from '../application/layout-engine.ts';
 import { placeNodes, positionsOf } from '../application/placement.ts';
-import { middleOf, routePath } from '../application/route-path.ts';
+import { lineStyle, middleOf, routePath } from '../application/route-path.ts';
 import { textLines } from '../application/text-lines.ts';
 import {
   type Direction,
@@ -42,12 +48,14 @@ import {
   type NodeShape,
   START_ID,
 } from '../domain/graph.ts';
-import type { WritableShape } from '../domain/plan-edit.ts';
+import type { AddableShape } from '../domain/plan-edit.ts';
 import { isCovered, isTyping } from './diagram-keys.ts';
 import { LabelField } from './LabelField.tsx';
 import { LabelEditingContext, type LabelTarget } from './label-editing.ts';
 
 type ShapeNode = Node<{ label: string; shape: NodeShape; direction: Direction }, 'shape'>;
+/** シーケンス図の縦の線。図の全体と同じ大きさにして、表示を全体に合わせる目安にもする */
+type LifelinesNode = Node<{ lifelines: readonly Lifeline[] }, 'lifelines'>;
 /** `anchor` は文字を置く場所。文字がなければ線の中ほど */
 type RoutedEdge = Edge<
   { path: string; label: string; anchor: Point; labelSize: Size | undefined },
@@ -63,8 +71,12 @@ const SIDES: Readonly<Record<Direction, readonly [Position, Position]>> = {
 };
 
 /** 足せる形と、ボタンの文字、その説明。 */
-type Addable = readonly (readonly [WritableShape, string, string?])[];
+type Addable = readonly (readonly [AddableShape, string, string?])[];
 const STATES: Addable = [['rounded', '状態', '状態を足す']];
+const PEOPLE: Addable = [
+  ['rectangle', '参加者', '参加者を足す'],
+  ['actor', '人', '人を足す'],
+];
 const SHAPES: Addable = [
   ['rectangle', '四角'],
   ['rounded', '角丸'],
@@ -90,6 +102,11 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
           <path d={cylinderPath({ x: 0.75, y: 0.75, width: width - 1.5, height: height - 1.5 })} />
         </svg>
       )}
+      {data.shape === 'actor' && (
+        <svg aria-hidden="true">
+          <path d={actorPath({ x: 0, y: 0, width, height })} />
+        </svg>
+      )}
       <Handle
         type="target"
         position={inSide}
@@ -107,6 +124,16 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
       )}
       <Handle type="source" position={outSide} isConnectableEnd={false} title="引いてつなぐ" />
     </div>
+  );
+}
+
+function LifelinesView({ data }: NodeProps<LifelinesNode>) {
+  return (
+    <svg aria-hidden="true" className="lifelines">
+      {data.lifelines.map(({ x, top, bottom }) => (
+        <line key={x} x1={x} x2={x} y1={top} y2={bottom} />
+      ))}
+    </svg>
   );
 }
 
@@ -162,11 +189,23 @@ const fitOptions = (toolbarHeight: number): FitViewOptions => ({
   maxZoom: 1,
   padding: { top: `${toolbarHeight + 28}px`, x: '24px', bottom: '24px' },
 });
-const nodeTypes = { shape: ShapeNodeView };
+const nodeTypes = { shape: ShapeNodeView, lifelines: LifelinesView };
 const edgeTypes = { routed: RoutedEdgeView };
 
+/** 本文の ID とは重ならない、縦の線のノードの ID。 */
+const LIFELINES_ID = '\n';
+
+const ARROW_HEAD = {
+  type: MarkerType.ArrowClosed,
+  color: '#555d70',
+  width: 18,
+  height: 18,
+  // 選んで線を太くしても、矢印の先の大きさを変えない
+  markerUnits: 'userSpaceOnUse',
+};
+
 function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
-  const nodes = graph.nodes.flatMap((n): ShapeNode[] => {
+  const nodes = graph.nodes.flatMap((n): (ShapeNode | LifelinesNode)[] => {
     const box = layout.nodes.get(n.id);
     if (!box) return [];
     const { x, y, width, height } = box;
@@ -175,9 +214,27 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
     const size = { width, height };
     return [{ id: n.id, type: 'shape', position: { x, y }, ...size, measured: size, data }];
   });
+  if (layout.sequence) {
+    const { lifelines, size } = layout.sequence;
+    nodes.unshift({
+      id: LIFELINES_ID,
+      type: 'lifelines',
+      position: { x: 0, y: 0 },
+      ...size,
+      measured: size,
+      data: { lifelines },
+      // メッセージの文字の後ろに描き、押せないようにする
+      zIndex: -1,
+      draggable: false,
+      connectable: false,
+      focusable: false,
+      style: { pointerEvents: 'none' },
+    });
+  }
   const edges = graph.edges.flatMap((e): RoutedEdge[] => {
     const route = layout.edges.get(e.id);
     if (!route) return [];
+    const { dash, head } = lineStyle(e.kind);
     return [
       {
         id: e.id,
@@ -190,15 +247,8 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
           labelSize: sizes.edgeLabels.get(e.id),
           anchor: route.labelCenter ?? middleOf(route.points),
         },
-        markerEnd: {
-          type: MarkerType.ArrowClosed,
-          color: '#555d70',
-          width: 18,
-          height: 18,
-          // 選んで線を太くしても、矢印の先の大きさを変えない
-          markerUnits: 'userSpaceOnUse',
-        },
-        ...(e.kind === 'other' ? { style: { strokeDasharray: '4 4' } } : {}),
+        ...(head ? { markerEnd: ARROW_HEAD } : {}),
+        ...(dash ? { style: { strokeDasharray: '4 4' } } : {}),
       },
     ];
   });
@@ -214,10 +264,14 @@ type Props = {
   readonly canEditLabel: (target: LabelTarget) => boolean;
   readonly onEditLabel: (target: LabelTarget, label: string) => void;
   /** 足したノードの ID を返す。足せなければ `null` */
-  readonly onAdd: (shape: WritableShape) => string | null;
+  readonly onAdd: (shape: AddableShape) => string | null;
   readonly onConnect: (from: string, to: string) => void;
   readonly onMove: (nodeId: string, to: Point) => void;
   readonly onResetPositions: () => void;
+  /** 動かした後のメッセージの ID を返す。動かせなければ `null` */
+  readonly onMoveMessage: (edgeId: string, by: -1 | 1) => string | null;
+  /** 参加者を、左から `to` 番目（0 から）に動かす */
+  readonly onMoveParticipant: (nodeId: string, to: number) => void;
   /** 消せたら `true` を返す */
   readonly onRemove: (targets: readonly LabelTarget[]) => boolean;
   readonly onExport: (format: ImageFormat) => void;
@@ -243,6 +297,8 @@ function Canvas({
   onConnect,
   onMove,
   onResetPositions,
+  onMoveMessage,
+  onMoveParticipant,
   onRemove,
   onExport,
   onPreview,
@@ -252,6 +308,12 @@ function Canvas({
   const [dragging, setDragging] = useState<{ id: string; to: Point } | null>(null);
   const positions = useMemo(() => positionsOf(graph), [graph]);
   const flow = useMemo(() => {
+    const held = dragging && graph.sequence && autoLayout.nodes.get(dragging.id);
+    if (held) {
+      // 参加者は左右にだけ動く。メッセージは、離して順番が決まってから引き直す
+      const nodes = new Map(autoLayout.nodes).set(dragging.id, { ...held, x: dragging.to.x });
+      return toFlow(graph, { ...autoLayout, nodes }, sizes);
+    }
     const shown = dragging ? new Map(positions).set(dragging.id, dragging.to) : positions;
     return toFlow(graph, placeNodes(graph, autoLayout, shown), sizes);
   }, [graph, sizes, autoLayout, positions, dragging]);
@@ -299,13 +361,28 @@ function Canvas({
 
   /** 状態遷移図で、開始や終了とつなげる状態を 1 つだけ選んでいれば、その ID。 */
   const [first] = selection;
+  const only = selection.length === 1 ? first : undefined;
   const onlyState =
     graph.state &&
-    selection.length === 1 &&
-    graph.nodes.some((n) => n.id === first?.id && n.shape !== 'start' && n.shape !== 'end') &&
-    first?.kind === 'node'
-      ? first.id
+    only?.kind === 'node' &&
+    graph.nodes.some((n) => n.id === only.id && n.shape !== 'start' && n.shape !== 'end')
+      ? only.id
       : null;
+  /** シーケンス図で、1 つだけ選んでいる参加者の番号。なければ -1 */
+  const onlyPerson =
+    graph.sequence && only?.kind === 'node' ? graph.nodes.findIndex((n) => n.id === only.id) : -1;
+  const moveMessage = (by: -1 | 1) => {
+    const moved = only && onMoveMessage(only.id, by);
+    if (moved) setChosen([{ kind: 'edge', id: moved }]);
+  };
+  /** 離した所の左にいる参加者の数が、新しい順番になる。 */
+  const dropParticipant = (id: string, to: Point) => {
+    const box = autoLayout.nodes.get(id);
+    if (!box) return;
+    const others = [...autoLayout.nodes].filter(([other]) => other !== id);
+    const center = to.x + box.width / 2;
+    onMoveParticipant(id, others.filter(([, other]) => centerOf(other).x < center).length);
+  };
 
   const select = (event: ReactMouseEvent, next: LabelTarget) => {
     if (!(event.ctrlKey || event.metaKey || event.shiftKey)) return setChosen([next]);
@@ -330,6 +407,7 @@ function Canvas({
     return !!from && Math.hypot(to.x - from.x, to.y - from.y) * getZoom() >= MIN_DRAG;
   };
 
+  const addable = graph.sequence ? PEOPLE : graph.state ? STATES : SHAPES;
   const startEditing = (next: LabelTarget) => {
     if (canEditLabel(next)) setTarget(next);
   };
@@ -351,7 +429,9 @@ function Canvas({
         }}
         onNodeDragStop={(_event, { id, position }) => {
           setDragging(null);
-          if (isMoved(id, position)) onMove(id, position);
+          if (!isMoved(id, position)) return;
+          if (graph.sequence) dropParticipant(id, position);
+          else onMove(id, position);
         }}
         connectionRadius={0}
         connectionLineType={ConnectionLineType.Straight}
@@ -371,7 +451,7 @@ function Canvas({
         fitViewOptions={fitOptions(28)}
       >
         <Panel ref={toolbar} position="top-left" className="toolbar">
-          {(graph.state ? STATES : SHAPES).map(([shape, name, title = `${name}のノードを足す`]) => (
+          {addable.map(([shape, name, title = `${name}のノードを足す`]) => (
             <button
               key={shape}
               type="button"
@@ -391,6 +471,29 @@ function Canvas({
               </button>
               <button type="button" onClick={() => onConnect(onlyState, END_ID)}>
                 終了へつなぐ
+              </button>
+            </>
+          )}
+          {only && onlyPerson >= 0 && (
+            <>
+              <button type="button" onClick={() => onMoveParticipant(only.id, onlyPerson - 1)}>
+                左へ
+              </button>
+              <button type="button" onClick={() => onMoveParticipant(only.id, onlyPerson + 1)}>
+                右へ
+              </button>
+              <button type="button" onClick={() => onConnect(only.id, only.id)}>
+                自分に送る
+              </button>
+            </>
+          )}
+          {graph.sequence && only?.kind === 'edge' && (
+            <>
+              <button type="button" onClick={() => moveMessage(-1)}>
+                上へ
+              </button>
+              <button type="button" onClick={() => moveMessage(1)}>
+                下へ
               </button>
             </>
           )}
@@ -425,7 +528,7 @@ function Canvas({
   );
 }
 
-// @trace SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
+// @trace SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
 export function Diagram(props: Props) {
   return (
     <ReactFlowProvider>

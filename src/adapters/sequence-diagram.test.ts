@@ -1,0 +1,285 @@
+import * as fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import { hasErrors } from '../application/diagram-parser.ts';
+import { isExpectedSequenceEdit } from '../application/sequence-edit-check.ts';
+import { type GraphOperation, planEdit } from '../domain/plan-edit.ts';
+import { applyEdits } from '../domain/text-edit.ts';
+import { mermaidParser } from './mermaid-parser.ts';
+
+const chart = (...lines: string[]) =>
+  ['sequenceDiagram', ...lines.map((l) => `  ${l}`), ''].join('\n');
+const graphOf = (source: string) => {
+  const outcome = mermaidParser.parse(source);
+  expect(outcome.problems.filter((p) => p.severity === 'error')).toEqual([]);
+  return outcome.graph;
+};
+/** 画面と同じく、書き換えた本文を読み直し、操作で決まる図と違えば `null`。 */
+function attempt(source: string, op: GraphOperation): string | null {
+  const before = graphOf(source);
+  const plan = planEdit(source, before, op);
+  if (!plan.ok) {
+    expect(plan.reason).not.toBe('');
+    return null;
+  }
+  const result = applyEdits(source, plan.edits);
+  const after = mermaidParser.parse(result);
+  return !hasErrors(after) && isExpectedSequenceEdit(before, after.graph, op) ? result : null;
+}
+const rename = (nodeId: string, label: string) => ({ kind: 'renameLabel', nodeId, label }) as const;
+const connect = (from: string, to: string) => ({ kind: 'connect', from, to }) as const;
+const removeNode = (...nodeIds: string[]) => ({ kind: 'remove', nodeIds, edgeIds: [] }) as const;
+const edgeId = (source: string, index: number) => graphOf(source).edges[index]?.id ?? '';
+const removeEdges = (source: string, ...indexes: number[]) =>
+  ({ kind: 'remove', nodeIds: [], edgeIds: indexes.map((i) => edgeId(source, i)) }) as const;
+const moveEdge = (source: string, index: number, by: -1 | 1) =>
+  ({ kind: 'moveMessage', edgeId: edgeId(source, index), by }) as const;
+const moveNode = (nodeId: string, to: number) => ({ kind: 'moveParticipant', nodeId, to }) as const;
+
+// @verifies SPEC-SEQ-001 SPEC-SEQ-002
+describe('IT-SQREAD シーケンス図を読む', () => {
+  it('参加者を現れた順に、メッセージを本文の順に読む', () => {
+    const graph = graphOf(
+      chart('actor U as 利用者', 'U->>S: 開く', 'S-->>U: 画面<br>を返す', 'S->S: 待つ', 'S-->U:'),
+    );
+    expect(graph.nodes.map((n) => [n.id, n.label, n.shape])).toEqual([
+      ['U', '利用者', 'actor'],
+      ['S', 'S', 'rectangle'],
+    ]);
+    expect(graph.edges.map((e) => [e.from, e.to, e.label, e.kind])).toEqual([
+      ['U', 'S', '開く', 'arrow'],
+      ['S', 'U', '画面\nを返す', 'dotted'],
+      ['S', 'S', '待つ', 'line'],
+      ['S', 'U', '', 'dottedLine'],
+    ]);
+    expect(graph.sequence?.hidden).toEqual([]);
+  });
+
+  it('枠の中のメッセージも順に読み、まだ出せないものを挙げる', () => {
+    const graph = graphOf(
+      chart('A->>+B: 1', 'loop x', '  B-xA: 2', 'end', 'Note over A,B: m', 'B-->>-A: 3'),
+    );
+    expect(graph.edges.map((e) => e.label)).toEqual(['1', '2', '3']);
+    expect(graph.sequence?.hidden).toEqual(['activation', 'block', 'arrow', 'note']);
+  });
+
+  it('誤りは、場所と理由を返す', () => {
+    const { problems } = mermaidParser.parse('sequenceDiagram\n  A->>B\n');
+    expect(problems[0]).toMatchObject({ severity: 'error', message: expect.stringMatching(/./) });
+  });
+});
+
+// @verifies SPEC-SEQ-003 SPEC-SEQ-006
+describe('IT-SQEDIT 参加者とメッセージを足し、文字を変える', () => {
+  it.each([
+    ['as の文字を変える', ['participant A as 旧', 'A->>B: x'], ['participant A as 新', 'A->>B: x']],
+    ['宣言に as を足す', ['actor A', 'A->>B: x'], ['actor A as 新', 'A->>B: x']],
+    [
+      '宣言がなければ、はじめに現れた行の次に足す',
+      ['B->>A: x', 'A->>B: y'],
+      ['B->>A: x', 'participant A as 新', 'A->>B: y'],
+    ],
+  ])('%s', (_name, before, after) => {
+    expect(attempt(chart(...before), rename('A', '新'))).toBe(chart(...after));
+  });
+
+  it.each([
+    ['変える', 'A->>B: 旧', '新; #1', 'A->>B: 新#59; #35;1'],
+    ['足す', 'A->>B:', '新', 'A->>B: 新'],
+    ['消す', 'A->>B: 旧', '', 'A->>B:'],
+    ['折り返しの指定は残す', 'A->>B: wrap: 旧', '新', 'A->>B: wrap: 新'],
+  ])('メッセージの文字を%s', (_name, before, label, after) => {
+    const source = chart(before);
+    const op = { kind: 'relabelEdge', edgeId: edgeId(source, 0), label } as const;
+    expect(attempt(source, op)).toBe(chart(after));
+  });
+
+  it('参加者と人を、右端に足す', () => {
+    const add = (shape: 'rectangle' | 'actor') =>
+      ({ kind: 'addNode', nodeId: 'N1', label: '新', shape }) as const;
+    const source = chart('A->>B: x');
+    expect(attempt(source, add('rectangle'))).toBe(chart('A->>B: x', 'participant N1 as 新'));
+    expect(attempt('sequenceDiagram\n', add('actor'))).toBe(chart('actor N1 as 新'));
+  });
+
+  it('メッセージを、最後に足す。自分自身にも送れる', () => {
+    const source = chart('A->>B: x', 'loop y', 'end');
+    expect(attempt(source, connect('B', 'A'))).toBe(
+      chart('A->>B: x', 'loop y', 'end', 'B->>A: 新しいメッセージ'),
+    );
+    expect(attempt(chart('participant A'), connect('A', 'A'))).toBe(
+      chart('participant A', 'A->>A: 新しいメッセージ'),
+    );
+  });
+
+  it.each([
+    ['空の名前', rename('A', ' ')],
+    ['位置', { kind: 'moveNode', nodeId: 'A', to: { x: 1, y: 1 } } as const],
+    ['参加者にない形', { kind: 'addNode', nodeId: 'N1', label: 'x', shape: 'circle' } as const],
+    ['本文にない相手', connect('A', 'Z')],
+  ])('%s は断る', (_name, op) => {
+    expect(attempt(chart('A->>B: x'), op)).toBeNull();
+  });
+});
+
+// @verifies SPEC-SEQ-004 SPEC-SEQ-006
+describe('IT-SQMOVE 順番を変える', () => {
+  it('メッセージを、上と下へ 1 つ動かす', () => {
+    const source = chart('A->>B: 1', '%% メモ', 'A->>B: 2', 'A->>B: 3');
+    expect(attempt(source, moveEdge(source, 1, -1))).toBe(
+      chart('A->>B: 2', 'A->>B: 1', '%% メモ', 'A->>B: 3'),
+    );
+    expect(attempt(source, moveEdge(source, 1, 1))).toBe(
+      chart('A->>B: 1', '%% メモ', 'A->>B: 3', 'A->>B: 2'),
+    );
+  });
+
+  it('参加者の並びが変わるときは、先に宣言を足して保つ', () => {
+    const source = chart('A->>B: 1', 'C->>A: 2');
+    expect(attempt(source, moveEdge(source, 1, -1))).toBe(
+      chart('participant A', 'participant B', 'participant C', 'C->>A: 2', 'A->>B: 1'),
+    );
+    expect(attempt(source, moveEdge(source, 0, 1))).toBe(
+      chart('participant A', 'participant B', 'participant C', 'C->>A: 2', 'A->>B: 1'),
+    );
+  });
+
+  it('loop などは、まとめて飛び越える', () => {
+    const source = chart('A->>B: 1', 'loop x', '  A->>B: 2', 'end');
+    expect(attempt(source, moveEdge(source, 0, 1))).toBe(
+      chart('loop x', '  A->>B: 2', 'end', 'A->>B: 1'),
+    );
+  });
+
+  it.each([
+    ['先頭より上', chart('A->>B: 1', 'A->>B: 2'), 0, -1],
+    ['枠の外', chart('A->>B: 1', 'loop x', '  A->>B: 2', 'end'), 1, -1],
+    ['活性の始まりより前', chart('A->>+B: 1', 'B-->>-A: 2'), 1, -1],
+  ] as const)('%s へは動かさない', (_name, source, index, by) => {
+    expect(attempt(source, moveEdge(source, index, by))).toBeNull();
+  });
+
+  it('宣言が並んでいれば、行を入れ替える', () => {
+    const source = chart('participant A as 甲', 'actor B', '%% メモ', 'participant C', 'A->>C: x');
+    expect(attempt(source, moveNode('C', 0))).toBe(
+      chart('participant C', 'participant A as 甲', '%% メモ', 'actor B', 'A->>C: x'),
+    );
+  });
+
+  it('宣言がなければ、先頭に足す。後ろの宣言は先頭に移す', () => {
+    const source = chart('%% メモ', 'A->>B: x', 'participant B as 乙');
+    expect(attempt(source, moveNode('B', 0))).toBe(
+      chart('%% メモ', 'participant B as 乙', 'participant A', 'A->>B: x'),
+    );
+  });
+});
+
+// @verifies SPEC-SEQ-005 SPEC-SEQ-006
+describe('IT-SQDELETE 参加者とメッセージを消す', () => {
+  it.each([
+    [
+      '宣言・メッセージ・メモも消す',
+      ['participant A as 甲', 'B->>A: 1', 'B->>C: 2', 'Note left of A: m'],
+      ['B->>C: 2'],
+    ],
+    ['ほかに書かれていない相手は残す', ['A->>B: 1', '%% メモ'], ['participant B', '%% メモ']],
+    [
+      '2 人にかかるメモは、残る人に付ける',
+      ['C->>B: 1', 'Note over A,B: m'],
+      ['C->>B: 1', 'Note over B: m'],
+    ],
+  ])('参加者を消す: %s', (_name, before, after) => {
+    expect(attempt(chart(...before), removeNode('A'))).toBe(chart(...after));
+  });
+
+  it('メッセージを消しても、参加者とその並びは残る', () => {
+    const source = chart('A->>B: 1', 'B->>C: 2');
+    expect(attempt(source, removeEdges(source, 0))).toBe(
+      chart('participant A', 'participant B', 'B->>C: 2'),
+    );
+    expect(attempt(source, removeEdges(source, 1))).toBe(chart('A->>B: 1', 'participant C'));
+  });
+
+  it('活性の始まりだけを消すことはできず、終わりと一緒なら消せる', () => {
+    const source = chart('participant A', 'participant B', 'A->>+B: 1', 'B-->>-A: 2');
+    expect(attempt(source, removeEdges(source, 0))).toBeNull();
+    expect(attempt(source, removeEdges(source, 1))).toBeNull();
+    expect(attempt(source, removeEdges(source, 0, 1))).toBe(
+      chart('participant A', 'participant B'),
+    );
+  });
+});
+
+// @verifies SPEC-SEQ-006
+describe('IT-SQANY どんな図でも、操作したところだけが変わる', () => {
+  const id = fc.constantFrom('A', 'B', 'C', 'D');
+  const label = fc.oneof(
+    fc.string({ unit: 'grapheme', maxLength: 8 }),
+    fc.string({ unit: fc.constantFrom(...'a;:#&<>"`%$\\n {}()[]*-+|\n'), maxLength: 10 }),
+    fc.constantFrom('end', '->>', 'wrap:', 'nowrap: x', 'as', 'a as b', '%%{', '#quot;', '@{a}'),
+  );
+  const message = (arrows: string[]) =>
+    fc
+      .tuple(id, fc.constantFrom(...arrows), id, fc.constantFrom('x', '待つ', ''))
+      .map(([a, arrow, b, t]) => `${a}${arrow}${b}: ${t}`.trim());
+  const simple = message(['->>', '-->>', '->', '-x']);
+  const line = fc.oneof(
+    { weight: 6, arbitrary: simple },
+    fc.tuple(id, fc.constantFrom('', ' as 甲')).map(([a, t]) => `participant ${a}${t}`),
+    id.map((a) => `actor ${a} as 人`),
+    fc.tuple(id, id).map(([a, b]) => `Note over ${a},${b}: m`),
+    id.map((a) => `Note left of ${a}: m`),
+    fc.constantFrom('%% コメント', '', 'autonumber', 'title 題'),
+    fc.tuple(id, id).map(([a, b]) => `${a}->>+${b}: s\n  ${b}-->>-${a}: e`),
+    id.map((a) => `activate ${a}\n  deactivate ${a}`),
+    fc.tuple(simple, simple).map(([a, b]) => `alt x\n    ${a}\n  else y\n    ${b}\n  end`),
+    simple.map((a) => `loop x\n    ${a}\n  end`),
+  );
+  const source = fc
+    .tuple(fc.array(line, { minLength: 1, maxLength: 8 }), fc.constantFrom('\n', '\r\n'))
+    .map(([lines, eol]) => chart(...lines).replaceAll('\n', eol));
+
+  it('書き換えた本文を読み直すと、操作で決まる図と一致する', async () => {
+    let accepted = 0;
+    let refused = 0;
+    await fc.assert(
+      fc.property(source, fc.nat(), fc.nat(), fc.nat(7), label, (text, n, m, kind, written) => {
+        const before = mermaidParser.parse(text);
+        fc.pre(!hasErrors(before));
+        const { graph } = before;
+        const node = graph.nodes[n % graph.nodes.length];
+        const other = graph.nodes[m % graph.nodes.length];
+        const edge = graph.edges[n % graph.edges.length];
+        if (!node || !other) return;
+        const ops: (GraphOperation | null)[] = [
+          rename(node.id, written),
+          { kind: 'addNode', nodeId: 'N1', label: written, shape: 'rectangle' },
+          connect(node.id, other.id),
+          edge ? { kind: 'relabelEdge', edgeId: edge.id, label: written } : null,
+          removeNode(node.id),
+          edge ? { kind: 'remove', nodeIds: [], edgeIds: [edge.id] } : null,
+          edge ? { kind: 'moveMessage', edgeId: edge.id, by: m % 2 ? 1 : -1 } : null,
+          moveNode(node.id, m % graph.nodes.length),
+        ];
+        const op = ops[kind];
+        if (!op) return;
+        const plan = planEdit(text, graph, op);
+        if (!plan.ok) return;
+        const result = applyEdits(text, plan.edits);
+        const after = mermaidParser.parse(result);
+        if (hasErrors(after) || !isExpectedSequenceEdit(graph, after.graph, op)) {
+          refused++;
+          // 活性の始まりと終わりの片方だけを動かす操作は、読み直した後で断る
+          if (/activate|[+]/.test(text) && kind >= 4) return;
+          throw new Error(`${JSON.stringify(op)}\n${text}\n=>\n${result}`);
+        }
+        accepted++;
+        expect(result.match(/%% コメント/g)).toEqual(text.match(/%% コメント/g));
+        expect(result.replaceAll('\r\n', '').includes('\n')).toBe(
+          text.replaceAll('\r\n', '').includes('\n'),
+        );
+      }),
+      { numRuns: 2000 },
+    );
+    expect(refused / accepted).toBeLessThan(0.2);
+  });
+});

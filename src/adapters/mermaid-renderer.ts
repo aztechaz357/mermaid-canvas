@@ -2,13 +2,14 @@ import type { DiagramRenderer } from '../application/diagram-renderer.ts';
 
 /** 描画の部品は大きいので、はじめて使うときに読み込む。 */
 async function load() {
-  const [{ createMermaid }, { flowchart }, { state }] = await Promise.all([
+  const [{ createMermaid }, { flowchart }, { sequence }, { state }] = await Promise.all([
     import('@mermaid-js/mermaid-base'),
     import('@mermaid-js/diagram-flowchart'),
+    import('@mermaid-js/diagram-sequence'),
     import('@mermaid-js/diagram-state'),
   ]);
   const mermaid = createMermaid();
-  await mermaid.registerPlugins([flowchart, state]);
+  await mermaid.registerPlugins([flowchart, sequence, state]);
   return mermaid;
 }
 
@@ -23,7 +24,7 @@ function getMermaid() {
   return loading;
 }
 
-// @trace SPEC-EXPORT-004 SPEC-EXPORT-006 SPEC-STATE-008
+// @trace SPEC-EXPORT-004 SPEC-EXPORT-006 SPEC-STATE-008 SPEC-SEQ-008
 export const mermaidRenderer: DiagramRenderer = {
   async render(source) {
     const mermaid = await getMermaid();

@@ -1,7 +1,7 @@
 import type { FlowEdge, FlowGraph, FlowNode, Point } from '../domain/graph.ts';
-import { centerOf, cylinderPath } from './geometry.ts';
+import { ACTOR_HEIGHT, actorPath, centerOf, cylinderPath } from './geometry.ts';
 import type { Box, EdgeRoute, GraphLayout, Size } from './layout-engine.ts';
-import { middleOf, routePath } from './route-path.ts';
+import { lineStyle, middleOf, routePath } from './route-path.ts';
 import { textLines } from './text-lines.ts';
 
 export type SvgStyle = {
@@ -17,6 +17,7 @@ const EDGE_FONT = 13;
 // 画面の配色（app.css）と同じもの
 const INK = '#1f2430';
 const LINE = '#555d70';
+const LIFELINE = '#a9b0c0';
 const SHAPE = `fill="#eef0fb" stroke="#4a5bb0" stroke-width="${BORDER}"`;
 
 /** XML に書けない文字を除き、記号を置き換える。 */
@@ -64,6 +65,7 @@ function writeShape({ x, y, width, height }: Box, shape: FlowNode['shape']): str
   if (shape === 'bar') {
     return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="2" fill="${INK}"/>`;
   }
+  if (shape === 'actor') return `<path d="${actorPath(inner)}" ${SHAPE}/>`;
   if (shape === 'cylinder') return `<path d="${cylinderPath(inner)}" ${SHAPE}/>`;
   const rect = `x="${inner.x}" y="${inner.y}" width="${inner.width}" height="${inner.height}"`;
   const extra = { rectangle: '', rounded: ' rx="11.25"', other: ' stroke-dasharray="4 3"' }[shape];
@@ -75,8 +77,10 @@ function labelBox(center: Point, { width, height }: Size): Box {
 }
 
 function writeEdge(edge: FlowEdge, route: EdgeRoute, label: Box | null): string {
-  const dash = edge.kind === 'other' ? ' stroke-dasharray="4 4"' : '';
-  const line = `<path d="${routePath(route.points)}" fill="none" stroke="${LINE}"${dash} marker-end="url(#arrow)"/>`;
+  const style = lineStyle(edge.kind);
+  const dash = style.dash ? ' stroke-dasharray="4 4"' : '';
+  const head = style.head ? ' marker-end="url(#arrow)"' : '';
+  const line = `<path d="${routePath(route.points)}" fill="none" stroke="${LINE}"${dash}${head}/>`;
   if (!label) return line;
   const { x, y, width, height } = label;
   const back = `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#fff"/>`;
@@ -88,6 +92,10 @@ function writeEdge(edge: FlowEdge, route: EdgeRoute, label: Box | null): string 
 export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): SvgImage {
   const covered: Box[] = [];
   const parts: string[] = [];
+  for (const { x, top, bottom } of layout.sequence?.lifelines ?? []) {
+    covered.push({ x, y: top, width: 0, height: bottom - top });
+    parts.push(`<line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}" stroke="${LIFELINE}"/>`);
+  }
   for (const edge of graph.edges) {
     const route = layout.edges.get(edge.id);
     if (!route) continue;
@@ -101,7 +109,10 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     const box = layout.nodes.get(id);
     if (!box) continue;
     covered.push(box);
-    parts.push(writeShape(box, shape) + writeText(label, centerOf(box), NODE_FONT));
+    // 人の名前は、絵の下に書く
+    const drop = shape === 'actor' ? ACTOR_HEIGHT : 0;
+    const place = { ...box, y: box.y + drop, height: box.height - drop };
+    parts.push(writeShape(box, shape) + writeText(label, centerOf(place), NODE_FONT));
   }
   if (covered.length === 0) covered.push({ x: 0, y: 0, width: 0, height: 0 });
 

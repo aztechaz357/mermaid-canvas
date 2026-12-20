@@ -13,13 +13,37 @@ How to publish the VS Code extension on the Marketplace. Publishing is done by t
 ## Once, before the first release
 
 1. Sign in to the [Marketplace management page](https://marketplace.visualstudio.com/manage) with a Microsoft account and create a publisher. Its ID must match `publisher` in `extension/package.json`.
+2. Open **Trusted Publishing** of the publisher and create a policy with the values below. It lets GitHub Actions of this repository publish without an access token.
+
+| Field | Value |
+|---|---|
+| Policy name | Any name, such as `mermaid-canvas` |
+| Repository owner | `aztechaz357` |
+| Repository | `mermaid-canvas` |
+| Workflow | `release.yml` |
+| Environment | Leave empty |
 
 ## Every release
 
 1. Raise the version and write the changelog in a PR, and merge it.
 2. Build the package with `npm run package`, install it with `code --install-extension mermaid-canvas.vsix`, and try it.
-3. Upload `mermaid-canvas.vsix` on the management page. No access token is needed this way.
-4. After the Marketplace finishes checking it, install it from VS Code and make sure it works.
-5. Add the tag `v` + version to the released commit.
+3. Add the tag `v` + version to the commit in main, and push it. **This publishes the extension.**
+
+```powershell
+git tag v0.2.0 origin/main
+```
+
+```powershell
+git push origin v0.2.0
+```
+
+4. [Release in GitHub Actions](https://github.com/aztechaz357/mermaid-canvas/actions/workflows/release.yml) runs the tests, publishes the package on the Marketplace and adds it to GitHub Releases.
+5. After the Marketplace finishes checking it, install it from VS Code and make sure it works.
 
 If the screen has changed, rebuild the images with `npm run images`.
+
+## When it stops
+
+- Nothing is published if the tag differs from the version, a changelog lacks the version, the commit is not in main, or a test fails. Fix it in a PR, and add the tag again to the new commit.
+- If only the publishing step failed, fix the policy and run the failed jobs again in GitHub Actions. A version that is already published is skipped.
+- To publish without GitHub Actions, upload `mermaid-canvas.vsix` on the management page.

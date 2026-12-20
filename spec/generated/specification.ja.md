@@ -161,3 +161,5 @@
 | **SPEC-ARCH-003** | 要求仕様書・設計書・テスト仕様書・マトリクス・カバレッジを、1 つのサイトからたどれる | [REQ-ARCH-02](requirements-spec.ja.md#arch) | 機能 | UT 1 | ✅ 実装済 |
 | **SPEC-ARCH-004** | 拡張機能は MIT ライセンスで公開し、配るファイルに、その文と、同梱したライブラリのライセンスの文を入れる | [REQ-ARCH-03](requirements-spec.ja.md#arch) | 制約 | ST 1、SA 1 | ✅ 実装済 |
 | **SPEC-ARCH-005** | 説明に、アイコン・画面の画像・探すための語と、今の版の変更履歴をそろえる | [REQ-ARCH-03](requirements-spec.ja.md#arch) | 制約 | SA 1 | ✅ 実装済 |
+| **SPEC-ARCH-006** | 版のタグを push すると、検査した配布ファイルを Marketplace と GitHub Releases に出す。アクセス用の鍵は預けず、公開できる権限は公開する処理だけに渡す | [REQ-ARCH-04](requirements-spec.ja.md#arch) | 制約 | SA 1 | ✅ 実装済 |
+| **SPEC-ARCH-007** | タグと版の番号が違う、変更履歴にその版がない、main にないコミットのどれかなら、公開せずに止まる | [REQ-ARCH-04](requirements-spec.ja.md#arch) | 機能 | SA 2 | ✅ 実装済 |

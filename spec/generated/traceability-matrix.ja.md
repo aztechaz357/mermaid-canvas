@@ -13,9 +13,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 90 | 90 |
-| 実装済みの仕様 → 実装（制約を除く） | 84 | 84 |
-| テスト → 仕様 | 161 | 161 |
+| 実装済みの仕様 → テスト | 92 | 92 |
+| 実装済みの仕様 → 実装（制約を除く） | 85 | 85 |
+| テスト → 仕様 | 163 | 163 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -164,6 +164,8 @@
 | [REQ-ARCH-02](requirements-spec.ja.md#arch) | <a id="spec-arch-003"></a>**SPEC-ARCH-003** 要求仕様書・設計書・テスト仕様書・マトリクス・カバレッジを、1 つのサイトからたどれる | [renderPage](../../spec/tools/pages.ts) | [UT-PAGE](../../tests/trace/pages.test.ts) | ✅ |
 | [REQ-ARCH-03](requirements-spec.ja.md#arch) | <a id="spec-arch-004"></a>**SPEC-ARCH-004** 拡張機能は MIT ライセンスで公開し、配るファイルに、その文と、同梱したライブラリのライセンスの文を入れる | — | [SA-PACKAGE](../../tests/static/package.test.ts)<br>[ST-VSCODE-18](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-ARCH-03](requirements-spec.ja.md#arch) | <a id="spec-arch-005"></a>**SPEC-ARCH-005** 説明に、アイコン・画面の画像・探すための語と、今の版の変更履歴をそろえる | — | [SA-PACKAGE](../../tests/static/package.test.ts) | ✅ |
+| [REQ-ARCH-04](requirements-spec.ja.md#arch) | <a id="spec-arch-006"></a>**SPEC-ARCH-006** 版のタグを push すると、検査した配布ファイルを Marketplace と GitHub Releases に出す。アクセス用の鍵は預けず、公開できる権限は公開する処理だけに渡す | — | [SA-RELEASE](../../tests/static/release.test.ts) | ✅ |
+| [REQ-ARCH-04](requirements-spec.ja.md#arch) | <a id="spec-arch-007"></a>**SPEC-ARCH-007** タグと版の番号が違う、変更履歴にその版がない、main にないコミットのどれかなら、公開せずに止まる | [releaseNotes](../../spec/tools/release.ts) | [SA-NOTES](../../tests/static/release.test.ts)<br>[SA-RELEASE](../../tests/static/release.test.ts) | ✅ |
 
 ## 3. 仕様 × モジュール（XDDP 形式）
 
@@ -261,6 +263,8 @@
 | [SPEC-ARCH-003](#spec-arch-003) |  |  |  |  |  | ●1 | ○1 |  |  |  |
 | [SPEC-ARCH-004](#spec-arch-004) |  |  |  |  |  |  |  |  | ○1 | ○1 |
 | [SPEC-ARCH-005](#spec-arch-005) |  |  |  |  |  |  |  |  |  | ○1 |
+| [SPEC-ARCH-006](#spec-arch-006) |  |  |  |  |  |  |  |  |  | ○1 |
+| [SPEC-ARCH-007](#spec-arch-007) |  |  |  |  |  | ●1 |  |  |  | ○2 |
 
 ## 4. 実装 → 仕様
 
@@ -270,6 +274,7 @@
 |---|---|
 | [spec/tools/languages.ts](../../spec/tools/languages.ts) | [SPEC-LANG-005](#spec-lang-005) |
 | [spec/tools/pages.ts](../../spec/tools/pages.ts) | [SPEC-ARCH-003](#spec-arch-003)、[SPEC-LANG-004](#spec-lang-004) |
+| [spec/tools/release.ts](../../spec/tools/release.ts) | [SPEC-ARCH-007](#spec-arch-007) |
 | [spec/tools/trace.ts](../../spec/tools/trace.ts) | [SPEC-ARCH-002](#spec-arch-002) |
 | [src/adapters/browser-files.ts](../../src/adapters/browser-files.ts) | [SPEC-FILE-001](#spec-file-001)、[SPEC-FILE-003](#spec-file-003)、[SPEC-FILE-005](#spec-file-005)、[SPEC-FILE-006](#spec-file-006) |
 | [src/adapters/dagre-layout.ts](../../src/adapters/dagre-layout.ts) | [SPEC-VIEW-006](#spec-view-006)、[SPEC-VIEW-007](#spec-view-007) |

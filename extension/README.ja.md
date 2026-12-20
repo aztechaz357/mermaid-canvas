@@ -29,6 +29,6 @@ Mermaid のフローチャート・状態遷移図・シーケンス図を、コ
 
 ## 通信とライセンス
 
-ネットワークがなくても動き、外部には何も送りません。同梱しているライブラリのライセンスは、拡張機能の `dist/licenses.md` にあります。
+ネットワークがなくても動き、外部には何も送りません。[MIT ライセンス](https://github.com/aztechaz357/mermaid-canvas/blob/main/LICENSE)で公開しています。同梱しているライブラリのライセンスは、拡張機能の `dist/licenses.md` にあります。
 
 不具合と要望は [Issue](https://github.com/aztechaz357/mermaid-canvas/issues) へ、変更点は[変更履歴](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)にあります。

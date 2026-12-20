@@ -12,8 +12,7 @@ VS Code の拡張機能を、Marketplace に公開する手順。公開はリポ
 
 ## はじめて公開する前に 1 度だけ
 
-1. ライセンスを決め、`extension/LICENSE` とリポジトリのいちばん上に置く。
-2. Microsoft のアカウントで [Marketplace の管理画面](https://marketplace.visualstudio.com/manage)に入り、発行者（publisher）を作る。ID は `extension/package.json` の `publisher` と同じにする。
+1. Microsoft のアカウントで [Marketplace の管理画面](https://marketplace.visualstudio.com/manage)に入り、発行者（publisher）を作る。ID は `extension/package.json` の `publisher` と同じにする。
 
 ## 公開するたびに
 

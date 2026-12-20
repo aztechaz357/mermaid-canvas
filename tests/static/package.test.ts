@@ -5,7 +5,7 @@ import { hasJapanese } from '../../spec/tools/languages.ts';
 const read = (file: string) => readFileSync(`extension/${file}`, 'utf8');
 const manifest = JSON.parse(read('package.json'));
 
-// @verifies SPEC-ARCH-005
+// @verifies SPEC-ARCH-004 SPEC-ARCH-005
 describe('SA-PACKAGE Marketplace に出すもの', () => {
   it('アイコンは、正方形で 128 px 以上の PNG', () => {
     const icon = readFileSync(`extension/${manifest.icon}`);
@@ -37,6 +37,14 @@ describe('SA-PACKAGE Marketplace に出すもの', () => {
     expect(manifest.keywords).toContain('mermaid');
     expect(manifest.bugs.url).toMatch(/\/issues$/);
     expect(hasJapanese(read('README.md') + read('CHANGELOG.md'))).toBe(false);
+  });
+
+  it('MIT ライセンスの文が、リポジトリと配るファイルの両方にある', () => {
+    const license = read('LICENSE');
+    expect(license).toMatch(/^MIT License\n\nCopyright \(c\) \d{4} aztechaz357\n/);
+    expect(readFileSync('LICENSE', 'utf8')).toBe(license);
+    expect(manifest.license).toBe('MIT');
+    expect(manifest.files).toContain('LICENSE');
   });
 
   it('配るファイルに、変更履歴とアイコンと日本語の文言を含める', () => {

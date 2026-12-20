@@ -12,8 +12,7 @@ How to publish the VS Code extension on the Marketplace. Publishing is done by t
 
 ## Once, before the first release
 
-1. Decide the license, and put it in `extension/LICENSE` and in the root of the repository.
-2. Sign in to the [Marketplace management page](https://marketplace.visualstudio.com/manage) with a Microsoft account and create a publisher. Its ID must match `publisher` in `extension/package.json`.
+1. Sign in to the [Marketplace management page](https://marketplace.visualstudio.com/manage) with a Microsoft account and create a publisher. Its ID must match `publisher` in `extension/package.json`.
 
 ## Every release
 

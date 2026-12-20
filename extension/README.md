@@ -29,6 +29,6 @@ Flowcharts, state diagrams and sequence diagrams are supported, and data flow di
 
 ## Privacy and licenses
 
-The extension works without a network connection and sends nothing outside. The licenses of the libraries it includes are in `dist/licenses.md` of the extension.
+The extension works without a network connection and sends nothing outside. It is released under the [MIT License](https://github.com/aztechaz357/mermaid-canvas/blob/main/LICENSE). The licenses of the libraries it includes are in `dist/licenses.md` of the extension.
 
 Report problems and requests in [Issues](https://github.com/aztechaz357/mermaid-canvas/issues). Changes are in the [changelog](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md).

@@ -364,5 +364,5 @@ Constraints that keep the code easy to change.
 |---|---|---|---|
 | **Requirement** | **REQ-ARCH-03** | **The extension can be distributed on the Marketplace** | ✅ Implemented |
 | Reason |  | So that people can find and install it from VS Code without building it themselves |  |
-| Specification | SPEC-ARCH-004 | The distributed file includes the license texts of the libraries in it | Constraint |
+| Specification | SPEC-ARCH-004 | The extension is released under the MIT License, and the distributed file includes its license text and those of the libraries in it | Constraint |
 | Specification | SPEC-ARCH-005 | The listing has an icon, a screenshot, search keywords and a changelog for the current version | Constraint |

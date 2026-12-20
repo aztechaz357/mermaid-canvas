@@ -158,5 +158,5 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-ARCH-001** | Layers depend on each other only in the directions given in section 6.2 of the architecture document | [REQ-ARCH-01](requirements-spec.md#arch) | Constraint | SA 1 | ✅ Implemented |
 | **SPEC-ARCH-002** | Missing or inconsistent links are found and make the check fail | [REQ-ARCH-02](requirements-spec.md#arch) | Functional | UT 2 | ✅ Implemented |
 | **SPEC-ARCH-003** | Requirements, design documents, test cases, the matrix and coverage can all be reached from one site | [REQ-ARCH-02](requirements-spec.md#arch) | Functional | UT 1 | ✅ Implemented |
-| **SPEC-ARCH-004** | The distributed file includes the license texts of the libraries in it | [REQ-ARCH-03](requirements-spec.md#arch) | Constraint | ST 1 | ✅ Implemented |
+| **SPEC-ARCH-004** | The extension is released under the MIT License, and the distributed file includes its license text and those of the libraries in it | [REQ-ARCH-03](requirements-spec.md#arch) | Constraint | ST 1, SA 1 | ✅ Implemented |
 | **SPEC-ARCH-005** | The listing has an icon, a screenshot, search keywords and a changelog for the current version | [REQ-ARCH-03](requirements-spec.md#arch) | Constraint | SA 1 | ✅ Implemented |

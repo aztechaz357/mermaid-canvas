@@ -130,3 +130,7 @@ just all
 | `just dev` | Starts the development server (`npm run dev` without `just`) |
 
 Each issue is one change that can be verified, and a failing test comes first. Name branches `feat/…` and put `Closes #number` in the pull request.
+
+## License
+
+[MIT](LICENSE)

@@ -48,8 +48,8 @@ requirements:
     specs:
       - id: SPEC-ARCH-004
         text:
-          en: The distributed file includes the license texts of the libraries in it
-          ja: 配るファイルに、同梱したライブラリのライセンスの文を入れる
+          en: The extension is released under the MIT License, and the distributed file includes its license text and those of the libraries in it
+          ja: 拡張機能は MIT ライセンスで公開し、配るファイルに、その文と、同梱したライブラリのライセンスの文を入れる
         kind: constraint
       - id: SPEC-ARCH-005
         text:

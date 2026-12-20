@@ -4,6 +4,7 @@
   "description": "%description%",
   "version": "0.1.0",
   "publisher": "aztechaz357",
+  "license": "MIT",
   "preview": true,
   "pricing": "Free",
   "icon": "icon.png",
@@ -41,6 +42,7 @@
   "files": [
     "dist",
     "icon.png",
+    "LICENSE",
     "CHANGELOG.md",
     "CHANGELOG.ja.md",
     "package.nls.json",

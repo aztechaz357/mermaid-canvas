@@ -43,6 +43,7 @@ import type {
 } from '../application/layout-engine.ts';
 import { placeNodes, positionsOf } from '../application/placement.ts';
 import { ARROW_HEAD, endMarks, lineStyle, middleOf, routePath } from '../application/route-path.ts';
+import { NUMBER_RADIUS, numberFont } from '../application/sequence-number.ts';
 import { textLines } from '../application/text-lines.ts';
 import { type RelationType, relationOf, reversed } from '../domain/class-edit.ts';
 import {
@@ -87,6 +88,8 @@ type RoutedEdge = Edge<
     labelSize: Size | undefined;
     hasBorder: boolean;
     marks: ReturnType<typeof endMarks>;
+    /** シーケンス図の番号と、その丸の中心 */
+    number: { readonly text: string; readonly at: Point } | undefined;
     /** 多重度 */
     ends: readonly { readonly side: string; readonly text: string; readonly at: Point }[];
   },
@@ -272,7 +275,7 @@ function LifelinesView({ data }: NodeProps<LifelinesNode>) {
 function RoutedEdgeView({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
   const { target, commit, cancel } = useContext(LabelEditingContext);
   if (!data) return null;
-  const { path, label, anchor, labelSize, hasBorder, marks, ends } = data;
+  const { path, label, anchor, labelSize, hasBorder, marks, ends, number } = data;
   const isEditing = target?.kind === 'edge' && target.id === id;
   return (
     <>
@@ -282,6 +285,18 @@ function RoutedEdgeView({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
         {...(markerEnd ? { markerEnd } : {})}
         {...(style ? { style } : {})}
       />
+      {number && (
+        <g className="sequence-number">
+          <circle cx={number.at.x} cy={number.at.y} r={NUMBER_RADIUS} />
+          <text
+            x={number.at.x}
+            y={number.at.y + numberFont(number.text) * 0.35}
+            fontSize={numberFont(number.text)}
+          >
+            {number.text}
+          </text>
+        </g>
+      )}
       {marks.map((m) => (
         <path key={m.path} className={m.hollow ? 'mark hollow' : 'mark'} d={m.path} />
       ))}
@@ -400,6 +415,7 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
     if (!route) return [];
     const { dash, head } = lineStyle(e.kind);
     const { relation } = e;
+    const [start] = route.points;
     const ends = [
       { side: 'start', text: relation?.startText, at: route.startLabel },
       { side: 'end', text: relation?.endText, at: route.endLabel },
@@ -414,6 +430,7 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
           path: routePath(route, head, relation),
           marks: relation ? endMarks(route, relation) : [],
           ends,
+          number: e.number && start ? { text: e.number, at: start } : undefined,
           label: e.label,
           labelSize: sizes.edgeLabels.get(e.id),
           hasBorder: !graph.sequence,

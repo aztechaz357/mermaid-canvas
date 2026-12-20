@@ -335,6 +335,7 @@ Participants are nodes and messages are arrows in the same graph model (`FlowGra
 - Messages move one step at a time within the same frame. If the neighbor is a frame such as `loop`, it is jumped over as a whole. Messages do not move in or out of a frame, because that changes the meaning.
 - Reordering participants swaps the declaration lines when all are declared. If any is not, all are declared together at the top.
 - The check compares the order of participants, and the order of statements including frames, notes and activations, with what the operation should produce. For activations it also checks that the difference between starts and ends of each participant does not change.
+- Numbers of `autonumber` are worked out while reading, counted as Mermaid does, and kept in `number` of the arrow. Counting goes on while they are hidden. The layout widens the rows so that the circles do not overlap.
 - The vertical lines are drawn as a node the size of the whole diagram that cannot be clicked. React Flow decides the visible range from nodes alone, so this makes the whole diagram fit.
 
 ### 6.18 Class diagrams

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mermaidParser } from '../adapters/mermaid-parser.ts';
 import { toSvg } from './diagram-svg.ts';
 import { layoutSequence } from './sequence-layout.ts';
+import { NUMBER_RADIUS, numberFont } from './sequence-number.ts';
 
 const layoutOf = (...lines: string[]) => {
   const { graph } = mermaidParser.parse(`sequenceDiagram\n${lines.join('\n')}\n`);
@@ -65,5 +66,39 @@ describe('UT-SQLAYOUT シーケンス図の配置', () => {
     expect(svg.match(/<line /g)).toHaveLength(3);
     expect(svg.match(/marker-end/g)).toHaveLength(4);
     expect(svg.match(/fill="none"[^>]*stroke-dasharray/g)).toHaveLength(1);
+  });
+});
+
+// @verifies SPEC-SEQ-009
+describe('UT-SQNUM 番号の丸', () => {
+  const { graph, sizes, layout } = layoutOf(
+    'autonumber 98',
+    'A->>B:',
+    'A->>B:',
+    'A->>A:',
+    'A->>A: 長い文字',
+    'B->>A: 文字',
+    'A->>B:',
+  );
+  const starts = graph.edges.map((e) => layout.edges.get(e.id)?.points[0] ?? { x: 0, y: 0 });
+
+  it('続けて送っても、丸どうしと、参加者の箱に重ならない', () => {
+    expect(starts[0]?.y).toBeGreaterThanOrEqual(40 + NUMBER_RADIUS);
+    starts.slice(1).forEach((p, i) => {
+      expect(p.y - (starts[i]?.y ?? 0)).toBeGreaterThan(NUMBER_RADIUS * 2);
+    });
+  });
+
+  it('SVG に、丸と番号を描き、画像の中に収める', () => {
+    const { svg } = toSvg(graph, layout, { fontFamily: 'x', edgeLabels: sizes.edgeLabels });
+    expect(svg.match(/<circle /g)).toHaveLength(6);
+    expect(svg).toContain('>98<');
+    expect(svg).toContain('>103<');
+  });
+
+  it('桁が多いほど、文字を小さくする', () => {
+    const texts = ['7', '123', '1000.25'].map(numberFont);
+    expect(texts).toEqual([...texts].sort((a, b) => b - a));
+    expect(new Set(texts).size).toBe(3);
   });
 });

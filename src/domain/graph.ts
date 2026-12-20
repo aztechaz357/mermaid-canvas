@@ -124,6 +124,8 @@ export type FlowEdge = {
   readonly arrowRange: Range;
   /** `--->` のように長く書いて、離す段の数。書かなければ 1 段 */
   readonly length?: number;
+  /** シーケンス図で `autonumber` を書いたときだけある、メッセージの番号 */
+  readonly number?: string;
   /** クラス図のときだけある。`startText` と `endText` は多重度で、なければ空 */
   readonly relation?: Relation & { readonly startText: string; readonly endText: string };
 };
@@ -265,7 +267,7 @@ export type SequenceStatement = {
 
 /** シーケンス図の、まだ図にそのまま出せないもの。 */
 export type SequenceFeature =
-  'activation' | 'arrow' | 'block' | 'box' | 'lifetime' | 'note' | 'number' | 'title';
+  'activation' | 'arrow' | 'block' | 'box' | 'lifetime' | 'note' | 'title';
 
 /** シーケンス図だけにあるもの。参加者はノード、メッセージは矢印として持つ。 */
 export type SequenceDetails = {

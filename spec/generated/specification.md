@@ -142,6 +142,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-SEQ-004** | Messages can be moved up and down, and participants left and right, from the diagram | [REQ-SEQ-01](requirements-spec.md#seq) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-SEQ-005** | Deleting a participant also deletes its messages. Deleting a message keeps the participants and their order | [REQ-SEQ-01](requirements-spec.md#seq) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-SEQ-008** | The diagram can be checked by drawing it with the real Mermaid | [REQ-SEQ-01](requirements-spec.md#seq) | Functional | ST 1 | ✅ Implemented |
+| **SPEC-SEQ-009** | Message numbers set with autonumber are shown at the start of each line and counted as Mermaid does | [REQ-SEQ-01](requirements-spec.md#seq) | Functional | UT 1, IT 1, ST 1 | ✅ Implemented |
 | **SPEC-SEQ-006** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-SEQ-02](requirements-spec.md#seq) | Functional | IT 4, ST 1 | ✅ Implemented |
 | **SPEC-SEQ-007** | A notice appears if there is something that cannot be shown yet, such as frames like loop, and notes | [REQ-SEQ-02](requirements-spec.md#seq) | Functional | ST 1 | ✅ Implemented |
 

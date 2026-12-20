@@ -6,6 +6,7 @@
 
 - Class diagrams (`classDiagram`) are supported, with attributes and methods, kinds of lines, multiplicities and namespace frames
 - Classes can be added and connected, and the kind and direction of lines changed, from the diagram
+- Sequence diagrams show the numbers of `autonumber`
 
 ## 0.3.0
 

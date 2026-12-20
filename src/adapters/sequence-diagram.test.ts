@@ -5,6 +5,7 @@ import { isExpectedSequenceEdit } from '../application/sequence-edit-check.ts';
 import { type GraphOperation, planEdit } from '../domain/plan-edit.ts';
 import { applyEdits } from '../domain/text-edit.ts';
 import { mermaidParser } from './mermaid-parser.ts';
+import { mermaidRenderer } from './mermaid-renderer.ts';
 
 const chart = (...lines: string[]) =>
   ['sequenceDiagram', ...lines.map((l) => `  ${l}`), ''].join('\n');
@@ -282,5 +283,60 @@ describe('IT-SQANY どんな図でも、操作したところだけが変わる'
       { numRuns: 2000 },
     );
     expect(refused / accepted).toBeLessThan(0.2);
+  });
+});
+
+// @verifies SPEC-SEQ-009
+describe('IT-SQNUM メッセージの番号', () => {
+  const numbers = (source: string) => graphOf(source).edges.map((e) => e.number ?? '');
+
+  it.each([
+    [
+      ['A->>B: 1', 'B->>A: 2'],
+      ['', ''],
+    ],
+    [
+      ['autonumber', 'A->>B: 1', 'loop x', '  B->>B: 2', 'end', 'B->>A: 3'],
+      ['1', '2', '3'],
+    ],
+    [
+      ['autonumber 10 5', 'A->>B: 1', 'B->>A: 2'],
+      ['10', '15'],
+    ],
+    [
+      ['autonumber 1.5 0.1', 'A->>B: 1', 'B->>A: 2'],
+      ['1.5', '1.6'],
+    ],
+    [
+      [
+        'A->>B: 1',
+        'autonumber',
+        'B->>A: 2',
+        'autonumber off',
+        'A->>B: 3',
+        'autonumber',
+        'A->>B: 4',
+      ],
+      ['', '2', '', '4'],
+    ],
+    [
+      ['autonumber 10 5', 'A->>B: 1', 'autonumber 3', 'A->>B: 2', 'A->>B: 3'],
+      ['10', '3', '4'],
+    ],
+  ])('%j の番号が、本物の Mermaid と同じになる', async (lines, expected) => {
+    const source = chart(...lines);
+    expect(numbers(source)).toEqual(expected);
+    const { svg } = await mermaidRenderer.render(source);
+    const drawn = [...svg.matchAll(/class="sequenceNumber"[^>]*>([^<]*)</g)].map((m) => m[1]);
+    expect(drawn).toEqual(expected.filter((n) => n !== ''));
+  });
+
+  it('メッセージを消すと、番号を付け直す', () => {
+    const source = chart('autonumber', 'A->>B: 1', 'B->>A: 2', 'A->>B: 3');
+    expect(numbers(attempt(source, removeEdges(source, 1)) ?? '')).toEqual(['1', '2']);
+  });
+
+  it('番号は、まだ出せないものに挙げない', () => {
+    expect(graphOf(chart('autonumber', 'A->>B: 1')).sequence?.hidden).toEqual([]);
   });
 });

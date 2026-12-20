@@ -54,12 +54,33 @@ function toMention(id: string, range: Range): ChainMention {
   return { id, range: copyRange(range), idRange: copyRange(range) };
 }
 
+/** Mermaid と同じ数え方で、メッセージに番号を付ける。出していない間も数は進む。 */
+function messageCounter() {
+  let [next, step, isShown] = [1, 1, false];
+  return {
+    /** `autonumber 10 5` や `autonumber off`。0 は、書いていないのと同じ */
+    set(s: { readonly start?: number; readonly step?: number; readonly visible: boolean }) {
+      if (s.start) next = s.start;
+      step = s.step || (s.start === undefined ? step : 1);
+      isShown = s.visible;
+    },
+    take(): { readonly number?: string } {
+      const now = next;
+      // 小数の刻みで、0.30000000000000004 のような誤差を出さない
+      next = Math.round((now + step) * 100) / 100;
+      return isShown ? { number: String(now) } : {};
+    },
+  };
+}
+
+// @trace SPEC-SEQ-009
 function readStatements(source: string, { model, ast }: Result) {
   const features = new Set<SequenceFeature>();
   const messages = new Map<string, FlowEdge>();
   /** 参加者の宣言の始まりの位置から、`as` の後ろの範囲 */
   const aliases = new Map<number, Range>();
   const arrows = new Map([...messagesIn(model.statements)].map((m) => [m.ast, m.arrow]));
+  const counter = messageCounter();
   let blocks = 0;
 
   const readBlock = (
@@ -120,6 +141,7 @@ function readStatements(source: string, { model, ast }: Result) {
                     range: textRange(source, { start, end: range.end }),
                   }),
             arrowRange: copyRange(s.arrowRange),
+            ...counter.take(),
           });
           return [{ ...base, kind: 'message', refs, edgeId: s.id, rest: sign, turns }];
         }
@@ -156,7 +178,7 @@ function readStatements(source: string, { model, ast }: Result) {
           return [{ ...base, kind: 'other', refs }];
         }
         case 'Autonumber':
-          features.add('number');
+          counter.set(s);
           return [{ ...base, kind: 'other' }];
         case 'Title':
           features.add('title');

@@ -21,7 +21,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 8 | Implemented |
 | [VSC VS Code extension](#vsc) | 3 | 13 | Implemented |
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
-| [SEQ Sequence diagrams](#seq) | 2 | 8 | Implemented |
+| [SEQ Sequence diagrams](#seq) | 2 | 9 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 8 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
 | [ARCH Structure and development](#arch) | 4 | 7 | Implemented |
@@ -303,6 +303,7 @@ Edits sequence diagrams (sequenceDiagram) as a series of participants and messag
 | Specification | SPEC-SEQ-004 | Messages can be moved up and down, and participants left and right, from the diagram |  |
 | Specification | SPEC-SEQ-005 | Deleting a participant also deletes its messages. Deleting a message keeps the participants and their order |  |
 | Specification | SPEC-SEQ-008 | The diagram can be checked by drawing it with the real Mermaid |  |
+| Specification | SPEC-SEQ-009 | Message numbers set with autonumber are shown at the start of each line and counted as Mermaid does |  |
 
 ### REQ-SEQ-02 Operating a sequence diagram never breaks the code either
 

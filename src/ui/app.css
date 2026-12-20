@@ -161,6 +161,16 @@ footer p {
   text-decoration: underline;
 }
 
+.sequence-number {
+  fill: #1f2240;
+}
+
+.sequence-number text {
+  fill: #fff;
+  text-anchor: middle;
+  user-select: none;
+}
+
 .mark {
   fill: #1f2240;
   stroke: #1f2240;

@@ -1,5 +1,6 @@
 import type { FlowGraph } from '../domain/graph.ts';
 import type { Box, EdgeRoute, GraphLayout, GraphSizes, LayoutEngine } from './layout-engine.ts';
+import { NUMBER_RADIUS } from './sequence-number.ts';
 
 /** となりの参加者との、最小の間隔。 */
 const COLUMN_GAP = 40;
@@ -11,7 +12,10 @@ const LOOP = { width: 36, height: 24 };
 /** 折り返しと、その文字の間隔。 */
 const LOOP_GAP = 6;
 
-// @trace SPEC-SEQ-002
+/** 番号の丸どうしの、縦の間隔。 */
+const NUMBER_STEP = NUMBER_RADIUS * 2 + 2;
+
+// @trace SPEC-SEQ-002 SPEC-SEQ-009
 /** 参加者を左から、メッセージを上から順に並べる。文字が収まるように、間を広げる。 */
 export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout {
   const columns = new Map(graph.nodes.map((n, i) => [n.id, i]));
@@ -45,6 +49,14 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
   let y = top + ROW_GAP;
   let width = Math.max(0, ...[...nodes.values()].map((b) => b.x + b.width));
   const edges = new Map<string, EdgeRoute>();
+  let lastNumber = Number.NEGATIVE_INFINITY;
+  /** 番号の丸が前の丸と重ならないように、線を下げる量。`line` は線の始まりの高さ */
+  const dropFor = (number: string | undefined, line: number) => {
+    if (number === undefined) return 0;
+    const drop = Math.max(0, lastNumber + NUMBER_STEP - line);
+    lastNumber = line + drop;
+    return drop;
+  };
   for (const edge of graph.edges) {
     const from = centers[columns.get(edge.from) ?? -1];
     const to = centers[columns.get(edge.to) ?? -1];
@@ -52,6 +64,7 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
     const label = sizes.edgeLabels.get(edge.id);
     if (edge.from === edge.to) {
       const height = Math.max(LOOP.height, label?.height ?? 0);
+      y += dropFor(edge.number, y + (height - LOOP.height) / 2);
       const middle = y + height / 2;
       const [upper, lower] = [middle - LOOP.height / 2, middle + LOOP.height / 2];
       const turn = from + LOOP.width;
@@ -68,8 +81,10 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
       width = Math.max(width, turn + labelWidth);
       y += height + ROW_GAP;
     } else {
+      const toLine = (label?.height ?? 0) + 4;
+      y += dropFor(edge.number, y + toLine);
       const labelCenter = label ? { x: (from + to) / 2, y: y + label.height / 2 } : null;
-      y += (label?.height ?? 0) + 4;
+      y += toLine;
       const points = [from, to].map((x) => ({ x, y }));
       edges.set(edge.id, { points, labelCenter });
       y += ROW_GAP;

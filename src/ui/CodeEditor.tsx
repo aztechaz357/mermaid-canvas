@@ -11,6 +11,8 @@ export type CodeEditorHandle = {
   readonly getSource: () => string;
   /** GUI の操作による書き換え。1 回で元に戻せる */
   readonly apply: (edits: readonly TextEdit[]) => void;
+  /** 別の図に入れ替える。元に戻す履歴も消す。`onChange` は呼ばない */
+  readonly load: (source: string) => void;
 };
 
 type Props = {
@@ -28,6 +30,29 @@ export function CodeEditor({ ref, initialSource, problems, onChange }: Props) {
   notify.current = onChange;
   const firstSource = useRef(initialSource);
 
+  const createState = useRef((doc: string) =>
+    EditorState.create({
+      doc,
+      extensions: [
+        lineNumbers(),
+        history(),
+        keymap.of([...defaultKeymap, ...historyKeymap]),
+        EditorView.contentAttributes.of({ 'aria-label': 'Mermaid の本文' }),
+        EditorView.updateListener.of((update) => {
+          if (update.docChanged && !update.view.composing) {
+            notify.current(update.state.doc.toString());
+          }
+        }),
+        EditorView.domEventHandlers({
+          // 変換の確定が本文に入ってから知らせる
+          compositionend: (_event, v) => {
+            setTimeout(() => notify.current(v.state.doc.toString()));
+          },
+        }),
+      ],
+    }),
+  );
+
   useImperativeHandle(
     ref,
     () => ({
@@ -38,6 +63,7 @@ export function CodeEditor({ ref, initialSource, problems, onChange }: Props) {
           annotations: isolateHistory.of('full'),
           userEvent: 'input.diagram',
         }),
+      load: (source) => view.current?.setState(createState.current(source)),
     }),
     [],
   );
@@ -46,26 +72,7 @@ export function CodeEditor({ ref, initialSource, problems, onChange }: Props) {
     if (!parent.current) return;
     const created = new EditorView({
       parent: parent.current,
-      state: EditorState.create({
-        doc: firstSource.current,
-        extensions: [
-          lineNumbers(),
-          history(),
-          keymap.of([...defaultKeymap, ...historyKeymap]),
-          EditorView.contentAttributes.of({ 'aria-label': 'Mermaid の本文' }),
-          EditorView.updateListener.of((update) => {
-            if (update.docChanged && !update.view.composing) {
-              notify.current(update.state.doc.toString());
-            }
-          }),
-          EditorView.domEventHandlers({
-            // 変換の確定が本文に入ってから知らせる
-            compositionend: (_event, v) => {
-              setTimeout(() => notify.current(v.state.doc.toString()));
-            },
-          }),
-        ],
-      }),
+      state: createState.current(firstSource.current),
     });
     view.current = created;
     return () => created.destroy();

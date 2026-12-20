@@ -33,13 +33,13 @@ async function toPng({ svg, width, height }: SvgImage): Promise<Blob> {
 }
 
 /** 画像をファイルとしてダウンロードする。 */
-export async function saveImage(image: SvgImage, format: ImageFormat): Promise<void> {
+export async function saveImage(image: SvgImage, format: ImageFormat, name: string): Promise<void> {
   const blob =
     format === 'png' ? await toPng(image) : new Blob([image.svg], { type: 'image/svg+xml' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `diagram.${format}`;
+  link.download = `${name}.${format}`;
   link.click();
   // すぐに消すと、ダウンロードが始まらないブラウザがある
   window.setTimeout(() => URL.revokeObjectURL(url), 10_000);

@@ -26,22 +26,24 @@
 | **SPEC-VIEW-003** | ラベルは、Mermaid が図に出す文字として読む（文字参照と改行を含む） | [REQ-VIEW-01](requirements-spec.ja.md#view) | 機能 | IT 1 | ✅ 実装済 |
 | **SPEC-VIEW-004** | 入力が `update_delay`（150 ミリ秒）の間止まったら、図を作り直す | [REQ-VIEW-01](requirements-spec.ja.md#view) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VIEW-005** | 日本語入力の変換中は図を変えず、確定した後に変える | [REQ-VIEW-01](requirements-spec.ja.md#view) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-VIEW-006** | 本文で指定した向き（TB・TD・BT・LR・RL）に並べる | [REQ-VIEW-01](requirements-spec.ja.md#view) | 機能 | IT 2、ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-006** | 本文で指定した向き（TB・TD・BT・LR・RL）に並べる | [REQ-VIEW-01](requirements-spec.ja.md#view) | 機能 | IT 3、ST 1 | ✅ 実装済 |
 | **SPEC-VIEW-007** | ノードを、重ならないように自動で配置する | [REQ-VIEW-02](requirements-spec.ja.md#view) | 機能 | IT 1 | ✅ 実装済 |
 | **SPEC-VIEW-015** | 四角・角丸・ひし形・丸・円柱を、それぞれの形で描く。文字ははみ出さない | [REQ-VIEW-02](requirements-spec.ja.md#view) | 機能 | ST 2 | ✅ 実装済 |
+| **SPEC-VIEW-016** | サブグラフと入れ子の状態を、題の付いた枠で描く。ノード・枠・矢印は、Mermaid の標準の配置で並べる | [REQ-VIEW-02](requirements-spec.ja.md#view) | 機能 | IT 3、ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-017** | ノードを動かしたら、それを囲む枠を中身に合わせる | [REQ-VIEW-02](requirements-spec.ja.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-VIEW-008** | 矢印は角の丸い線で描き、文字は線の途中に置く | [REQ-VIEW-02](requirements-spec.ja.md#view) | 機能 | UT 2 | ✅ 実装済 |
 | **SPEC-VIEW-009** | ノードや矢印が増減したら、図の全体が見えるように収め直す | [REQ-VIEW-02](requirements-spec.ja.md#view) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VIEW-010** | OS の配色が暗くても、図の背景を白くする | [REQ-VIEW-02](requirements-spec.ja.md#view) | 制約 | ST 1 | ✅ 実装済 |
 | **SPEC-VIEW-011** | 誤りがある間は、直近の正しい図を薄く表示する | [REQ-VIEW-03](requirements-spec.ja.md#view) | 機能 | UT 1、ST 2 | ✅ 実装済 |
 | **SPEC-VIEW-012** | 誤りの場所と理由を、画面の下に出す。ブラウザ版では本文に波線も引く | [REQ-VIEW-03](requirements-spec.ja.md#view) | 機能 | IT 1、ST 1 | ✅ 実装済 |
-| **SPEC-VIEW-013** | まだ正確に表示できない要素（サブグラフ、ほかの形や線）があれば、知らせる | [REQ-VIEW-03](requirements-spec.ja.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-013** | まだ正確に表示できない要素（ほかの形や線）があれば、知らせる | [REQ-VIEW-03](requirements-spec.ja.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-VIEW-014** | 表示と操作の間に、画面の内部の警告や例外を出さない | [REQ-VIEW-03](requirements-spec.ja.md#view) | 制約 | ST 2 | ✅ 実装済 |
 
 ## EDIT — 図からの編集
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-EDIT-001** | ノードをダブルクリックしてラベルを変えると、そのラベルの範囲だけを書き換える | [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-001** | ノードをダブルクリックしてラベルを変えると、そのラベルの範囲だけを書き換える | [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | **SPEC-EDIT-002** | Enter か欄の外のクリックで確定し、Shift+Enter で改行し、Escape で取りやめる | [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | 機能 | ST 4 | ✅ 実装済 |
 | **SPEC-EDIT-003** | 日本語入力の変換中の Enter では、確定しない | [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-004** | 矢印をダブルクリックして、文字を足す・変える・消す | [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
@@ -104,6 +106,7 @@
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
 | **SPEC-VSC-001** | .mmd か .mermaid を開くと、コードの右の列に図も開く。入力の位置はコードに残す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-VSC-013** | 図のタブには「図エディタ」とファイル名を出し、コードのタブと見分けられるようにする | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 2 | ✅ 実装済 |
 | **SPEC-VSC-002** | 別のファイルを選んだときも、コードは左、図は右の列に開く | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-003** | 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、勝手に開き直さない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 2 | ✅ 実装済 |
 | **SPEC-VSC-004** | コードを変えると、図に反映する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
@@ -127,7 +130,7 @@
 | **SPEC-STATE-005** | 状態を消すと、つながる矢印とメモも消す。矢印を消しても、両端の状態は残す | [REQ-STATE-01](requirements-spec.ja.md#state) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-STATE-008** | 本物の Mermaid で描いて確かめられる | [REQ-STATE-01](requirements-spec.ja.md#state) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-STATE-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-STATE-02](requirements-spec.ja.md#state) | 機能 | IT 3、ST 1 | ✅ 実装済 |
-| **SPEC-STATE-007** | 入れ子の枠とメモなど、まだ表示できないものがあれば知らせる | [REQ-STATE-02](requirements-spec.ja.md#state) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-STATE-007** | メモなど、まだ表示できないものがあれば知らせる | [REQ-STATE-02](requirements-spec.ja.md#state) | 機能 | ST 1 | ✅ 実装済 |
 
 ## SEQ — シーケンス図
 

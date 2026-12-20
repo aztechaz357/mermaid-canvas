@@ -190,8 +190,13 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
     vscode.commands.registerCommand('mermaidCanvas.openDiagram', opener(VIEW_TYPE)),
     vscode.commands.registerCommand('mermaidCanvas.openCode', opener(CODE)),
+    // @trace SPEC-VSC-013
     vscode.window.registerCustomEditorProvider(VIEW_TYPE, {
-      resolveCustomTextEditor(document, { webview, onDidDispose }) {
+      resolveCustomTextEditor(document, panel) {
+        const { webview } = panel;
+        // コードのタブと同じ名前では、どちらが図か分からない
+        const name = document.uri.path.split('/').at(-1);
+        panel.title = say(text(`Diagram Editor: ${name}`, `図エディタ: ${name}`), language);
         webview.options = { enableScripts: true, localResourceRoots: [dist] };
         const host = hostEnd(hostDocument(document), (message) => {
           void webview.postMessage(message);
@@ -202,7 +207,7 @@ export function activate(context: vscode.ExtensionContext): void {
             if (event.document === document && event.contentChanges.length > 0) host.changed();
           }),
         ];
-        onDidDispose(() => {
+        panel.onDidDispose(() => {
           for (const listener of listeners) listener.dispose();
         });
         webview.html = pageOf(webview, dist);

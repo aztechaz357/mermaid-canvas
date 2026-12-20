@@ -30,7 +30,7 @@ Mermaid のコードと図を左右に並べ、どちらを編集しても、も
 
 ## 3. Gemini の案からの変更点
 
-React・React Flow・dagre・CodeMirror 6・層の分割は、そのまま採用する。変えるのは次の 4 点。
+React・React Flow・CodeMirror 6・層の分割は、そのまま採用する。変えるのは次の 4 点。
 
 | Gemini の案 | この提案 | 理由 |
 |---|---|---|
@@ -64,7 +64,7 @@ React・React Flow・dagre・CodeMirror 6・層の分割は、そのまま採用
 | 言語・ビルド | TypeScript 7 / Vite 8 | 標準的な構成 |
 | 画面 | React 19 | React Flow を使うため |
 | 図の操作 | React Flow 13（`@xyflow/react`） | 選択・接続・拡大縮小がそろっている |
-| 自動配置 | dagre 3（`@dagrejs/dagre`） | 導入が簡単で MIT ライセンス。サブグラフで力不足なら elkjs に替える |
+| 自動配置 | Mermaid 13 の標準の配置（`@mermaid-js/core/layout` の `layered`） | 貼り付けた先の Mermaid と、同じ並びと同じ道筋になる。はじめは dagre 3 を使ったが、サブグラフの枠を扱っておらず、見え方の差が大きかったので替えた |
 | コードの編集 | CodeMirror 6 | 変更を「位置と文字列」で扱うので、3 章の方式とそのまま合う。Monaco より軽い |
 | 解析・書き出し | Mermaid 13（**版を固定**） | 解析に加え、SVG の書き出しも本物の Mermaid で行う |
 | 画面の状態 | Zustand 5 | 選択中の要素を持つ。今は React の `useState` で足りるので、まだ入れていない |
@@ -96,7 +96,7 @@ flowchart LR
 flowchart TD
     UI["ui<br>React の画面"] --> APP["application<br>編集の流れ・差し替え口の定義"]
     APP --> DOM["domain<br>図のモデル・編集の計画"]
-    AD["adapters<br>Mermaid・dagre"] --> APP
+    AD["adapters<br>Mermaid"] --> APP
     AD --> DOM
     MAIN["main・vscode<br>組み立て"] --> UI
     MAIN --> AD
@@ -106,7 +106,7 @@ flowchart TD
 |---|---|---|
 | `src/domain` | 図のモデル、操作から書き換え箇所を求める計算 | なし |
 | `src/application` | 解析・配置の差し替え口、編集の流れ | なし |
-| `src/adapters` | Mermaid の解析結果を図のモデルに変換、dagre での配置 | Mermaid・dagre |
+| `src/adapters` | Mermaid の解析結果を図のモデルに変換、Mermaid の計算での配置 | Mermaid |
 | `src/ui` | コードの編集欄、図の画面 | React・React Flow・CodeMirror・Zustand |
 | `src/main.tsx` | ブラウザ版の組み立て | すべて |
 | `src/vscode` | VS Code 版の組み立て。`extension.ts` は VS Code の側、`view.tsx` は図の画面の側で動く | すべて |
@@ -154,7 +154,7 @@ Mermaid の解析結果には、そのままでは使いにくい点がある。
 | Mermaid の結果 | 図のモデル |
 |---|---|
 | 矢印の範囲が、前後の空白を含む | 空白を除く |
-| サブグラフを矢印でつなぐと、ノードの一覧にも入る | ノードから除き、`subgraphIds` に入れる |
+| サブグラフを矢印でつなぐと、ノードの一覧にも入る | ノードから除き、枠（`frames`）に入れる |
 | ラベルの範囲が、引用符を含む | そのまま残す。書き換えるときは引用符ごと置き換える |
 | `#quot;` などの文字参照を、`&quot;` に変えて返す | 元の文字に戻す |
 | `<br>` と `\n` を、そのまま返す（描画では改行になる） | 改行にする |
@@ -162,10 +162,14 @@ Mermaid の解析結果には、そのままでは使いにくい点がある。
 
 ### 6.6 表示の決まり
 
-- 入力が 150 ミリ秒止まったら、図を作り直す。dagre の配置は 100 ノードで約 60 ミリ秒、300 ノードで約 200 ミリ秒かかり、1 文字ごとには重いため。
+- 入力が 150 ミリ秒止まったら、図を作り直す。配置は 100 ノードで約 100 ミリ秒、300 ノードで約 240 ミリ秒かかり、1 文字ごとには重いため。
 - ノードの大きさは、文字の幅を測って先に決める。表示してから測り直すと、図が 2 回動くため。
-- 矢印は、dagre が求めた経路に沿って描く。同じ組の矢印や、自分に戻る矢印も重ならない。
-- まだ正確に表示できない要素（サブグラフ、ほかの形、ほかの線）があれば、画面の下に知らせる。黙って省かない。
+- 矢印は、配置の計算が求めた経路に沿って、角だけを丸めて描く。同じ組の矢印や、自分に戻る矢印も重ならない。
+- 配置に渡す余白や間隔は、Mermaid の標準の値に合わせる。ノードの大きさが同じなら、本物の Mermaid と同じ場所に並ぶことを IT-SAME で確かめる。
+- 大きさは、こちらの画面の文字で測る。書体の違いの分だけ、Mermaid の図とずれることがある。長い文字を途中で折り返すことはしない。
+- サブグラフと入れ子の状態は、枠として中身の後ろに描く。色は、Mermaid の標準の配色を順に使う。
+- ノードを動かしたら、枠は自動配置のときと同じ余白で囲み直す。動かしたノードの矢印は、相手とまっすぐ結ぶ。
+- まだ正確に表示できない要素（ほかの形、ほかの線）があれば、画面の下に知らせる。黙って省かない。
 
 ### 6.7 ラベルの書き換え
 
@@ -322,7 +326,7 @@ flowchart LR
 | 部分 | ファイル |
 |---|---|
 | 読み取り | `adapters/sequence-parser.ts`（公式の `@mermaid-js/diagram-sequence` を使う） |
-| 配置 | `application/sequence-layout.ts`。順番だけで決まるので、dagre は使わない |
+| 配置 | `application/sequence-layout.ts`。順番だけで決まるので、Mermaid の配置の計算は使わない |
 | 書き換えの計算 | `domain/sequence-edit.ts` |
 | 書き換えた結果の確認 | `application/sequence-edit-check.ts`。すべての操作で行う |
 
@@ -361,7 +365,7 @@ flowchart LR
 | 接頭辞 | 対象 | 道具 |
 |---|---|---|
 | `UT-` | `domain`・`application` | Vitest |
-| `IT-` | `adapters` と本物の Mermaid・dagre | Vitest |
+| `IT-` | `adapters` と本物の Mermaid | Vitest |
 | `ST-` | ブラウザでの操作 | Playwright |
 | `ST-VSCODE-` | 実際の VS Code での操作。設定と拡張機能は、使っているものと分ける | Playwright |
 | `SA-` | 層の依存（Biome）と、英語と日本語の文言 | Vitest |

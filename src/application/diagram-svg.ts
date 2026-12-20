@@ -1,7 +1,8 @@
-import type { FlowEdge, FlowGraph, FlowNode, Point } from '../domain/graph.ts';
+import type { FlowEdge, FlowGraph, FlowNode, Frame, Point } from '../domain/graph.ts';
+import { frameRects, NODE_FILL, NODE_STROKE } from './frame-shape.ts';
 import { ACTOR_HEIGHT, actorPath, centerOf, cylinderPath } from './geometry.ts';
-import type { Box, EdgeRoute, GraphLayout, Size } from './layout-engine.ts';
-import { lineStyle, middleOf, routePath } from './route-path.ts';
+import type { Box, EdgeRoute, FrameBox, GraphLayout, Size } from './layout-engine.ts';
+import { ARROW_HEAD, lineStyle, middleOf, routePath } from './route-path.ts';
 import { textLines } from './text-lines.ts';
 
 export type SvgStyle = {
@@ -11,14 +12,14 @@ export type SvgStyle = {
 export type SvgImage = Size & { readonly svg: string };
 
 const MARGIN = 16;
-const BORDER = 1.5;
+const BORDER = 2;
 const NODE_FONT = 14;
 const EDGE_FONT = 13;
 // 画面の配色（app.css）と同じもの
 const INK = '#1f2430';
-const LINE = '#555d70';
+const LINE = '#1f2240';
 const LIFELINE = '#a9b0c0';
-const SHAPE = `fill="#eef0fb" stroke="#4a5bb0" stroke-width="${BORDER}"`;
+const SHAPE = `fill="${NODE_FILL}" stroke="${NODE_STROKE}" stroke-width="${BORDER}"`;
 
 /** XML に書けない文字を除き、記号を置き換える。 */
 function escapeXml(text: string): string {
@@ -68,7 +69,7 @@ function writeShape({ x, y, width, height }: Box, shape: FlowNode['shape']): str
   if (shape === 'actor') return `<path d="${actorPath(inner)}" ${SHAPE}/>`;
   if (shape === 'cylinder') return `<path d="${cylinderPath(inner)}" ${SHAPE}/>`;
   const rect = `x="${inner.x}" y="${inner.y}" width="${inner.width}" height="${inner.height}"`;
-  const extra = { rectangle: '', rounded: ' rx="11.25"', other: ' stroke-dasharray="4 3"' }[shape];
+  const extra = { rectangle: '', rounded: ' rx="11"', other: ' stroke-dasharray="4 3"' }[shape];
   return `<rect ${rect}${extra} ${SHAPE}/>`;
 }
 
@@ -76,14 +77,29 @@ function labelBox(center: Point, { width, height }: Size): Box {
   return { x: center.x - width / 2, y: center.y - height / 2, width, height };
 }
 
-function writeEdge(edge: FlowEdge, route: EdgeRoute, label: Box | null): string {
+function writeFrame({ kind, title }: Frame, index: number, frame: FrameBox): string {
+  const rects = frameRects(kind, index, frame).map((r) => {
+    const place = `x="${r.x}" y="${r.y}" width="${r.width}" height="${r.height}" rx="${r.radius}"`;
+    const dash = r.dash ? ' stroke-dasharray="4 4"' : '';
+    return `<rect ${place} fill="${r.fill}" stroke="${r.stroke}" stroke-width="${r.strokeWidth}"${dash}/>`;
+  });
+  return rects.join('') + (frame.title ? writeText(title, centerOf(frame.title), NODE_FONT) : '');
+}
+
+function writeEdge(
+  edge: FlowEdge,
+  route: EdgeRoute,
+  label: Box | null,
+  hasBorder: boolean,
+): string {
   const style = lineStyle(edge.kind);
   const dash = style.dash ? ' stroke-dasharray="4 4"' : '';
   const head = style.head ? ' marker-end="url(#arrow)"' : '';
-  const line = `<path d="${routePath(route.points)}" fill="none" stroke="${LINE}"${dash}${head}/>`;
+  const line = `<path d="${routePath(route, style.head)}" fill="none" stroke="${LINE}" stroke-width="2"${dash}${head}/>`;
   if (!label) return line;
   const { x, y, width, height } = label;
-  const back = `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#fff"/>`;
+  const border = hasBorder ? ` rx="6" stroke="${LINE}"` : '';
+  const back = `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#fff"${border}/>`;
   return `${line}\n${back}${writeText(edge.label, centerOf(label), EDGE_FONT)}`;
 }
 
@@ -96,6 +112,12 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     covered.push({ x, y: top, width: 0, height: bottom - top });
     parts.push(`<line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}" stroke="${LIFELINE}"/>`);
   }
+  graph.frames.forEach((frame, i) => {
+    const box = layout.frames.get(frame.id);
+    if (!box) return;
+    covered.push(box);
+    parts.push(writeFrame(frame, i, box));
+  });
   for (const edge of graph.edges) {
     const route = layout.edges.get(edge.id);
     if (!route) continue;
@@ -103,7 +125,7 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     const label = size ? labelBox(route.labelCenter ?? middleOf(route.points), size) : null;
     covered.push(...route.points.map((p) => ({ ...p, width: 0, height: 0 })));
     if (label) covered.push(label);
-    parts.push(writeEdge(edge, route, label));
+    parts.push(writeEdge(edge, route, label, !graph.sequence));
   }
   for (const { id, label, shape } of graph.nodes) {
     const box = layout.nodes.get(id);
@@ -125,10 +147,11 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
   const width = Math.ceil(edgeOf((b) => b.x + b.width, max)) + MARGIN - x;
   const height = Math.ceil(edgeOf((b) => b.y + b.height, max)) + MARGIN - y;
   const font = escapeXml(style.fontFamily).replaceAll('"', '&quot;');
+  const { length, width: breadth } = ARROW_HEAD;
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${x} ${y} ${width} ${height}">`,
-    '<defs><marker id="arrow" markerWidth="18" markerHeight="18" viewBox="-10 -10 20 20" orient="auto">',
-    `<path d="M-5,-4 L0,0 L-5,4 Z" fill="${LINE}" stroke="${LINE}" stroke-linejoin="round"/></marker></defs>`,
+    `<defs><marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="${length}" markerHeight="${breadth}" refX="1" refY="${breadth / 2}" orient="auto">`,
+    `<path d="M0,0 L${length},${breadth / 2} L0,${breadth} Z" fill="${LINE}"/></marker></defs>`,
     // 暗い背景に貼っても読めるように、白で塗る
     `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#fff"/>`,
     `<g font-family="${font}" fill="${INK}" text-anchor="middle">`,

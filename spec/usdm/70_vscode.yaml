@@ -22,6 +22,10 @@ requirements:
         text:
           en: Opening a .mmd or .mermaid file also opens the diagram in the column to the right. The cursor stays in the code
           ja: .mmd か .mermaid を開くと、コードの右の列に図も開く。入力の位置はコードに残す
+      - id: SPEC-VSC-013
+        text:
+          en: The tab of the diagram is named Diagram Editor with the file name, so that it is not mistaken for the code
+          ja: 図のタブには「図エディタ」とファイル名を出し、コードのタブと見分けられるようにする
       - id: SPEC-VSC-002
         text:
           en: When another file is selected, its code opens on the left and its diagram on the right

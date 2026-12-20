@@ -1,6 +1,6 @@
 import type { FlowEdge, FlowGraph, Point } from '../domain/graph.ts';
 import { borderPoint, centerOf } from './geometry.ts';
-import type { Box, EdgeRoute, GraphLayout } from './layout-engine.ts';
+import type { Box, EdgeRoute, FrameBox, GraphLayout } from './layout-engine.ts';
 
 /** 同じ組を結ぶ矢印どうしの間隔。 */
 const PARALLEL_GAP = 40;
@@ -12,6 +12,62 @@ const pairOf = (e: FlowEdge) => JSON.stringify([e.from, e.to].sort());
 /** 利用者が決めた位置。 */
 export function positionsOf(graph: FlowGraph): Map<string, Point> {
   return new Map(graph.nodes.flatMap((n) => (n.position.value ? [[n.id, n.position.value]] : [])));
+}
+
+/** すべてを囲む、いちばん小さい四角。 */
+function around(boxes: readonly Box[]): Box | null {
+  if (boxes.length === 0) return null;
+  const x = Math.min(...boxes.map((b) => b.x));
+  const y = Math.min(...boxes.map((b) => b.y));
+  const width = Math.max(...boxes.map((b) => b.x + b.width)) - x;
+  return { x, y, width, height: Math.max(...boxes.map((b) => b.y + b.height)) - y };
+}
+
+const isSameBox = (a: Box, b: Box) =>
+  a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+
+// @trace SPEC-VIEW-017
+/** 動かした後の中身を、自動配置と同じ余白で囲む。 */
+function wrap(auto: FrameBox, inside: Box, now: Box): FrameBox {
+  if (isSameBox(inside, now)) return auto;
+  const left = inside.x - auto.x;
+  const top = inside.y - auto.y;
+  const fitted = now.width + auto.width - inside.width;
+  const width = Math.max(fitted, auto.title?.width ?? 0);
+  const x = now.x - left - (width - fitted) / 2;
+  const y = now.y - top;
+  const height = now.height + auto.height - inside.height;
+  if (!auto.title) return { x, y, width, height, title: null };
+  const { title } = auto;
+  // 題は、枠の中央からのずれを保つ。はみ出すほど狭くなったら、中に収める
+  const offset = title.x - auto.x - (auto.width - title.width) / 2;
+  const room = (width - title.width) / 2;
+  const titleX = x + room + Math.max(-room, Math.min(room, offset));
+  return { x, y, width, height, title: { ...title, x: titleX, y: y + title.y - auto.y } };
+}
+
+/** 内側の枠から順に、中身に合わせて囲み直す。 */
+function placeFrames(
+  { frames }: FlowGraph,
+  auto: GraphLayout,
+  nodes: ReadonlyMap<string, Box>,
+): Map<string, FrameBox> {
+  const placed = new Map(auto.frames);
+  for (const frame of frames.toReversed()) {
+    const box = auto.frames.get(frame.id);
+    const nested = frames.filter((f) => f.parent === frame.id).map((f) => f.id);
+    const contents = (of: Pick<GraphLayout, 'nodes' | 'frames'>) =>
+      around(
+        [
+          ...frame.nodeIds.map((id) => of.nodes.get(id)),
+          ...nested.map((id) => of.frames.get(id)),
+        ].filter((b) => b !== undefined),
+      );
+    const inside = contents(auto);
+    const now = contents({ nodes, frames: placed });
+    if (box && inside && now) placed.set(frame.id, wrap(box, inside, now));
+  }
+  return placed;
 }
 
 // @trace SPEC-MOVE-002 SPEC-MOVE-003
@@ -30,12 +86,19 @@ export function placeNodes(
     nodes.set(id, { ...box, x: to.x, y: to.y });
     moved.set(id, { x: to.x - box.x, y: to.y - box.y });
   }
+  const frames = placeFrames(graph, auto, nodes);
+  for (const [id, box] of frames) {
+    const from = auto.frames.get(id);
+    // 大きさの変わった枠には、線の形を保ったままつなげない
+    if (!from || from.width !== box.width || from.height !== box.height) continue;
+    moved.set(id, { x: box.x - from.x, y: box.y - from.y });
+  }
   const shapes = new Map(graph.nodes.map((n) => [n.id, n.shape]));
   const pairs = Map.groupBy(graph.edges, pairOf);
 
   const connect = (edge: FlowEdge, hasLabel: boolean): EdgeRoute | null => {
-    const from = nodes.get(edge.from);
-    const to = nodes.get(edge.to);
+    const from = nodes.get(edge.from) ?? frames.get(edge.from);
+    const to = nodes.get(edge.to) ?? frames.get(edge.to);
     if (!from || !to) return null;
     const start = centerOf(from);
     const end = centerOf(to);
@@ -56,7 +119,7 @@ export function placeNodes(
     const ends = middle(first, last);
     // 曲線は制御点までは届かないので、実際に線が通る点に文字を置く
     const onCurve = { x: bend.x * 0.75 + ends.x * 0.25, y: bend.y * 0.75 + ends.y * 0.25 };
-    return { points: [first, bend, last], labelCenter: hasLabel ? onCurve : null };
+    return { points: [first, bend, last], labelCenter: hasLabel ? onCurve : null, smooth: true };
   };
 
   const edges = new Map<string, EdgeRoute>();
@@ -64,9 +127,10 @@ export function placeNodes(
     const route = auto.edges.get(edge.id);
     const from = moved.get(edge.from);
     const to = moved.get(edge.to);
-    if (!route || !from || !to) continue;
-    if (from.x === to.x && from.y === to.y) {
+    if (!route) continue;
+    if (from && to && from.x === to.x && from.y === to.y) {
       edges.set(edge.id, {
+        ...route,
         points: route.points.map((p) => shift(p, from)),
         labelCenter: route.labelCenter && shift(route.labelCenter, from),
       });
@@ -74,5 +138,5 @@ export function placeNodes(
       edges.set(edge.id, connect(edge, route.labelCenter !== null) ?? route);
     }
   }
-  return { nodes, edges };
+  return { nodes, edges, frames };
 }

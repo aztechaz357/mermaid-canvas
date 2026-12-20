@@ -13,9 +13,9 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 
 | Item | Total | Linked |
 |---|---|---|
-| Implemented specifications → tests | 92 | 92 |
-| Implemented specifications → code (constraints excluded) | 85 | 85 |
-| Tests → specifications | 163 | 163 |
+| Implemented specifications → tests | 95 | 95 |
+| Implemented specifications → code (constraints excluded) | 88 | 88 |
+| Tests → specifications | 169 | 169 |
 | Planned specifications | 0 | — |
 
 ## 2. Requirement → specification → code → test
@@ -29,22 +29,24 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-003"></a>**SPEC-VIEW-003** Labels are read as the text Mermaid shows in the diagram, including character references and line breaks | [mermaidParser](../../src/adapters/mermaid-parser.ts) | [IT-PARSE](../../src/adapters/mermaid-parser.test.ts) | ✅ |
 | [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-004"></a>**SPEC-VIEW-004** The diagram is rebuilt when typing pauses for `update_delay` (150 ms) | [useDiagram](../../src/ui/use-diagram.ts) | [ST-VIEW-02](../../tests/e2e/diagram.spec.ts) | ✅ |
 | [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-005"></a>**SPEC-VIEW-005** The diagram does not change while Japanese input is being converted. It changes once the text is confirmed | [CodeEditor](../../src/ui/CodeEditor.tsx) | [ST-VIEW-08](../../tests/e2e/diagram.spec.ts) | ✅ |
-| [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-006"></a>**SPEC-VIEW-006** Nodes are arranged in the direction given in the code (TB, TD, BT, LR or RL) | [INSET](../../src/adapters/dagre-layout.ts)<br>[mermaidParser](../../src/adapters/mermaid-parser.ts) | [IT-LAYOUT](../../src/adapters/dagre-layout.test.ts)<br>[IT-PARSE](../../src/adapters/mermaid-parser.test.ts)<br>[ST-VIEW-03](../../tests/e2e/diagram.spec.ts) | ✅ |
-| [REQ-VIEW-02](requirements-spec.md#view) | <a id="spec-view-007"></a>**SPEC-VIEW-007** Nodes are placed automatically without overlapping | [INSET](../../src/adapters/dagre-layout.ts) | [IT-LAYOUT](../../src/adapters/dagre-layout.test.ts) | ✅ |
+| [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-006"></a>**SPEC-VIEW-006** Nodes are arranged in the direction given in the code (TB, TD, BT, LR or RL) | [mermaidLayout](../../src/adapters/mermaid-layout.ts)<br>[mermaidParser](../../src/adapters/mermaid-parser.ts) | [IT-LAYOUT](../../src/adapters/mermaid-layout.test.ts)<br>[IT-PARSE](../../src/adapters/mermaid-parser.test.ts)<br>[IT-SAME](../../src/adapters/mermaid-layout.test.ts)<br>[ST-VIEW-03](../../tests/e2e/diagram.spec.ts) | ✅ |
+| [REQ-VIEW-02](requirements-spec.md#view) | <a id="spec-view-007"></a>**SPEC-VIEW-007** Nodes are placed automatically without overlapping | [mermaidLayout](../../src/adapters/mermaid-layout.ts)<br>[edgeInset](../../src/application/geometry.ts) | [IT-LAYOUT](../../src/adapters/mermaid-layout.test.ts) | ✅ |
 | [REQ-VIEW-02](requirements-spec.md#view) | <a id="spec-view-015"></a>**SPEC-VIEW-015** Rectangles, rounded boxes, diamonds, circles and cylinders are drawn in their own shapes, and text stays inside them | [cylinderPath](../../src/application/geometry.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [ST-EXPORT-07](../../tests/e2e/export.spec.ts)<br>[ST-VIEW-10](../../tests/e2e/diagram.spec.ts) | ✅ |
+| [REQ-VIEW-02](requirements-spec.md#view) | <a id="spec-view-016"></a>**SPEC-VIEW-016** Subgraphs and nested states are drawn as frames with their titles. Nodes, frames and arrows are placed with the standard layout of Mermaid | [mermaidLayout](../../src/adapters/mermaid-layout.ts)<br>[frameRects](../../src/application/frame-shape.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-FRAME](../../src/adapters/mermaid-layout.test.ts)<br>[IT-SAME](../../src/adapters/mermaid-layout.test.ts)<br>[IT-SUBGRAPH](../../src/adapters/mermaid-parser.test.ts)<br>[ST-FRAME-01](../../tests/e2e/diagram.spec.ts) | ✅ |
+| [REQ-VIEW-02](requirements-spec.md#view) | <a id="spec-view-017"></a>**SPEC-VIEW-017** When a node is moved, the frames around it are fitted to their contents | [wrap](../../src/application/placement.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [ST-FRAME-01](../../tests/e2e/diagram.spec.ts)<br>[UT-FRAME](../../src/application/placement.test.ts) | ✅ |
 | [REQ-VIEW-02](requirements-spec.md#view) | <a id="spec-view-008"></a>**SPEC-VIEW-008** Arrows are drawn as lines with rounded corners, with their text along the line | [routePath](../../src/application/route-path.ts)<br>[middleOf](../../src/application/route-path.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [UT-MIDDLE](../../src/application/route-path.test.ts)<br>[UT-PATH](../../src/application/route-path.test.ts) | ✅ |
 | [REQ-VIEW-02](requirements-spec.md#view) | <a id="spec-view-009"></a>**SPEC-VIEW-009** When nodes or arrows are added or removed, the view is fitted to show the whole diagram | [Diagram](../../src/ui/Diagram.tsx) | [ST-VIEW-06](../../tests/e2e/diagram.spec.ts) | ✅ |
 | [REQ-VIEW-02](requirements-spec.md#view) | <a id="spec-view-010"></a>**SPEC-VIEW-010** The diagram keeps a white background even when the OS uses a dark theme | — | [ST-VIEW-09](../../tests/e2e/diagram.spec.ts) | ✅ |
 | [REQ-VIEW-03](requirements-spec.md#view) | <a id="spec-view-011"></a>**SPEC-VIEW-011** While there is an error, the last valid diagram is shown dimmed | [nextView](../../src/application/diagram-view.ts)<br>[useDiagram](../../src/ui/use-diagram.ts) | [ST-VIEW-04](../../tests/e2e/diagram.spec.ts)<br>[ST-VSCODE-02](../../tests/vscode/extension.spec.ts)<br>[UT-VIEW](../../src/application/diagram-view.test.ts) | ✅ |
 | [REQ-VIEW-03](requirements-spec.md#view) | <a id="spec-view-012"></a>**SPEC-VIEW-012** The place and reason of an error are shown at the bottom of the screen. In the browser the code is also underlined | [mermaidParser](../../src/adapters/mermaid-parser.ts)<br>[CodeEditor](../../src/ui/CodeEditor.tsx)<br>[useDiagram](../../src/ui/use-diagram.ts) | [IT-PARSE](../../src/adapters/mermaid-parser.test.ts)<br>[ST-VIEW-04](../../tests/e2e/diagram.spec.ts) | ✅ |
-| [REQ-VIEW-03](requirements-spec.md#view) | <a id="spec-view-013"></a>**SPEC-VIEW-013** A notice appears if the diagram has something that cannot be shown exactly yet (subgraphs, other shapes or lines) | [unsupportedNotes](../../src/application/diagram-view.ts) | [ST-VIEW-05](../../tests/e2e/diagram.spec.ts)<br>[UT-NOTE](../../src/application/diagram-view.test.ts) | ✅ |
+| [REQ-VIEW-03](requirements-spec.md#view) | <a id="spec-view-013"></a>**SPEC-VIEW-013** A notice appears if the diagram has something that cannot be shown exactly yet (other shapes or lines) | [unsupportedNotes](../../src/application/diagram-view.ts) | [ST-VIEW-05](../../tests/e2e/diagram.spec.ts)<br>[UT-NOTE](../../src/application/diagram-view.test.ts) | ✅ |
 | [REQ-VIEW-03](requirements-spec.md#view) | <a id="spec-view-014"></a>**SPEC-VIEW-014** Showing and operating the diagram causes no internal warnings or exceptions | — | [ST-MOVE-10](../../tests/e2e/move.spec.ts)<br>[ST-VIEW-07](../../tests/e2e/diagram.spec.ts) | ✅ |
 
 ### EDIT — Editing from the diagram
 
 | Requirement | Specification | Code | Tests | Status |
 |---|---|---|---|---|
-| [REQ-EDIT-01-01](requirements-spec.md#edit) | <a id="spec-edit-001"></a>**SPEC-EDIT-001** Double-clicking a node and changing its label rewrites only that label | [encodeLabel](../../src/domain/label.ts)<br>[planEdit](../../src/domain/plan-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-RENAME](../../src/adapters/rename-label.test.ts)<br>[ST-RENAME-01](../../tests/e2e/rename.spec.ts) | ✅ |
+| [REQ-EDIT-01-01](requirements-spec.md#edit) | <a id="spec-edit-001"></a>**SPEC-EDIT-001** Double-clicking a node and changing its label rewrites only that label | [encodeLabel](../../src/domain/label.ts)<br>[planEdit](../../src/domain/plan-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-RENAME](../../src/adapters/rename-label.test.ts)<br>[ST-FRAME-01](../../tests/e2e/diagram.spec.ts)<br>[ST-RENAME-01](../../tests/e2e/rename.spec.ts) | ✅ |
 | [REQ-EDIT-01-01](requirements-spec.md#edit) | <a id="spec-edit-002"></a>**SPEC-EDIT-002** Enter or a click outside the field confirms, Shift+Enter adds a line break, and Escape cancels | [LabelField](../../src/ui/LabelField.tsx) | [ST-EDGE-04](../../tests/e2e/edge-label.spec.ts)<br>[ST-RENAME-02](../../tests/e2e/rename.spec.ts)<br>[ST-RENAME-03](../../tests/e2e/rename.spec.ts)<br>[ST-RENAME-04](../../tests/e2e/rename.spec.ts) | ✅ |
 | [REQ-EDIT-01-01](requirements-spec.md#edit) | <a id="spec-edit-003"></a>**SPEC-EDIT-003** Enter during Japanese input conversion does not confirm the edit | [LabelField](../../src/ui/LabelField.tsx) | [ST-RENAME-05](../../tests/e2e/rename.spec.ts) | ✅ |
 | [REQ-EDIT-01-01](requirements-spec.md#edit) | <a id="spec-edit-004"></a>**SPEC-EDIT-004** Double-clicking an arrow adds, changes or removes its text | [planEdit](../../src/domain/plan-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-EDGE](../../src/adapters/relabel-edge.test.ts)<br>[ST-EDGE-01](../../tests/e2e/edge-label.spec.ts)<br>[ST-EDGE-02](../../tests/e2e/edge-label.spec.ts)<br>[ST-EDGE-03](../../tests/e2e/edge-label.spec.ts) | ✅ |
@@ -107,6 +109,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | Requirement | Specification | Code | Tests | Status |
 |---|---|---|---|---|
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-001"></a>**SPEC-VSC-001** Opening a .mmd or .mermaid file also opens the diagram in the column to the right. The cursor stays in the code | [openBeside](../../src/vscode/extension.ts)<br>[openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-01](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-013"></a>**SPEC-VSC-013** The tab of the diagram is named Diagram Editor with the file name, so that it is not mistaken for the code | [](../../src/vscode/extension.ts) | [ST-VSCODE-17](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-21](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-002"></a>**SPEC-VSC-002** When another file is selected, its code opens on the left and its diagram on the right | [openBeside](../../src/vscode/extension.ts)<br>[openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-09](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-003"></a>**SPEC-VSC-003** There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram does not reopen by itself | [openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-07](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-10](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-004"></a>**SPEC-VSC-004** Changes to the code appear in the diagram | [viewEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-02](../../tests/vscode/extension.spec.ts) | ✅ |
@@ -130,7 +133,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-STATE-01](requirements-spec.md#state) | <a id="spec-state-005"></a>**SPEC-STATE-005** Deleting a state also deletes its arrows and notes. Deleting an arrow keeps the states at both ends | [planStateEdit](../../src/domain/state-edit.ts) | [IT-STDELETE](../../src/adapters/state-diagram.test.ts)<br>[ST-STATE-04](../../tests/e2e/state.spec.ts) | ✅ |
 | [REQ-STATE-01](requirements-spec.md#state) | <a id="spec-state-008"></a>**SPEC-STATE-008** The diagram can be checked by drawing it with the real Mermaid | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts) | [ST-STATE-06](../../tests/e2e/state.spec.ts) | ✅ |
 | [REQ-STATE-02](requirements-spec.md#state) | <a id="spec-state-006"></a>**SPEC-STATE-006** The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [isExpectedStateEdit](../../src/application/state-edit-check.ts)<br>[planStateEdit](../../src/domain/state-edit.ts)<br>[useDiagram](../../src/ui/use-diagram.ts) | [IT-STANY](../../src/adapters/state-diagram.test.ts)<br>[IT-STDELETE](../../src/adapters/state-diagram.test.ts)<br>[IT-STEDIT](../../src/adapters/state-diagram.test.ts)<br>[ST-STATE-05](../../tests/e2e/state.spec.ts) | ✅ |
-| [REQ-STATE-02](requirements-spec.md#state) | <a id="spec-state-007"></a>**SPEC-STATE-007** A notice appears if there is something that cannot be shown yet, such as nested frames and notes | [unsupportedNotes](../../src/application/diagram-view.ts) | [ST-STATE-05](../../tests/e2e/state.spec.ts) | ✅ |
+| [REQ-STATE-02](requirements-spec.md#state) | <a id="spec-state-007"></a>**SPEC-STATE-007** A notice appears if there is something that cannot be shown yet, such as notes | [unsupportedNotes](../../src/application/diagram-view.ts) | [ST-STATE-05](../../tests/e2e/state.spec.ts) | ✅ |
 
 ### SEQ — Sequence diagrams
 
@@ -178,9 +181,11 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-VIEW-003](#spec-view-003) |  |  | ●1 |  |  |  |  | ○1 |  |  |
 | [SPEC-VIEW-004](#spec-view-004) |  |  |  | ●1 |  |  |  |  | ○1 |  |
 | [SPEC-VIEW-005](#spec-view-005) |  |  |  | ●1 |  |  |  |  | ○1 |  |
-| [SPEC-VIEW-006](#spec-view-006) |  |  | ●2 |  |  |  |  | ○2 | ○1 |  |
-| [SPEC-VIEW-007](#spec-view-007) |  |  | ●1 |  |  |  |  | ○1 |  |  |
+| [SPEC-VIEW-006](#spec-view-006) |  |  | ●2 |  |  |  |  | ○3 | ○1 |  |
+| [SPEC-VIEW-007](#spec-view-007) |  | ●1 | ●1 |  |  |  |  | ○1 |  |  |
 | [SPEC-VIEW-015](#spec-view-015) |  | ●1 |  | ●1 |  |  |  |  | ○2 |  |
+| [SPEC-VIEW-016](#spec-view-016) |  | ●1 | ●1 | ●1 |  |  |  | ○3 | ○1 |  |
+| [SPEC-VIEW-017](#spec-view-017) |  | ●1 |  | ●1 |  |  | ○1 |  | ○1 |  |
 | [SPEC-VIEW-008](#spec-view-008) |  | ●2 |  | ●1 |  |  | ○2 |  |  |  |
 | [SPEC-VIEW-009](#spec-view-009) |  |  |  | ●1 |  |  |  |  | ○1 |  |
 | [SPEC-VIEW-010](#spec-view-010) |  |  |  |  |  |  |  |  | ○1 |  |
@@ -188,7 +193,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-VIEW-012](#spec-view-012) |  |  | ●1 | ●2 |  |  |  | ○1 | ○1 |  |
 | [SPEC-VIEW-013](#spec-view-013) |  | ●1 |  |  |  |  | ○1 |  | ○1 |  |
 | [SPEC-VIEW-014](#spec-view-014) |  |  |  |  |  |  |  |  | ○2 |  |
-| [SPEC-EDIT-001](#spec-edit-001) | ●2 |  |  | ●1 |  |  |  | ○1 | ○1 |  |
+| [SPEC-EDIT-001](#spec-edit-001) | ●2 |  |  | ●1 |  |  |  | ○1 | ○2 |  |
 | [SPEC-EDIT-002](#spec-edit-002) |  |  |  | ●1 |  |  |  |  | ○4 |  |
 | [SPEC-EDIT-003](#spec-edit-003) |  |  |  | ●1 |  |  |  |  | ○1 |  |
 | [SPEC-EDIT-004](#spec-edit-004) | ●1 |  |  | ●1 |  |  |  | ○1 | ○3 |  |
@@ -226,6 +231,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-EXPORT-007](#spec-export-007) |  |  |  | ●1 |  |  |  |  | ○2 |  |
 | [SPEC-EXPORT-008](#spec-export-008) |  |  |  | ●1 |  |  |  |  | ○2 |  |
 | [SPEC-VSC-001](#spec-vsc-001) |  |  |  |  | ●2 |  |  |  | ○1 |  |
+| [SPEC-VSC-013](#spec-vsc-013) |  |  |  |  | ●1 |  |  |  | ○2 |  |
 | [SPEC-VSC-002](#spec-vsc-002) |  |  |  |  | ●2 |  |  |  | ○1 |  |
 | [SPEC-VSC-003](#spec-vsc-003) |  |  |  |  | ●1 |  |  |  | ○2 |  |
 | [SPEC-VSC-004](#spec-vsc-004) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
@@ -277,8 +283,8 @@ Look up which specifications a file affects before changing it.
 | [spec/tools/release.ts](../../spec/tools/release.ts) | [SPEC-ARCH-007](#spec-arch-007) |
 | [spec/tools/trace.ts](../../spec/tools/trace.ts) | [SPEC-ARCH-002](#spec-arch-002) |
 | [src/adapters/browser-files.ts](../../src/adapters/browser-files.ts) | [SPEC-FILE-001](#spec-file-001), [SPEC-FILE-003](#spec-file-003), [SPEC-FILE-005](#spec-file-005), [SPEC-FILE-006](#spec-file-006) |
-| [src/adapters/dagre-layout.ts](../../src/adapters/dagre-layout.ts) | [SPEC-VIEW-006](#spec-view-006), [SPEC-VIEW-007](#spec-view-007) |
 | [src/adapters/local-drafts.ts](../../src/adapters/local-drafts.ts) | [SPEC-FILE-008](#spec-file-008) |
+| [src/adapters/mermaid-layout.ts](../../src/adapters/mermaid-layout.ts) | [SPEC-VIEW-006](#spec-view-006), [SPEC-VIEW-007](#spec-view-007), [SPEC-VIEW-016](#spec-view-016) |
 | [src/adapters/mermaid-parser.ts](../../src/adapters/mermaid-parser.ts) | [SPEC-MOVE-002](#spec-move-002), [SPEC-VIEW-002](#spec-view-002), [SPEC-VIEW-003](#spec-view-003), [SPEC-VIEW-006](#spec-view-006), [SPEC-VIEW-012](#spec-view-012) |
 | [src/adapters/mermaid-renderer.ts](../../src/adapters/mermaid-renderer.ts) | [SPEC-EXPORT-004](#spec-export-004), [SPEC-EXPORT-006](#spec-export-006), [SPEC-SEQ-008](#spec-seq-008), [SPEC-STATE-008](#spec-state-008) |
 | [src/adapters/sequence-parser.ts](../../src/adapters/sequence-parser.ts) | [SPEC-SEQ-001](#spec-seq-001) |
@@ -287,10 +293,11 @@ Look up which specifications a file affects before changing it.
 | [src/application/diagram-svg.ts](../../src/application/diagram-svg.ts) | [SPEC-EXPORT-001](#spec-export-001) |
 | [src/application/diagram-view.ts](../../src/application/diagram-view.ts) | [SPEC-SEQ-007](#spec-seq-007), [SPEC-STATE-007](#spec-state-007), [SPEC-VIEW-011](#spec-view-011), [SPEC-VIEW-013](#spec-view-013) |
 | [src/application/document-link.ts](../../src/application/document-link.ts) | [SPEC-VSC-004](#spec-vsc-004), [SPEC-VSC-005](#spec-vsc-005), [SPEC-VSC-006](#spec-vsc-006), [SPEC-VSC-007](#spec-vsc-007), [SPEC-VSC-008](#spec-vsc-008) |
-| [src/application/geometry.ts](../../src/application/geometry.ts) | [SPEC-SEQ-002](#spec-seq-002), [SPEC-VIEW-015](#spec-view-015) |
+| [src/application/frame-shape.ts](../../src/application/frame-shape.ts) | [SPEC-VIEW-016](#spec-view-016) |
+| [src/application/geometry.ts](../../src/application/geometry.ts) | [SPEC-SEQ-002](#spec-seq-002), [SPEC-VIEW-007](#spec-view-007), [SPEC-VIEW-015](#spec-view-015) |
 | [src/application/image-file.ts](../../src/application/image-file.ts) | [SPEC-EXPORT-001](#spec-export-001), [SPEC-EXPORT-005](#spec-export-005), [SPEC-VSC-009](#spec-vsc-009), [SPEC-VSC-010](#spec-vsc-010) |
 | [src/application/line-endings.ts](../../src/application/line-endings.ts) | [SPEC-FILE-002](#spec-file-002) |
-| [src/application/placement.ts](../../src/application/placement.ts) | [SPEC-MOVE-002](#spec-move-002), [SPEC-MOVE-003](#spec-move-003) |
+| [src/application/placement.ts](../../src/application/placement.ts) | [SPEC-MOVE-002](#spec-move-002), [SPEC-MOVE-003](#spec-move-003), [SPEC-VIEW-017](#spec-view-017) |
 | [src/application/removal-check.ts](../../src/application/removal-check.ts) | [SPEC-EDIT-013](#spec-edit-013) |
 | [src/application/route-path.ts](../../src/application/route-path.ts) | [SPEC-VIEW-008](#spec-view-008) |
 | [src/application/sequence-edit-check.ts](../../src/application/sequence-edit-check.ts) | [SPEC-SEQ-006](#spec-seq-006) |
@@ -304,7 +311,7 @@ Look up which specifications a file affects before changing it.
 | [src/domain/text.ts](../../src/domain/text.ts) | [SPEC-LANG-001](#spec-lang-001), [SPEC-LANG-003](#spec-lang-003) |
 | [src/ui/App.tsx](../../src/ui/App.tsx) | [SPEC-FILE-001](#spec-file-001), [SPEC-FILE-004](#spec-file-004), [SPEC-FILE-005](#spec-file-005), [SPEC-FILE-007](#spec-file-007), [SPEC-FILE-008](#spec-file-008), [SPEC-HIST-001](#spec-hist-001), [SPEC-VIEW-001](#spec-view-001) |
 | [src/ui/CodeEditor.tsx](../../src/ui/CodeEditor.tsx) | [SPEC-HIST-001](#spec-hist-001), [SPEC-VIEW-005](#spec-view-005), [SPEC-VIEW-012](#spec-view-012) |
-| [src/ui/Diagram.tsx](../../src/ui/Diagram.tsx) | [SPEC-EDIT-001](#spec-edit-001), [SPEC-EDIT-004](#spec-edit-004), [SPEC-EDIT-005](#spec-edit-005), [SPEC-EDIT-007](#spec-edit-007), [SPEC-EDIT-008](#spec-edit-008), [SPEC-EDIT-009](#spec-edit-009), [SPEC-MOVE-001](#spec-move-001), [SPEC-MOVE-003](#spec-move-003), [SPEC-MOVE-004](#spec-move-004), [SPEC-MOVE-005](#spec-move-005), [SPEC-SEQ-002](#spec-seq-002), [SPEC-SEQ-003](#spec-seq-003), [SPEC-SEQ-004](#spec-seq-004), [SPEC-STATE-002](#spec-state-002), [SPEC-STATE-003](#spec-state-003), [SPEC-STATE-004](#spec-state-004), [SPEC-VIEW-008](#spec-view-008), [SPEC-VIEW-009](#spec-view-009), [SPEC-VIEW-015](#spec-view-015) |
+| [src/ui/Diagram.tsx](../../src/ui/Diagram.tsx) | [SPEC-EDIT-001](#spec-edit-001), [SPEC-EDIT-004](#spec-edit-004), [SPEC-EDIT-005](#spec-edit-005), [SPEC-EDIT-007](#spec-edit-007), [SPEC-EDIT-008](#spec-edit-008), [SPEC-EDIT-009](#spec-edit-009), [SPEC-MOVE-001](#spec-move-001), [SPEC-MOVE-003](#spec-move-003), [SPEC-MOVE-004](#spec-move-004), [SPEC-MOVE-005](#spec-move-005), [SPEC-SEQ-002](#spec-seq-002), [SPEC-SEQ-003](#spec-seq-003), [SPEC-SEQ-004](#spec-seq-004), [SPEC-STATE-002](#spec-state-002), [SPEC-STATE-003](#spec-state-003), [SPEC-STATE-004](#spec-state-004), [SPEC-VIEW-008](#spec-view-008), [SPEC-VIEW-009](#spec-view-009), [SPEC-VIEW-015](#spec-view-015), [SPEC-VIEW-016](#spec-view-016), [SPEC-VIEW-017](#spec-view-017) |
 | [src/ui/EmbeddedApp.tsx](../../src/ui/EmbeddedApp.tsx) | [SPEC-VSC-004](#spec-vsc-004), [SPEC-VSC-005](#spec-vsc-005), [SPEC-VSC-006](#spec-vsc-006), [SPEC-VSC-007](#spec-vsc-007) |
 | [src/ui/LabelField.tsx](../../src/ui/LabelField.tsx) | [SPEC-EDIT-002](#spec-edit-002), [SPEC-EDIT-003](#spec-edit-003) |
 | [src/ui/Preview.tsx](../../src/ui/Preview.tsx) | [SPEC-EXPORT-004](#spec-export-004), [SPEC-EXPORT-005](#spec-export-005), [SPEC-EXPORT-006](#spec-export-006) |
@@ -314,5 +321,5 @@ Look up which specifications a file affects before changing it.
 | [src/ui/language.ts](../../src/ui/language.ts) | [SPEC-LANG-001](#spec-lang-001), [SPEC-LANG-002](#spec-lang-002) |
 | [src/ui/use-diagram.ts](../../src/ui/use-diagram.ts) | [SPEC-EDIT-012](#spec-edit-012), [SPEC-EDIT-013](#spec-edit-013), [SPEC-SEQ-006](#spec-seq-006), [SPEC-STATE-006](#spec-state-006), [SPEC-VIEW-004](#spec-view-004), [SPEC-VIEW-011](#spec-view-011), [SPEC-VIEW-012](#spec-view-012) |
 | [src/ui/use-images.tsx](../../src/ui/use-images.tsx) | [SPEC-EXPORT-001](#spec-export-001), [SPEC-EXPORT-003](#spec-export-003), [SPEC-EXPORT-007](#spec-export-007), [SPEC-VSC-009](#spec-vsc-009), [SPEC-VSC-010](#spec-vsc-010) |
-| [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001), [SPEC-VSC-002](#spec-vsc-002), [SPEC-VSC-003](#spec-vsc-003), [SPEC-VSC-009](#spec-vsc-009), [SPEC-VSC-010](#spec-vsc-010) |
+| [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001), [SPEC-VSC-002](#spec-vsc-002), [SPEC-VSC-003](#spec-vsc-003), [SPEC-VSC-009](#spec-vsc-009), [SPEC-VSC-010](#spec-vsc-010), [SPEC-VSC-013](#spec-vsc-013) |
 | [src/vscode/problems.ts](../../src/vscode/problems.ts) | [SPEC-VSC-011](#spec-vsc-011) |

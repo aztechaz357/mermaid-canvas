@@ -191,8 +191,8 @@ const levelsOf = ({ t }: Writer) =>
       'IT',
       t('Component integration tests', 'コンポーネント統合テスト'),
       t(
-        'Behavior together with the real Mermaid and dagre. Run with Vitest',
-        '本物の Mermaid・dagre と組み合わせた動き。Vitest で動かす',
+        'Behavior together with the real Mermaid. Run with Vitest',
+        '本物の Mermaid と組み合わせた動き。Vitest で動かす',
       ),
     ],
     [

@@ -97,8 +97,8 @@ footer p {
 .shape-rounded,
 .shape-circle,
 .shape-other {
-  border: 1.5px solid #4a5bb0;
-  background: #eef0fb;
+  border: 2px solid #6a6fdc;
+  background: #f0f1fe;
 }
 
 .shape-rounded {
@@ -125,12 +125,31 @@ footer p {
 }
 
 .shape-end {
-  border: 1.5px solid #1f2430;
+  border: 2px solid #1f2430;
   background: radial-gradient(circle closest-side, #1f2430 62%, #fff 66%);
 }
 
 .shape-actor {
   align-items: end;
+}
+
+.frame {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  font-size: 14px;
+}
+
+.react-flow__node-frame .react-flow__handle {
+  opacity: 0;
+}
+
+.definitions {
+  position: absolute;
+  width: 0;
+  height: 0;
+  fill: #1f2240;
 }
 
 .lifelines {
@@ -148,9 +167,9 @@ footer p {
 
 .shape polygon,
 .shape path {
-  fill: #eef0fb;
-  stroke: #4a5bb0;
-  stroke-width: 1.5;
+  fill: #f0f1fe;
+  stroke: #6a6fdc;
+  stroke-width: 2;
 }
 
 .shape span {
@@ -158,9 +177,10 @@ footer p {
 }
 
 main .react-flow {
-  --xy-edge-stroke: #555d70;
+  --xy-edge-stroke: #1f2240;
+  --xy-edge-stroke-width: 2;
   --xy-connectionline-stroke: #4a5bb0;
-  --xy-edge-stroke-selected: #555d70;
+  --xy-edge-stroke-selected: #1f2240;
 }
 
 .edge-label {
@@ -171,9 +191,17 @@ main .react-flow {
   fill: #fff;
 }
 
+.edge-label .boxed {
+  stroke: #1f2240;
+}
+
 .edge-label text {
-  fill: #1f2430;
   font-size: 13px;
+}
+
+.edge-label text,
+.frame text {
+  fill: #1f2430;
   text-anchor: middle;
   user-select: none;
   white-space: pre;
@@ -258,7 +286,7 @@ main .react-flow {
 
 .react-flow__edge:hover .react-flow__edge-path {
   stroke: #4a5bb0;
-  stroke-width: 2;
+  stroke-width: 3;
 }
 
 .shape.selected {
@@ -268,7 +296,7 @@ main .react-flow {
 
 .react-flow__edge.selected .react-flow__edge-path {
   stroke: #e07a1f;
-  stroke-width: 2.5;
+  stroke-width: 3;
 }
 
 .preview {

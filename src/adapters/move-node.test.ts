@@ -136,7 +136,7 @@ describe('IT-MOVE 動かしたときの性質', () => {
     return {
       nodes: graph.nodes.map((n) => [n.id, n.label, n.shape]),
       edges: graph.edges.map((e) => e.id),
-      subgraphs: graph.subgraphIds,
+      frames: graph.frames,
     };
   };
 

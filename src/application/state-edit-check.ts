@@ -67,7 +67,7 @@ export function isExpectedStateEdit(
 ): boolean {
   return (
     comparable(expectedAfter(before, op)) === comparable(factsOf(after)) &&
-    before.subgraphIds.every((id) => before.state?.traits[id] === after.state?.traits[id]) &&
-    before.subgraphIds.length === after.subgraphIds.length
+    before.frames.every(({ id }) => before.state?.traits[id] === after.state?.traits[id]) &&
+    before.frames.length === after.frames.length
   );
 }

@@ -15,7 +15,7 @@ const graph = (...nodes: FlowNode[]): FlowGraph => ({
   direction: 'TB',
   nodes,
   edges: [],
-  subgraphIds: [],
+  frames: [],
   statements: [],
   lastStatement: null,
   header: null,
@@ -68,10 +68,9 @@ describe('UT-NOTE まだ正確に表示できない要素', () => {
     expect(unsupportedNotes(graph(node('A')))).toEqual([]);
   });
 
-  it('サブグラフ・ほかの形・ほかの線を知らせる', () => {
+  it('ほかの形・ほかの線を知らせる', () => {
     const notes = unsupportedNotes({
       ...graph(node('A', 'other')),
-      subgraphIds: ['S'],
       statements: [],
       edges: [
         {
@@ -85,6 +84,6 @@ describe('UT-NOTE まだ正確に表示できない要素', () => {
         },
       ],
     });
-    expect(notes).toHaveLength(3);
+    expect(notes).toHaveLength(2);
   });
 });

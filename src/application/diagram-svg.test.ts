@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { FlowEdge, FlowGraph, FlowNode } from '../domain/graph.ts';
+import type { FlowEdge, FlowGraph, FlowNode, Frame } from '../domain/graph.ts';
 import { toSvg } from './diagram-svg.ts';
 import type { Box, GraphLayout } from './layout-engine.ts';
 
@@ -23,12 +23,17 @@ const edge = (label = '', kind: FlowEdge['kind'] = 'arrow'): FlowEdge => ({
 });
 const box = (x: number, y: number): Box => ({ x, y, width: 100, height: 40 });
 
-function draw(nodes: FlowNode[], edges: FlowEdge[] = [], layout: Partial<GraphLayout> = {}) {
+function draw(
+  nodes: FlowNode[],
+  edges: FlowEdge[] = [],
+  layout: Partial<GraphLayout> = {},
+  frames: Frame[] = [],
+) {
   const graph: FlowGraph = {
     direction: 'TB',
     nodes,
     edges,
-    subgraphIds: [],
+    frames,
     statements: [],
     lastStatement: null,
     header: at,
@@ -49,6 +54,7 @@ function draw(nodes: FlowNode[], edges: FlowEdge[] = [], layout: Partial<GraphLa
           },
         ]),
       ),
+      frames: new Map(),
       ...layout,
     },
     {
@@ -92,7 +98,7 @@ describe('UT-SVG 見たままの SVG', () => {
     expect(draw([node('A', 'a', 'rounded')]).svg).toContain('rx=');
     expect(draw([node('A', 'a', 'diamond')]).svg).toContain('<polygon points="550,500 600,520');
     expect(draw([node('A', 'a', 'circle')]).svg).toContain('<ellipse cx="550" cy="520"');
-    expect(draw([node('A', 'a', 'cylinder')]).svg).toMatch(/<path d="M500.75,[^"]* A/);
+    expect(draw([node('A', 'a', 'cylinder')]).svg).toMatch(/<path d="M501,[^"]* A/);
     expect(draw([node('A', 'a', 'other')]).svg).toContain('stroke-dasharray');
   });
 
@@ -116,7 +122,29 @@ describe('UT-SVG 見たままの SVG', () => {
   it('矢印の先と、点線を付ける', () => {
     const { svg } = draw([node('A'), node('B')], [edge('', 'other')]);
     expect(svg).toContain('<marker id=');
-    expect(svg).toMatch(/<path d="M550,540 L550,600"[^>]*stroke-dasharray="4 4"[^>]*marker-end=/);
+    expect(svg).toMatch(/<path d="M550,540 L550,587"[^>]*stroke-dasharray="4 4"[^>]*marker-end=/);
+  });
+
+  it('枠と題を、ノードより後ろに描き、はみ出さないようにする', () => {
+    const frame = (id: string, kind: Frame['kind'], title: string): Frame => ({
+      id,
+      kind,
+      title,
+      parent: null,
+      nodeIds: [],
+      direction: null,
+    });
+    const place = {
+      ...{ x: 450, y: 460, width: 200, height: 100 },
+      title: { x: 520, y: 465, width: 60, height: 16 },
+    };
+    const layout = { frames: new Map([['S', place]]) };
+    const { svg, width, height } = draw([node('A')], [], layout, [frame('S', 'subgraph', 'a & b')]);
+    expect([width, height]).toEqual([200 + 32, 100 + 32]);
+    expect(svg.indexOf('a &amp; b')).toBeGreaterThan(0);
+    expect(svg.indexOf('a &amp; b')).toBeLessThan(svg.indexOf('>A</tspan>'));
+    const state = draw([node('A')], [], layout, [frame('S', 'state', 'O')]).svg;
+    expect(state).not.toBe(draw([node('A')], [], layout, [frame('S', 'subgraph', 'O')]).svg);
   });
 
   it('ノードがなければ、大きさのない図にしない', () => {

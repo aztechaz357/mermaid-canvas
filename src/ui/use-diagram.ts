@@ -1,0 +1,192 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type DiagramParser, hasErrors } from '../application/diagram-parser.ts';
+import { nextView, unsupportedNotes } from '../application/diagram-view.ts';
+import type { LayoutEngine } from '../application/layout-engine.ts';
+import { isCleanRemoval } from '../application/removal-check.ts';
+import type { SourceDocument } from '../application/source-document.ts';
+import {
+  type EditPlan,
+  type GraphOperation,
+  newNodeId,
+  planEdit,
+  type WritableShape,
+} from '../domain/plan-edit.ts';
+import { applyEdits } from '../domain/text-edit.ts';
+import type { LabelTarget } from './label-editing.ts';
+import { measureGraph } from './measure.ts';
+
+/** 入力がこの時間止まったら、図を作り直す。配置は 300 ノードで 0.2 秒ほどかかる。 */
+const UPDATE_DELAY_MS = 150;
+
+const NEW_LABEL = '新しいノード';
+
+function labelOperation({ kind, id }: LabelTarget, label: string): GraphOperation {
+  return kind === 'node'
+    ? { kind: 'renameLabel', nodeId: id, label }
+    : { kind: 'relabelEdge', edgeId: id, label };
+}
+
+type Options = {
+  readonly parser: DiagramParser;
+  readonly layoutEngine: LayoutEngine;
+  readonly document: SourceDocument;
+  readonly initialSource: string;
+};
+
+/** 本文から図を作り、図の操作を本文の書き換えにする。本文をどこで持つかによらない。 */
+export function useDiagram({ parser, layoutEngine, document, initialSource }: Options) {
+  const [current, setCurrent] = useState(() => ({
+    source: initialSource,
+    view: nextView(null, parser.parse(initialSource)),
+  }));
+  const timer = useRef<number | undefined>(undefined);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  /** 本文が変わったので、すぐに図を作り直す。 */
+  const update = useCallback(
+    (source: string) => {
+      window.clearTimeout(timer.current);
+      setNotice(null);
+      setCurrent((previous) => ({ source, view: nextView(previous.view, parser.parse(source)) }));
+    },
+    [parser],
+  );
+  /** 入力が続いている間は待って、図を作り直す。 */
+  const updateSoon = useCallback(
+    (source: string) => {
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => update(source), UPDATE_DELAY_MS);
+    },
+    [update],
+  );
+  /** 別の本文に入れ替える。前の図は残さない。 */
+  const reset = useCallback(
+    (source: string) => {
+      window.clearTimeout(timer.current);
+      setNotice(null);
+      setCurrent({ source, view: nextView(null, parser.parse(source)) });
+    },
+    [parser],
+  );
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  /** 図の表示は少し遅れるので、いつも今の本文を解析し直してから書き換え箇所を決める。 */
+  const plan = useCallback(
+    (op: GraphOperation): EditPlan => {
+      const source = document.getSource();
+      const outcome = parser.parse(source);
+      if (hasErrors(outcome)) {
+        return { ok: false, reason: '図から編集するには、先に本文の誤りを直してください' };
+      }
+      const result = planEdit(source, outcome.graph, op);
+      if (op.kind !== 'remove' || !result.ok) return result;
+      // 消す操作は書き換える所が多いので、ほかに影響がないことを、書き換えた本文で確かめる
+      const after = parser.parse(applyEdits(source, result.edits));
+      if (!hasErrors(after) && isCleanRemoval(outcome.graph, after.graph, op)) return result;
+      return {
+        ok: false,
+        reason: 'この書き方のままでは安全に消せないので、コードで消してください',
+      };
+    },
+    [parser, document],
+  );
+  /** 待っている更新を先に済ませてから、理由を出す。後から更新が走ると、理由が消えてしまう。 */
+  const refuse = useCallback(
+    (reason: string) => {
+      window.clearTimeout(timer.current);
+      const source = document.getSource();
+      if (source !== current.source) update(source);
+      setNotice(reason);
+    },
+    [current, update, document],
+  );
+  const canEditLabel = useCallback(
+    (target: LabelTarget) => {
+      const { nodes, edges } = current.view.graph;
+      const shown = [...(target.kind === 'node' ? nodes : edges)].find((e) => e.id === target.id);
+      const result = plan(labelOperation(target, shown?.label ?? ''));
+      if (result.ok) setNotice(null);
+      else refuse(result.reason);
+      return result.ok;
+    },
+    [current, plan, refuse],
+  );
+  /** 書き換えたら `true`。できなければ理由を出す。 */
+  const run = useCallback(
+    (op: GraphOperation): boolean => {
+      const result = plan(op);
+      if (!result.ok) {
+        refuse(result.reason);
+        return false;
+      }
+      if (result.edits.length > 0) {
+        document.apply(result.edits);
+        update(document.getSource());
+      }
+      return true;
+    },
+    [plan, refuse, update, document],
+  );
+  const onEditLabel = useCallback(
+    (target: LabelTarget, label: string) => {
+      run(labelOperation(target, label));
+    },
+    [run],
+  );
+  const onRemove = useCallback(
+    (targets: readonly LabelTarget[]) => {
+      const idsOf = (kind: LabelTarget['kind']) =>
+        targets.filter((t) => t.kind === kind).map((t) => t.id);
+      return run({ kind: 'remove', nodeIds: idsOf('node'), edgeIds: idsOf('edge') });
+    },
+    [run],
+  );
+  const onAdd = (shape: WritableShape): string | null => {
+    const nodeId = newNodeId(document.getSource());
+    return run({ kind: 'addNode', nodeId, label: NEW_LABEL, shape }) ? nodeId : null;
+  };
+
+  const { source, view } = current;
+  const { graph, problems, stale } = view;
+  const sizes = useMemo(() => measureGraph(graph), [graph]);
+  const autoLayout = useMemo(() => layoutEngine.layout(graph, sizes), [graph, sizes, layoutEngine]);
+
+  return {
+    source,
+    problems,
+    stale,
+    notice,
+    setNotice,
+    update,
+    updateSoon,
+    reset,
+    refuse,
+    /** 本文の誤りと、まだ正確に出せない要素。利用者に見せる文 */
+    remarks: [
+      ...problems.map((p) => {
+        const line = source.slice(0, p.range.start).split('\n').length;
+        return `${line} 行目: ${p.message}`;
+      }),
+      ...unsupportedNotes(graph),
+    ],
+    /** `Diagram` にそのまま渡すもの */
+    diagram: {
+      graph,
+      sizes,
+      autoLayout,
+      canEditLabel,
+      onEditLabel,
+      onAdd,
+      onRemove,
+      onMove: (nodeId: string, to: { readonly x: number; readonly y: number }) => {
+        run({ kind: 'moveNode', nodeId, to });
+      },
+      onResetPositions: () => {
+        run({ kind: 'resetPositions' });
+      },
+      onConnect: (from: string, to: string) => {
+        run({ kind: 'connect', from, to });
+      },
+    },
+  };
+}

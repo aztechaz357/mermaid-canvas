@@ -7,7 +7,21 @@ Mermaid の図を、コードと GUI の両方から編集できるエディタ�
 ## 特徴（予定）
 
 - Mermaid の本文を正とし、GUI の操作は本文の該当箇所だけを書き換えます。コメントや `style` は消えません
-- ブラウザだけで動きます
+- ブラウザだけで動きます。VS Code の拡張機能としても使えます
+
+## VS Code で使う
+
+`.mmd` ファイルの横に図を開き、どちらからでも編集できます。拡張機能のファイルを作り、VS Code に入れます。
+
+```powershell
+npm run package
+```
+
+```powershell
+code --install-extension mermaid-canvas.vsix
+```
+
+入れたら `.mmd` ファイルを開くと、右に図が出ます。操作は[拡張機能の説明](extension/README.md)にあります。画像の書き出しは、今はブラウザ版だけです。
 
 ## 文書
 
@@ -28,7 +42,9 @@ just all
 
 | コマンド | 内容 |
 |---|---|
-| `just all` | 整形・静的解析、型検査、テスト、ビルド、ブラウザのテスト（CI と同じ。Chrome が必要） |
+| `just all` | 整形・静的解析、型検査、テスト、ビルド、ブラウザのテスト（Chrome が必要） |
+| `just e2e-vscode` | 実際の VS Code でのテスト。はじめの 1 回は、テスト専用の VS Code（約 340 MB）を取得する |
+| `just package` | VS Code の拡張機能の配布ファイルを作る |
 | `just fix` | 整形と、自動で直せる指摘の修正 |
 | `just dev` | 開発用サーバ（`just` がなければ `npm run dev`） |
 

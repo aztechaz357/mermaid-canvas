@@ -10,6 +10,7 @@ main .react-flow {
 
 body {
   margin: 0;
+  padding: 0;
   color: #1f2430;
   background: #fff;
   font-family: system-ui, "Segoe UI", "Yu Gothic UI", "Hiragino Sans", sans-serif;
@@ -277,4 +278,13 @@ main .react-flow {
   padding: 8px;
   border: 1px solid #d5d9e0;
   text-align: center;
+}
+
+/* VS Code の中では、コードは VS Code のエディタで編集する */
+main.embedded {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+main.embedded > section {
+  border-left: 0;
 }

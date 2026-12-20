@@ -1,0 +1,108 @@
+{
+  "name": "mermaid-canvas",
+  "displayName": "Mermaid Canvas",
+  "description": "Mermaid のフローチャートを、コードと図の両方から編集します",
+  "version": "0.1.0",
+  "publisher": "aztechaz357",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aztechaz357/mermaid-canvas.git"
+  },
+  "engines": {
+    "vscode": "^1.125.0"
+  },
+  "categories": [
+    "Visualization"
+  ],
+  "activationEvents": [
+    "onLanguage:mermaid"
+  ],
+  "main": "./dist/extension.cjs",
+  "files": [
+    "dist"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "mermaid",
+        "aliases": [
+          "Mermaid"
+        ],
+        "extensions": [
+          ".mmd",
+          ".mermaid"
+        ]
+      }
+    ],
+    "configuration": {
+      "title": "Mermaid Canvas",
+      "properties": {
+        "mermaidCanvas.openAutomatically": {
+          "type": "boolean",
+          "default": true,
+          "description": ".mmd と .mermaid のファイルを開いたら、右に図も開く"
+        }
+      }
+    },
+    "customEditors": [
+      {
+        "viewType": "mermaidCanvas.diagram",
+        "displayName": "Mermaid の図",
+        "selector": [
+          {
+            "filenamePattern": "*.mmd"
+          },
+          {
+            "filenamePattern": "*.mermaid"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "commands": [
+      {
+        "command": "mermaidCanvas.openDiagram",
+        "title": "図を横に開く",
+        "category": "Mermaid Canvas",
+        "icon": "$(type-hierarchy)"
+      },
+      {
+        "command": "mermaidCanvas.openCode",
+        "title": "コードを横に開く",
+        "category": "Mermaid Canvas",
+        "icon": "$(code)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "mermaidCanvas.openDiagram",
+          "when": "resourceExtname =~ /^\\.(mmd|mermaid)$/i && activeEditor == workbench.editors.files.textFileEditor",
+          "group": "navigation"
+        },
+        {
+          "command": "mermaidCanvas.openCode",
+          "when": "activeCustomEditorId == mermaidCanvas.diagram",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "mermaidCanvas.openDiagram",
+          "when": "resourceExtname =~ /^\\.(mmd|mermaid)$/i && activeEditor == workbench.editors.files.textFileEditor"
+        },
+        {
+          "command": "mermaidCanvas.openCode",
+          "when": "activeCustomEditorId == mermaidCanvas.diagram"
+        }
+      ]
+    }
+  }
+}

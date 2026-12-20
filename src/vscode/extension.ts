@@ -1,0 +1,156 @@
+import * as vscode from 'vscode';
+import {
+  type HostDocument,
+  hostEnd,
+  positionOf,
+  type ToHost,
+} from '../application/document-link.ts';
+
+const VIEW_TYPE = 'mermaidCanvas.diagram';
+/** VS Code のふつうのエディタ */
+const CODE = 'default';
+
+/** VS Code の文書。1 つの文書の改行は 1 種類なので、`\n` にそろえても行と桁は変わらない。 */
+function hostDocument(document: vscode.TextDocument): HostDocument {
+  const getText = () => document.getText().replaceAll('\r\n', '\n');
+  return {
+    getText,
+    async replace(edits) {
+      const text = getText();
+      const toPosition = (offset: number) => {
+        const { line, character } = positionOf(text, offset);
+        return new vscode.Position(line, character);
+      };
+      const change = new vscode.WorkspaceEdit();
+      change.set(
+        document.uri,
+        edits.map(({ range, insert }) =>
+          vscode.TextEdit.replace(
+            new vscode.Range(toPosition(range.start), toPosition(range.end)),
+            insert,
+          ),
+        ),
+      );
+      return vscode.workspace.applyEdit(change);
+    },
+    async save() {
+      await document.save();
+    },
+    // 図の画面にフォーカスがあるので、その文書の履歴に効く
+    async undo() {
+      await vscode.commands.executeCommand('undo');
+    },
+    async redo() {
+      await vscode.commands.executeCommand('redo');
+    },
+  };
+}
+
+function pageOf(webview: vscode.Webview, dist: vscode.Uri): string {
+  const uriOf = (file: string) => webview.asWebviewUri(vscode.Uri.joinPath(dist, file));
+  const policy = [
+    "default-src 'none'",
+    `script-src ${webview.cspSource}`,
+    // React Flow が、要素ごとの位置を style で指定する
+    `style-src ${webview.cspSource} 'unsafe-inline'`,
+    `img-src ${webview.cspSource} data: blob:`,
+  ].join('; ');
+  return `<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="${policy}" />
+    <link rel="stylesheet" href="${uriOf('view.css')}" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="${uriOf('view.js')}"></script>
+  </body>
+</html>`;
+}
+
+/** コードか図のタブなら、その種類とファイル。 */
+function contentOf({ input }: vscode.Tab): { viewType: string; uri: vscode.Uri } | null {
+  if (input instanceof vscode.TabInputText) return { viewType: CODE, uri: input.uri };
+  if (input instanceof vscode.TabInputCustom) return { viewType: input.viewType, uri: input.uri };
+  return null;
+}
+
+/** 開く列。同じものを開いている列、図ならほかの図がある列の順に選び、なければ `from` の右隣。 */
+function columnFor(uri: vscode.Uri, viewType: string, from: vscode.TabGroup): vscode.ViewColumn {
+  const { all } = vscode.window.tabGroups;
+  const find = (isWanted: (content: ReturnType<typeof contentOf>) => boolean) =>
+    all.find(({ tabs }) => tabs.some((tab) => isWanted(contentOf(tab))));
+  const same = find((c) => c?.viewType === viewType && c.uri.toString() === uri.toString());
+  if (same) return same.viewColumn;
+  const others = viewType === VIEW_TYPE ? find((c) => c?.viewType === viewType) : undefined;
+  const isFree = others && others.viewColumn !== from.viewColumn;
+  return isFree ? others.viewColumn : from.viewColumn + 1;
+}
+
+async function openBeside(
+  uri: vscode.Uri,
+  viewType: string,
+  from: vscode.TabGroup,
+  preserveFocus: boolean,
+) {
+  const { executeCommand } = vscode.commands;
+  const open = (viewColumn: vscode.ViewColumn, keepsFocus: boolean) =>
+    executeCommand('vscode.openWith', uri, viewType, { viewColumn, preserveFocus: keepsFocus });
+  const before = vscode.window.tabGroups.all.length;
+  await open(columnFor(uri, viewType, from), preserveFocus);
+  if (viewType !== VIEW_TYPE || vscode.window.tabGroups.all.length <= before) return;
+  // 図のために増えた列には、ほかのファイルを開かせない。固定できるのは、今使っている列だけ
+  await open(columnFor(uri, viewType, from), false);
+  await executeCommand('workbench.action.lockEditorGroup');
+  if (preserveFocus) await executeCommand('workbench.action.focusPreviousGroup');
+}
+
+/** 利用者が開いたコードの右に、図も開く。図を閉じた後は、コードを開き直すまで開かない。 */
+async function openDiagramOf(tab: vscode.Tab) {
+  const content = contentOf(tab);
+  if (content?.viewType !== CODE || !/\.(mmd|mermaid)$/i.test(content.uri.path)) return;
+  // 過去の版など、書き換えられないものは、比べるために開くことが多い
+  if (vscode.workspace.fs.isWritableFileSystem(content.uri.scheme) === false) return;
+  const settings = vscode.workspace.getConfiguration('mermaidCanvas', content.uri);
+  if (settings.get('openAutomatically')) await openBeside(content.uri, VIEW_TYPE, tab.group, true);
+}
+
+export function activate(context: vscode.ExtensionContext): void {
+  const { tabGroups } = vscode.window;
+  const dist = vscode.Uri.joinPath(context.extensionUri, 'dist');
+  const opener = (viewType: string) => async (uri?: vscode.Uri) => {
+    const tab = tabGroups.activeTabGroup.activeTab;
+    const target = uri ?? (tab && contentOf(tab)?.uri);
+    if (target) await openBeside(target, viewType, tabGroups.activeTabGroup, false);
+  };
+
+  // 最初の .mmd を開いたときに動き始めるので、そのタブはすでに開いている
+  const first = tabGroups.activeTabGroup.activeTab;
+  if (first) void openDiagramOf(first);
+  context.subscriptions.push(
+    tabGroups.onDidChangeTabs(({ opened }) => {
+      for (const tab of opened) void openDiagramOf(tab);
+    }),
+    vscode.commands.registerCommand('mermaidCanvas.openDiagram', opener(VIEW_TYPE)),
+    vscode.commands.registerCommand('mermaidCanvas.openCode', opener(CODE)),
+    vscode.window.registerCustomEditorProvider(VIEW_TYPE, {
+      resolveCustomTextEditor(document, { webview, onDidDispose }) {
+        webview.options = { enableScripts: true, localResourceRoots: [dist] };
+        const host = hostEnd(hostDocument(document), (message) => {
+          void webview.postMessage(message);
+        });
+        const listeners = [
+          webview.onDidReceiveMessage((message: ToHost) => host.receive(message)),
+          vscode.workspace.onDidChangeTextDocument((event) => {
+            if (event.document === document && event.contentChanges.length > 0) host.changed();
+          }),
+        ];
+        onDidDispose(() => {
+          for (const listener of listeners) listener.dispose();
+        });
+        webview.html = pageOf(webview, dist);
+      },
+    }),
+  );
+}

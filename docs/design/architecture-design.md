@@ -3,7 +3,7 @@
 | 項目 | 内容 |
 |---|---|
 | 状態 | **決定（2026-12-20）。8 章の順に実装する** |
-| 対象 | `mermaid-canvas`（ブラウザで動くエディタ。最初はフローチャートだけ） |
+| 対象 | `mermaid-canvas`（ブラウザ版と、VS Code の拡張機能。最初はフローチャートだけ） |
 | 関連文書 | [用語集](../../GLOSSARY.md) |
 
 ## 1. 目的
@@ -24,7 +24,7 @@ Mermaid のコードと図を左右に並べ、どちらを編集しても、も
 | 2 | 本文の解析 | **Mermaid 13 の公開の解析器**（`@mermaid-js/diagram-flowchart/language`） | 独自の解析器（文法の追従を自分で続けることになる） |
 | 3 | GUI の操作の反映 | **本文の該当箇所だけを書き換える** | 本文の全体を生成する |
 | 4 | ノードの位置 | **ふだんは自動で配置する。動かしたノードだけ、位置を本文に `A@{ x: 400, y: 300 }` と書く**（試用の要望を受けて #17 で変更。はじめは保存しないと決めていた） | 独自のコメントや別ファイルに書く。本文だけを渡すと配置が失われるか、ほかの道具で読めない |
-| 5 | 動かす場所 | **ブラウザだけ。サーバなし。GitHub Pages で公開** | デスクトップアプリ・VS Code 拡張（中心の部分は使い回せるので、後から選べる） |
+| 5 | 動かす場所 | **ブラウザと VS Code。サーバなし**（VS Code は、要望を受けて #27 で追加。はじめはブラウザだけと決めていた） | デスクトップアプリ |
 
 ## 3. Gemini の案からの変更点
 
@@ -86,7 +86,7 @@ flowchart LR
     K["キー入力"] --> T
 ```
 
-本文を変える入口は CodeMirror だけである。図の画面は、本文を変えずに自分の表示だけを変えることをしない。
+本文を変える入口は、ブラウザ版では CodeMirror、VS Code では VS Code の文書（6.15）だけである。図の画面は、本文を変えずに自分の表示だけを変えることをしない。
 
 ### 6.2 層
 
@@ -96,7 +96,7 @@ flowchart TD
     APP --> DOM["domain<br>図のモデル・編集の計画"]
     AD["adapters<br>Mermaid・dagre"] --> APP
     AD --> DOM
-    MAIN["main<br>組み立て"] --> UI
+    MAIN["main・vscode<br>組み立て"] --> UI
     MAIN --> AD
 ```
 
@@ -106,7 +106,8 @@ flowchart TD
 | `src/application` | 解析・配置の差し替え口、編集の流れ | なし |
 | `src/adapters` | Mermaid の解析結果を図のモデルに変換、dagre での配置 | Mermaid・dagre |
 | `src/ui` | コードの編集欄、図の画面 | React・React Flow・CodeMirror・Zustand |
-| `src/main.tsx` | 部品の組み立て | すべて |
+| `src/main.tsx` | ブラウザ版の組み立て | すべて |
+| `src/vscode` | VS Code 版の組み立て。`extension.ts` は VS Code の側、`view.tsx` は図の画面の側で動く | すべて |
 
 矢印と逆向きの依存は、CI で失敗させる。Mermaid の型は `adapters` の外に出さない。
 
@@ -245,6 +246,51 @@ Mermaid の解析結果には、そのままでは使いにくい点がある。
 - GitHub などの Mermaid は版が違うことがあり、見た目が完全に同じになるとは限らない。
 - 確認用の画面を開いている間、Delete や Ctrl+Z は後ろの図に効かせない。
 
+### 6.15 VS Code の拡張機能
+
+コードは VS Code のふつうのエディタで編集し、その横に図を開く。図の画面は webview（VS Code の中のブラウザ）で動き、ファイルや文書には直接触れない。
+
+```mermaid
+flowchart LR
+    subgraph HOST["VS Code の側（extension.ts）"]
+        D["VS Code の文書"]
+        H["hostEnd<br>1 つずつ順に処理"]
+    end
+    subgraph VIEW["図の画面の側（view.tsx）"]
+        V["viewEnd<br>本文の写し"]
+        U["EmbeddedApp<br>useDiagram・Diagram"]
+    end
+    D -->|"変わった本文"| H
+    H -->|"text / answer"| V
+    V --> U
+    U -->|"書き換える位置と文字列"| V
+    V -->|"edit / save"| H
+    H -->|WorkspaceEdit| D
+```
+
+ブラウザ版との分担:
+
+| 役割 | ブラウザ版（`App`） | VS Code（`EmbeddedApp`） |
+|---|---|---|
+| コードの編集・元に戻す | CodeMirror | VS Code |
+| 開く・保存・未保存の印 | `FileBar`・`FileStore` | VS Code |
+| 下書き | `DraftStore` | VS Code（閉じても未保存の変更が残る） |
+| 図の表示と操作 | 共通（`ui/use-diagram.ts`・`ui/Diagram.tsx`） | 共通 |
+
+決まりごと:
+
+- 本文をどこで持つかは `SourceDocument`（`application/source-document.ts`）を差し替え口にする。`useDiagram` は、どちらで動いているかを知らない。
+- 2 つの側は別々に動くので、操作と本文の変更が行き違うことがある。書き換えには「書き換える前の本文」を付け、今の本文と違えば行わずに断る。やり取りの決まりは `application/document-link.ts` にあり、VS Code なしでテストできる。
+- 図の画面は、返事を待たずに自分の写しを書き換える。待っている間に届いた本文は、自分の書き換えより古いので使わない。最後の返事に最新の本文が付いてくる。
+- 受け渡す本文の改行は `\n` にそろえ、位置は行と桁で VS Code に渡す。CRLF のファイルでも位置がずれず、改行コードも変わらない。
+- `.mmd` と `.mermaid` を開くと、コードの右の列に図も開く。入力の位置はコードに残す。設定 `mermaidCanvas.openAutomatically` で止められ、そのときはエディタの右上のボタンで開く。図を閉じた後は、コードを開き直すまで勝手に開かない。
+- 図のために増えた列は固定し、ほかのファイルのコードがそこに開かないようにする。VS Code の設定 `workbench.editor.autoLockGroups` の既定値は変えない。拡張機能から足すと標準の値を丸ごと置き換え、ターミナルなどの固定が外れるため。
+- 元に戻すキーは、図の画面で受け取って VS Code の側に頼む。任せると、文書ではなく図の画面の中の文字に効いてしまう。
+- 図の画面は、隠れると破棄され、次に見えたときに今の本文から作り直す。拡大率と選択は残らない。
+- 画面で動かせるのは、拡張機能に入っているプログラムだけ（CSP で制限する）。外部とは通信しない。
+- 画像の書き出しと「Mermaid で確認」は、まだない（#29）。
+- 配布物は `npm run package` で作る `mermaid-canvas.vsix`。拡張機能の定義は `extension/package.json` に分け、ブラウザ版の `package.json` と混ぜない。
+
 ## 7. テストの方針
 
 1 つの受入条件につき、失敗するテストを先に書き、通してから整理する。
@@ -254,6 +300,7 @@ Mermaid の解析結果には、そのままでは使いにくい点がある。
 | `UT-` | `domain`・`application` | Vitest |
 | `IT-` | `adapters` と本物の Mermaid・dagre | Vitest |
 | `ST-` | ブラウザでの操作 | Playwright |
+| `ST-VSCODE-` | 実際の VS Code での操作。設定と拡張機能は、使っているものと分ける | Playwright |
 | `SA-` | 層の依存 | Biome |
 
 `planEdit` は、例によるテストに加えて、自動で作った多数の図で次の性質を確かめる。
@@ -284,6 +331,8 @@ Mermaid の解析結果には、そのままでは使いにくい点がある。
 その後の候補: 矢印のつなぎ替え、サブグラフの編集、状態遷移図、シーケンス図。シーケンス図は自由に配置する図ではないので、別の画面として設計し直す。
 
 要求仕様（USDM）の YAML とトレーサビリティの自動生成は、最初は入れない。受入条件とテスト名を Issue 番号で結べば足りる規模だからである。進捗の自動集計も、Issue が増えてから検討する。
+
+**親 Issue: [Epic] VS Code の中で、コードと図の両方から編集できる（#27）** の子 Issue は、#28（横に図を開いて編集する）、#29（画像の書き出しと Mermaid での確認）、#30（コードに誤りの波線を出す）。
 
 ## 9. リスクと対策
 

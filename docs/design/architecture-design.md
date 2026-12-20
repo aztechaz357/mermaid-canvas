@@ -1,117 +1,119 @@
-# 設計書: Mermaid の図を GUI で操作できるエディタ
+# Architecture: an editor for operating Mermaid diagrams in a GUI
 
-| 項目 | 内容 |
+**English** | [日本語](architecture-design.ja.md)
+
+| Item | Content |
 |---|---|
-| 状態 | **決定（2026-12-20）。8 章の順に実装する** |
-| 対象 | `mermaid-canvas`（ブラウザ版と、VS Code の拡張機能。フローチャート・状態遷移図・シーケンス図） |
-| 関連文書 | [要求仕様書](../../spec/generated/requirements-spec.md)、[仕様書](../../spec/generated/specification.md)、[テスト設計書](test-design.md)、[テスト仕様書](../../spec/generated/test-spec.md)、[トレーサビリティマトリクス](../../spec/generated/traceability-matrix.md)、[用語集](../../GLOSSARY.md) |
+| Status | **Decided (2026-12-20). Built in the order of section 8** |
+| Scope | `mermaid-canvas` (browser version and VS Code extension; flowcharts, state diagrams and sequence diagrams) |
+| Related documents | [Requirements](../../spec/generated/requirements-spec.md), [Specification](../../spec/generated/specification.md), [Test design](test-design.md), [Test cases](../../spec/generated/test-spec.md), [Traceability matrix](../../spec/generated/traceability-matrix.md), [Glossary](../../GLOSSARY.md) |
 
-## 1. 目的
+## 1. Purpose
 
-Mermaid のコードと図を左右に並べ、どちらを編集しても、もう一方に反映されるエディタを作る。
+Build an editor that shows Mermaid code and its diagram side by side, where editing either one is reflected in the other.
 
-守ること:
+What it must keep to:
 
-1. GUI で操作しても、利用者が書いたコメント・書式・未対応の構文を壊さない
-2. コードが書きかけで誤っていても、図が消えない
-3. 元に戻す操作は、コードの編集と GUI の操作で 1 本の履歴になる
+1. Operating the GUI never breaks the comments, formatting or unsupported syntax the user wrote
+2. The diagram does not disappear while the code is unfinished or wrong
+3. Undo treats code edits and GUI operations as one history
 
-## 2. 決めたこと
+## 2. Decisions
 
-| # | 内容 | 決定 | 選ばなかった案 |
+| # | Subject | Decision | Alternative not chosen |
 |---|---|---|---|
-| 1 | 正とするデータ | **Mermaid の本文**。図は本文から毎回作る | 中間モデルを正とし、本文を丸ごと作り直す（コメントと未対応の構文が消える） |
-| 2 | 本文の解析 | **Mermaid 13 の公開の解析器**（`@mermaid-js/diagram-flowchart/language`） | 独自の解析器（文法の追従を自分で続けることになる） |
-| 3 | GUI の操作の反映 | **本文の該当箇所だけを書き換える** | 本文の全体を生成する |
-| 4 | ノードの位置 | **ふだんは自動で配置する。動かしたノードだけ、位置を本文に `A@{ x: 400, y: 300 }` と書く**（試用の要望を受けて #17 で変更。はじめは保存しないと決めていた） | 独自のコメントや別ファイルに書く。本文だけを渡すと配置が失われるか、ほかの道具で読めない |
-| 5 | 動かす場所 | **ブラウザと VS Code。サーバなし**（VS Code は、要望を受けて #27 で追加。はじめはブラウザだけと決めていた） | デスクトップアプリ |
+| 1 | Source of truth | **The Mermaid code.** The diagram is always built from it | Make an intermediate model the source and regenerate all the code (comments and unsupported syntax would be lost) |
+| 2 | Parsing the code | **The public parser of Mermaid 13** (`@mermaid-js/diagram-flowchart/language`) | Our own parser (we would have to keep up with the grammar ourselves) |
+| 3 | Applying GUI operations | **Rewrite only the matching part of the code** | Generate all the code |
+| 4 | Node positions | **Automatic by default. Only moved nodes have their position written in the code as `A@{ x: 400, y: 300 }`** (changed in #17 after feedback from trying it; at first positions were not going to be saved) | Write them in custom comments or another file. The layout would be lost when only the code is passed on, or other tools could not read it |
+| 5 | Where it runs | **The browser and VS Code, without a server** (VS Code was added in #27 on request; at first it was the browser only) | A desktop application |
 
-## 3. Gemini の案からの変更点
+## 3. Changes from the Gemini proposal
 
-React・React Flow・dagre・CodeMirror 6・層の分割は、そのまま採用する。変えるのは次の 4 点。
+React, React Flow, dagre, CodeMirror 6 and the split into layers are used as proposed. Four things change.
 
-| Gemini の案 | この提案 | 理由 |
+| Gemini proposal | This design | Reason |
 |---|---|---|
-| 中間モデルを唯一の正とする | 本文を正とする | 同案が挙げた「コメントが消える」問題が、仕組みとして起きなくなる |
-| Mermaid の解析器は非公開で不安定なので自作する | 公開の解析器を使う | 2026-12-16 公開の v13 で前提が変わった（4 章） |
-| `source: 'code' \| 'gui'` の目印か、待ち時間で無限ループを防ぐ | 目印は不要 | 更新が「本文 → 図」の一方向だけなので、ループがない |
-| `zundo` で元に戻す | CodeMirror の履歴を使う | GUI の操作も本文の編集になるので、履歴が 1 本で済む |
+| An intermediate model is the only source of truth | The code is the source of truth | The problem the proposal itself raised, losing comments, cannot happen |
+| Write our own parser because the Mermaid parser is private and unstable | Use the public parser | This changed with v13, released on 2026-12-16 (section 4) |
+| Prevent infinite loops with a `source: 'code' \| 'gui'` marker or a delay | No marker needed | Updates only go from code to diagram, so there is no loop |
+| Undo with `zundo` | Use the CodeMirror history | GUI operations are also edits to the code, so one history is enough |
 
-## 4. 実際に確かめたこと
+## 4. What was actually checked
 
-2026-12-20 に、Node.js 24 の試作で確かめた。試作のコードは残していない。
+Checked on 2026-12-20 with a prototype on Node.js 24. The prototype code was not kept.
 
-| 確かめたこと | 結果 |
+| Question | Result |
 |---|---|
-| 解析結果に、本文中の位置が付くか | 付く。ノード・ラベル・矢印・サブグラフ・`style`・`click` のそれぞれに開始と終了の位置がある。先頭に設定（front matter）があってもずれない |
-| ラベルの範囲だけを置き換えられるか | できた。変わったのは 1 行だけで、コメント・`style`・`classDef`・`click` は残った |
-| 書きかけの本文を解析できるか | できる。誤りのある行を除いたノードと、誤りの位置・理由が返る |
-| 速さ | 1000 ノード・1000 本の矢印で、1 回 約 12 ms |
-| TypeScript 7 で React Flow 13 と dagre 3 の型検査が通るか | 通る |
-| 層の依存の違反を検出できるか | Biome と dependency-cruiser の両方で検出できた |
-| ノードの位置を固定する構文が効くか | 解析はできる。描画では、標準の配置・`dagre`・`swimlane` のどれも無視し、警告 `LAYOUT_PIN_IGNORED` を出した。別に導入する elk は確かめていない |
+| Does the parse result include positions in the code? | Yes. Nodes, labels, arrows, subgraphs, `style` and `click` each have a start and an end. Settings at the top (front matter) do not shift them |
+| Can only the range of a label be replaced? | Yes. Only one line changed, and comments, `style`, `classDef` and `click` stayed |
+| Can unfinished code be parsed? | Yes. It returns the nodes outside the lines with errors, plus the place and reason of each error |
+| Speed | About 12 ms for 1000 nodes and 1000 arrows |
+| Do React Flow 13 and dagre 3 pass type checking with TypeScript 7? | Yes |
+| Can wrong layer dependencies be detected? | Yes, with both Biome and dependency-cruiser |
+| Does the syntax for fixing node positions work? | It can be parsed. When drawing, the standard layout, `dagre` and `swimlane` all ignored it and gave the warning `LAYOUT_PIN_IGNORED`. elk, which is installed separately, was not checked |
 
-確かめていないこと: 矢印の削除やつなぎ替えでの書き換え。
+Not checked: rewriting for deleting or reconnecting arrows.
 
-## 5. 技術スタック
+## 5. Technology
 
-版は 2026-12-20 時点の最新。
+Versions are the latest as of 2026-12-20.
 
-| 役割 | 採用 | 理由 |
+| Role | Choice | Reason |
 |---|---|---|
-| 言語・ビルド | TypeScript 7 / Vite 8 | 標準的な構成 |
-| 画面 | React 19 | React Flow を使うため |
-| 図の操作 | React Flow 13（`@xyflow/react`） | 選択・接続・拡大縮小がそろっている |
-| 自動配置 | dagre 3（`@dagrejs/dagre`） | 導入が簡単で MIT ライセンス。サブグラフで力不足なら elkjs に替える |
-| コードの編集 | CodeMirror 6 | 変更を「位置と文字列」で扱うので、3 章の方式とそのまま合う。Monaco より軽い |
-| 解析・書き出し | Mermaid 13（**版を固定**） | 解析に加え、SVG の書き出しも本物の Mermaid で行う |
-| 画面の状態 | Zustand 5 | 選択中の要素を持つ。今は React の `useState` で足りるので、まだ入れていない |
-| 検査・整形 | Biome 2 | typescript-eslint は TypeScript 6.1 以降に未対応のため、ESLint は使わない |
-| テスト | Vitest 5 / fast-check 5 / Playwright 1 | 単体 / 性質 / ブラウザ |
-| 手順の実行 | just | `just all` を手元と CI の共通の入口にする（参考リポジトリと同じ） |
+| Language and build | TypeScript 7 / Vite 8 | A standard setup |
+| Screen | React 19 | Needed by React Flow |
+| Operating the diagram | React Flow 13 (`@xyflow/react`) | Has selection, connection and zoom |
+| Automatic layout | dagre 3 (`@dagrejs/dagre`) | Easy to add and MIT licensed. Switch to elkjs if it is not enough for subgraphs |
+| Editing code | CodeMirror 6 | Handles changes as position and text, which fits the approach in section 3. Lighter than Monaco |
+| Parsing and export | Mermaid 13 (**fixed version**) | Besides parsing, the real Mermaid is also used to export SVG |
+| Screen state | Zustand 5 | Would hold the selected elements. Not added yet, because `useState` in React is enough for now |
+| Checks and formatting | Biome 2 | ESLint is not used because typescript-eslint does not support TypeScript 6.1 or later |
+| Tests | Vitest 5 / fast-check 5 / Playwright 1 | Unit / properties / browser |
+| Running tasks | just | `just all` is the common entry for local use and CI (same as the reference repository) |
 
-使うものはすべて無料で、MIT か Apache-2.0。
+Everything used is free and licensed under MIT or Apache-2.0.
 
-## 6. アーキテクチャ
+## 6. Architecture
 
-### 6.1 データの流れ
+### 6.1 Data flow
 
 ```mermaid
 flowchart LR
-    T["本文<br>（CodeMirror が持つ）"] -->|解析| G["図のモデル<br>（本文中の位置つき）"]
-    G -->|自動配置| C["図の画面<br>（React Flow）"]
-    C -->|GUI の操作| P["編集の計画"]
+    T["Code<br>(held by CodeMirror)"] -->|parse| G["Graph model<br>(with positions in the code)"]
+    G -->|automatic layout| C["Diagram<br>(React Flow)"]
+    C -->|GUI operation| P["Edit plan"]
     G --> P
-    P -->|"書き換える位置と文字列"| T
-    K["キー入力"] --> T
+    P -->|"position and text to rewrite"| T
+    K["Keyboard input"] --> T
 ```
 
-本文を変える入口は、ブラウザ版では CodeMirror、VS Code では VS Code の文書（6.15）だけである。図の画面は、本文を変えずに自分の表示だけを変えることをしない。
+The code can only be changed through CodeMirror in the browser version, and through the VS Code document in VS Code (6.15). The diagram never changes its own display without changing the code.
 
-### 6.2 層
+### 6.2 Layers
 
 ```mermaid
 flowchart TD
-    UI["ui<br>React の画面"] --> APP["application<br>編集の流れ・差し替え口の定義"]
-    APP --> DOM["domain<br>図のモデル・編集の計画"]
-    AD["adapters<br>Mermaid・dagre"] --> APP
+    UI["ui<br>React screen"] --> APP["application<br>flow of editing, ports"]
+    APP --> DOM["domain<br>graph model, edit plans"]
+    AD["adapters<br>Mermaid, dagre"] --> APP
     AD --> DOM
-    MAIN["main・vscode<br>組み立て"] --> UI
+    MAIN["main, vscode<br>assembly"] --> UI
     MAIN --> AD
 ```
 
-| 層 | 責任 | 使ってよい外部ライブラリ |
+| Layer | Responsibility | Outside libraries allowed |
 |---|---|---|
-| `src/domain` | 図のモデル、操作から書き換え箇所を求める計算 | なし |
-| `src/application` | 解析・配置の差し替え口、編集の流れ | なし |
-| `src/adapters` | Mermaid の解析結果を図のモデルに変換、dagre での配置 | Mermaid・dagre |
-| `src/ui` | コードの編集欄、図の画面 | React・React Flow・CodeMirror・Zustand |
-| `src/main.tsx` | ブラウザ版の組み立て | すべて |
-| `src/vscode` | VS Code 版の組み立て。`extension.ts` は VS Code の側、`view.tsx` は図の画面の側で動く | すべて |
+| `src/domain` | The graph model, and working out what to rewrite for an operation | None |
+| `src/application` | Ports for parsing and layout, and the flow of editing | None |
+| `src/adapters` | Turning Mermaid parse results into the graph model, layout with dagre | Mermaid, dagre |
+| `src/ui` | The code editor and the diagram | React, React Flow, CodeMirror, Zustand |
+| `src/main.tsx` | Assembling the browser version | All |
+| `src/vscode` | Assembling the VS Code version. `extension.ts` runs on the VS Code side and `view.tsx` on the diagram side | All |
 
-矢印と逆向きの依存は、CI で失敗させる。Mermaid の型は `adapters` の外に出さない。
+CI fails on dependencies against the arrows. Mermaid types do not leave `adapters`.
 
-### 6.3 中心になる型
+### 6.3 Central types
 
 ```ts
 // domain
@@ -128,287 +130,295 @@ type GraphOperation =
 
 type EditPlan =
   | { ok: true; edits: TextEdit[] }
-  | { ok: false; reason: string };
+  | { ok: false; reason: Text };
 
 function planEdit(source: string, graph: FlowGraph, op: GraphOperation): EditPlan;
 
-// application（差し替え口）
+// application (ports)
 interface DiagramParser { parse(source: string): ParseOutcome }
 interface LayoutEngine { layout(graph: FlowGraph, sizes: NodeSizes): NodePositions }
 ```
 
-`planEdit` は画面も Mermaid も使わない関数なので、TDD の中心にできる。
+`planEdit` uses neither the screen nor Mermaid, so it can be the center of TDD.
 
-### 6.4 決まりごと
+### 6.4 Rules
 
-- 本文に誤りがある間は、直近の正しい図を薄く表示し、GUI の操作を止める。誤りの箇所には波線を出す。
-- 安全に書き換えられない操作は、理由を出して断る。推測で書き換えない。
-- 日本語入力の変換中は、解析も確定もしない。
+- While the code has an error, the last valid diagram is shown dimmed and GUI operations stop. The error is underlined.
+- An operation that cannot be rewritten safely is refused with a reason. Nothing is rewritten by guesswork.
+- While Japanese input is being converted, nothing is parsed or confirmed.
 
-### 6.5 解析結果の読み替え
+### 6.5 Adjusting the parse result
 
-Mermaid の解析結果には、そのままでは使いにくい点がある。`adapters` で次のようにそろえる。
+Some parts of the Mermaid parse result are hard to use as they are. `adapters` adjusts them as follows.
 
-| Mermaid の結果 | 図のモデル |
+| Mermaid result | Graph model |
 |---|---|
-| 矢印の範囲が、前後の空白を含む | 空白を除く |
-| サブグラフを矢印でつなぐと、ノードの一覧にも入る | ノードから除き、`subgraphIds` に入れる |
-| ラベルの範囲が、引用符を含む | そのまま残す。書き換えるときは引用符ごと置き換える |
-| `#quot;` などの文字参照を、`&quot;` に変えて返す | 元の文字に戻す |
-| `<br>` と `\n` を、そのまま返す（描画では改行になる） | 改行にする |
-| `@{ }`・Markdown・HTML のラベルは、範囲だけでは安全に書き換えられない | 書き換えを止める理由を持たせる（`labelPlace` の `locked`） |
+| The range of an arrow includes the spaces around it | Spaces are removed |
+| A subgraph connected by an arrow also appears in the list of nodes | Removed from the nodes and put in `subgraphIds` |
+| The range of a label includes the quotes | Kept. Rewriting replaces the quotes too |
+| Character references such as `#quot;` are returned as `&quot;` | Turned back into the original character |
+| `<br>` and `\n` are returned as they are (they become line breaks when drawn) | Turned into line breaks |
+| `@{ }`, Markdown and HTML labels cannot be rewritten safely from the range alone | Carry a reason for blocking the rewrite (`locked` in `labelPlace`) |
 
-### 6.6 表示の決まり
+### 6.6 Display
 
-- 入力が 150 ミリ秒止まったら、図を作り直す。dagre の配置は 100 ノードで約 60 ミリ秒、300 ノードで約 200 ミリ秒かかり、1 文字ごとには重いため。
-- ノードの大きさは、文字の幅を測って先に決める。表示してから測り直すと、図が 2 回動くため。
-- 矢印は、dagre が求めた経路に沿って描く。同じ組の矢印や、自分に戻る矢印も重ならない。
-- まだ正確に表示できない要素（サブグラフ、ほかの形、ほかの線）があれば、画面の下に知らせる。黙って省かない。
+- The diagram is rebuilt when typing pauses for 150 ms. The dagre layout takes about 60 ms for 100 nodes and about 200 ms for 300 nodes, which is too slow for every character.
+- Node sizes are decided first by measuring the text. Measuring after display would move the diagram twice.
+- Arrows follow the routes found by dagre. Arrows between the same pair and arrows to the same node do not overlap.
+- If something cannot be shown exactly yet (subgraphs, other shapes, other lines), a notice appears at the bottom of the screen. Nothing is left out silently.
 
-### 6.7 ラベルの書き換え
+### 6.7 Rewriting labels
 
-入力した文字が、図にその文字のまま出るようにする。書式として解釈させない。
+The text that was typed appears in the diagram exactly as typed. It is never interpreted as formatting.
 
-| 場合 | 書き方 |
+| Case | How it is written |
 |---|---|
-| 文字・数字・空白と、一部の句読点だけ | そのまま書く。もとに引用符があれば残す |
-| それ以外 | 引用符で囲み、`"` `#` `&` `<` `>` `` ` `` と、`%%` `$` `\n` の先頭の文字を文字参照にする |
-| 改行 | `<br>` |
-| ラベルがないノード | ID の直後に `[ラベル]` を足す |
+| Only letters, digits, spaces and some punctuation | As it is. Existing quotes are kept |
+| Anything else | In quotes, with `"` `#` `&` `<` `>` `` ` ``, and the first character of `%%` `$` `\n`, as character references |
+| Line break | `<br>` |
+| A node without a label | `[label]` is added right after the ID |
 
-図の表示は本文より少し遅れる。古い位置で書き換えないように、操作のたびに今の本文を解析し直してから、書き換える箇所を決める。
+The diagram lags slightly behind the code. To avoid writing at an outdated position, every operation parses the current code again before deciding what to rewrite.
 
-矢印の文字も同じ決まりで書く。違いは次のとおり。
+Arrow text follows the same rules, with these differences.
 
-- 文字がなければ、矢印の直後に `|文字|` を足す。`-->|文字|` と `-- 文字 -->` は、もとの書き方のまま変える。
-- 空にすると文字を消し、矢印は残す。
-- `A --> B & C` のように、1 か所の記述が複数の矢印を兼ねる形は、片方だけを変えられないので断る。
+- If there is no text, `|text|` is added right after the arrow. `-->|text|` and `-- text -->` keep the style they were written in.
+- Clearing the field removes the text and keeps the arrow.
+- Where one piece of code stands for several arrows, as in `A --> B & C`, one of them cannot be changed alone, so the operation is refused.
 
-### 6.8 ノードの追加と接続
+### 6.8 Adding and connecting nodes
 
-- 足す行は、いつもいちばん外側の最後の文の次に置く。`linkStyle 0` のような指定は矢印の順番で決まるので、途中に挟むと別の矢印の書式が変わるため。
-- 字下げは最後の文に、改行コードは本文にそろえる。
-- 新しい ID は `N1` `N2` … のうち、本文のどこにも現れないものにする。`style` などで使われている名前も避ける。
-- 自分自身につなぐ操作は、誤操作と区別しにくいので受け付けない。コードには書ける。
+- A new line always goes after the last statement at the outermost level. Settings such as `linkStyle 0` depend on the order of arrows, so inserting in the middle would change the style of another arrow.
+- Indentation follows the last statement and line endings follow the code.
+- A new ID is the first of `N1`, `N2` … that appears nowhere in the code. Names used in `style` and similar are avoided too.
+- Connecting a node to itself is not accepted, because it is hard to tell from a mistake. It can be written in the code.
 
-### 6.9 ノードの移動
+### 6.9 Moving nodes
 
-- 位置は、Mermaid 13 の構文 `A@{ x: 400, y: 300 }`（左上の座標、0 以上の整数）で書く。Mermaid の標準の配置はこれを無視するので、GitHub などでは自動配置で表示される。
-- 位置の指定があれば書き換え、なければ最後に 1 行足す。`@{ shape: diam, x: 1, y: 2 }` のように、ほかの指定と混ざっていれば断る。
-- 位置を決めていないノードは、自動配置のまま。一度動かしたノードは、コードを変えて自動配置が変わっても動かない。重なったら、動かし直すか「自動配置に戻す」を使う。
-- つながる矢印は、両端が同じだけ動いたときは形を保ち、そうでなければノードの辺どうしを直接結ぶ。同じ組を結ぶ矢印は、重ならないように曲げる。ほかのノードは避けない。
-- 負の座標は書けないので、自動配置を原点から 500 離しておき、左や上にも動かせるようにする。
-- つかんでいる間は本文を変えず、離したときに 1 回だけ書く。画面で 5px 未満の移動は、クリックとみなす。
-- 動かしただけでは、表示の位置と拡大率を変えない。
+- Positions are written with the Mermaid 13 syntax `A@{ x: 400, y: 300 }` (top left corner, whole numbers from 0). The standard Mermaid layout ignores it, so GitHub and similar places show the automatic layout.
+- An existing position is rewritten; otherwise one line is added at the end. If it is mixed with other settings, as in `@{ shape: diam, x: 1, y: 2 }`, the operation is refused.
+- Nodes without a position stay in the automatic layout. A node that was moved once does not move even if the code changes and the automatic layout with it. If nodes overlap, move them again or use "Reset layout".
+- Connected arrows keep their shape when both ends moved by the same amount. Otherwise they join the edges of the nodes directly. Arrows between the same pair are bent so that they do not overlap. They do not avoid other nodes.
+- Negative coordinates cannot be written, so the automatic layout is placed 500 away from the origin to leave room to move left and up.
+- The code does not change while a node is held. It is written once on release. A move of less than 5px on the screen counts as a click.
+- Moving a node alone does not change the scroll position or zoom.
 
-### 6.10 見たままの画像
+### 6.10 Images as seen on the screen
 
-- 画面を写し取るのではなく、図のモデルと配置から SVG を組み立てる（`application/diagram-svg.ts`）。操作用の表示が入らず、拡大率にも左右されない。配色は `app.css` と同じ値を使うので、変えるときは両方を直す。
-- PNG は、その SVG をブラウザで 2 倍の大きさに描いて作る。ブラウザが描ける上限を超える図は、収まるまで縮める。
-- 背景は白で塗る。暗い画面に貼っても文字が読める。
-- 書き出すのは、今の本文の図。本文に誤りがあれば断る。
-- SVG に文字の書体は埋め込まない。同じ書体のない環境では、文字の形と幅が少し変わる。PNG は変わらない。
-- 「本物の Mermaid による SVG」（6.14）は自動配置で描くもので、これとは別。
+- The SVG is built from the graph model and layout rather than copied from the screen (`application/diagram-svg.ts`). Controls do not get in and zoom has no effect. The colors are the same values as in `app.css`, so change both together.
+- The PNG is made by drawing that SVG at twice the size in the browser. A diagram beyond the limit of the browser is scaled down until it fits.
+- The background is white, so text stays readable on a dark screen.
+- What is exported is the diagram of the current code. If the code has an error, it is refused.
+- Fonts are not embedded in the SVG. Without the same font, the shape and width of the text change slightly. The PNG does not change.
+- "SVG by the real Mermaid" (6.14) uses the automatic layout and is separate from this.
 
-### 6.11 ファイルと下書き
+### 6.11 Files and drafts
 
-- ファイルの読み書きは `FileStore`、下書きは `DraftStore` を差し替え口にする（`application/files.ts`）。
-- Chrome と Edge では File System Access API で上書きする。使えないブラウザでは、保存のたびにダウンロードする。
-- 編集欄では改行を `\n` にそろえ、保存するときに元へ戻す。先頭と末尾から見て変わっていない行は元の改行コードのまま、間の行はそのファイルで最も多いものを使う。改行コードの混ざったファイルで離れた 2 か所を変えると、その間の行はそろう。
-- 開いた後にほかで書き換えられたファイルは、確かめてから上書きする。
-- UTF-8 でないファイルは、保存すると壊れるので開かない。
-- 下書きは、ブラウザの中に 1 つだけ残す。タブを 2 つ開くと、後から変えたほうが残る。
-- 再読み込みすると、どのファイルに上書きするかは忘れる。次の保存で選び直す。
+- Reading and writing files goes through the port `FileStore`, and drafts through `DraftStore` (`application/files.ts`).
+- Chrome and Edge overwrite files with the File System Access API. Browsers without it download the file on every save.
+- The editor uses `\n` for line breaks and restores the originals on save. Lines unchanged from the top and from the bottom keep their original line ending, and the lines in between use the most common one in the file. If two distant places are changed in a file with mixed line endings, the lines between them become uniform.
+- A file changed elsewhere after it was opened is overwritten only after asking.
+- A file that is not UTF-8 would be damaged by saving, so it is not opened.
+- Only one draft is kept in the browser. With two tabs open, the one changed last remains.
+- A reload forgets which file to overwrite. It is chosen again on the next save.
 
-### 6.12 削除
+### 6.12 Deleting
 
-- 消すものを含む文だけを組み直す。`A --> B --> C` の途中を消すと、前後 2 つの文に分ける。`A --> B & C` の 1 本を消すと、残る矢印だけを書く。
-- 矢印を消しても、両端のノードは残す。ほかの文に現れないノードは、単独の文として残す。
-- ノードを消すと、つながる矢印、`style`・`class`・`click` の中の ID、位置の行も消す。前後のノードはつなぎ直さない。`classDef` とコメントは残す。
-- 残る矢印の並び順を変えず、`linkStyle` の番号を詰める。
-- `click` などは、前に書かれたノードにしか効かない。指されているノードの記述は、より前に別の記述があるときだけ省く。
-- 書き換えた本文を解析し直し、消したもの以外が変わっていれば断る（`application/removal-check.ts`）。
-- `e1@-->` のように ID の付いた矢印と、途中にコメントのある矢印は断る。
-- 選択は `Diagram` が持ち、React Flow の選択と削除の機能は使わない。
+- Only statements that contain what is deleted are rebuilt. Deleting the middle of `A --> B --> C` splits it into two statements. Deleting one arrow of `A --> B & C` writes only the arrows that remain.
+- Deleting an arrow keeps the nodes at both ends. A node that appears in no other statement is kept as a statement of its own.
+- Deleting a node also deletes its arrows, its ID in `style`, `class` and `click`, and its position line. The nodes before and after it are not reconnected. `classDef` and comments stay.
+- The order of the remaining arrows does not change, and the numbers in `linkStyle` are closed up.
+- `click` and similar only work on a node written before them. The mention of a node they refer to is left out only when there is another mention earlier.
+- The rewritten code is parsed again, and the operation is refused if anything else changed (`application/removal-check.ts`).
+- Arrows with an ID, such as `e1@-->`, and arrows with a comment inside them are refused.
+- `Diagram` holds the selection. The selection and deletion features of React Flow are not used.
 
-### 6.13 元に戻す
+### 6.13 Undo
 
-- 履歴は CodeMirror の 1 本だけ。図の操作は 1 回ごとに区切って入れるので、コードの編集と混ざっても、行った順に 1 つずつ戻る。
-- 図を操作しているときの Ctrl+Z・Ctrl+Y・Ctrl+Shift+Z も、この履歴に伝える。ラベルの編集欄の中では、その欄の文字だけが戻る。
-- 別のファイルを開くか、再読み込みすると、履歴は消える。
+- The CodeMirror history is the only one. Each diagram operation is added as a separate step, so even when mixed with code edits, they are undone one at a time in the order they were made.
+- Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z pressed in the diagram also go to this history. Inside the label field, only the text of that field is undone.
+- Opening another file or reloading clears the history.
 
-### 6.14 本物の Mermaid での見え方
+### 6.14 How the real Mermaid draws it
 
-- `@mermaid-js/mermaid-base` に、解析で使っているフローチャート・状態遷移図・シーケンス図の部品だけを登録して描く（`adapters/mermaid-renderer.ts`）。全種類の図が入った `mermaid` は使わない。はじめて使うときに読み込む。Mermaid の部品は、同じ版にそろえる。
-- 描いた SVG は、ページに埋め込まず画像として出す。本文に何が書かれていても、このページには影響しない。
-- 動かした位置が反映されないことなど、Mermaid の警告を一緒に出す。
-- Mermaid の SVG は、色の指定に新しい CSS を使う。ブラウザ以外では色が出ないことがあるので、PNG でも書き出せるようにする。
-- GitHub などの Mermaid は版が違うことがあり、見た目が完全に同じになるとは限らない。
-- 確認用の画面を開いている間、Delete や Ctrl+Z は後ろの図に効かせない。
+- Only the flowchart, state diagram and sequence diagram parts, which are also used for parsing, are registered with `@mermaid-js/mermaid-base` (`adapters/mermaid-renderer.ts`). The `mermaid` package with every kind of diagram is not used. It is loaded on first use. All Mermaid parts use the same version.
+- The resulting SVG is shown as an image, not embedded in the page. Whatever the code contains, it does not affect the page.
+- Mermaid warnings, such as moved positions not being used, are shown with it.
+- The Mermaid SVG uses recent CSS for colors. Colors may be missing outside browsers, so it can be exported as PNG too.
+- GitHub and other places may use a different version of Mermaid, so the result is not always identical.
+- While the preview is open, Delete and Ctrl+Z do not affect the diagram behind it.
 
-### 6.15 VS Code の拡張機能
+### 6.15 VS Code extension
 
-コードは VS Code のふつうのエディタで編集し、その横に図を開く。図の画面は webview（VS Code の中のブラウザ）で動き、ファイルや文書には直接触れない。
+The code is edited in the ordinary VS Code editor, with the diagram open beside it. The diagram runs in a webview (a browser inside VS Code) and never touches files or documents directly.
 
 ```mermaid
 flowchart LR
-    subgraph HOST["VS Code の側（extension.ts）"]
-        D["VS Code の文書"]
-        H["hostEnd<br>1 つずつ順に処理"]
+    subgraph HOST["VS Code side (extension.ts)"]
+        D["VS Code document"]
+        H["hostEnd<br>handles one at a time"]
     end
-    subgraph VIEW["図の画面の側（view.tsx）"]
-        V["viewEnd<br>本文の写し"]
-        U["EmbeddedApp<br>useDiagram・Diagram"]
+    subgraph VIEW["Diagram side (view.tsx)"]
+        V["viewEnd<br>copy of the code"]
+        U["EmbeddedApp<br>useDiagram, Diagram"]
     end
-    D -->|"変わった本文"| H
+    D -->|"changed code"| H
     H -->|"text / answer"| V
     V --> U
-    U -->|"書き換える位置と文字列"| V
+    U -->|"position and text to rewrite"| V
     V -->|"edit / save / undo / redo / image"| H
     H -->|WorkspaceEdit| D
 ```
 
-ブラウザ版との分担:
+How the work is divided compared with the browser version:
 
-| 役割 | ブラウザ版（`App`） | VS Code（`EmbeddedApp`） |
+| Role | Browser (`App`) | VS Code (`EmbeddedApp`) |
 |---|---|---|
-| コードの編集・元に戻す | CodeMirror | VS Code |
-| 開く・保存・未保存の印 | `FileBar`・`FileStore` | VS Code |
-| 下書き | `DraftStore` | VS Code（閉じても未保存の変更が残る） |
-| 図の表示と操作 | 共通（`ui/use-diagram.ts`・`ui/Diagram.tsx`） | 共通 |
-| 画像を作る・Mermaid で確認 | 共通（`ui/use-images.tsx`） | 共通 |
-| 画像の保存 | ブラウザのダウンロード（`ui/download.ts`） | VS Code の保存先を選ぶ画面 |
+| Editing code, undo | CodeMirror | VS Code |
+| Open, save, unsaved mark | `FileBar`, `FileStore` | VS Code |
+| Drafts | `DraftStore` | VS Code (unsaved changes survive closing) |
+| Showing and operating the diagram | Shared (`ui/use-diagram.ts`, `ui/Diagram.tsx`) | Shared |
+| Making images, preview in Mermaid | Shared (`ui/use-images.tsx`) | Shared |
+| Saving images | Browser download (`ui/download.ts`) | VS Code save dialog |
 
-決まりごと:
+Rules:
 
-- 本文をどこで持つかは `SourceDocument`（`application/source-document.ts`）を差し替え口にする。`useDiagram` は、どちらで動いているかを知らない。
-- 2 つの側は別々に動くので、操作と本文の変更が行き違うことがある。書き換えには「書き換える前の本文」を付け、今の本文と違えば行わずに断る。やり取りの決まりは `application/document-link.ts` にあり、VS Code なしでテストできる。
-- 図の画面は、返事を待たずに自分の写しを書き換える。待っている間に届いた本文は、自分の書き換えより古いので使わない。最後の返事に最新の本文が付いてくる。
-- 受け渡す本文の改行は `\n` にそろえ、位置は行と桁で VS Code に渡す。CRLF のファイルでも位置がずれず、改行コードも変わらない。
-- `.mmd` と `.mermaid` を開くと、コードの右の列に図も開く。入力の位置はコードに残す。設定 `mermaidCanvas.openAutomatically` で止められ、そのときはエディタの右上のボタンで開く。図を閉じた後は、コードを開き直すまで勝手に開かない。
-- 図のために増えた列は固定し、ほかのファイルのコードがそこに開かないようにする。VS Code の設定 `workbench.editor.autoLockGroups` の既定値は変えない。拡張機能から足すと標準の値を丸ごと置き換え、ターミナルなどの固定が外れるため。
-- 元に戻すキーは、図の画面で受け取って VS Code の側に頼む。任せると、文書ではなく図の画面の中の文字に効いてしまう。
-- 図の画面は、隠れると破棄され、次に見えたときに今の本文から作り直す。拡大率と選択は残らない。
-- 画面で動かせるのは、拡張機能に入っているプログラムだけ（CSP で制限する）。外部とは通信しない。
-- 画像は図の画面で作り、中身を VS Code の側に渡して保存する。保存先を選ぶ画面は開いたままになりうるので、本文の書き換えとは別に扱い、待たせない。
-- Mermaid の描画の部品は、「Mermaid で確認」を使うときに拡張機能の中から読み込む。
-- 配布物は `npm run package` で作る `mermaid-canvas.vsix`。拡張機能の定義は `extension/package.json` に分け、ブラウザ版の `package.json` と混ぜない。
+- Where the code is held is behind the port `SourceDocument` (`application/source-document.ts`). `useDiagram` does not know which one it runs on.
+- The two sides run separately, so an operation and a change to the code can cross. Each rewrite carries the code before the change, and is refused if that differs from the current code. The protocol is in `application/document-link.ts` and can be tested without VS Code.
+- The diagram side rewrites its own copy without waiting for a reply. Code that arrives while waiting is older than its own change and is not used. The last reply carries the latest code.
+- Code is passed with `\n` line breaks, and positions are passed to VS Code as line and column. Positions do not shift in CRLF files, and line endings do not change.
+- Opening a `.mmd` or `.mermaid` file also opens the diagram in the column to the right of the code. The cursor stays in the code. The setting `mermaidCanvas.openAutomatically` turns this off, and the button at the top right of the editor then opens it. After the diagram is closed, it does not reopen until the code is opened again.
+- A column added for the diagram is locked, so that the code of other files does not open there. The default of the VS Code setting `workbench.editor.autoLockGroups` is not changed. Adding to it from an extension would replace the whole default and unlock terminals and others.
+- The undo keys are received in the diagram and passed to the VS Code side. Left alone, they would act on text inside the diagram rather than on the document.
+- The diagram is destroyed when hidden and rebuilt from the current code when shown again. Zoom and selection are not kept.
+- Only programs included in the extension can run on the screen (limited by CSP). Nothing is sent outside.
+- Images are made on the diagram side, and their contents are passed to the VS Code side to be saved. The save dialog can stay open for a long time, so it is handled separately and does not hold up rewrites.
+- The drawing parts of Mermaid are loaded from inside the extension when "Preview in Mermaid" is used.
+- The distributed file is `mermaid-canvas.vsix`, made by `npm run package`. The extension is defined in `extension/package.json`, separate from the `package.json` of the browser version.
 
-### 6.16 状態遷移図
+### 6.16 State diagrams
 
-フローチャートと同じ図のモデル（`FlowGraph`）に直し、表示・配置・画像の書き出し・画面の操作を使い回す。違うのは、読み取りと書き換えの計算だけである。
+State diagrams are turned into the same graph model (`FlowGraph`) as flowcharts, and display, layout, image export and operations are shared. Only reading and rewriting differ.
 
-| 部分 | フローチャート | 状態遷移図 |
+| Part | Flowchart | State diagram |
 |---|---|---|
-| 読み取り | `adapters/mermaid-parser.ts` | `adapters/state-parser.ts`（公式の `@mermaid-js/diagram-state` を使う） |
-| 書き換えの計算 | `domain/plan-edit.ts`・`remove.ts` | `domain/state-edit.ts` |
-| 書き換えた結果の確認 | 消す操作だけ（`application/removal-check.ts`） | すべての操作（`application/state-edit-check.ts`） |
+| Reading | `adapters/mermaid-parser.ts` | `adapters/state-parser.ts` (uses the official `@mermaid-js/diagram-state`) |
+| Working out the rewrite | `domain/plan-edit.ts`, `remove.ts` | `domain/state-edit.ts` |
+| Checking the result | Deletion only (`application/removal-check.ts`) | Every operation (`application/state-edit-check.ts`) |
 
-- どちらの図かは、`FlowGraph` の `state` があるかどうかで分ける。画面が出すボタンも、これで切り替える。
-- 状態の入っている枠や色は、書く順番や場所でも決まる。書き換えた本文を読み直し、操作で決まるはずの図と一致しなければ断る。枠・色・メモは `traits` にまとめて比べる。
-- 状態の文字は、説明の行があればそこを書き換え、なければ、はじめに現れた行の次に `A : 文字` を足す。同じ枠の中に置くためである。
-- 矢印を消すと状態まで消えてしまうときは、`A` だけの行を残す。開始と終了は矢印がないと書けないので、最後の矢印と一緒に消える。
-- Mermaid には状態遷移図の位置の書き方がないので、ノードは動かせない。動かそうとすると理由を出す。
-- 矢印より後に書いた `<<choice>>` は、Mermaid ではふつうの状態になる。解析器の結果に合わせ、こちらでも直さない。
+- Whether `FlowGraph` has `state` tells the two apart. It also decides which buttons the screen shows.
+- The frame and color of a state also depend on the order and place of the lines. The rewritten code is read back, and the operation is refused if it does not match the diagram it should produce. Frames, colors and notes are gathered in `traits` and compared.
+- The text of a state is rewritten on its description line if there is one. Otherwise `A : text` is added after the line where the state first appears, so that it stays in the same frame.
+- If deleting an arrow would also remove a state, a line with only `A` is kept. A start or end cannot be written without an arrow, so it disappears with its last one.
+- Mermaid has no syntax for positions in state diagrams, so nodes cannot be moved. Trying to do so shows the reason.
+- `<<choice>>` written after the arrows becomes an ordinary state in Mermaid. The result of the parser is followed and not corrected here.
 
-### 6.17 シーケンス図
+### 6.17 Sequence diagrams
 
-参加者をノード、メッセージを矢印として、同じ図のモデル（`FlowGraph`）に載せる。選ぶ・文字を変える・消す・元に戻す・画像の書き出しは、そのまま使い回せる。シーケンス図だけにあるものは `FlowGraph` の `sequence` に持つ。
+Participants are nodes and messages are arrows in the same graph model (`FlowGraph`). Selecting, changing text, deleting, undo and image export are shared as they are. What only sequence diagrams have is kept in `sequence` of `FlowGraph`.
 
-| 部分 | ファイル |
+| Part | File |
 |---|---|
-| 読み取り | `adapters/sequence-parser.ts`（公式の `@mermaid-js/diagram-sequence` を使う） |
-| 配置 | `application/sequence-layout.ts`。順番だけで決まるので、dagre は使わない |
-| 書き換えの計算 | `domain/sequence-edit.ts` |
-| 書き換えた結果の確認 | `application/sequence-edit-check.ts`。すべての操作で行う |
+| Reading | `adapters/sequence-parser.ts` (uses the official `@mermaid-js/diagram-sequence`) |
+| Layout | `application/sequence-layout.ts`. It depends only on the order, so dagre is not used |
+| Working out the rewrite | `domain/sequence-edit.ts` |
+| Checking the result | `application/sequence-edit-check.ts`, for every operation |
 
-- 参加者の並びは、本文にはじめて現れた順で決まる。メッセージを消すか動かして並びが変わるときは、その場所に `participant A` を足して保つ。変わらなければ足さない。
-- 名前を付けるとき、宣言がなければ、はじめに現れた行の次に `participant A as 名前` を足す。先頭に足すと並びが変わることがあるためである。
-- メッセージは、同じ枠の中で 1 つずつ動かす。となりが `loop` などの枠なら、まとめて飛び越える。枠の中と外の間は、意味が変わるので動かさない。
-- 参加者の並べ替えは、宣言がそろっていれば宣言の行を入れ替える。宣言のない参加者があれば、先頭にまとめて宣言する。
-- 確認では、参加者の並びと、枠・メモ・活性を含む文の並びを、操作で決まるはずのものと比べる。活性は、参加者ごとに始まりと終わりの差も変わらないことを見る。
-- 縦の線は、図の全体と同じ大きさの、押せないノードとして描く。React Flow はノードだけを見て表示の範囲を決めるので、これで図の全体が収まる。
+- Participants are ordered by where they first appear in the code. If deleting or moving a message would change the order, `participant A` is added there to keep it. Otherwise nothing is added.
+- When naming a participant that has no declaration, `participant A as name` is added after the line where it first appears. Adding it at the top could change the order.
+- Messages move one step at a time within the same frame. If the neighbor is a frame such as `loop`, it is jumped over as a whole. Messages do not move in or out of a frame, because that changes the meaning.
+- Reordering participants swaps the declaration lines when all are declared. If any is not, all are declared together at the top.
+- The check compares the order of participants, and the order of statements including frames, notes and activations, with what the operation should produce. For activations it also checks that the difference between starts and ends of each participant does not change.
+- The vertical lines are drawn as a node the size of the whole diagram that cannot be clicked. React Flow decides the visible range from nodes alone, so this makes the whole diagram fit.
 
-### 6.18 表示する言語
+### 6.18 Language
 
-利用者に見せる文は、`text('英語', '日本語')` で両方を組にして書く（`domain/text.ts`）。domain と adapters が返す理由も、文字列ではなく組のまま渡し、画面に出す所（`useSay`）で言語を選ぶ。
+Text shown to the user is written as a pair, `text('English', '日本語')` (`domain/text.ts`). Reasons returned by domain and adapters are also passed on as pairs, not strings, and the language is chosen where they are shown (`useSay`).
 
-- 文と文のキーを別のファイルに分けない。使う所に両方の言語が並ぶので、片方だけ直すことに気づきやすい。文は 120 件ほどで、翻訳だけを別の人に頼む予定もない。
-- 今の言語をグローバルな変数に持たない。domain が表示の言語を知らずに済み、テストの順番にも左右されない。
-- 言語は起動するときに決める。VS Code では `vscode.env.language`（図の画面には `<html lang>` で渡す）、ブラウザ版では `navigator.language` を使う。`ja` で始まるもの以外は英語にする。
-- コマンドと設定の説明は、VS Code の仕組みに合わせて `extension/package.nls.json`（英語）と `package.nls.ja.json` に書く。
-- 組にしていない日本語がコードにないこと、差し込む値が両方で同じことを、静的な検査（SA-TEXT）で確かめる。
-- 「新しいノード」のように本文に足す文字も、画面の言語に合わせる。
+- Text and keys are not split into separate files. With both languages side by side where they are used, it is easy to notice that only one was changed. There are only about 120 texts, and no plan to hand over the translation alone.
+- The current language is not kept in a global variable. domain does not need to know it, and tests do not depend on their order.
+- The language is decided at startup: `vscode.env.language` in VS Code (passed to the diagram as `<html lang>`) and `navigator.language` in the browser. Anything that does not start with `ja` becomes English.
+- Commands and setting descriptions follow the VS Code mechanism: `extension/package.nls.json` (English) and `package.nls.ja.json`.
+- A static check (SA-TEXT) makes sure that the code has no Japanese outside pairs and that both languages insert the same values.
+- Text added to the code, such as "New node", also follows the language of the screen.
 
-## 7. テストの方針
+### 6.19 Language of the documents
 
-くわしくは[テスト設計書](test-design.md)に書く。
+English is the main language of the documents, in `name.md`. Japanese is in `name.ja.md`. On the site, English is at the top level and Japanese has the same names under `ja/`, with links to each other on every page.
 
-1 つの受入条件につき、失敗するテストを先に書き、通してから整理する。
+- Requirements and specifications hold `en` and `ja` pairs in one YAML file, and the generated documents are written in both languages.
+- Test names stay in Japanese in the code. Their English is in `spec/test-names.en.yaml`, keyed by the Japanese name, so renaming a test shows that its translation is needed again.
+- Handwritten documents are translated by hand. The check compares the order of headings, tables, lists and diagrams, so a section added to only one language is noticed. Whether the meaning of each sentence matches cannot be checked automatically, so always change both in the same change.
 
-| 接頭辞 | 対象 | 道具 |
+## 7. Testing
+
+Details are in the [test design](test-design.md).
+
+For each acceptance criterion, write a failing test first, make it pass, then tidy up.
+
+| Prefix | Target | Tool |
 |---|---|---|
-| `UT-` | `domain`・`application` | Vitest |
-| `IT-` | `adapters` と本物の Mermaid・dagre | Vitest |
-| `ST-` | ブラウザでの操作 | Playwright |
-| `ST-VSCODE-` | 実際の VS Code での操作。設定と拡張機能は、使っているものと分ける | Playwright |
-| `SA-` | 層の依存 | Biome |
+| `UT-` | `domain`, `application` | Vitest |
+| `IT-` | `adapters` with the real Mermaid and dagre | Vitest |
+| `ST-` | Use in the browser | Playwright |
+| `ST-VSCODE-` | Use in the real VS Code, with settings and extensions separate from the ones in daily use | Playwright |
+| `SA-` | Layer dependencies (Biome), and text in both languages | Vitest |
 
-`planEdit` は、例によるテストに加えて、自動で作った多数の図で次の性質を確かめる。
+Besides tests with examples, `planEdit` is checked for these properties on many generated diagrams.
 
-1. 書き換えた本文を解析すると、操作を図のモデルに適用した結果と一致する
-2. 書き換えた範囲の外は、1 文字も変わらない
-3. 元に戻すと、最初の本文と完全に一致する
+1. Parsing the rewritten code gives the same result as applying the operation to the graph model
+2. Not a single character outside the rewritten range changes
+3. Undoing gives exactly the original code
 
-### 7.1 要求・仕様・実装・テストのつながり
+### 7.1 Links between requirements, specifications, code and tests
 
 ```mermaid
 flowchart LR
-    Y["spec/usdm/*.yaml<br>要求・理由・仕様"] --> T["spec/tools/generate.ts"]
-    C["コードの印<br>@trace・@verifies"] --> T
-    L["Vitest と Playwright の<br>テスト一覧"] --> T
-    T --> D["要求仕様書・仕様書・テスト仕様書<br>トレーサビリティマトリクス"]
-    T --> K["抜けと食い違いの検査<br>（CI で失敗させる）"]
-    D --> S["サイト（dist-site）"]
-    V["カバレッジ・ブラウザ版"] --> S
+    Y["spec/usdm/*.yaml<br>requirements, reasons, specifications"] --> T["spec/tools/generate.ts"]
+    C["Tags in the code<br>@trace, @verifies"] --> T
+    L["Test lists from<br>Vitest and Playwright"] --> T
+    T --> D["Requirements, specification, test cases<br>traceability matrix"]
+    T --> K["Check for missing and inconsistent links<br>(fails CI)"]
+    D --> S["Site (dist-site)"]
+    V["Coverage, browser version"] --> S
 ```
 
-- 要求と仕様は `spec/usdm/` の YAML に書く。形式は [embedded-dx-starter](https://github.com/aztechaz357/embedded-dx-starter) の USDM にそろえる。
-- 実装には `// @trace SPEC-…`、テストには `// @verifies SPEC-…` を、宣言の直前に書く。Vitest では `describe` ごと、Playwright では `test` ごとに付ける。
-- 機能を足すときは、仕様を YAML に足し、印を付けたテストと実装を書き、`just trace` で文書を作り直す。まだ作っていない要求は `status: planned` と Issue の番号を書いておく。
-- 次のどれかがあると、`just trace-check`（`just all` に入っている）が失敗する: テストか実装のない仕様（計画中のものと、`kind: constraint` の実装を除く）、仕様に結び付かないテスト、存在しない仕様への参照、ID の重複や形の違い、作り直していない文書。
-- カバレッジは Vitest で測れる `domain`・`application`・`adapters` だけ。`ui` はブラウザと VS Code のテストで確かめていて、数字には入らない。合格の基準にはしない。
-- `main` に入るたびに、サイトを GitHub Pages に公開する（`.github/workflows/pages.yml`）。
+- Requirements and specifications are written in YAML in `spec/usdm/`, following the USDM format of [embedded-dx-starter](https://github.com/aztechaz357/embedded-dx-starter).
+- Write `// @trace SPEC-…` for code and `// @verifies SPEC-…` for tests right before the declaration: per `describe` in Vitest and per `test` in Playwright.
+- To add a feature, add its specification to the YAML, write the tests and code with tags, and rebuild the documents with `just trace`. For requirements not built yet, write `status: planned` and the issue number.
+- `just trace-check` (part of `just all`) fails on any of these: a specification without a test or code (except planned ones, and the code for `kind: constraint`), a test linked to no specification, a reference to a specification that does not exist, a repeated or malformed ID, text missing in English or Japanese, and documents that have not been rebuilt.
+- Coverage only includes `domain`, `application` and `adapters`, which Vitest can measure. `ui` is checked by the browser and VS Code tests and is not in the number. It is not a pass criterion.
+- Every merge to `main` publishes the site to GitHub Pages (`.github/workflows/pages.yml`).
 
-## 8. 進め方とイシュー案
+## 8. Process and planned issues
 
-参考リポジトリと同じく、親 Issue（`epic`）の下に「1 Issue = 1 つの検証可能な変更」で並べる。ブランチは `feat/…`、PR には `Closes #番号` を書き、`just all` を通してからマージする。
+As in the reference repository, issues sit under a parent issue (`epic`), each being one change that can be verified. Branches are `feat/…`, PRs contain `Closes #number`, and `just all` must pass before merging.
 
-**親 Issue: [Epic] フローチャートをコードと GUI の両方から編集できる**
+**Parent issue: [Epic] Edit flowcharts from both the code and the GUI**
 
-| 順 | Issue | 受入条件 |
+| Order | Issue | Acceptance criteria |
 |---:|---|---|
-| 1 | 開発の土台を作る | `just all` が手元と CI で通る / `domain` から `ui` を参照すると失敗する |
-| 2 | 本文を図のモデルに変換する | 四角・角丸・ひし形と `-->` を、位置つきで読める / 誤りの位置と理由が返る / 未対応の構文があっても失敗しない |
-| 3 | 図を自動で配置して表示する | 本文を変えると図が変わる / `TD` と `LR` で向きが変わる / 誤りの間は直近の図が残る |
-| 4 | 図からラベルを変える | ラベル以外が 1 文字も変わらない / 記号や引用符を含むラベルも正しく書ける / 変換中の Enter で確定しない |
-| 5 | 図からノードを足し、つなぐ | 既存の ID と重ならない / 足した行の字下げが周りとそろう |
-| 6 | 図から矢印とノードを消す | `A --> B --> C` や `A & B --> C` の一部だけを消せる / 消したノードを指す `style`・`class`・`click` も消える / 扱えない形は理由を出して断る |
-| 7 | 元に戻す・やり直す | コードの編集と GUI の操作を、行った順に戻せる |
-| 8 | ファイルの保存 | `.mmd` を開いて保存すると、触っていない本文が改行コードも含めて一致する / 再読み込みしても消えない（本物の Mermaid による表示と書き出しは #22 に分けた） |
+| 1 | Set up the foundation | `just all` passes locally and in CI / referring to `ui` from `domain` fails |
+| 2 | Turn the code into a graph model | Rectangles, rounded boxes, diamonds and `-->` are read with positions / the place and reason of errors are returned / unsupported syntax does not cause a failure |
+| 3 | Lay out and show the diagram automatically | Changing the code changes the diagram / `TD` and `LR` change the direction / the last diagram stays during an error |
+| 4 | Change labels from the diagram | Not a character outside the label changes / labels with symbols and quotes are written correctly / Enter during conversion does not confirm |
+| 5 | Add and connect nodes from the diagram | No collision with existing IDs / the indentation of the added line matches its surroundings |
+| 6 | Delete arrows and nodes from the diagram | Part of `A --> B --> C` or `A & B --> C` can be deleted / `style`, `class` and `click` that refer to a deleted node disappear too / forms that cannot be handled are refused with a reason |
+| 7 | Undo and redo | Code edits and GUI operations can be undone in order |
+| 8 | Save files | Opening and saving a `.mmd` file keeps untouched code identical, including line endings / a reload does not lose it (display and export by the real Mermaid moved to #22) |
 
-2 と 6 が難所である。4 まで進むと、双方向の編集が一通り動く。
+2 and 6 are the hard parts. Once 4 is done, editing in both directions basically works.
 
-その後の候補: 矢印のつなぎ替え、サブグラフの編集、状態遷移図、シーケンス図。シーケンス図は自由に配置する図ではないので、別の画面として設計し直す。
+Candidates after that: reconnecting arrows, editing subgraphs, state diagrams, sequence diagrams. Sequence diagrams are not laid out freely, so they will be designed again as a separate screen.
 
-要求仕様（USDM）の YAML とトレーサビリティの自動生成は、はじめは入れないと決めていたが、要望を受けて #32 で追加した（7.1）。進捗の自動集計は、Issue が増えてから検討する。
+The YAML for requirements (USDM) and automatic traceability were not planned at first, but were added in #32 on request (7.1). Automatic progress reports will be considered when there are more issues.
 
-**親 Issue: [Epic] VS Code の中で、コードと図の両方から編集できる（#27）** の子 Issue は、#28（横に図を開いて編集する）、#29（画像の書き出しと Mermaid での確認）、#30（コードに誤りの波線を出す）。
+The child issues of **parent issue: [Epic] Edit from both the code and the diagram in VS Code (#27)** are #28 (open the diagram beside the code and edit), #29 (image export and preview in Mermaid) and #30 (underline errors in the code).
 
-## 9. リスクと対策
+## 9. Risks and countermeasures
 
-| リスク | 対策 |
+| Risk | Countermeasure |
 |---|---|
-| Mermaid 13 は公開から 4 日で、解析器の README に「版ごとに API が変わりうる」とある | 版を固定する。使う範囲を `adapters` に閉じ込め、`IT-` のテストで更新時の変化を検出する |
-| 図の画面の見た目は、本物の Mermaid と完全には一致しない | 本物の Mermaid で描く確認用の表示を、書き出しと一緒に用意する |
-| ノードを足すと、自動配置で全体が動く | 位置を決めたノードは動かない（6.9） |
+| Mermaid 13 was released only 4 days ago, and the README of the parser says the API may change between versions | Fix the version. Keep its use inside `adapters`, and detect changes on update with the `IT-` tests |
+| The diagram does not look exactly like the real Mermaid | Provide a preview drawn by the real Mermaid, together with export |
+| Adding a node moves the whole automatic layout | Nodes with a set position do not move (6.9) |

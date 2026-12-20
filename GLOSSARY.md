@@ -1,50 +1,52 @@
-# 用語集
+# Glossary
 
-このリポジトリの文書で使う用語の意味です。新しい用語を使うときは、同じ変更でここに足します。
+**English** | [日本語](GLOSSARY.ja.md)
 
-## 図と本文
+The terms used in the documents of this repository. When you start using a new term, add it here in the same change.
 
-| 用語 | 意味 |
+## Diagrams and code
+
+| Term | Meaning |
 |---|---|
-| Mermaid | 文字で書いた定義から図を描くツール |
-| 本文 | 利用者が書く、Mermaid の定義の文字列。`.mmd` ファイルの中身 |
-| フローチャート | 箱と矢印で流れを表す図。Mermaid では `flowchart` で始める |
-| ノード | 図の中の箱 |
-| サブグラフ | 複数のノードを囲むまとまり |
-| 図のモデル | 本文を解析して作る、ノードと矢印のデータ。本文中の位置も持つ |
-| 解析器 | 本文を読み取り、図のモデルの元になるデータに変えるプログラム |
-| front matter | 本文の先頭に `---` で囲んで書く設定 |
-| `TD` / `LR` | 図の向き。上から下 / 左から右 |
+| Mermaid | A tool that draws diagrams from definitions written as text |
+| Code | The Mermaid definition the user writes: the contents of a `.mmd` file |
+| Flowchart | A diagram that shows a flow with boxes and arrows. In Mermaid it starts with `flowchart` |
+| Node | A box in a diagram |
+| Subgraph | A group that encloses several nodes |
+| Graph model | The data for nodes and arrows made by parsing the code. It also holds their positions in the code |
+| Parser | A program that reads the code and turns it into the data behind the graph model |
+| Front matter | Settings written between `---` lines at the top of the code |
+| `TD` / `LR` | The direction of a diagram: top to bottom / left to right |
 
-## 設計と開発
+## Design and development
 
-| 用語 | 意味 |
+| Term | Meaning |
 |---|---|
-| GUI | マウスなどで、画面の部品を直接操作する方式 |
-| 編集の計画 | GUI の操作を、本文のどこをどう書き換えるかに変換した結果 |
-| 差し替え口 | 外部ライブラリを取り替えられるように決めた、型の約束 |
-| VS Code / 拡張機能 | コードを書くためのエディタ / それに機能を足すプログラム |
-| webview | VS Code の中に、ブラウザと同じ仕組みで画面を出す場所 |
-| CSP | 画面で動かしてよいプログラムや読み込み元を制限する仕組み |
-| `.vsix` | VS Code の拡張機能の配布ファイル |
-| CRLF | Windows で使われる改行コード（`\r\n`） |
-| API | プログラムから機能を呼び出すための約束 |
-| ID | 要素を見分けるための名前 |
-| TDD | 失敗するテストを先に書き、それを通す形で実装する進め方 |
-| Issue / 親 Issue | 作業の単位 / 複数の Issue をまとめるもの（`epic` ラベル） |
-| PR | 変更を見直してから取り込むための、GitHub の依頼 |
-| CI | 変更のたびに、検査とテストを自動で実行する仕組み |
-| 状態遷移図 | 装置や画面の「状態」と、何が起きたら次の状態へ移るかを表す図。Mermaid では `stateDiagram-v2` |
-| シーケンス図 | 人や装置の間のやり取りを、上から時間の順に表す図。Mermaid では `sequenceDiagram` |
-| 参加者 | シーケンス図で、メッセージを送り合う人や装置 |
-| 活性 | シーケンス図で、参加者が処理をしている間。Mermaid では `activate` や、矢印の `+` と `-` で書く |
-| DFD | データフロー図。データがどこから来て、どう処理され、どこにたまるかを表す図 |
-| USDM | 要求と、その理由・仕様を階層で書く、要求仕様の書き方 |
-| 要求 / 仕様 | 利用者にとって「できること」 / それを満たすための、確かめられる振る舞い |
-| XDDP | 変更の影響を、仕様とモジュールの表で洗い出しながら進める、派生開発の進め方 |
-| トレーサビリティ | 要求・仕様・実装・テストのつながりを、どちらからでもたどれること |
-| カバレッジ | テストを動かしたときに、実際に通ったコードの割合 |
-| GitHub Pages | GitHub のリポジトリから、Web サイトを公開する機能 |
-| SVG / PNG | 画像の形式。拡大しても粗くならない形式 / 点の集まりで表す形式 |
-| YAML | 設定やデータを書くための、文字の形式 |
-| MIT / Apache-2.0 | 商用でも無料で使える、ソフトウェアの利用条件 |
+| GUI | A way of working by directly operating parts of the screen, for example with a mouse |
+| Edit plan | The result of turning a GUI operation into what to rewrite in the code, and where |
+| Port | An interface that lets an outside library be replaced |
+| VS Code / extension | An editor for writing code / a program that adds features to it |
+| Webview | A place inside VS Code that shows a screen the way a browser does |
+| CSP | A mechanism that limits which programs a page may run and where it may load from |
+| `.vsix` | The file used to distribute a VS Code extension |
+| CRLF | The line ending used on Windows (`\r\n`) |
+| API | An agreed way to call features from a program |
+| ID | A name that identifies an element |
+| TDD | Writing a failing test first, then the code that makes it pass |
+| Issue / parent issue | A unit of work / an issue that groups several others (labelled `epic`) |
+| PR | A request on GitHub to review a change before it is merged |
+| CI | Running the checks and tests automatically on every change |
+| State diagram | A diagram of the states of a device or screen and what moves it to the next state. `stateDiagram-v2` in Mermaid |
+| Sequence diagram | A diagram of the exchanges between people or devices, in order of time from the top. `sequenceDiagram` in Mermaid |
+| Participant | A person or device that sends and receives messages in a sequence diagram |
+| Activation | The time during which a participant is working in a sequence diagram. Written in Mermaid with `activate`, or `+` and `-` on arrows |
+| DFD | Data flow diagram. Shows where data comes from, how it is processed and where it is stored |
+| USDM | A way of writing requirements as a hierarchy with their reasons and specifications |
+| Requirement / specification | Something a user can do / a behavior that fulfils it and can be checked |
+| XDDP | A process for changing existing software that uses a table of specifications and modules to find what a change affects |
+| Traceability | Being able to follow the links between requirements, specifications, code and tests in either direction |
+| Coverage | How much of the code actually runs during the tests |
+| GitHub Pages | A GitHub feature that publishes a website from a repository |
+| SVG / PNG | Image formats: one that stays sharp when enlarged / one made of dots |
+| YAML | A text format for settings and data |
+| MIT / Apache-2.0 | Software licenses that allow free use, including commercial use |

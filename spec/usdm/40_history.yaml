@@ -1,14 +1,25 @@
 group: HIST
-title: 元に戻す
-summary: コードの編集と図の操作を、1 本の履歴で扱う。VS Code では SPEC-VSC-006 による。
+title:
+  en: Undo
+  ja: 元に戻す
+summary:
+  en: Keeps code edits and diagram operations in one history. VS Code follows SPEC-VSC-006.
+  ja: コードの編集と図の操作を、1 本の履歴で扱う。VS Code では SPEC-VSC-006 による。
 requirements:
   - id: REQ-HIST-01
-    text: コードの編集と図の操作を、行った順に元に戻せること
-    reason: 履歴が 2 本に分かれると、どちらの操作が戻るのか予想できないため
+    text:
+      en: Code edits and diagram operations can be undone in the order they were made
+      ja: コードの編集と図の操作を、行った順に元に戻せること
+    reason:
+      en: With two separate histories you could not predict which change would be undone
+      ja: 履歴が 2 本に分かれると、どちらの操作が戻るのか予想できないため
     status: implemented
     specs:
-      - {
-          id: SPEC-HIST-001,
-          text: コードの編集と図の操作を、行った順に 1 つずつ元に戻し、やり直す。どちらの側からでも同じ,
-        }
-      - { id: SPEC-HIST-002, text: 図の文字を編集している間は、その欄の中だけで戻す }
+      - id: SPEC-HIST-001
+        text:
+          en: Code edits and diagram operations are undone and redone one at a time in the order they were made, from either side
+          ja: コードの編集と図の操作を、行った順に 1 つずつ元に戻し、やり直す。どちらの側からでも同じ
+      - id: SPEC-HIST-002
+        text:
+          en: While editing text in the diagram, undo works only inside that field
+          ja: 図の文字を編集している間は、その欄の中だけで戻す

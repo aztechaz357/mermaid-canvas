@@ -1,21 +1,53 @@
 group: MOVE
-title: 配置の調整
-summary: 自動の配置を土台に、ノードの位置を自分で決める。ブラウザ版と VS Code に共通。
+title:
+  en: Adjusting the layout
+  ja: 配置の調整
+summary:
+  en: Starts from the automatic layout and lets you place nodes yourself. Common to the browser and VS Code.
+  ja: 自動の配置を土台に、ノードの位置を自分で決める。ブラウザ版と VS Code に共通。
 parameters:
-  - { name: min_drag, value: 5, unit: px, text: これより短い移動（画面上）は、クリックとみなす }
+  - name: min_drag
+    value: 5
+    unit: px
+    text:
+      en: A move shorter than this on the screen counts as a click
+      ja: これより短い移動（画面上）は、クリックとみなす
 requirements:
   - id: REQ-MOVE-01
-    text: ノードの位置を自分で決め、後から同じ配置に戻せること
-    reason: 自動の配置だけでは、伝えたいまとまりや並びを表せないことがあるため
-    description: "位置は Mermaid 13 の構文 `A@{ x: 400, y: 300 }` で本文に書く。本文だけを渡しても配置が残る。"
+    text:
+      en: Nodes can be placed by hand, and the same layout comes back later
+      ja: ノードの位置を自分で決め、後から同じ配置に戻せること
+    reason:
+      en: The automatic layout alone cannot always express the grouping or order you want
+      ja: 自動の配置だけでは、伝えたいまとまりや並びを表せないことがあるため
+    description:
+      en: "Positions are written in the code with the Mermaid 13 syntax `A@{ x: 400, y: 300 }`, so the layout survives when only the code is passed on."
+      ja: "位置は Mermaid 13 の構文 `A@{ x: 400, y: 300 }` で本文に書く。本文だけを渡しても配置が残る。"
     status: implemented
     specs:
-      - {
-          id: SPEC-MOVE-001,
-          text: ノードをドラッグして離すと、その位置を本文に書く。ほかのノードは動かさない,
-        }
-      - { id: SPEC-MOVE-002, text: 本文に位置が書かれたノードは、その位置に表示する }
-      - { id: SPEC-MOVE-003, text: 動かしている間も、つながる矢印を付いてこさせる }
-      - { id: SPEC-MOVE-004, text: min_drag より短い移動では、位置を書かない, params: [min_drag] }
-      - { id: SPEC-MOVE-005, text: 決めた位置をすべて消して、自動の配置に戻せる }
-      - { id: SPEC-MOVE-006, text: ラベルを変えても位置を残し、ノードを消すと位置も消す }
+      - id: SPEC-MOVE-001
+        text:
+          en: Dragging and dropping a node writes its position in the code. Other nodes do not move
+          ja: ノードをドラッグして離すと、その位置を本文に書く。ほかのノードは動かさない
+      - id: SPEC-MOVE-002
+        text:
+          en: A node with a position in the code is shown at that position
+          ja: 本文に位置が書かれたノードは、その位置に表示する
+      - id: SPEC-MOVE-003
+        text:
+          en: Connected arrows follow a node while it is being dragged
+          ja: 動かしている間も、つながる矢印を付いてこさせる
+      - id: SPEC-MOVE-004
+        text:
+          en: A move shorter than min_drag writes no position
+          ja: min_drag より短い移動では、位置を書かない
+        params:
+          - min_drag
+      - id: SPEC-MOVE-005
+        text:
+          en: All positions can be removed to return to the automatic layout
+          ja: 決めた位置をすべて消して、自動の配置に戻せる
+      - id: SPEC-MOVE-006
+        text:
+          en: Changing a label keeps the position, and deleting a node deletes its position
+          ja: ラベルを変えても位置を残し、ノードを消すと位置も消す

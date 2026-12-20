@@ -41,6 +41,10 @@ body > header [aria-current] {
   text-decoration: none;
 }
 
+body > header .language {
+  margin-left: auto;
+}
+
 main {
   max-width: 1240px;
   margin: 0 auto;

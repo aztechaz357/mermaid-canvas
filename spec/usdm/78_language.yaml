@@ -1,20 +1,53 @@
 group: LANG
-title: 表示する言語
-summary: 画面の文字を、英語と日本語で出し分ける。ブラウザ版と VS Code に共通。
+title:
+  en: Language
+  ja: 表示する言語
+summary:
+  en: Shows the screen and the documents in English or Japanese.
+  ja: 画面と文書を、英語と日本語で出し分ける。
 requirements:
   - id: REQ-LANG-01
-    text: 英語と日本語の利用者が、それぞれの言語で使えること
-    reason: Marketplace で公開すると、日本語を読まない人も使うため
-    description: Mermaid が返す誤りの説明は、英語のまま出す。
+    text:
+      en: Users of English and Japanese can each use the editor in their own language
+      ja: 英語と日本語の利用者が、それぞれの言語で使えること
+    reason:
+      en: Once it is on the Marketplace, people who do not read Japanese will use it too
+      ja: Marketplace で公開すると、日本語を読まない人も使うため
+    description:
+      en: Error descriptions that come from Mermaid stay in English.
+      ja: Mermaid が返す誤りの説明は、英語のまま出す。
     status: implemented
     specs:
-      - {
-          id: SPEC-LANG-001,
-          text: 表示言語が日本語なら日本語、それ以外なら英語で、ボタン・知らせ・足す文字を出す。VS Code では VS Code の、ブラウザ版ではブラウザの言語に合わせる,
-        }
-      - { id: SPEC-LANG-002, text: 読み上げと、吹き出しの文字も、同じ言語で出す }
-      - {
-          id: SPEC-LANG-003,
-          text: 画面に出す文字の片方の言語を書き忘れたら、検査を失敗させる,
-          kind: constraint,
-        }
+      - id: SPEC-LANG-001
+        text:
+          en: Buttons, notices and added text are in Japanese when the display language is Japanese, and in English otherwise. VS Code follows its display language, and the browser version follows the browser
+          ja: 表示言語が日本語なら日本語、それ以外なら英語で、ボタン・知らせ・足す文字を出す。VS Code では VS Code の、ブラウザ版ではブラウザの言語に合わせる
+      - id: SPEC-LANG-002
+        text:
+          en: Text for screen readers and tooltips uses the same language
+          ja: 読み上げと、吹き出しの文字も、同じ言語で出す
+      - id: SPEC-LANG-003
+        text:
+          en: The checks fail if text on the screen is missing in either language
+          ja: 画面に出す文字の片方の言語を書き忘れたら、検査を失敗させる
+        kind: constraint
+  - id: REQ-LANG-02
+    text:
+      en: The documents can be read in both English and Japanese
+      ja: 文書を、英語でも日本語でも読めること
+    reason:
+      en: So that people who found the extension on the Marketplace can learn how it behaves and is tested
+      ja: Marketplace で見つけた人が、動きや確かめ方を知れるようにするため
+    description:
+      en: Coverage reports and the steps in the test code are outside this requirement.
+      ja: カバレッジの画面と、テストコードの中の手順は対象にしない。
+    status: implemented
+    specs:
+      - id: SPEC-LANG-004
+        text:
+          en: The document site opens in English, and every page has a link to the same page in the other language
+          ja: 文書のサイトは英語で開き、どのページにも、もう一方の言語の同じページへのリンクがある
+      - id: SPEC-LANG-005
+        text:
+          en: The traceability check fails if a requirement, specification, test name or handwritten document is missing in either language
+          ja: 要求・仕様・テストの名前と、手で書く文書の、片方の言語が欠けていたら、つながりの検査を失敗させる

@@ -1,31 +1,58 @@
 group: FILE
-title: ファイルと下書き
-summary: ブラウザ版でのファイルの読み書きと、書きかけの本文の保護。VS Code では VS Code の機能を使う。
+title:
+  en: Files and drafts
+  ja: ファイルと下書き
+summary:
+  en: Reading and writing files in the browser, and protecting unsaved code. VS Code uses its own features.
+  ja: ブラウザ版でのファイルの読み書きと、書きかけの本文の保護。VS Code では VS Code の機能を使う。
 requirements:
   - id: REQ-FILE-01
-    text: 手元のファイルを開いて、保存できること
-    reason: すでにある図を編集し、Git などで管理できるようにするため
+    text:
+      en: Files on the computer can be opened and saved
+      ja: 手元のファイルを開いて、保存できること
+    reason:
+      en: So that existing diagrams can be edited and kept in Git and similar tools
+      ja: すでにある図を編集し、Git などで管理できるようにするため
     status: implemented
     specs:
-      - {
-          id: SPEC-FILE-001,
-          text: ファイルを開いて上書き保存する。新しい図は、保存先を選んで保存する,
-        }
-      - { id: SPEC-FILE-002, text: 触っていない行は、改行コードと BOM を含めて元と同じまま保存する }
-      - { id: SPEC-FILE-003, text: ファイルを直接扱えないブラウザでは、ダウンロードで保存する }
+      - id: SPEC-FILE-001
+        text:
+          en: An opened file is overwritten on save. A new diagram is saved to a chosen place
+          ja: ファイルを開いて上書き保存する。新しい図は、保存先を選んで保存する
+      - id: SPEC-FILE-002
+        text:
+          en: Untouched lines are saved exactly as they were, including line endings and the BOM
+          ja: 触っていない行は、改行コードと BOM を含めて元と同じまま保存する
+      - id: SPEC-FILE-003
+        text:
+          en: In browsers that cannot access files directly, saving downloads the file
+          ja: ファイルを直接扱えないブラウザでは、ダウンロードで保存する
   - id: REQ-FILE-02
-    text: 変更が、気づかないうちに失われないこと
-    reason: 作業のやり直しを防ぐため
+    text:
+      en: Changes are not lost without the user noticing
+      ja: 変更が、気づかないうちに失われないこと
+    reason:
+      en: To avoid having to redo work
+      ja: 作業のやり直しを防ぐため
     status: implemented
     specs:
-      - { id: SPEC-FILE-004, text: 保存していない変更は、確かめてから捨てる }
-      - {
-          id: SPEC-FILE-005,
-          text: 開いた後にほかで書き換えられたファイルは、確かめてから上書きする,
-        }
-      - { id: SPEC-FILE-006, text: UTF-8 でないファイルは、壊さないように開くのを断る }
-      - { id: SPEC-FILE-007, text: 別のファイルを開いたら、前の図と履歴を残さない }
-      - {
-          id: SPEC-FILE-008,
-          text: 書きかけの本文は、再読み込みしても残す。下書きが壊れていても起動する,
-        }
+      - id: SPEC-FILE-004
+        text:
+          en: Unsaved changes are discarded only after asking
+          ja: 保存していない変更は、確かめてから捨てる
+      - id: SPEC-FILE-005
+        text:
+          en: A file changed elsewhere after it was opened is overwritten only after asking
+          ja: 開いた後にほかで書き換えられたファイルは、確かめてから上書きする
+      - id: SPEC-FILE-006
+        text:
+          en: A file that is not UTF-8 is refused so that it is not damaged
+          ja: UTF-8 でないファイルは、壊さないように開くのを断る
+      - id: SPEC-FILE-007
+        text:
+          en: Opening another file leaves nothing of the previous diagram or its history
+          ja: 別のファイルを開いたら、前の図と履歴を残さない
+      - id: SPEC-FILE-008
+        text:
+          en: Unsaved code survives a reload. The editor starts even if the draft is damaged
+          ja: 書きかけの本文は、再読み込みしても残す。下書きが壊れていても起動する

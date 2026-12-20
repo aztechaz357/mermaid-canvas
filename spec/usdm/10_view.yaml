@@ -1,65 +1,111 @@
 group: VIEW
-title: 図の表示
-summary: Mermaid の本文から、図を作って表示する。ブラウザ版と VS Code に共通。
+title:
+  en: Showing the diagram
+  ja: 図の表示
+summary:
+  en: Builds a diagram from the Mermaid code and shows it. Common to the browser and VS Code.
+  ja: Mermaid の本文から、図を作って表示する。ブラウザ版と VS Code に共通。
 parameters:
-  - {
-      name: update_delay,
-      value: 150,
-      unit: ミリ秒,
-      text: 入力が止まってから、図を作り直すまでの時間,
-    }
+  - name: update_delay
+    value: 150
+    unit:
+      en: ms
+      ja: ミリ秒
+    text:
+      en: How long typing must pause before the diagram is rebuilt
+      ja: 入力が止まってから、図を作り直すまでの時間
 requirements:
   - id: REQ-VIEW-01
-    text: 本文を変えると、図に反映されること
-    reason: 書いた結果をその場で確かめ、間違いにすぐ気づけるようにするため
-    description: 対象はフローチャート。状態遷移図は REQ-STATE-01、シーケンス図は REQ-SEQ-01 で扱い、ほかの種類の図は扱わない。
+    text:
+      en: Changes to the code appear in the diagram
+      ja: 本文を変えると、図に反映されること
+    reason:
+      en: To check what you write on the spot and notice mistakes quickly
+      ja: 書いた結果をその場で確かめ、間違いにすぐ気づけるようにするため
+    description:
+      en: Covers flowcharts. State diagrams are in REQ-STATE-01 and sequence diagrams in REQ-SEQ-01. Other kinds of diagram are not handled.
+      ja: 対象はフローチャート。状態遷移図は REQ-STATE-01、シーケンス図は REQ-SEQ-01 で扱い、ほかの種類の図は扱わない。
     status: implemented
     specs:
-      - {
-          id: SPEC-VIEW-001,
-          text: ブラウザ版は、残っている下書きがなければ、例の本文とその図を表示する,
-        }
-      - { id: SPEC-VIEW-002, text: 本文から、ノードと矢印と、それぞれの本文中の位置を読み取る }
-      - {
-          id: SPEC-VIEW-003,
-          text: ラベルは、Mermaid が図に出す文字として読む（文字参照と改行を含む）,
-        }
-      - {
-          id: SPEC-VIEW-004,
-          text: 入力が update_delay の間止まったら、図を作り直す,
-          params: [update_delay],
-        }
-      - { id: SPEC-VIEW-005, text: 日本語入力の変換中は図を変えず、確定した後に変える }
-      - { id: SPEC-VIEW-006, text: 本文で指定した向き（TB・TD・BT・LR・RL）に並べる }
+      - id: SPEC-VIEW-001
+        text:
+          en: In the browser, example code and its diagram are shown when there is no draft
+          ja: ブラウザ版は、残っている下書きがなければ、例の本文とその図を表示する
+      - id: SPEC-VIEW-002
+        text:
+          en: Nodes, arrows and the position of each in the code are read from the code
+          ja: 本文から、ノードと矢印と、それぞれの本文中の位置を読み取る
+      - id: SPEC-VIEW-003
+        text:
+          en: Labels are read as the text Mermaid shows in the diagram, including character references and line breaks
+          ja: ラベルは、Mermaid が図に出す文字として読む（文字参照と改行を含む）
+      - id: SPEC-VIEW-004
+        text:
+          en: The diagram is rebuilt when typing pauses for update_delay
+          ja: 入力が update_delay の間止まったら、図を作り直す
+        params:
+          - update_delay
+      - id: SPEC-VIEW-005
+        text:
+          en: The diagram does not change while Japanese input is being converted. It changes once the text is confirmed
+          ja: 日本語入力の変換中は図を変えず、確定した後に変える
+      - id: SPEC-VIEW-006
+        text:
+          en: Nodes are arranged in the direction given in the code (TB, TD, BT, LR or RL)
+          ja: 本文で指定した向き（TB・TD・BT・LR・RL）に並べる
   - id: REQ-VIEW-02
-    text: 図が読みやすく配置されること
-    reason: 位置を決めなくても、流れを追える図にするため
+    text:
+      en: The diagram is laid out so that it is easy to read
+      ja: 図が読みやすく配置されること
+    reason:
+      en: So that the flow can be followed without placing anything by hand
+      ja: 位置を決めなくても、流れを追える図にするため
     status: implemented
     specs:
-      - { id: SPEC-VIEW-007, text: ノードを、重ならないように自動で配置する }
-      - {
-          id: SPEC-VIEW-015,
-          text: 四角・角丸・ひし形・丸・円柱を、それぞれの形で描く。文字ははみ出さない,
-        }
-      - { id: SPEC-VIEW-008, text: 矢印は角の丸い線で描き、文字は線の途中に置く }
-      - { id: SPEC-VIEW-009, text: ノードや矢印が増減したら、図の全体が見えるように収め直す }
-      - { id: SPEC-VIEW-010, text: OS の配色が暗くても、図の背景を白くする, kind: constraint }
+      - id: SPEC-VIEW-007
+        text:
+          en: Nodes are placed automatically without overlapping
+          ja: ノードを、重ならないように自動で配置する
+      - id: SPEC-VIEW-015
+        text:
+          en: Rectangles, rounded boxes, diamonds, circles and cylinders are drawn in their own shapes, and text stays inside them
+          ja: 四角・角丸・ひし形・丸・円柱を、それぞれの形で描く。文字ははみ出さない
+      - id: SPEC-VIEW-008
+        text:
+          en: Arrows are drawn as lines with rounded corners, with their text along the line
+          ja: 矢印は角の丸い線で描き、文字は線の途中に置く
+      - id: SPEC-VIEW-009
+        text:
+          en: When nodes or arrows are added or removed, the view is fitted to show the whole diagram
+          ja: ノードや矢印が増減したら、図の全体が見えるように収め直す
+      - id: SPEC-VIEW-010
+        text:
+          en: The diagram keeps a white background even when the OS uses a dark theme
+          ja: OS の配色が暗くても、図の背景を白くする
+        kind: constraint
   - id: REQ-VIEW-03
-    text: 本文が書きかけで誤っていても、図が消えず、理由が分かること
-    reason: 入力の途中は誤った状態になるのがふつうで、そのたびに図が消えると使えないため
+    text:
+      en: When the code is unfinished or wrong, the diagram stays and the reason is shown
+      ja: 本文が書きかけで誤っていても、図が消えず、理由が分かること
+    reason:
+      en: Code is normally invalid while it is being typed, and a diagram that disappears each time would be unusable
+      ja: 入力の途中は誤った状態になるのがふつうで、そのたびに図が消えると使えないため
     status: implemented
     specs:
-      - { id: SPEC-VIEW-011, text: 誤りがある間は、直近の正しい図を薄く表示する }
-      - {
-          id: SPEC-VIEW-012,
-          text: 誤りの場所と理由を、画面の下に出す。ブラウザ版では本文に波線も引く,
-        }
-      - {
-          id: SPEC-VIEW-013,
-          text: まだ正確に表示できない要素（サブグラフ、ほかの形や線）があれば、知らせる,
-        }
-      - {
-          id: SPEC-VIEW-014,
-          text: 表示と操作の間に、画面の内部の警告や例外を出さない,
-          kind: constraint,
-        }
+      - id: SPEC-VIEW-011
+        text:
+          en: While there is an error, the last valid diagram is shown dimmed
+          ja: 誤りがある間は、直近の正しい図を薄く表示する
+      - id: SPEC-VIEW-012
+        text:
+          en: The place and reason of an error are shown at the bottom of the screen. In the browser the code is also underlined
+          ja: 誤りの場所と理由を、画面の下に出す。ブラウザ版では本文に波線も引く
+      - id: SPEC-VIEW-013
+        text:
+          en: A notice appears if the diagram has something that cannot be shown exactly yet (subgraphs, other shapes or lines)
+          ja: まだ正確に表示できない要素（サブグラフ、ほかの形や線）があれば、知らせる
+      - id: SPEC-VIEW-014
+        text:
+          en: Showing and operating the diagram causes no internal warnings or exceptions
+          ja: 表示と操作の間に、画面の内部の警告や例外を出さない
+        kind: constraint

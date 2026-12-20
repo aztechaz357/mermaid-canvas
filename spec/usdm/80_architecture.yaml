@@ -1,20 +1,39 @@
 group: ARCH
-title: 構造と開発
-summary: 変更しやすさを保つための制約。
+title:
+  en: Structure and development
+  ja: 構造と開発
+summary:
+  en: Constraints that keep the code easy to change.
+  ja: 変更しやすさを保つための制約。
 requirements:
   - id: REQ-ARCH-01
-    text: 外部の部品や動かす場所を、ほかに影響させずに取り替えられること
-    reason: 使っている部品の更新が速く、動かす場所もブラウザと VS Code の 2 つあるため
+    text:
+      en: Outside libraries and the place it runs can be replaced without affecting the rest
+      ja: 外部の部品や動かす場所を、ほかに影響させずに取り替えられること
+    reason:
+      en: "The libraries in use are updated quickly, and it runs in two places: the browser and VS Code"
+      ja: 使っている部品の更新が速く、動かす場所もブラウザと VS Code の 2 つあるため
     status: implemented
     specs:
-      - { id: SPEC-ARCH-001, text: 層の依存は、設計書 6.2 の向きだけにする, kind: constraint }
+      - id: SPEC-ARCH-001
+        text:
+          en: Layers depend on each other only in the directions given in section 6.2 of the architecture document
+          ja: 層の依存は、設計書 6.2 の向きだけにする
+        kind: constraint
   - id: REQ-ARCH-02
-    text: 要求・仕様・実装・テストのつながりを、いつでも追えること
-    reason: 確かめていない仕様や、目的の分からないテストに気づけるようにするため
+    text:
+      en: The links between requirements, specifications, code and tests can be followed at any time
+      ja: 要求・仕様・実装・テストのつながりを、いつでも追えること
+    reason:
+      en: So that specifications nobody checks and tests with no purpose are noticed
+      ja: 確かめていない仕様や、目的の分からないテストに気づけるようにするため
     status: implemented
     specs:
-      - { id: SPEC-ARCH-002, text: つながりの抜けと食い違いを見つけたら、失敗させる }
-      - {
-          id: SPEC-ARCH-003,
-          text: 要求仕様書・設計書・テスト仕様書・マトリクス・カバレッジを、1 つのサイトからたどれる,
-        }
+      - id: SPEC-ARCH-002
+        text:
+          en: Missing or inconsistent links are found and make the check fail
+          ja: つながりの抜けと食い違いを見つけたら、失敗させる
+      - id: SPEC-ARCH-003
+        text:
+          en: Requirements, design documents, test cases, the matrix and coverage can all be reached from one site
+          ja: 要求仕様書・設計書・テスト仕様書・マトリクス・カバレッジを、1 つのサイトからたどれる

@@ -1,10 +1,19 @@
 /** 使い方: `node spec/tools/generate.ts`（`--check` なら書かずに、古くないかだけを調べる） */
 import { execFile } from 'node:child_process';
-import { globSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { parse } from 'yaml';
+import { LANGUAGES, type Language } from '../../src/domain/text.ts';
 import { requirementsSpec, specification, testSpec, traceabilityMatrix } from './documents.ts';
+import {
+  findMissingWords,
+  findShapeDifference,
+  hasJapanese,
+  localize,
+  TEST_NAMES,
+  translateTests,
+} from './languages.ts';
 import {
   allSpecs,
   findProblems,
@@ -91,8 +100,7 @@ async function playwrightCases(config: string): Promise<TestCase[]> {
   return [...cases.values()];
 }
 
-async function collect(): Promise<TraceData> {
-  const groups = find('spec/usdm/*.yaml').map((file): Group => parse(read(file)));
+async function collect(): Promise<Omit<TraceData, 'groups'>> {
   const code = [...find('src/**/*.{ts,tsx}'), ...find('spec/tools/*.ts')]
     .filter((file) => !file.endsWith('.test.ts'))
     .flatMap((file) =>
@@ -106,27 +114,48 @@ async function collect(): Promise<TraceData> {
   const tests = found
     .flat()
     .sort((a, b) => a.id.localeCompare(b.id, 'en') || a.file.localeCompare(b.file, 'en'));
-  return { groups, tests, code };
+  return { tests, code };
 }
 
-const data = await collect();
-const problems = findProblems(data);
+const rawGroups: unknown[] = find('spec/usdm/*.yaml').map((file) => parse(read(file)));
+const groupsIn = (language: Language) => localize(rawGroups, language) as Group[];
+const { tests, code } = await collect();
+const translated = translateTests(tests, parse(read(TEST_NAMES)));
+const data: Record<Language, TraceData> = {
+  en: { groups: groupsIn('en'), tests: translated.tests, code },
+  ja: { groups: groupsIn('ja'), tests, code },
+};
+const problems = [...findProblems(data.ja), ...findMissingWords(rawGroups), ...translated.problems];
+
+/** 手で書く文書。英語版は `.md`、日本語版は `.ja.md`。 */
+for (const name of ['docs/design/architecture-design', 'docs/design/test-design', 'GLOSSARY']) {
+  const [en, ja] = [read(`${name}.md`), read(`${name}.ja.md`)];
+  const line = findShapeDifference(en, ja);
+  if (line) problems.push(`${name}.md:${line} から、見出し・表・箇条書きの並びが日本語版と違う`);
+  if (hasJapanese(en)) problems.push(`${name}.md: 英語版に日本語が残っている`);
+}
+
 const isCheck = process.argv.includes('--check');
 for (const [name, make] of Object.entries({
-  'requirements-spec.md': requirementsSpec,
-  'specification.md': specification,
-  'test-spec.md': testSpec,
-  'traceability-matrix.md': traceabilityMatrix,
+  'requirements-spec': requirementsSpec,
+  specification,
+  'test-spec': testSpec,
+  'traceability-matrix': traceabilityMatrix,
 })) {
-  const file = `spec/generated/${name}`;
-  const content = make(data);
-  if (!isCheck) writeFileSync(resolve(root, file), content);
-  else if (read(file).replaceAll('\r\n', '\n') !== content) {
-    problems.push(`${file} が古い。just trace で作り直す`);
+  for (const language of LANGUAGES) {
+    const file = `spec/generated/${name}${language === 'en' ? '' : `.${language}`}.md`;
+    const content = make(data[language], language);
+    if (language === 'en' && hasJapanese(content)) {
+      problems.push(`${file}: 英語版に日本語が残っている`);
+    }
+    if (!isCheck) writeFileSync(resolve(root, file), content);
+    else if (!existsSync(resolve(root, file)) || read(file).replaceAll('\r\n', '\n') !== content) {
+      problems.push(`${file} が古い。just trace で作り直す`);
+    }
   }
 }
 for (const problem of problems) console.error(problem);
 console.log(
-  `仕様 ${allSpecs(data.groups).length} 件、テスト ${data.tests.length} 件、問題 ${problems.length} 件`,
+  `仕様 ${allSpecs(data.ja.groups).length} 件、テスト ${tests.length} 件、問題 ${problems.length} 件`,
 );
 if (problems.length > 0) process.exitCode = 1;

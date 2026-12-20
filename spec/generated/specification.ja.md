@@ -1,0 +1,160 @@
+<!-- spec/usdm/*.yaml と、コードの印から `just trace` で生成する。直接編集しない。 -->
+
+# 仕様書 — mermaid-canvas
+
+[English](specification.md) | **日本語**
+
+[要求仕様書（USDM）](requirements-spec.ja.md)の仕様を 1 件ずつ取り出し、上位の要求・種別・検証の方法をまとめる。
+
+- **種別**: 「機能」は、実装とテストの両方が必要。「制約」は構造や性質の決まりで、テストだけが必要
+- **検証**: 確かめているテストの ID の数。レベルの意味は[テスト設計書](../../docs/design/test-design.ja.md)にある
+
+## 定数
+
+| 名前 | 値 | 単位 | 内容 | グループ |
+|---|---|---|---|---|
+| `update_delay` | 150 | ミリ秒 | 入力が止まってから、図を作り直すまでの時間 | VIEW |
+| `min_drag` | 5 | px | これより短い移動（画面上）は、クリックとみなす | MOVE |
+| `png_scale` | 2 | 倍 | PNG の細かさ（SVG の大きさに対する比） | EXPORT |
+
+## VIEW — 図の表示
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-VIEW-001** | ブラウザ版は、残っている下書きがなければ、例の本文とその図を表示する | [REQ-VIEW-01](requirements-spec.ja.md#view) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-002** | 本文から、ノードと矢印と、それぞれの本文中の位置を読み取る | [REQ-VIEW-01](requirements-spec.ja.md#view) | 機能 | IT 1 | ✅ 実装済 |
+| **SPEC-VIEW-003** | ラベルは、Mermaid が図に出す文字として読む（文字参照と改行を含む） | [REQ-VIEW-01](requirements-spec.ja.md#view) | 機能 | IT 1 | ✅ 実装済 |
+| **SPEC-VIEW-004** | 入力が `update_delay`（150 ミリ秒）の間止まったら、図を作り直す | [REQ-VIEW-01](requirements-spec.ja.md#view) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-005** | 日本語入力の変換中は図を変えず、確定した後に変える | [REQ-VIEW-01](requirements-spec.ja.md#view) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-006** | 本文で指定した向き（TB・TD・BT・LR・RL）に並べる | [REQ-VIEW-01](requirements-spec.ja.md#view) | 機能 | IT 2、ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-007** | ノードを、重ならないように自動で配置する | [REQ-VIEW-02](requirements-spec.ja.md#view) | 機能 | IT 1 | ✅ 実装済 |
+| **SPEC-VIEW-015** | 四角・角丸・ひし形・丸・円柱を、それぞれの形で描く。文字ははみ出さない | [REQ-VIEW-02](requirements-spec.ja.md#view) | 機能 | ST 2 | ✅ 実装済 |
+| **SPEC-VIEW-008** | 矢印は角の丸い線で描き、文字は線の途中に置く | [REQ-VIEW-02](requirements-spec.ja.md#view) | 機能 | UT 2 | ✅ 実装済 |
+| **SPEC-VIEW-009** | ノードや矢印が増減したら、図の全体が見えるように収め直す | [REQ-VIEW-02](requirements-spec.ja.md#view) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-010** | OS の配色が暗くても、図の背景を白くする | [REQ-VIEW-02](requirements-spec.ja.md#view) | 制約 | ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-011** | 誤りがある間は、直近の正しい図を薄く表示する | [REQ-VIEW-03](requirements-spec.ja.md#view) | 機能 | UT 1、ST 2 | ✅ 実装済 |
+| **SPEC-VIEW-012** | 誤りの場所と理由を、画面の下に出す。ブラウザ版では本文に波線も引く | [REQ-VIEW-03](requirements-spec.ja.md#view) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-013** | まだ正確に表示できない要素（サブグラフ、ほかの形や線）があれば、知らせる | [REQ-VIEW-03](requirements-spec.ja.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-014** | 表示と操作の間に、画面の内部の警告や例外を出さない | [REQ-VIEW-03](requirements-spec.ja.md#view) | 制約 | ST 2 | ✅ 実装済 |
+
+## EDIT — 図からの編集
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-EDIT-001** | ノードをダブルクリックしてラベルを変えると、そのラベルの範囲だけを書き換える | [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-002** | Enter か欄の外のクリックで確定し、Shift+Enter で改行し、Escape で取りやめる | [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | 機能 | ST 4 | ✅ 実装済 |
+| **SPEC-EDIT-003** | 日本語入力の変換中の Enter では、確定しない | [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-004** | 矢印をダブルクリックして、文字を足す・変える・消す | [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-EDIT-005** | 四角・角丸・ひし形・丸・円柱のノードを足し、続けてラベルを入力できる | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | 機能 | IT 2、ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-006** | 足すノードの ID は、本文のどこにも現れないものにする | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-007** | ノードの端から線を引き、別のノードの上で離すと矢印でつなぐ | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | 機能 | IT 2、ST 2 | ✅ 実装済 |
+| **SPEC-EDIT-008** | 何もない場所や、引き始めたノードの上で離したときは、何もしない | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-009** | 選んだノードと矢印を、Delete・Backspace・ボタンで消す。Ctrl か Shift を押しながら選ぶと、まとめて消せる | [REQ-EDIT-01-03](requirements-spec.ja.md#edit) | 機能 | ST 5 | ✅ 実装済 |
+| **SPEC-EDIT-010** | ノードを消すと、つながる矢印と、それを指す書式なども消す。矢印を消しても、両端のノードは残す | [REQ-EDIT-01-03](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-EDIT-011** | 文字を入力している間の Delete と Backspace では、図から消さない | [REQ-EDIT-01-03](requirements-spec.ja.md#edit) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-012** | 本文に誤りがある間は、図からの編集を断り、理由を出す | [REQ-EDIT-02](requirements-spec.ja.md#edit) | 機能 | ST 3 | ✅ 実装済 |
+| **SPEC-EDIT-013** | 安全に書き換えられない書き方なら、断って理由を出す | [REQ-EDIT-02](requirements-spec.ja.md#edit) | 機能 | IT 2、ST 3 | ✅ 実装済 |
+
+## MOVE — 配置の調整
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-MOVE-001** | ノードをドラッグして離すと、その位置を本文に書く。ほかのノードは動かさない | [REQ-MOVE-01](requirements-spec.ja.md#move) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-MOVE-002** | 本文に位置が書かれたノードは、その位置に表示する | [REQ-MOVE-01](requirements-spec.ja.md#move) | 機能 | UT 1、IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-MOVE-003** | 動かしている間も、つながる矢印を付いてこさせる | [REQ-MOVE-01](requirements-spec.ja.md#move) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-MOVE-004** | `min_drag`（5 px）より短い移動では、位置を書かない | [REQ-MOVE-01](requirements-spec.ja.md#move) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-MOVE-005** | 決めた位置をすべて消して、自動の配置に戻せる | [REQ-MOVE-01](requirements-spec.ja.md#move) | 機能 | IT 2、ST 1 | ✅ 実装済 |
+| **SPEC-MOVE-006** | ラベルを変えても位置を残し、ノードを消すと位置も消す | [REQ-MOVE-01](requirements-spec.ja.md#move) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+
+## HIST — 元に戻す
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-HIST-001** | コードの編集と図の操作を、行った順に 1 つずつ元に戻し、やり直す。どちらの側からでも同じ | [REQ-HIST-01](requirements-spec.ja.md#hist) | 機能 | ST 9 | ✅ 実装済 |
+| **SPEC-HIST-002** | 図の文字を編集している間は、その欄の中だけで戻す | [REQ-HIST-01](requirements-spec.ja.md#hist) | 機能 | ST 1 | ✅ 実装済 |
+
+## FILE — ファイルと下書き
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-FILE-001** | ファイルを開いて上書き保存する。新しい図は、保存先を選んで保存する | [REQ-FILE-01](requirements-spec.ja.md#file) | 機能 | ST 2 | ✅ 実装済 |
+| **SPEC-FILE-002** | 触っていない行は、改行コードと BOM を含めて元と同じまま保存する | [REQ-FILE-01](requirements-spec.ja.md#file) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-FILE-003** | ファイルを直接扱えないブラウザでは、ダウンロードで保存する | [REQ-FILE-01](requirements-spec.ja.md#file) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-FILE-004** | 保存していない変更は、確かめてから捨てる | [REQ-FILE-02](requirements-spec.ja.md#file) | 機能 | ST 2 | ✅ 実装済 |
+| **SPEC-FILE-005** | 開いた後にほかで書き換えられたファイルは、確かめてから上書きする | [REQ-FILE-02](requirements-spec.ja.md#file) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-FILE-006** | UTF-8 でないファイルは、壊さないように開くのを断る | [REQ-FILE-02](requirements-spec.ja.md#file) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-FILE-007** | 別のファイルを開いたら、前の図と履歴を残さない | [REQ-FILE-02](requirements-spec.ja.md#file) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-FILE-008** | 書きかけの本文は、再読み込みしても残す。下書きが壊れていても起動する | [REQ-FILE-02](requirements-spec.ja.md#file) | 機能 | ST 2 | ✅ 実装済 |
+
+## EXPORT — 画像と、Mermaid での確認
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-EXPORT-001** | 今の本文の図を、見えている配置のまま SVG に書き出す。拡大や選択の状態は入れない | [REQ-EXPORT-01](requirements-spec.ja.md#export) | 機能 | UT 2、ST 5 | ✅ 実装済 |
+| **SPEC-EXPORT-002** | PNG は、SVG の `png_scale`（2 倍）の細かさで書き出す | [REQ-EXPORT-01](requirements-spec.ja.md#export) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-EXPORT-003** | 書き出せないときは、理由を出す | [REQ-EXPORT-01](requirements-spec.ja.md#export) | 機能 | ST 2 | ✅ 実装済 |
+| **SPEC-EXPORT-004** | 今の本文を、本物の Mermaid で描いて表示する | [REQ-EXPORT-02](requirements-spec.ja.md#export) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-EXPORT-005** | その図を、SVG と PNG に書き出す | [REQ-EXPORT-02](requirements-spec.ja.md#export) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-EXPORT-006** | 動かした位置が反映されないときは、そのことを知らせる | [REQ-EXPORT-02](requirements-spec.ja.md#export) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-EXPORT-007** | 本文に誤りがあれば、開かずに理由を出す | [REQ-EXPORT-02](requirements-spec.ja.md#export) | 機能 | ST 2 | ✅ 実装済 |
+| **SPEC-EXPORT-008** | 確認の画面を開いている間のキー操作は、後ろの図に効かせない | [REQ-EXPORT-02](requirements-spec.ja.md#export) | 機能 | ST 2 | ✅ 実装済 |
+
+## VSC — VS Code の拡張機能
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-VSC-001** | .mmd か .mermaid を開くと、コードの右の列に図も開く。入力の位置はコードに残す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-VSC-002** | 別のファイルを選んだときも、コードは左、図は右の列に開く | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-VSC-003** | 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、勝手に開き直さない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 2 | ✅ 実装済 |
+| **SPEC-VSC-004** | コードを変えると、図に反映する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
+| **SPEC-VSC-006** | 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-VSC-007** | 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-VSC-008** | 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | UT 1 | ✅ 実装済 |
+| **SPEC-VSC-009** | 見えている配置のまま、SVG と PNG を選んだ場所に保存する | [REQ-VSC-02](requirements-spec.ja.md#vsc) | 機能 | UT 1、ST 2 | ✅ 実装済 |
+| **SPEC-VSC-010** | 本物の Mermaid で描いた図を表示し、SVG と PNG で保存する | [REQ-VSC-02](requirements-spec.ja.md#vsc) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-VSC-011** | 誤りのある場所に波線を引き、「問題」の一覧に理由を出す。直すか閉じると消す | [REQ-VSC-03](requirements-spec.ja.md#vsc) | 機能 | — | 📝 計画 [#30](https://github.com/aztechaz357/mermaid-canvas/issues/30) |
+
+## STATE — 状態遷移図
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-STATE-001** | stateDiagram か stateDiagram-v2 で始まる本文から、状態と矢印と、矢印の文字を読み取る | [REQ-STATE-01](requirements-spec.ja.md#state) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-STATE-002** | 開始・終了・分岐（choice）・分割と合流（fork・join）を、それぞれの形で表示する | [REQ-STATE-01](requirements-spec.ja.md#state) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-STATE-003** | 図から状態を足し、つなぎ、状態と矢印の文字を変えられる | [REQ-STATE-01](requirements-spec.ja.md#state) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-STATE-004** | 選んだ状態を、ボタンで開始と終了につなげる | [REQ-STATE-01](requirements-spec.ja.md#state) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-STATE-005** | 状態を消すと、つながる矢印とメモも消す。矢印を消しても、両端の状態は残す | [REQ-STATE-01](requirements-spec.ja.md#state) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-STATE-008** | 本物の Mermaid で描いて確かめられる | [REQ-STATE-01](requirements-spec.ja.md#state) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-STATE-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-STATE-02](requirements-spec.ja.md#state) | 機能 | IT 3、ST 1 | ✅ 実装済 |
+| **SPEC-STATE-007** | 入れ子の枠とメモなど、まだ表示できないものがあれば知らせる | [REQ-STATE-02](requirements-spec.ja.md#state) | 機能 | ST 1 | ✅ 実装済 |
+
+## SEQ — シーケンス図
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-SEQ-001** | sequenceDiagram で始まる本文から、参加者とメッセージを、枠の中も含めて本文の順に読み取る | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-SEQ-002** | 参加者を左から、メッセージを上から順に、文字が重ならないように並べて表示する | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-SEQ-003** | 図から参加者とメッセージを足し、名前と文字を変えられる | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-SEQ-004** | 図からメッセージの上下の順番と、参加者の左右の順番を変えられる | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-005** | 参加者を消すと、そのメッセージも消す。メッセージを消しても、参加者とその並びは残す | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-008** | 本物の Mermaid で描いて確かめられる | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | IT 4、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-007** | loop などの枠とメモなど、まだ表示できないものがあれば知らせる | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | ST 1 | ✅ 実装済 |
+
+## LANG — 表示する言語
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-LANG-001** | 表示言語が日本語なら日本語、それ以外なら英語で、ボタン・知らせ・足す文字を出す。VS Code では VS Code の、ブラウザ版ではブラウザの言語に合わせる | [REQ-LANG-01](requirements-spec.ja.md#lang) | 機能 | UT 1、ST 4 | ✅ 実装済 |
+| **SPEC-LANG-002** | 読み上げと、吹き出しの文字も、同じ言語で出す | [REQ-LANG-01](requirements-spec.ja.md#lang) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-LANG-003** | 画面に出す文字の片方の言語を書き忘れたら、検査を失敗させる | [REQ-LANG-01](requirements-spec.ja.md#lang) | 制約 | SA 1 | ✅ 実装済 |
+| **SPEC-LANG-004** | 文書のサイトは英語で開き、どのページにも、もう一方の言語の同じページへのリンクがある | [REQ-LANG-02](requirements-spec.ja.md#lang) | 機能 | UT 1 | ✅ 実装済 |
+| **SPEC-LANG-005** | 要求・仕様・テストの名前と、手で書く文書の、片方の言語が欠けていたら、つながりの検査を失敗させる | [REQ-LANG-02](requirements-spec.ja.md#lang) | 機能 | UT 1 | ✅ 実装済 |
+
+## ARCH — 構造と開発
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-ARCH-001** | 層の依存は、設計書 6.2 の向きだけにする | [REQ-ARCH-01](requirements-spec.ja.md#arch) | 制約 | SA 1 | ✅ 実装済 |
+| **SPEC-ARCH-002** | つながりの抜けと食い違いを見つけたら、失敗させる | [REQ-ARCH-02](requirements-spec.ja.md#arch) | 機能 | UT 2 | ✅ 実装済 |
+| **SPEC-ARCH-003** | 要求仕様書・設計書・テスト仕様書・マトリクス・カバレッジを、1 つのサイトからたどれる | [REQ-ARCH-02](requirements-spec.ja.md#arch) | 機能 | UT 1 | ✅ 実装済 |

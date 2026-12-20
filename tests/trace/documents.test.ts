@@ -38,7 +38,7 @@ const data: TraceData = {
 // @verifies SPEC-ARCH-002
 describe('UT-DOC 仕様書とマトリクスの中身', () => {
   it('仕様ごとに、上位の要求・定数・種別・検証の方法をまとめる', () => {
-    const lines = specification(data).split('\n');
+    const lines = specification(data, 'ja').split('\n');
     const of = (id: string) => lines.find((l) => l.includes(`**${id}**`));
     expect(of('SPEC-X-001')).toContain('`limit`（5 px）より短ければ断る');
     expect(of('SPEC-X-001')).toContain('REQ-X-01');
@@ -47,9 +47,21 @@ describe('UT-DOC 仕様書とマトリクスの中身', () => {
   });
 
   it('仕様とモジュールの交わる所に、実装とテストの数を書く', () => {
-    const lines = traceabilityMatrix(data).split('\n');
+    const lines = traceabilityMatrix(data, 'ja').split('\n');
     expect(lines).toContain('| 仕様 | domain | ui | UT | ST | SA |');
     expect(lines).toContain('| [SPEC-X-001](#spec-x-001) | ●2 | ●1 | ○1 | ○1 |  |');
     expect(lines).toContain('| [SPEC-X-002](#spec-x-002) |  |  |  |  | ○1 |');
+  });
+
+  it('英語でも、同じ中身を書く', () => {
+    const line = specification(data, 'en')
+      .split('\n')
+      .find((l) => l.includes('**SPEC-X-001**'));
+    expect(line).toContain('| Functional | UT 1, ST 1 |');
+    expect(traceabilityMatrix(data, 'en').split('\n')).toContain(
+      '| Specification | domain | ui | UT | ST | SA |',
+    );
+    expect(specification(data, 'en')).toContain('(requirements-spec.md#x)');
+    expect(specification(data, 'ja')).toContain('(requirements-spec.ja.md#x)');
   });
 });

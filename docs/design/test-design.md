@@ -1,91 +1,93 @@
-# テスト設計書 — mermaid-canvas
+# Test design — mermaid-canvas
 
-## 1. 目的
+**English** | [日本語](test-design.ja.md)
 
-[要求仕様書](../../spec/generated/requirements-spec.md)の仕様を満たしていることを、自動テストで繰り返し確かめる。この文書は、どこで何をどう確かめるかを決める。1 件ずつの内容は[テスト仕様書](../../spec/generated/test-spec.md)にある。
+## 1. Purpose
 
-## 2. テストレベルと範囲
+Automated tests check repeatedly that the specifications in the [requirements](../../spec/generated/requirements-spec.md) are met. This document decides what is checked where, and how. Each test is listed in the [test cases](../../spec/generated/test-spec.md).
+
+## 2. Test levels and scope
 
 ```mermaid
 flowchart LR
-    SA["静的な検査 SA<br>層の依存・英日の文言"] --> UT["コンポーネントテスト UT<br>画面も外部の部品も使わない計算"]
-    UT --> IT["コンポーネント統合テスト IT<br>本物の Mermaid・dagre とつなぐ"]
-    IT --> ST["システムテスト ST<br>Chrome・VS Code で操作する"]
-    ST --> M["手での確認<br>自動にできないこと"]
+    SA["Static checks SA<br>layers, both languages"] --> UT["Component tests UT<br>calculations without a screen or outside libraries"]
+    UT --> IT["Component integration tests IT<br>with the real Mermaid and dagre"]
+    IT --> ST["System tests ST<br>use in Chrome and VS Code"]
+    ST --> M["Checks by hand<br>what cannot be automated"]
 ```
 
-| レベル | 対象 | 見つけたい誤り | 置き場所 |
+| Level | Target | Mistakes to find | Location |
 |---|---|---|---|
-| コンポーネントテスト（`UT-`） | `domain`・`application`・文書を作る道具 | 計算や状態の移り変わりの誤り | 対象と同じフォルダの `*.test.ts`、`tests/trace/` |
-| コンポーネント統合テスト（`IT-`） | `adapters` と、`domain` の書き換えの計算を組み合わせたもの | 本文中の位置のずれ、Mermaid の更新による意味の変化 | `src/adapters/*.test.ts` |
-| システムテスト（`ST-`） | ブラウザ版と VS Code の拡張機能の全体 | 操作したときの動き、画面の部品どうしの食い違い | `tests/e2e/`、`tests/vscode/` |
-| 静的な検査（`SA-`。テストレベルではない） | ソースコード | 層の依存の違反、英語と日本語の片方の書き忘れ | `tests/static/` |
+| Component tests (`UT-`) | `domain`, `application`, and the tools that build the documents | Wrong calculations and state changes | `*.test.ts` in the same folder as the target, `tests/trace/` |
+| Component integration tests (`IT-`) | `adapters` combined with the rewriting calculations in `domain` | Shifted positions in the code, changes in meaning after a Mermaid update | `src/adapters/*.test.ts` |
+| System tests (`ST-`) | The whole browser version and VS Code extension | Behavior when operated, mismatches between parts of the screen | `tests/e2e/`, `tests/vscode/` |
+| Static checks (`SA-`, not a test level) | Source code | Wrong layer dependencies, text missing in English or Japanese | `tests/static/` |
 
-### 2.1 分類の決め方
+### 2.1 How tests are assigned to levels
 
-- 本文の書き換え（`planEdit`）は、`domain` の計算だが `IT-` で確かめる。書き換えた本文を本物の Mermaid で読み直し、狙いどおりの図になったことまで見るため。
-- VS Code との行き違いは、`UT-LINK` で確かめる。届く順番を自由に変える必要があり、実際の VS Code では狙って起こせないため。
-- 見た目の細かさ（色や余白）は、自動では比べない。変えたときに、画面を見て確かめる。
+- Rewriting the code (`planEdit`) is a calculation in `domain`, but `IT-` checks it, because the rewritten code is read back with the real Mermaid to see that it became the intended diagram.
+- Crossed messages with VS Code are checked by `UT-LINK`. The order of arrival has to be controlled freely, which is not possible in the real VS Code.
+- Fine visual details such as colors and margins are not compared automatically. Look at the screen after changing them.
 
-### 2.2 自動では確かめられないこと
+### 2.2 What cannot be checked automatically
 
-- Windows のファイル選択画面を通した「開く」「保存」。VS Code の画像の保存先も、テストでは VS Code に備わる選択画面を使う
-- Chrome 以外のブラウザと、Mac での動き
-- 使い心地。試用して気づいたことを Issue にする
+- "Open" and "Save" through the Windows file dialogs. Saving images in VS Code is also tested with the dialog built into VS Code
+- Browsers other than Chrome, and macOS
+- How it feels to use. What you notice while trying it becomes an issue
 
-## 3. テストの環境と、代わりの部品
+## 3. Test environment and stand-ins
 
-できるだけ本物を使い、代えるのは自動で操作できないものだけにする。
+Real parts are used wherever possible. Only what cannot be operated automatically is replaced.
 
-| 対象 | 使うもの |
+| Target | What is used |
 |---|---|
-| Mermaid・dagre | 本物 |
-| ブラウザ | 入っている Chrome。表示言語は日本語にし、`ST-LANG` だけ英語でも確かめる。開発用の React を使い、警告も見つける |
-| VS Code | 版を決めたテスト専用のもの（`.vscode-test`）。設定・拡張機能・ファイルは、テストごとに新しく作る |
-| ファイル選択画面 | 代わりの部品。選んだことにして、ブラウザの中の本物のファイルを渡す |
-| VS Code の文書（`UT-LINK` だけ） | 代わりの部品。やり取りが届く順番を、テストから決める |
+| Mermaid, dagre | The real ones |
+| Browser | The installed Chrome, set to Japanese. Only `ST-LANG` also checks English. The development build of React is used so that its warnings are caught |
+| VS Code | A fixed version used only for tests (`.vscode-test`). Settings, extensions and files are created fresh for each test |
+| File dialogs | A stand-in that acts as if a file was chosen and passes a real file inside the browser |
+| VS Code documents (`UT-LINK` only) | A stand-in that lets the test decide the order in which messages arrive |
 
-## 4. テスト技法
+## 4. Test techniques
 
-### 4.1 性質にもとづくテスト
+### 4.1 Property-based tests
 
-例を挙げるだけでは、本文の書き方の組み合わせを網羅できない。fast-check で多数の本文や操作を作り、いつも成り立つことを確かめる。
+Examples alone cannot cover every way of writing the code. fast-check generates many diagrams and operations to check what must always hold.
 
-| 対象 | いつも成り立つこと | 回数 | ID |
+| Target | What always holds | Runs | ID |
 |---|---|---:|---|
-| ラベルの変更 | どんな文字も読み戻せ、ほかは変わらない | 1000 | IT-RENAME、IT-EDGE |
-| 追加と接続 | もとの図はそのままで、足したものだけが増える | 1000 | IT-APPEND |
-| 移動 | 動かしたノードの位置だけが変わる | 1000 | IT-MOVE |
-| 削除 | 消したもの以外は、色や枠も含めて変わらない | 2000 | IT-DELETE |
-| 状態遷移図の操作 | 読み直した図が、操作で決まる図と一致する。一致しないのはまれ | 2000 | IT-STANY |
-| シーケンス図の操作 | 読み直した図が、操作で決まる図と一致する。一致しないのは、活性の片方だけを動かすか消すときだけ | 2000 | IT-SQANY |
-| 改行コード | 触っていなければ、元と完全に一致する | 1000 | UT-EOL |
-| VS Code との行き違い | どう重なっても最後は同じ本文になり、狙った所にだけ入る | 200 | UT-LINK |
+| Changing labels | Any text can be read back, and nothing else changes | 1000 | IT-RENAME, IT-EDGE |
+| Adding and connecting | The original diagram is unchanged and only the added part appears | 1000 | IT-APPEND |
+| Moving | Only the position of the moved node changes | 1000 | IT-MOVE |
+| Deleting | Everything except what was deleted stays the same, including colors and frames | 2000 | IT-DELETE |
+| Operating state diagrams | The diagram read back matches the one the operation should produce. Mismatches are rare | 2000 | IT-STANY |
+| Operating sequence diagrams | The diagram read back matches the one the operation should produce. Mismatches happen only when one side of an activation is moved or deleted alone | 2000 | IT-SQANY |
+| Line endings | Without changes, the result is exactly the original | 1000 | UT-EOL |
+| Crossed messages with VS Code | However they overlap, both sides end with the same code and changes go only where intended | 200 | UT-LINK |
 
-失敗すると、同じ失敗を起こす最も小さい例が表示される。その例を、ふつうのテストとしても残す。
+A failure shows the smallest example that causes it. That example is also kept as an ordinary test.
 
-### 4.2 状態の移り変わり
+### 4.2 State changes
 
-| 今の状態 | 起きること | 次の状態 | ID |
+| Current state | Event | Next state | ID |
 |---|---|---|---|
-| 正しい図を表示 | 本文が正しいまま変わる | 新しい図を表示 | UT-VIEW、ST-VIEW-02 |
-| 正しい図を表示 | 本文に誤りが入る | 直近の図を薄く表示し、編集を断る | UT-VIEW、ST-VIEW-04、ST-RENAME-06 |
-| 直近の図を薄く表示 | 誤りが直る | 新しい図を表示 | UT-VIEW、ST-VIEW-04 |
-| 表示中 | 日本語入力の変換中 | 変えない | ST-VIEW-08 |
+| Valid diagram shown | The code changes and stays valid | New diagram shown | UT-VIEW, ST-VIEW-02 |
+| Valid diagram shown | An error appears in the code | Last diagram shown dimmed, editing refused | UT-VIEW, ST-VIEW-04, ST-RENAME-06 |
+| Last diagram shown dimmed | The error is fixed | New diagram shown | UT-VIEW, ST-VIEW-04 |
+| Diagram shown | Japanese input is being converted | No change | ST-VIEW-08 |
 
-### 4.3 断る条件
+### 4.3 Conditions for refusing
 
-安全に書き換えられない操作は、断ることも仕様である。書けることと同じように、断ることと、断ったときに本文が変わらないことを確かめる（ST-RENAME-07、ST-EDGE-05、ST-DELETE-07）。
+Refusing an operation that cannot be rewritten safely is also part of the specification. The tests check not only what can be written but also that the operation is refused and that the code does not change then (ST-RENAME-07, ST-EDGE-05, ST-DELETE-07).
 
-## 5. 合格の基準
+## 5. Pass criteria
 
-- `just all` と `just e2e-vscode` がすべて通る。CI でも同じものを動かす。
-- 実装済みの仕様すべてに、テストがある（`just trace-check` が調べる）。
-- カバレッジは、試していない所を探すために見る。数字の目標は決めない。
+- `just all` and `just e2e-vscode` pass in full. CI runs the same commands.
+- Every implemented specification has a test (`just trace-check` checks this).
+- Coverage is used to look for places that have not been tried. There is no target number.
 
-## 6. テストの書き方
+## 6. Writing tests
 
-- 失敗するテストを先に書き、失敗することを確かめてから実装する。
-- 名前には、条件と期待する結果を書く。例: 「変換中の Enter では確定しない」
-- `describe`（Vitest）か `test`（Playwright）の直前に、確かめる仕様を `// @verifies SPEC-…` と書く。
-- 決まった時間を待つのではなく、画面や本文が変わるのを待つ。
+- Write a failing test first, see it fail, then write the code.
+- The name gives the condition and the expected result, for example "Enter during input conversion does not confirm". Names in the code are in Japanese, with their English in `spec/test-names.en.yaml`.
+- Write the specifications a test checks as `// @verifies SPEC-…` right before `describe` (Vitest) or `test` (Playwright).
+- Wait for the screen or the code to change, not for a fixed time.

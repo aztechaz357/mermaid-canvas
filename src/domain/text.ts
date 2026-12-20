@@ -1,5 +1,6 @@
 /** 画面に出す言語。 */
-export type Language = 'en' | 'ja';
+export const LANGUAGES = ['en', 'ja'] as const;
+export type Language = (typeof LANGUAGES)[number];
 
 /** 利用者に見せる文。出す所で言語を選ぶまで、両方を持つ。 */
 export type Text = Readonly<Record<Language, string>>;

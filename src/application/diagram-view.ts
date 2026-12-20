@@ -20,11 +20,15 @@ export function nextView(previous: DiagramView | null, outcome: ParseOutcome): D
   };
 }
 
-// @trace SPEC-VIEW-013
+// @trace SPEC-VIEW-013 SPEC-STATE-007
 /** まだ正確に表示できない要素の説明。 */
 export function unsupportedNotes(graph: FlowGraph): string[] {
   const notes: string[] = [];
-  if (graph.subgraphIds.length > 0) notes.push('サブグラフの枠と、枠につないだ矢印は出ません');
+  if (graph.subgraphIds.length > 0) {
+    const frame = graph.state ? '入れ子の状態の枠' : 'サブグラフの枠';
+    notes.push(`${frame}と、枠につないだ矢印は出ません`);
+  }
+  if (graph.state?.hasNotes) notes.push('メモは出ません');
   if (graph.nodes.some((n) => n.shape === 'other')) {
     notes.push('四角・角丸・ひし形・丸・円柱以外の形は、点線の四角で出ます');
   }

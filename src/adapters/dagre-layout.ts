@@ -1,6 +1,7 @@
 import { Graph, layout } from '@dagrejs/dagre';
 import { borderPoint } from '../application/geometry.ts';
 import type { Box, EdgeRoute, LayoutEngine, Point } from '../application/layout-engine.ts';
+import type { NodeShape } from '../domain/graph.ts';
 
 /**
  * 自動配置の左上。Mermaid は負の位置を無視するので、原点から離して、
@@ -9,6 +10,9 @@ import type { Box, EdgeRoute, LayoutEngine, Point } from '../application/layout-
 const ORIGIN = 500;
 
 // @trace SPEC-VIEW-006 SPEC-VIEW-007
+/** 外枠の四角より内側に、縁がある形。 */
+const INSET: ReadonlySet<NodeShape> = new Set(['diamond', 'circle', 'start', 'end']);
+
 export const dagreLayout: LayoutEngine = {
   layout(graph, sizes) {
     const g = new Graph({ multigraph: true });
@@ -46,7 +50,7 @@ export const dagreLayout: LayoutEngine = {
         const shape = shapes.get(nodeId);
         const toward = points.at(next);
         // dagre は外枠の四角で止めるので、それより内側に縁がある形だけ引き直す
-        if ((shape === 'diamond' || shape === 'circle') && box && toward)
+        if (shape && INSET.has(shape) && box && toward)
           points.splice(end, 1, borderPoint(box, shape, toward));
       };
       clip(e.from, 0, 1);

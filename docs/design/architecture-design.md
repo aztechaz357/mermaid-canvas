@@ -3,7 +3,7 @@
 | 項目 | 内容 |
 |---|---|
 | 状態 | **決定（2026-12-20）。8 章の順に実装する** |
-| 対象 | `mermaid-canvas`（ブラウザ版と、VS Code の拡張機能。最初はフローチャートだけ） |
+| 対象 | `mermaid-canvas`（ブラウザ版と、VS Code の拡張機能。フローチャートと状態遷移図） |
 | 関連文書 | [要求仕様書](../../spec/generated/requirements-spec.md)、[仕様書](../../spec/generated/specification.md)、[テスト設計書](test-design.md)、[テスト仕様書](../../spec/generated/test-spec.md)、[トレーサビリティマトリクス](../../spec/generated/traceability-matrix.md)、[用語集](../../GLOSSARY.md) |
 
 ## 1. 目的
@@ -239,7 +239,7 @@ Mermaid の解析結果には、そのままでは使いにくい点がある。
 
 ### 6.14 本物の Mermaid での見え方
 
-- `@mermaid-js/mermaid-base` に、解析で使っているフローチャートの部品だけを登録して描く（`adapters/mermaid-renderer.ts`）。全種類の図が入った `mermaid` は使わない。はじめて使うときに読み込む。3 つの Mermaid の部品は、同じ版にそろえる。
+- `@mermaid-js/mermaid-base` に、解析で使っているフローチャートと状態遷移図の部品だけを登録して描く（`adapters/mermaid-renderer.ts`）。全種類の図が入った `mermaid` は使わない。はじめて使うときに読み込む。Mermaid の部品は、同じ版にそろえる。
 - 描いた SVG は、ページに埋め込まず画像として出す。本文に何が書かれていても、このページには影響しない。
 - 動かした位置が反映されないことなど、Mermaid の警告を一緒に出す。
 - Mermaid の SVG は、色の指定に新しい CSS を使う。ブラウザ以外では色が出ないことがあるので、PNG でも書き出せるようにする。
@@ -293,6 +293,23 @@ flowchart LR
 - 画像は図の画面で作り、中身を VS Code の側に渡して保存する。保存先を選ぶ画面は開いたままになりうるので、本文の書き換えとは別に扱い、待たせない。
 - Mermaid の描画の部品は、「Mermaid で確認」を使うときに拡張機能の中から読み込む。
 - 配布物は `npm run package` で作る `mermaid-canvas.vsix`。拡張機能の定義は `extension/package.json` に分け、ブラウザ版の `package.json` と混ぜない。
+
+### 6.16 状態遷移図
+
+フローチャートと同じ図のモデル（`FlowGraph`）に直し、表示・配置・画像の書き出し・画面の操作を使い回す。違うのは、読み取りと書き換えの計算だけである。
+
+| 部分 | フローチャート | 状態遷移図 |
+|---|---|---|
+| 読み取り | `adapters/mermaid-parser.ts` | `adapters/state-parser.ts`（公式の `@mermaid-js/diagram-state` を使う） |
+| 書き換えの計算 | `domain/plan-edit.ts`・`remove.ts` | `domain/state-edit.ts` |
+| 書き換えた結果の確認 | 消す操作だけ（`application/removal-check.ts`） | すべての操作（`application/state-edit-check.ts`） |
+
+- どちらの図かは、`FlowGraph` の `state` があるかどうかで分ける。画面が出すボタンも、これで切り替える。
+- 状態の入っている枠や色は、書く順番や場所でも決まる。書き換えた本文を読み直し、操作で決まるはずの図と一致しなければ断る。枠・色・メモは `traits` にまとめて比べる。
+- 状態の文字は、説明の行があればそこを書き換え、なければ、はじめに現れた行の次に `A : 文字` を足す。同じ枠の中に置くためである。
+- 矢印を消すと状態まで消えてしまうときは、`A` だけの行を残す。開始と終了は矢印がないと書けないので、最後の矢印と一緒に消える。
+- Mermaid には状態遷移図の位置の書き方がないので、ノードは動かせない。動かそうとすると理由を出す。
+- 矢印より後に書いた `<<choice>>` は、Mermaid ではふつうの状態になる。解析器の結果に合わせ、こちらでも直さない。
 
 ## 7. テストの方針
 

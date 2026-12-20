@@ -15,7 +15,7 @@ export function borderPoint(box: Box, shape: NodeShape, toward: Point): Point {
   const distance =
     shape === 'diamond'
       ? across + down
-      : shape === 'circle'
+      : shape === 'circle' || shape === 'start' || shape === 'end'
         ? Math.hypot(across, down)
         : Math.max(across, down);
   if (distance === 0) return center;

@@ -15,6 +15,10 @@ function textSize(label: string): Size {
 }
 
 function nodeSize(label: string, shape: NodeShape): Size {
+  // 文字のない形
+  if (shape === 'start' || shape === 'end') return { width: 22, height: 22 };
+  if (shape === 'bar') return { width: 72, height: 10 };
+  if (shape === 'diamond' && label === '') return { width: 32, height: 32 };
   const text = textSize(label);
   // ひし形の中に収まる長方形は、縦横ともに外枠の半分まで
   if (shape === 'diamond') {

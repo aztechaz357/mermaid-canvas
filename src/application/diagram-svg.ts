@@ -33,6 +33,7 @@ function escapeXml(text: string): string {
 }
 
 function writeText(label: string, center: Point, fontSize: number): string {
+  if (label === '') return '';
   const lines = textLines(label, center, fontSize).map(
     ({ text, x, y }) => `<tspan x="${x}" y="${y}">${escapeXml(text)}</tspan>`,
   );
@@ -50,6 +51,18 @@ function writeShape({ x, y, width, height }: Box, shape: FlowNode['shape']): str
   if (shape === 'circle') {
     const { x: cx, y: cy } = centerOf(inner);
     return `<ellipse cx="${cx}" cy="${cy}" rx="${inner.width / 2}" ry="${inner.height / 2}" ${SHAPE}/>`;
+  }
+  if (shape === 'start' || shape === 'end') {
+    const { x: cx, y: cy } = centerOf(inner);
+    const circle = (r: number, style: string) =>
+      `<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r}" ${style}/>`;
+    const r = inner.width / 2;
+    if (shape === 'start') return circle(r, `fill="${INK}"`);
+    const ring = `fill="#fff" stroke="${INK}" stroke-width="${BORDER}"`;
+    return circle(r, ring) + circle(r - 4, `fill="${INK}"`);
+  }
+  if (shape === 'bar') {
+    return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="2" fill="${INK}"/>`;
   }
   if (shape === 'cylinder') return `<path d="${cylinderPath(inner)}" ${SHAPE}/>`;
   const rect = `x="${inner.x}" y="${inner.y}" width="${inner.width}" height="${inner.height}"`;

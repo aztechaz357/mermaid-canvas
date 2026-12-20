@@ -272,6 +272,20 @@ test.describe('自動で開かない設定', () => {
   });
 });
 
+test.describe('状態遷移図', () => {
+  test.use({ content: 'stateDiagram-v2\n  [*] --> A\n  A --> B : 開始\n' });
+
+  // @verifies SPEC-STATE-001 SPEC-STATE-003
+  test('ST-VSCODE-15 状態遷移図も右に開き、図で変えるとコードに反映される', async ({ vscode }) => {
+    await expect(vscode.diagram.getByRole('button', { name: '状態を足す' })).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(node(vscode, 'root_start')).toBeVisible();
+    await rename(vscode, 'A', '待機中');
+    await expectSaved(vscode, 'stateDiagram-v2\n  [*] --> A\n  A : 待機中\n  A --> B : 開始\n');
+  });
+});
+
 test.describe('CRLF のファイル', () => {
   test.use({ content: 'flowchart TD\r\n  %% メモ\r\n  A[甲] --> B[乙]\r\n  B --> C\r\n' });
 

@@ -1,0 +1,159 @@
+import { appendLine, lineEndAt } from './append-line.ts';
+import {
+  END_ID,
+  type FlowEdge,
+  type FlowGraph,
+  type FlowNode,
+  START_ID,
+  type StateDetails,
+} from './graph.ts';
+import { encodeStateLabel, normalizeLabel } from './label.ts';
+import type { EditPlan, GraphOperation } from './plan-edit.ts';
+import { rewriteTargets } from './remove.ts';
+import { deleteStatement, eolOf, indentAt, type TextEdit } from './text-edit.ts';
+
+const refuse = (reason: string): EditPlan => ({ ok: false, reason });
+const accept = (...edits: TextEdit[]): EditPlan => ({ ok: true, edits });
+const insertAt = (at: number, insert: string): EditPlan =>
+  accept({ range: { start: at, end: at }, insert });
+
+const isPseudo = (node: FlowNode | undefined) => node?.shape === 'start' || node?.shape === 'end';
+
+function append(source: string, graph: FlowGraph, statement: string): EditPlan {
+  const edit = appendLine(source, graph, statement);
+  return edit ? accept(edit) : refuse('状態遷移図の見出しが本文にありません');
+}
+
+function rename(
+  source: string,
+  { statements }: StateDetails,
+  node: FlowNode,
+  written: string,
+): EditPlan {
+  const place = node.labelPlace;
+  if (place.kind === 'locked') return refuse(place.reason);
+  const label = normalizeLabel(written);
+  if (label === '') return refuse('ラベルを空にはできません');
+  if (label === node.label) return accept();
+  const text = encodeStateLabel(label);
+  if (place.kind === 'written') return accept({ range: place.range, insert: text });
+
+  const at = place.insertAt;
+  const statement = statements.find((s) => s.range.end === at);
+  if (statement?.kind === 'state') return insertAt(at, ` : ${text}`);
+  // 矢印にしか現れない状態。同じ枠の中に置くため、その矢印の次の行に説明を足す
+  const indent = indentAt(source, statement?.range.start ?? at);
+  return insertAt(lineEndAt(source, at), `${eolOf(source)}${indent}${node.id} : ${text}`);
+}
+
+function relabel({ statements }: StateDetails, edge: FlowEdge, written: string): EditPlan {
+  const place = edge.labelPlace;
+  if (place.kind === 'locked') return refuse(place.reason);
+  const label = normalizeLabel(written);
+  if (label === edge.label) return accept();
+  const text = encodeStateLabel(label);
+  if (place.kind === 'absent') return insertAt(place.insertAt, ` : ${text}`);
+  if (label !== '') return accept({ range: place.range, insert: text });
+  const statement = statements.find((s) => s.kind === 'transition' && s.edgeId === edge.id);
+  if (statement?.kind !== 'transition') return refuse('矢印が本文にありません');
+  return accept({ range: { start: statement.to.range.end, end: place.range.end }, insert: '' });
+}
+
+function connect(source: string, graph: FlowGraph, from: string, to: string): EditPlan {
+  if (from === to) return refuse('自分自身にはつなげません');
+  const find = (id: string) => graph.nodes.find((n) => n.id === id);
+  const [start, end] = [find(from), find(to)];
+  if (start?.shape === 'end') return refuse('終了からは、矢印を出せません');
+  if (end?.shape === 'start') return refuse('開始へは、矢印をつなげません');
+  // いちばん外側の開始と終了は、まだなくても書ける
+  const isStart = from === START_ID && (!start || isPseudo(start));
+  const isEnd = to === END_ID && (!end || isPseudo(end));
+  if ((isPseudo(start) && !isStart) || (isPseudo(end) && !isEnd)) {
+    return refuse('入れ子の中の開始と終了は、コードでつないでください');
+  }
+  if ((!start && !isStart) || (!end && !isEnd)) return refuse('つなぐ状態が本文にありません');
+  return append(source, graph, `${isStart ? '[*]' : from} --> ${isEnd ? '[*]' : to}`);
+}
+
+function remove(
+  source: string,
+  graph: FlowGraph,
+  { statements }: StateDetails,
+  op: Extract<GraphOperation, { kind: 'remove' }>,
+): EditPlan {
+  const nodes = new Set(op.nodeIds);
+  const edges = new Set(op.edgeIds);
+  if (
+    op.nodeIds.some((id) => !graph.nodes.some((n) => n.id === id)) ||
+    op.edgeIds.some((id) => !graph.edges.some((e) => e.id === id))
+  ) {
+    return refuse('消すものが本文にありません');
+  }
+  const isGone = (s: StateDetails['statements'][number]) =>
+    (s.kind === 'state' && nodes.has(s.mention.id)) ||
+    (s.kind === 'note' && nodes.has(s.target)) ||
+    (s.kind === 'transition' &&
+      (edges.has(s.edgeId) || nodes.has(s.from.id) || nodes.has(s.to.id)));
+
+  // 開始と終了は、矢印がなければ書けない
+  const placed = new Set(graph.nodes.filter(isPseudo).map((n) => n.id));
+  for (const s of statements) {
+    if (isGone(s)) continue;
+    if (s.kind === 'state') placed.add(s.mention.id);
+    if (s.kind === 'transition') placed.add(s.from.id).add(s.to.id);
+  }
+  const edits = statements.flatMap((s): TextEdit[] => {
+    if (s.kind === 'reference') {
+      return rewriteTargets(source, s, (id) => (nodes.has(id) ? null : id));
+    }
+    if (!isGone(s)) return [];
+    // 消す矢印にしか現れない状態は、ID だけの行にして残す
+    const left =
+      s.kind === 'transition'
+        ? [s.from.id, s.to.id].filter((id) => {
+            if (nodes.has(id) || placed.has(id)) return false;
+            placed.add(id);
+            return true;
+          })
+        : [];
+    if (left.length === 0) return [deleteStatement(source, s.range)];
+    const separator = eolOf(source) + indentAt(source, s.range.start);
+    return [{ range: s.range, insert: left.join(separator) }];
+  });
+  return accept(...edits);
+}
+
+// @trace SPEC-STATE-003 SPEC-STATE-004 SPEC-STATE-005 SPEC-STATE-006
+/** 状態遷移図での操作を、本文の書き換えに変える。 */
+export function planStateEdit(
+  source: string,
+  graph: FlowGraph,
+  details: StateDetails,
+  op: GraphOperation,
+): EditPlan {
+  switch (op.kind) {
+    case 'renameLabel': {
+      const node = graph.nodes.find((n) => n.id === op.nodeId);
+      return node ? rename(source, details, node, op.label) : refuse('状態が本文にありません');
+    }
+    case 'relabelEdge': {
+      const edge = graph.edges.find((e) => e.id === op.edgeId);
+      return edge ? relabel(details, edge, op.label) : refuse('矢印が本文にありません');
+    }
+    case 'addNode': {
+      if (op.shape !== 'rounded') return refuse('状態遷移図には、この形を足せません');
+      const label = normalizeLabel(op.label);
+      if (label === '') return refuse('ラベルを空にはできません');
+      if (op.nodeId in details.traits) return refuse(`ID ${op.nodeId} は、もう使われています`);
+      return append(source, graph, `${op.nodeId} : ${encodeStateLabel(label)}`);
+    }
+    case 'connect':
+      return connect(source, graph, op.from, op.to);
+    case 'remove':
+      return remove(source, graph, details, op);
+    case 'moveNode':
+      return refuse('状態遷移図には位置の書き方がないので、動かせません');
+    case 'resetPositions':
+      return accept();
+  }
+}

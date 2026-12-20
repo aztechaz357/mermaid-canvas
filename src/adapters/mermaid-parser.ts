@@ -1,5 +1,5 @@
-import { decodeEntities } from '@mermaid-js/core/parser-kit';
 import { type FlowParseResult, parseFlowchart } from '@mermaid-js/diagram-flowchart/language';
+import { detectState } from '@mermaid-js/diagram-state/language';
 import type { DiagramParser, Problem } from '../application/diagram-parser.ts';
 import type {
   Direction,
@@ -15,6 +15,8 @@ import type {
   PositionBlock,
   Range,
 } from '../domain/graph.ts';
+import { copyRange, lockedLabel, toPlainLabel } from './mermaid-text.ts';
+import { parseStateDiagram } from './state-parser.ts';
 
 type Statement = FlowParseResult['ast']['children'][number];
 type ChainItem = Extract<Statement, { type: 'Chain' }>['children'][number];
@@ -33,10 +35,6 @@ function toDirection(written: string): Direction {
   return written === 'LR' || written === 'RL' || written === 'BT' ? written : 'TB';
 }
 
-function copyRange({ start, end }: Range): Range {
-  return { start, end };
-}
-
 /** Mermaid の矢印の範囲は前後の空白を含むので、取り除く。 */
 function trimRange(source: string, range: Range): Range {
   const written = source.slice(range.start, range.end);
@@ -51,13 +49,6 @@ function chainItems(statements: readonly Statement[]): ChainItem[] {
     return [];
   });
 }
-
-/** Mermaid が返すラベルを、図に出る文字に直す。 */
-function toPlainLabel(text: string): string {
-  return decodeEntities(text.replace(/<[bB][rR]\s*\/?>|\\n/g, '\n'));
-}
-
-const HTML_TAG = /<(?!br\s*\/?>)[a-z/!][^>]*>/i;
 
 /** 位置だけを書いた `@{ x: 1, y: 2 }`。 */
 const POSITION_ONLY =
@@ -92,23 +83,16 @@ function toPosition(
   return { value: pin ? { x: pin.x, y: pin.y } : null, blocks, mixed };
 }
 
-function lockedLabel(type: string, text: string): LabelPlace | null {
-  if (type === 'markdown') {
-    return { kind: 'locked', reason: 'Markdown のラベルは、コードで変えてください' };
-  }
-  if (HTML_TAG.test(text)) {
-    return { kind: 'locked', reason: 'HTML を含むラベルは、コードで変えてください' };
-  }
-  return null;
-}
-
 function toEdgeLabelPlace(link: Link, text: string, arrow: Range, shared: boolean): LabelPlace {
   if (shared) {
     return { kind: 'locked', reason: '& でまとめた矢印の文字は、コードで変えてください' };
   }
   if (!link.label) return { kind: 'absent', insertAt: arrow.end };
   return (
-    lockedLabel(link.label.type, text) ?? { kind: 'written', range: copyRange(link.label.range) }
+    lockedLabel(link.label.type === 'markdown', text) ?? {
+      kind: 'written',
+      range: copyRange(link.label.range),
+    }
   );
 }
 
@@ -120,7 +104,12 @@ function toLabelPlace(source: string, written: readonly Mention[], vertexText: s
   }
   const label = written.findLast((m) => m.label)?.label;
   if (!label) return { kind: 'absent', insertAt: first.nameRange.end };
-  return lockedLabel(label.type, vertexText) ?? { kind: 'written', range: copyRange(label.range) };
+  return (
+    lockedLabel(label.type === 'markdown', vertexText) ?? {
+      kind: 'written',
+      range: copyRange(label.range),
+    }
+  );
 }
 
 type ChainStatement = Extract<Statement, { type: 'Chain' }>;
@@ -266,18 +255,25 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
   };
 }
 
+function parseFlow(source: string) {
+  const result = parseFlowchart(source);
+  return { graph: toGraph(source, result), diagnostics: result.diagnostics };
+}
+
 // @trace SPEC-VIEW-002 SPEC-VIEW-003 SPEC-VIEW-006 SPEC-VIEW-012 SPEC-MOVE-002
 /** Mermaid の公開の解析器を使う。Mermaid の型は、このファイルの外に出さない。 */
 export const mermaidParser: DiagramParser = {
   parse(source) {
-    const result = parseFlowchart(source);
-    const problems = result.diagnostics.map(
+    const { graph, diagnostics } = detectState(source)
+      ? parseStateDiagram(source)
+      : parseFlow(source);
+    const problems = diagnostics.map(
       (d): Problem => ({
         severity: d.severity === 'error' ? 'error' : 'warning',
         message: d.message,
         range: copyRange(d.range),
       }),
     );
-    return { graph: toGraph(source, result), problems };
+    return { graph, problems };
   },
 };

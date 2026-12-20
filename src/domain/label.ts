@@ -8,6 +8,8 @@ const REFERENCES: Readonly<Record<string, string>> = {
   '<': '#lt;',
   '>': '#gt;',
   '`': '#96;',
+  ';': '#59;',
+  ':': '#58;',
 };
 
 /** 入力された文字をラベルとしてそろえる。前後と改行の周りの空白は、Mermaid が無視するので除く。 */
@@ -22,11 +24,20 @@ export function normalizeLabel(text: string): string {
 /** ラベルを、図にその文字のまま出るように Mermaid の書き方へ変える。 */
 export function encodeLabel(label: string, quoted: boolean): string {
   if (!quoted && PLAIN.test(label)) return label;
-  const body = label
-    .replace(/["#&<>`]/g, (c) => REFERENCES[c] ?? c)
+  return `"${encodeText(label, /["#&<>`]/g)}"`;
+}
+
+// @trace SPEC-STATE-003
+/** 状態遷移図の文字。引用符で囲めないので、文の区切りになる `;` と、両端か続けて書いた `:` も置き換える。 */
+export function encodeStateLabel(label: string): string {
+  return encodeText(label, /["#&<>`;]|^:|:(?=:|$)/g);
+}
+
+function encodeText(label: string, special: RegExp): string {
+  return label
+    .replace(special, (c) => REFERENCES[c] ?? c)
     .replace(/%(?=%)/g, '#37;') // %% はコメントや設定の始まり
     .replace(/\$(?=\$)/g, '#36;') // $$ は数式の始まり
     .replace(/\\(?=n)/g, '#92;') // \n は改行として描かれることがある
     .replace(/\n/g, '<br>');
-  return `"${body}"`;
 }

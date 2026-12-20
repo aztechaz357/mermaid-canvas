@@ -113,6 +113,19 @@
 | **SPEC-VSC-010** | 本物の Mermaid で描いた図を表示し、SVG と PNG で保存する | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-VSC-011** | 誤りのある場所に波線を引き、「問題」の一覧に理由を出す。直すか閉じると消す | [REQ-VSC-03](requirements-spec.md#vsc) | 機能 | — | 📝 計画 [#30](https://github.com/aztechaz357/mermaid-canvas/issues/30) |
 
+## STATE — 状態遷移図
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-STATE-001** | stateDiagram か stateDiagram-v2 で始まる本文から、状態と矢印と、矢印の文字を読み取る | [REQ-STATE-01](requirements-spec.md#state) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-STATE-002** | 開始・終了・分岐（choice）・分割と合流（fork・join）を、それぞれの形で表示する | [REQ-STATE-01](requirements-spec.md#state) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-STATE-003** | 図から状態を足し、つなぎ、状態と矢印の文字を変えられる | [REQ-STATE-01](requirements-spec.md#state) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-STATE-004** | 選んだ状態を、ボタンで開始と終了につなげる | [REQ-STATE-01](requirements-spec.md#state) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-STATE-005** | 状態を消すと、つながる矢印とメモも消す。矢印を消しても、両端の状態は残す | [REQ-STATE-01](requirements-spec.md#state) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-STATE-008** | 本物の Mermaid で描いて確かめられる | [REQ-STATE-01](requirements-spec.md#state) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-STATE-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-STATE-02](requirements-spec.md#state) | 機能 | IT 3、ST 1 | ✅ 実装済 |
+| **SPEC-STATE-007** | 入れ子の枠とメモなど、まだ表示できないものがあれば知らせる | [REQ-STATE-02](requirements-spec.md#state) | 機能 | ST 1 | ✅ 実装済 |
+
 ## ARCH — 構造と開発
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |

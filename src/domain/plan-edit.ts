@@ -1,7 +1,9 @@
+import { appendLine } from './append-line.ts';
 import type { FlowEdge, FlowGraph, FlowNode, NodeShape, Point, Range } from './graph.ts';
 import { encodeLabel, normalizeLabel } from './label.ts';
 import { planRemoval } from './remove.ts';
-import { eolOf, indentAt, type TextEdit, wholeLine } from './text-edit.ts';
+import { planStateEdit } from './state-edit.ts';
+import { type TextEdit, wholeLine } from './text-edit.ts';
 
 /** GUI での 1 回の操作。 */
 export type GraphOperation =
@@ -27,7 +29,7 @@ export type GraphOperation =
   | { readonly kind: 'connect'; readonly from: string; readonly to: string };
 
 /** GUI から足せる形。 */
-export type WritableShape = Exclude<NodeShape, 'other'>;
+export type WritableShape = Exclude<NodeShape, 'start' | 'end' | 'bar' | 'other'>;
 
 // @trace SPEC-EDIT-006
 /** 本文のどこにも現れない、新しいノードの ID。 */
@@ -103,18 +105,9 @@ const BRACKETS: Readonly<Record<WritableShape, readonly [string, string]>> = {
   cylinder: ['[(', ')]'],
 };
 
-/**
- * 最後の文の次に 1 行足す。途中に挟むと、`linkStyle 0` のように順番で決まる指定がずれるため、
- * いつも最後に足す。
- */
-function appendLine(source: string, graph: FlowGraph, statement: string): EditPlan {
-  const last = graph.lastStatement ?? graph.header;
-  if (!last) return refuse('フローチャートの見出しが本文にありません');
-  const indent = indentAt(source, last.start);
-  const lineEnd = /\r?\n|$/.exec(source.slice(last.end));
-  const at = last.end + (lineEnd?.index ?? 0);
-  const insert = eolOf(source) + indent + (graph.lastStatement ? '' : '  ') + statement;
-  return accept({ range: { start: at, end: at }, insert });
+function append(source: string, graph: FlowGraph, statement: string): EditPlan {
+  const edit = appendLine(source, graph, statement);
+  return edit ? accept(edit) : refuse('フローチャートの見出しが本文にありません');
 }
 
 function addNode(
@@ -128,14 +121,14 @@ function addNode(
   const label = normalizeLabel(written);
   if (label === '') return refuse(EMPTY_LABEL);
   const [open, close] = BRACKETS[shape];
-  return appendLine(source, graph, nodeId + open + encodeLabel(label, false) + close);
+  return append(source, graph, nodeId + open + encodeLabel(label, false) + close);
 }
 
 function connect(source: string, graph: FlowGraph, from: string, to: string): EditPlan {
   if (from === to) return refuse('自分自身にはつなげません');
   const missing = [from, to].find((id) => !graph.nodes.some((n) => n.id === id));
   if (missing !== undefined) return refuse(missingNode(missing));
-  return appendLine(source, graph, `${from} --> ${to}`);
+  return append(source, graph, `${from} --> ${to}`);
 }
 
 const mixedPosition = (id: string) =>
@@ -153,7 +146,7 @@ function moveNode(source: string, graph: FlowGraph, node: FlowNode, to: Point): 
   const block = `@{ x: ${x}, y: ${y} }`;
   const last = blocks.at(-1);
   if (last) return accept({ range: last.range, insert: block });
-  return appendLine(source, graph, node.id + block);
+  return append(source, graph, node.id + block);
 }
 
 function resetPositions(source: string, graph: FlowGraph): EditPlan {
@@ -177,6 +170,7 @@ function resetPositions(source: string, graph: FlowGraph): EditPlan {
  * 安全に書き換えられないときは、推測せずに理由を返す。
  */
 export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): EditPlan {
+  if (graph.state) return planStateEdit(source, graph, graph.state, op);
   switch (op.kind) {
     case 'renameLabel': {
       const node = graph.nodes.find((n) => n.id === op.nodeId);

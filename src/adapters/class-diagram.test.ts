@@ -112,9 +112,8 @@ describe('IT-CLREAD クラス図を読む', () => {
 
 // @verifies SPEC-CLASS-007
 describe('IT-CLHIDE クラス図の、まだ出せないもの', () => {
-  it('メモと、丸で書くインターフェースを知らせる', () => {
+  it('丸で書くインターフェースを知らせる', () => {
     expect(unsupportedNotes(graphOf(chart('class A')))).toEqual([]);
-    expect(unsupportedNotes(graphOf(chart('class A', 'note for A "メモ"')))).toHaveLength(1);
     expect(unsupportedNotes(graphOf(chart('I ()-- A')))).toHaveLength(1);
   });
 });

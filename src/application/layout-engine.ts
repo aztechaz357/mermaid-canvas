@@ -11,6 +11,8 @@ export type GraphSizes = {
   readonly edgeLabels: ReadonlyMap<string, Size>;
   /** 題のある枠だけ */
   readonly frameTitles: ReadonlyMap<string, Size>;
+  /** メモの文字の大きさと、折り返した文字 */
+  readonly notes?: ReadonlyMap<string, Size & { readonly text: string }>;
   /** クラス図の、多重度のある線だけ */
   readonly endLabels?: ReadonlyMap<string, { readonly start?: Size; readonly end?: Size }>;
 };
@@ -42,6 +44,14 @@ export type SequenceCaption = Box & {
   readonly title: Box | null;
 };
 
+/** メモ。`text` は、幅に合わせて折り返した文字 */
+export type NoteBox = {
+  readonly box: Box;
+  readonly text: string;
+  /** 付いている相手につなぐ点線。シーケンス図と、全体へのメモでは `null` */
+  readonly line: EdgeRoute | null;
+};
+
 /** シーケンス図の枠。外側の枠が先に並ぶ */
 export type SequenceFrameBox = {
   readonly box: Box;
@@ -59,6 +69,7 @@ export type GraphLayout = {
   readonly nodes: ReadonlyMap<string, Box>;
   readonly edges: ReadonlyMap<string, EdgeRoute>;
   readonly frames: ReadonlyMap<string, FrameBox>;
+  readonly notes?: ReadonlyMap<string, NoteBox>;
   /** シーケンス図のときだけある。`size` は左上を原点とした、図の全体 */
   readonly sequence?: {
     readonly lifelines: readonly Lifeline[];

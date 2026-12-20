@@ -105,11 +105,11 @@ test('ST-SEQ-04 名前を変え、消して、元に戻せる', async ({ page })
 // @verifies SPEC-SEQ-006 SPEC-SEQ-007
 test('ST-SEQ-05 できない操作と、表示できない書き方は、理由を出す', async ({ page }) => {
   const text =
-    'sequenceDiagram\n  A->>+B: 始め\n  loop 毎日\n    B->>B: 続き\n  end\n  Note over A: メモ\n  B-->>-A: 終わり';
+    'sequenceDiagram\n  A->>+B: 始め\n  loop 毎日\n    B->>B: 続き\n  end\n  B-xA: 失敗\n  B-->>-A: 終わり';
   await write(page, text);
-  await expect(edges(page)).toHaveCount(3);
+  await expect(edges(page)).toHaveCount(4);
   const status = page.getByRole('status');
-  await expect(status).toContainText('メモ');
+  await expect(status).toContainText('近い形の矢印');
   await label(page, '始め').click();
   await page.keyboard.press('Delete');
   await expect(status).toContainText('活性');

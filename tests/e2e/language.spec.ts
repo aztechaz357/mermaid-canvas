@@ -50,8 +50,9 @@ test.describe('英語のブラウザ', () => {
 
   // @verifies SPEC-LANG-001
   test('ST-LANG-02 断る理由と、本文に足す文字も英語になる', async ({ page }) => {
-    await write(page, 'stateDiagram-v2\n  [*] --> A\n  note left of A : memo');
-    await expect(status(page)).toContainText('Notes are not shown');
+    await write(page, 'flowchart TD\n  A --- B');
+    await expect(status(page)).toContainText('Links other than -->');
+    await write(page, 'stateDiagram-v2\n  [*] --> A');
     await page.locator('.react-flow__node[data-id="root_start"]').dblclick();
     await expect(status(page)).toContainText('cannot have text');
     await write(page, 'sequenceDiagram\n  A->>B: x');

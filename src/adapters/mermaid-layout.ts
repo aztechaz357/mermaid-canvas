@@ -5,11 +5,13 @@ import type {
   EdgeRoute,
   FrameBox,
   LayoutEngine,
+  NoteBox,
   Point,
   Size,
 } from '../application/layout-engine.ts';
+import { notePadding } from '../application/note-shape.ts';
 import { lineStyle, markRoom } from '../application/route-path.ts';
-import type { Frame, NodeShape } from '../domain/graph.ts';
+import type { FlowNode, Frame, NodeShape, Note } from '../domain/graph.ts';
 
 /**
  * 自動配置の左上。Mermaid は負の位置を無視するので、原点から離して、
@@ -48,6 +50,12 @@ const toBox = ({ x, y, width, height }: LayoutModelNode): Box => ({
 });
 const shifted = (p: Point): Point => ({ x: p.x + ORIGIN, y: p.y + ORIGIN });
 
+/** メモを相手につなぐ線の両端。`left` なら相手の前に、`right` なら後ろに並ぶ。 */
+function noteEnds({ id, targets: [target], side }: Note): readonly [string, string] | null {
+  if (target === undefined) return null;
+  return side === 'left' ? [id, target] : [target, id];
+}
+
 /** 外枠の辺で止まる線を、形の縁まで伸ばす。 */
 function reachShape(points: Point[], end: 0 | -1, box: Box, shape: NodeShape): void {
   const last = points.at(end);
@@ -65,29 +73,46 @@ function reachShape(points: Point[], end: 0 | -1, box: Box, shape: NodeShape): v
   );
 }
 
-// @trace SPEC-VIEW-006 SPEC-VIEW-007 SPEC-VIEW-016 SPEC-CLASS-002
+// @trace SPEC-VIEW-006 SPEC-VIEW-007 SPEC-VIEW-016 SPEC-CLASS-002 SPEC-NOTE-001
 /** Mermaid が標準で使う配置の計算を、そのまま使う。 */
 export const mermaidLayout: LayoutEngine = {
   layout(graph, sizes) {
     const sideways = graph.direction === 'LR' || graph.direction === 'RL';
     const parents = new Map(graph.frames.flatMap((f) => f.nodeIds.map((id) => [id, f.id])));
     const known = new Set([...graph.nodes, ...graph.frames].map(({ id }) => id));
+    const notes = graph.notes ?? [];
+    const padding = notePadding(graph) * 2;
+    const noteNodes = notes.map(({ id, parent }): LayoutNode => {
+      const { width = 0, height = 0 } = sizes.notes?.get(id) ?? {};
+      const size = { width: width + padding, height: height + padding };
+      return { id, ...size, ...(parent === null ? {} : { parent }) };
+    });
+    const noteEdges = notes.flatMap((note) => {
+      const ends = noteEnds(note);
+      if (!ends) return [];
+      const heads = { source: false, target: false };
+      return [{ id: note.id, source: ends[0], target: ends[1], minLen: 1, heads }];
+    });
+    const toNode = ({ id, shape }: FlowNode): LayoutNode => {
+      const { width, height } = sizes.nodes.get(id) ?? DEFAULT_SIZE;
+      const parent = parents.get(id);
+      const span = spanOf(shape, { width, height }, sideways);
+      return {
+        ...{ id, width, height },
+        ...(parent === undefined ? {} : { parent }),
+        ...(span === undefined ? {} : { span }),
+      };
+    };
+    // 並べる順番で配置が変わるので、Mermaid と同じ順番にする
+    const interfaces = graph.classes ? graph.nodes.filter((n) => n.shape === 'other') : [];
+    const others = graph.nodes.filter((n) => !interfaces.includes(n));
     const model = layered({
       direction: graph.direction,
       spacing: SPACING,
       diagramPadding: 0,
       headRoom: HEAD_ROOM,
       routing: 'stepped',
-      nodes: graph.nodes.map(({ id, shape }): LayoutNode => {
-        const { width, height } = sizes.nodes.get(id) ?? DEFAULT_SIZE;
-        const parent = parents.get(id);
-        const span = spanOf(shape, { width, height }, sideways);
-        return {
-          ...{ id, width, height },
-          ...(parent === undefined ? {} : { parent }),
-          ...(span === undefined ? {} : { span }),
-        };
-      }),
+      nodes: [...others.map(toNode), ...noteNodes, ...interfaces.map(toNode)],
       groups: graph.frames.map((f) => {
         const title = sizes.frameTitles.get(f.id);
         return {
@@ -103,27 +128,31 @@ export const mermaidLayout: LayoutEngine = {
           ...(f.direction ? { direction: f.direction } : {}),
         };
       }),
-      edges: graph.edges
-        .filter((e) => known.has(e.from) && known.has(e.to))
-        .map((e) => {
-          const label = sizes.edgeLabels.get(e.id);
-          const ends = sizes.endLabels?.get(e.id);
-          const { start = 'none', end = 'none' } = e.relation ?? {};
-          const [startMarker, endMarker] = [markRoom(start), markRoom(end)];
-          const heads = e.relation
-            ? { source: start !== 'none', target: end !== 'none' }
-            : { source: false, target: lineStyle(e.kind).head };
-          return {
-            ...{ id: e.id, source: e.from, target: e.to, minLen: e.length ?? 1 },
-            ...(label ? { label: { width: label.width, height: label.height } } : {}),
-            ...(ends?.start ? { startLabel: { ...ends.start } } : {}),
-            ...(ends?.end ? { endLabel: { ...ends.end } } : {}),
-            ...(startMarker ? { startMarker } : {}),
-            ...(endMarker ? { endMarker } : {}),
-            // 終わりの側だけに先があるのが、はじめからの決まり
-            ...(!heads.source && heads.target ? {} : { heads }),
-          };
-        }),
+      edges: [
+        ...(graph.classes ? noteEdges : []),
+        ...graph.edges
+          .filter((e) => known.has(e.from) && known.has(e.to))
+          .map((e) => {
+            const label = sizes.edgeLabels.get(e.id);
+            const ends = sizes.endLabels?.get(e.id);
+            const { start = 'none', end = 'none' } = e.relation ?? {};
+            const [startMarker, endMarker] = [markRoom(start), markRoom(end)];
+            const heads = e.relation
+              ? { source: start !== 'none', target: end !== 'none' }
+              : { source: false, target: lineStyle(e.kind).head };
+            return {
+              ...{ id: e.id, source: e.from, target: e.to, minLen: e.length ?? 1 },
+              ...(label ? { label: { width: label.width, height: label.height } } : {}),
+              ...(ends?.start ? { startLabel: { ...ends.start } } : {}),
+              ...(ends?.end ? { endLabel: { ...ends.end } } : {}),
+              ...(startMarker ? { startMarker } : {}),
+              ...(endMarker ? { endMarker } : {}),
+              // 終わりの側だけに先があるのが、はじめからの決まり
+              ...(!heads.source && heads.target ? {} : { heads }),
+            };
+          }),
+        ...(graph.classes ? [] : noteEdges),
+      ],
     });
 
     const nodes = new Map<string, Box>();
@@ -167,6 +196,21 @@ export const mermaidLayout: LayoutEngine = {
         ...(endLabel ? { endLabel: shifted(endLabel) } : {}),
       });
     }
-    return { nodes, edges, frames };
+
+    const noteBoxes = new Map<string, NoteBox>();
+    for (const note of notes) {
+      const placed = model.nodes.get(note.id);
+      if (!placed) continue;
+      const points = model.edges.get(note.id)?.points.map(shifted);
+      const [target = ''] = note.targets;
+      const [box, shape] = [nodes.get(target), shapes.get(target)];
+      if (points && box && shape) reachShape(points, note.side === 'left' ? -1 : 0, box, shape);
+      noteBoxes.set(note.id, {
+        box: toBox(placed),
+        text: sizes.notes?.get(note.id)?.text ?? note.label,
+        line: points ? { points, labelCenter: null } : null,
+      });
+    }
+    return { nodes, edges, frames, ...(graph.notes ? { notes: noteBoxes } : {}) };
   },
 };

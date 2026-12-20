@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { isExpectedClassEdit } from '../application/class-edit-check.ts';
 import { type DiagramParser, hasErrors } from '../application/diagram-parser.ts';
 import { nextView, unsupportedNotes } from '../application/diagram-view.ts';
-import { isExpectedGroupEdit } from '../application/group-edit-check.ts';
+import { isExpectedEdit, isGroupEdit } from '../application/edit-check.ts';
 import type { LayoutEngine } from '../application/layout-engine.ts';
-import { isCleanRemoval } from '../application/removal-check.ts';
-import { isExpectedSequenceEdit, movedMessageId } from '../application/sequence-edit-check.ts';
+import { addedNoteId } from '../application/note-check.ts';
+import { movedMessageId } from '../application/sequence-edit-check.ts';
 import { layoutDiagram } from '../application/sequence-layout.ts';
 import type { SourceDocument } from '../application/source-document.ts';
-import { isExpectedStateEdit } from '../application/state-edit-check.ts';
 import type { Activation, FlowGraph, Relation } from '../domain/graph.ts';
 import {
   type AddableShape,
@@ -29,30 +27,15 @@ const UPDATE_DELAY_MS = 150;
 
 function labelOperation({ kind, id }: LabelTarget, label: string): GraphOperation {
   if (kind === 'frame') return { kind: 'relabelFrame', frameId: id, label };
+  if (kind === 'note') return { kind: 'relabelNote', noteId: id, label };
   return kind === 'node'
     ? { kind: 'renameLabel', nodeId: id, label }
     : { kind: 'relabelEdge', edgeId: id, label };
 }
 
-/** サブグラフか入れ子の状態についての操作か。 */
-function isGroupEdit({ sequence, classes }: FlowGraph, op: GraphOperation): boolean {
-  if (sequence || classes) return false;
-  if (op.kind === 'addNode') return op.parent !== undefined;
-  return op.kind === 'wrapNodes' || op.kind === 'removeFrame' || op.kind === 'relabelFrame';
-}
-
-/** 書き換えた本文の図が、操作で決まるとおりになったか。 */
-function isExpectedEdit(before: FlowGraph, after: FlowGraph, op: GraphOperation): boolean {
-  if (isGroupEdit(before, op)) return isExpectedGroupEdit(before, after, op);
-  if (before.sequence) return isExpectedSequenceEdit(before, after, op);
-  if (before.classes) return isExpectedClassEdit(before, after, op);
-  if (before.state) return isExpectedStateEdit(before, after, op);
-  return op.kind === 'remove' && isCleanRemoval(before, after, op);
-}
-
 /** 今の図に出ている文字。 */
 function shownLabel(
-  { nodes, edges, frames, sequence }: FlowGraph,
+  { nodes, edges, frames, notes = [], sequence }: FlowGraph,
   { kind, id }: LabelTarget,
 ): string {
   if (kind === 'frame') {
@@ -61,7 +44,8 @@ function shownLabel(
       : frames.find((f) => f.id === id);
     return frame?.title ?? '';
   }
-  return [...(kind === 'node' ? nodes : edges)].find((e) => e.id === id)?.label ?? '';
+  const items = { node: nodes, edge: edges, note: notes }[kind];
+  return [...items].find((e) => e.id === id)?.label ?? '';
 }
 
 /** 新しい枠と区切りの文字。 */
@@ -199,7 +183,12 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       if (frame) return run({ kind: 'removeFrame', frameId: frame.id });
       const idsOf = (kind: LabelTarget['kind']) =>
         targets.filter((t) => t.kind === kind).map((t) => t.id);
-      return run({ kind: 'remove', nodeIds: idsOf('node'), edgeIds: idsOf('edge') });
+      return run({
+        kind: 'remove',
+        nodeIds: idsOf('node'),
+        edgeIds: idsOf('edge'),
+        noteIds: idsOf('note'),
+      });
     },
     [run],
   );
@@ -214,6 +203,14 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     const label = say(newLabel(current.view.graph));
     const place = parent === undefined ? {} : { parent };
     return run({ kind: 'addNode', nodeId, label, shape, ...place }) ? nodeId : null;
+  };
+
+  /** 足したメモの ID を返す。足せなければ `null` */
+  const onAddNote = (targets: readonly string[], after?: string): string | null => {
+    const label = say(text('New note', '新しいメモ'));
+    const op = { kind: 'addNote', targets, label, ...(after ? { after } : {}) } as const;
+    const before = parser.parse(document.getSource()).graph;
+    return run(op) ? addedNoteId(before, parser.parse(document.getSource()).graph, op) : null;
   };
 
   /** 動かした後のメッセージの ID を返す。動かせなければ `null` */
@@ -258,6 +255,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       canEditLabel,
       onEditLabel,
       onAdd,
+      onAddNote,
       onGroup,
       onRemove,
       onMove: (nodeId: string, to: { readonly x: number; readonly y: number }) => {

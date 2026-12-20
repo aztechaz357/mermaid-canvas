@@ -244,6 +244,34 @@ footer p {
   font-size: 14px;
 }
 
+.note {
+  width: 100%;
+  height: 100%;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.note svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+}
+
+.note path {
+  fill: none;
+  stroke: #1f2240;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.note text {
+  fill: #28253d;
+  user-select: none;
+  white-space: pre;
+}
+
 .sequence-frame text,
 .caption text {
   fill: #1f2430;
@@ -285,6 +313,11 @@ main .react-flow {
 
 .edge-label rect {
   fill: #fff;
+}
+
+.note.selected rect {
+  stroke: #4a5bb0;
+  stroke-width: 3;
 }
 
 .edge-label .boxed {
@@ -375,6 +408,14 @@ main .react-flow {
 
 .caption .label-field {
   width: 120px;
+}
+
+.note .label-field {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 120px);
+  transform: translate(-50%, -50%);
 }
 
 .edge-label-field {

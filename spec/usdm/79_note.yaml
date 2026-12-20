@@ -1,0 +1,50 @@
+group: NOTE
+title:
+  en: Notes
+  ja: メモ
+summary:
+  en: Shows and edits the notes of state, sequence and class diagrams. Common to the browser and VS Code.
+  ja: 状態遷移図・シーケンス図・クラス図のメモを出し、編集する。ブラウザ版と VS Code に共通。
+requirements:
+  - id: REQ-NOTE-01
+    text:
+      en: Notes can be read and edited in the diagram
+      ja: メモを、図の中で読み、編集できること
+    reason:
+      en: When the diagram leaves out the notes, people have to read the code to learn what they say
+      ja: 図にメモが出ないと、書いてあることを知るのにコードを読まなければならないため
+    status: implemented
+    specs:
+      - id: SPEC-NOTE-001
+        text:
+          en: Notes are shown in the same places and colors as in Mermaid. Long notes of state diagrams are wrapped
+          ja: メモを、Mermaid と同じ置き場所と配色で出す。状態遷移図の長いメモは折り返す
+      - id: SPEC-NOTE-002
+        text:
+          en: A note can be added to the selected state, class or participant, below the selected message, and to a whole class diagram
+          ja: 選んだ状態・クラス・参加者、選んだメッセージのすぐ下、クラス図の全体に、メモを足せる
+      - id: SPEC-NOTE-003
+        text:
+          en: The text of a note can be changed in the diagram. A note written over several lines stays that way
+          ja: メモの文字を、図から変えられる。複数行で書いたメモは、その書き方のまま残す
+      - id: SPEC-NOTE-004
+        text:
+          en: Only the note can be deleted. The states, classes and participants it is attached to stay
+          ja: メモだけを消せる。付いていた状態・クラス・参加者は残る
+      - id: SPEC-NOTE-006
+        text:
+          en: Notes also appear in exported images
+          ja: 書き出す画像にも、メモを出す
+  - id: REQ-NOTE-02
+    text:
+      en: Operating notes never breaks the code
+      ja: メモの操作で、本文を壊さないこと
+    reason:
+      en: A symbol in a note can be read as the end of the statement, so one character can change the diagram
+      ja: メモの中の記号が文の終わりと読まれるなど、1 文字で図が変わることがあるため
+    status: implemented
+    specs:
+      - id: SPEC-NOTE-005
+        text:
+          en: The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown
+          ja: 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す

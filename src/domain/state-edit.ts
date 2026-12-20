@@ -9,7 +9,8 @@ import {
   type StateDetails,
 } from './graph.ts';
 import { addInside, planGroupEdit } from './group-edit.ts';
-import { encodeStateLabel, normalizeLabel } from './label.ts';
+import { encodeStateLabel, encodeStateNote, normalizeLabel } from './label.ts';
+import { EMPTY_NOTE, hasNotes, MISSING_NOTE, planNoteLabel } from './note-edit.ts';
 import type { EditPlan, GraphOperation } from './plan-edit.ts';
 import { rewriteTargets } from './remove.ts';
 import { type Text, text } from './text.ts';
@@ -106,14 +107,16 @@ function remove(
   ) {
     return refuse(text('What you are deleting is not in the code', '消すものが本文にありません'));
   }
+  if (!hasNotes(graph, op.noteIds)) return refuse(MISSING_NOTE);
   const isGone = (s: StateDetails['statements'][number]) =>
     (s.kind === 'state' && nodes.has(s.mention.id)) ||
-    (s.kind === 'note' && nodes.has(s.target)) ||
+    (s.kind === 'note' &&
+      (nodes.has(s.target) || (s.note !== null && !!op.noteIds?.includes(s.note.id)))) ||
     (s.kind === 'transition' &&
       (edges.has(s.edgeId) || nodes.has(s.from.id) || nodes.has(s.to.id)));
 
   // 開始と終了は、矢印がなければ書けない
-  const placed = new Set(graph.nodes.filter(isPseudo).map((n) => n.id));
+  const placed = new Set([...graph.nodes.filter(isPseudo), ...graph.frames].map(({ id }) => id));
   for (const s of statements) {
     if (isGone(s)) continue;
     if (s.kind === 'state') placed.add(s.mention.id);
@@ -124,15 +127,15 @@ function remove(
       return rewriteTargets(source, s, (id) => (nodes.has(id) ? null : id));
     }
     if (!isGone(s)) return [];
-    // 消す矢印にしか現れない状態は、ID だけの行にして残す
+    // 消す矢印やメモにしか現れない状態は、ID だけの行にして残す
     const left =
-      s.kind === 'transition'
-        ? [s.from.id, s.to.id].filter((id) => {
+      s.kind === 'state'
+        ? []
+        : (s.kind === 'note' ? [s.target] : [s.from.id, s.to.id]).filter((id) => {
             if (nodes.has(id) || placed.has(id)) return false;
             placed.add(id);
             return true;
-          })
-        : [];
+          });
     if (left.length === 0) return [deleteStatement(source, s.range)];
     const separator = eolOf(source) + indentAt(source, s.range.start);
     return [{ range: s.range, insert: left.join(separator) }];
@@ -180,6 +183,24 @@ export function planStateEdit(
         ? append(source, graph, line)
         : addInside(source, graph, op.parent, line);
     }
+    case 'addNote': {
+      const [target] = op.targets;
+      const node = graph.nodes.find((n) => n.id === target);
+      if (target === undefined || (!node && !graph.frames.some((f) => f.id === target)))
+        return refuse(text('The state is not in the code', '状態が本文にありません'));
+      if (isPseudo(node))
+        return refuse(
+          text(
+            'Notes cannot be added to the start and end',
+            '開始と終了には、メモを付けられません',
+          ),
+        );
+      const label = normalizeLabel(op.label);
+      if (label === '') return refuse(EMPTY_NOTE);
+      return append(source, graph, `note right of ${target} : ${encodeStateNote(label)}`);
+    }
+    case 'relabelNote':
+      return planNoteLabel(graph, op.noteId, op.label, encodeStateNote);
     case 'connect':
       return connect(source, graph, op.from, op.to);
     case 'remove':

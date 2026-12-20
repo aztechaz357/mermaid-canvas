@@ -2,6 +2,7 @@ import {
   parseState,
   type StateDocument,
   type StateKind,
+  type StateNoteStmt,
   type StateRegionNode,
   type StateStmt,
 } from '@mermaid-js/diagram-state/language';
@@ -15,11 +16,21 @@ import type {
   FramePlace,
   LabelPlace,
   NodeShape,
+  Note,
   Range,
   StateStatement,
+  TextPlace,
 } from '../domain/graph.ts';
 import { text } from '../domain/text.ts';
-import { copyRange, framePlace, lockedLabel, toPlainLabel } from './mermaid-text.ts';
+import { eolOf, indentAt } from '../domain/text-edit.ts';
+import {
+  copyRange,
+  framePlace,
+  lockedLabel,
+  lockedNote,
+  toNoteLabel,
+  toPlainLabel,
+} from './mermaid-text.ts';
 
 type Result = ReturnType<typeof parseState>;
 type StateNode = Result['model']['states'][number];
@@ -47,7 +58,89 @@ function descriptionRange(source: string, { range, nameRange }: StateStmt): Rang
   return colon ? { start: nameRange.end + colon[0].length, end: range.end } : null;
 }
 
-function readStatements(source: string, { model, ast }: Result): StateStatement[] {
+const NOTE_HEAD = /^note\s+(?:left|right)\s+of\s+(?:"[^"]*"|\S+?)(?=\s*:|\s*$)/im;
+
+/** メモの文字の場所。`A : 文字` の形と、`end note` までの行に書く形がある。 */
+function notePlace(source: string, { start, end }: Range, label: string): TextPlace {
+  const reason = text(
+    'Change a note written this way in the code',
+    'この書き方のメモは、コードで変えてください',
+  );
+  const written = source.slice(start, end);
+  const head = NOTE_HEAD.exec(written)?.[0];
+  if (head === undefined) return { kind: 'locked', reason };
+  const locked = lockedNote(false, label);
+  if (locked) return locked;
+  const body = written.slice(head.length);
+  const at = start + head.length;
+
+  const lines = /^([ \t]*\r?\n)([\s\S]*?)[ \t]*end note$/i.exec(body);
+  if (lines) {
+    const [, first = '', content = ''] = lines;
+    if (/^[ \t]*%%/m.test(content))
+      return {
+        kind: 'locked',
+        reason: text(
+          'This note contains a comment, so change it in the code',
+          'コメントの入ったメモは、コードで変えてください',
+        ),
+      };
+    const eol = eolOf(source);
+    const from = at + first.length;
+    if (content.trim() === '') {
+      const before = `${indentAt(source, start)}  `;
+      const range = { start: from, end: from };
+      return { kind: 'place', range, before, after: eol, lineBreak: eol + before };
+    }
+    const textStart = from + content.length - content.trimStart().length;
+    const range = { start: textStart, end: from + content.trimEnd().length };
+    const lineBreak = eol + indentAt(source, textStart);
+    return { kind: 'place', range, before: '', after: '', lineBreak };
+  }
+  const colon = /^\s*:\s*/.exec(body)?.[0] ?? '';
+  // `A:文字` と詰めると、Mermaid は文字を読まない。書き直すときに、間を空ける
+  return label === ''
+    ? { kind: 'place', range: { start: at, end }, before: ' : ', after: '' }
+    : { kind: 'place', range: { start: at + colon.length, end }, before: '', after: '' };
+}
+
+function notesIn(statements: readonly Statement[]): StateNoteStmt[] {
+  return statements.flatMap((s) => {
+    if (s.type === 'Note') return [s];
+    return s.type === 'Composite' || s.type === 'Region' ? notesIn(s.children) : [];
+  });
+}
+
+// @trace SPEC-NOTE-001
+/** 図に出るメモ。付いた相手のないものは出ない。 */
+function toNotes(source: string, { model, ast }: Result): Map<string, Note> {
+  const states = new Map(model.states.map((s) => [s.id, s]));
+  const ranges = new Map(
+    notesIn(ast.children).map((n): [string, Range] => [n.id, copyRange(n.range)]),
+  );
+  return new Map(
+    model.notes.flatMap((n): [string, Note][] => {
+      const [target, range] = [states.get(n.target), ranges.get(n.ast)];
+      if (!target || !range) return [];
+      const note: Note = {
+        id: n.ast,
+        label: toNoteLabel(n.text),
+        targets: [n.target],
+        side: n.side === 'left' ? 'left' : 'right',
+        parent: target.parent ?? null,
+        range,
+        place: notePlace(source, range, n.text),
+      };
+      return [[n.ast, note]];
+    }),
+  );
+}
+
+function readStatements(
+  source: string,
+  { model, ast }: Result,
+  notes: ReadonlyMap<string, Note>,
+): StateStatement[] {
   const ids = new Map(model.states.map((s) => [s.ast as string, s.id]));
   const toMention = ({ id, name, range, nameRange }: StateStmt): ChainMention => ({
     // 2 回目からは `n:A@2` のように番号が付く
@@ -86,7 +179,7 @@ function readStatements(source: string, { model, ast }: Result): StateStatement[
           ];
         }
         case 'Note':
-          return [{ kind: 'note', range, target: s.target }];
+          return [{ kind: 'note', range, target: s.target, note: notes.get(s.id) ?? null }];
         case 'Composite':
           return read(s.children, s.name);
         case 'Region':
@@ -211,7 +304,8 @@ function toPlace(
 
 function toGraph(source: string, result: Result): FlowGraph {
   const { model, ast } = result;
-  const statements = readStatements(source, result);
+  const notes = toNotes(source, result);
+  const statements = readStatements(source, result, notes);
   const composites = Map.groupBy(compositesIn(ast.children), (s) => s.name);
   const isFrame = (s: (typeof model.states)[number]) => s.kind === 'composite';
   const nodesIn = (id: string) =>
@@ -291,7 +385,6 @@ function toGraph(source: string, result: Result): FlowGraph {
     ];
   });
 
-  const notes = (id: string) => model.notes.filter((n) => n.target === id);
   const header = ast.children.find((s) => s.type === 'Header');
   const last = ast.children.findLast((s) => s.type !== 'Header');
   const { direction } = model;
@@ -301,15 +394,12 @@ function toGraph(source: string, result: Result): FlowGraph {
     edges,
     frames,
     statements: [],
+    notes: [...notes.values()],
     state: {
       statements,
       traits: Object.fromEntries(
-        model.states.map((s) => [
-          s.id,
-          [s.parent ?? '', ...s.classes, ...s.styles, ...notes(s.id).map((n) => n.text)].join('\n'),
-        ]),
+        model.states.map((s) => [s.id, [s.parent ?? '', ...s.classes, ...s.styles].join('\n')]),
       ),
-      hasNotes: model.notes.length > 0,
     },
     lastStatement: last ? copyRange(last.range) : null,
     header: header ? copyRange(header.range) : null,

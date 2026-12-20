@@ -3,6 +3,7 @@ import { appendLine, lineEndAt } from './append-line.ts';
 import { ONLY_RELATIONS } from './class-edit.ts';
 import type { FlowEdge, FlowGraph, FlowNode, SequenceDetails, SequenceStatement } from './graph.ts';
 import { encodeSequenceLabel, normalizeLabel } from './label.ts';
+import { type AddNote, EMPTY_NOTE, hasNotes, MISSING_NOTE, planNoteLabel } from './note-edit.ts';
 import type { EditPlan, GraphOperation } from './plan-edit.ts';
 import { planFrameEdit } from './sequence-frame.ts';
 import { type Text, text } from './text.ts';
@@ -37,6 +38,7 @@ function orderOf(statements: Statements): string[] {
 /** 操作で消える文か。 */
 export function isRemoved(s: SequenceStatement, op: Remove): boolean {
   if (s.edgeId !== null && op.edgeIds.includes(s.edgeId)) return true;
+  if (s.note && op.noteIds?.includes(s.note.id)) return true;
   const gone = s.refs.filter((r) => op.nodeIds.includes(r.id));
   // 2 人にかかるメモは、残る人に付ける
   return gone.length > 0 && (s.kind !== 'note' || gone.length === s.refs.length);
@@ -161,6 +163,7 @@ function remove(source: string, graph: FlowGraph, statements: Statements, op: Re
   ) {
     return refuse(text('What you are deleting is not in the code', '消すものが本文にありません'));
   }
+  if (!hasNotes(graph, op.noteIds)) return refuse(MISSING_NOTE);
   const isLeft = (id: string) => !op.nodeIds.includes(id);
   const kept = statements.filter((s) => !isRemoved(s, op));
   const isUneven = (id: string) => openTurns(kept, id) !== openTurns(statements, id);
@@ -191,6 +194,29 @@ function remove(source: string, graph: FlowGraph, statements: Statements, op: Re
     return [{ range, insert: left.map((r) => r.id).join(',') }];
   });
   return accept(...edits);
+}
+
+/** メモを、メッセージのすぐ下か、いちばん下に足す。 */
+function addNote(
+  source: string,
+  graph: FlowGraph,
+  statements: Statements,
+  { targets, label: written, after }: AddNote,
+): EditPlan {
+  if (targets.length === 0 || targets.some((id) => !graph.nodes.some((n) => n.id === id)))
+    return refuse(text('The participant is not in the code', '参加者が本文にありません'));
+  const label = normalizeLabel(written);
+  if (label === '') return refuse(EMPTY_NOTE);
+  const line = `Note over ${targets.join(',')}: ${encodeSequenceLabel(label)}`;
+  if (after === undefined) {
+    const edit = appendLine(source, graph, line);
+    return edit ? accept(edit) : refuse(MISSING_NOTE);
+  }
+  const message = statements.find((s) => s.edgeId === after);
+  if (!message)
+    return refuse(text('The message is not in the code', 'メッセージが本文にありません'));
+  const { start, end } = message.range;
+  return accept(insertAt(lineEndAt(source, end), eolOf(source) + indentAt(source, start) + line));
 }
 
 function moveMessage(source: string, statements: Statements, op: MoveMessage): EditPlan {
@@ -331,6 +357,10 @@ export function planSequenceEdit(
       return append(
         `${op.from}->>${op.to}: ${encodeSequenceLabel(normalizeLabel(op.label ?? ''))}`.trimEnd(),
       );
+    case 'addNote':
+      return addNote(source, graph, statements, op);
+    case 'relabelNote':
+      return planNoteLabel(graph, op.noteId, op.label, encodeSequenceLabel);
     case 'remove':
       return remove(source, graph, statements, op);
     case 'relabelFrame': {

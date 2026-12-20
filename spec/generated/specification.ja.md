@@ -130,7 +130,7 @@
 | **SPEC-STATE-005** | 状態を消すと、つながる矢印とメモも消す。矢印を消しても、両端の状態は残す | [REQ-STATE-01](requirements-spec.ja.md#state) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-STATE-008** | 本物の Mermaid で描いて確かめられる | [REQ-STATE-01](requirements-spec.ja.md#state) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-STATE-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-STATE-02](requirements-spec.ja.md#state) | 機能 | IT 3、ST 1 | ✅ 実装済 |
-| **SPEC-STATE-007** | メモなど、まだ表示できないものがあれば知らせる | [REQ-STATE-02](requirements-spec.ja.md#state) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-STATE-007** | 履歴の状態など、まだ表示できないものがあれば知らせる | [REQ-STATE-02](requirements-spec.ja.md#state) | 機能 | ST 1 | ✅ 実装済 |
 
 ## SEQ — シーケンス図
 
@@ -148,7 +148,7 @@
 | **SPEC-SEQ-012** | alt や loop などの枠を、中のメッセージと関係する参加者を囲み、種類・条件・区切りを付けて表示する。入れ子の内側ほど小さくし、rect は背景の色で表示する | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-013** | 図で選んだメッセージを alt・opt・loop で囲める。区切りを足し、条件の文字を変え、中身を残して枠や区切りだけを外せる | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | IT 6、ST 1 | ✅ 実装済 |
-| **SPEC-SEQ-007** | メモなど、まだ表示できないものがあれば知らせる | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-007** | 参加者の囲みなど、まだ表示できないものがあれば知らせる | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | ST 1 | ✅ 実装済 |
 
 ## CLASS — クラス図
 
@@ -161,7 +161,7 @@
 | **SPEC-CLASS-005** | クラスを消すと、つながる線とメモ、空になった namespace も消す。線を消しても、両端のクラスは残す | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-CLASS-008** | 画像に書き出せ、本物の Mermaid で描いて確かめられる | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-CLASS-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-CLASS-02](requirements-spec.ja.md#class) | 機能 | IT 2、ST 1 | ✅ 実装済 |
-| **SPEC-CLASS-007** | メモなど、まだ表示できないものがあれば知らせる | [REQ-CLASS-02](requirements-spec.ja.md#class) | 機能 | IT 1 | ✅ 実装済 |
+| **SPEC-CLASS-007** | () で書いたインターフェースなど、まだ表示できないものがあれば知らせる | [REQ-CLASS-02](requirements-spec.ja.md#class) | 機能 | IT 1 | ✅ 実装済 |
 
 ## LANG — 表示する言語
 
@@ -182,6 +182,17 @@
 | **SPEC-GROUP-003** | 枠だけを外せる。中身は残る | [REQ-GROUP-01](requirements-spec.ja.md#group) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-GROUP-004** | 枠の題を、図から変えられる | [REQ-GROUP-01](requirements-spec.ja.md#group) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-GROUP-005** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-GROUP-02](requirements-spec.ja.md#group) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+
+## NOTE — メモ
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-NOTE-001** | メモを、Mermaid と同じ置き場所と配色で出す。状態遷移図の長いメモは折り返す | [REQ-NOTE-01](requirements-spec.ja.md#note) | 機能 | UT 1、IT 2、ST 3 | ✅ 実装済 |
+| **SPEC-NOTE-002** | 選んだ状態・クラス・参加者、選んだメッセージのすぐ下、クラス図の全体に、メモを足せる | [REQ-NOTE-01](requirements-spec.ja.md#note) | 機能 | IT 2、ST 3 | ✅ 実装済 |
+| **SPEC-NOTE-003** | メモの文字を、図から変えられる。複数行で書いたメモは、その書き方のまま残す | [REQ-NOTE-01](requirements-spec.ja.md#note) | 機能 | IT 2、ST 1 | ✅ 実装済 |
+| **SPEC-NOTE-004** | メモだけを消せる。付いていた状態・クラス・参加者は残る | [REQ-NOTE-01](requirements-spec.ja.md#note) | 機能 | IT 2、ST 1 | ✅ 実装済 |
+| **SPEC-NOTE-006** | 書き出す画像にも、メモを出す | [REQ-NOTE-01](requirements-spec.ja.md#note) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-NOTE-005** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-NOTE-02](requirements-spec.ja.md#note) | 機能 | IT 2、ST 1 | ✅ 実装済 |
 
 ## ARCH — 構造と開発
 

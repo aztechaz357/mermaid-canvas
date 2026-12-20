@@ -26,7 +26,6 @@ const HIDDEN: Readonly<Record<SequenceFeature, Text>> = {
     'Activations with no end are not shown, as in Mermaid',
     '終わりのない活性は、Mermaid と同じく帯が出ません',
   ),
-  note: text('Notes are not shown', 'メモは出ません'),
   arrow: text(
     'Arrows other than ->>, -->>, -> and --> are shown as a similar arrow',
     '->>、-->>、->、--> 以外の矢印は、近い形の矢印で出ます',
@@ -56,7 +55,6 @@ export function unsupportedNotes(graph: FlowGraph): Text[] {
     return notes;
   }
   if (graph.classes) {
-    if (graph.classes.hasNotes) notes.push(text('Notes are not shown', 'メモは出ません'));
     if (graph.nodes.some((n) => n.shape === 'other')) {
       notes.push(
         text(
@@ -67,7 +65,6 @@ export function unsupportedNotes(graph: FlowGraph): Text[] {
     }
     return notes;
   }
-  if (graph.state?.hasNotes) notes.push(text('Notes are not shown', 'メモは出ません'));
   if (graph.nodes.some((n) => n.shape === 'other')) {
     notes.push(
       text(

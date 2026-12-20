@@ -1,5 +1,6 @@
 import { decodeEntities } from '@mermaid-js/core/parser-kit';
-import type { FramePlace, LabelPlace, Range } from '../domain/graph.ts';
+import type { FramePlace, LabelPlace, Range, TextPlace } from '../domain/graph.ts';
+import { normalizeLabel } from '../domain/label.ts';
 import { text } from '../domain/text.ts';
 
 export function copyRange({ start, end }: Range): Range {
@@ -29,6 +30,16 @@ export function framePlace(
 /** Mermaid が返すラベルを、図に出る文字に直す。 */
 export function toPlainLabel(written: string): string {
   return decodeEntities(written.replace(/<[bB][rR]\s*\/?>|\\n/g, '\n'));
+}
+
+/** メモの文字。行の前後の空白と空の行は、Mermaid が除く。 */
+export const toNoteLabel = (written: string) =>
+  normalizeLabel(toPlainLabel(written.replace(/\n\s*\n/g, '\n')));
+
+/** 書式の付いたメモなら、書き換えない理由。 */
+export function lockedNote(isMarkdown: boolean, label: string): TextPlace | null {
+  const place = lockedLabel(isMarkdown, label);
+  return place?.kind === 'locked' ? place : null;
 }
 
 const HTML_TAG = /<(?!br\s*\/?>)[a-z/!][^>]*>/i;

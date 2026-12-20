@@ -15,6 +15,8 @@ export type NodeShape =
   | 'start'
   | 'end'
   | 'bar'
+  /** シーケンス図の人 */
+  | 'actor'
   /** 読めるが、GUI ではまだ扱わない形 */
   | 'other';
 
@@ -68,8 +70,11 @@ export type FlowNode = {
   readonly mentions: readonly NodeMention[];
 };
 
-/** `other` は、`-->` 以外の線。 */
-export type EdgeKind = 'arrow' | 'other';
+/**
+ * `dotted` は点線の矢印、`line` と `dottedLine` は先のない線。
+ * `other` は、フローチャートの `-->` 以外の線。
+ */
+export type EdgeKind = 'arrow' | 'dotted' | 'line' | 'dottedLine' | 'other';
 
 export type FlowEdge = {
   readonly id: string;
@@ -143,6 +148,49 @@ export type StateDetails = {
   readonly hasNotes: boolean;
 };
 
+/** シーケンス図の文。枠は、中の文より先に並ぶ */
+export type SequenceStatement = {
+  /** `moment` は `create` と `destroy`。`section` は `else` などで始まる、枠の後半 */
+  readonly kind:
+    | 'participant'
+    | 'moment'
+    | 'message'
+    | 'note'
+    | 'activation'
+    | 'block'
+    | 'section'
+    | 'other';
+  readonly range: Range;
+  /** 直接入っている枠の `key`。いちばん外側なら空 */
+  readonly parent: string;
+  /** 枠でなければ `null` */
+  readonly key: string | null;
+  /** 文に書かれた参加者 */
+  readonly refs: readonly ChainMention[];
+  /** メッセージの ID */
+  readonly edgeId: string | null;
+  /** 参加者と文字を除いた部分。メッセージなら矢印 */
+  readonly rest: string;
+  /** 活性の始まり（1）と終わり（-1） */
+  readonly turns: readonly { readonly id: string; readonly by: number }[];
+};
+
+/** シーケンス図の、まだ図にそのまま出せないもの。 */
+export type SequenceFeature =
+  'activation' | 'arrow' | 'block' | 'box' | 'lifetime' | 'note' | 'number' | 'title';
+
+/** シーケンス図だけにあるもの。参加者はノード、メッセージは矢印として持つ。 */
+export type SequenceDetails = {
+  /** 枠の中も含め、本文に現れた順 */
+  readonly statements: readonly SequenceStatement[];
+  /** 参加者ごとの、種類・囲み・リンク。書き換えても変わらないことを確かめるために使う */
+  readonly traits: Readonly<Record<string, string>>;
+  /** 途中で現れるか、いなくなる参加者と、そのときのメッセージの番号。なければ -1 */
+  readonly lifetimes: readonly { readonly id: string; readonly messages: readonly number[] }[];
+  /** 本文に現れた順 */
+  readonly hidden: readonly SequenceFeature[];
+};
+
 /** 本文から作る図のモデル。 */
 export type FlowGraph = {
   readonly direction: Direction;
@@ -153,6 +201,8 @@ export type FlowGraph = {
   readonly statements: readonly FlowStatement[];
   /** 状態遷移図のときだけある。`statements` の代わりに使う */
   readonly state?: StateDetails;
+  /** シーケンス図のときだけある。`statements` の代わりに使う */
+  readonly sequence?: SequenceDetails;
   /** 見出し（`flowchart TD`）を除く、いちばん外側の最後の文。なければ `null` */
   readonly lastStatement: Range | null;
   /** 見出しの範囲。見出しがなければ `null` */

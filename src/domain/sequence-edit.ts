@@ -1,0 +1,270 @@
+import { appendLine, lineEndAt } from './append-line.ts';
+import type { FlowEdge, FlowGraph, FlowNode, SequenceDetails, SequenceStatement } from './graph.ts';
+import { encodeSequenceLabel, normalizeLabel } from './label.ts';
+import type { EditPlan, GraphOperation } from './plan-edit.ts';
+import { deleteStatement, eolOf, indentAt, type TextEdit } from './text-edit.ts';
+
+type Statements = readonly SequenceStatement[];
+type Remove = Extract<GraphOperation, { kind: 'remove' }>;
+export type MoveMessage = Extract<GraphOperation, { kind: 'moveMessage' }>;
+
+export const NEW_MESSAGE = '新しいメッセージ';
+
+const refuse = (reason: string): EditPlan => ({ ok: false, reason });
+const accept = (...edits: TextEdit[]): EditPlan => ({ ok: true, edits });
+const insertAt = (at: number, insert: string): TextEdit => ({
+  range: { start: at, end: at },
+  insert,
+});
+const write = (source: string, { range }: SequenceStatement) =>
+  source.slice(range.start, range.end);
+const declare = (id: string) => `participant ${id}`;
+const isSame = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((id, i) => id === b[i]);
+
+/** その文で参加者がはじめて現れたら、参加者の列ができるか。 */
+export const introduces = (s: SequenceStatement) =>
+  s.kind !== 'activation' && (s.kind !== 'moment' || /^create/i.test(s.rest));
+
+/** 参加者の並び。本文にはじめて現れた順になる。 */
+function orderOf(statements: Statements): string[] {
+  return [...new Set(statements.filter(introduces).flatMap((s) => s.refs.map((r) => r.id)))];
+}
+
+/** 操作で消える文か。 */
+export function isRemoved(s: SequenceStatement, op: Remove): boolean {
+  if (s.edgeId !== null && op.edgeIds.includes(s.edgeId)) return true;
+  const gone = s.refs.filter((r) => op.nodeIds.includes(r.id));
+  // 2 人にかかるメモは、残る人に付ける
+  return gone.length > 0 && (s.kind !== 'note' || gone.length === s.refs.length);
+}
+
+type Reordered = {
+  /** 動かした後の、文の並び */
+  readonly statements: Statements;
+  readonly moved: SequenceStatement;
+  /** 飛び越える相手 */
+  readonly neighbor: SequenceStatement;
+};
+
+/** メッセージを、同じ枠の中の、となりのメッセージか枠の向こうへ動かす。できなければ理由を返す。 */
+export function reorderMessage(
+  statements: Statements,
+  { edgeId, by }: MoveMessage,
+): Reordered | string {
+  const moved = statements.find((s) => s.edgeId === edgeId);
+  if (!moved) return 'メッセージが本文にありません';
+  const siblings = statements.filter(
+    (s) => s.parent === moved.parent && (s.kind === 'message' || s.kind === 'block'),
+  );
+  const neighbor = siblings[siblings.indexOf(moved) + by];
+  if (!neighbor) {
+    if (moved.parent !== '') return '枠の外へは動かせません。コードで変えてください';
+    return `これより${by < 0 ? '上' : '下'}には動かせません`;
+  }
+  const rest = statements.filter((s) => s !== moved);
+  const at =
+    by < 0
+      ? rest.indexOf(neighbor)
+      : rest.findLastIndex((s) => s.range.start < neighbor.range.end) + 1;
+  return { statements: rest.toSpliced(at, 0, moved), moved, neighbor };
+}
+
+/** 参加者を `to` 番目に動かした後の並び。 */
+export function reorderParticipant(ids: readonly string[], id: string, to: number): string[] {
+  return ids.filter((other) => other !== id).toSpliced(to, 0, id);
+}
+
+function rename(source: string, statements: Statements, node: FlowNode, to: string): EditPlan {
+  const place = node.labelPlace;
+  if (place.kind === 'locked') return refuse(place.reason);
+  const label = normalizeLabel(to);
+  if (label === '') return refuse('名前を空にはできません');
+  if (label === node.label) return accept();
+  const text = encodeSequenceLabel(label);
+  if (place.kind === 'written') return accept({ range: place.range, insert: text });
+
+  const at = place.insertAt;
+  const statement = statements.find(
+    (s) => s.range.end === at && s.refs.some((r) => r.id === node.id),
+  );
+  if (statement?.kind === 'participant' || statement?.kind === 'moment') {
+    return accept(insertAt(at, ` as ${text}`));
+  }
+  // 先に宣言すると並びが変わるので、はじめに現れた行の次に宣言を足す
+  const line = eolOf(source) + indentAt(source, statement?.range.start ?? at) + declare(node.id);
+  return accept(insertAt(lineEndAt(source, at), `${line} as ${text}`));
+}
+
+function relabel(
+  source: string,
+  { labelPlace: place, label: current }: FlowEdge,
+  to: string,
+): EditPlan {
+  if (place.kind === 'locked') return refuse(place.reason);
+  const label = normalizeLabel(to);
+  if (label === current) return accept();
+  const text = encodeSequenceLabel(label);
+  if (place.kind === 'absent') return accept(insertAt(place.insertAt, ` ${text}`));
+  // 文字を消すときは、`:` の後ろの空白も残さない
+  const space = text === '' ? (/[ \t]*$/.exec(source.slice(0, place.range.start))?.[0] ?? '') : '';
+  const range = { start: place.range.start - space.length, end: place.range.end };
+  return accept({ range, insert: text });
+}
+
+function remove(source: string, graph: FlowGraph, statements: Statements, op: Remove): EditPlan {
+  const ids = graph.nodes.map((n) => n.id);
+  if (
+    op.nodeIds.some((id) => !ids.includes(id)) ||
+    op.edgeIds.some((id) => !graph.edges.some((e) => e.id === id))
+  ) {
+    return refuse('消すものが本文にありません');
+  }
+  const isLeft = (id: string) => !op.nodeIds.includes(id);
+  const keepsOrder = isSame(
+    orderOf(statements.filter((s) => !isRemoved(s, op))).filter(isLeft),
+    ids.filter(isLeft),
+  );
+  const seen = new Set<string>();
+  const edits = statements.flatMap((s): TextEdit[] => {
+    const first = introduces(s) ? orderOf([s]).filter((id) => !seen.has(id)) : [];
+    for (const id of first) seen.add(id);
+    if (isRemoved(s, op)) {
+      const lines = first.filter(isLeft).map(declare);
+      if (keepsOrder || lines.length === 0) return [deleteStatement(source, s.range)];
+      // ここではじめて現れる参加者は、宣言にして残し、並びも保つ
+      const separator = eolOf(source) + indentAt(source, s.range.start);
+      return [{ range: s.range, insert: lines.join(separator) }];
+    }
+    const left = s.refs.filter((r) => isLeft(r.id));
+    const [head, tail] = [s.refs[0], s.refs.at(-1)];
+    if (!head || !tail || left.length === s.refs.length) return [];
+    const range = { start: head.range.start, end: tail.range.end };
+    return [{ range, insert: left.map((r) => r.id).join(',') }];
+  });
+  return accept(...edits);
+}
+
+function moveMessage(source: string, statements: Statements, op: MoveMessage): EditPlan {
+  const reordered = reorderMessage(statements, op);
+  if (typeof reordered === 'string') return refuse(reordered);
+  const { moved, neighbor } = reordered;
+  const separator = eolOf(source) + indentAt(source, moved.range.start);
+  const text = write(source, moved);
+
+  let declarations: string[] = [];
+  if (!isSame(orderOf(statements), orderOf(reordered.statements))) {
+    // 入れ替わる所ではじめて現れる参加者を、先に宣言して並びを保つ
+    const [start, end] = [
+      Math.min(moved.range.start, neighbor.range.start),
+      Math.max(moved.range.end, neighbor.range.end),
+    ];
+    const known = orderOf(statements.filter((s) => s.range.start < start));
+    declarations = orderOf(statements.filter((s) => s.range.start < end))
+      .filter((id) => !known.includes(id))
+      .map(declare);
+  }
+  if (op.by < 0) {
+    const lines = [...declarations, text].map((line) => line + separator).join('');
+    return accept(insertAt(neighbor.range.start, lines), deleteStatement(source, moved.range));
+  }
+  return accept(
+    declarations.length > 0
+      ? { range: moved.range, insert: declarations.join(separator) }
+      : deleteStatement(source, moved.range),
+    insertAt(lineEndAt(source, neighbor.range.end), separator + text),
+  );
+}
+
+function moveParticipant(
+  source: string,
+  graph: FlowGraph,
+  statements: Statements,
+  nodeId: string,
+  to: number,
+): EditPlan {
+  const current = graph.nodes.map((n) => n.id);
+  const [top] = statements;
+  if (!top || !current.includes(nodeId)) return refuse('参加者が本文にありません');
+  if (to < 0 || to >= current.length) return refuse('これより端には動かせません');
+  const next = reorderParticipant(current, nodeId, to);
+  if (isSame(current, next)) return accept();
+
+  const firstOf = (id: string) =>
+    statements.find((s) => introduces(s) && s.refs.some((r) => r.id === id));
+  const slots = current.map(firstOf);
+  if (slots.every((s) => s?.kind === 'participant')) {
+    // 宣言どうしを入れ替える。間のコメントは動かさない
+    return accept(
+      ...slots.flatMap((slot, i): TextEdit[] => {
+        const put = firstOf(next[i] ?? '');
+        if (!slot || !put || slot === put) return [];
+        return [{ range: slot.range, insert: write(source, put) }];
+      }),
+    );
+  }
+  // 宣言していない参加者があるので、いちばん上にまとめて宣言する
+  const declared = next.map((id) =>
+    statements.find((s) => s.kind === 'participant' && s.parent === '' && s.refs[0]?.id === id),
+  );
+  const lines = next.map((id, i) => {
+    const found = declared[i];
+    return found ? write(source, found) : declare(id);
+  });
+  const separator = eolOf(source) + indentAt(source, top.range.start);
+  return accept(
+    declared.includes(top)
+      ? { range: top.range, insert: lines.join(separator) }
+      : insertAt(top.range.start, lines.map((line) => line + separator).join('')),
+    ...declared.flatMap((s) => (s && s !== top ? [deleteStatement(source, s.range)] : [])),
+  );
+}
+
+// @trace SPEC-SEQ-003 SPEC-SEQ-004 SPEC-SEQ-005 SPEC-SEQ-006
+/** シーケンス図での操作を、本文の書き換えに変える。 */
+export function planSequenceEdit(
+  source: string,
+  graph: FlowGraph,
+  { statements }: SequenceDetails,
+  op: GraphOperation,
+): EditPlan {
+  const append = (line: string): EditPlan => {
+    const edit = appendLine(source, graph, line);
+    return edit ? accept(edit) : refuse('シーケンス図の見出しが本文にありません');
+  };
+  const isKnown = (id: string) => graph.nodes.some((n) => n.id === id);
+  switch (op.kind) {
+    case 'renameLabel': {
+      const node = graph.nodes.find((n) => n.id === op.nodeId);
+      if (!node) return refuse('参加者が本文にありません');
+      return rename(source, statements, node, op.label);
+    }
+    case 'relabelEdge': {
+      const edge = graph.edges.find((e) => e.id === op.edgeId);
+      return edge ? relabel(source, edge, op.label) : refuse('メッセージが本文にありません');
+    }
+    case 'addNode': {
+      if (op.shape !== 'rectangle' && op.shape !== 'actor') {
+        return refuse('シーケンス図には、この形を足せません');
+      }
+      const label = normalizeLabel(op.label);
+      if (label === '') return refuse('名前を空にはできません');
+      if (isKnown(op.nodeId)) return refuse(`ID ${op.nodeId} は、もう使われています`);
+      const keyword = op.shape === 'actor' ? 'actor' : 'participant';
+      return append(`${keyword} ${op.nodeId} as ${encodeSequenceLabel(label)}`);
+    }
+    case 'connect':
+      if (!isKnown(op.from) || !isKnown(op.to)) return refuse('送る相手が本文にありません');
+      return append(`${op.from}->>${op.to}: ${NEW_MESSAGE}`);
+    case 'remove':
+      return remove(source, graph, statements, op);
+    case 'moveMessage':
+      return moveMessage(source, statements, op);
+    case 'moveParticipant':
+      return moveParticipant(source, graph, statements, op.nodeId, op.to);
+    case 'moveNode':
+      return refuse('シーケンス図では、左右の順番だけを変えられます');
+    case 'resetPositions':
+      return accept();
+  }
+}

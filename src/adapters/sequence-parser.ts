@@ -1,0 +1,238 @@
+import { parseSequence, type SequenceStatementNode } from '@mermaid-js/diagram-sequence/language';
+import type {
+  ChainMention,
+  EdgeKind,
+  FlowEdge,
+  FlowGraph,
+  FlowNode,
+  LabelPlace,
+  NodeShape,
+  Range,
+  SequenceFeature,
+  SequenceStatement,
+} from '../domain/graph.ts';
+import { introduces } from '../domain/sequence-edit.ts';
+import { copyRange, lockedLabel, toPlainLabel } from './mermaid-text.ts';
+
+type Result = ReturnType<typeof parseSequence>;
+type Participant = Result['model']['participants'][number];
+type ModelStatements = Result['model']['statements'];
+
+const SHAPES: Readonly<Record<string, NodeShape>> = {
+  participant: 'rectangle',
+  actor: 'actor',
+  database: 'cylinder',
+};
+
+/** 画面でそのまま描ける線。ほかは、近い線で描いて知らせる。 */
+const LINES: Readonly<Record<string, EdgeKind>> = {
+  solid: 'arrow',
+  dotted: 'dotted',
+  solid_open: 'line',
+  dotted_open: 'dottedLine',
+};
+
+/** 折り返しの指定を除いた、文字だけの範囲。 */
+function textRange(source: string, { start, end }: Range): Range {
+  const prefix = /^\s*(?:(?:no)?wrap:\s*)?/i.exec(source.slice(start, end))?.[0] ?? '';
+  return { start: start + prefix.length, end };
+}
+
+/** 枠の中も含めた、すべてのメッセージ。 */
+function* messagesIn(statements: ModelStatements): Generator<{ ast: string; arrow: string }> {
+  for (const s of statements) {
+    if (s.kind === 'message') yield { ast: s.ast, arrow: s.central ? 'central' : s.arrow };
+    if (s.kind === 'rect') yield* messagesIn(s.statements);
+    if (s.kind === 'fragment') {
+      for (const section of s.sections) yield* messagesIn(section.statements);
+    }
+  }
+}
+
+function toMention(id: string, range: Range): ChainMention {
+  return { id, range: copyRange(range), idRange: copyRange(range) };
+}
+
+function readStatements(source: string, { model, ast }: Result) {
+  const features = new Set<SequenceFeature>();
+  const messages = new Map<string, FlowEdge>();
+  /** 参加者の宣言の始まりの位置から、`as` の後ろの範囲 */
+  const aliases = new Map<number, Range>();
+  const arrows = new Map([...messagesIn(model.statements)].map((m) => [m.ast, m.arrow]));
+  let blocks = 0;
+
+  const readBlock = (
+    s: { readonly range: Range; readonly children: readonly SequenceStatementNode[] },
+    kind: 'block' | 'section',
+    parent: string,
+    title: string,
+  ): SequenceStatement[] => {
+    const key = `${parent}/${blocks++}`;
+    const range = copyRange(s.range);
+    const own = { kind, range, parent, key, refs: [], edgeId: null, rest: title, turns: [] };
+    return [own, ...read(s.children, key)];
+  };
+
+  const read = (
+    statements: readonly SequenceStatementNode[],
+    parent: string,
+  ): SequenceStatement[] =>
+    statements.flatMap((s): SequenceStatement[] => {
+      const range = copyRange(s.range);
+      const rest = source.slice(range.start, range.end);
+      const base = { range, parent, key: null, refs: [], edgeId: null, rest, turns: [] };
+      switch (s.type) {
+        case 'Header':
+          return [];
+        case 'Participant': {
+          const isMoment = s.keyword === 'destroy' || s.create === true;
+          if (isMoment) features.add('lifetime');
+          if (s.alias) aliases.set(range.start, copyRange(s.alias.range));
+          const refs = [toMention(s.name, s.nameRange)];
+          return [{ ...base, refs, kind: isMoment ? 'moment' : 'participant' }];
+        }
+        case 'Message': {
+          const refs = s.children.map((c) => toMention(c.name, c.range));
+          const to = refs[1];
+          if (!to) return [];
+          const arrow = arrows.get(s.id) ?? '';
+          const sign = source.slice(s.arrowRange.start, s.arrowRange.end);
+          const line = LINES[arrow];
+          const turns = [
+            ...(sign.includes('+') || arrow === 'central' ? [{ id: s.to, by: 1 }] : []),
+            ...(/[>)x]\s*-$/.test(sign) ? [{ id: s.from, by: -1 }] : []),
+          ];
+          if (turns.length > 0) features.add('activation');
+          if (!line) features.add('arrow');
+          const start = source.indexOf(':', to.range.end) + 1;
+          messages.set(s.id, {
+            id: s.id,
+            from: s.from,
+            to: s.to,
+            label: toPlainLabel(s.text),
+            kind: line ?? (sign.includes('--') ? 'dotted' : 'arrow'),
+            labelPlace:
+              s.text === ''
+                ? { kind: 'absent', insertAt: range.end }
+                : (lockedLabel(false, s.text) ?? {
+                    kind: 'written',
+                    range: textRange(source, { start, end: range.end }),
+                  }),
+            arrowRange: copyRange(s.arrowRange),
+          });
+          return [{ ...base, kind: 'message', refs, edgeId: s.id, rest: sign, turns }];
+        }
+        case 'Note': {
+          features.add('note');
+          const refs = s.children.map((c) => toMention(c.name, c.range));
+          const start = refs[0]?.range.start ?? range.end;
+          const end = refs.at(-1)?.range.end ?? range.end;
+          const text = source.slice(range.start, start) + source.slice(end, range.end);
+          return [{ ...base, kind: 'note', refs, rest: text }];
+        }
+        case 'Activation': {
+          features.add('activation');
+          const refs = [toMention(s.participant, s.nameRange)];
+          const turns = [{ id: s.participant, by: s.active ? 1 : -1 }];
+          return [{ ...base, kind: 'activation', refs, turns }];
+        }
+        case 'Fragment':
+          features.add('block');
+          return readBlock(s, 'block', parent, `${s.fragment} ${s.label}`);
+        case 'Section':
+          return readBlock(s, 'section', parent, s.label);
+        case 'Rect':
+          features.add('block');
+          return readBlock(s, 'block', parent, `rect ${s.color}`);
+        case 'Box':
+          features.add('box');
+          return readBlock(s, 'block', parent, `box ${s.color} ${s.label}`);
+        case 'Links':
+        case 'Link':
+        case 'Properties':
+        case 'Details': {
+          const refs = s.children.map((c) => toMention(c.name, c.range));
+          return [{ ...base, kind: 'other', refs }];
+        }
+        case 'Autonumber':
+          features.add('number');
+          return [{ ...base, kind: 'other' }];
+        case 'Title':
+          features.add('title');
+          return [{ ...base, kind: 'other' }];
+        default:
+          return [{ ...base, kind: 'other' }];
+      }
+    });
+  const statements = read(ast.children, '');
+  const edges = statements.flatMap((s) => messages.get(s.edgeId ?? '') ?? []);
+  return { statements, edges, aliases, hidden: [...features] };
+}
+
+function toLabelPlace(
+  source: string,
+  { id, label }: Participant,
+  { statements, aliases }: ReturnType<typeof readStatements>,
+): LabelPlace {
+  const own = statements.filter((s) => introduces(s) && s.refs.some((r) => r.id === id));
+  const declared = own.filter((s) => s.kind === 'participant' || s.kind === 'moment');
+  // 何度も宣言されていれば、最後に書いた文字が使われる
+  const alias = declared.flatMap((s) => aliases.get(s.range.start) ?? []).at(-1);
+  if (alias) {
+    return lockedLabel(false, label) ?? { kind: 'written', range: textRange(source, alias) };
+  }
+  if (label !== id) {
+    return { kind: 'locked', reason: '{ } で付けた名前は、コードで変えてください' };
+  }
+  const place = declared[0] ?? own[0];
+  if (!place) return { kind: 'locked', reason: 'この参加者の書かれた場所が分かりません' };
+  return { kind: 'absent', insertAt: place.range.end };
+}
+
+function toGraph(source: string, result: Result): FlowGraph {
+  const { model, ast } = result;
+  const read = readStatements(source, result);
+  const { statements, edges, hidden } = read;
+  const nodes = model.participants.map(
+    (p): FlowNode => ({
+      id: p.id,
+      label: toPlainLabel(p.label),
+      shape: SHAPES[p.kind] ?? 'other',
+      labelPlace: toLabelPlace(source, p, read),
+      position: { value: null, blocks: [], mixed: false },
+      mentions: statements.flatMap((s) => s.refs.filter((r) => r.id === p.id)),
+    }),
+  );
+  const header = ast.children.find((s) => s.type === 'Header');
+  const last = ast.children.findLast((s) => s.type !== 'Header');
+  return {
+    direction: 'TB',
+    nodes,
+    edges,
+    subgraphIds: [],
+    statements: [],
+    sequence: {
+      statements,
+      hidden,
+      traits: Object.fromEntries(
+        model.participants.map((p) => [
+          p.id,
+          JSON.stringify([p.kind, p.box, p.wrap, p.links, p.properties]),
+        ]),
+      ),
+      lifetimes: model.participants.flatMap((p) => {
+        const at = [p.createdBy, p.destroyedBy].map((id) => edges.findIndex((e) => e.id === id));
+        return at.every((i) => i < 0) ? [] : [{ id: p.id, messages: at }];
+      }),
+    },
+    lastStatement: last ? copyRange(last.range) : null,
+    header: header ? copyRange(header.range) : null,
+  };
+}
+
+// @trace SPEC-SEQ-001
+/** シーケンス図を、参加者をノード、メッセージを矢印とした図のモデルにする。 */
+export function parseSequenceDiagram(source: string) {
+  const result = parseSequence(source);
+  return { graph: toGraph(source, result), diagnostics: result.diagnostics };
+}

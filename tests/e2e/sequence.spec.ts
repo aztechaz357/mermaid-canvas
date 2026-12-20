@@ -1,0 +1,134 @@
+import { readFile } from 'node:fs/promises';
+import { expect, type Page, test } from '@playwright/test';
+import { edges, node, source, write } from './helpers.ts';
+
+const SOURCE =
+  'sequenceDiagram\n  actor U as 利用者\n  participant S as サーバー\n  U->>S: 開く\n  S-->>U: 画面を返す';
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+async function centerOf(page: Page, id: string) {
+  const box = await node(page, id).boundingBox();
+  if (!box) throw new Error('見えない');
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+const label = (page: Page, text: string) => page.locator('.edge-label', { hasText: text });
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+  await write(page, SOURCE);
+  await expect(edges(page)).toHaveCount(2);
+  await expect(label(page, '画面を返す')).toBeInViewport({ ratio: 0.99 });
+});
+
+// @verifies SPEC-SEQ-001 SPEC-SEQ-002
+test('ST-SEQ-01 参加者を横に、メッセージを上から順に表示する', async ({ page }) => {
+  await expect(node(page, 'U')).toHaveText('利用者');
+  await expect(node(page, 'U').locator('.shape-actor')).toBeVisible();
+  const [u, s] = [await centerOf(page, 'U'), await centerOf(page, 'S')];
+  expect(s.x).toBeGreaterThan(u.x + 50);
+  const first = await label(page, '開く').boundingBox();
+  const second = await label(page, '画面を返す').boundingBox();
+  expect(second?.y).toBeGreaterThan((first?.y ?? 0) + 10);
+  await expect(page.locator('.lifelines line')).toHaveCount(2);
+  await expect(button(page, '四角のノードを足す')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('');
+});
+
+// @verifies SPEC-SEQ-003
+test('ST-SEQ-02 参加者を足し、引いてメッセージを送り、文字を変える', async ({ page }) => {
+  await button(page, '参加者を足す').click();
+  await page.keyboard.insertText('DB');
+  await page.keyboard.press('Enter');
+  await expect(node(page, 'N1')).toHaveText('DB');
+  await node(page, 'S').hover();
+  const handle = await node(page, 'S').locator('.source').boundingBox();
+  if (!handle) throw new Error('見えない');
+  const to = await centerOf(page, 'N1');
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 10 });
+  await page.mouse.up();
+  await expect(edges(page)).toHaveCount(3);
+  await label(page, '新しいメッセージ').dblclick();
+  await page.keyboard.insertText('保存');
+  await page.keyboard.press('Enter');
+  await node(page, 'N1').click();
+  await button(page, '自分に送る').click();
+  await expect(edges(page)).toHaveCount(4);
+  expect(await source(page)).toBe(
+    `${SOURCE}\n  participant N1 as DB\n  S->>N1: 保存\n  N1->>N1: 新しいメッセージ`,
+  );
+});
+
+// @verifies SPEC-SEQ-004
+test('ST-SEQ-03 メッセージと参加者の順番を変える', async ({ page }) => {
+  await write(page, 'sequenceDiagram\n  A->>B: 1\n  A->>B: 2\n  A->>B: 3');
+  await expect(edges(page)).toHaveCount(3);
+  await label(page, '3').click();
+  // 続けて押しても、同じメッセージが動く
+  await button(page, '上へ').click();
+  await button(page, '上へ').click();
+  await expect.poll(() => source(page)).toBe('sequenceDiagram\n  A->>B: 3\n  A->>B: 1\n  A->>B: 2');
+  await button(page, '上へ').click();
+  await expect(page.getByRole('status')).toContainText('これより上');
+
+  await node(page, 'B').click();
+  await button(page, '左へ').click();
+  await expect
+    .poll(async () => (await centerOf(page, 'B')).x < (await centerOf(page, 'A')).x)
+    .toBe(true);
+  // 引いて戻す
+  const [a, b] = [await centerOf(page, 'A'), await centerOf(page, 'B')];
+  await page.mouse.move(b.x, b.y);
+  await page.mouse.down();
+  await page.mouse.move(a.x + 40, b.y, { steps: 10 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await centerOf(page, 'A')).x < (await centerOf(page, 'B')).x)
+    .toBe(true);
+});
+
+// @verifies SPEC-SEQ-003 SPEC-SEQ-005
+test('ST-SEQ-04 名前を変え、消して、元に戻せる', async ({ page }) => {
+  await node(page, 'S').dblclick();
+  await page.keyboard.insertText('API');
+  await page.keyboard.press('Enter');
+  await expect(node(page, 'S')).toHaveText('API');
+  await node(page, 'U').click();
+  await page.keyboard.press('Delete');
+  await expect(edges(page)).toHaveCount(0);
+  expect(await source(page)).toBe('sequenceDiagram\n  participant S as API');
+  await page.keyboard.press('ControlOrMeta+Z');
+  await page.keyboard.press('ControlOrMeta+Z');
+  expect(await source(page)).toBe(SOURCE);
+});
+
+// @verifies SPEC-SEQ-006 SPEC-SEQ-007
+test('ST-SEQ-05 できない操作と、表示できない書き方は、理由を出す', async ({ page }) => {
+  const text =
+    'sequenceDiagram\n  A->>+B: 始め\n  loop 毎日\n    B->>B: 続き\n  end\n  B-->>-A: 終わり';
+  await write(page, text);
+  await expect(edges(page)).toHaveCount(3);
+  const status = page.getByRole('status');
+  await expect(status).toContainText('loop や alt などの枠');
+  await expect(status).toContainText('活性');
+  await label(page, '始め').click();
+  await page.keyboard.press('Delete');
+  await expect(status).toContainText('安全に書き換えられない');
+  expect(await source(page)).toBe(text);
+});
+
+// @verifies SPEC-SEQ-002 SPEC-SEQ-008
+test('ST-SEQ-06 画像に書き出し、本物の Mermaid で確かめる', async ({ page }) => {
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    button(page, 'SVG で書き出す').click(),
+  ]);
+  const svg = await readFile(await file.path(), 'utf8');
+  expect(svg).toContain('画面を返す');
+  expect(svg.match(/<line /g)).toHaveLength(2);
+  await button(page, 'Mermaid で確認').click();
+  const picture = page.getByRole('dialog').getByRole('img');
+  await expect
+    .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(50);
+});

@@ -126,6 +126,19 @@
 | **SPEC-STATE-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-STATE-02](requirements-spec.md#state) | 機能 | IT 3、ST 1 | ✅ 実装済 |
 | **SPEC-STATE-007** | 入れ子の枠とメモなど、まだ表示できないものがあれば知らせる | [REQ-STATE-02](requirements-spec.md#state) | 機能 | ST 1 | ✅ 実装済 |
 
+## SEQ — シーケンス図
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-SEQ-001** | sequenceDiagram で始まる本文から、参加者とメッセージを、枠の中も含めて本文の順に読み取る | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-SEQ-002** | 参加者を左から、メッセージを上から順に、文字が重ならないように並べて表示する | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1、IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-SEQ-003** | 図から参加者とメッセージを足し、名前と文字を変えられる | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-SEQ-004** | 図からメッセージの上下の順番と、参加者の左右の順番を変えられる | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-005** | 参加者を消すと、そのメッセージも消す。メッセージを消しても、参加者とその並びは残す | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-008** | 本物の Mermaid で描いて確かめられる | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | IT 4、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-007** | loop などの枠とメモなど、まだ表示できないものがあれば知らせる | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | ST 1 | ✅ 実装済 |
+
 ## ARCH — 構造と開発
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |

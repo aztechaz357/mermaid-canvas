@@ -1,4 +1,4 @@
-import type { FlowGraph } from '../domain/graph.ts';
+import type { FlowGraph, SequenceFeature } from '../domain/graph.ts';
 import { hasErrors, type ParseOutcome, type Problem } from './diagram-parser.ts';
 
 /** 画面に出す図の状態。 */
@@ -20,10 +20,28 @@ export function nextView(previous: DiagramView | null, outcome: ParseOutcome): D
   };
 }
 
-// @trace SPEC-VIEW-013 SPEC-STATE-007
+const HIDDEN: Readonly<Record<SequenceFeature, string>> = {
+  block: 'loop や alt などの枠は出ません。中のメッセージは、順に出ます',
+  activation: '活性（activate や + -）の帯は出ません',
+  note: 'メモは出ません',
+  arrow: '->>、-->>、->、--> 以外の矢印は、近い形の矢印で出ます',
+  box: '参加者の囲み（box）は出ません',
+  lifetime: '途中で現れる参加者（create）も、はじめから終わりまで出ます',
+  number: 'メッセージの番号（autonumber）は出ません',
+  title: '題（title）は出ません',
+};
+
+// @trace SPEC-VIEW-013 SPEC-STATE-007 SPEC-SEQ-007
 /** まだ正確に表示できない要素の説明。 */
 export function unsupportedNotes(graph: FlowGraph): string[] {
   const notes: string[] = [];
+  if (graph.sequence) {
+    notes.push(...graph.sequence.hidden.map((feature) => HIDDEN[feature]));
+    if (graph.nodes.some((n) => n.shape === 'other')) {
+      notes.push('人とデータベース以外の種類の参加者は、点線の四角で出ます');
+    }
+    return notes;
+  }
   if (graph.subgraphIds.length > 0) {
     const frame = graph.state ? '入れ子の状態の枠' : 'サブグラフの枠';
     notes.push(`${frame}と、枠につないだ矢印は出ません`);

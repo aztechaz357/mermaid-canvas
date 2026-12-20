@@ -3,14 +3,17 @@ import { type DiagramParser, hasErrors } from '../application/diagram-parser.ts'
 import { nextView, unsupportedNotes } from '../application/diagram-view.ts';
 import type { LayoutEngine } from '../application/layout-engine.ts';
 import { isCleanRemoval } from '../application/removal-check.ts';
+import { isExpectedSequenceEdit, movedMessageId } from '../application/sequence-edit-check.ts';
+import { layoutDiagram } from '../application/sequence-layout.ts';
 import type { SourceDocument } from '../application/source-document.ts';
 import { isExpectedStateEdit } from '../application/state-edit-check.ts';
+import type { FlowGraph } from '../domain/graph.ts';
 import {
+  type AddableShape,
   type EditPlan,
   type GraphOperation,
   newNodeId,
   planEdit,
-  type WritableShape,
 } from '../domain/plan-edit.ts';
 import { applyEdits } from '../domain/text-edit.ts';
 import type { LabelTarget } from './label-editing.ts';
@@ -25,6 +28,16 @@ function labelOperation({ kind, id }: LabelTarget, label: string): GraphOperatio
     : { kind: 'relabelEdge', edgeId: id, label };
 }
 
+/** 書き換えた本文の図が、操作で決まるとおりになったか。 */
+function isExpectedEdit(before: FlowGraph, after: FlowGraph, op: GraphOperation): boolean {
+  if (before.sequence) return isExpectedSequenceEdit(before, after, op);
+  if (before.state) return isExpectedStateEdit(before, after, op);
+  return op.kind === 'remove' && isCleanRemoval(before, after, op);
+}
+
+const newLabel = ({ state, sequence }: FlowGraph) =>
+  sequence ? '新しい参加者' : state ? '新しい状態' : '新しいノード';
+
 type Options = {
   readonly parser: DiagramParser;
   readonly layoutEngine: LayoutEngine;
@@ -32,7 +45,7 @@ type Options = {
   readonly initialSource: string;
 };
 
-// @trace SPEC-VIEW-004 SPEC-VIEW-011 SPEC-VIEW-012 SPEC-EDIT-012 SPEC-EDIT-013 SPEC-STATE-006
+// @trace SPEC-VIEW-004 SPEC-VIEW-011 SPEC-VIEW-012 SPEC-EDIT-012 SPEC-EDIT-013 SPEC-STATE-006 SPEC-SEQ-006
 /** 本文から図を作り、図の操作を本文の書き換えにする。本文をどこで持つかによらない。 */
 export function useDiagram({ parser, layoutEngine, document, initialSource }: Options) {
   const [current, setCurrent] = useState(() => ({
@@ -80,13 +93,12 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       }
       const result = planEdit(source, outcome.graph, op);
       const { graph } = outcome;
-      if (!result.ok || (op.kind !== 'remove' && !graph.state)) return result;
-      // 消す操作と状態遷移図の操作は、ほかに影響することがあるので、書き換えた本文を読み直して確かめる
+      if (!result.ok || (op.kind !== 'remove' && !graph.state && !graph.sequence)) {
+        return result;
+      }
+      // 消す操作と、フローチャート以外の操作は、ほかに影響することがあるので、書き換えた本文を読み直して確かめる
       const after = parser.parse(applyEdits(source, result.edits));
-      const isExpected = graph.state
-        ? isExpectedStateEdit(graph, after.graph, op)
-        : op.kind === 'remove' && isCleanRemoval(graph, after.graph, op);
-      if (!hasErrors(after) && isExpected) return result;
+      if (!hasErrors(after) && isExpectedEdit(graph, after.graph, op)) return result;
       return {
         ok: false,
         reason: 'この書き方のままでは安全に書き換えられないので、コードで直してください',
@@ -145,16 +157,27 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     },
     [run],
   );
-  const onAdd = (shape: WritableShape): string | null => {
+  const onAdd = (shape: AddableShape): string | null => {
     const nodeId = newNodeId(document.getSource());
-    const label = current.view.graph.state ? '新しい状態' : '新しいノード';
+    const label = newLabel(current.view.graph);
     return run({ kind: 'addNode', nodeId, label, shape }) ? nodeId : null;
+  };
+
+  /** 動かした後のメッセージの ID を返す。動かせなければ `null` */
+  const onMoveMessage = (edgeId: string, by: -1 | 1): string | null => {
+    const op = { kind: 'moveMessage', edgeId, by } as const;
+    const before = parser.parse(document.getSource()).graph;
+    if (!run(op)) return null;
+    return movedMessageId(before, parser.parse(document.getSource()).graph, op);
   };
 
   const { source, view } = current;
   const { graph, problems, stale } = view;
   const sizes = useMemo(() => measureGraph(graph), [graph]);
-  const autoLayout = useMemo(() => layoutEngine.layout(graph, sizes), [graph, sizes, layoutEngine]);
+  const autoLayout = useMemo(
+    () => layoutDiagram(layoutEngine, graph, sizes),
+    [graph, sizes, layoutEngine],
+  );
 
   return {
     source,
@@ -185,6 +208,10 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onRemove,
       onMove: (nodeId: string, to: { readonly x: number; readonly y: number }) => {
         run({ kind: 'moveNode', nodeId, to });
+      },
+      onMoveMessage,
+      onMoveParticipant: (nodeId: string, to: number) => {
+        run({ kind: 'moveParticipant', nodeId, to });
       },
       onResetPositions: () => {
         run({ kind: 'resetPositions' });

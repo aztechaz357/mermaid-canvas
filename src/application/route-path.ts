@@ -1,3 +1,4 @@
+import type { EdgeKind } from '../domain/graph.ts';
 import type { Point } from './layout-engine.ts';
 
 const middle = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
@@ -18,6 +19,14 @@ export function routePath(points: readonly Point[]): string {
   }
   parts.push(`L${write(last)}`);
   return parts.join(' ');
+}
+
+/** 線を点線にするか、先に矢印を付けるか。 */
+export function lineStyle(kind: EdgeKind): { readonly dash: boolean; readonly head: boolean } {
+  return {
+    dash: kind !== 'arrow' && kind !== 'line',
+    head: kind !== 'line' && kind !== 'dottedLine',
+  };
 }
 
 // @trace SPEC-VIEW-008

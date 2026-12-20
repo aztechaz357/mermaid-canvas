@@ -155,5 +155,8 @@ export function planStateEdit(
       return refuse('状態遷移図には位置の書き方がないので、動かせません');
     case 'resetPositions':
       return accept();
+    case 'moveMessage':
+    case 'moveParticipant':
+      return refuse('順番を変えられるのは、シーケンス図だけです');
   }
 }

@@ -1,4 +1,4 @@
-import { CYLINDER_RIM } from '../application/geometry.ts';
+import { ACTOR_HEIGHT, CYLINDER_RIM } from '../application/geometry.ts';
 import type { GraphSizes, Size } from '../application/layout-engine.ts';
 import { LINE_HEIGHT } from '../application/text-lines.ts';
 import type { FlowGraph, NodeShape } from '../domain/graph.ts';
@@ -23,6 +23,9 @@ function nodeSize(label: string, shape: NodeShape): Size {
   // ひし形の中に収まる長方形は、縦横ともに外枠の半分まで
   if (shape === 'diamond') {
     return { width: 2 * (text.width + 12), height: 2 * (text.height + 8) };
+  }
+  if (shape === 'actor') {
+    return { width: Math.max(MIN_WIDTH, text.width + 8), height: ACTOR_HEIGHT + text.height + 4 };
   }
   if (shape === 'circle') {
     const diameter = Math.max(MIN_WIDTH, Math.ceil(Math.hypot(text.width, text.height)) + 16);

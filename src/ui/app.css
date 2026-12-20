@@ -129,6 +129,15 @@ footer p {
   background: radial-gradient(circle closest-side, #1f2430 62%, #fff 66%);
 }
 
+.shape-actor {
+  align-items: end;
+}
+
+.lifelines {
+  overflow: visible;
+  stroke: #a9b0c0;
+}
+
 .shape svg {
   position: absolute;
   inset: 0;

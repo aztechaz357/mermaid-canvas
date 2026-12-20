@@ -1,4 +1,5 @@
 import { type FlowParseResult, parseFlowchart } from '@mermaid-js/diagram-flowchart/language';
+import { detectSequence } from '@mermaid-js/diagram-sequence/language';
 import { detectState } from '@mermaid-js/diagram-state/language';
 import type { DiagramParser, Problem } from '../application/diagram-parser.ts';
 import type {
@@ -16,6 +17,7 @@ import type {
   Range,
 } from '../domain/graph.ts';
 import { copyRange, lockedLabel, toPlainLabel } from './mermaid-text.ts';
+import { parseSequenceDiagram } from './sequence-parser.ts';
 import { parseStateDiagram } from './state-parser.ts';
 
 type Statement = FlowParseResult['ast']['children'][number];
@@ -260,13 +262,17 @@ function parseFlow(source: string) {
   return { graph: toGraph(source, result), diagnostics: result.diagnostics };
 }
 
+function parserFor(source: string) {
+  if (detectSequence(source)) return parseSequenceDiagram;
+  return detectState(source) ? parseStateDiagram : parseFlow;
+}
+
 // @trace SPEC-VIEW-002 SPEC-VIEW-003 SPEC-VIEW-006 SPEC-VIEW-012 SPEC-MOVE-002
 /** Mermaid の公開の解析器を使う。Mermaid の型は、このファイルの外に出さない。 */
 export const mermaidParser: DiagramParser = {
   parse(source) {
-    const { graph, diagnostics } = detectState(source)
-      ? parseStateDiagram(source)
-      : parseFlow(source);
+    const parse = parserFor(source);
+    const { graph, diagnostics } = parse(source);
     const problems = diagnostics.map(
       (d): Problem => ({
         severity: d.severity === 'error' ? 'error' : 'warning',

@@ -286,6 +286,21 @@ test.describe('状態遷移図', () => {
   });
 });
 
+test.describe('シーケンス図', () => {
+  test.use({ content: 'sequenceDiagram\n  A->>B: 開始\n' });
+
+  // @verifies SPEC-SEQ-001 SPEC-SEQ-003
+  test('ST-VSCODE-16 シーケンス図も右に開き、図で変えるとコードに反映される', async ({
+    vscode,
+  }) => {
+    await expect(vscode.diagram.getByRole('button', { name: '参加者を足す' })).toBeVisible({
+      timeout: 30_000,
+    });
+    await rename(vscode, 'A', '画面');
+    await expectSaved(vscode, 'sequenceDiagram\n  A->>B: 開始\n  participant A as 画面\n');
+  });
+});
+
 test.describe('CRLF のファイル', () => {
   test.use({ content: 'flowchart TD\r\n  %% メモ\r\n  A[甲] --> B[乙]\r\n  B --> C\r\n' });
 

@@ -156,7 +156,10 @@ describe('UT-SVG 見たままの SVG', () => {
 // @verifies SPEC-CLASS-008
 describe('UT-CLSVG クラス図の SVG', () => {
   it('箱の中の行・区切り・線の先・多重度を書く', () => {
-    const member = { text: '+x() : List<int>', look: 'italic' } as const;
+    const written = '+x() List~int~*';
+    const range = { start: 0, end: 0 };
+    const look = 'italic' as const;
+    const member = { id: 'm', text: '+x() : List<int>', look, written, range, statement: null };
     const classBox = { annotation: 'interface', type: '', attributes: [], methods: [member] };
     const relation = {
       ...({ start: 'none', end: 'extension', dotted: true, startText: '1', endText: '' } as const),

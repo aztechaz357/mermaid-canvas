@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { classRows } from './class-box.ts';
 
-const member = (text: string) => ({ text, look: 'normal' }) as const;
+const NOWHERE = { start: 0, end: 0 };
+const member = (text: string) =>
+  ({ id: text, text, look: 'normal', written: text, range: NOWHERE, statement: null }) as const;
 const empty = { annotation: '', type: '', attributes: [], methods: [] };
 
 // @verifies SPEC-CLASS-001

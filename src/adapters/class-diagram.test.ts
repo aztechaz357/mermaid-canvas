@@ -4,6 +4,7 @@ import { isExpectedClassEdit } from '../application/class-edit-check.ts';
 import { hasErrors } from '../application/diagram-parser.ts';
 import { unsupportedNotes } from '../application/diagram-view.ts';
 import { relationOf } from '../domain/class-edit.ts';
+import type { ClassMember } from '../domain/graph.ts';
 import { type GraphOperation, planEdit } from '../domain/plan-edit.ts';
 import { applyEdits } from '../domain/text-edit.ts';
 import { mermaidParser } from './mermaid-parser.ts';
@@ -35,6 +36,13 @@ const removeEdge = (edgeId: string) =>
   ({ kind: 'remove', nodeIds: [], edgeIds: [edgeId] }) as const;
 const relabel = (edgeId: string, label: string) =>
   ({ kind: 'relabelEdge', edgeId, label }) as const;
+const addMember = (nodeId: string, text: string) => ({ kind: 'addMember', nodeId, text }) as const;
+const editMember = (memberId: string, text: string) =>
+  ({ kind: 'editMember', memberId, text }) as const;
+const moveMember = (memberId: string, by: -1 | 1) =>
+  ({ kind: 'moveMember', memberId, by }) as const;
+const removeMember = (...memberIds: string[]) =>
+  ({ kind: 'remove', nodeIds: [], edgeIds: [], memberIds }) as const;
 
 // @verifies SPEC-CLASS-001 SPEC-CLASS-002
 describe('IT-CLREAD クラス図を読む', () => {
@@ -59,7 +67,12 @@ describe('IT-CLREAD クラス図を読む', () => {
       ['Dog', '犬 です', 'class'],
       ['Cage', 'Cage', 'class'],
     ]);
-    expect(graph.nodes.map((n) => n.classBox)).toEqual([
+    const shown = ({ text, look }: ClassMember) => ({ text, look });
+    const boxes = graph.nodes.map((n) => n.classBox);
+    const seen = boxes.map(
+      (b) => b && { ...b, attributes: b.attributes.map(shown), methods: b.methods.map(shown) },
+    );
+    expect(seen).toEqual([
       {
         annotation: 'abstract',
         type: '',
@@ -205,6 +218,75 @@ describe('IT-CLEDIT クラス図を、図から足して変える', () => {
   });
 });
 
+// @verifies SPEC-CLASS-009
+describe('IT-CLMEMBER 属性と操作を、図から足し、変え、消す', () => {
+  it('属性と操作に、書いた行と ID がある', () => {
+    const [node] = graphOf(chart('class A {', '  +x', '  +f()$', '}', 'A : -y')).nodes;
+    expect(node?.classBox?.attributes.map((m) => [m.id, m.written])).toEqual([
+      ['m:A#1', '+x'],
+      ['m:A#3', '-y'],
+    ]);
+    expect(node?.classBox?.methods.map((m) => [m.id, m.written])).toEqual([['m:A#2', '+f()$']]);
+  });
+
+  it.each([
+    [
+      ['class A {', '  +x', '}'],
+      ['class A {', '  +x', '  +y : int', '}'],
+    ],
+    [
+      ['class A {', '}'],
+      ['class A {', '  +y : int', '}'],
+    ],
+    [['class A {}'], ['class A {', '  +y : int', '}']],
+    [['class A'], ['class A {', '  +y : int', '}']],
+    [['class A~T~["犬"]'], ['class A~T~["犬"] {', '  +y : int', '}']],
+    [['A --> B'], ['A --> B', 'class A {', '  +y : int', '}']],
+    [
+      ['namespace N {', '  class A {', '    +x', '  }', '}'],
+      ['namespace N {', '  class A {', '    +x', '    +y : int', '  }', '}'],
+    ],
+    [
+      ['class A {', '  +x', '}', 'A : +z', 'class A {', '  +w', '}'],
+      ['class A {', '  +x', '}', 'A : +z', 'class A {', '  +w', '  +y : int', '}'],
+    ],
+  ])('%j のクラスに属性を足す', (before, after) => {
+    expect(run(chart(...before), addMember('A', ' +y : int '))).toBe(chart(...after));
+  });
+
+  it('書いてある場所で、属性と操作を変える', () => {
+    const source = chart('class A {', '  +x', '  +f()', '}', 'A : -y');
+    expect(run(source, editMember('m:A#1', '#x int$'))).toBe(
+      chart('class A {', '  #x int$', '  +f()', '}', 'A : -y'),
+    );
+    expect(run(source, editMember('m:A#3', '+g() bool'))).toBe(
+      chart('class A {', '  +x', '  +f()', '}', 'A : +g() bool'),
+    );
+  });
+
+  it('書いてある場所から、属性と操作を消す', () => {
+    const source = chart('class A {', '  +x', '  +f()', '}', 'A : -y', 'class B { +z }');
+    expect(run(source, removeMember('m:A#1', 'm:A#3', 'm:B#1'))).toBe(
+      chart('class A {', '  +f()', '}', 'class B {  }'),
+    );
+  });
+
+  it('クラスと一緒に選んだ属性も、クラスごと消す', () => {
+    const source = chart('class A {', '  +x', '}', 'class B');
+    expect(run(source, { ...remove('A'), memberIds: ['m:A#1'] })).toBe(chart('class B'));
+  });
+
+  it('同じ種類の中で、並び順を変える', () => {
+    const source = chart('class A {', '  +x', '  +f()', '}', 'A : -y');
+    expect(run(source, moveMember('m:A#3', -1))).toBe(
+      chart('class A {', '  -y', '  +f()', '}', 'A : +x'),
+    );
+    expect(run(source, moveMember('m:A#1', 1))).toBe(
+      chart('class A {', '  -y', '  +f()', '}', 'A : +x'),
+    );
+  });
+});
+
 // @verifies SPEC-CLASS-005
 describe('IT-CLREMOVE クラス図から消す', () => {
   it('クラスを消すと、線・属性・種類・メモ・色の指定も消し、つながっていたクラスは残す', () => {
@@ -259,6 +341,14 @@ describe('IT-CLREFUSE クラス図で、できないこと', () => {
     ['位置を動かす', 'class A', { kind: 'moveNode', nodeId: 'A', to: { x: 1, y: 1 } }],
     ['使われている ID', 'class A', { kind: 'addNode', nodeId: 'A', label: 'x', shape: 'class' }],
     ['ほかの図の形', 'class A', { kind: 'addNode', nodeId: 'B', label: 'x', shape: 'circle' }],
+    ['空の属性', 'class A', addMember('A', ' ')],
+    ['ないクラスの属性', 'class A', addMember('Z', '+x')],
+    ['丸で書いたインターフェースの属性', 'I ()-- A', addMember('()I', '+x')],
+    ['空にする', 'A : +x', editMember('m:A#1', '')],
+    ['ない属性', 'A : +x', editMember('m:A#9', '+y')],
+    ['いちばん上より上', 'A : +x', moveMember('m:A#1', -1)],
+    ['いちばん下より下', 'A : +x', moveMember('m:A#1', 1)],
+    ['ない属性を消す', 'A : +x', removeMember('m:A#9')],
   ] as const)('%s は、理由を返す', (_, line, op) => {
     expect(run(chart(line), op)).toMatchObject(refused);
   });
@@ -272,6 +362,31 @@ describe('IT-CLREFUSE クラス図で、できないこと', () => {
     expect(check('class A["犬"]', 'A --> B')).toBe(false);
     expect(check('class A["犬"] {', '  +x', '}', 'A ..> B')).toBe(false);
     expect(check('class A["犬"] {', '  +x', '}', 'A --> "1" B')).toBe(false);
+    const edit = editMember('m:A#1', '-x');
+    expect(isExpectedClassEdit(before, after('class A {', '  -x', '}', 'A --> B'), edit)).toBe(
+      true,
+    );
+    expect(isExpectedClassEdit(before, after('class A {', '  +x', '}', 'A --> B'), edit)).toBe(
+      false,
+    );
+    expect(
+      isExpectedClassEdit(before, after('class A {', '  -x', '  +y', '}', 'A --> B'), edit),
+    ).toBe(false);
+  });
+
+  it('属性の行に書くと、ほかの意味になる文字は、断る', () => {
+    /** 書き換えを断るか。読み直して確かめる段階で断るものも含む */
+    const isRefused = (source: string, op: GraphOperation) => {
+      const before = graphOf(source);
+      const plan = planEdit(source, before, op);
+      if (!plan.ok) return true;
+      const after = mermaidParser.parse(applyEdits(source, plan.edits));
+      return hasErrors(after) || !isExpectedClassEdit(before, after.graph, op);
+    };
+    const source = chart('class A {', '  +x', '}');
+    for (const written of ['}', '<<interface>>', '%% x', 'a\nb'])
+      expect(isRefused(source, editMember('m:A#1', written))).toBe(true);
+    expect(isRefused(chart('A : +x'), editMember('m:A#1', 'a : b'))).toBe(true);
   });
 
   it('誤りのある本文を、誤りと判断する', () => {
@@ -306,7 +421,14 @@ describe('IT-CLANY どんなクラス図でも、操作したところだけが�
   it('書き換えた本文を読み直すと、操作で決まる図と一致する', async () => {
     let accepted = 0;
     let refusedCount = 0;
-    const run = fc.record({ text: source, n: fc.nat(), m: fc.nat(), kind: fc.nat(6), label, type });
+    const run = fc.record({
+      text: source,
+      n: fc.nat(),
+      m: fc.nat(),
+      kind: fc.nat(10),
+      label,
+      type,
+    });
     await fc.assert(
       fc.property(run, ({ text, n, m, kind, label: written, type }) => {
         const before = mermaidParser.parse(text);
@@ -315,6 +437,10 @@ describe('IT-CLANY どんなクラス図でも、操作したところだけが�
         const node = graph.nodes[n % graph.nodes.length];
         const other = graph.nodes[m % graph.nodes.length];
         const edge = graph.edges[n % Math.max(1, graph.edges.length)];
+        const members = graph.nodes.flatMap((x) =>
+          x.classBox ? [...x.classBox.attributes, ...x.classBox.methods] : [],
+        );
+        const member = members[m % Math.max(1, members.length)];
         if (!node || !other) return;
         const ops: (GraphOperation | null)[] = [
           rename(node.id, written),
@@ -330,6 +456,10 @@ describe('IT-CLANY どんなクラス図でも、操作したところだけが�
                 relation: relationOf(type, edge.relation),
               }
             : null,
+          addMember(node.id, written),
+          member ? editMember(member.id, written) : null,
+          member ? removeMember(member.id) : null,
+          member ? moveMember(member.id, n % 2 === 0 ? -1 : 1) : null,
         ];
         const op = ops[kind];
         if (!op) return;

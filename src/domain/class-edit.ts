@@ -1,7 +1,9 @@
 import { appendLine } from './append-line.ts';
+import { normalizeMember } from './class-member.ts';
 import type {
   ChainMention,
   ClassDetails,
+  ClassMember,
   ClassStatement,
   EndMark,
   FlowEdge,
@@ -24,11 +26,19 @@ const EMPTY_LABEL = text('A label cannot be empty', 'ラベルを空にはでき
 const MISSING_LINE = text('The line is not in the code', '線が本文にありません');
 const missingClass = (id: string) =>
   text(`Class ${id} is not in the code`, `クラス ${id} が本文にありません`);
+const MISSING_MEMBER = text(
+  'The attribute or method is not in the code',
+  '属性か操作が本文にありません',
+);
 
 /** クラス図だけの操作を、ほかの図でしたとき。 */
 export const ONLY_RELATIONS = text(
   'Only class diagrams have kinds of lines to choose',
   '線の種類を選べるのは、クラス図だけです',
+);
+export const ONLY_MEMBERS = text(
+  'Only class diagrams have attributes and methods',
+  '属性と操作があるのは、クラス図だけです',
 );
 
 export type RelationType =
@@ -203,6 +213,100 @@ function goneStatements(
   return gone;
 }
 
+/** 属性か操作と、それを持つクラス、同じ種類の並び。 */
+function findMember(graph: FlowGraph, memberId: string) {
+  for (const node of graph.nodes) {
+    for (const list of node.classBox ? [node.classBox.attributes, node.classBox.methods] : []) {
+      const member = list.find((m) => m.id === memberId);
+      if (member) return { node, member, list };
+    }
+  }
+  return undefined;
+}
+
+/** 書く行。書けなければ理由。 */
+function memberLine(written: string): string | Text {
+  const line = normalizeMember(written);
+  if (line === '')
+    return text('An attribute or method cannot be empty', '属性と操作を空にはできません');
+  if (/[\r\n]/.test(line))
+    return text('Write an attribute or method on one line', '属性と操作は、1 行で書いてください');
+  // 本体の終わりや、種類・コメントと読まれる
+  if (/[{}]|^<<|^%%/.test(line))
+    return text(
+      'An attribute or method cannot contain { or }, or start with << or %%',
+      '属性と操作には、{ と } を書けず、<< と %% で始めることもできません',
+    );
+  return line;
+}
+
+function addMember(
+  source: string,
+  graph: FlowGraph,
+  details: ClassDetails,
+  nodeId: string,
+  written: string,
+): EditPlan {
+  const node = graph.nodes.find((n) => n.id === nodeId);
+  const mention = mentionOf(details, nodeId);
+  if (!node || !mention) return refuse(missingClass(nodeId));
+  if (node.shape !== 'class')
+    return refuse(
+      text(
+        'An interface written with () has no attributes or methods',
+        '() で書いたインターフェースには、属性と操作を足せません',
+      ),
+    );
+  const line = memberLine(written);
+  if (typeof line !== 'string') return refuse(line);
+  const eol = eolOf(source);
+  const block = (indent: string) => `{${eol}${indent}  ${line}${eol}${indent}}`;
+  const own = details.statements.flatMap((s) =>
+    s.kind === 'class' && s.mention.id === nodeId ? [s] : [],
+  );
+  // 本体があれば、最後の本体の終わりに足す
+  const withBody = own.findLast((s) => s.body);
+  if (withBody?.body) {
+    const { range, members } = withBody.body;
+    const last = members.at(-1);
+    const outer = indentAt(source, withBody.range.start);
+    if (!last) return accept({ range, insert: block(outer) });
+    const lineStart = source.lastIndexOf('\n', last.start - 1) + 1;
+    const isOwnLine = source.slice(lineStart, last.start).trim() === '';
+    const indent = isOwnLine ? indentAt(source, last.start) : `${outer}  `;
+    return insertAt(last.end, eol + indent + line);
+  }
+  const declared = own.at(-1);
+  if (declared)
+    return insertAt(declared.range.end, ` ${block(indentAt(source, declared.range.start))}`);
+  // 線や `A : +x` にしか現れないクラスには、本体のある宣言を足す
+  const probe = appendLine(source, graph, '');
+  const indent = probe ? probe.insert.slice(eol.length) : '';
+  return append(source, graph, `class ${nameIn(source, mention)} ${block(indent)}`);
+}
+
+function editMember(graph: FlowGraph, memberId: string, written: string): EditPlan {
+  const found = findMember(graph, memberId);
+  if (!found) return refuse(MISSING_MEMBER);
+  const line = memberLine(written);
+  if (typeof line !== 'string') return refuse(line);
+  if (line === found.member.written) return accept();
+  return accept({ range: found.member.range, insert: line });
+}
+
+function moveMember(graph: FlowGraph, memberId: string, by: -1 | 1): EditPlan {
+  const found = findMember(graph, memberId);
+  if (!found) return refuse(MISSING_MEMBER);
+  const { member, list } = found;
+  const other = list[list.indexOf(member) + by];
+  if (!other) return refuse(text('It cannot move any further', 'これ以上は動かせません'));
+  // 2 つの行の中身を入れ替える。書いてある場所は変わらない
+  return accept(
+    { range: member.range, insert: other.written },
+    { range: other.range, insert: member.written },
+  );
+}
+
 function remove(
   source: string,
   graph: FlowGraph,
@@ -215,8 +319,21 @@ function remove(
   if (op.edgeIds.some((id) => !graph.edges.some((e) => e.id === id))) return refuse(MISSING_LINE);
 
   if (!hasNotes(graph, op.noteIds)) return refuse(MISSING_NOTE);
+  const members: { node: string; member: ClassMember }[] = [];
+  for (const id of op.memberIds ?? []) {
+    const found = findMember(graph, id);
+    if (!found) return refuse(MISSING_MEMBER);
+    // 消すクラスの属性は、クラスと一緒に消える
+    if (!nodes.has(found.node.id)) members.push({ node: found.node.id, member: found.member });
+  }
+  const memberStatements = new Set(members.flatMap(({ member: m }) => m.statement?.start ?? []));
+  const inBody = members.flatMap(({ member: m }) =>
+    m.statement ? [] : [deleteStatement(source, m.range)],
+  );
 
   const gone = goneStatements(statements, nodes, new Set(op.edgeIds), new Set(op.noteIds));
+  for (const s of statements)
+    if (s.kind === 'member' && memberStatements.has(s.range.start)) gone.add(s);
   const goneKeys = new Set([...gone].flatMap((s) => (s.kind === 'namespace' ? [s.key] : [])));
   const classes = new Set(graph.nodes.filter((n) => n.shape === 'class').map((n) => n.id));
   const placed = new Set(
@@ -239,7 +356,7 @@ function remove(
     const declared = left.map(({ range }) => `class ${source.slice(range.start, range.end)}`);
     return [{ range: s.range, insert: declared.join(separator) }];
   });
-  return accept(...edits);
+  return accept(...edits, ...inBody);
 }
 
 function addClass(
@@ -258,7 +375,7 @@ function addClass(
   return append(source, graph, `class ${nodeId}[${encodeLabel(label, true)}]`);
 }
 
-// @trace SPEC-CLASS-003 SPEC-CLASS-004 SPEC-CLASS-005 SPEC-CLASS-006
+// @trace SPEC-CLASS-003 SPEC-CLASS-004 SPEC-CLASS-005 SPEC-CLASS-006 SPEC-CLASS-009 SPEC-CLASS-010
 /** クラス図での操作を、本文の書き換えに変える。 */
 export function planClassEdit(
   source: string,
@@ -296,6 +413,12 @@ export function planClassEdit(
       return connect(source, graph, details, op.from, op.to);
     case 'remove':
       return remove(source, graph, details, op);
+    case 'addMember':
+      return addMember(source, graph, details, op.nodeId, op.text);
+    case 'editMember':
+      return editMember(graph, op.memberId, op.text);
+    case 'moveMember':
+      return moveMember(graph, op.memberId, op.by);
     case 'moveNode':
       return refuse(
         text(

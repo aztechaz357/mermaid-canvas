@@ -1,5 +1,5 @@
 import { appendLine, lineEndAt } from './append-line.ts';
-import { ONLY_RELATIONS } from './class-edit.ts';
+import { ONLY_MEMBERS, ONLY_RELATIONS } from './class-edit.ts';
 import {
   END_ID,
   type FlowEdge,
@@ -214,6 +214,10 @@ export function planStateEdit(
       );
     case 'setRelation':
       return refuse(ONLY_RELATIONS);
+    case 'addMember':
+    case 'editMember':
+    case 'moveMember':
+      return refuse(ONLY_MEMBERS);
     case 'resetPositions':
       return accept();
     case 'wrapNodes':

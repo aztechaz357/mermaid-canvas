@@ -14,8 +14,8 @@ requirements:
       en: They are often used when designing how the parts of a program relate to each other
       ja: プログラムの部品どうしの関係を設計するときに、よく使うため
     description:
-      en: Saving, undo and image export are the same as for flowcharts. Attributes and methods are changed in the code for now.
-      ja: 保存・元に戻す・画像の書き出しは、フローチャートと同じものを使う。属性と操作は、今のところコードで変える。
+      en: Saving, undo and image export are the same as for flowcharts. Annotations such as <<interface>>, multiplicities and type parameters are changed in the code for now.
+      ja: 保存・元に戻す・画像の書き出しは、フローチャートと同じものを使う。<<interface>> などの種類・多重度・型引数は、今のところコードで変える。
     status: implemented
     specs:
       - id: SPEC-CLASS-001
@@ -42,6 +42,14 @@ requirements:
         text:
           en: The diagram can be exported as an image and checked by drawing it with the real Mermaid
           ja: 画像に書き出せ、本物の Mermaid で描いて確かめられる
+      - id: SPEC-CLASS-009
+        text:
+          en: "Attributes and methods can be added, changed and deleted from the diagram, where they are written (inside class A { … } or in A : …)"
+          ja: "属性と操作を、図から足し、変え、消せる。書いてある場所（class A { … } の中か A : …）で直す"
+      - id: SPEC-CLASS-010
+        text:
+          en: The visibility (+, -, #, ~), abstract (*) and static ($) of an attribute or method, and the order within attributes or methods, can be changed
+          ja: 属性と操作の公開範囲（+・-・#・~）、抽象（*）、静的（$）と、同じ種類の中の並び順を変えられる
   - id: REQ-CLASS-02
     text:
       en: Operating a class diagram never breaks the code either

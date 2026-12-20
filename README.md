@@ -73,7 +73,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Syntax | Shown in the diagram | Edited from the diagram |
 |---|---|---|
 | Classes `class A`, `class A["text"]` | ✅ | ✅ |
-| Attributes and methods `{ +x int }`, `A : +x` | ✅ | ❌ Change them in the code |
+| Attributes and methods `{ +x int }`, `A : +x` | ✅ | ✅ Select a class to add them. Select a row to change its visibility, abstract, static and order, or double-click to rewrite it |
 | Annotations `<<interface>>` and type parameters `A~T~` | ✅ | ❌ Change them in the code |
 | Lines `<\|--`, `..\|>`, `*--`, `o--`, `-->`, `..>`, `--` and their text | ✅ | ✅ Select a line and use the buttons to change its kind and direction |
 | Multiplicities `"1" --> "*"` | ✅ | ❌ Change them in the code |

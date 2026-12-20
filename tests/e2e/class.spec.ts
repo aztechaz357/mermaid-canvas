@@ -117,3 +117,52 @@ test('ST-CLASS-07 見出しだけの本文に、はじめのクラスを足せ�
   await page.keyboard.press('Escape');
   await expect(node(page, 'N1')).toHaveText('新しいクラス');
 });
+
+const member = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+// @verifies SPEC-CLASS-009
+test('ST-CLASS-08 属性と操作を図から足し、書き換え、消す', async ({ page }) => {
+  // 属性の行ではなく、箱の上の端を押してクラスを選ぶ
+  await node(page, 'Animal').click({ position: { x: 8, y: 8 } });
+  await button(page, '属性を足す').click();
+  await page.keyboard.insertText('+int age');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.cm-content')).toContainText('+eat()* bool    +int age');
+  await expect(node(page, 'Animal').locator('.class-rows text')).toContainText(['+int age']);
+
+  await member(page, '+String name').dblclick();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.insertText('-String title');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.cm-content')).toContainText('-String title');
+
+  await member(page, '+int age').click();
+  await page.keyboard.press('Delete');
+  await expect(page.locator('.cm-content')).not.toContainText('age');
+  await expect(node(page, 'Animal').locator('.class-rows text')).toHaveText([
+    '«abstract»',
+    'Animal',
+    '-String title',
+    '+eat() : bool',
+  ]);
+});
+
+// @verifies SPEC-CLASS-010
+test('ST-CLASS-09 公開範囲・抽象・静的と、並び順を変える', async ({ page }) => {
+  await write(page, 'classDiagram\n  class A {\n    +x\n    +y\n    +f()*\n  }');
+  await expect(node(page, 'A')).toBeVisible();
+  await member(page, '+y').click();
+  await button(page, '上へ').click();
+  await expect(page.locator('.cm-content')).toContainText('+y    +x');
+  await expect(member(page, '+y')).toHaveClass(/selected/);
+
+  await button(page, '静的').click();
+  await button(page, '非公開').click();
+  await expect(page.locator('.cm-content')).toContainText('-y$    +x');
+
+  await member(page, '+f()').click();
+  await expect(button(page, '抽象')).toHaveAttribute('aria-pressed', 'true');
+  await button(page, '抽象').click();
+  await expect(page.locator('.cm-content')).toContainText('    +f()  }');
+  expect(await source(page)).toBe('classDiagram\n  class A {\n    -y$\n    +x\n    +f()\n  }');
+});

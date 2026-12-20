@@ -361,6 +361,10 @@ Classes are nodes and lines are arrows in the same graph model (`FlowGraph`). Wh
 - A class can be written in several places, so its attributes, annotation, colors and frame are gathered in `traits` and checked to be the same before and after.
 - A namespace or an interface written with a circle can have the same name as a class. Their IDs start with `namespace ` or `()` to tell them apart.
 - Code with only the header is an error in Mermaid but is lowered to a warning here, so that the first class can be added from the diagram.
+- Each attribute and method has an ID (`m:A#1`), its text as written and its place. The parser's text has character references decoded, so the text is cut from the code.
+- Attributes and methods are rewritten where they are written. A new one goes inside the last `{ … }`. Without a body, `{ … }` is added to `class A`, or `class A { … }` is added at the end. `A : a : b` is an error, so nothing new is written as `A : …`.
+- The order is changed by swapping the contents with the next row, so the places they are written stay the same. Visibility, abstract and static are changed by rewriting the marks at the start and end of the row (`domain/class-member.ts`).
+- Attributes and methods change with these operations, so they are not part of `traits`. The written rows of each class are compared separately.
 
 ### 6.19 Subgraphs and nested states
 

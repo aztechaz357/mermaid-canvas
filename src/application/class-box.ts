@@ -10,6 +10,8 @@ export type ClassRow = {
   readonly y: number;
   readonly align: 'middle' | 'start';
   readonly look: ClassMember['look'] | 'bold';
+  /** 属性か操作の行なら、その ID */
+  readonly member?: string;
 };
 
 export type ClassRows = {
@@ -39,7 +41,7 @@ export function classRows(label: string, box: ClassBox): ClassRows {
   for (const members of [attributes, methods]) {
     dividers.push(height);
     height += CLASS_PADDING;
-    for (const { text, look } of members) add({ text, align: 'start', look });
+    for (const { text, look, id } of members) add({ text, align: 'start', look, member: id });
     height += isEmpty ? CLASS_PADDING / 2 : CLASS_PADDING;
   }
   return { rows, dividers, height };

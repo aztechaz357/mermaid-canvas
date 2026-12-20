@@ -4,6 +4,8 @@
 
 Mermaid のフローチャート・状態遷移図・シーケンス図を、コードと図の両方から編集する VS Code の拡張機能です。
 
+![VS Code で、左にコード、右に図を開いた画面](https://raw.githubusercontent.com/aztechaz357/mermaid-canvas/main/docs/images/vscode.ja.png)
+
 `.mmd` か `.mermaid` のファイルを開くと、右に図が出ます。自動で開きたくないときは、設定の `mermaidCanvas.openAutomatically` をオフにし、エディタの右上の「図を横に開く」を使います。
 
 コードを変えると図が変わり、図を変えるとコードの該当箇所だけが変わります。保存と「元に戻す」は、VS Code のものをそのまま使います。
@@ -16,6 +18,7 @@ Mermaid のフローチャート・状態遷移図・シーケンス図を、コ
 | つなぐ | ノードの端の丸から引いて、別のノードの上で離す |
 | 文字を変える | ノードか矢印をダブルクリック |
 | 動かす | ノードをドラッグ（状態遷移図ではできない） |
+| 自動の配置に戻す | 「自動配置に戻す」 |
 | 消す | 選んで Delete |
 | 画像にする | 図の上の「↓ SVG」「↓ PNG」。見えている配置のまま、選んだ場所に保存する |
 | GitHub などでの見え方を確かめる | 「Mermaid で確認」。本物の Mermaid で描いた図を見て、画像にもできる |
@@ -23,3 +26,9 @@ Mermaid のフローチャート・状態遷移図・シーケンス図を、コ
 ボタンと知らせは、VS Code の表示言語が日本語なら日本語、それ以外なら英語で出ます。
 
 対応している図と書き方は、[対応している図](https://github.com/aztechaz357/mermaid-canvas/blob/main/README.ja.md#対応している図)を見てください。DFD もフローチャートとして書けます。
+
+## 通信とライセンス
+
+ネットワークがなくても動き、外部には何も送りません。[MIT ライセンス](https://github.com/aztechaz357/mermaid-canvas/blob/main/LICENSE)で公開しています。同梱しているライブラリのライセンスは、拡張機能の `dist/licenses.md` にあります。
+
+不具合と要望は [Issue](https://github.com/aztechaz357/mermaid-canvas/issues) へ、変更点は[変更履歴](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)にあります。

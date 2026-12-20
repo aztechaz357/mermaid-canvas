@@ -14,8 +14,8 @@
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 71 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid・dagre と組み合わせた動き。Vitest で動かす | 101 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 108 |
-| `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 6 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 109 |
+| `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 12 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
 
@@ -187,10 +187,12 @@
 | ST-VSCODE-15 | 状態遷移図も右に開き、図で変えるとコードに反映される | [SPEC-STATE-001](traceability-matrix.ja.md#spec-state-001)<br>[SPEC-STATE-003](traceability-matrix.ja.md#spec-state-003) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-16 | シーケンス図も右に開き、図で変えるとコードに反映される | [SPEC-SEQ-001](traceability-matrix.ja.md#spec-seq-001)<br>[SPEC-SEQ-003](traceability-matrix.ja.md#spec-seq-003) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-17 | コマンドも図の画面も、日本語で出る | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-18 | 配るファイルに、同梱したライブラリのライセンスの文が入っている | [SPEC-ARCH-004](traceability-matrix.ja.md#spec-arch-004) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 
 | ID | 確かめること | 検証する仕様 | テストコード |
 |---|---|---|---|
 | SA-LAYER | **層の依存の向き**<br>・… から … は使えない<br>・… から … は使える | [SPEC-ARCH-001](traceability-matrix.ja.md#spec-arch-001) | [layers.test.ts](../../tests/static/layers.test.ts) |
+| SA-PACKAGE | **Marketplace に出すもの**<br>・アイコンは、正方形で 128 px 以上の PNG<br>・今の版の変更点が、両方の言語の変更履歴にある<br>・説明の画像は、公開先からも見える場所にあり、ファイルもある<br>・探すための語と、問い合わせ先がある<br>・MIT ライセンスの文が、リポジトリと配るファイルの両方にある<br>・配るファイルに、変更履歴とアイコンと日本語の文言を含める | [SPEC-ARCH-004](traceability-matrix.ja.md#spec-arch-004)<br>[SPEC-ARCH-005](traceability-matrix.ja.md#spec-arch-005) | [package.test.ts](../../tests/static/package.test.ts) |
 | SA-TEXT | **画面に出す文字は、英語と日本語の両方を書く**<br>・組にしていない日本語が、コードにない<br>・英語の側に日本語がなく、どちらも空でない<br>・差し込む値は、両方の言語で同じ<br>・拡張機能の説明・コマンド・設定も、両方の言語にある | [SPEC-LANG-003](traceability-matrix.ja.md#spec-lang-003) | [texts.test.ts](../../tests/static/texts.test.ts) |

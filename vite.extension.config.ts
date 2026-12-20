@@ -25,6 +25,8 @@ export default defineConfig(({ mode }) =>
           outDir,
           emptyOutDir: true,
           cssCodeSplit: false,
+          // 同梱するライブラリの、ライセンスの文
+          license: { fileName: 'licenses.md' },
           rollupOptions: {
             input: 'src/vscode/view.tsx',
             output: { entryFileNames: 'view.js', assetFileNames: 'view[extname]' },

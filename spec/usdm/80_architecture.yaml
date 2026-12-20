@@ -37,3 +37,22 @@ requirements:
         text:
           en: Requirements, design documents, test cases, the matrix and coverage can all be reached from one site
           ja: 要求仕様書・設計書・テスト仕様書・マトリクス・カバレッジを、1 つのサイトからたどれる
+  - id: REQ-ARCH-03
+    text:
+      en: The extension can be distributed on the Marketplace
+      ja: 拡張機能を、Marketplace で配れること
+    reason:
+      en: So that people can find and install it from VS Code without building it themselves
+      ja: 自分でビルドしなくても、VS Code から探して入れられるようにするため
+    status: implemented
+    specs:
+      - id: SPEC-ARCH-004
+        text:
+          en: The extension is released under the MIT License, and the distributed file includes its license text and those of the libraries in it
+          ja: 拡張機能は MIT ライセンスで公開し、配るファイルに、その文と、同梱したライブラリのライセンスの文を入れる
+        kind: constraint
+      - id: SPEC-ARCH-005
+        text:
+          en: The listing has an icon, a screenshot, search keywords and a changelog for the current version
+          ja: 説明に、アイコン・画面の画像・探すための語と、今の版の変更履歴をそろえる
+        kind: constraint

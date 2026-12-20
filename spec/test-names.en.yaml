@@ -312,3 +312,11 @@
 "値の入る場所の記号を、名前から除く": "Replaces placeholders for values in names"
 "英語版と日本語版で、見出し・表・箇条書き・図の並びが違う場所を見つける": "Finds where headings, tables, lists and diagrams differ between the English and Japanese versions"
 "切り替えの「日本語」は、英語版に残っていてよい": 'The link text "日本語" may remain in the English version'
+"配るファイルに、同梱したライブラリのライセンスの文が入っている": "The distributed file includes the license texts of the libraries in it"
+"Marketplace に出すもの": "What is published on the Marketplace"
+"アイコンは、正方形で 128 px 以上の PNG": "The icon is a square PNG of at least 128 px"
+"今の版の変更点が、両方の言語の変更履歴にある": "The changelogs in both languages cover the current version"
+"説明の画像は、公開先からも見える場所にあり、ファイルもある": "Images in the description exist and can be seen from the Marketplace"
+"探すための語と、問い合わせ先がある": "There are search keywords and a place to report problems"
+"配るファイルに、変更履歴とアイコンと日本語の文言を含める": "The distributed files include the changelog, the icon and the Japanese text"
+"MIT ライセンスの文が、リポジトリと配るファイルの両方にある": "The MIT license text is in both the repository and the distributed files"

@@ -14,8 +14,8 @@ Every test. Each name gives the condition and the expected result; the steps are
 |---|---|---|---|
 | `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 71 |
 | `IT-` | Component integration tests | Behavior together with the real Mermaid and dagre. Run with Vitest | 101 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 108 |
-| `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 6 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 109 |
+| `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 12 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
 
@@ -187,10 +187,12 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-VSCODE-15 | State diagrams open on the right too, and changes in the diagram reach the code | [SPEC-STATE-001](traceability-matrix.md#spec-state-001)<br>[SPEC-STATE-003](traceability-matrix.md#spec-state-003) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-16 | Sequence diagrams open on the right too, and changes in the diagram reach the code | [SPEC-SEQ-001](traceability-matrix.md#spec-seq-001)<br>[SPEC-SEQ-003](traceability-matrix.md#spec-seq-003) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-17 | Commands and the diagram are both in Japanese | [SPEC-LANG-001](traceability-matrix.md#spec-lang-001) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-18 | The distributed file includes the license texts of the libraries in it | [SPEC-ARCH-004](traceability-matrix.md#spec-arch-004) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## Static checks (SA)
 
 | ID | What it checks | Specifications | Test code |
 |---|---|---|---|
 | SA-LAYER | **Direction of layer dependencies**<br>• … cannot use …<br>• … can use … | [SPEC-ARCH-001](traceability-matrix.md#spec-arch-001) | [layers.test.ts](../../tests/static/layers.test.ts) |
+| SA-PACKAGE | **What is published on the Marketplace**<br>• The icon is a square PNG of at least 128 px<br>• The changelogs in both languages cover the current version<br>• Images in the description exist and can be seen from the Marketplace<br>• There are search keywords and a place to report problems<br>• The MIT license text is in both the repository and the distributed files<br>• The distributed files include the changelog, the icon and the Japanese text | [SPEC-ARCH-004](traceability-matrix.md#spec-arch-004)<br>[SPEC-ARCH-005](traceability-matrix.md#spec-arch-005) | [package.test.ts](../../tests/static/package.test.ts) |
 | SA-TEXT | **Text on the screen is written in both English and Japanese**<br>• The code has no Japanese text without an English pair<br>• The English side has no Japanese, and neither side is empty<br>• Both languages insert the same values<br>• The description, commands and settings of the extension are in both languages | [SPEC-LANG-003](traceability-matrix.md#spec-lang-003) | [texts.test.ts](../../tests/static/texts.test.ts) |

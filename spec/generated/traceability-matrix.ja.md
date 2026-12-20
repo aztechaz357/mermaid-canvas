@@ -13,9 +13,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 86 | 86 |
+| 実装済みの仕様 → テスト | 88 | 88 |
 | 実装済みの仕様 → 実装（制約を除く） | 82 | 82 |
-| テスト → 仕様 | 156 | 156 |
+| テスト → 仕様 | 158 | 158 |
 | 計画中の仕様 | 1 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -161,6 +161,8 @@
 | [REQ-ARCH-01](requirements-spec.ja.md#arch) | <a id="spec-arch-001"></a>**SPEC-ARCH-001** 層の依存は、設計書 6.2 の向きだけにする | — | [SA-LAYER](../../tests/static/layers.test.ts) | ✅ |
 | [REQ-ARCH-02](requirements-spec.ja.md#arch) | <a id="spec-arch-002"></a>**SPEC-ARCH-002** つながりの抜けと食い違いを見つけたら、失敗させる | [findProblems](../../spec/tools/trace.ts) | [UT-DOC](../../tests/trace/documents.test.ts)<br>[UT-TRACE](../../tests/trace/trace.test.ts) | ✅ |
 | [REQ-ARCH-02](requirements-spec.ja.md#arch) | <a id="spec-arch-003"></a>**SPEC-ARCH-003** 要求仕様書・設計書・テスト仕様書・マトリクス・カバレッジを、1 つのサイトからたどれる | [renderPage](../../spec/tools/pages.ts) | [UT-PAGE](../../tests/trace/pages.test.ts) | ✅ |
+| [REQ-ARCH-03](requirements-spec.ja.md#arch) | <a id="spec-arch-004"></a>**SPEC-ARCH-004** 拡張機能は MIT ライセンスで公開し、配るファイルに、その文と、同梱したライブラリのライセンスの文を入れる | — | [SA-PACKAGE](../../tests/static/package.test.ts)<br>[ST-VSCODE-18](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-ARCH-03](requirements-spec.ja.md#arch) | <a id="spec-arch-005"></a>**SPEC-ARCH-005** 説明に、アイコン・画面の画像・探すための語と、今の版の変更履歴をそろえる | — | [SA-PACKAGE](../../tests/static/package.test.ts) | ✅ |
 
 ## 3. 仕様 × モジュール（XDDP 形式）
 
@@ -254,6 +256,8 @@
 | [SPEC-ARCH-001](#spec-arch-001) |  |  |  |  |  |  |  |  |  | ○1 |
 | [SPEC-ARCH-002](#spec-arch-002) |  |  |  |  |  | ●1 | ○2 |  |  |  |
 | [SPEC-ARCH-003](#spec-arch-003) |  |  |  |  |  | ●1 | ○1 |  |  |  |
+| [SPEC-ARCH-004](#spec-arch-004) |  |  |  |  |  |  |  |  | ○1 | ○1 |
+| [SPEC-ARCH-005](#spec-arch-005) |  |  |  |  |  |  |  |  |  | ○1 |
 
 ## 4. 実装 → 仕様
 

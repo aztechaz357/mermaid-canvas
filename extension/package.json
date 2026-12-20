@@ -4,10 +4,21 @@
   "description": "%description%",
   "version": "0.1.0",
   "publisher": "aztechaz357",
-  "private": true,
+  "license": "MIT",
+  "preview": true,
+  "pricing": "Free",
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#3d4da3",
+    "theme": "dark"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/aztechaz357/mermaid-canvas.git"
+  },
+  "homepage": "https://aztechaz357.github.io/mermaid-canvas/",
+  "bugs": {
+    "url": "https://github.com/aztechaz357/mermaid-canvas/issues"
   },
   "engines": {
     "vscode": "^1.125.0"
@@ -15,12 +26,25 @@
   "categories": [
     "Visualization"
   ],
+  "keywords": [
+    "mermaid",
+    "diagram",
+    "flowchart",
+    "state diagram",
+    "sequence diagram",
+    "visual editor",
+    "DFD"
+  ],
   "activationEvents": [
     "onLanguage:mermaid"
   ],
   "main": "./dist/extension.cjs",
   "files": [
     "dist",
+    "icon.png",
+    "LICENSE",
+    "CHANGELOG.md",
+    "CHANGELOG.ja.md",
     "package.nls.json",
     "package.nls.ja.json"
   ],

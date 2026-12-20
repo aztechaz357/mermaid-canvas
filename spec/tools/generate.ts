@@ -128,7 +128,14 @@ const data: Record<Language, TraceData> = {
 const problems = [...findProblems(data.ja), ...findMissingWords(rawGroups), ...translated.problems];
 
 /** 手で書く文書。英語版は `.md`、日本語版は `.ja.md`。 */
-for (const name of ['docs/design/architecture-design', 'docs/design/test-design', 'GLOSSARY']) {
+for (const name of [
+  'docs/design/architecture-design',
+  'docs/design/test-design',
+  'docs/release',
+  'GLOSSARY',
+  'extension/README',
+  'extension/CHANGELOG',
+]) {
   const [en, ja] = [read(`${name}.md`), read(`${name}.ja.md`)];
   const line = findShapeDifference(en, ja);
   if (line) problems.push(`${name}.md:${line} から、見出し・表・箇条書きの並びが日本語版と違う`);

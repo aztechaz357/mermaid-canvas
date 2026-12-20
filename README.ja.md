@@ -98,6 +98,7 @@ code --install-extension mermaid-canvas.vsix
 - [テスト設計書](docs/design/test-design.ja.md)
 - [テスト仕様書](spec/generated/test-spec.ja.md)
 - [トレーサビリティマトリクス](spec/generated/traceability-matrix.ja.md)
+- [拡張機能の公開のしかた](docs/release.ja.md)
 - [用語集](GLOSSARY.ja.md)
 
 ## 開発
@@ -125,3 +126,7 @@ just all
 ## 進め方
 
 1 Issue = 1 つの検証可能な変更とし、失敗するテストを先に書きます。ブランチは `feat/…`、PR には `Closes #番号` を書きます。
+
+## ライセンス
+
+[MIT](LICENSE)

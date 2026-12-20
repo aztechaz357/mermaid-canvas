@@ -104,6 +104,7 @@ The documents are also published [as a site](https://aztechaz357.github.io/merma
 - [Test design](docs/design/test-design.md)
 - [Test cases](spec/generated/test-spec.md)
 - [Traceability matrix](spec/generated/traceability-matrix.md)
+- [Releasing the extension](docs/release.md)
 - [Glossary](GLOSSARY.md)
 
 ## Development
@@ -129,3 +130,7 @@ just all
 | `just dev` | Starts the development server (`npm run dev` without `just`) |
 
 Each issue is one change that can be verified, and a failing test comes first. Name branches `feat/…` and put `Closes #number` in the pull request.
+
+## License
+
+[MIT](LICENSE)

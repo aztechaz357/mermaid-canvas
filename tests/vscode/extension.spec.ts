@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { Locator } from '@playwright/test';
 import { expect, test, type Workbench } from './fixtures.ts';
 
@@ -321,4 +322,14 @@ test.describe('表示言語が日本語', () => {
     await expect(diagram.locator('html')).toHaveAttribute('lang', 'ja');
     await expect(page.getByRole('button', { name: '図を横に開く' })).toBeVisible();
   });
+});
+
+// @verifies SPEC-ARCH-004
+test('ST-VSCODE-18 配るファイルに、同梱したライブラリのライセンスの文が入っている', () => {
+  const licenses = readFileSync('extension/dist/licenses.md', 'utf8');
+  const { dependencies } = JSON.parse(readFileSync('package.json', 'utf8'));
+  // コードの編集欄は、ブラウザ版だけが使う
+  const names = Object.keys(dependencies).filter((name) => !name.startsWith('@codemirror/'));
+  for (const name of [...names, 'd3-zoom', 'scheduler']) expect(licenses).toContain(name);
+  expect(licenses).toContain('Permission is hereby granted');
 });

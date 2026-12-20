@@ -23,7 +23,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 8 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
-| [ARCH Structure and development](#arch) | 2 | 3 | Implemented |
+| [ARCH Structure and development](#arch) | 3 | 5 | Implemented |
 
 <a id="view"></a>
 
@@ -357,3 +357,12 @@ Constraints that keep the code easy to change.
 | Reason |  | So that specifications nobody checks and tests with no purpose are noticed |  |
 | Specification | SPEC-ARCH-002 | Missing or inconsistent links are found and make the check fail |  |
 | Specification | SPEC-ARCH-003 | Requirements, design documents, test cases, the matrix and coverage can all be reached from one site |  |
+
+### REQ-ARCH-03 The extension can be distributed on the Marketplace
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-ARCH-03** | **The extension can be distributed on the Marketplace** | ✅ Implemented |
+| Reason |  | So that people can find and install it from VS Code without building it themselves |  |
+| Specification | SPEC-ARCH-004 | The extension is released under the MIT License, and the distributed file includes its license text and those of the libraries in it | Constraint |
+| Specification | SPEC-ARCH-005 | The listing has an icon, a screenshot, search keywords and a changelog for the current version | Constraint |

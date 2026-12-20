@@ -11,6 +11,8 @@ An editor for Mermaid diagrams that lets you work in the code and in the diagram
 - Export what you see to SVG or PNG, or check how Mermaid itself draws it
 - Your diagrams are never sent anywhere
 
+![Typing a line of code adds a box to the diagram. Renaming a box and drawing a line in the diagram update the code](docs/images/guide.gif)
+
 ## Supported diagrams
 
 | Diagram | Status |

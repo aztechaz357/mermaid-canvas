@@ -15,7 +15,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 |---|---|---|
 | Implemented specifications → tests | 95 | 95 |
 | Implemented specifications → code (constraints excluded) | 88 | 88 |
-| Tests → specifications | 169 | 169 |
+| Tests → specifications | 171 | 171 |
 | Planned specifications | 0 | — |
 
 ## 2. Requirement → specification → code → test
@@ -110,8 +110,8 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 |---|---|---|---|---|
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-001"></a>**SPEC-VSC-001** Opening a .mmd or .mermaid file also opens the diagram in the column to the right. The cursor stays in the code | [openBeside](../../src/vscode/extension.ts)<br>[openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-01](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-013"></a>**SPEC-VSC-013** The tab of the diagram is named Diagram Editor with the file name, so that it is not mistaken for the code | [](../../src/vscode/extension.ts) | [ST-VSCODE-17](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-21](../../tests/vscode/extension.spec.ts) | ✅ |
-| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-002"></a>**SPEC-VSC-002** When another file is selected, its code opens on the left and its diagram on the right | [openBeside](../../src/vscode/extension.ts)<br>[openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-09](../../tests/vscode/extension.spec.ts) | ✅ |
-| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-003"></a>**SPEC-VSC-003** There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram does not reopen by itself | [openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-07](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-10](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-002"></a>**SPEC-VSC-002** When another file or tab is selected, its code is on the left and its diagram on the right | [openBeside](../../src/vscode/extension.ts)<br>[openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-09](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-22](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-23](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-003"></a>**SPEC-VSC-003** There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again | [openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-07](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-10](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-22](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-004"></a>**SPEC-VSC-004** Changes to the code appear in the diagram | [viewEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-02](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-005"></a>**SPEC-VSC-005** Operating the diagram rewrites only the matching part of the code. Line endings do not change | [hostEnd](../../src/application/document-link.ts)<br>[positionOf](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-03](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-05](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-08](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-006"></a>**SPEC-VSC-006** Diagram operations can also be undone and redone one at a time from the diagram | [hostEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-04](../../tests/vscode/extension.spec.ts) | ✅ |
@@ -232,8 +232,8 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-EXPORT-008](#spec-export-008) |  |  |  | ●1 |  |  |  |  | ○2 |  |
 | [SPEC-VSC-001](#spec-vsc-001) |  |  |  |  | ●2 |  |  |  | ○1 |  |
 | [SPEC-VSC-013](#spec-vsc-013) |  |  |  |  | ●1 |  |  |  | ○2 |  |
-| [SPEC-VSC-002](#spec-vsc-002) |  |  |  |  | ●2 |  |  |  | ○1 |  |
-| [SPEC-VSC-003](#spec-vsc-003) |  |  |  |  | ●1 |  |  |  | ○2 |  |
+| [SPEC-VSC-002](#spec-vsc-002) |  |  |  |  | ●2 |  |  |  | ○3 |  |
+| [SPEC-VSC-003](#spec-vsc-003) |  |  |  |  | ●1 |  |  |  | ○3 |  |
 | [SPEC-VSC-004](#spec-vsc-004) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
 | [SPEC-VSC-005](#spec-vsc-005) |  | ●2 |  | ●1 |  |  |  |  | ○3 |  |
 | [SPEC-VSC-006](#spec-vsc-006) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |

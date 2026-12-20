@@ -228,8 +228,8 @@ Edit from both the code and the diagram inside VS Code.
 | Notes |  | Editing, saving and undoing in the code use the features of VS Code as they are. |  |
 | Specification | SPEC-VSC-001 | Opening a .mmd or .mermaid file also opens the diagram in the column to the right. The cursor stays in the code |  |
 | Specification | SPEC-VSC-013 | The tab of the diagram is named Diagram Editor with the file name, so that it is not mistaken for the code |  |
-| Specification | SPEC-VSC-002 | When another file is selected, its code opens on the left and its diagram on the right |  |
-| Specification | SPEC-VSC-003 | There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram does not reopen by itself |  |
+| Specification | SPEC-VSC-002 | When another file or tab is selected, its code is on the left and its diagram on the right |  |
+| Specification | SPEC-VSC-003 | There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again |  |
 | Specification | SPEC-VSC-004 | Changes to the code appear in the diagram |  |
 | Specification | SPEC-VSC-005 | Operating the diagram rewrites only the matching part of the code. Line endings do not change |  |
 | Specification | SPEC-VSC-006 | Diagram operations can also be undone and redone one at a time from the diagram |  |

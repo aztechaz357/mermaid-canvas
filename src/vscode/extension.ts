@@ -161,14 +161,43 @@ async function openBeside(
 }
 
 // @trace SPEC-VSC-001 SPEC-VSC-002 SPEC-VSC-003
-/** 利用者が開いたコードの右に、図も開く。図を閉じた後は、コードを開き直すまで開かない。 */
+/** 利用者が見ているコードの右に、図も出す。 */
 async function openDiagramOf(tab: vscode.Tab) {
   const content = contentOf(tab);
   if (content?.viewType !== CODE || !/\.(mmd|mermaid)$/i.test(content.uri.path)) return;
+  const { uri } = content;
+  // 利用者が図を同じ列に置いたなら、コードを隠さない
+  const isDiagram = (other: vscode.Tab) => {
+    const shown = contentOf(other);
+    return shown?.viewType === VIEW_TYPE && shown.uri.toString() === uri.toString();
+  };
+  if (tab.group.tabs.some(isDiagram)) return;
   // 過去の版など、書き換えられないものは、比べるために開くことが多い
   if (vscode.workspace.fs.isWritableFileSystem(content.uri.scheme) === false) return;
   const settings = vscode.workspace.getConfiguration('mermaidCanvas', content.uri);
   if (settings.get('openAutomatically')) await openBeside(content.uri, VIEW_TYPE, tab.group, true);
+}
+
+/**
+ * 列ごとの、前に出ているタブを覚え、替わったタブだけを返す関数を作る。
+ * タブの変化は、未保存の印が付いたときなどにも届くため。
+ */
+function frontWatcher() {
+  const fronts = () =>
+    new Map(
+      vscode.window.tabGroups.all.flatMap(({ viewColumn, activeTab }) => {
+        const content = activeTab && contentOf(activeTab);
+        if (!activeTab || !content) return [];
+        return [[`${viewColumn} ${content.viewType} ${content.uri}`, activeTab] as const];
+      }),
+    );
+  let known = fronts();
+  return () => {
+    const now = fronts();
+    const switched = [...now].filter(([key]) => !known.has(key)).map(([, tab]) => tab);
+    known = now;
+    return switched;
+  };
 }
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -183,10 +212,12 @@ export function activate(context: vscode.ExtensionContext): void {
   // 最初の .mmd を開いたときに動き始めるので、そのタブはすでに開いている
   const first = tabGroups.activeTabGroup.activeTab;
   if (first) void openDiagramOf(first);
+  const switchedTabs = frontWatcher();
   context.subscriptions.push(
     watchProblems(language),
     tabGroups.onDidChangeTabs(({ opened }) => {
-      for (const tab of opened) void openDiagramOf(tab);
+      // 図を閉じただけでは、コードのタブは替わらないので、開き直さない
+      for (const tab of new Set([...opened, ...switchedTabs()])) void openDiagramOf(tab);
     }),
     vscode.commands.registerCommand('mermaidCanvas.openDiagram', opener(VIEW_TYPE)),
     vscode.commands.registerCommand('mermaidCanvas.openCode', opener(CODE)),

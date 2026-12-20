@@ -7,6 +7,7 @@
 - The diagram looks much closer to Mermaid itself: the order of nodes, the routes of arrows and the colors are almost the same as where the code is pasted
 - Frames of subgraphs and nested states are shown, with the arrows connected to them
 - Frames follow their contents when a node is moved
+- Switching code tabs brings the diagram on the right along, and reopens it if it was closed
 - The tab of the diagram is now named "Diagram Editor: file name"
 
 ## 0.2.0

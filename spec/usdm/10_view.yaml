@@ -12,7 +12,7 @@ requirements:
   - id: REQ-VIEW-01
     text: 本文を変えると、図に反映されること
     reason: 書いた結果をその場で確かめ、間違いにすぐ気づけるようにするため
-    description: 対象はフローチャート。ほかの種類の図は扱わない。
+    description: 対象はフローチャート。状態遷移図は REQ-STATE-01 で扱い、ほかの種類の図は扱わない。
     status: implemented
     specs:
       - {

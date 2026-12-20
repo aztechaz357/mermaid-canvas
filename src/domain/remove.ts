@@ -157,9 +157,9 @@ function dropNeedless(
 }
 
 /** `style A,B` や `linkStyle 0,1` の並びから、消したものを除く。 */
-function rewriteTargets(
+export function rewriteTargets(
   source: string,
-  statement: Exclude<FlowStatement, Chain>,
+  statement: { readonly range: Range; readonly targets: Range },
   keep: (target: string) => string | null,
 ): TextEdit[] {
   const before = slice(source, statement.targets).split(/\s*,\s*/);

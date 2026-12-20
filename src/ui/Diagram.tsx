@@ -35,7 +35,13 @@ import type { GraphLayout, GraphSizes, Point, Size } from '../application/layout
 import { placeNodes, positionsOf } from '../application/placement.ts';
 import { middleOf, routePath } from '../application/route-path.ts';
 import { textLines } from '../application/text-lines.ts';
-import type { Direction, FlowGraph, NodeShape } from '../domain/graph.ts';
+import {
+  type Direction,
+  END_ID,
+  type FlowGraph,
+  type NodeShape,
+  START_ID,
+} from '../domain/graph.ts';
 import type { WritableShape } from '../domain/plan-edit.ts';
 import { isCovered, isTyping } from './diagram-keys.ts';
 import { LabelField } from './LabelField.tsx';
@@ -56,7 +62,10 @@ const SIDES: Readonly<Record<Direction, readonly [Position, Position]>> = {
   RL: [Position.Right, Position.Left],
 };
 
-const ADDABLE: readonly (readonly [WritableShape, string])[] = [
+/** 足せる形と、ボタンの文字、その説明。 */
+type Addable = readonly (readonly [WritableShape, string, string?])[];
+const STATES: Addable = [['rounded', '状態', '状態を足す']];
+const SHAPES: Addable = [
   ['rectangle', '四角'],
   ['rounded', '角丸'],
   ['diamond', 'ひし形'],
@@ -288,6 +297,16 @@ function Canvas({
     };
   }, [flow, selection]);
 
+  /** 状態遷移図で、開始や終了とつなげる状態を 1 つだけ選んでいれば、その ID。 */
+  const [first] = selection;
+  const onlyState =
+    graph.state &&
+    selection.length === 1 &&
+    graph.nodes.some((n) => n.id === first?.id && n.shape !== 'start' && n.shape !== 'end') &&
+    first?.kind === 'node'
+      ? first.id
+      : null;
+
   const select = (event: ReactMouseEvent, next: LabelTarget) => {
     if (!(event.ctrlKey || event.metaKey || event.shiftKey)) return setChosen([next]);
     const others = selection.filter((t) => t.kind !== next.kind || t.id !== next.id);
@@ -326,6 +345,8 @@ function Canvas({
         // しきい値を使うと、超えるまでに動かした分だけ、つかんだ場所からずれる
         nodeDragThreshold={0}
         onNodeDrag={(_event, { id, position }) => {
+          // 状態遷移図には位置を書けない。動かさずにおき、離したときに理由を出す
+          if (graph.state) return;
           if (dragging || isMoved(id, position)) setDragging({ id, to: position });
         }}
         onNodeDragStop={(_event, { id, position }) => {
@@ -350,11 +371,11 @@ function Canvas({
         fitViewOptions={fitOptions(28)}
       >
         <Panel ref={toolbar} position="top-left" className="toolbar">
-          {ADDABLE.map(([shape, name]) => (
+          {(graph.state ? STATES : SHAPES).map(([shape, name, title = `${name}のノードを足す`]) => (
             <button
               key={shape}
               type="button"
-              aria-label={`${name}のノードを足す`}
+              aria-label={title}
               onClick={() => {
                 const added = onAdd(shape);
                 if (added !== null) setTarget({ kind: 'node', id: added });
@@ -363,6 +384,16 @@ function Canvas({
               + {name}
             </button>
           ))}
+          {onlyState && (
+            <>
+              <button type="button" onClick={() => onConnect(START_ID, onlyState)}>
+                開始からつなぐ
+              </button>
+              <button type="button" onClick={() => onConnect(onlyState, END_ID)}>
+                終了へつなぐ
+              </button>
+            </>
+          )}
           {positions.size > 0 && (
             <button type="button" onClick={onResetPositions}>
               自動配置に戻す
@@ -394,7 +425,7 @@ function Canvas({
   );
 }
 
-// @trace SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
+// @trace SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
 export function Diagram(props: Props) {
   return (
     <ReactFlowProvider>

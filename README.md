@@ -17,7 +17,7 @@ An editor for Mermaid diagrams that lets you work in the code and in the diagram
 |---|---|
 | Flowchart (`flowchart`, `graph`) | ✅ Supported |
 | Data flow diagram (DFD) | ✅ Written as a flowchart ([example](#data-flow-diagrams)) |
-| State diagram (`stateDiagram-v2`) | 📝 Planned ([#36](https://github.com/aztechaz357/mermaid-canvas/issues/36)) |
+| State diagram (`stateDiagram-v2`) | ✅ Supported ([details](#state-diagram-syntax)) |
 | Sequence diagram (`sequenceDiagram`) | 📝 Planned ([#37](https://github.com/aztechaz357/mermaid-canvas/issues/37)) |
 | Class, ER, Gantt, pie, mindmap, timeline, Git graph, user journey, C4, Sankey, block and all other diagrams | ❌ Not supported |
 
@@ -36,6 +36,19 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Colors (`style`, `classDef`, `linkStyle`) | ❌ | ❌ Kept in the code |
 | Markdown and HTML labels | ⚠️ As plain text | ❌ Change them in the code |
 | Comments (`%%`) | — | Kept in the code |
+
+### State diagram syntax
+
+| Syntax | Shown in the diagram | Edited from the diagram |
+|---|---|---|
+| States `A`, `A : text`, `state "text" as A` | ✅ | ✅ |
+| Start and end `[*]` | ✅ | ✅ Select a state and use the buttons |
+| Transition `-->` and its text | ✅ | ✅ |
+| `<<choice>>`, `<<fork>>`, `<<join>>` | ✅ | ✅ Except adding one |
+| Nested states | ⚠️ The states inside, without the frame | ⚠️ The frame itself only in the code |
+| Notes | ❌ | ❌ Kept in the code |
+| Node positions | — | ❌ Mermaid has no syntax for them in state diagrams |
+| Colors (`style`, `classDef`, `class`) | ❌ | ❌ Kept in the code |
 
 When an edit cannot be written back safely, the editor refuses it and tells you why.
 

@@ -29,6 +29,7 @@
     "@dagrejs/dagre": "3.1.5",
     "@mermaid-js/core": "13.0.0",
     "@mermaid-js/diagram-flowchart": "13.0.0",
+    "@mermaid-js/diagram-state": "13.0.0",
     "@mermaid-js/mermaid-base": "13.0.0",
     "@xyflow/react": "13.1.0",
     "react": "19.3.1",

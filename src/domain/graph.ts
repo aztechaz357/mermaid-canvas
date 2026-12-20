@@ -5,8 +5,22 @@ export type Point = { readonly x: number; readonly y: number };
 
 export type Direction = 'TB' | 'BT' | 'LR' | 'RL';
 
-/** `other` は、読めるが GUI ではまだ扱わない形。 */
-export type NodeShape = 'rectangle' | 'rounded' | 'diamond' | 'circle' | 'cylinder' | 'other';
+export type NodeShape =
+  | 'rectangle'
+  | 'rounded'
+  | 'diamond'
+  | 'circle'
+  | 'cylinder'
+  /** 状態遷移図の `[*]` と、`<<fork>>`・`<<join>>` */
+  | 'start'
+  | 'end'
+  | 'bar'
+  /** 読めるが、GUI ではまだ扱わない形 */
+  | 'other';
+
+/** 状態遷移図の、いちばん外側の `[*]`。 */
+export const START_ID = 'root_start';
+export const END_ID = 'root_end';
 
 /** 本文にノードが現れた 1 か所。同じノードが何度も現れることがある。 */
 export type NodeMention = {
@@ -97,6 +111,38 @@ export type FlowStatement =
   /** `linkStyle 0,1 …`。`targets` は矢印の番号の並び */
   | { readonly kind: 'linkStyle'; readonly range: Range; readonly targets: Range };
 
+/** 状態遷移図の文。`parent` は直接入っている状態で、いちばん外側なら `null` */
+export type StateStatement =
+  | {
+      readonly kind: 'state';
+      readonly range: Range;
+      readonly parent: string | null;
+      readonly mention: ChainMention;
+      /** `A : 文字` などの、文字の部分 */
+      readonly description: Range | null;
+    }
+  | {
+      readonly kind: 'transition';
+      /** 矢印の文字を含む */
+      readonly range: Range;
+      readonly parent: string | null;
+      readonly edgeId: string;
+      readonly from: ChainMention;
+      readonly to: ChainMention;
+    }
+  | { readonly kind: 'note'; readonly range: Range; readonly target: string }
+  /** `class`・`style`・`click`。`targets` は状態の ID の並び */
+  | { readonly kind: 'reference'; readonly range: Range; readonly targets: Range };
+
+/** 状態遷移図だけにあるもの。 */
+export type StateDetails = {
+  /** 入れ子の中も含め、本文に現れた順 */
+  readonly statements: readonly StateStatement[];
+  /** 状態ごとの、入っている枠・色・メモ。書き換えても変わらないことを確かめるために使う */
+  readonly traits: Readonly<Record<string, string>>;
+  readonly hasNotes: boolean;
+};
+
 /** 本文から作る図のモデル。 */
 export type FlowGraph = {
   readonly direction: Direction;
@@ -105,6 +151,8 @@ export type FlowGraph = {
   readonly subgraphIds: readonly string[];
   /** サブグラフの中も含め、本文に現れた順 */
   readonly statements: readonly FlowStatement[];
+  /** 状態遷移図のときだけある。`statements` の代わりに使う */
+  readonly state?: StateDetails;
   /** 見出し（`flowchart TD`）を除く、いちばん外側の最後の文。なければ `null` */
   readonly lastStatement: Range | null;
   /** 見出しの範囲。見出しがなければ `null` */

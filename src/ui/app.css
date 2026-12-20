@@ -113,6 +113,22 @@ footer p {
   border-style: dashed;
 }
 
+.shape-start,
+.shape-bar {
+  border-radius: 2px;
+  background: #1f2430;
+}
+
+.shape-start,
+.shape-end {
+  border-radius: 50%;
+}
+
+.shape-end {
+  border: 1.5px solid #1f2430;
+  background: radial-gradient(circle closest-side, #1f2430 62%, #fff 66%);
+}
+
 .shape svg {
   position: absolute;
   inset: 0;

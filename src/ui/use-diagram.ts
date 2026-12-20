@@ -4,6 +4,7 @@ import { nextView, unsupportedNotes } from '../application/diagram-view.ts';
 import type { LayoutEngine } from '../application/layout-engine.ts';
 import { isCleanRemoval } from '../application/removal-check.ts';
 import type { SourceDocument } from '../application/source-document.ts';
+import { isExpectedStateEdit } from '../application/state-edit-check.ts';
 import {
   type EditPlan,
   type GraphOperation,
@@ -18,8 +19,6 @@ import { measureGraph } from './measure.ts';
 /** 入力がこの時間止まったら、図を作り直す。配置は 300 ノードで 0.2 秒ほどかかる。 */
 const UPDATE_DELAY_MS = 150;
 
-const NEW_LABEL = '新しいノード';
-
 function labelOperation({ kind, id }: LabelTarget, label: string): GraphOperation {
   return kind === 'node'
     ? { kind: 'renameLabel', nodeId: id, label }
@@ -33,7 +32,7 @@ type Options = {
   readonly initialSource: string;
 };
 
-// @trace SPEC-VIEW-004 SPEC-VIEW-011 SPEC-VIEW-012 SPEC-EDIT-012 SPEC-EDIT-013
+// @trace SPEC-VIEW-004 SPEC-VIEW-011 SPEC-VIEW-012 SPEC-EDIT-012 SPEC-EDIT-013 SPEC-STATE-006
 /** 本文から図を作り、図の操作を本文の書き換えにする。本文をどこで持つかによらない。 */
 export function useDiagram({ parser, layoutEngine, document, initialSource }: Options) {
   const [current, setCurrent] = useState(() => ({
@@ -80,13 +79,17 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
         return { ok: false, reason: '図から編集するには、先に本文の誤りを直してください' };
       }
       const result = planEdit(source, outcome.graph, op);
-      if (op.kind !== 'remove' || !result.ok) return result;
-      // 消す操作は書き換える所が多いので、ほかに影響がないことを、書き換えた本文で確かめる
+      const { graph } = outcome;
+      if (!result.ok || (op.kind !== 'remove' && !graph.state)) return result;
+      // 消す操作と状態遷移図の操作は、ほかに影響することがあるので、書き換えた本文を読み直して確かめる
       const after = parser.parse(applyEdits(source, result.edits));
-      if (!hasErrors(after) && isCleanRemoval(outcome.graph, after.graph, op)) return result;
+      const isExpected = graph.state
+        ? isExpectedStateEdit(graph, after.graph, op)
+        : op.kind === 'remove' && isCleanRemoval(graph, after.graph, op);
+      if (!hasErrors(after) && isExpected) return result;
       return {
         ok: false,
-        reason: 'この書き方のままでは安全に消せないので、コードで消してください',
+        reason: 'この書き方のままでは安全に書き換えられないので、コードで直してください',
       };
     },
     [parser, document],
@@ -144,7 +147,8 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
   );
   const onAdd = (shape: WritableShape): string | null => {
     const nodeId = newNodeId(document.getSource());
-    return run({ kind: 'addNode', nodeId, label: NEW_LABEL, shape }) ? nodeId : null;
+    const label = current.view.graph.state ? '新しい状態' : '新しいノード';
+    return run({ kind: 'addNode', nodeId, label, shape }) ? nodeId : null;
   };
 
   const { source, view } = current;

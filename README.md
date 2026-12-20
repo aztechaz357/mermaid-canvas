@@ -96,7 +96,7 @@ Open a `.mmd` file and the diagram appears on the right. The [extension guide](e
 
 ## Documents
 
-The documents are in Japanese. They are also published [as a site](https://aztechaz357.github.io/mermaid-canvas/), together with test coverage.
+The documents are also published [as a site](https://aztechaz357.github.io/mermaid-canvas/), together with test coverage. Every page has a link to its Japanese version.
 
 - [Requirements](spec/generated/requirements-spec.md)
 - [Specification](spec/generated/specification.md)

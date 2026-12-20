@@ -1,0 +1,304 @@
+<!-- spec/usdm/*.yaml と、コードの印から `just trace` で生成する。直接編集しない。 -->
+
+# トレーサビリティマトリクス — mermaid-canvas
+
+[English](traceability-matrix.md) | **日本語**
+
+要求から仕様、実装、テストまでのつながりを示す。抜けや食い違いがあると CI が失敗する。
+
+- つながりの原本: `spec/usdm/*.yaml` と、コードの `// @trace`（実装）・`// @verifies`（検証）の印
+- 関連文書: [要求仕様書（USDM）](requirements-spec.ja.md)、[テスト仕様書](test-spec.ja.md)
+
+## 1. 網羅の状況
+
+| 対象 | 件数 | つながりあり |
+|---|---|---|
+| 実装済みの仕様 → テスト | 86 | 86 |
+| 実装済みの仕様 → 実装（制約を除く） | 82 | 82 |
+| テスト → 仕様 | 156 | 156 |
+| 計画中の仕様 | 1 | — |
+
+## 2. 要求 → 仕様 → 実装 → テスト
+
+### VIEW — 図の表示
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-VIEW-01](requirements-spec.ja.md#view) | <a id="spec-view-001"></a>**SPEC-VIEW-001** ブラウザ版は、残っている下書きがなければ、例の本文とその図を表示する | [App](../../src/ui/App.tsx) | [ST-VIEW-01](../../tests/e2e/diagram.spec.ts) | ✅ |
+| [REQ-VIEW-01](requirements-spec.ja.md#view) | <a id="spec-view-002"></a>**SPEC-VIEW-002** 本文から、ノードと矢印と、それぞれの本文中の位置を読み取る | [mermaidParser](../../src/adapters/mermaid-parser.ts) | [IT-PARSE](../../src/adapters/mermaid-parser.test.ts) | ✅ |
+| [REQ-VIEW-01](requirements-spec.ja.md#view) | <a id="spec-view-003"></a>**SPEC-VIEW-003** ラベルは、Mermaid が図に出す文字として読む（文字参照と改行を含む） | [mermaidParser](../../src/adapters/mermaid-parser.ts) | [IT-PARSE](../../src/adapters/mermaid-parser.test.ts) | ✅ |
+| [REQ-VIEW-01](requirements-spec.ja.md#view) | <a id="spec-view-004"></a>**SPEC-VIEW-004** 入力が `update_delay`（150 ミリ秒）の間止まったら、図を作り直す | [useDiagram](../../src/ui/use-diagram.ts) | [ST-VIEW-02](../../tests/e2e/diagram.spec.ts) | ✅ |
+| [REQ-VIEW-01](requirements-spec.ja.md#view) | <a id="spec-view-005"></a>**SPEC-VIEW-005** 日本語入力の変換中は図を変えず、確定した後に変える | [CodeEditor](../../src/ui/CodeEditor.tsx) | [ST-VIEW-08](../../tests/e2e/diagram.spec.ts) | ✅ |
+| [REQ-VIEW-01](requirements-spec.ja.md#view) | <a id="spec-view-006"></a>**SPEC-VIEW-006** 本文で指定した向き（TB・TD・BT・LR・RL）に並べる | [INSET](../../src/adapters/dagre-layout.ts)<br>[mermaidParser](../../src/adapters/mermaid-parser.ts) | [IT-LAYOUT](../../src/adapters/dagre-layout.test.ts)<br>[IT-PARSE](../../src/adapters/mermaid-parser.test.ts)<br>[ST-VIEW-03](../../tests/e2e/diagram.spec.ts) | ✅ |
+| [REQ-VIEW-02](requirements-spec.ja.md#view) | <a id="spec-view-007"></a>**SPEC-VIEW-007** ノードを、重ならないように自動で配置する | [INSET](../../src/adapters/dagre-layout.ts) | [IT-LAYOUT](../../src/adapters/dagre-layout.test.ts) | ✅ |
+| [REQ-VIEW-02](requirements-spec.ja.md#view) | <a id="spec-view-015"></a>**SPEC-VIEW-015** 四角・角丸・ひし形・丸・円柱を、それぞれの形で描く。文字ははみ出さない | [cylinderPath](../../src/application/geometry.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [ST-EXPORT-07](../../tests/e2e/export.spec.ts)<br>[ST-VIEW-10](../../tests/e2e/diagram.spec.ts) | ✅ |
+| [REQ-VIEW-02](requirements-spec.ja.md#view) | <a id="spec-view-008"></a>**SPEC-VIEW-008** 矢印は角の丸い線で描き、文字は線の途中に置く | [routePath](../../src/application/route-path.ts)<br>[middleOf](../../src/application/route-path.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [UT-MIDDLE](../../src/application/route-path.test.ts)<br>[UT-PATH](../../src/application/route-path.test.ts) | ✅ |
+| [REQ-VIEW-02](requirements-spec.ja.md#view) | <a id="spec-view-009"></a>**SPEC-VIEW-009** ノードや矢印が増減したら、図の全体が見えるように収め直す | [Diagram](../../src/ui/Diagram.tsx) | [ST-VIEW-06](../../tests/e2e/diagram.spec.ts) | ✅ |
+| [REQ-VIEW-02](requirements-spec.ja.md#view) | <a id="spec-view-010"></a>**SPEC-VIEW-010** OS の配色が暗くても、図の背景を白くする | — | [ST-VIEW-09](../../tests/e2e/diagram.spec.ts) | ✅ |
+| [REQ-VIEW-03](requirements-spec.ja.md#view) | <a id="spec-view-011"></a>**SPEC-VIEW-011** 誤りがある間は、直近の正しい図を薄く表示する | [nextView](../../src/application/diagram-view.ts)<br>[useDiagram](../../src/ui/use-diagram.ts) | [ST-VIEW-04](../../tests/e2e/diagram.spec.ts)<br>[ST-VSCODE-02](../../tests/vscode/extension.spec.ts)<br>[UT-VIEW](../../src/application/diagram-view.test.ts) | ✅ |
+| [REQ-VIEW-03](requirements-spec.ja.md#view) | <a id="spec-view-012"></a>**SPEC-VIEW-012** 誤りの場所と理由を、画面の下に出す。ブラウザ版では本文に波線も引く | [mermaidParser](../../src/adapters/mermaid-parser.ts)<br>[CodeEditor](../../src/ui/CodeEditor.tsx)<br>[useDiagram](../../src/ui/use-diagram.ts) | [IT-PARSE](../../src/adapters/mermaid-parser.test.ts)<br>[ST-VIEW-04](../../tests/e2e/diagram.spec.ts) | ✅ |
+| [REQ-VIEW-03](requirements-spec.ja.md#view) | <a id="spec-view-013"></a>**SPEC-VIEW-013** まだ正確に表示できない要素（サブグラフ、ほかの形や線）があれば、知らせる | [unsupportedNotes](../../src/application/diagram-view.ts) | [ST-VIEW-05](../../tests/e2e/diagram.spec.ts)<br>[UT-NOTE](../../src/application/diagram-view.test.ts) | ✅ |
+| [REQ-VIEW-03](requirements-spec.ja.md#view) | <a id="spec-view-014"></a>**SPEC-VIEW-014** 表示と操作の間に、画面の内部の警告や例外を出さない | — | [ST-MOVE-10](../../tests/e2e/move.spec.ts)<br>[ST-VIEW-07](../../tests/e2e/diagram.spec.ts) | ✅ |
+
+### EDIT — 図からの編集
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | <a id="spec-edit-001"></a>**SPEC-EDIT-001** ノードをダブルクリックしてラベルを変えると、そのラベルの範囲だけを書き換える | [encodeLabel](../../src/domain/label.ts)<br>[planEdit](../../src/domain/plan-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-RENAME](../../src/adapters/rename-label.test.ts)<br>[ST-RENAME-01](../../tests/e2e/rename.spec.ts) | ✅ |
+| [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | <a id="spec-edit-002"></a>**SPEC-EDIT-002** Enter か欄の外のクリックで確定し、Shift+Enter で改行し、Escape で取りやめる | [LabelField](../../src/ui/LabelField.tsx) | [ST-EDGE-04](../../tests/e2e/edge-label.spec.ts)<br>[ST-RENAME-02](../../tests/e2e/rename.spec.ts)<br>[ST-RENAME-03](../../tests/e2e/rename.spec.ts)<br>[ST-RENAME-04](../../tests/e2e/rename.spec.ts) | ✅ |
+| [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | <a id="spec-edit-003"></a>**SPEC-EDIT-003** 日本語入力の変換中の Enter では、確定しない | [LabelField](../../src/ui/LabelField.tsx) | [ST-RENAME-05](../../tests/e2e/rename.spec.ts) | ✅ |
+| [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | <a id="spec-edit-004"></a>**SPEC-EDIT-004** 矢印をダブルクリックして、文字を足す・変える・消す | [planEdit](../../src/domain/plan-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-EDGE](../../src/adapters/relabel-edge.test.ts)<br>[ST-EDGE-01](../../tests/e2e/edge-label.spec.ts)<br>[ST-EDGE-02](../../tests/e2e/edge-label.spec.ts)<br>[ST-EDGE-03](../../tests/e2e/edge-label.spec.ts) | ✅ |
+| [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | <a id="spec-edit-005"></a>**SPEC-EDIT-005** 四角・角丸・ひし形・丸・円柱のノードを足し、続けてラベルを入力できる | [planEdit](../../src/domain/plan-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-ADD](../../src/adapters/add-connect.test.ts)<br>[IT-APPEND](../../src/adapters/add-connect.test.ts)<br>[ST-ADD-01](../../tests/e2e/add-connect.spec.ts) | ✅ |
+| [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | <a id="spec-edit-006"></a>**SPEC-EDIT-006** 足すノードの ID は、本文のどこにも現れないものにする | [newNodeId](../../src/domain/plan-edit.ts) | [IT-ID](../../src/adapters/add-connect.test.ts)<br>[ST-ADD-02](../../tests/e2e/add-connect.spec.ts) | ✅ |
+| [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | <a id="spec-edit-007"></a>**SPEC-EDIT-007** ノードの端から線を引き、別のノードの上で離すと矢印でつなぐ | [planEdit](../../src/domain/plan-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-APPEND](../../src/adapters/add-connect.test.ts)<br>[IT-CONNECT](../../src/adapters/add-connect.test.ts)<br>[ST-CONNECT-01](../../tests/e2e/add-connect.spec.ts)<br>[ST-CONNECT-02](../../tests/e2e/add-connect.spec.ts) | ✅ |
+| [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | <a id="spec-edit-008"></a>**SPEC-EDIT-008** 何もない場所や、引き始めたノードの上で離したときは、何もしない | [Diagram](../../src/ui/Diagram.tsx) | [ST-CONNECT-03](../../tests/e2e/add-connect.spec.ts) | ✅ |
+| [REQ-EDIT-01-03](requirements-spec.ja.md#edit) | <a id="spec-edit-009"></a>**SPEC-EDIT-009** 選んだノードと矢印を、Delete・Backspace・ボタンで消す。Ctrl か Shift を押しながら選ぶと、まとめて消せる | [Diagram](../../src/ui/Diagram.tsx) | [ST-DELETE-01](../../tests/e2e/delete.spec.ts)<br>[ST-DELETE-02](../../tests/e2e/delete.spec.ts)<br>[ST-DELETE-03](../../tests/e2e/delete.spec.ts)<br>[ST-DELETE-04](../../tests/e2e/delete.spec.ts)<br>[ST-DELETE-05](../../tests/e2e/delete.spec.ts) | ✅ |
+| [REQ-EDIT-01-03](requirements-spec.ja.md#edit) | <a id="spec-edit-010"></a>**SPEC-EDIT-010** ノードを消すと、つながる矢印と、それを指す書式なども消す。矢印を消しても、両端のノードは残す | [planRemoval](../../src/domain/remove.ts) | [IT-DELETE](../../src/adapters/remove.test.ts)<br>[ST-DELETE-01](../../tests/e2e/delete.spec.ts)<br>[ST-DELETE-02](../../tests/e2e/delete.spec.ts)<br>[ST-VSCODE-05](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-EDIT-01-03](requirements-spec.ja.md#edit) | <a id="spec-edit-011"></a>**SPEC-EDIT-011** 文字を入力している間の Delete と Backspace では、図から消さない | [isTyping](../../src/ui/diagram-keys.ts) | [ST-DELETE-06](../../tests/e2e/delete.spec.ts) | ✅ |
+| [REQ-EDIT-02](requirements-spec.ja.md#edit) | <a id="spec-edit-012"></a>**SPEC-EDIT-012** 本文に誤りがある間は、図からの編集を断り、理由を出す | [useDiagram](../../src/ui/use-diagram.ts) | [ST-ADD-03](../../tests/e2e/add-connect.spec.ts)<br>[ST-MOVE-09](../../tests/e2e/move.spec.ts)<br>[ST-RENAME-06](../../tests/e2e/rename.spec.ts) | ✅ |
+| [REQ-EDIT-02](requirements-spec.ja.md#edit) | <a id="spec-edit-013"></a>**SPEC-EDIT-013** 安全に書き換えられない書き方なら、断って理由を出す | [isCleanRemoval](../../src/application/removal-check.ts)<br>[planEdit](../../src/domain/plan-edit.ts)<br>[useDiagram](../../src/ui/use-diagram.ts) | [IT-EDGE](../../src/adapters/relabel-edge.test.ts)<br>[IT-RENAME](../../src/adapters/rename-label.test.ts)<br>[ST-DELETE-07](../../tests/e2e/delete.spec.ts)<br>[ST-EDGE-05](../../tests/e2e/edge-label.spec.ts)<br>[ST-RENAME-07](../../tests/e2e/rename.spec.ts) | ✅ |
+
+### MOVE — 配置の調整
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-MOVE-01](requirements-spec.ja.md#move) | <a id="spec-move-001"></a>**SPEC-MOVE-001** ノードをドラッグして離すと、その位置を本文に書く。ほかのノードは動かさない | [planEdit](../../src/domain/plan-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-MOVE](../../src/adapters/move-node.test.ts)<br>[ST-MOVE-01](../../tests/e2e/move.spec.ts)<br>[ST-MOVE-02](../../tests/e2e/move.spec.ts)<br>[ST-VSCODE-05](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-MOVE-01](requirements-spec.ja.md#move) | <a id="spec-move-002"></a>**SPEC-MOVE-002** 本文に位置が書かれたノードは、その位置に表示する | [mermaidParser](../../src/adapters/mermaid-parser.ts)<br>[placeNodes](../../src/application/placement.ts) | [IT-POS](../../src/adapters/move-node.test.ts)<br>[ST-MOVE-04](../../tests/e2e/move.spec.ts)<br>[UT-PLACE](../../src/application/placement.test.ts) | ✅ |
+| [REQ-MOVE-01](requirements-spec.ja.md#move) | <a id="spec-move-003"></a>**SPEC-MOVE-003** 動かしている間も、つながる矢印を付いてこさせる | [placeNodes](../../src/application/placement.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [ST-MOVE-03](../../tests/e2e/move.spec.ts)<br>[UT-PLACE](../../src/application/placement.test.ts) | ✅ |
+| [REQ-MOVE-01](requirements-spec.ja.md#move) | <a id="spec-move-004"></a>**SPEC-MOVE-004** `min_drag`（5 px）より短い移動では、位置を書かない | [Diagram](../../src/ui/Diagram.tsx) | [ST-MOVE-08](../../tests/e2e/move.spec.ts) | ✅ |
+| [REQ-MOVE-01](requirements-spec.ja.md#move) | <a id="spec-move-005"></a>**SPEC-MOVE-005** 決めた位置をすべて消して、自動の配置に戻せる | [planEdit](../../src/domain/plan-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-MOVE](../../src/adapters/move-node.test.ts)<br>[IT-RESET](../../src/adapters/move-node.test.ts)<br>[ST-MOVE-07](../../tests/e2e/move.spec.ts) | ✅ |
+| [REQ-MOVE-01](requirements-spec.ja.md#move) | <a id="spec-move-006"></a>**SPEC-MOVE-006** ラベルを変えても位置を残し、ノードを消すと位置も消す | [planRemoval](../../src/domain/remove.ts) | [IT-DELETE](../../src/adapters/remove.test.ts)<br>[ST-DELETE-08](../../tests/e2e/delete.spec.ts)<br>[ST-MOVE-05](../../tests/e2e/move.spec.ts) | ✅ |
+
+### HIST — 元に戻す
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-HIST-01](requirements-spec.ja.md#hist) | <a id="spec-hist-001"></a>**SPEC-HIST-001** コードの編集と図の操作を、行った順に 1 つずつ元に戻し、やり直す。どちらの側からでも同じ | [App](../../src/ui/App.tsx)<br>[CodeEditor](../../src/ui/CodeEditor.tsx) | [ST-CONNECT-04](../../tests/e2e/add-connect.spec.ts)<br>[ST-DELETE-03](../../tests/e2e/delete.spec.ts)<br>[ST-EDGE-02](../../tests/e2e/edge-label.spec.ts)<br>[ST-MOVE-06](../../tests/e2e/move.spec.ts)<br>[ST-RENAME-08](../../tests/e2e/rename.spec.ts)<br>[ST-UNDO-01](../../tests/e2e/undo.spec.ts)<br>[ST-UNDO-02](../../tests/e2e/undo.spec.ts)<br>[ST-UNDO-03](../../tests/e2e/undo.spec.ts)<br>[ST-UNDO-05](../../tests/e2e/undo.spec.ts) | ✅ |
+| [REQ-HIST-01](requirements-spec.ja.md#hist) | <a id="spec-hist-002"></a>**SPEC-HIST-002** 図の文字を編集している間は、その欄の中だけで戻す | [isTyping](../../src/ui/diagram-keys.ts) | [ST-UNDO-04](../../tests/e2e/undo.spec.ts) | ✅ |
+
+### FILE — ファイルと下書き
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-FILE-01](requirements-spec.ja.md#file) | <a id="spec-file-001"></a>**SPEC-FILE-001** ファイルを開いて上書き保存する。新しい図は、保存先を選んで保存する | [browserFiles](../../src/adapters/browser-files.ts)<br>[App](../../src/ui/App.tsx) | [ST-FILE-01](../../tests/e2e/files.spec.ts)<br>[ST-FILE-03](../../tests/e2e/files.spec.ts) | ✅ |
+| [REQ-FILE-01](requirements-spec.ja.md#file) | <a id="spec-file-002"></a>**SPEC-FILE-002** 触っていない行は、改行コードと BOM を含めて元と同じまま保存する | [toEditorText](../../src/application/line-endings.ts)<br>[restoreEndings](../../src/application/line-endings.ts) | [ST-FILE-02](../../tests/e2e/files.spec.ts)<br>[UT-EOL](../../src/application/line-endings.test.ts) | ✅ |
+| [REQ-FILE-01](requirements-spec.ja.md#file) | <a id="spec-file-003"></a>**SPEC-FILE-003** ファイルを直接扱えないブラウザでは、ダウンロードで保存する | [browserFiles](../../src/adapters/browser-files.ts) | [ST-FILE-09](../../tests/e2e/files.spec.ts) | ✅ |
+| [REQ-FILE-02](requirements-spec.ja.md#file) | <a id="spec-file-004"></a>**SPEC-FILE-004** 保存していない変更は、確かめてから捨てる | [App](../../src/ui/App.tsx) | [ST-FILE-04](../../tests/e2e/files.spec.ts)<br>[ST-FILE-05](../../tests/e2e/files.spec.ts) | ✅ |
+| [REQ-FILE-02](requirements-spec.ja.md#file) | <a id="spec-file-005"></a>**SPEC-FILE-005** 開いた後にほかで書き換えられたファイルは、確かめてから上書きする | [browserFiles](../../src/adapters/browser-files.ts)<br>[App](../../src/ui/App.tsx) | [ST-FILE-06](../../tests/e2e/files.spec.ts) | ✅ |
+| [REQ-FILE-02](requirements-spec.ja.md#file) | <a id="spec-file-006"></a>**SPEC-FILE-006** UTF-8 でないファイルは、壊さないように開くのを断る | [browserFiles](../../src/adapters/browser-files.ts) | [ST-FILE-07](../../tests/e2e/files.spec.ts) | ✅ |
+| [REQ-FILE-02](requirements-spec.ja.md#file) | <a id="spec-file-007"></a>**SPEC-FILE-007** 別のファイルを開いたら、前の図と履歴を残さない | [App](../../src/ui/App.tsx) | [ST-FILE-08](../../tests/e2e/files.spec.ts) | ✅ |
+| [REQ-FILE-02](requirements-spec.ja.md#file) | <a id="spec-file-008"></a>**SPEC-FILE-008** 書きかけの本文は、再読み込みしても残す。下書きが壊れていても起動する | [localDrafts](../../src/adapters/local-drafts.ts)<br>[App](../../src/ui/App.tsx) | [ST-DRAFT-01](../../tests/e2e/files.spec.ts)<br>[ST-DRAFT-02](../../tests/e2e/files.spec.ts) | ✅ |
+
+### EXPORT — 画像と、Mermaid での確認
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-EXPORT-01](requirements-spec.ja.md#export) | <a id="spec-export-001"></a>**SPEC-EXPORT-001** 今の本文の図を、見えている配置のまま SVG に書き出す。拡大や選択の状態は入れない | [toSvg](../../src/application/diagram-svg.ts)<br>[imageFileName](../../src/application/image-file.ts)<br>[download](../../src/ui/download.ts)<br>[useImages](../../src/ui/use-images.tsx) | [ST-EXPORT-01](../../tests/e2e/export.spec.ts)<br>[ST-EXPORT-03](../../tests/e2e/export.spec.ts)<br>[ST-EXPORT-04](../../tests/e2e/export.spec.ts)<br>[ST-EXPORT-06](../../tests/e2e/export.spec.ts)<br>[ST-EXPORT-07](../../tests/e2e/export.spec.ts)<br>[UT-IMAGE](../../src/application/image-file.test.ts)<br>[UT-SVG](../../src/application/diagram-svg.test.ts) | ✅ |
+| [REQ-EXPORT-01](requirements-spec.ja.md#export) | <a id="spec-export-002"></a>**SPEC-EXPORT-002** PNG は、SVG の `png_scale`（2 倍）の細かさで書き出す | [download](../../src/ui/download.ts)<br>[imageData](../../src/ui/image-data.ts) | [ST-EXPORT-02](../../tests/e2e/export.spec.ts) | ✅ |
+| [REQ-EXPORT-01](requirements-spec.ja.md#export) | <a id="spec-export-003"></a>**SPEC-EXPORT-003** 書き出せないときは、理由を出す | [useImages](../../src/ui/use-images.tsx) | [ST-EXPORT-05](../../tests/e2e/export.spec.ts)<br>[ST-VSCODE-14](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-EXPORT-02](requirements-spec.ja.md#export) | <a id="spec-export-004"></a>**SPEC-EXPORT-004** 今の本文を、本物の Mermaid で描いて表示する | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[Preview](../../src/ui/Preview.tsx) | [IT-RENDER](../../src/adapters/mermaid-renderer.test.ts)<br>[ST-PREVIEW-01](../../tests/e2e/preview.spec.ts) | ✅ |
+| [REQ-EXPORT-02](requirements-spec.ja.md#export) | <a id="spec-export-005"></a>**SPEC-EXPORT-005** その図を、SVG と PNG に書き出す | [imageFileName](../../src/application/image-file.ts)<br>[Preview](../../src/ui/Preview.tsx)<br>[download](../../src/ui/download.ts)<br>[imageData](../../src/ui/image-data.ts) | [ST-PREVIEW-02](../../tests/e2e/preview.spec.ts)<br>[UT-IMAGE](../../src/application/image-file.test.ts) | ✅ |
+| [REQ-EXPORT-02](requirements-spec.ja.md#export) | <a id="spec-export-006"></a>**SPEC-EXPORT-006** 動かした位置が反映されないときは、そのことを知らせる | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[Preview](../../src/ui/Preview.tsx) | [IT-RENDER](../../src/adapters/mermaid-renderer.test.ts)<br>[ST-PREVIEW-03](../../tests/e2e/preview.spec.ts) | ✅ |
+| [REQ-EXPORT-02](requirements-spec.ja.md#export) | <a id="spec-export-007"></a>**SPEC-EXPORT-007** 本文に誤りがあれば、開かずに理由を出す | [useImages](../../src/ui/use-images.tsx) | [ST-PREVIEW-04](../../tests/e2e/preview.spec.ts)<br>[ST-VSCODE-14](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-EXPORT-02](requirements-spec.ja.md#export) | <a id="spec-export-008"></a>**SPEC-EXPORT-008** 確認の画面を開いている間のキー操作は、後ろの図に効かせない | [isCovered](../../src/ui/diagram-keys.ts) | [ST-PREVIEW-05](../../tests/e2e/preview.spec.ts)<br>[ST-VSCODE-13](../../tests/vscode/extension.spec.ts) | ✅ |
+
+### VSC — VS Code の拡張機能
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-001"></a>**SPEC-VSC-001** .mmd か .mermaid を開くと、コードの右の列に図も開く。入力の位置はコードに残す | [openBeside](../../src/vscode/extension.ts)<br>[openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-01](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-002"></a>**SPEC-VSC-002** 別のファイルを選んだときも、コードは左、図は右の列に開く | [openBeside](../../src/vscode/extension.ts)<br>[openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-09](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-003"></a>**SPEC-VSC-003** 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、勝手に開き直さない | [openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-07](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-10](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-004"></a>**SPEC-VSC-004** コードを変えると、図に反映する | [viewEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-02](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-005"></a>**SPEC-VSC-005** 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [hostEnd](../../src/application/document-link.ts)<br>[positionOf](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-03](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-05](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-08](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-006"></a>**SPEC-VSC-006** 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [hostEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-04](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-007"></a>**SPEC-VSC-007** 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [hostEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-06](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-008"></a>**SPEC-VSC-008** 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [hostEnd](../../src/application/document-link.ts)<br>[viewEnd](../../src/application/document-link.ts) | [UT-LINK](../../src/application/document-link.test.ts) | ✅ |
+| [REQ-VSC-02](requirements-spec.ja.md#vsc) | <a id="spec-vsc-009"></a>**SPEC-VSC-009** 見えている配置のまま、SVG と PNG を選んだ場所に保存する | [imageFileName](../../src/application/image-file.ts)<br>[useImages](../../src/ui/use-images.tsx)<br>[saveImage](../../src/vscode/extension.ts) | [ST-VSCODE-11](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-12](../../tests/vscode/extension.spec.ts)<br>[UT-IMAGE](../../src/application/image-file.test.ts) | ✅ |
+| [REQ-VSC-02](requirements-spec.ja.md#vsc) | <a id="spec-vsc-010"></a>**SPEC-VSC-010** 本物の Mermaid で描いた図を表示し、SVG と PNG で保存する | [imageFileName](../../src/application/image-file.ts)<br>[useImages](../../src/ui/use-images.tsx)<br>[saveImage](../../src/vscode/extension.ts) | [ST-VSCODE-13](../../tests/vscode/extension.spec.ts)<br>[UT-IMAGE](../../src/application/image-file.test.ts) | ✅ |
+| [REQ-VSC-03](requirements-spec.ja.md#vsc) | <a id="spec-vsc-011"></a>**SPEC-VSC-011** 誤りのある場所に波線を引き、「問題」の一覧に理由を出す。直すか閉じると消す | — | — | 📝 計画 [#30](https://github.com/aztechaz357/mermaid-canvas/issues/30) |
+
+### STATE — 状態遷移図
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-STATE-01](requirements-spec.ja.md#state) | <a id="spec-state-001"></a>**SPEC-STATE-001** stateDiagram か stateDiagram-v2 で始まる本文から、状態と矢印と、矢印の文字を読み取る | [parseStateDiagram](../../src/adapters/state-parser.ts) | [IT-STREAD](../../src/adapters/state-diagram.test.ts)<br>[ST-STATE-01](../../tests/e2e/state.spec.ts)<br>[ST-VSCODE-15](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-STATE-01](requirements-spec.ja.md#state) | <a id="spec-state-002"></a>**SPEC-STATE-002** 開始・終了・分岐（choice）・分割と合流（fork・join）を、それぞれの形で表示する | [parseStateDiagram](../../src/adapters/state-parser.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-STREAD](../../src/adapters/state-diagram.test.ts)<br>[ST-STATE-01](../../tests/e2e/state.spec.ts)<br>[ST-STATE-06](../../tests/e2e/state.spec.ts) | ✅ |
+| [REQ-STATE-01](requirements-spec.ja.md#state) | <a id="spec-state-003"></a>**SPEC-STATE-003** 図から状態を足し、つなぎ、状態と矢印の文字を変えられる | [encodeStateLabel](../../src/domain/label.ts)<br>[planStateEdit](../../src/domain/state-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-STEDIT](../../src/adapters/state-diagram.test.ts)<br>[ST-STATE-02](../../tests/e2e/state.spec.ts)<br>[ST-STATE-04](../../tests/e2e/state.spec.ts)<br>[ST-VSCODE-15](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-STATE-01](requirements-spec.ja.md#state) | <a id="spec-state-004"></a>**SPEC-STATE-004** 選んだ状態を、ボタンで開始と終了につなげる | [planStateEdit](../../src/domain/state-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [ST-STATE-03](../../tests/e2e/state.spec.ts) | ✅ |
+| [REQ-STATE-01](requirements-spec.ja.md#state) | <a id="spec-state-005"></a>**SPEC-STATE-005** 状態を消すと、つながる矢印とメモも消す。矢印を消しても、両端の状態は残す | [planStateEdit](../../src/domain/state-edit.ts) | [IT-STDELETE](../../src/adapters/state-diagram.test.ts)<br>[ST-STATE-04](../../tests/e2e/state.spec.ts) | ✅ |
+| [REQ-STATE-01](requirements-spec.ja.md#state) | <a id="spec-state-008"></a>**SPEC-STATE-008** 本物の Mermaid で描いて確かめられる | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts) | [ST-STATE-06](../../tests/e2e/state.spec.ts) | ✅ |
+| [REQ-STATE-02](requirements-spec.ja.md#state) | <a id="spec-state-006"></a>**SPEC-STATE-006** 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [isExpectedStateEdit](../../src/application/state-edit-check.ts)<br>[planStateEdit](../../src/domain/state-edit.ts)<br>[useDiagram](../../src/ui/use-diagram.ts) | [IT-STANY](../../src/adapters/state-diagram.test.ts)<br>[IT-STDELETE](../../src/adapters/state-diagram.test.ts)<br>[IT-STEDIT](../../src/adapters/state-diagram.test.ts)<br>[ST-STATE-05](../../tests/e2e/state.spec.ts) | ✅ |
+| [REQ-STATE-02](requirements-spec.ja.md#state) | <a id="spec-state-007"></a>**SPEC-STATE-007** 入れ子の枠とメモなど、まだ表示できないものがあれば知らせる | [unsupportedNotes](../../src/application/diagram-view.ts) | [ST-STATE-05](../../tests/e2e/state.spec.ts) | ✅ |
+
+### SEQ — シーケンス図
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-SEQ-01](requirements-spec.ja.md#seq) | <a id="spec-seq-001"></a>**SPEC-SEQ-001** sequenceDiagram で始まる本文から、参加者とメッセージを、枠の中も含めて本文の順に読み取る | [parseSequenceDiagram](../../src/adapters/sequence-parser.ts) | [IT-SQREAD](../../src/adapters/sequence-diagram.test.ts)<br>[ST-SEQ-01](../../tests/e2e/sequence.spec.ts)<br>[ST-VSCODE-16](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-SEQ-01](requirements-spec.ja.md#seq) | <a id="spec-seq-002"></a>**SPEC-SEQ-002** 参加者を左から、メッセージを上から順に、文字が重ならないように並べて表示する | [actorPath](../../src/application/geometry.ts)<br>[layoutSequence](../../src/application/sequence-layout.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-SQREAD](../../src/adapters/sequence-diagram.test.ts)<br>[ST-SEQ-01](../../tests/e2e/sequence.spec.ts)<br>[ST-SEQ-06](../../tests/e2e/sequence.spec.ts)<br>[UT-SQLAYOUT](../../src/application/sequence-layout.test.ts) | ✅ |
+| [REQ-SEQ-01](requirements-spec.ja.md#seq) | <a id="spec-seq-003"></a>**SPEC-SEQ-003** 図から参加者とメッセージを足し、名前と文字を変えられる | [encodeSequenceLabel](../../src/domain/label.ts)<br>[planSequenceEdit](../../src/domain/sequence-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-SQEDIT](../../src/adapters/sequence-diagram.test.ts)<br>[ST-SEQ-02](../../tests/e2e/sequence.spec.ts)<br>[ST-SEQ-04](../../tests/e2e/sequence.spec.ts)<br>[ST-VSCODE-16](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-SEQ-01](requirements-spec.ja.md#seq) | <a id="spec-seq-004"></a>**SPEC-SEQ-004** 図からメッセージの上下の順番と、参加者の左右の順番を変えられる | [planSequenceEdit](../../src/domain/sequence-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-SQMOVE](../../src/adapters/sequence-diagram.test.ts)<br>[ST-SEQ-03](../../tests/e2e/sequence.spec.ts) | ✅ |
+| [REQ-SEQ-01](requirements-spec.ja.md#seq) | <a id="spec-seq-005"></a>**SPEC-SEQ-005** 参加者を消すと、そのメッセージも消す。メッセージを消しても、参加者とその並びは残す | [planSequenceEdit](../../src/domain/sequence-edit.ts) | [IT-SQDELETE](../../src/adapters/sequence-diagram.test.ts)<br>[ST-SEQ-04](../../tests/e2e/sequence.spec.ts) | ✅ |
+| [REQ-SEQ-01](requirements-spec.ja.md#seq) | <a id="spec-seq-008"></a>**SPEC-SEQ-008** 本物の Mermaid で描いて確かめられる | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts) | [ST-SEQ-06](../../tests/e2e/sequence.spec.ts) | ✅ |
+| [REQ-SEQ-02](requirements-spec.ja.md#seq) | <a id="spec-seq-006"></a>**SPEC-SEQ-006** 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [isExpectedSequenceEdit](../../src/application/sequence-edit-check.ts)<br>[planSequenceEdit](../../src/domain/sequence-edit.ts)<br>[useDiagram](../../src/ui/use-diagram.ts) | [IT-SQANY](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQDELETE](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQEDIT](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQMOVE](../../src/adapters/sequence-diagram.test.ts)<br>[ST-SEQ-05](../../tests/e2e/sequence.spec.ts) | ✅ |
+| [REQ-SEQ-02](requirements-spec.ja.md#seq) | <a id="spec-seq-007"></a>**SPEC-SEQ-007** loop などの枠とメモなど、まだ表示できないものがあれば知らせる | [unsupportedNotes](../../src/application/diagram-view.ts) | [ST-SEQ-05](../../tests/e2e/sequence.spec.ts) | ✅ |
+
+### LANG — 表示する言語
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-LANG-01](requirements-spec.ja.md#lang) | <a id="spec-lang-001"></a>**SPEC-LANG-001** 表示言語が日本語なら日本語、それ以外なら英語で、ボタン・知らせ・足す文字を出す。VS Code では VS Code の、ブラウザ版ではブラウザの言語に合わせる | [languageOf](../../src/domain/text.ts)<br>[useSay](../../src/ui/language.ts) | [ST-LANG-01](../../tests/e2e/language.spec.ts)<br>[ST-LANG-02](../../tests/e2e/language.spec.ts)<br>[ST-LANG-03](../../tests/e2e/language.spec.ts)<br>[ST-VSCODE-17](../../tests/vscode/extension.spec.ts)<br>[UT-LANG](../../src/domain/text.test.ts) | ✅ |
+| [REQ-LANG-01](requirements-spec.ja.md#lang) | <a id="spec-lang-002"></a>**SPEC-LANG-002** 読み上げと、吹き出しの文字も、同じ言語で出す | [useSay](../../src/ui/language.ts) | [ST-LANG-01](../../tests/e2e/language.spec.ts) | ✅ |
+| [REQ-LANG-01](requirements-spec.ja.md#lang) | <a id="spec-lang-003"></a>**SPEC-LANG-003** 画面に出す文字の片方の言語を書き忘れたら、検査を失敗させる | [text](../../src/domain/text.ts) | [SA-TEXT](../../tests/static/texts.test.ts) | ✅ |
+| [REQ-LANG-02](requirements-spec.ja.md#lang) | <a id="spec-lang-004"></a>**SPEC-LANG-004** 文書のサイトは英語で開き、どのページにも、もう一方の言語の同じページへのリンクがある | [layout](../../spec/tools/pages.ts) | [UT-PAGELANG](../../tests/trace/pages.test.ts) | ✅ |
+| [REQ-LANG-02](requirements-spec.ja.md#lang) | <a id="spec-lang-005"></a>**SPEC-LANG-005** 要求・仕様・テストの名前と、手で書く文書の、片方の言語が欠けていたら、つながりの検査を失敗させる | [findMissingWords](../../spec/tools/languages.ts)<br>[translateTests](../../spec/tools/languages.ts)<br>[findShapeDifference](../../spec/tools/languages.ts) | [UT-WORDS](../../tests/trace/languages.test.ts) | ✅ |
+
+### ARCH — 構造と開発
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-ARCH-01](requirements-spec.ja.md#arch) | <a id="spec-arch-001"></a>**SPEC-ARCH-001** 層の依存は、設計書 6.2 の向きだけにする | — | [SA-LAYER](../../tests/static/layers.test.ts) | ✅ |
+| [REQ-ARCH-02](requirements-spec.ja.md#arch) | <a id="spec-arch-002"></a>**SPEC-ARCH-002** つながりの抜けと食い違いを見つけたら、失敗させる | [findProblems](../../spec/tools/trace.ts) | [UT-DOC](../../tests/trace/documents.test.ts)<br>[UT-TRACE](../../tests/trace/trace.test.ts) | ✅ |
+| [REQ-ARCH-02](requirements-spec.ja.md#arch) | <a id="spec-arch-003"></a>**SPEC-ARCH-003** 要求仕様書・設計書・テスト仕様書・マトリクス・カバレッジを、1 つのサイトからたどれる | [renderPage](../../spec/tools/pages.ts) | [UT-PAGE](../../tests/trace/pages.test.ts) | ✅ |
+
+## 3. 仕様 × モジュール（XDDP 形式）
+
+●は実装、○はテスト。数字は、印の付いた宣言とテストの ID の数。仕様を変えるときは行を横に見て影響するモジュールを、モジュールを変えるときは列を縦に見て確かめ直す仕様を探す。
+
+| 仕様 | domain | application | adapters | ui | vscode | spec | UT | IT | ST | SA |
+|---|---|---|---|---|---|---|---|---|---|---|
+| [SPEC-VIEW-001](#spec-view-001) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-VIEW-002](#spec-view-002) |  |  | ●1 |  |  |  |  | ○1 |  |  |
+| [SPEC-VIEW-003](#spec-view-003) |  |  | ●1 |  |  |  |  | ○1 |  |  |
+| [SPEC-VIEW-004](#spec-view-004) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-VIEW-005](#spec-view-005) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-VIEW-006](#spec-view-006) |  |  | ●2 |  |  |  |  | ○2 | ○1 |  |
+| [SPEC-VIEW-007](#spec-view-007) |  |  | ●1 |  |  |  |  | ○1 |  |  |
+| [SPEC-VIEW-015](#spec-view-015) |  | ●1 |  | ●1 |  |  |  |  | ○2 |  |
+| [SPEC-VIEW-008](#spec-view-008) |  | ●2 |  | ●1 |  |  | ○2 |  |  |  |
+| [SPEC-VIEW-009](#spec-view-009) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-VIEW-010](#spec-view-010) |  |  |  |  |  |  |  |  | ○1 |  |
+| [SPEC-VIEW-011](#spec-view-011) |  | ●1 |  | ●1 |  |  | ○1 |  | ○2 |  |
+| [SPEC-VIEW-012](#spec-view-012) |  |  | ●1 | ●2 |  |  |  | ○1 | ○1 |  |
+| [SPEC-VIEW-013](#spec-view-013) |  | ●1 |  |  |  |  | ○1 |  | ○1 |  |
+| [SPEC-VIEW-014](#spec-view-014) |  |  |  |  |  |  |  |  | ○2 |  |
+| [SPEC-EDIT-001](#spec-edit-001) | ●2 |  |  | ●1 |  |  |  | ○1 | ○1 |  |
+| [SPEC-EDIT-002](#spec-edit-002) |  |  |  | ●1 |  |  |  |  | ○4 |  |
+| [SPEC-EDIT-003](#spec-edit-003) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-EDIT-004](#spec-edit-004) | ●1 |  |  | ●1 |  |  |  | ○1 | ○3 |  |
+| [SPEC-EDIT-005](#spec-edit-005) | ●1 |  |  | ●1 |  |  |  | ○2 | ○1 |  |
+| [SPEC-EDIT-006](#spec-edit-006) | ●1 |  |  |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-EDIT-007](#spec-edit-007) | ●1 |  |  | ●1 |  |  |  | ○2 | ○2 |  |
+| [SPEC-EDIT-008](#spec-edit-008) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-EDIT-009](#spec-edit-009) |  |  |  | ●1 |  |  |  |  | ○5 |  |
+| [SPEC-EDIT-010](#spec-edit-010) | ●1 |  |  |  |  |  |  | ○1 | ○3 |  |
+| [SPEC-EDIT-011](#spec-edit-011) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-EDIT-012](#spec-edit-012) |  |  |  | ●1 |  |  |  |  | ○3 |  |
+| [SPEC-EDIT-013](#spec-edit-013) | ●1 | ●1 |  | ●1 |  |  |  | ○2 | ○3 |  |
+| [SPEC-MOVE-001](#spec-move-001) | ●1 |  |  | ●1 |  |  |  | ○1 | ○3 |  |
+| [SPEC-MOVE-002](#spec-move-002) |  | ●1 | ●1 |  |  |  | ○1 | ○1 | ○1 |  |
+| [SPEC-MOVE-003](#spec-move-003) |  | ●1 |  | ●1 |  |  | ○1 |  | ○1 |  |
+| [SPEC-MOVE-004](#spec-move-004) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-MOVE-005](#spec-move-005) | ●1 |  |  | ●1 |  |  |  | ○2 | ○1 |  |
+| [SPEC-MOVE-006](#spec-move-006) | ●1 |  |  |  |  |  |  | ○1 | ○2 |  |
+| [SPEC-HIST-001](#spec-hist-001) |  |  |  | ●2 |  |  |  |  | ○9 |  |
+| [SPEC-HIST-002](#spec-hist-002) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-FILE-001](#spec-file-001) |  |  | ●1 | ●1 |  |  |  |  | ○2 |  |
+| [SPEC-FILE-002](#spec-file-002) |  | ●2 |  |  |  |  | ○1 |  | ○1 |  |
+| [SPEC-FILE-003](#spec-file-003) |  |  | ●1 |  |  |  |  |  | ○1 |  |
+| [SPEC-FILE-004](#spec-file-004) |  |  |  | ●1 |  |  |  |  | ○2 |  |
+| [SPEC-FILE-005](#spec-file-005) |  |  | ●1 | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-FILE-006](#spec-file-006) |  |  | ●1 |  |  |  |  |  | ○1 |  |
+| [SPEC-FILE-007](#spec-file-007) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-FILE-008](#spec-file-008) |  |  | ●1 | ●1 |  |  |  |  | ○2 |  |
+| [SPEC-EXPORT-001](#spec-export-001) |  | ●2 |  | ●2 |  |  | ○2 |  | ○5 |  |
+| [SPEC-EXPORT-002](#spec-export-002) |  |  |  | ●2 |  |  |  |  | ○1 |  |
+| [SPEC-EXPORT-003](#spec-export-003) |  |  |  | ●1 |  |  |  |  | ○2 |  |
+| [SPEC-EXPORT-004](#spec-export-004) |  |  | ●1 | ●1 |  |  |  | ○1 | ○1 |  |
+| [SPEC-EXPORT-005](#spec-export-005) |  | ●1 |  | ●3 |  |  | ○1 |  | ○1 |  |
+| [SPEC-EXPORT-006](#spec-export-006) |  |  | ●1 | ●1 |  |  |  | ○1 | ○1 |  |
+| [SPEC-EXPORT-007](#spec-export-007) |  |  |  | ●1 |  |  |  |  | ○2 |  |
+| [SPEC-EXPORT-008](#spec-export-008) |  |  |  | ●1 |  |  |  |  | ○2 |  |
+| [SPEC-VSC-001](#spec-vsc-001) |  |  |  |  | ●2 |  |  |  | ○1 |  |
+| [SPEC-VSC-002](#spec-vsc-002) |  |  |  |  | ●2 |  |  |  | ○1 |  |
+| [SPEC-VSC-003](#spec-vsc-003) |  |  |  |  | ●1 |  |  |  | ○2 |  |
+| [SPEC-VSC-004](#spec-vsc-004) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-VSC-005](#spec-vsc-005) |  | ●2 |  | ●1 |  |  |  |  | ○3 |  |
+| [SPEC-VSC-006](#spec-vsc-006) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-VSC-007](#spec-vsc-007) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-VSC-008](#spec-vsc-008) |  | ●2 |  |  |  |  | ○1 |  |  |  |
+| [SPEC-VSC-009](#spec-vsc-009) |  | ●1 |  | ●1 | ●1 |  | ○1 |  | ○2 |  |
+| [SPEC-VSC-010](#spec-vsc-010) |  | ●1 |  | ●1 | ●1 |  | ○1 |  | ○1 |  |
+| [SPEC-STATE-001](#spec-state-001) |  |  | ●1 |  |  |  |  | ○1 | ○2 |  |
+| [SPEC-STATE-002](#spec-state-002) |  |  | ●1 | ●1 |  |  |  | ○1 | ○2 |  |
+| [SPEC-STATE-003](#spec-state-003) | ●2 |  |  | ●1 |  |  |  | ○1 | ○3 |  |
+| [SPEC-STATE-004](#spec-state-004) | ●1 |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-STATE-005](#spec-state-005) | ●1 |  |  |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-STATE-008](#spec-state-008) |  |  | ●1 |  |  |  |  |  | ○1 |  |
+| [SPEC-STATE-006](#spec-state-006) | ●1 | ●1 |  | ●1 |  |  |  | ○3 | ○1 |  |
+| [SPEC-STATE-007](#spec-state-007) |  | ●1 |  |  |  |  |  |  | ○1 |  |
+| [SPEC-SEQ-001](#spec-seq-001) |  |  | ●1 |  |  |  |  | ○1 | ○2 |  |
+| [SPEC-SEQ-002](#spec-seq-002) |  | ●2 |  | ●1 |  |  | ○1 | ○1 | ○2 |  |
+| [SPEC-SEQ-003](#spec-seq-003) | ●2 |  |  | ●1 |  |  |  | ○1 | ○3 |  |
+| [SPEC-SEQ-004](#spec-seq-004) | ●1 |  |  | ●1 |  |  |  | ○1 | ○1 |  |
+| [SPEC-SEQ-005](#spec-seq-005) | ●1 |  |  |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-SEQ-008](#spec-seq-008) |  |  | ●1 |  |  |  |  |  | ○1 |  |
+| [SPEC-SEQ-006](#spec-seq-006) | ●1 | ●1 |  | ●1 |  |  |  | ○4 | ○1 |  |
+| [SPEC-SEQ-007](#spec-seq-007) |  | ●1 |  |  |  |  |  |  | ○1 |  |
+| [SPEC-LANG-001](#spec-lang-001) | ●1 |  |  | ●1 |  |  | ○1 |  | ○4 |  |
+| [SPEC-LANG-002](#spec-lang-002) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-LANG-003](#spec-lang-003) | ●1 |  |  |  |  |  |  |  |  | ○1 |
+| [SPEC-LANG-004](#spec-lang-004) |  |  |  |  |  | ●1 | ○1 |  |  |  |
+| [SPEC-LANG-005](#spec-lang-005) |  |  |  |  |  | ●3 | ○1 |  |  |  |
+| [SPEC-ARCH-001](#spec-arch-001) |  |  |  |  |  |  |  |  |  | ○1 |
+| [SPEC-ARCH-002](#spec-arch-002) |  |  |  |  |  | ●1 | ○2 |  |  |  |
+| [SPEC-ARCH-003](#spec-arch-003) |  |  |  |  |  | ●1 | ○1 |  |  |  |
+
+## 4. 実装 → 仕様
+
+コードを変えるときに、どの仕様に影響するかを調べるための逆引き。
+
+| ファイル | 仕様 |
+|---|---|
+| [spec/tools/languages.ts](../../spec/tools/languages.ts) | [SPEC-LANG-005](#spec-lang-005) |
+| [spec/tools/pages.ts](../../spec/tools/pages.ts) | [SPEC-ARCH-003](#spec-arch-003)、[SPEC-LANG-004](#spec-lang-004) |
+| [spec/tools/trace.ts](../../spec/tools/trace.ts) | [SPEC-ARCH-002](#spec-arch-002) |
+| [src/adapters/browser-files.ts](../../src/adapters/browser-files.ts) | [SPEC-FILE-001](#spec-file-001)、[SPEC-FILE-003](#spec-file-003)、[SPEC-FILE-005](#spec-file-005)、[SPEC-FILE-006](#spec-file-006) |
+| [src/adapters/dagre-layout.ts](../../src/adapters/dagre-layout.ts) | [SPEC-VIEW-006](#spec-view-006)、[SPEC-VIEW-007](#spec-view-007) |
+| [src/adapters/local-drafts.ts](../../src/adapters/local-drafts.ts) | [SPEC-FILE-008](#spec-file-008) |
+| [src/adapters/mermaid-parser.ts](../../src/adapters/mermaid-parser.ts) | [SPEC-MOVE-002](#spec-move-002)、[SPEC-VIEW-002](#spec-view-002)、[SPEC-VIEW-003](#spec-view-003)、[SPEC-VIEW-006](#spec-view-006)、[SPEC-VIEW-012](#spec-view-012) |
+| [src/adapters/mermaid-renderer.ts](../../src/adapters/mermaid-renderer.ts) | [SPEC-EXPORT-004](#spec-export-004)、[SPEC-EXPORT-006](#spec-export-006)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-STATE-008](#spec-state-008) |
+| [src/adapters/sequence-parser.ts](../../src/adapters/sequence-parser.ts) | [SPEC-SEQ-001](#spec-seq-001) |
+| [src/adapters/state-parser.ts](../../src/adapters/state-parser.ts) | [SPEC-STATE-001](#spec-state-001)、[SPEC-STATE-002](#spec-state-002) |
+| [src/application/diagram-svg.ts](../../src/application/diagram-svg.ts) | [SPEC-EXPORT-001](#spec-export-001) |
+| [src/application/diagram-view.ts](../../src/application/diagram-view.ts) | [SPEC-SEQ-007](#spec-seq-007)、[SPEC-STATE-007](#spec-state-007)、[SPEC-VIEW-011](#spec-view-011)、[SPEC-VIEW-013](#spec-view-013) |
+| [src/application/document-link.ts](../../src/application/document-link.ts) | [SPEC-VSC-004](#spec-vsc-004)、[SPEC-VSC-005](#spec-vsc-005)、[SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-007](#spec-vsc-007)、[SPEC-VSC-008](#spec-vsc-008) |
+| [src/application/geometry.ts](../../src/application/geometry.ts) | [SPEC-SEQ-002](#spec-seq-002)、[SPEC-VIEW-015](#spec-view-015) |
+| [src/application/image-file.ts](../../src/application/image-file.ts) | [SPEC-EXPORT-001](#spec-export-001)、[SPEC-EXPORT-005](#spec-export-005)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010) |
+| [src/application/line-endings.ts](../../src/application/line-endings.ts) | [SPEC-FILE-002](#spec-file-002) |
+| [src/application/placement.ts](../../src/application/placement.ts) | [SPEC-MOVE-002](#spec-move-002)、[SPEC-MOVE-003](#spec-move-003) |
+| [src/application/removal-check.ts](../../src/application/removal-check.ts) | [SPEC-EDIT-013](#spec-edit-013) |
+| [src/application/route-path.ts](../../src/application/route-path.ts) | [SPEC-VIEW-008](#spec-view-008) |
+| [src/application/sequence-edit-check.ts](../../src/application/sequence-edit-check.ts) | [SPEC-SEQ-006](#spec-seq-006) |
+| [src/application/sequence-layout.ts](../../src/application/sequence-layout.ts) | [SPEC-SEQ-002](#spec-seq-002) |
+| [src/application/state-edit-check.ts](../../src/application/state-edit-check.ts) | [SPEC-STATE-006](#spec-state-006) |
+| [src/domain/label.ts](../../src/domain/label.ts) | [SPEC-EDIT-001](#spec-edit-001)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-STATE-003](#spec-state-003) |
+| [src/domain/plan-edit.ts](../../src/domain/plan-edit.ts) | [SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-004](#spec-edit-004)、[SPEC-EDIT-005](#spec-edit-005)、[SPEC-EDIT-006](#spec-edit-006)、[SPEC-EDIT-007](#spec-edit-007)、[SPEC-EDIT-013](#spec-edit-013)、[SPEC-MOVE-001](#spec-move-001)、[SPEC-MOVE-005](#spec-move-005) |
+| [src/domain/remove.ts](../../src/domain/remove.ts) | [SPEC-EDIT-010](#spec-edit-010)、[SPEC-MOVE-006](#spec-move-006) |
+| [src/domain/sequence-edit.ts](../../src/domain/sequence-edit.ts) | [SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-SEQ-005](#spec-seq-005)、[SPEC-SEQ-006](#spec-seq-006) |
+| [src/domain/state-edit.ts](../../src/domain/state-edit.ts) | [SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-004](#spec-state-004)、[SPEC-STATE-005](#spec-state-005)、[SPEC-STATE-006](#spec-state-006) |
+| [src/domain/text.ts](../../src/domain/text.ts) | [SPEC-LANG-001](#spec-lang-001)、[SPEC-LANG-003](#spec-lang-003) |
+| [src/ui/App.tsx](../../src/ui/App.tsx) | [SPEC-FILE-001](#spec-file-001)、[SPEC-FILE-004](#spec-file-004)、[SPEC-FILE-005](#spec-file-005)、[SPEC-FILE-007](#spec-file-007)、[SPEC-FILE-008](#spec-file-008)、[SPEC-HIST-001](#spec-hist-001)、[SPEC-VIEW-001](#spec-view-001) |
+| [src/ui/CodeEditor.tsx](../../src/ui/CodeEditor.tsx) | [SPEC-HIST-001](#spec-hist-001)、[SPEC-VIEW-005](#spec-view-005)、[SPEC-VIEW-012](#spec-view-012) |
+| [src/ui/Diagram.tsx](../../src/ui/Diagram.tsx) | [SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-004](#spec-edit-004)、[SPEC-EDIT-005](#spec-edit-005)、[SPEC-EDIT-007](#spec-edit-007)、[SPEC-EDIT-008](#spec-edit-008)、[SPEC-EDIT-009](#spec-edit-009)、[SPEC-MOVE-001](#spec-move-001)、[SPEC-MOVE-003](#spec-move-003)、[SPEC-MOVE-004](#spec-move-004)、[SPEC-MOVE-005](#spec-move-005)、[SPEC-SEQ-002](#spec-seq-002)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-STATE-002](#spec-state-002)、[SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-004](#spec-state-004)、[SPEC-VIEW-008](#spec-view-008)、[SPEC-VIEW-009](#spec-view-009)、[SPEC-VIEW-015](#spec-view-015) |
+| [src/ui/EmbeddedApp.tsx](../../src/ui/EmbeddedApp.tsx) | [SPEC-VSC-004](#spec-vsc-004)、[SPEC-VSC-005](#spec-vsc-005)、[SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-007](#spec-vsc-007) |
+| [src/ui/LabelField.tsx](../../src/ui/LabelField.tsx) | [SPEC-EDIT-002](#spec-edit-002)、[SPEC-EDIT-003](#spec-edit-003) |
+| [src/ui/Preview.tsx](../../src/ui/Preview.tsx) | [SPEC-EXPORT-004](#spec-export-004)、[SPEC-EXPORT-005](#spec-export-005)、[SPEC-EXPORT-006](#spec-export-006) |
+| [src/ui/diagram-keys.ts](../../src/ui/diagram-keys.ts) | [SPEC-EDIT-011](#spec-edit-011)、[SPEC-EXPORT-008](#spec-export-008)、[SPEC-HIST-002](#spec-hist-002) |
+| [src/ui/download.ts](../../src/ui/download.ts) | [SPEC-EXPORT-001](#spec-export-001)、[SPEC-EXPORT-002](#spec-export-002)、[SPEC-EXPORT-005](#spec-export-005) |
+| [src/ui/image-data.ts](../../src/ui/image-data.ts) | [SPEC-EXPORT-002](#spec-export-002)、[SPEC-EXPORT-005](#spec-export-005) |
+| [src/ui/language.ts](../../src/ui/language.ts) | [SPEC-LANG-001](#spec-lang-001)、[SPEC-LANG-002](#spec-lang-002) |
+| [src/ui/use-diagram.ts](../../src/ui/use-diagram.ts) | [SPEC-EDIT-012](#spec-edit-012)、[SPEC-EDIT-013](#spec-edit-013)、[SPEC-SEQ-006](#spec-seq-006)、[SPEC-STATE-006](#spec-state-006)、[SPEC-VIEW-004](#spec-view-004)、[SPEC-VIEW-011](#spec-view-011)、[SPEC-VIEW-012](#spec-view-012) |
+| [src/ui/use-images.tsx](../../src/ui/use-images.tsx) | [SPEC-EXPORT-001](#spec-export-001)、[SPEC-EXPORT-003](#spec-export-003)、[SPEC-EXPORT-007](#spec-export-007)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010) |
+| [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001)、[SPEC-VSC-002](#spec-vsc-002)、[SPEC-VSC-003](#spec-vsc-003)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010) |

@@ -1,61 +1,105 @@
 group: EDIT
-title: 図からの編集
-summary: 図の画面での操作を、本文の書き換えにする。ブラウザ版と VS Code に共通。
+title:
+  en: Editing from the diagram
+  ja: 図からの編集
+summary:
+  en: Turns operations in the diagram into changes to the code. Common to the browser and VS Code.
+  ja: 図の画面での操作を、本文の書き換えにする。ブラウザ版と VS Code に共通。
 requirements:
   - id: REQ-EDIT-01
-    text: 図を操作して、本文を編集できること
-    reason: Mermaid の書き方を覚えていなくても、図を直せるようにするため
-    description: 書き換えるのは操作に関係する箇所だけで、ほかの本文（コメント・書式・未対応の構文）は 1 文字も変えない。
+    text:
+      en: The code can be edited by operating the diagram
+      ja: 図を操作して、本文を編集できること
+    reason:
+      en: So that a diagram can be fixed without remembering the Mermaid syntax
+      ja: Mermaid の書き方を覚えていなくても、図を直せるようにするため
+    description:
+      en: Only the part related to the operation is rewritten. Everything else (comments, formatting, unsupported syntax) stays exactly as it was.
+      ja: 書き換えるのは操作に関係する箇所だけで、ほかの本文（コメント・書式・未対応の構文）は 1 文字も変えない。
     status: implemented
     children:
       - id: REQ-EDIT-01-01
-        text: ノードと矢印の文字を変えられること
-        reason: 最もよく行う編集のため
+        text:
+          en: The text of nodes and arrows can be changed
+          ja: ノードと矢印の文字を変えられること
+        reason:
+          en: It is the most common edit
+          ja: 最もよく行う編集のため
         specs:
-          - {
-              id: SPEC-EDIT-001,
-              text: ノードをダブルクリックしてラベルを変えると、そのラベルの範囲だけを書き換える,
-            }
-          - {
-              id: SPEC-EDIT-002,
-              text: Enter か欄の外のクリックで確定し、Shift+Enter で改行し、Escape で取りやめる,
-            }
-          - { id: SPEC-EDIT-003, text: 日本語入力の変換中の Enter では、確定しない }
-          - { id: SPEC-EDIT-004, text: 矢印をダブルクリックして、文字を足す・変える・消す }
+          - id: SPEC-EDIT-001
+            text:
+              en: Double-clicking a node and changing its label rewrites only that label
+              ja: ノードをダブルクリックしてラベルを変えると、そのラベルの範囲だけを書き換える
+          - id: SPEC-EDIT-002
+            text:
+              en: Enter or a click outside the field confirms, Shift+Enter adds a line break, and Escape cancels
+              ja: Enter か欄の外のクリックで確定し、Shift+Enter で改行し、Escape で取りやめる
+          - id: SPEC-EDIT-003
+            text:
+              en: Enter during Japanese input conversion does not confirm the edit
+              ja: 日本語入力の変換中の Enter では、確定しない
+          - id: SPEC-EDIT-004
+            text:
+              en: Double-clicking an arrow adds, changes or removes its text
+              ja: 矢印をダブルクリックして、文字を足す・変える・消す
       - id: REQ-EDIT-01-02
-        text: ノードを足して、つなげること
-        reason: 図を新しく作るときの基本の操作のため
+        text:
+          en: Nodes can be added and connected
+          ja: ノードを足して、つなげること
+        reason:
+          en: These are the basic steps for making a new diagram
+          ja: 図を新しく作るときの基本の操作のため
         specs:
-          - {
-              id: SPEC-EDIT-005,
-              text: 四角・角丸・ひし形・丸・円柱のノードを足し、続けてラベルを入力できる,
-            }
-          - { id: SPEC-EDIT-006, text: 足すノードの ID は、本文のどこにも現れないものにする }
-          - { id: SPEC-EDIT-007, text: ノードの端から線を引き、別のノードの上で離すと矢印でつなぐ }
-          - {
-              id: SPEC-EDIT-008,
-              text: 何もない場所や、引き始めたノードの上で離したときは、何もしない,
-            }
+          - id: SPEC-EDIT-005
+            text:
+              en: A rectangle, rounded, diamond, circle or cylinder node can be added, and its label typed right away
+              ja: 四角・角丸・ひし形・丸・円柱のノードを足し、続けてラベルを入力できる
+          - id: SPEC-EDIT-006
+            text:
+              en: A new node gets an ID that appears nowhere in the code
+              ja: 足すノードの ID は、本文のどこにも現れないものにする
+          - id: SPEC-EDIT-007
+            text:
+              en: Dragging a line from the edge of a node and dropping it on another node connects them with an arrow
+              ja: ノードの端から線を引き、別のノードの上で離すと矢印でつなぐ
+          - id: SPEC-EDIT-008
+            text:
+              en: Dropping the line on empty space or on the node it started from does nothing
+              ja: 何もない場所や、引き始めたノードの上で離したときは、何もしない
       - id: REQ-EDIT-01-03
-        text: ノードと矢印を消せること
-        reason: 関係する記述を手で探して消すのは、漏れやすいため
+        text:
+          en: Nodes and arrows can be deleted
+          ja: ノードと矢印を消せること
+        reason:
+          en: Finding and deleting every related line by hand is easy to get wrong
+          ja: 関係する記述を手で探して消すのは、漏れやすいため
         specs:
-          - {
-              id: SPEC-EDIT-009,
-              text: 選んだノードと矢印を、Delete・Backspace・ボタンで消す。Ctrl か Shift を押しながら選ぶと、まとめて消せる,
-            }
-          - {
-              id: SPEC-EDIT-010,
-              text: ノードを消すと、つながる矢印と、それを指す書式なども消す。矢印を消しても、両端のノードは残す,
-            }
-          - {
-              id: SPEC-EDIT-011,
-              text: 文字を入力している間の Delete と Backspace では、図から消さない,
-            }
+          - id: SPEC-EDIT-009
+            text:
+              en: Delete, Backspace or the button deletes the selected nodes and arrows. Selecting with Ctrl or Shift held deletes several at once
+              ja: 選んだノードと矢印を、Delete・Backspace・ボタンで消す。Ctrl か Shift を押しながら選ぶと、まとめて消せる
+          - id: SPEC-EDIT-010
+            text:
+              en: Deleting a node also deletes its arrows and the styles that refer to it. Deleting an arrow keeps the nodes at both ends
+              ja: ノードを消すと、つながる矢印と、それを指す書式なども消す。矢印を消しても、両端のノードは残す
+          - id: SPEC-EDIT-011
+            text:
+              en: Delete and Backspace while typing text do not delete anything from the diagram
+              ja: 文字を入力している間の Delete と Backspace では、図から消さない
   - id: REQ-EDIT-02
-    text: 図の操作で、本文を壊さないこと
-    reason: 推測で書き換えると、利用者が気づかないうちに図の意味が変わるため
+    text:
+      en: Operating the diagram never breaks the code
+      ja: 図の操作で、本文を壊さないこと
+    reason:
+      en: Rewriting by guesswork would change the meaning of the diagram without the user noticing
+      ja: 推測で書き換えると、利用者が気づかないうちに図の意味が変わるため
     status: implemented
     specs:
-      - { id: SPEC-EDIT-012, text: 本文に誤りがある間は、図からの編集を断り、理由を出す }
-      - { id: SPEC-EDIT-013, text: 安全に書き換えられない書き方なら、断って理由を出す }
+      - id: SPEC-EDIT-012
+        text:
+          en: While the code has an error, edits from the diagram are refused and the reason is shown
+          ja: 本文に誤りがある間は、図からの編集を断り、理由を出す
+      - id: SPEC-EDIT-013
+        text:
+          en: Code written in a way that cannot be rewritten safely is left alone and the reason is shown
+          ja: 安全に書き換えられない書き方なら、断って理由を出す

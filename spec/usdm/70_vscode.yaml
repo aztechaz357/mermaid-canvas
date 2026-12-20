@@ -1,50 +1,83 @@
 group: VSC
-title: VS Code の拡張機能
-summary: VS Code の中で、コードと図の両方から編集する。
+title:
+  en: VS Code extension
+  ja: VS Code の拡張機能
+summary:
+  en: Edit from both the code and the diagram inside VS Code.
+  ja: VS Code の中で、コードと図の両方から編集する。
 requirements:
   - id: REQ-VSC-01
-    text: VS Code で開いた .mmd ファイルを、コードと図の両方から編集できること
-    reason: ふだん使うエディタから離れずに、図を直せるようにするため
-    description: コードの編集・保存・元に戻す操作は、VS Code のものをそのまま使う。
+    text:
+      en: A .mmd file opened in VS Code can be edited from both the code and the diagram
+      ja: VS Code で開いた .mmd ファイルを、コードと図の両方から編集できること
+    reason:
+      en: So that diagrams can be fixed without leaving the usual editor
+      ja: ふだん使うエディタから離れずに、図を直せるようにするため
+    description:
+      en: Editing, saving and undoing in the code use the features of VS Code as they are.
+      ja: コードの編集・保存・元に戻す操作は、VS Code のものをそのまま使う。
     status: implemented
     specs:
-      - {
-          id: SPEC-VSC-001,
-          text: .mmd か .mermaid を開くと、コードの右の列に図も開く。入力の位置はコードに残す,
-        }
-      - { id: SPEC-VSC-002, text: 別のファイルを選んだときも、コードは左、図は右の列に開く }
-      - {
-          id: SPEC-VSC-003,
-          text: 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、勝手に開き直さない,
-        }
-      - { id: SPEC-VSC-004, text: コードを変えると、図に反映する }
-      - {
-          id: SPEC-VSC-005,
-          text: 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない,
-        }
-      - { id: SPEC-VSC-006, text: 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる }
-      - {
-          id: SPEC-VSC-007,
-          text: 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する,
-        }
-      - {
-          id: SPEC-VSC-008,
-          text: 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す,
-        }
+      - id: SPEC-VSC-001
+        text:
+          en: Opening a .mmd or .mermaid file also opens the diagram in the column to the right. The cursor stays in the code
+          ja: .mmd か .mermaid を開くと、コードの右の列に図も開く。入力の位置はコードに残す
+      - id: SPEC-VSC-002
+        text:
+          en: When another file is selected, its code opens on the left and its diagram on the right
+          ja: 別のファイルを選んだときも、コードは左、図は右の列に開く
+      - id: SPEC-VSC-003
+        text:
+          en: There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram does not reopen by itself
+          ja: 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、勝手に開き直さない
+      - id: SPEC-VSC-004
+        text:
+          en: Changes to the code appear in the diagram
+          ja: コードを変えると、図に反映する
+      - id: SPEC-VSC-005
+        text:
+          en: Operating the diagram rewrites only the matching part of the code. Line endings do not change
+          ja: 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない
+      - id: SPEC-VSC-006
+        text:
+          en: Diagram operations can also be undone and redone one at a time from the diagram
+          ja: 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる
+      - id: SPEC-VSC-007
+        text:
+          en: Ctrl+S while typing text in the diagram saves that text too
+          ja: 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する
+      - id: SPEC-VSC-008
+        text:
+          en: When a diagram operation crosses with a change to the code, it is refused instead of being written at an outdated position, and the diagram returns to the current code
+          ja: 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す
   - id: REQ-VSC-02
-    text: VS Code でも、図を画像にし、本物の Mermaid で確かめられること
-    reason: ブラウザ版に切り替えなくて済むようにするため
+    text:
+      en: In VS Code too, the diagram can be exported as an image and checked with the real Mermaid
+      ja: VS Code でも、図を画像にし、本物の Mermaid で確かめられること
+    reason:
+      en: So that there is no need to switch to the browser
+      ja: ブラウザ版に切り替えなくて済むようにするため
     status: implemented
     specs:
-      - { id: SPEC-VSC-009, text: 見えている配置のまま、SVG と PNG を選んだ場所に保存する }
-      - { id: SPEC-VSC-010, text: 本物の Mermaid で描いた図を表示し、SVG と PNG で保存する }
+      - id: SPEC-VSC-009
+        text:
+          en: SVG and PNG are saved to a chosen place with the layout on the screen
+          ja: 見えている配置のまま、SVG と PNG を選んだ場所に保存する
+      - id: SPEC-VSC-010
+        text:
+          en: A diagram drawn by the real Mermaid is shown, and can be saved as SVG and PNG
+          ja: 本物の Mermaid で描いた図を表示し、SVG と PNG で保存する
   - id: REQ-VSC-03
-    text: 本文の誤りに、コードの側でも気づけること
-    reason: コードだけを見ているときにも、誤りの場所が分かるようにするため
+    text:
+      en: Errors can also be noticed on the code side
+      ja: 本文の誤りに、コードの側でも気づけること
+    reason:
+      en: So that the place of an error is clear even when looking only at the code
+      ja: コードだけを見ているときにも、誤りの場所が分かるようにするため
     status: planned
     issue: 30
     specs:
-      - {
-          id: SPEC-VSC-011,
-          text: 誤りのある場所に波線を引き、「問題」の一覧に理由を出す。直すか閉じると消す,
-        }
+      - id: SPEC-VSC-011
+        text:
+          en: Errors are underlined in the code and listed with their reason in Problems. They disappear when fixed or closed
+          ja: 誤りのある場所に波線を引き、「問題」の一覧に理由を出す。直すか閉じると消す

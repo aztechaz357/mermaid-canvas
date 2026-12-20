@@ -1,35 +1,61 @@
 group: SEQ
-title: シーケンス図
-summary: シーケンス図（sequenceDiagram）を、参加者とメッセージの並びとして編集する。ブラウザ版と VS Code に共通。
+title:
+  en: Sequence diagrams
+  ja: シーケンス図
+summary:
+  en: Edits sequence diagrams (sequenceDiagram) as a series of participants and messages. Common to the browser and VS Code.
+  ja: シーケンス図（sequenceDiagram）を、参加者とメッセージの並びとして編集する。ブラウザ版と VS Code に共通。
 requirements:
   - id: REQ-SEQ-01
-    text: シーケンス図を、コードと図の両方から編集できること
-    reason: 装置や画面の間のやり取りを設計するときに、よく使うため
-    description: 保存・元に戻す・画像の書き出しは、フローチャートと同じものを使う。
+    text:
+      en: Sequence diagrams can be edited from both the code and the diagram
+      ja: シーケンス図を、コードと図の両方から編集できること
+    reason:
+      en: They are often used when designing the exchanges between devices or screens
+      ja: 装置や画面の間のやり取りを設計するときに、よく使うため
+    description:
+      en: Saving, undo and image export are the same as for flowcharts.
+      ja: 保存・元に戻す・画像の書き出しは、フローチャートと同じものを使う。
     status: implemented
     specs:
-      - {
-          id: SPEC-SEQ-001,
-          text: sequenceDiagram で始まる本文から、参加者とメッセージを、枠の中も含めて本文の順に読み取る,
-        }
-      - {
-          id: SPEC-SEQ-002,
-          text: 参加者を左から、メッセージを上から順に、文字が重ならないように並べて表示する,
-        }
-      - { id: SPEC-SEQ-003, text: 図から参加者とメッセージを足し、名前と文字を変えられる }
-      - { id: SPEC-SEQ-004, text: 図からメッセージの上下の順番と、参加者の左右の順番を変えられる }
-      - {
-          id: SPEC-SEQ-005,
-          text: 参加者を消すと、そのメッセージも消す。メッセージを消しても、参加者とその並びは残す,
-        }
-      - { id: SPEC-SEQ-008, text: 本物の Mermaid で描いて確かめられる }
+      - id: SPEC-SEQ-001
+        text:
+          en: Participants and messages, including those inside frames, are read in code order from code that starts with sequenceDiagram
+          ja: sequenceDiagram で始まる本文から、参加者とメッセージを、枠の中も含めて本文の順に読み取る
+      - id: SPEC-SEQ-002
+        text:
+          en: Participants are placed from the left and messages from the top, in order and without overlapping text
+          ja: 参加者を左から、メッセージを上から順に、文字が重ならないように並べて表示する
+      - id: SPEC-SEQ-003
+        text:
+          en: Participants and messages can be added from the diagram, and their names and text changed
+          ja: 図から参加者とメッセージを足し、名前と文字を変えられる
+      - id: SPEC-SEQ-004
+        text:
+          en: Messages can be moved up and down, and participants left and right, from the diagram
+          ja: 図からメッセージの上下の順番と、参加者の左右の順番を変えられる
+      - id: SPEC-SEQ-005
+        text:
+          en: Deleting a participant also deletes its messages. Deleting a message keeps the participants and their order
+          ja: 参加者を消すと、そのメッセージも消す。メッセージを消しても、参加者とその並びは残す
+      - id: SPEC-SEQ-008
+        text:
+          en: The diagram can be checked by drawing it with the real Mermaid
+          ja: 本物の Mermaid で描いて確かめられる
   - id: REQ-SEQ-02
-    text: シーケンス図でも、図の操作で本文を壊さないこと
-    reason: 参加者の並びははじめて現れた順で決まるなど、1 行動かすだけで図の意味が変わることがあるため
+    text:
+      en: Operating a sequence diagram never breaks the code either
+      ja: シーケンス図でも、図の操作で本文を壊さないこと
+    reason:
+      en: "Moving one line can change the meaning of the diagram: for example, participants are ordered by where they first appear"
+      ja: 参加者の並びははじめて現れた順で決まるなど、1 行動かすだけで図の意味が変わることがあるため
     status: implemented
     specs:
-      - {
-          id: SPEC-SEQ-006,
-          text: 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す,
-        }
-      - { id: SPEC-SEQ-007, text: loop などの枠とメモなど、まだ表示できないものがあれば知らせる }
+      - id: SPEC-SEQ-006
+        text:
+          en: The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown
+          ja: 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す
+      - id: SPEC-SEQ-007
+        text:
+          en: A notice appears if there is something that cannot be shown yet, such as frames like loop, and notes
+          ja: loop などの枠とメモなど、まだ表示できないものがあれば知らせる

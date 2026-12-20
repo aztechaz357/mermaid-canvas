@@ -145,6 +145,19 @@
 | **SPEC-SEQ-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | IT 4、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-007** | loop などの枠とメモなど、まだ表示できないものがあれば知らせる | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | ST 1 | ✅ 実装済 |
 
+## CLASS — クラス図
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-CLASS-001** | クラスの名前・種類・型引数・属性・操作を、区切りのある箱に並べて表示する | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | UT 1、IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-CLASS-002** | 線を、種類ごとの先の形・多重度・文字と一緒に表示し、namespace を枠で表示する | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | UT 1、IT 2、ST 1 | ✅ 実装済 |
+| **SPEC-CLASS-003** | 図からクラスを足し、つなぎ、表示名を変えられる | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-CLASS-004** | 線の文字・種類・向きを変えられる | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-CLASS-005** | クラスを消すと、つながる線とメモ、空になった namespace も消す。線を消しても、両端のクラスは残す | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-CLASS-008** | 画像に書き出せ、本物の Mermaid で描いて確かめられる | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-CLASS-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-CLASS-02](requirements-spec.ja.md#class) | 機能 | IT 2、ST 1 | ✅ 実装済 |
+| **SPEC-CLASS-007** | メモなど、まだ表示できないものがあれば知らせる | [REQ-CLASS-02](requirements-spec.ja.md#class) | 機能 | IT 1 | ✅ 実装済 |
+
 ## LANG — 表示する言語
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |

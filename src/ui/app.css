@@ -94,6 +94,7 @@ footer p {
 }
 
 .shape-rectangle,
+.shape-class,
 .shape-rounded,
 .shape-circle,
 .shape-other {
@@ -131,6 +132,43 @@ footer p {
 
 .shape-actor {
   align-items: end;
+}
+
+.shape-class {
+  align-items: start;
+}
+
+.shape .class-rows {
+  inset: -2px;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.class-rows text {
+  fill: #1f2430;
+  white-space: pre;
+}
+
+.class-rows .bold {
+  font-weight: 700;
+}
+
+.class-rows .italic {
+  font-style: italic;
+}
+
+.class-rows .underline {
+  text-decoration: underline;
+}
+
+.mark {
+  fill: #1f2240;
+  stroke: #1f2240;
+}
+
+.mark.hollow {
+  fill: #fff;
+  stroke-width: 2;
 }
 
 .frame {
@@ -205,6 +243,10 @@ main .react-flow {
   text-anchor: middle;
   user-select: none;
   white-space: pre;
+}
+
+.edge-label.end-label text {
+  font-size: 12px;
 }
 
 .shape .react-flow__handle {

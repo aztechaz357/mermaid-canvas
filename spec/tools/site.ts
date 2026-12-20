@@ -127,8 +127,8 @@ for (const language of LANGUAGES) {
   );
   const body = `<h1>mermaid-canvas</h1>
 <p>${t(
-    'An editor for Mermaid flowcharts, state diagrams and sequence diagrams that lets you work in the code and in the diagram. It runs in the browser and as a VS Code extension.',
-    'Mermaid のフローチャート・状態遷移図・シーケンス図を、コードと図の両方から編集するエディタ。ブラウザ版と VS Code の拡張機能がある。',
+    'An editor for Mermaid flowcharts, state diagrams, sequence diagrams and class diagrams that lets you work in the code and in the diagram. It runs in the browser and as a VS Code extension.',
+    'Mermaid のフローチャート・状態遷移図・シーケンス図・クラス図を、コードと図の両方から編集するエディタ。ブラウザ版と VS Code の拡張機能がある。',
   )}</p>
 <p class="actions"><a class="primary" href="${to('app/index.html')}">${t('Open in the browser', 'ブラウザ版を開く')}</a><a href="${REPOSITORY}">GitHub</a><a href="${REPOSITORY}/issues">${t('Issues', 'Issue')}</a></p>
 <h2>${t('Documents', '文書')}</h2>

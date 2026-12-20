@@ -145,6 +145,19 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-SEQ-006** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-SEQ-02](requirements-spec.md#seq) | Functional | IT 4, ST 1 | ✅ Implemented |
 | **SPEC-SEQ-007** | A notice appears if there is something that cannot be shown yet, such as frames like loop, and notes | [REQ-SEQ-02](requirements-spec.md#seq) | Functional | ST 1 | ✅ Implemented |
 
+## CLASS — Class diagrams
+
+| Specification | Content | Requirement | Kind | Verified by | Status |
+|---|---|---|---|---|---|
+| **SPEC-CLASS-001** | The name, annotation, type parameter, attributes and methods of a class are shown in a box with dividers | [REQ-CLASS-01](requirements-spec.md#class) | Functional | UT 1, IT 1, ST 1 | ✅ Implemented |
+| **SPEC-CLASS-002** | Lines are shown with the mark of their kind, multiplicities and text, and namespaces as frames | [REQ-CLASS-01](requirements-spec.md#class) | Functional | UT 1, IT 2, ST 1 | ✅ Implemented |
+| **SPEC-CLASS-003** | Classes can be added and connected from the diagram, and the name shown for a class changed | [REQ-CLASS-01](requirements-spec.md#class) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-CLASS-004** | The text, kind and direction of a line can be changed | [REQ-CLASS-01](requirements-spec.md#class) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-CLASS-005** | Deleting a class also deletes its lines and notes, and namespaces left empty. Deleting a line keeps the classes at both ends | [REQ-CLASS-01](requirements-spec.md#class) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-CLASS-008** | The diagram can be exported as an image and checked by drawing it with the real Mermaid | [REQ-CLASS-01](requirements-spec.md#class) | Functional | UT 1, ST 1 | ✅ Implemented |
+| **SPEC-CLASS-006** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-CLASS-02](requirements-spec.md#class) | Functional | IT 2, ST 1 | ✅ Implemented |
+| **SPEC-CLASS-007** | A notice appears if there is something that cannot be shown yet, such as notes | [REQ-CLASS-02](requirements-spec.md#class) | Functional | IT 1 | ✅ Implemented |
+
 ## LANG — Language
 
 | Specification | Content | Requirement | Kind | Verified by | Status |

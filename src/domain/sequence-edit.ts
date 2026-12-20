@@ -1,4 +1,5 @@
 import { appendLine, lineEndAt } from './append-line.ts';
+import { ONLY_RELATIONS } from './class-edit.ts';
 import type { FlowEdge, FlowGraph, FlowNode, SequenceDetails, SequenceStatement } from './graph.ts';
 import { encodeSequenceLabel, normalizeLabel } from './label.ts';
 import type { EditPlan, GraphOperation } from './plan-edit.ts';
@@ -293,6 +294,8 @@ export function planSequenceEdit(
       return moveMessage(source, statements, op);
     case 'moveParticipant':
       return moveParticipant(source, graph, statements, op.nodeId, op.to);
+    case 'setRelation':
+      return refuse(ONLY_RELATIONS);
     case 'moveNode':
       return refuse(
         text(

@@ -1,8 +1,9 @@
-import type { FlowEdge, FlowGraph, FlowNode, Frame, Point } from '../domain/graph.ts';
-import { frameRects, NODE_FILL, NODE_STROKE } from './frame-shape.ts';
+import type { ClassBox, FlowEdge, FlowGraph, FlowNode, Frame, Point } from '../domain/graph.ts';
+import { CLASS_PADDING, type ClassRow, classRows } from './class-box.ts';
+import { classColors, frameRects, NODE_FILL, NODE_STROKE } from './frame-shape.ts';
 import { ACTOR_HEIGHT, actorPath, centerOf, cylinderPath } from './geometry.ts';
 import type { Box, EdgeRoute, FrameBox, GraphLayout, Size } from './layout-engine.ts';
-import { ARROW_HEAD, lineStyle, middleOf, routePath } from './route-path.ts';
+import { ARROW_HEAD, endMarks, lineStyle, middleOf, routePath } from './route-path.ts';
 import { textLines } from './text-lines.ts';
 
 export type SvgStyle = {
@@ -15,11 +16,13 @@ const MARGIN = 16;
 const BORDER = 2;
 const NODE_FONT = 14;
 const EDGE_FONT = 13;
+const END_FONT = 12;
 // 画面の配色（app.css）と同じもの
 const INK = '#1f2430';
 const LINE = '#1f2240';
 const LIFELINE = '#a9b0c0';
-const SHAPE = `fill="${NODE_FILL}" stroke="${NODE_STROKE}" stroke-width="${BORDER}"`;
+const strokeWidth = `stroke-width="${BORDER}"`;
+const SHAPE = `fill="${NODE_FILL}" stroke="${NODE_STROKE}" ${strokeWidth}`;
 
 /** XML に書けない文字を除き、記号を置き換える。 */
 function escapeXml(text: string): string {
@@ -69,8 +72,37 @@ function writeShape({ x, y, width, height }: Box, shape: FlowNode['shape']): str
   if (shape === 'actor') return `<path d="${actorPath(inner)}" ${SHAPE}/>`;
   if (shape === 'cylinder') return `<path d="${cylinderPath(inner)}" ${SHAPE}/>`;
   const rect = `x="${inner.x}" y="${inner.y}" width="${inner.width}" height="${inner.height}"`;
-  const extra = { rectangle: '', rounded: ' rx="11"', other: ' stroke-dasharray="4 3"' }[shape];
+  const extra = { rectangle: '', rounded: ' rx="11"', class: '', other: ' stroke-dasharray="4 3"' }[
+    shape
+  ];
   return `<rect ${rect}${extra} ${SHAPE}/>`;
+}
+
+const LOOKS: Readonly<Record<ClassRow['look'], string>> = {
+  normal: '',
+  bold: ' font-weight="700"',
+  italic: ' font-style="italic"',
+  underline: ' text-decoration="underline"',
+};
+
+function writeClass(box: Box, label: string, classBox: ClassBox, index: number): string {
+  const { fill, stroke } = classColors(index);
+  const { rows, dividers } = classRows(label, classBox);
+  const lines = dividers.map((y) => {
+    const at = `y1="${box.y + y}" y2="${box.y + y}"`;
+    return `<line x1="${box.x}" x2="${box.x + box.width}" ${at} stroke="${stroke}"/>`;
+  });
+  const texts = rows.map(({ text, y, align, look }) => {
+    const x = align === 'middle' ? box.x + box.width / 2 : box.x + CLASS_PADDING;
+    const place = `x="${x}" y="${box.y + y + NODE_FONT * 0.35}" font-size="${NODE_FONT}"`;
+    const style = `text-anchor="${align}"${LOOKS[look]} xml:space="preserve"`;
+    return `<text ${place} ${style}>${escapeXml(text)}</text>`;
+  });
+  const half = BORDER / 2;
+  const place = `x="${box.x + half}" y="${box.y + half}"`;
+  const size = `width="${box.width - BORDER}" height="${box.height - BORDER}"`;
+  const rect = `<rect ${place} ${size} fill="${fill}" stroke="${stroke}" ${strokeWidth}/>`;
+  return rect + lines.join('') + texts.join('');
 }
 
 function labelBox(center: Point, { width, height }: Size): Box {
@@ -95,7 +127,17 @@ function writeEdge(
   const style = lineStyle(edge.kind);
   const dash = style.dash ? ' stroke-dasharray="4 4"' : '';
   const head = style.head ? ' marker-end="url(#arrow)"' : '';
-  const line = `<path d="${routePath(route, style.head)}" fill="none" stroke="${LINE}" stroke-width="2"${dash}${head}/>`;
+  const { relation } = edge;
+  const path = routePath(route, style.head, relation);
+  const marks = (relation ? endMarks(route, relation) : []).map(
+    (m) =>
+      `<path d="${m.path}" fill="${m.hollow ? '#fff' : LINE}" stroke="${LINE}" stroke-width="${m.hollow ? 2 : 1}"/>`,
+  );
+  const ends = [
+    [relation?.startText, route.startLabel] as const,
+    [relation?.endText, route.endLabel] as const,
+  ].map(([text, at]) => (text && at ? writeText(text, at, END_FONT) : ''));
+  const line = `<path d="${path}" fill="none" stroke="${LINE}" stroke-width="2"${dash}${head}/>${marks.join('')}${ends.join('')}`;
   if (!label) return line;
   const { x, y, width, height } = label;
   const border = hasBorder ? ` rx="6" stroke="${LINE}"` : '';
@@ -103,7 +145,7 @@ function writeEdge(
   return `${line}\n${back}${writeText(edge.label, centerOf(label), EDGE_FONT)}`;
 }
 
-// @trace SPEC-EXPORT-001
+// @trace SPEC-EXPORT-001 SPEC-CLASS-008
 /** 画面と同じ配置と見た目の、単独で開ける SVG を作る。 */
 export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): SvgImage {
   const covered: Box[] = [];
@@ -127,10 +169,14 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     if (label) covered.push(label);
     parts.push(writeEdge(edge, route, label, !graph.sequence));
   }
-  for (const { id, label, shape } of graph.nodes) {
+  for (const [i, { id, label, shape, classBox }] of graph.nodes.entries()) {
     const box = layout.nodes.get(id);
     if (!box) continue;
     covered.push(box);
+    if (classBox) {
+      parts.push(writeClass(box, label, classBox, i));
+      continue;
+    }
     // 人の名前は、絵の下に書く
     const drop = shape === 'actor' ? ACTOR_HEIGHT : 0;
     const place = { ...box, y: box.y + drop, height: box.height - drop };

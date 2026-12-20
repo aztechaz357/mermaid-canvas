@@ -5,7 +5,7 @@
 | Item | Content |
 |---|---|
 | Status | **Decided (2026-12-20). Built in the order of section 8** |
-| Scope | `mermaid-canvas` (browser version and VS Code extension; flowcharts, state diagrams and sequence diagrams) |
+| Scope | `mermaid-canvas` (browser version and VS Code extension; flowcharts, state diagrams, sequence diagrams and class diagrams) |
 | Related documents | [Requirements](../../spec/generated/requirements-spec.md), [Specification](../../spec/generated/specification.md), [Test design](test-design.md), [Test cases](../../spec/generated/test-spec.md), [Traceability matrix](../../spec/generated/traceability-matrix.md), [Glossary](../../GLOSSARY.md) |
 
 ## 1. Purpose
@@ -245,7 +245,7 @@ Arrow text follows the same rules, with these differences.
 
 ### 6.14 How the real Mermaid draws it
 
-- Only the flowchart, state diagram and sequence diagram parts, which are also used for parsing, are registered with `@mermaid-js/mermaid-base` (`adapters/mermaid-renderer.ts`). The `mermaid` package with every kind of diagram is not used. It is loaded on first use. All Mermaid parts use the same version.
+- Only the flowchart, state diagram, sequence diagram and class diagram parts, which are also used for parsing, are registered with `@mermaid-js/mermaid-base` (`adapters/mermaid-renderer.ts`). The `mermaid` package with every kind of diagram is not used. It is loaded on first use. All Mermaid parts use the same version.
 - The resulting SVG is shown as an image, not embedded in the page. Whatever the code contains, it does not affect the page.
 - Mermaid warnings, such as moved positions not being used, are shown with it.
 - The Mermaid SVG uses recent CSS for colors. Colors may be missing outside browsers, so it can be exported as PNG too.
@@ -337,7 +337,27 @@ Participants are nodes and messages are arrows in the same graph model (`FlowGra
 - The check compares the order of participants, and the order of statements including frames, notes and activations, with what the operation should produce. For activations it also checks that the difference between starts and ends of each participant does not change.
 - The vertical lines are drawn as a node the size of the whole diagram that cannot be clicked. React Flow decides the visible range from nodes alone, so this makes the whole diagram fit.
 
-### 6.18 Language
+### 6.18 Class diagrams
+
+Classes are nodes and lines are arrows in the same graph model (`FlowGraph`). What only class diagrams have is kept in `classes`, the contents of a box in `classBox` of the node, and the kind of line and multiplicities in `relation` of the arrow.
+
+| Part | File |
+|---|---|
+| Reading | `adapters/class-parser.ts` (uses the official `@mermaid-js/diagram-class`) |
+| Places of the rows in a box | `application/class-box.ts`, shared by the screen, the size calculation and SVG |
+| Marks at the ends of lines | `endMarks` in `application/route-path.ts`, shared by the screen and SVG |
+| Working out the rewrite | `domain/class-edit.ts` |
+| Checking the result | `application/class-edit-check.ts`, for every operation |
+
+- The layout of Mermaid is used as for other diagrams. It also leaves room for the marks and multiplicities.
+- The name shown is written as `["text"]` on the declaration if there is one. For a class that only appears in lines, `class A["text"]` is added at the end.
+- Changing the kind of a line keeps its direction. `Animal <|-- Dog` is treated as drawn from Dog.
+- If deleting a line would also remove a class, a `class A` line is kept. A `namespace` left without classes is deleted too, because an empty one is an error.
+- A class can be written in several places, so its attributes, annotation, colors, notes and frame are gathered in `traits` and checked to be the same before and after.
+- A namespace or an interface written with a circle can have the same name as a class. Their IDs start with `namespace ` or `()` to tell them apart.
+- Code with only the header is an error in Mermaid but is lowered to a warning here, so that the first class can be added from the diagram.
+
+### 6.19 Language
 
 Text shown to the user is written as a pair, `text('English', '日本語')` (`domain/text.ts`). Reasons returned by domain and adapters are also passed on as pairs, not strings, and the language is chosen where they are shown (`useSay`).
 
@@ -348,7 +368,7 @@ Text shown to the user is written as a pair, `text('English', '日本語')` (`do
 - A static check (SA-TEXT) makes sure that the code has no Japanese outside pairs and that both languages insert the same values.
 - Text added to the code, such as "New node", also follows the language of the screen.
 
-### 6.19 Language of the documents
+### 6.20 Language of the documents
 
 English is the main language of the documents, in `name.md`. Japanese is in `name.ja.md`. On the site, English is at the top level and Japanese has the same names under `ja/`, with links to each other on every page.
 

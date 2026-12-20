@@ -181,9 +181,12 @@ describe('IT-PARSE 誤り', () => {
     expect(outcome.graph.nodes.map((n) => n.id)).toEqual(expect.arrayContaining(['A', 'B']));
   });
 
-  it.each(['', 'classDiagram\n  A <|-- B\n'])('フローチャートでない本文 %j は誤りになる', (s) => {
-    expect(hasErrors(read(s))).toBe(true);
-  });
+  it.each(['', 'erDiagram\n  A ||--o{ B : x\n'])(
+    'フローチャートでない本文 %j は誤りになる',
+    (s) => {
+      expect(hasErrors(read(s))).toBe(true);
+    },
+  );
 
   it('正しい本文には誤りがない', () => {
     expect(hasErrors(read('flowchart TD\n  A --> B\n'))).toBe(false);

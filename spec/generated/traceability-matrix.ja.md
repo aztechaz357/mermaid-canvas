@@ -13,9 +13,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 95 | 95 |
-| 実装済みの仕様 → 実装（制約を除く） | 88 | 88 |
-| テスト → 仕様 | 171 | 171 |
+| 実装済みの仕様 → テスト | 103 | 103 |
+| 実装済みの仕様 → 実装（制約を除く） | 96 | 96 |
+| テスト → 仕様 | 188 | 188 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -148,6 +148,19 @@
 | [REQ-SEQ-02](requirements-spec.ja.md#seq) | <a id="spec-seq-006"></a>**SPEC-SEQ-006** 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [isExpectedSequenceEdit](../../src/application/sequence-edit-check.ts)<br>[planSequenceEdit](../../src/domain/sequence-edit.ts)<br>[useDiagram](../../src/ui/use-diagram.ts) | [IT-SQANY](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQDELETE](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQEDIT](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQMOVE](../../src/adapters/sequence-diagram.test.ts)<br>[ST-SEQ-05](../../tests/e2e/sequence.spec.ts) | ✅ |
 | [REQ-SEQ-02](requirements-spec.ja.md#seq) | <a id="spec-seq-007"></a>**SPEC-SEQ-007** loop などの枠とメモなど、まだ表示できないものがあれば知らせる | [unsupportedNotes](../../src/application/diagram-view.ts) | [ST-SEQ-05](../../tests/e2e/sequence.spec.ts) | ✅ |
 
+### CLASS — クラス図
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-001"></a>**SPEC-CLASS-001** クラスの名前・種類・型引数・属性・操作を、区切りのある箱に並べて表示する | [parseClassDiagram](../../src/adapters/class-parser.ts)<br>[classRows](../../src/application/class-box.ts)<br>[classColors](../../src/application/frame-shape.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-CLREAD](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-01](../../tests/e2e/class.spec.ts)<br>[UT-CLBOX](../../src/application/class-box.test.ts) | ✅ |
+| [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-002"></a>**SPEC-CLASS-002** 線を、種類ごとの先の形・多重度・文字と一緒に表示し、namespace を枠で表示する | [parseClassDiagram](../../src/adapters/class-parser.ts)<br>[mermaidLayout](../../src/adapters/mermaid-layout.ts)<br>[endMarks](../../src/application/route-path.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-CLLAYOUT](../../src/adapters/mermaid-layout.test.ts)<br>[IT-CLREAD](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-01](../../tests/e2e/class.spec.ts)<br>[UT-CLMARK](../../src/application/route-path.test.ts) | ✅ |
+| [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-003"></a>**SPEC-CLASS-003** 図からクラスを足し、つなぎ、表示名を変えられる | [planClassEdit](../../src/domain/class-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-CLEDIT](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-02](../../tests/e2e/class.spec.ts)<br>[ST-CLASS-07](../../tests/e2e/class.spec.ts) | ✅ |
+| [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-004"></a>**SPEC-CLASS-004** 線の文字・種類・向きを変えられる | [relationOf](../../src/domain/class-edit.ts)<br>[planClassEdit](../../src/domain/class-edit.ts)<br>[encodeRelationLabel](../../src/domain/label.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-CLEDIT](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-03](../../tests/e2e/class.spec.ts) | ✅ |
+| [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-005"></a>**SPEC-CLASS-005** クラスを消すと、つながる線とメモ、空になった namespace も消す。線を消しても、両端のクラスは残す | [planClassEdit](../../src/domain/class-edit.ts) | [IT-CLREMOVE](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-04](../../tests/e2e/class.spec.ts) | ✅ |
+| [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-008"></a>**SPEC-CLASS-008** 画像に書き出せ、本物の Mermaid で描いて確かめられる | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[toSvg](../../src/application/diagram-svg.ts) | [ST-CLASS-06](../../tests/e2e/class.spec.ts)<br>[UT-CLSVG](../../src/application/diagram-svg.test.ts) | ✅ |
+| [REQ-CLASS-02](requirements-spec.ja.md#class) | <a id="spec-class-006"></a>**SPEC-CLASS-006** 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [isExpectedClassEdit](../../src/application/class-edit-check.ts)<br>[planClassEdit](../../src/domain/class-edit.ts)<br>[useDiagram](../../src/ui/use-diagram.ts) | [IT-CLANY](../../src/adapters/class-diagram.test.ts)<br>[IT-CLREFUSE](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-05](../../tests/e2e/class.spec.ts) | ✅ |
+| [REQ-CLASS-02](requirements-spec.ja.md#class) | <a id="spec-class-007"></a>**SPEC-CLASS-007** メモなど、まだ表示できないものがあれば知らせる | [unsupportedNotes](../../src/application/diagram-view.ts) | [IT-CLHIDE](../../src/adapters/class-diagram.test.ts) | ✅ |
+
 ### LANG — 表示する言語
 
 | 要求 | 仕様 | 実装 | テスト | 状態 |
@@ -259,6 +272,14 @@
 | [SPEC-SEQ-008](#spec-seq-008) |  |  | ●1 |  |  |  |  |  | ○1 |  |
 | [SPEC-SEQ-006](#spec-seq-006) | ●1 | ●1 |  | ●1 |  |  |  | ○4 | ○1 |  |
 | [SPEC-SEQ-007](#spec-seq-007) |  | ●1 |  |  |  |  |  |  | ○1 |  |
+| [SPEC-CLASS-001](#spec-class-001) |  | ●2 | ●1 | ●1 |  |  | ○1 | ○1 | ○1 |  |
+| [SPEC-CLASS-002](#spec-class-002) |  | ●1 | ●2 | ●1 |  |  | ○1 | ○2 | ○1 |  |
+| [SPEC-CLASS-003](#spec-class-003) | ●1 |  |  | ●1 |  |  |  | ○1 | ○2 |  |
+| [SPEC-CLASS-004](#spec-class-004) | ●3 |  |  | ●1 |  |  |  | ○1 | ○1 |  |
+| [SPEC-CLASS-005](#spec-class-005) | ●1 |  |  |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-CLASS-008](#spec-class-008) |  | ●1 | ●1 |  |  |  | ○1 |  | ○1 |  |
+| [SPEC-CLASS-006](#spec-class-006) | ●1 | ●1 |  | ●1 |  |  |  | ○2 | ○1 |  |
+| [SPEC-CLASS-007](#spec-class-007) |  | ●1 |  |  |  |  |  | ○1 |  |  |
 | [SPEC-LANG-001](#spec-lang-001) | ●1 |  |  | ●1 |  |  | ○1 |  | ○4 |  |
 | [SPEC-LANG-002](#spec-lang-002) |  |  |  | ●1 |  |  |  |  | ○1 |  |
 | [SPEC-LANG-003](#spec-lang-003) | ●1 |  |  |  |  |  |  |  |  | ○1 |
@@ -283,27 +304,31 @@
 | [spec/tools/release.ts](../../spec/tools/release.ts) | [SPEC-ARCH-007](#spec-arch-007) |
 | [spec/tools/trace.ts](../../spec/tools/trace.ts) | [SPEC-ARCH-002](#spec-arch-002) |
 | [src/adapters/browser-files.ts](../../src/adapters/browser-files.ts) | [SPEC-FILE-001](#spec-file-001)、[SPEC-FILE-003](#spec-file-003)、[SPEC-FILE-005](#spec-file-005)、[SPEC-FILE-006](#spec-file-006) |
+| [src/adapters/class-parser.ts](../../src/adapters/class-parser.ts) | [SPEC-CLASS-001](#spec-class-001)、[SPEC-CLASS-002](#spec-class-002) |
 | [src/adapters/local-drafts.ts](../../src/adapters/local-drafts.ts) | [SPEC-FILE-008](#spec-file-008) |
-| [src/adapters/mermaid-layout.ts](../../src/adapters/mermaid-layout.ts) | [SPEC-VIEW-006](#spec-view-006)、[SPEC-VIEW-007](#spec-view-007)、[SPEC-VIEW-016](#spec-view-016) |
+| [src/adapters/mermaid-layout.ts](../../src/adapters/mermaid-layout.ts) | [SPEC-CLASS-002](#spec-class-002)、[SPEC-VIEW-006](#spec-view-006)、[SPEC-VIEW-007](#spec-view-007)、[SPEC-VIEW-016](#spec-view-016) |
 | [src/adapters/mermaid-parser.ts](../../src/adapters/mermaid-parser.ts) | [SPEC-MOVE-002](#spec-move-002)、[SPEC-VIEW-002](#spec-view-002)、[SPEC-VIEW-003](#spec-view-003)、[SPEC-VIEW-006](#spec-view-006)、[SPEC-VIEW-012](#spec-view-012) |
-| [src/adapters/mermaid-renderer.ts](../../src/adapters/mermaid-renderer.ts) | [SPEC-EXPORT-004](#spec-export-004)、[SPEC-EXPORT-006](#spec-export-006)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-STATE-008](#spec-state-008) |
+| [src/adapters/mermaid-renderer.ts](../../src/adapters/mermaid-renderer.ts) | [SPEC-CLASS-008](#spec-class-008)、[SPEC-EXPORT-004](#spec-export-004)、[SPEC-EXPORT-006](#spec-export-006)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-STATE-008](#spec-state-008) |
 | [src/adapters/sequence-parser.ts](../../src/adapters/sequence-parser.ts) | [SPEC-SEQ-001](#spec-seq-001) |
 | [src/adapters/state-parser.ts](../../src/adapters/state-parser.ts) | [SPEC-STATE-001](#spec-state-001)、[SPEC-STATE-002](#spec-state-002) |
+| [src/application/class-box.ts](../../src/application/class-box.ts) | [SPEC-CLASS-001](#spec-class-001) |
+| [src/application/class-edit-check.ts](../../src/application/class-edit-check.ts) | [SPEC-CLASS-006](#spec-class-006) |
 | [src/application/code-problems.ts](../../src/application/code-problems.ts) | [SPEC-VSC-011](#spec-vsc-011)、[SPEC-VSC-012](#spec-vsc-012) |
-| [src/application/diagram-svg.ts](../../src/application/diagram-svg.ts) | [SPEC-EXPORT-001](#spec-export-001) |
-| [src/application/diagram-view.ts](../../src/application/diagram-view.ts) | [SPEC-SEQ-007](#spec-seq-007)、[SPEC-STATE-007](#spec-state-007)、[SPEC-VIEW-011](#spec-view-011)、[SPEC-VIEW-013](#spec-view-013) |
+| [src/application/diagram-svg.ts](../../src/application/diagram-svg.ts) | [SPEC-CLASS-008](#spec-class-008)、[SPEC-EXPORT-001](#spec-export-001) |
+| [src/application/diagram-view.ts](../../src/application/diagram-view.ts) | [SPEC-CLASS-007](#spec-class-007)、[SPEC-SEQ-007](#spec-seq-007)、[SPEC-STATE-007](#spec-state-007)、[SPEC-VIEW-011](#spec-view-011)、[SPEC-VIEW-013](#spec-view-013) |
 | [src/application/document-link.ts](../../src/application/document-link.ts) | [SPEC-VSC-004](#spec-vsc-004)、[SPEC-VSC-005](#spec-vsc-005)、[SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-007](#spec-vsc-007)、[SPEC-VSC-008](#spec-vsc-008) |
-| [src/application/frame-shape.ts](../../src/application/frame-shape.ts) | [SPEC-VIEW-016](#spec-view-016) |
+| [src/application/frame-shape.ts](../../src/application/frame-shape.ts) | [SPEC-CLASS-001](#spec-class-001)、[SPEC-VIEW-016](#spec-view-016) |
 | [src/application/geometry.ts](../../src/application/geometry.ts) | [SPEC-SEQ-002](#spec-seq-002)、[SPEC-VIEW-007](#spec-view-007)、[SPEC-VIEW-015](#spec-view-015) |
 | [src/application/image-file.ts](../../src/application/image-file.ts) | [SPEC-EXPORT-001](#spec-export-001)、[SPEC-EXPORT-005](#spec-export-005)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010) |
 | [src/application/line-endings.ts](../../src/application/line-endings.ts) | [SPEC-FILE-002](#spec-file-002) |
 | [src/application/placement.ts](../../src/application/placement.ts) | [SPEC-MOVE-002](#spec-move-002)、[SPEC-MOVE-003](#spec-move-003)、[SPEC-VIEW-017](#spec-view-017) |
 | [src/application/removal-check.ts](../../src/application/removal-check.ts) | [SPEC-EDIT-013](#spec-edit-013) |
-| [src/application/route-path.ts](../../src/application/route-path.ts) | [SPEC-VIEW-008](#spec-view-008) |
+| [src/application/route-path.ts](../../src/application/route-path.ts) | [SPEC-CLASS-002](#spec-class-002)、[SPEC-VIEW-008](#spec-view-008) |
 | [src/application/sequence-edit-check.ts](../../src/application/sequence-edit-check.ts) | [SPEC-SEQ-006](#spec-seq-006) |
 | [src/application/sequence-layout.ts](../../src/application/sequence-layout.ts) | [SPEC-SEQ-002](#spec-seq-002) |
 | [src/application/state-edit-check.ts](../../src/application/state-edit-check.ts) | [SPEC-STATE-006](#spec-state-006) |
-| [src/domain/label.ts](../../src/domain/label.ts) | [SPEC-EDIT-001](#spec-edit-001)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-STATE-003](#spec-state-003) |
+| [src/domain/class-edit.ts](../../src/domain/class-edit.ts) | [SPEC-CLASS-003](#spec-class-003)、[SPEC-CLASS-004](#spec-class-004)、[SPEC-CLASS-005](#spec-class-005)、[SPEC-CLASS-006](#spec-class-006) |
+| [src/domain/label.ts](../../src/domain/label.ts) | [SPEC-CLASS-004](#spec-class-004)、[SPEC-EDIT-001](#spec-edit-001)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-STATE-003](#spec-state-003) |
 | [src/domain/plan-edit.ts](../../src/domain/plan-edit.ts) | [SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-004](#spec-edit-004)、[SPEC-EDIT-005](#spec-edit-005)、[SPEC-EDIT-006](#spec-edit-006)、[SPEC-EDIT-007](#spec-edit-007)、[SPEC-EDIT-013](#spec-edit-013)、[SPEC-MOVE-001](#spec-move-001)、[SPEC-MOVE-005](#spec-move-005) |
 | [src/domain/remove.ts](../../src/domain/remove.ts) | [SPEC-EDIT-010](#spec-edit-010)、[SPEC-MOVE-006](#spec-move-006) |
 | [src/domain/sequence-edit.ts](../../src/domain/sequence-edit.ts) | [SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-SEQ-005](#spec-seq-005)、[SPEC-SEQ-006](#spec-seq-006) |
@@ -311,7 +336,7 @@
 | [src/domain/text.ts](../../src/domain/text.ts) | [SPEC-LANG-001](#spec-lang-001)、[SPEC-LANG-003](#spec-lang-003) |
 | [src/ui/App.tsx](../../src/ui/App.tsx) | [SPEC-FILE-001](#spec-file-001)、[SPEC-FILE-004](#spec-file-004)、[SPEC-FILE-005](#spec-file-005)、[SPEC-FILE-007](#spec-file-007)、[SPEC-FILE-008](#spec-file-008)、[SPEC-HIST-001](#spec-hist-001)、[SPEC-VIEW-001](#spec-view-001) |
 | [src/ui/CodeEditor.tsx](../../src/ui/CodeEditor.tsx) | [SPEC-HIST-001](#spec-hist-001)、[SPEC-VIEW-005](#spec-view-005)、[SPEC-VIEW-012](#spec-view-012) |
-| [src/ui/Diagram.tsx](../../src/ui/Diagram.tsx) | [SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-004](#spec-edit-004)、[SPEC-EDIT-005](#spec-edit-005)、[SPEC-EDIT-007](#spec-edit-007)、[SPEC-EDIT-008](#spec-edit-008)、[SPEC-EDIT-009](#spec-edit-009)、[SPEC-MOVE-001](#spec-move-001)、[SPEC-MOVE-003](#spec-move-003)、[SPEC-MOVE-004](#spec-move-004)、[SPEC-MOVE-005](#spec-move-005)、[SPEC-SEQ-002](#spec-seq-002)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-STATE-002](#spec-state-002)、[SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-004](#spec-state-004)、[SPEC-VIEW-008](#spec-view-008)、[SPEC-VIEW-009](#spec-view-009)、[SPEC-VIEW-015](#spec-view-015)、[SPEC-VIEW-016](#spec-view-016)、[SPEC-VIEW-017](#spec-view-017) |
+| [src/ui/Diagram.tsx](../../src/ui/Diagram.tsx) | [SPEC-CLASS-001](#spec-class-001)、[SPEC-CLASS-002](#spec-class-002)、[SPEC-CLASS-003](#spec-class-003)、[SPEC-CLASS-004](#spec-class-004)、[SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-004](#spec-edit-004)、[SPEC-EDIT-005](#spec-edit-005)、[SPEC-EDIT-007](#spec-edit-007)、[SPEC-EDIT-008](#spec-edit-008)、[SPEC-EDIT-009](#spec-edit-009)、[SPEC-MOVE-001](#spec-move-001)、[SPEC-MOVE-003](#spec-move-003)、[SPEC-MOVE-004](#spec-move-004)、[SPEC-MOVE-005](#spec-move-005)、[SPEC-SEQ-002](#spec-seq-002)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-STATE-002](#spec-state-002)、[SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-004](#spec-state-004)、[SPEC-VIEW-008](#spec-view-008)、[SPEC-VIEW-009](#spec-view-009)、[SPEC-VIEW-015](#spec-view-015)、[SPEC-VIEW-016](#spec-view-016)、[SPEC-VIEW-017](#spec-view-017) |
 | [src/ui/EmbeddedApp.tsx](../../src/ui/EmbeddedApp.tsx) | [SPEC-VSC-004](#spec-vsc-004)、[SPEC-VSC-005](#spec-vsc-005)、[SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-007](#spec-vsc-007) |
 | [src/ui/LabelField.tsx](../../src/ui/LabelField.tsx) | [SPEC-EDIT-002](#spec-edit-002)、[SPEC-EDIT-003](#spec-edit-003) |
 | [src/ui/Preview.tsx](../../src/ui/Preview.tsx) | [SPEC-EXPORT-004](#spec-export-004)、[SPEC-EXPORT-005](#spec-export-005)、[SPEC-EXPORT-006](#spec-export-006) |
@@ -319,7 +344,7 @@
 | [src/ui/download.ts](../../src/ui/download.ts) | [SPEC-EXPORT-001](#spec-export-001)、[SPEC-EXPORT-002](#spec-export-002)、[SPEC-EXPORT-005](#spec-export-005) |
 | [src/ui/image-data.ts](../../src/ui/image-data.ts) | [SPEC-EXPORT-002](#spec-export-002)、[SPEC-EXPORT-005](#spec-export-005) |
 | [src/ui/language.ts](../../src/ui/language.ts) | [SPEC-LANG-001](#spec-lang-001)、[SPEC-LANG-002](#spec-lang-002) |
-| [src/ui/use-diagram.ts](../../src/ui/use-diagram.ts) | [SPEC-EDIT-012](#spec-edit-012)、[SPEC-EDIT-013](#spec-edit-013)、[SPEC-SEQ-006](#spec-seq-006)、[SPEC-STATE-006](#spec-state-006)、[SPEC-VIEW-004](#spec-view-004)、[SPEC-VIEW-011](#spec-view-011)、[SPEC-VIEW-012](#spec-view-012) |
+| [src/ui/use-diagram.ts](../../src/ui/use-diagram.ts) | [SPEC-CLASS-006](#spec-class-006)、[SPEC-EDIT-012](#spec-edit-012)、[SPEC-EDIT-013](#spec-edit-013)、[SPEC-SEQ-006](#spec-seq-006)、[SPEC-STATE-006](#spec-state-006)、[SPEC-VIEW-004](#spec-view-004)、[SPEC-VIEW-011](#spec-view-011)、[SPEC-VIEW-012](#spec-view-012) |
 | [src/ui/use-images.tsx](../../src/ui/use-images.tsx) | [SPEC-EXPORT-001](#spec-export-001)、[SPEC-EXPORT-003](#spec-export-003)、[SPEC-EXPORT-007](#spec-export-007)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010) |
 | [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001)、[SPEC-VSC-002](#spec-vsc-002)、[SPEC-VSC-003](#spec-vsc-003)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010)、[SPEC-VSC-013](#spec-vsc-013) |
 | [src/vscode/problems.ts](../../src/vscode/problems.ts) | [SPEC-VSC-011](#spec-vsc-011) |

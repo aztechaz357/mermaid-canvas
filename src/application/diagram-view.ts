@@ -47,7 +47,7 @@ const HIDDEN: Readonly<Record<SequenceFeature, Text>> = {
   title: text('The title is not shown', '題（title）は出ません'),
 };
 
-// @trace SPEC-VIEW-013 SPEC-STATE-007 SPEC-SEQ-007
+// @trace SPEC-VIEW-013 SPEC-STATE-007 SPEC-SEQ-007 SPEC-CLASS-007
 /** まだ正確に表示できない要素の説明。 */
 export function unsupportedNotes(graph: FlowGraph): Text[] {
   const notes: Text[] = [];
@@ -58,6 +58,18 @@ export function unsupportedNotes(graph: FlowGraph): Text[] {
         text(
           'Participant types other than actor and database are shown as a dashed box',
           '人とデータベース以外の種類の参加者は、点線の四角で出ます',
+        ),
+      );
+    }
+    return notes;
+  }
+  if (graph.classes) {
+    if (graph.classes.hasNotes) notes.push(text('Notes are not shown', 'メモは出ません'));
+    if (graph.nodes.some((n) => n.shape === 'other')) {
+      notes.push(
+        text(
+          'Interfaces written with () are shown as a dashed box',
+          '() で書いたインターフェースは、点線の四角で出ます',
         ),
       );
     }

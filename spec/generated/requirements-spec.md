@@ -22,6 +22,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [VSC VS Code extension](#vsc) | 3 | 13 | Implemented |
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 8 | Implemented |
+| [CLASS Class diagrams](#class) | 2 | 8 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
 | [ARCH Structure and development](#arch) | 4 | 7 | Implemented |
 
@@ -311,6 +312,35 @@ Edits sequence diagrams (sequenceDiagram) as a series of participants and messag
 | Reason |  | Moving one line can change the meaning of the diagram: for example, participants are ordered by where they first appear |  |
 | Specification | SPEC-SEQ-006 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
 | Specification | SPEC-SEQ-007 | A notice appears if there is something that cannot be shown yet, such as frames like loop, and notes |  |
+
+<a id="class"></a>
+
+## CLASS — Class diagrams
+
+Edits class diagrams (classDiagram) on the same screen as flowcharts. Common to the browser and VS Code.
+
+### REQ-CLASS-01 Class diagrams can be edited from both the code and the diagram
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-CLASS-01** | **Class diagrams can be edited from both the code and the diagram** | ✅ Implemented |
+| Reason |  | They are often used when designing how the parts of a program relate to each other |  |
+| Notes |  | Saving, undo and image export are the same as for flowcharts. Attributes and methods are changed in the code for now. |  |
+| Specification | SPEC-CLASS-001 | The name, annotation, type parameter, attributes and methods of a class are shown in a box with dividers |  |
+| Specification | SPEC-CLASS-002 | Lines are shown with the mark of their kind, multiplicities and text, and namespaces as frames |  |
+| Specification | SPEC-CLASS-003 | Classes can be added and connected from the diagram, and the name shown for a class changed |  |
+| Specification | SPEC-CLASS-004 | The text, kind and direction of a line can be changed |  |
+| Specification | SPEC-CLASS-005 | Deleting a class also deletes its lines and notes, and namespaces left empty. Deleting a line keeps the classes at both ends |  |
+| Specification | SPEC-CLASS-008 | The diagram can be exported as an image and checked by drawing it with the real Mermaid |  |
+
+### REQ-CLASS-02 Operating a class diagram never breaks the code either
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-CLASS-02** | **Operating a class diagram never breaks the code either** | ✅ Implemented |
+| Reason |  | A class can be written in several places, so changing one of them can also change something else |  |
+| Specification | SPEC-CLASS-006 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
+| Specification | SPEC-CLASS-007 | A notice appears if there is something that cannot be shown yet, such as notes |  |
 
 <a id="lang"></a>
 

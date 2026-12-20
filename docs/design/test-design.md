@@ -61,6 +61,7 @@ Examples alone cannot cover every way of writing the code. fast-check generates 
 | Deleting | Everything except what was deleted stays the same, including colors and frames | 2000 | IT-DELETE |
 | Operating state diagrams | The diagram read back matches the one the operation should produce. Mismatches are rare | 2000 | IT-STANY |
 | Operating sequence diagrams | The diagram read back matches the one the operation should produce. Mismatches happen only when one side of an activation is moved or deleted alone | 2000 | IT-SQANY |
+| Operating class diagrams | The diagram read back matches the one the operation should produce. Mismatches are rare | 2000 | IT-CLANY |
 | Line endings | Without changes, the result is exactly the original | 1000 | UT-EOL |
 | Crossed messages with VS Code | However they overlap, both sides end with the same code and changes go only where intended | 200 | UT-LINK |
 

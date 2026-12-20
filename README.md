@@ -19,7 +19,8 @@ An editor for Mermaid diagrams that lets you work in the code and in the diagram
 | Data flow diagram (DFD) | ✅ Written as a flowchart ([example](#data-flow-diagrams)) |
 | State diagram (`stateDiagram-v2`) | ✅ Supported ([details](#state-diagram-syntax)) |
 | Sequence diagram (`sequenceDiagram`) | ✅ Supported ([details](#sequence-diagram-syntax)) |
-| Class, ER, Gantt, pie, mindmap, timeline, Git graph, user journey, C4, Sankey, block and all other diagrams | ❌ Not supported |
+| Class diagram (`classDiagram`) | ✅ Supported ([details](#class-diagram-syntax)) |
+| ER, Gantt, pie, mindmap, timeline, Git graph, user journey, C4, Sankey, block and all other diagrams | ❌ Not supported |
 
 Opening an unsupported diagram shows an error and leaves the file unchanged.
 
@@ -61,6 +62,21 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | `loop`, `alt`, `opt`, `par`, `critical`, `break`, `rect` | ⚠️ The messages inside, without the frame | ⚠️ The frame itself only in the code |
 | Activation (`activate`, `+`, `-`) | ❌ | ⚠️ Edits that would break a start/end pair are refused |
 | Notes, `box`, `autonumber`, `title` | ❌ | ❌ Kept in the code |
+
+### Class diagram syntax
+
+| Syntax | Shown in the diagram | Edited from the diagram |
+|---|---|---|
+| Classes `class A`, `class A["text"]` | ✅ | ✅ |
+| Attributes and methods `{ +x int }`, `A : +x` | ✅ | ❌ Change them in the code |
+| Annotations `<<interface>>` and type parameters `A~T~` | ✅ | ❌ Change them in the code |
+| Lines `<\|--`, `..\|>`, `*--`, `o--`, `-->`, `..>`, `--` and their text | ✅ | ✅ Select a line and use the buttons to change its kind and direction |
+| Multiplicities `"1" --> "*"` | ✅ | ❌ Change them in the code |
+| `namespace` | ✅ | ⚠️ The classes inside can be edited. The frame itself only in the code |
+| Interfaces written with `()--` | ⚠️ As a dashed rectangle | ⚠️ Can only be deleted |
+| Notes | ❌ | ❌ Kept in the code |
+| Node positions | — | ❌ Mermaid has no syntax for them in class diagrams |
+| Colors (`style`, `classDef`, `cssClass`) | ❌ | ❌ Kept in the code |
 
 When an edit cannot be written back safely, the editor refuses it and tells you why.
 

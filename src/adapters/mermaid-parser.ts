@@ -1,3 +1,4 @@
+import { detectClass } from '@mermaid-js/diagram-class/language';
 import {
   detectFlowchart,
   type FlowParseResult,
@@ -23,6 +24,7 @@ import type {
   Range,
 } from '../domain/graph.ts';
 import { text } from '../domain/text.ts';
+import { parseClassDiagram } from './class-parser.ts';
 import { copyRange, lockedLabel, toPlainLabel } from './mermaid-text.ts';
 import { parseSequenceDiagram } from './sequence-parser.ts';
 import { parseStateDiagram } from './state-parser.ts';
@@ -317,12 +319,15 @@ function parseFlow(source: string) {
 
 function parserFor(source: string) {
   if (detectSequence(source)) return parseSequenceDiagram;
+  if (detectClass(source)) return parseClassDiagram;
   return detectState(source) ? parseStateDiagram : parseFlow;
 }
 
 /** 図にできる種類の本文か。中身の誤りは見ない。 */
 export function supportsDiagram(source: string): boolean {
-  return [detectSequence, detectState, detectFlowchart].some((detect) => detect(source));
+  return [detectSequence, detectClass, detectState, detectFlowchart].some((detect) =>
+    detect(source),
+  );
 }
 
 // @trace SPEC-VIEW-002 SPEC-VIEW-003 SPEC-VIEW-006 SPEC-VIEW-012 SPEC-MOVE-002

@@ -42,12 +42,12 @@ describe('UT-PROBLEMS コードに出す誤り', () => {
 
   it.each([
     'pie\n  "a" : 1\n',
-    '---\ntitle: x\n---\nclassDiagram\n  A <|-- B\n',
+    '---\ntitle: x\n---\nerDiagram\n  A ||--o{ B : x\n',
     'flowchrt TD\n  A --> B\n',
   ])('扱えない種類の図 %j は、誤りとはせず、1 つだけ知らせる', (source) => {
     const problems = problemsOf(source);
     expect(problems).toHaveLength(1);
     expect(problems[0]?.severity).toBe('info');
-    expect(['pie', 'classDiagram', 'flowchrt']).toContain(marked(source)[0]);
+    expect(['pie', 'erDiagram', 'flowchrt']).toContain(marked(source)[0]);
   });
 });

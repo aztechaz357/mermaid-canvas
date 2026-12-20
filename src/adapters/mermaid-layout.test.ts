@@ -243,3 +243,36 @@ describe('IT-SAME 本物の Mermaid と同じ配置', () => {
     },
   );
 });
+
+// @verifies SPEC-CLASS-002
+describe('IT-CLLAYOUT クラス図の配置', () => {
+  it('先の形と多重度の場所を空け、多重度を端の近くに置く', () => {
+    const { graph } = mermaidParser.parse('classDiagram\n  A "1" *-- "0..*" B : 持つ\n');
+    const size = { width: 20, height: 16 };
+    const result = mermaidLayout.layout(graph, {
+      nodes: new Map(graph.nodes.map((n) => [n.id, { width: 100, height: 80 }])),
+      edgeLabels: new Map([['e:A>B', { width: 30, height: 20 }]]),
+      frameTitles: new Map(),
+      endLabels: new Map([['e:A>B', { start: size, end: size }]]),
+    });
+    const [a, b] = [box(result, 'A'), box(result, 'B')];
+    const route = result.edges.get('e:A>B');
+    const [start, end] = [route?.startLabel, route?.endLabel];
+    expect(start?.y).toBeGreaterThan(a.y + a.height);
+    expect(end?.y).toBeLessThan(b.y);
+    expect(start?.y).toBeLessThan(route?.labelCenter?.y ?? 0);
+    expect(end?.y).toBeGreaterThan(route?.labelCenter?.y ?? 0);
+  });
+
+  it('namespace の枠は、中のクラスを囲む', () => {
+    const { graph, result } = layout(
+      'classDiagram\n  namespace Z {\n    class A\n  }\n  A --> B\n',
+    );
+    const frame = result.frames.get(graph.frames[0]?.id ?? '');
+    const a = box(result, 'A');
+    if (!frame) throw new Error('枠がない');
+    expect(frame.x).toBeLessThan(a.x);
+    expect(frame.y + frame.height).toBeGreaterThan(a.y + a.height);
+    expect(frame.y + frame.height).toBeLessThan(box(result, 'B').y);
+  });
+});

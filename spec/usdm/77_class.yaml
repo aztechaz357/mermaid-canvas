@@ -1,0 +1,61 @@
+group: CLASS
+title:
+  en: Class diagrams
+  ja: クラス図
+summary:
+  en: Edits class diagrams (classDiagram) on the same screen as flowcharts. Common to the browser and VS Code.
+  ja: クラス図（classDiagram）を、フローチャートと同じ画面で編集する。ブラウザ版と VS Code に共通。
+requirements:
+  - id: REQ-CLASS-01
+    text:
+      en: Class diagrams can be edited from both the code and the diagram
+      ja: クラス図を、コードと図の両方から編集できること
+    reason:
+      en: They are often used when designing how the parts of a program relate to each other
+      ja: プログラムの部品どうしの関係を設計するときに、よく使うため
+    description:
+      en: Saving, undo and image export are the same as for flowcharts. Attributes and methods are changed in the code for now.
+      ja: 保存・元に戻す・画像の書き出しは、フローチャートと同じものを使う。属性と操作は、今のところコードで変える。
+    status: implemented
+    specs:
+      - id: SPEC-CLASS-001
+        text:
+          en: The name, annotation, type parameter, attributes and methods of a class are shown in a box with dividers
+          ja: クラスの名前・種類・型引数・属性・操作を、区切りのある箱に並べて表示する
+      - id: SPEC-CLASS-002
+        text:
+          en: Lines are shown with the mark of their kind, multiplicities and text, and namespaces as frames
+          ja: 線を、種類ごとの先の形・多重度・文字と一緒に表示し、namespace を枠で表示する
+      - id: SPEC-CLASS-003
+        text:
+          en: Classes can be added and connected from the diagram, and the name shown for a class changed
+          ja: 図からクラスを足し、つなぎ、表示名を変えられる
+      - id: SPEC-CLASS-004
+        text:
+          en: The text, kind and direction of a line can be changed
+          ja: 線の文字・種類・向きを変えられる
+      - id: SPEC-CLASS-005
+        text:
+          en: Deleting a class also deletes its lines and notes, and namespaces left empty. Deleting a line keeps the classes at both ends
+          ja: クラスを消すと、つながる線とメモ、空になった namespace も消す。線を消しても、両端のクラスは残す
+      - id: SPEC-CLASS-008
+        text:
+          en: The diagram can be exported as an image and checked by drawing it with the real Mermaid
+          ja: 画像に書き出せ、本物の Mermaid で描いて確かめられる
+  - id: REQ-CLASS-02
+    text:
+      en: Operating a class diagram never breaks the code either
+      ja: クラス図でも、図の操作で本文を壊さないこと
+    reason:
+      en: A class can be written in several places, so changing one of them can also change something else
+      ja: 1 つのクラスを何か所にも分けて書けるので、1 か所を変えると、ほかも変わることがあるため
+    status: implemented
+    specs:
+      - id: SPEC-CLASS-006
+        text:
+          en: The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown
+          ja: 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す
+      - id: SPEC-CLASS-007
+        text:
+          en: A notice appears if there is something that cannot be shown yet, such as notes
+          ja: メモなど、まだ表示できないものがあれば知らせる

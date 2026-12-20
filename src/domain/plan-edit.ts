@@ -1,5 +1,6 @@
 import { appendLine } from './append-line.ts';
-import type { FlowEdge, FlowGraph, FlowNode, NodeShape, Point, Range } from './graph.ts';
+import { ONLY_RELATIONS, planClassEdit } from './class-edit.ts';
+import type { FlowEdge, FlowGraph, FlowNode, NodeShape, Point, Range, Relation } from './graph.ts';
 import { encodeLabel, normalizeLabel } from './label.ts';
 import { planRemoval } from './remove.ts';
 import { planSequenceEdit } from './sequence-edit.ts';
@@ -35,15 +36,20 @@ export type GraphOperation =
       readonly to: string;
       readonly label?: string;
     }
+  /** クラス図で、線の種類と向きを変える */
+  | { readonly kind: 'setRelation'; readonly edgeId: string; readonly relation: Relation }
   /** シーケンス図で、メッセージを 1 つ上（-1）か下（1）へ動かす */
   | { readonly kind: 'moveMessage'; readonly edgeId: string; readonly by: -1 | 1 }
   /** シーケンス図で、参加者を左から `to` 番目（0 から）に動かす */
   | { readonly kind: 'moveParticipant'; readonly nodeId: string; readonly to: number };
 
 /** GUI から足せる形。 */
-export type WritableShape = Exclude<NodeShape, 'start' | 'end' | 'bar' | 'actor' | 'other'>;
+export type WritableShape = Exclude<
+  NodeShape,
+  'start' | 'end' | 'bar' | 'actor' | 'class' | 'other'
+>;
 /** 図の種類ごとに、このうちのいくつかを足せる。 */
-export type AddableShape = WritableShape | 'actor';
+export type AddableShape = WritableShape | 'actor' | 'class';
 
 // @trace SPEC-EDIT-006
 /** 本文のどこにも現れない、新しいノードの ID。 */
@@ -142,7 +148,7 @@ function addNode(
   }
   const label = normalizeLabel(written);
   if (label === '') return refuse(EMPTY_LABEL);
-  if (shape === 'actor')
+  if (shape === 'actor' || shape === 'class')
     return refuse(
       text('This shape cannot be added to a flowchart', 'フローチャートには、この形を足せません'),
     );
@@ -202,6 +208,7 @@ function resetPositions(source: string, graph: FlowGraph): EditPlan {
 export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): EditPlan {
   if (graph.sequence) return planSequenceEdit(source, graph, graph.sequence, op);
   if (graph.state) return planStateEdit(source, graph, graph.state, op);
+  if (graph.classes) return planClassEdit(source, graph, graph.classes, op);
   switch (op.kind) {
     case 'renameLabel': {
       const node = graph.nodes.find((n) => n.id === op.nodeId);
@@ -229,6 +236,8 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
     }
     case 'connect':
       return connect(source, graph, op.from, op.to);
+    case 'setRelation':
+      return refuse(ONLY_RELATIONS);
     case 'moveMessage':
     case 'moveParticipant':
       return refuse(

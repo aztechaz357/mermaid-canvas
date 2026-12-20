@@ -26,6 +26,7 @@
 | **SPEC-VIEW-005** | 日本語入力の変換中は図を変えず、確定した後に変える | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VIEW-006** | 本文で指定した向き（TB・TD・BT・LR・RL）に並べる | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | IT 2、ST 1 | ✅ 実装済 |
 | **SPEC-VIEW-007** | ノードを、重ならないように自動で配置する | [REQ-VIEW-02](requirements-spec.md#view) | 機能 | IT 1 | ✅ 実装済 |
+| **SPEC-VIEW-015** | 四角・角丸・ひし形・丸・円柱を、それぞれの形で描く。文字ははみ出さない | [REQ-VIEW-02](requirements-spec.md#view) | 機能 | ST 2 | ✅ 実装済 |
 | **SPEC-VIEW-008** | 矢印は角の丸い線で描き、文字は線の途中に置く | [REQ-VIEW-02](requirements-spec.md#view) | 機能 | UT 2 | ✅ 実装済 |
 | **SPEC-VIEW-009** | ノードや矢印が増減したら、図の全体が見えるように収め直す | [REQ-VIEW-02](requirements-spec.md#view) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VIEW-010** | OS の配色が暗くても、図の背景を白くする | [REQ-VIEW-02](requirements-spec.md#view) | 制約 | ST 1 | ✅ 実装済 |
@@ -42,7 +43,7 @@
 | **SPEC-EDIT-002** | Enter か欄の外のクリックで確定し、Shift+Enter で改行し、Escape で取りやめる | [REQ-EDIT-01-01](requirements-spec.md#edit) | 機能 | ST 4 | ✅ 実装済 |
 | **SPEC-EDIT-003** | 日本語入力の変換中の Enter では、確定しない | [REQ-EDIT-01-01](requirements-spec.md#edit) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-004** | 矢印をダブルクリックして、文字を足す・変える・消す | [REQ-EDIT-01-01](requirements-spec.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
-| **SPEC-EDIT-005** | 四角・角丸・ひし形のノードを足し、続けてラベルを入力できる | [REQ-EDIT-01-02](requirements-spec.md#edit) | 機能 | IT 2、ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-005** | 四角・角丸・ひし形・丸・円柱のノードを足し、続けてラベルを入力できる | [REQ-EDIT-01-02](requirements-spec.md#edit) | 機能 | IT 2、ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-006** | 足すノードの ID は、本文のどこにも現れないものにする | [REQ-EDIT-01-02](requirements-spec.md#edit) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-007** | ノードの端から線を引き、別のノードの上で離すと矢印でつなぐ | [REQ-EDIT-01-02](requirements-spec.md#edit) | 機能 | IT 2、ST 2 | ✅ 実装済 |
 | **SPEC-EDIT-008** | 何もない場所や、引き始めたノードの上で離したときは、何もしない | [REQ-EDIT-01-02](requirements-spec.md#edit) | 機能 | ST 1 | ✅ 実装済 |
@@ -87,7 +88,7 @@
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-EXPORT-001** | 今の本文の図を、見えている配置のまま SVG に書き出す。拡大や選択の状態は入れない | [REQ-EXPORT-01](requirements-spec.md#export) | 機能 | UT 2、ST 4 | ✅ 実装済 |
+| **SPEC-EXPORT-001** | 今の本文の図を、見えている配置のまま SVG に書き出す。拡大や選択の状態は入れない | [REQ-EXPORT-01](requirements-spec.md#export) | 機能 | UT 2、ST 5 | ✅ 実装済 |
 | **SPEC-EXPORT-002** | PNG は、SVG の `png_scale`（2 倍）の細かさで書き出す | [REQ-EXPORT-01](requirements-spec.md#export) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-EXPORT-003** | 書き出せないときは、理由を出す | [REQ-EXPORT-01](requirements-spec.md#export) | 機能 | ST 2 | ✅ 実装済 |
 | **SPEC-EXPORT-004** | 今の本文を、本物の Mermaid で描いて表示する | [REQ-EXPORT-02](requirements-spec.md#export) | 機能 | IT 1、ST 1 | ✅ 実装済 |

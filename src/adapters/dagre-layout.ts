@@ -36,16 +36,18 @@ export const dagreLayout: LayoutEngine = {
       nodes.set(id, { x: x - width / 2, y: y - height / 2, width, height });
     }
 
-    const diamonds = new Set(graph.nodes.filter((n) => n.shape === 'diamond').map((n) => n.id));
+    const shapes = new Map(graph.nodes.map((n) => [n.id, n.shape]));
     const edges = new Map<string, EdgeRoute>();
     for (const e of drawable) {
       const { points: routed = [], x, y } = g.edge(e.from, e.to, e.id);
       const points = routed.map((p: Point) => ({ x: p.x, y: p.y }));
       const clip = (nodeId: string, end: number, next: number) => {
         const box = nodes.get(nodeId);
+        const shape = shapes.get(nodeId);
         const toward = points.at(next);
-        if (diamonds.has(nodeId) && box && toward)
-          points.splice(end, 1, borderPoint(box, 'diamond', toward));
+        // dagre は外枠の四角で止めるので、それより内側に縁がある形だけ引き直す
+        if ((shape === 'diamond' || shape === 'circle') && box && toward)
+          points.splice(end, 1, borderPoint(box, shape, toward));
       };
       clip(e.from, 0, 1);
       clip(e.to, -1, -2);

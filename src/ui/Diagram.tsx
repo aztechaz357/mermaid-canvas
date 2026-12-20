@@ -26,8 +26,10 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
+import { cylinderPath } from '../application/geometry.ts';
 import type { ImageFormat } from '../application/image-file.ts';
 import type { GraphLayout, GraphSizes, Point, Size } from '../application/layout-engine.ts';
 import { placeNodes, positionsOf } from '../application/placement.ts';
@@ -58,9 +60,11 @@ const ADDABLE: readonly (readonly [WritableShape, string])[] = [
   ['rectangle', '四角'],
   ['rounded', '角丸'],
   ['diamond', 'ひし形'],
+  ['circle', '丸'],
+  ['cylinder', '円柱'],
 ];
 
-function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNode>) {
+function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<ShapeNode>) {
   const [inSide, outSide] = SIDES[data.direction];
   // つなぐ先を選んでいる間は、ノードのどこで離してもつながるように、受け口を全体に広げる
   const canReceive = useConnection((c) => c.inProgress && c.fromNode.id !== id);
@@ -70,6 +74,11 @@ function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNode>) {
       {data.shape === 'diamond' && (
         <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
           <polygon points="50,0 100,50 50,100 0,50" vectorEffect="non-scaling-stroke" />
+        </svg>
+      )}
+      {data.shape === 'cylinder' && (
+        <svg aria-hidden="true">
+          <path d={cylinderPath({ x: 0.75, y: 0.75, width: width - 1.5, height: height - 1.5 })} />
         </svg>
       )}
       <Handle
@@ -139,10 +148,11 @@ function RoutedEdgeView({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
   );
 }
 
-const FIT_OPTIONS: FitViewOptions = {
+/** 上に重なる道具の並びを避けて、全体を収める。幅が狭いと、並びは 2 段以上になる。 */
+const fitOptions = (toolbarHeight: number): FitViewOptions => ({
   maxZoom: 1,
-  padding: { top: '56px', x: '24px', bottom: '24px' },
-};
+  padding: { top: `${toolbarHeight + 28}px`, x: '24px', bottom: '24px' },
+});
 const nodeTypes = { shape: ShapeNodeView };
 const edgeTypes = { routed: RoutedEdgeView };
 
@@ -242,8 +252,9 @@ function Canvas({
     () => JSON.stringify([[...autoLayout.nodes], [...autoLayout.edges.keys()]]),
     [autoLayout],
   );
+  const toolbar = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    void fitView(FIT_OPTIONS);
+    void fitView(fitOptions(toolbar.current?.offsetHeight ?? 0));
   }, [contents, fitView]);
 
   const [target, setTarget] = useState<LabelTarget | null>(null);
@@ -336,9 +347,9 @@ function Canvas({
         onEdgeDoubleClick={(_event, { id }) => startEditing({ kind: 'edge', id })}
         minZoom={0.05}
         fitView
-        fitViewOptions={FIT_OPTIONS}
+        fitViewOptions={fitOptions(28)}
       >
-        <Panel position="top-left" className="toolbar">
+        <Panel ref={toolbar} position="top-left" className="toolbar">
           {ADDABLE.map(([shape, name]) => (
             <button
               key={shape}
@@ -383,7 +394,7 @@ function Canvas({
   );
 }
 
-// @trace SPEC-VIEW-008 SPEC-VIEW-009 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
+// @trace SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
 export function Diagram(props: Props) {
   return (
     <ReactFlowProvider>

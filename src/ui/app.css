@@ -95,6 +95,7 @@ footer p {
 
 .shape-rectangle,
 .shape-rounded,
+.shape-circle,
 .shape-other {
   border: 1.5px solid #4a5bb0;
   background: #eef0fb;
@@ -102,6 +103,10 @@ footer p {
 
 .shape-rounded {
   border-radius: 12px;
+}
+
+.shape-circle {
+  border-radius: 50%;
 }
 
 .shape-other {
@@ -116,7 +121,8 @@ footer p {
   overflow: visible;
 }
 
-.shape polygon {
+.shape polygon,
+.shape path {
   fill: #eef0fb;
   stroke: #4a5bb0;
   stroke-width: 1.5;

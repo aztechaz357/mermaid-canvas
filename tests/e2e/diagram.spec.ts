@@ -126,3 +126,31 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(background).toBe('rgb(255, 255, 255)');
   });
 }
+
+// @verifies SPEC-VIEW-015
+test('ST-VIEW-10 DFD の丸と円柱を、文字がはみ出さない大きさで描く', async ({ page }) => {
+  await page.goto('/');
+  await write(
+    page,
+    'flowchart LR\n  C[顧客] -->|注文| P((注文を<br/>受け付ける))\n  P -->|注文データ| D[(注文台帳の長い名前)]',
+  );
+  await expect(node(page, 'D')).toBeVisible();
+  for (const id of ['P', 'D']) {
+    const outer = await node(page, id).boundingBox();
+    const text = await node(page, id).locator('span').boundingBox();
+    if (!outer || !text) throw new Error('見えない');
+    const [w, h] = [text.width / outer.width, text.height / outer.height];
+    // 丸では、文字の四隅が縁の内側に入る
+    if (id === 'P') expect(Math.hypot(w, h)).toBeLessThan(1);
+    else expect(Math.max(w, h)).toBeLessThan(0.9);
+  }
+  const circle = await node(page, 'P').boundingBox();
+  expect(circle?.width).toBeCloseTo(circle?.height ?? 0, 0);
+  // 道具の並びが図に重ならない
+  const bar = await page.locator('.toolbar').first().boundingBox();
+  for (const id of ['C', 'P', 'D']) {
+    expect((await node(page, id).boundingBox())?.y).toBeGreaterThan(
+      (bar?.y ?? 0) + (bar?.height ?? 0),
+    );
+  }
+});

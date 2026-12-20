@@ -25,6 +25,8 @@ const SHAPES: Readonly<Record<string, NodeShape>> = {
   square: 'rectangle',
   round: 'rounded',
   diamond: 'diamond',
+  circle: 'circle',
+  cylinder: 'cylinder',
 };
 
 function toDirection(written: string): Direction {

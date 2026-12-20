@@ -80,6 +80,19 @@ describe('IT-LAYOUT 自動配置', () => {
     }
   });
 
+  it('丸につなぐ線は、外枠ではなく縁で止まる', () => {
+    const { graph, result } = layout('flowchart TD\n  A((a)) --> B & C\n');
+    const a = box(result, 'A');
+    const c = center(a);
+    for (const e of graph.edges) {
+      const start = result.edges.get(e.id)?.points[0];
+      if (!start) throw new Error('線がない');
+      expect(
+        Math.hypot((start.x - c.x) / (a.width / 2), (start.y - c.y) / (a.height / 2)),
+      ).toBeCloseTo(1);
+    }
+  });
+
   it('サブグラフにつないだ矢印は飛ばし、残りを配置する', () => {
     const { result } = layout('flowchart TD\n  subgraph S\n    A --> B\n  end\n  S --> C\n');
     expect([...result.nodes.keys()].sort()).toEqual(['A', 'B', 'C']);

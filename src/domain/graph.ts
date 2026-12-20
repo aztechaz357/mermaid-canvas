@@ -6,7 +6,7 @@ export type Point = { readonly x: number; readonly y: number };
 export type Direction = 'TB' | 'BT' | 'LR' | 'RL';
 
 /** `other` は、読めるが GUI ではまだ扱わない形。 */
-export type NodeShape = 'rectangle' | 'rounded' | 'diamond' | 'other';
+export type NodeShape = 'rectangle' | 'rounded' | 'diamond' | 'circle' | 'cylinder' | 'other';
 
 /** 本文にノードが現れた 1 か所。同じノードが何度も現れることがある。 */
 export type NodeMention = {

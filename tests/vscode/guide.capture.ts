@@ -120,10 +120,16 @@ async function record(page: Page, dir: string, file: string, act: () => Promise<
   await act();
   await session.send('Page.stopScreencast');
   const end = performance.now();
+  const entry = (path: string) => `file '${path.replaceAll('\\', '/')}'`;
   const list = frames.flatMap(({ path, at }, i) => [
-    `file '${path.replaceAll('\\', '/')}'`,
+    entry(path),
     `duration ${(((frames[i + 1]?.at ?? end) - at) / 1000).toFixed(3)}`,
   ]);
+  // concat は最後の 1 枚の長さを無視するので、最後の 1 枚をもう一度並べ、全体の長さで切る。
+  // そうしないと、操作を終えた画面がすぐに消えて、先頭に戻ってしまう
+  const last = frames.at(-1);
+  if (last) list.push(entry(last.path));
+  const length = ((end - (frames[0]?.at ?? end)) / 1000).toFixed(3);
   writeFileSync(join(dir, 'list.txt'), list.join('\n'));
   // 録画の大きさは、画面の拡大率によって変わるので、割合で切り抜く
   const full = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
@@ -136,7 +142,8 @@ async function record(page: Page, dir: string, file: string, act: () => Promise<
     'split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',
   ].join(',');
   const input = ['-f', 'concat', '-safe', '0', '-i', join(dir, 'list.txt')];
-  execFileSync('ffmpeg', ['-y', '-v', 'error', ...input, '-vf', filter, `docs/images/${file}`]);
+  const output = ['-vf', filter, '-t', length, `docs/images/${file}`];
+  execFileSync('ffmpeg', ['-y', '-v', 'error', ...input, ...output]);
 }
 
 for (const guide of GUIDES) {
@@ -204,7 +211,8 @@ for (const guide of GUIDES) {
         await page.waitForTimeout(300);
         await page.mouse.up();
         await expect(code).toContainText('D\u00a0-->\u00a0E');
-        await page.waitForTimeout(2500);
+        // つながった図を、じっくり見せる
+        await page.waitForTimeout(4500);
       });
     });
   });

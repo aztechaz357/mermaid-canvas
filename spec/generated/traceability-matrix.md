@@ -13,9 +13,9 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 
 | Item | Total | Linked |
 |---|---|---|
-| Implemented specifications → tests | 122 | 122 |
-| Implemented specifications → code (constraints excluded) | 115 | 115 |
-| Tests → specifications | 219 | 219 |
+| Implemented specifications → tests | 126 | 126 |
+| Implemented specifications → code (constraints excluded) | 119 | 119 |
+| Tests → specifications | 226 | 226 |
 | Planned specifications | 0 | — |
 
 ## 2. Requirement → specification → code → test
@@ -121,6 +121,10 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-VSC-02](requirements-spec.md#vsc) | <a id="spec-vsc-010"></a>**SPEC-VSC-010** A diagram drawn by the real Mermaid is shown, and can be saved as SVG and PNG | [imageFileName](../../src/application/image-file.ts)<br>[useImages](../../src/ui/use-images.tsx)<br>[saveImage](../../src/vscode/extension.ts) | [ST-VSCODE-13](../../tests/vscode/extension.spec.ts)<br>[UT-IMAGE](../../src/application/image-file.test.ts) | ✅ |
 | [REQ-VSC-03](requirements-spec.md#vsc) | <a id="spec-vsc-011"></a>**SPEC-VSC-011** Errors are underlined in the code and listed with their reason in Problems. They disappear when fixed or closed. This works without the diagram open | [codeProblems](../../src/application/code-problems.ts)<br>[watchProblems](../../src/vscode/problems.ts) | [ST-VSCODE-19](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-20](../../tests/vscode/extension.spec.ts)<br>[UT-PROBLEMS](../../src/application/code-problems.test.ts) | ✅ |
 | [REQ-VSC-03](requirements-spec.md#vsc) | <a id="spec-vsc-012"></a>**SPEC-VSC-012** A kind of diagram that cannot be shown is reported once as information, not as an error. Nothing is reported before anything is written | [codeProblems](../../src/application/code-problems.ts) | [UT-PROBLEMS](../../src/application/code-problems.test.ts) | ✅ |
+| [REQ-VSC-04](requirements-spec.md#vsc) | <a id="spec-vsc-014"></a>**SPEC-VSC-014** Open in Diagram Editor appears above each mermaid block of Markdown. Clicking it opens the diagram of that block on the right | [mermaidBlocks](../../src/application/markdown-block.ts)<br>[blockText](../../src/application/markdown-block.ts)<br>[blockLenses](../../src/vscode/extension.ts) | [ST-VSCODE-24](../../tests/vscode/extension.spec.ts)<br>[UT-MDBLOCK](../../src/application/markdown-block.test.ts) | ✅ |
+| [REQ-VSC-04](requirements-spec.md#vsc) | <a id="spec-vsc-015"></a>**SPEC-VSC-015** Changing the diagram rewrites only the inside of that block, keeping its indentation. The text before and after and other blocks do not change | [outerEdits](../../src/application/markdown-block.ts)<br>[blockDocument](../../src/application/markdown-link.ts) | [ST-VSCODE-24](../../tests/vscode/extension.spec.ts)<br>[UT-MDEDIT](../../src/application/markdown-block.test.ts)<br>[UT-MDLINK](../../src/application/markdown-link.test.ts) | ✅ |
+| [REQ-VSC-04](requirements-spec.md#vsc) | <a id="spec-vsc-016"></a>**SPEC-VSC-016** The same block is followed when lines are added before it. If the block is gone, nothing is rewritten and the reason is shown | [trackLine](../../src/application/markdown-block.ts)<br>[blockDocument](../../src/application/markdown-link.ts) | [ST-VSCODE-25](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-26](../../tests/vscode/extension.spec.ts)<br>[UT-MDLINK](../../src/application/markdown-link.test.ts)<br>[UT-MDTRACK](../../src/application/markdown-block.test.ts) | ✅ |
+| [REQ-VSC-04](requirements-spec.md#vsc) | <a id="spec-vsc-017"></a>**SPEC-VSC-017** Undo and save use those of the Markdown document | [outerEdits](../../src/application/markdown-block.ts)<br>[blockDocument](../../src/application/markdown-link.ts) | [ST-VSCODE-24](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-25](../../tests/vscode/extension.spec.ts)<br>[UT-MDLINK](../../src/application/markdown-link.test.ts) | ✅ |
 
 ### STATE — State diagrams
 
@@ -285,6 +289,10 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-VSC-010](#spec-vsc-010) |  | ●1 |  | ●1 | ●1 |  | ○1 |  | ○1 |  |
 | [SPEC-VSC-011](#spec-vsc-011) |  | ●1 |  |  | ●1 |  | ○1 |  | ○2 |  |
 | [SPEC-VSC-012](#spec-vsc-012) |  | ●1 |  |  |  |  | ○1 |  |  |  |
+| [SPEC-VSC-014](#spec-vsc-014) |  | ●2 |  |  | ●1 |  | ○1 |  | ○1 |  |
+| [SPEC-VSC-015](#spec-vsc-015) |  | ●2 |  |  |  |  | ○2 |  | ○1 |  |
+| [SPEC-VSC-016](#spec-vsc-016) |  | ●2 |  |  |  |  | ○2 |  | ○2 |  |
+| [SPEC-VSC-017](#spec-vsc-017) |  | ●2 |  |  |  |  | ○1 |  | ○2 |  |
 | [SPEC-STATE-001](#spec-state-001) |  |  | ●1 |  |  |  |  | ○1 | ○2 |  |
 | [SPEC-STATE-002](#spec-state-002) |  |  | ●1 | ●1 |  |  |  | ○1 | ○2 |  |
 | [SPEC-STATE-003](#spec-state-003) | ●2 |  |  | ●1 |  |  |  | ○1 | ○3 |  |
@@ -370,6 +378,8 @@ Look up which specifications a file affects before changing it.
 | [src/application/group-edit-check.ts](../../src/application/group-edit-check.ts) | [SPEC-GROUP-005](#spec-group-005) |
 | [src/application/image-file.ts](../../src/application/image-file.ts) | [SPEC-EXPORT-001](#spec-export-001), [SPEC-EXPORT-005](#spec-export-005), [SPEC-VSC-009](#spec-vsc-009), [SPEC-VSC-010](#spec-vsc-010) |
 | [src/application/line-endings.ts](../../src/application/line-endings.ts) | [SPEC-FILE-002](#spec-file-002) |
+| [src/application/markdown-block.ts](../../src/application/markdown-block.ts) | [SPEC-VSC-014](#spec-vsc-014), [SPEC-VSC-015](#spec-vsc-015), [SPEC-VSC-016](#spec-vsc-016), [SPEC-VSC-017](#spec-vsc-017) |
+| [src/application/markdown-link.ts](../../src/application/markdown-link.ts) | [SPEC-VSC-015](#spec-vsc-015), [SPEC-VSC-016](#spec-vsc-016), [SPEC-VSC-017](#spec-vsc-017) |
 | [src/application/note-check.ts](../../src/application/note-check.ts) | [SPEC-NOTE-005](#spec-note-005) |
 | [src/application/placement.ts](../../src/application/placement.ts) | [SPEC-MOVE-002](#spec-move-002), [SPEC-MOVE-003](#spec-move-003), [SPEC-VIEW-017](#spec-view-017) |
 | [src/application/removal-check.ts](../../src/application/removal-check.ts) | [SPEC-EDIT-013](#spec-edit-013) |
@@ -403,5 +413,5 @@ Look up which specifications a file affects before changing it.
 | [src/ui/language.ts](../../src/ui/language.ts) | [SPEC-LANG-001](#spec-lang-001), [SPEC-LANG-002](#spec-lang-002) |
 | [src/ui/use-diagram.ts](../../src/ui/use-diagram.ts) | [SPEC-CLASS-006](#spec-class-006), [SPEC-EDIT-012](#spec-edit-012), [SPEC-EDIT-013](#spec-edit-013), [SPEC-GROUP-005](#spec-group-005), [SPEC-SEQ-006](#spec-seq-006), [SPEC-STATE-006](#spec-state-006), [SPEC-VIEW-004](#spec-view-004), [SPEC-VIEW-011](#spec-view-011), [SPEC-VIEW-012](#spec-view-012) |
 | [src/ui/use-images.tsx](../../src/ui/use-images.tsx) | [SPEC-EXPORT-001](#spec-export-001), [SPEC-EXPORT-003](#spec-export-003), [SPEC-EXPORT-007](#spec-export-007), [SPEC-VSC-009](#spec-vsc-009), [SPEC-VSC-010](#spec-vsc-010) |
-| [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001), [SPEC-VSC-002](#spec-vsc-002), [SPEC-VSC-003](#spec-vsc-003), [SPEC-VSC-009](#spec-vsc-009), [SPEC-VSC-010](#spec-vsc-010), [SPEC-VSC-013](#spec-vsc-013) |
+| [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001), [SPEC-VSC-002](#spec-vsc-002), [SPEC-VSC-003](#spec-vsc-003), [SPEC-VSC-009](#spec-vsc-009), [SPEC-VSC-010](#spec-vsc-010), [SPEC-VSC-013](#spec-vsc-013), [SPEC-VSC-014](#spec-vsc-014) |
 | [src/vscode/problems.ts](../../src/vscode/problems.ts) | [SPEC-VSC-011](#spec-vsc-011) |

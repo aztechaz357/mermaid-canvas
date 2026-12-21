@@ -6,6 +6,8 @@ import {
   type ToHost,
 } from '../application/document-link.ts';
 import { type ImageFile, imageFileName } from '../application/image-file.ts';
+import { type LineChange, mermaidBlocks } from '../application/markdown-block.ts';
+import { blockDocument } from '../application/markdown-link.ts';
 import { languageOf, say, text } from '../domain/text.ts';
 import { watchProblems } from './problems.ts';
 
@@ -14,6 +16,40 @@ const VIEW_TYPE = 'mermaidCanvas.diagram';
 const language = languageOf(vscode.env.language);
 /** VS Code のふつうのエディタ */
 const CODE = 'default';
+/** Markdown の、mermaid のブロックを開くコマンド */
+const OPEN_BLOCK = 'mermaidCanvas.openBlock';
+
+const isMarkdown = ({ languageId }: vscode.TextDocument) => languageId === 'markdown';
+
+/** 本文の変化を、後ろのものから順に、行の変化にする。 */
+const lineChanges = (changes: readonly vscode.TextDocumentContentChangeEvent[]): LineChange[] =>
+  [...changes]
+    .sort((a, b) => b.range.start.compareTo(a.range.start))
+    .map(({ range, text: inserted }) => ({
+      startLine: range.start.line,
+      endLine: range.end.line,
+      lines: inserted.split('\n').length - 1,
+    }));
+
+/** 「図エディタで開く」を押さずに開いたときは、はじめのブロックを出す。 */
+const firstBlock = (document: vscode.TextDocument) =>
+  mermaidBlocks(document.getText().replaceAll('\r\n', '\n'))[0]?.openLine ?? 0;
+
+// @trace SPEC-VSC-014
+/** Markdown の mermaid のブロックの上に、「図エディタで開く」を出す。 */
+const blockLenses: vscode.CodeLensProvider = {
+  provideCodeLenses(document) {
+    const title = say(text('Open in Diagram Editor', '図エディタで開く'), language);
+    return mermaidBlocks(document.getText().replaceAll('\r\n', '\n')).map(
+      ({ openLine }) =>
+        new vscode.CodeLens(new vscode.Range(openLine, 0, openLine, 0), {
+          title,
+          command: OPEN_BLOCK,
+          arguments: [document.uri, openLine],
+        }),
+    );
+  },
+};
 
 // @trace SPEC-VSC-009 SPEC-VSC-010
 /** 保存先を選んでもらって、画像を置く。はじめは、図と同じフォルダを出す。 */
@@ -202,6 +238,14 @@ function frontWatcher() {
 
 export function activate(context: vscode.ExtensionContext): void {
   const { tabGroups } = vscode.window;
+  /** Markdown の文書ごとの、開くブロックの行と、開いている図 */
+  const chosen = new Map<string, number>();
+  const shown = new Map<string, (line: number) => void>();
+  const openBlock = async (uri: vscode.Uri, line: number) => {
+    chosen.set(uri.toString(), line);
+    shown.get(uri.toString())?.(line);
+    await openBeside(uri, VIEW_TYPE, tabGroups.activeTabGroup, false);
+  };
   const dist = vscode.Uri.joinPath(context.extensionUri, 'dist');
   const opener = (viewType: string) => async (uri?: vscode.Uri) => {
     const tab = tabGroups.activeTabGroup.activeTab;
@@ -221,6 +265,8 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
     vscode.commands.registerCommand('mermaidCanvas.openDiagram', opener(VIEW_TYPE)),
     vscode.commands.registerCommand('mermaidCanvas.openCode', opener(CODE)),
+    vscode.commands.registerCommand(OPEN_BLOCK, openBlock),
+    vscode.languages.registerCodeLensProvider({ language: 'markdown' }, blockLenses),
     // @trace SPEC-VSC-013
     vscode.window.registerCustomEditorProvider(VIEW_TYPE, {
       resolveCustomTextEditor(document, panel) {
@@ -229,16 +275,35 @@ export function activate(context: vscode.ExtensionContext): void {
         const name = document.uri.path.split('/').at(-1);
         panel.title = say(text(`Diagram Editor: ${name}`, `図エディタ: ${name}`), language);
         webview.options = { enableScripts: true, localResourceRoots: [dist] };
-        const host = hostEnd(hostDocument(document), (message) => {
+        const key = document.uri.toString();
+        // Markdown なら、選んだ 1 つのブロックだけを図にする
+        const block = isMarkdown(document)
+          ? blockDocument(
+              hostDocument(document),
+              chosen.get(key) ?? firstBlock(document),
+              (reason) => {
+                void vscode.window.showWarningMessage(say(reason, language));
+              },
+            )
+          : null;
+        const host = hostEnd(block?.document ?? hostDocument(document), (message) => {
           void webview.postMessage(message);
         });
+        if (block)
+          shown.set(key, (line) => {
+            block.show(line);
+            host.changed();
+          });
         const listeners = [
           webview.onDidReceiveMessage((message: ToHost) => host.receive(message)),
           vscode.workspace.onDidChangeTextDocument((event) => {
-            if (event.document === document && event.contentChanges.length > 0) host.changed();
+            if (event.document !== document || event.contentChanges.length === 0) return;
+            block?.changed(lineChanges(event.contentChanges));
+            host.changed();
           }),
         ];
         panel.onDidDispose(() => {
+          if (block) shown.delete(key);
           for (const listener of listeners) listener.dispose();
         });
         webview.html = pageOf(webview, dist);

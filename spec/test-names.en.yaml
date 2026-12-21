@@ -508,3 +508,21 @@
 "… の型引数を「…」にする": "Sets the type parameter of … to “…”"
 線の両端の多重度を付け、変え、外す: Adds, changes and removes the multiplicities at both ends of a line
 種類・型引数・多重度を、図から付け、変え、外す: Adds, changes and removes annotations, type parameters and multiplicities from the diagram
+Markdown の中の mermaid のブロックを探す: Find mermaid blocks in Markdown
+mermaid のブロックだけを、開く行と一緒に返す。ほかの言語や、コードの中の ``` は数えない: Returns only mermaid blocks with their opening lines, ignoring other languages and ``` inside code
+字下げしたブロックと、箇条書きの中のブロックは、字下げを外して読む: Reads indented blocks and blocks in lists without their indentation
+閉じていないブロックは、文書の終わりまで: A block that is not closed runs to the end of the document
+行を指すと、その行を含むブロックを返す。外なら null: Returns the block containing a line, or null outside blocks
+図からの書き換えを、Markdown のブロックの中に戻す: Writes changes from the diagram back into the Markdown block
+最後の改行まで消しても、閉じる行は別の行に残る: The closing line stays on its own line even when the last line break is deleted
+どう書き換えても、ブロックの外は変わらず、中は書き換えたとおりになる: Whatever the change, the outside of the block stays the same and the inside becomes as changed
+本文が変わっても、同じブロックを追いかける: Follows the same block when the text changes
+図の画面を、Markdown の 1 つのブロックにつなぐ: Connects the diagram to one block of Markdown
+選んだブロックの中だけを見せ、書き換える。ほかは変わらない: Shows and rewrites only the chosen block. Nothing else changes
+前に行が増えても、同じブロックを追いかける: Follows the same block when lines are added before it
+ブロックが消えたら、書き換えずに理由を出す。図は前のまま: If the block is gone, nothing is rewritten and the reason is shown. The diagram stays
+別のブロックに切り替えられる: Can switch to another block
+保存・元に戻す・やり直し・画像は、Markdown の文書のものを使う: Save, undo, redo and images use those of the Markdown document
+ブロックの上の「図エディタで開く」で右に図が開き、図で変えるとそのブロックだけが変わる: Open in Diagram Editor above a block opens its diagram on the right, and changing the diagram changes only that block
+前に行が増えても同じブロックを追い、元に戻すと Markdown の文書が戻る: Follows the same block when lines are added before it, and undo restores the Markdown document
+ブロックを消すと、図から変えても書き換えずに理由を出す: After the block is deleted, changing the diagram rewrites nothing and shows the reason

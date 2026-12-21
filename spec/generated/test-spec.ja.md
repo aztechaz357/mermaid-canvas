@@ -12,9 +12,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 109 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 122 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 188 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 135 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 138 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -33,6 +33,10 @@
 | UT-IMAGE | **画像のファイル名**<br>・値を変えて繰り返す確認 | [SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001)<br>[SPEC-EXPORT-005](traceability-matrix.ja.md#spec-export-005)<br>[SPEC-VSC-009](traceability-matrix.ja.md#spec-vsc-009)<br>[SPEC-VSC-010](traceability-matrix.ja.md#spec-vsc-010) | [image-file.test.ts](../../src/application/image-file.test.ts) |
 | UT-LANG | **言語を選ぶ**<br>・表示言語 … なら …<br>・組から選び、Mermaid が返す文は、そのまま出す | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001) | [text.test.ts](../../src/domain/text.test.ts) |
 | UT-LINK | **図の画面と、外にある文書をつなぐ**<br>・始めると本文が届き、文書が変わると届き直す<br>・図からの書き換えは、画面ではすぐに、文書には届いたときに反映される<br>・返事を待たずに続けて書き換えても、すべて順に入る<br>・続けて届いた 2 つの書き換えを、1 つずつ順に行う<br>・先に本文が変わっていたら、古い位置で書き換えずに断る<br>・書き換えられない文書なら、断って元の本文に戻す<br>・書き換えた直後の保存は、書き換えの後に行う<br>・書き換えた直後に元に戻すと、書き換えの後に行う<br>・画像の保存先を選んでいる間も、書き換えは待たせない<br>・コードと図の編集がどう重なっても、最後は同じ本文になり、図の書き換えは狙った本文にだけ入る<br>・… 文字目を、行と桁にする | [SPEC-VSC-008](traceability-matrix.ja.md#spec-vsc-008) | [document-link.test.ts](../../src/application/document-link.test.ts) |
+| UT-MDBLOCK | **Markdown の中の mermaid のブロックを探す**<br>・mermaid のブロックだけを、開く行と一緒に返す。ほかの言語や、コードの中の ``` は数えない<br>・字下げしたブロックと、箇条書きの中のブロックは、字下げを外して読む<br>・閉じていないブロックは、文書の終わりまで<br>・行を指すと、その行を含むブロックを返す。外なら null | [SPEC-VSC-014](traceability-matrix.ja.md#spec-vsc-014) | [markdown-block.test.ts](../../src/application/markdown-block.test.ts) |
+| UT-MDEDIT | **図からの書き換えを、Markdown のブロックの中に戻す**<br>・値を変えて繰り返す確認<br>・最後の改行まで消しても、閉じる行は別の行に残る<br>・どう書き換えても、ブロックの外は変わらず、中は書き換えたとおりになる | [SPEC-VSC-015](traceability-matrix.ja.md#spec-vsc-015) | [markdown-block.test.ts](../../src/application/markdown-block.test.ts) |
+| UT-MDLINK | **図の画面を、Markdown の 1 つのブロックにつなぐ**<br>・選んだブロックの中だけを見せ、書き換える。ほかは変わらない<br>・前に行が増えても、同じブロックを追いかける<br>・ブロックが消えたら、書き換えずに理由を出す。図は前のまま<br>・別のブロックに切り替えられる<br>・保存・元に戻す・やり直し・画像は、Markdown の文書のものを使う | [SPEC-VSC-015](traceability-matrix.ja.md#spec-vsc-015)<br>[SPEC-VSC-016](traceability-matrix.ja.md#spec-vsc-016)<br>[SPEC-VSC-017](traceability-matrix.ja.md#spec-vsc-017) | [markdown-link.test.ts](../../src/application/markdown-link.test.ts) |
+| UT-MDTRACK | **本文が変わっても、同じブロックを追いかける**<br>・値を変えて繰り返す確認 | [SPEC-VSC-016](traceability-matrix.ja.md#spec-vsc-016) | [markdown-block.test.ts](../../src/application/markdown-block.test.ts) |
 | UT-MIDDLE | **線の中ほど**<br>・長さの半分の点を返す<br>・長さがなくても失敗しない | [SPEC-VIEW-008](traceability-matrix.ja.md#spec-view-008) | [route-path.test.ts](../../src/application/route-path.test.ts) |
 | UT-NOTE | **まだ正確に表示できない要素**<br>・なければ空<br>・ほかの形・ほかの線を知らせる | [SPEC-VIEW-013](traceability-matrix.ja.md#spec-view-013) | [diagram-view.test.ts](../../src/application/diagram-view.test.ts) |
 | UT-NOTEWRAP | **長いメモの折り返し**<br>・… を … にする | [SPEC-NOTE-001](traceability-matrix.ja.md#spec-note-001) | [note.test.ts](../../src/adapters/note.test.ts) |
@@ -247,6 +251,9 @@
 | ST-VSCODE-21 | 図のタブは、図エディタだと分かる名前になる | [SPEC-VSC-013](traceability-matrix.ja.md#spec-vsc-013) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-22 | コードのタブを切り替えると、図も付いてきて、閉じた図は開き直す | [SPEC-VSC-002](traceability-matrix.ja.md#spec-vsc-002)<br>[SPEC-VSC-003](traceability-matrix.ja.md#spec-vsc-003) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-23 | コードと図を同じ列に置いても、コードを見られる | [SPEC-VSC-002](traceability-matrix.ja.md#spec-vsc-002) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-24 | ブロックの上の「図エディタで開く」で右に図が開き、図で変えるとそのブロックだけが変わる | [SPEC-VSC-014](traceability-matrix.ja.md#spec-vsc-014)<br>[SPEC-VSC-015](traceability-matrix.ja.md#spec-vsc-015)<br>[SPEC-VSC-017](traceability-matrix.ja.md#spec-vsc-017) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-25 | 前に行が増えても同じブロックを追い、元に戻すと Markdown の文書が戻る | [SPEC-VSC-016](traceability-matrix.ja.md#spec-vsc-016)<br>[SPEC-VSC-017](traceability-matrix.ja.md#spec-vsc-017) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-26 | ブロックを消すと、図から変えても書き換えずに理由を出す | [SPEC-VSC-016](traceability-matrix.ja.md#spec-vsc-016) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

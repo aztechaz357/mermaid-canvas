@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.11.0
+
+- Markdown の中の ` ```mermaid ` のブロックを、図エディタで編集できる。ブロックの上の「図エディタで開く」で開き、図を変えるとそのブロックの中だけが字下げを保って変わる
+
 ## 0.10.0
 
 - クラス図の種類（`<<interface>>`）・型引数（`A~T~`）と、線の両端の多重度を、図から付け、変え、外せる

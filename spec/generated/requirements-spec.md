@@ -19,7 +19,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 8 | Implemented |
-| [VSC VS Code extension](#vsc) | 3 | 13 | Implemented |
+| [VSC VS Code extension](#vsc) | 4 | 17 | Implemented |
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 13 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 11 | Implemented |
@@ -256,6 +256,18 @@ Edit from both the code and the diagram inside VS Code.
 | Reason |  | So that the place of an error is clear even when looking only at the code |  |
 | Specification | SPEC-VSC-011 | Errors are underlined in the code and listed with their reason in Problems. They disappear when fixed or closed. This works without the diagram open |  |
 | Specification | SPEC-VSC-012 | A kind of diagram that cannot be shown is reported once as information, not as an error. Nothing is reported before anything is written |  |
+
+### REQ-VSC-04 Mermaid written inside Markdown can also be edited from the diagram
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-VSC-04** | **Mermaid written inside Markdown can also be edited from the diagram** | ✅ Implemented |
+| Reason |  | Diagrams in design documents and READMEs are often written in Markdown, and copying them to another file is a burden |  |
+| Notes |  | A Markdown file has several diagrams, so the diagram is not opened automatically. |  |
+| Specification | SPEC-VSC-014 | Open in Diagram Editor appears above each mermaid block of Markdown. Clicking it opens the diagram of that block on the right |  |
+| Specification | SPEC-VSC-015 | Changing the diagram rewrites only the inside of that block, keeping its indentation. The text before and after and other blocks do not change |  |
+| Specification | SPEC-VSC-016 | The same block is followed when lines are added before it. If the block is gone, nothing is rewritten and the reason is shown |  |
+| Specification | SPEC-VSC-017 | Undo and save use those of the Markdown document |  |
 
 <a id="state"></a>
 

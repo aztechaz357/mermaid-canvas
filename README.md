@@ -105,7 +105,7 @@ Install [Mermaid Canvas from the Marketplace](https://marketplace.visualstudio.c
 code --install-extension aztechaz357.mermaid-canvas
 ```
 
-Open a `.mmd` file and the diagram appears on the right. The [extension guide](extension/README.md) explains what you can do there.
+Open a `.mmd` file and the diagram appears on the right. For ` ```mermaid ` in Markdown, click **Open in Diagram Editor** above the block. The [extension guide](extension/README.md) explains what you can do there.
 
 ## Documents
 

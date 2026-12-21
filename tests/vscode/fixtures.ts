@@ -38,6 +38,8 @@ export type Workbench = {
 
 type Options = {
   content: string;
+  /** 開くファイルの名前 */
+  fileName: string;
   settings: Readonly<Record<string, unknown>>;
   /** VS Code の表示言語 */
   displayLanguage: string;
@@ -59,11 +61,12 @@ function addLanguagePack(userDir: string, language: string) {
 /** ほかの設定や拡張機能の影響を受けない VS Code を、テストごとに開く。 */
 export const test = base.extend<Options & { vscode: Workbench }>({
   content: ['flowchart TD\n  %% メモ\n  A[甲] --> B[乙]\n', { option: true }],
+  fileName: ['sample.mmd', { option: true }],
   settings: [{}, { option: true }],
   displayLanguage: ['en', { option: true }],
-  vscode: async ({ content, settings, displayLanguage }, use) => {
+  vscode: async ({ content, fileName, settings, displayLanguage }, use) => {
     const root = mkdtempSync(join(tmpdir(), 'mc-'));
-    const file = join(root, 'work', 'sample.mmd');
+    const file = join(root, 'work', fileName);
     mkdirSync(join(root, 'work'));
     mkdirSync(join(root, 'user', 'User'), { recursive: true });
     writeFileSync(file, content);

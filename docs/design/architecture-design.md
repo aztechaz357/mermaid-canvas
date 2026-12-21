@@ -300,6 +300,9 @@ Rules:
 - The drawing parts of Mermaid are loaded from inside the extension when "Preview in Mermaid" is used.
 - The underlines for errors in the code (`src/vscode/problems.ts`) do not come from the diagram side. The VS Code side runs the same parser, so that errors are noticed even when the diagram is closed and only the code is open. This puts the parser in `extension.cjs` too, which makes it about 430 KB.
 - Code for a kind of diagram that cannot be shown may still be correct Mermaid, so it is reported once as information, not as an error. A misspelled kind is also noticed this way.
+- ` ```mermaid ` blocks in Markdown open in the same diagram editor, attached to the Markdown document. **Open in Diagram Editor** (a CodeLens) above a block decides which block. A Markdown file can have several diagrams, so it is not opened automatically. Because it is attached to the document, undo and save of the Markdown document work as they are.
+- Finding blocks, reading their contents and writing changes back is in `application/markdown-block.ts`. Making one block look like a document to the diagram is in `application/markdown-link.ts`. Both are tested without VS Code. New lines get as much indentation as there are characters before ```mermaid. A change that deletes the last line break gets one added, so that the closing ``` does not join the same line.
+- The open block is remembered by its ```mermaid line and followed through changes of the text (the range of lines and the number of line breaks added). If that line is no longer the start of a block, nothing is rewritten and the reason is shown. The diagram stays as it was.
 - The distributed file is `mermaid-canvas.vsix`, made by `npm run package`. The extension is defined in `extension/package.json`, separate from the `package.json` of the browser version.
 
 ### 6.16 State diagrams

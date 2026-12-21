@@ -46,7 +46,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-EDIT-001** | Double-clicking a node and changing its label rewrites only that label | [REQ-EDIT-01-01](requirements-spec.md#edit) | Functional | IT 1, ST 2 | ✅ Implemented |
 | **SPEC-EDIT-002** | Enter or a click outside the field confirms, Shift+Enter adds a line break, and Escape cancels | [REQ-EDIT-01-01](requirements-spec.md#edit) | Functional | ST 4 | ✅ Implemented |
 | **SPEC-EDIT-003** | Enter during Japanese input conversion does not confirm the edit | [REQ-EDIT-01-01](requirements-spec.md#edit) | Functional | ST 1 | ✅ Implemented |
-| **SPEC-EDIT-004** | Double-clicking an arrow adds, changes or removes its text | [REQ-EDIT-01-01](requirements-spec.md#edit) | Functional | IT 1, ST 3 | ✅ Implemented |
+| **SPEC-EDIT-004** | Double-clicking an arrow adds, changes or removes its text | [REQ-EDIT-01-01](requirements-spec.md#edit) | Functional | IT 1, ST 4 | ✅ Implemented |
 | **SPEC-EDIT-005** | A rectangle, rounded, diamond, circle or cylinder node can be added, and its label typed right away | [REQ-EDIT-01-02](requirements-spec.md#edit) | Functional | IT 2, ST 1 | ✅ Implemented |
 | **SPEC-EDIT-006** | A new node gets an ID that appears nowhere in the code | [REQ-EDIT-01-02](requirements-spec.md#edit) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-EDIT-007** | Dragging a line from the edge of a node and dropping it on another node connects them with an arrow | [REQ-EDIT-01-02](requirements-spec.md#edit) | Functional | IT 2, ST 2 | ✅ Implemented |

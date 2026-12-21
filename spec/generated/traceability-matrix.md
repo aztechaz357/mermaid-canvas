@@ -15,7 +15,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 |---|---|---|
 | Implemented specifications → tests | 134 | 134 |
 | Implemented specifications → code (constraints excluded) | 127 | 127 |
-| Tests → specifications | 241 | 241 |
+| Tests → specifications | 242 | 242 |
 | Planned specifications | 0 | — |
 
 ## 2. Requirement → specification → code → test
@@ -49,7 +49,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-EDIT-01-01](requirements-spec.md#edit) | <a id="spec-edit-001"></a>**SPEC-EDIT-001** Double-clicking a node and changing its label rewrites only that label | [encodeLabel](../../src/domain/label.ts)<br>[planEdit](../../src/domain/plan-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-RENAME](../../src/adapters/rename-label.test.ts)<br>[ST-FRAME-01](../../tests/e2e/diagram.spec.ts)<br>[ST-RENAME-01](../../tests/e2e/rename.spec.ts) | ✅ |
 | [REQ-EDIT-01-01](requirements-spec.md#edit) | <a id="spec-edit-002"></a>**SPEC-EDIT-002** Enter or a click outside the field confirms, Shift+Enter adds a line break, and Escape cancels | [LabelField](../../src/ui/LabelField.tsx) | [ST-EDGE-04](../../tests/e2e/edge-label.spec.ts)<br>[ST-RENAME-02](../../tests/e2e/rename.spec.ts)<br>[ST-RENAME-03](../../tests/e2e/rename.spec.ts)<br>[ST-RENAME-04](../../tests/e2e/rename.spec.ts) | ✅ |
 | [REQ-EDIT-01-01](requirements-spec.md#edit) | <a id="spec-edit-003"></a>**SPEC-EDIT-003** Enter during Japanese input conversion does not confirm the edit | [LabelField](../../src/ui/LabelField.tsx) | [ST-RENAME-05](../../tests/e2e/rename.spec.ts) | ✅ |
-| [REQ-EDIT-01-01](requirements-spec.md#edit) | <a id="spec-edit-004"></a>**SPEC-EDIT-004** Double-clicking an arrow adds, changes or removes its text | [planEdit](../../src/domain/plan-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-EDGE](../../src/adapters/relabel-edge.test.ts)<br>[ST-EDGE-01](../../tests/e2e/edge-label.spec.ts)<br>[ST-EDGE-02](../../tests/e2e/edge-label.spec.ts)<br>[ST-EDGE-03](../../tests/e2e/edge-label.spec.ts) | ✅ |
+| [REQ-EDIT-01-01](requirements-spec.md#edit) | <a id="spec-edit-004"></a>**SPEC-EDIT-004** Double-clicking an arrow adds, changes or removes its text | [planEdit](../../src/domain/plan-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-EDGE](../../src/adapters/relabel-edge.test.ts)<br>[ST-EDGE-01](../../tests/e2e/edge-label.spec.ts)<br>[ST-EDGE-02](../../tests/e2e/edge-label.spec.ts)<br>[ST-EDGE-03](../../tests/e2e/edge-label.spec.ts)<br>[ST-EDGE-06](../../tests/e2e/edge-label.spec.ts) | ✅ |
 | [REQ-EDIT-01-02](requirements-spec.md#edit) | <a id="spec-edit-005"></a>**SPEC-EDIT-005** A rectangle, rounded, diamond, circle or cylinder node can be added, and its label typed right away | [planEdit](../../src/domain/plan-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-ADD](../../src/adapters/add-connect.test.ts)<br>[IT-APPEND](../../src/adapters/add-connect.test.ts)<br>[ST-ADD-01](../../tests/e2e/add-connect.spec.ts) | ✅ |
 | [REQ-EDIT-01-02](requirements-spec.md#edit) | <a id="spec-edit-006"></a>**SPEC-EDIT-006** A new node gets an ID that appears nowhere in the code | [newNodeId](../../src/domain/plan-edit.ts) | [IT-ID](../../src/adapters/add-connect.test.ts)<br>[ST-ADD-02](../../tests/e2e/add-connect.spec.ts) | ✅ |
 | [REQ-EDIT-01-02](requirements-spec.md#edit) | <a id="spec-edit-007"></a>**SPEC-EDIT-007** Dragging a line from the edge of a node and dropping it on another node connects them with an arrow | [planEdit](../../src/domain/plan-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-APPEND](../../src/adapters/add-connect.test.ts)<br>[IT-CONNECT](../../src/adapters/add-connect.test.ts)<br>[ST-CONNECT-01](../../tests/e2e/add-connect.spec.ts)<br>[ST-CONNECT-02](../../tests/e2e/add-connect.spec.ts) | ✅ |
@@ -255,7 +255,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-EDIT-001](#spec-edit-001) | ●2 |  |  | ●1 |  |  |  | ○1 | ○2 |  |
 | [SPEC-EDIT-002](#spec-edit-002) |  |  |  | ●1 |  |  |  |  | ○4 |  |
 | [SPEC-EDIT-003](#spec-edit-003) |  |  |  | ●1 |  |  |  |  | ○1 |  |
-| [SPEC-EDIT-004](#spec-edit-004) | ●1 |  |  | ●1 |  |  |  | ○1 | ○3 |  |
+| [SPEC-EDIT-004](#spec-edit-004) | ●1 |  |  | ●1 |  |  |  | ○1 | ○4 |  |
 | [SPEC-EDIT-005](#spec-edit-005) | ●1 |  |  | ●1 |  |  |  | ○2 | ○1 |  |
 | [SPEC-EDIT-006](#spec-edit-006) | ●1 |  |  |  |  |  |  | ○1 | ○1 |  |
 | [SPEC-EDIT-007](#spec-edit-007) | ●1 |  |  | ●1 |  |  |  | ○2 | ○2 |  |

@@ -15,7 +15,7 @@
 |---|---|---|
 | 実装済みの仕様 → テスト | 134 | 134 |
 | 実装済みの仕様 → 実装（制約を除く） | 127 | 127 |
-| テスト → 仕様 | 241 | 241 |
+| テスト → 仕様 | 242 | 242 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -49,7 +49,7 @@
 | [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | <a id="spec-edit-001"></a>**SPEC-EDIT-001** ノードをダブルクリックしてラベルを変えると、そのラベルの範囲だけを書き換える | [encodeLabel](../../src/domain/label.ts)<br>[planEdit](../../src/domain/plan-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-RENAME](../../src/adapters/rename-label.test.ts)<br>[ST-FRAME-01](../../tests/e2e/diagram.spec.ts)<br>[ST-RENAME-01](../../tests/e2e/rename.spec.ts) | ✅ |
 | [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | <a id="spec-edit-002"></a>**SPEC-EDIT-002** Enter か欄の外のクリックで確定し、Shift+Enter で改行し、Escape で取りやめる | [LabelField](../../src/ui/LabelField.tsx) | [ST-EDGE-04](../../tests/e2e/edge-label.spec.ts)<br>[ST-RENAME-02](../../tests/e2e/rename.spec.ts)<br>[ST-RENAME-03](../../tests/e2e/rename.spec.ts)<br>[ST-RENAME-04](../../tests/e2e/rename.spec.ts) | ✅ |
 | [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | <a id="spec-edit-003"></a>**SPEC-EDIT-003** 日本語入力の変換中の Enter では、確定しない | [LabelField](../../src/ui/LabelField.tsx) | [ST-RENAME-05](../../tests/e2e/rename.spec.ts) | ✅ |
-| [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | <a id="spec-edit-004"></a>**SPEC-EDIT-004** 矢印をダブルクリックして、文字を足す・変える・消す | [planEdit](../../src/domain/plan-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-EDGE](../../src/adapters/relabel-edge.test.ts)<br>[ST-EDGE-01](../../tests/e2e/edge-label.spec.ts)<br>[ST-EDGE-02](../../tests/e2e/edge-label.spec.ts)<br>[ST-EDGE-03](../../tests/e2e/edge-label.spec.ts) | ✅ |
+| [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | <a id="spec-edit-004"></a>**SPEC-EDIT-004** 矢印をダブルクリックして、文字を足す・変える・消す | [planEdit](../../src/domain/plan-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-EDGE](../../src/adapters/relabel-edge.test.ts)<br>[ST-EDGE-01](../../tests/e2e/edge-label.spec.ts)<br>[ST-EDGE-02](../../tests/e2e/edge-label.spec.ts)<br>[ST-EDGE-03](../../tests/e2e/edge-label.spec.ts)<br>[ST-EDGE-06](../../tests/e2e/edge-label.spec.ts) | ✅ |
 | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | <a id="spec-edit-005"></a>**SPEC-EDIT-005** 四角・角丸・ひし形・丸・円柱のノードを足し、続けてラベルを入力できる | [planEdit](../../src/domain/plan-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-ADD](../../src/adapters/add-connect.test.ts)<br>[IT-APPEND](../../src/adapters/add-connect.test.ts)<br>[ST-ADD-01](../../tests/e2e/add-connect.spec.ts) | ✅ |
 | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | <a id="spec-edit-006"></a>**SPEC-EDIT-006** 足すノードの ID は、本文のどこにも現れないものにする | [newNodeId](../../src/domain/plan-edit.ts) | [IT-ID](../../src/adapters/add-connect.test.ts)<br>[ST-ADD-02](../../tests/e2e/add-connect.spec.ts) | ✅ |
 | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | <a id="spec-edit-007"></a>**SPEC-EDIT-007** ノードの端から線を引き、別のノードの上で離すと矢印でつなぐ | [planEdit](../../src/domain/plan-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-APPEND](../../src/adapters/add-connect.test.ts)<br>[IT-CONNECT](../../src/adapters/add-connect.test.ts)<br>[ST-CONNECT-01](../../tests/e2e/add-connect.spec.ts)<br>[ST-CONNECT-02](../../tests/e2e/add-connect.spec.ts) | ✅ |
@@ -255,7 +255,7 @@
 | [SPEC-EDIT-001](#spec-edit-001) | ●2 |  |  | ●1 |  |  |  | ○1 | ○2 |  |
 | [SPEC-EDIT-002](#spec-edit-002) |  |  |  | ●1 |  |  |  |  | ○4 |  |
 | [SPEC-EDIT-003](#spec-edit-003) |  |  |  | ●1 |  |  |  |  | ○1 |  |
-| [SPEC-EDIT-004](#spec-edit-004) | ●1 |  |  | ●1 |  |  |  | ○1 | ○3 |  |
+| [SPEC-EDIT-004](#spec-edit-004) | ●1 |  |  | ●1 |  |  |  | ○1 | ○4 |  |
 | [SPEC-EDIT-005](#spec-edit-005) | ●1 |  |  | ●1 |  |  |  | ○2 | ○1 |  |
 | [SPEC-EDIT-006](#spec-edit-006) | ●1 |  |  |  |  |  |  | ○1 | ○1 |  |
 | [SPEC-EDIT-007](#spec-edit-007) | ●1 |  |  | ●1 |  |  |  | ○2 | ○2 |  |

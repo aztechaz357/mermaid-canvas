@@ -14,7 +14,7 @@ Every test. Each name gives the condition and the expected result; the steps are
 |---|---|---|---|
 | `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 126 |
 | `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 207 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 145 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 146 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 20 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -157,6 +157,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-EDGE-03 | Clearing the field removes only the text | [SPEC-EDIT-004](traceability-matrix.md#spec-edit-004) | [edge-label.spec.ts](../../tests/e2e/edge-label.spec.ts) |
 | ST-EDGE-04 | Cancelling with Escape changes nothing | [SPEC-EDIT-002](traceability-matrix.md#spec-edit-002) | [edge-label.spec.ts](../../tests/e2e/edge-label.spec.ts) |
 | ST-EDGE-05 | For an arrow that cannot be rewritten safely, the reason is shown | [SPEC-EDIT-013](traceability-matrix.md#spec-edit-013) | [edge-label.spec.ts](../../tests/e2e/edge-label.spec.ts) |
+| ST-EDGE-06 | Even for an arrow inside a frame, the text box is shown above the line | [SPEC-EDIT-004](traceability-matrix.md#spec-edit-004) | [edge-label.spec.ts](../../tests/e2e/edge-label.spec.ts) |
 | ST-ER-01 | Shows entity attribute tables, the signs at both ends of lines, and frames | [SPEC-ER-001](traceability-matrix.md#spec-er-001)<br>[SPEC-ER-002](traceability-matrix.md#spec-er-002) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
 | ST-ER-02 | Adds an entity, names it, connects it, and changes a display name | [SPEC-ER-003](traceability-matrix.md#spec-er-003) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
 | ST-ER-03 | Changes the cardinalities and solid or dotted style of the selected line | [SPEC-ER-004](traceability-matrix.md#spec-er-004) | [er.spec.ts](../../tests/e2e/er.spec.ts) |

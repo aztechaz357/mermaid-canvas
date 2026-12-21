@@ -427,6 +427,11 @@ main .react-flow {
   transform: translate(-50%, -50%);
 }
 
+/* 枠の中のノードにつながる矢印は z-index 1000 で描かれるので、入力欄の層をその上にする */
+.react-flow__edgelabel-renderer {
+  z-index: 1001;
+}
+
 .edge-label-field {
   position: absolute;
   z-index: 1;

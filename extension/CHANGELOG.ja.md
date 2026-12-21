@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.12.2
+
+- サブグラフの中の矢印の文字を編集するとき、線が入力欄に重ならないようにした
+
 ## 0.12.1
 
 - クラスの «…» の行をダブルクリックすると、種類を変えられる。名前の行のダブルクリックは、今までどおり名前を変える

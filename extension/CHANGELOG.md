@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.12.2
+
+- When editing the text of an arrow inside a subgraph, the line no longer covers the text box
+
 ## 0.12.1
 
 - Double-click the «…» row of a class to change its annotation. Double-clicking the name still changes the name

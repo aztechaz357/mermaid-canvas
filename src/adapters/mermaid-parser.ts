@@ -5,6 +5,7 @@ import {
   type FlowParseResult,
   parseFlowchart,
 } from '@mermaid-js/diagram-flowchart/language';
+import { detectMindmap } from '@mermaid-js/diagram-mindmap/language';
 import { detectSequence } from '@mermaid-js/diagram-sequence/language';
 import { detectState } from '@mermaid-js/diagram-state/language';
 import type { DiagramParser, Problem } from '../application/diagram-parser.ts';
@@ -30,6 +31,7 @@ import { text } from '../domain/text.ts';
 import { parseClassDiagram } from './class-parser.ts';
 import { parseErDiagram } from './er-parser.ts';
 import { copyRange, framePlace, lockedLabel, toPlainLabel } from './mermaid-text.ts';
+import { parseMindmapDiagram } from './mindmap-parser.ts';
 import { parseSequenceDiagram } from './sequence-parser.ts';
 import { parseStateDiagram } from './state-parser.ts';
 
@@ -355,14 +357,21 @@ function parserFor(source: string) {
   if (detectSequence(source)) return parseSequenceDiagram;
   if (detectClass(source)) return parseClassDiagram;
   if (detectEr(source)) return parseErDiagram;
+  if (detectMindmap(source)) return parseMindmapDiagram;
   return detectState(source) ? parseStateDiagram : parseFlow;
 }
 
 /** 図にできる種類の本文か。中身の誤りは見ない。 */
 export function supportsDiagram(source: string): boolean {
-  return [detectSequence, detectClass, detectEr, detectState, detectFlowchart].some((detect) =>
-    detect(source),
-  );
+  const detectors = [
+    detectSequence,
+    detectClass,
+    detectEr,
+    detectMindmap,
+    detectState,
+    detectFlowchart,
+  ];
+  return detectors.some((detect) => detect(source));
 }
 
 // @trace SPEC-VIEW-002 SPEC-VIEW-003 SPEC-VIEW-006 SPEC-VIEW-012 SPEC-MOVE-002

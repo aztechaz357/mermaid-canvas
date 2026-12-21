@@ -227,6 +227,8 @@ export function planStateEdit(
     case 'removeFrame':
     case 'relabelFrame':
       return planGroupEdit(source, graph, op);
+    case 'addBranch':
+    case 'moveBranch':
     case 'wrapMessages':
     case 'splitFrame':
     case 'setActivation':

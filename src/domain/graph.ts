@@ -368,6 +368,31 @@ export type ErDetails = {
   readonly hiddenLines: number;
 };
 
+/** マインドマップの 1 つの枝が、本文のどこにあるか。 */
+export type MindmapPlace = {
+  /** 親の枝。根なら `null` */
+  readonly parent: string | null;
+  /** 枝の文。形と文字を含む */
+  readonly statement: Range;
+  /** 枝の文と、その後ろの `::icon()`・`:::` の行の終わり */
+  readonly end: number;
+  /** 行の先頭の字下げ。書いたとおりの文字 */
+  readonly indent: string;
+  /** 形の中の文字。形がなく、名前がそのまま文字なら `null` */
+  readonly text: Range | null;
+};
+
+export type MindmapDetails = {
+  /** 枝の ID ごとの場所。本文に現れた順 */
+  readonly places: Readonly<Record<string, MindmapPlace>>;
+  /** 枝ごとの、書いたとおりの形・アイコン・クラス。書き換えても変わらないことを確かめるために使う */
+  readonly traits: Readonly<Record<string, string>>;
+  /** 1 段の字下げ。本文に親子がなければ空白 2 つ */
+  readonly unit: string;
+  /** アイコン・クラス・Markdown の文字がいくつあるか。図には出ない */
+  readonly hidden: { readonly icons: number; readonly classes: number; readonly markdown: number };
+};
+
 /** 矢印に付ける、活性の始まりと終わり。 */
 export type Activation = 'start' | 'end';
 
@@ -445,6 +470,8 @@ export type FlowGraph = {
   readonly classes?: ClassDetails;
   /** ER 図のときだけある。`statements` の代わりに使う */
   readonly er?: ErDetails;
+  /** マインドマップのときだけある。`statements` の代わりに使う */
+  readonly mindmap?: MindmapDetails;
   /** シーケンス図のときだけある。`statements` の代わりに使う */
   readonly sequence?: SequenceDetails;
   /** 見出し（`flowchart TD`）を除く、いちばん外側の最後の文。なければ `null` */

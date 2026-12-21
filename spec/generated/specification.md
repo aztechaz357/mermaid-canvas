@@ -183,6 +183,19 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-ER-006** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-ER-02](requirements-spec.md#er) | Functional | IT 2 | ✅ Implemented |
 | **SPEC-ER-007** | A notice appears if there is something that cannot be shown yet | [REQ-ER-02](requirements-spec.md#er) | Functional | IT 1 | ✅ Implemented |
 
+## MIND — Mind maps
+
+| Specification | Content | Requirement | Kind | Verified by | Status |
+|---|---|---|---|---|---|
+| **SPEC-MIND-001** | The root and branches are laid out as in Mermaid, the root in the middle and branches on both sides, with their shapes (rectangle, rounded, circle) | [REQ-MIND-01](requirements-spec.md#mind) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-MIND-002** | A child can be added under the selected branch, and a sibling next to it. With no node, the root can be added | [REQ-MIND-01](requirements-spec.md#mind) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-MIND-003** | The text of a branch can be changed | [REQ-MIND-01](requirements-spec.md#mind) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-MIND-004** | A branch can be moved under another branch together with the branches below it, by dropping it on that branch or drawing a line from it. The root cannot be moved, and a branch cannot be moved under itself | [REQ-MIND-01](requirements-spec.md#mind) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-MIND-005** | Deleting a branch also deletes the branches below it. The root cannot be deleted | [REQ-MIND-01](requirements-spec.md#mind) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-MIND-008** | The diagram can be exported as an image and checked by drawing it with the real Mermaid | [REQ-MIND-01](requirements-spec.md#mind) | Functional | ST 1 | ✅ Implemented |
+| **SPEC-MIND-006** | The width and characters of the indentation already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown | [REQ-MIND-02](requirements-spec.md#mind) | Functional | IT 5, ST 1 | ✅ Implemented |
+| **SPEC-MIND-007** | A notice appears if there is something that cannot be shown yet, such as icons and the cloud, bang and hexagon shapes | [REQ-MIND-02](requirements-spec.md#mind) | Functional | IT 1, ST 1 | ✅ Implemented |
+
 ## LANG — Language
 
 | Specification | Content | Requirement | Kind | Verified by | Status |

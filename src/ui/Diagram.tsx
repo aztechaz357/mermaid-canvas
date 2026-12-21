@@ -85,11 +85,13 @@ import { isCovered, isTyping } from './diagram-keys.ts';
 import { LabelField } from './LabelField.tsx';
 import { LabelEditingContext, type LabelTarget } from './label-editing.ts';
 import { useSay } from './language.ts';
-import { entityWidths } from './measure.ts';
+import { entityWidths, shownLabel } from './measure.ts';
 
 type ShapeNode = Node<
   {
     label: string;
+    /** ノードに出す文字。折り返したもの */
+    shown: string;
     shape: NodeShape;
     direction: Direction;
     classBox: ClassBox | undefined;
@@ -406,7 +408,7 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
           onCancel={cancel}
         />
       ) : (
-        !data.classBox && data.shape !== 'entity' && <span>{data.label}</span>
+        !data.classBox && data.shape !== 'entity' && <span>{data.shown}</span>
       )}
       <Handle
         type="source"
@@ -700,7 +702,8 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
     if (!box) return [];
     const { x, y, width, height } = box;
     const { label, shape, classBox, attributes } = n;
-    const data = { label, shape, classBox, attributes, index, direction: graph.direction };
+    const shown = shownLabel(graph, n);
+    const data = { label, shown, shape, classBox, attributes, index, direction: graph.direction };
     // 大きさは計算済みなので、React Flow に測り直させない
     const size = { width, height };
     return [{ id: n.id, type: 'shape', position: { x, y }, ...size, measured: size, data }];
@@ -816,6 +819,10 @@ type Props = {
   readonly onAdd: (shape: AddableShape, parent?: string) => string | null;
   /** 足したメモの ID を返す。足せなければ `null`。`after` は、すぐ下に足すメッセージ */
   readonly onAddNote: (targets: readonly string[], after?: string) => string | null;
+  /** 足した枝の ID を返す。足せなければ `null`。`target` が `null` なら根を足す */
+  readonly onAddBranch: (target: string | null, place: 'child' | 'sibling') => string | null;
+  /** 枝を、下の枝ごと `parent` の下へ移す */
+  readonly onMoveBranch: (nodeId: string, parent: string) => void;
   /** 選んだノードを枠で囲み、枠の ID を返す。囲めなければ `null` */
   readonly onGroup: (nodeIds: readonly string[]) => string | null;
   readonly onConnect: (from: string, to: string) => void;
@@ -889,6 +896,8 @@ function Canvas({
   onEditLabel,
   onAdd,
   onAddNote,
+  onAddBranch,
+  onMoveBranch,
   onGroup,
   onConnect,
   onMove,
@@ -1057,7 +1066,11 @@ function Canvas({
   })();
   /** 枠で囲めるノード。ほかのものも選んでいれば空 */
   const groupable =
-    !graph.sequence && !graph.classes && !graph.er && selection.every((t) => t.kind === 'node')
+    !graph.sequence &&
+    !graph.classes &&
+    !graph.er &&
+    !graph.mindmap &&
+    selection.every((t) => t.kind === 'node')
       ? selection.map((t) => t.id)
       : [];
   const moveMessage = (by: -1 | 1) => {
@@ -1099,15 +1112,43 @@ function Canvas({
     return !!from && Math.hypot(to.x - from.x, to.y - from.y) * getZoom() >= MIN_DRAG;
   };
 
-  const addable = graph.sequence
-    ? PEOPLE
-    : graph.state
-      ? STATES
-      : graph.classes
-        ? CLASSES
-        : graph.er
-          ? ENTITIES
-          : SHAPES;
+  /** マインドマップで、1 つだけ選んでいる枝と、それが根か */
+  const onlyBranch =
+    graph.mindmap && only?.kind === 'node' ? graph.mindmap.places[only.id] : undefined;
+  const addBranch = (target: string | null, place: 'child' | 'sibling') => {
+    const id = onAddBranch(target, place);
+    if (id === null) return;
+    setChosen([{ kind: 'node', id }]);
+    setTarget({ kind: 'node', id });
+  };
+  /** 離した所にある、ほかの枝。なければ `undefined` */
+  const branchAt = (id: string, to: Point) => {
+    const box = autoLayout.nodes.get(id);
+    if (!box) return undefined;
+    const center = { x: to.x + box.width / 2, y: to.y + box.height / 2 };
+    return graph.nodes.find((n) => {
+      const other = n.id === id ? undefined : autoLayout.nodes.get(n.id);
+      return (
+        !!other &&
+        center.x >= other.x &&
+        center.x <= other.x + other.width &&
+        center.y >= other.y &&
+        center.y <= other.y + other.height
+      );
+    });
+  };
+
+  const addable = graph.mindmap
+    ? []
+    : graph.sequence
+      ? PEOPLE
+      : graph.state
+        ? STATES
+        : graph.classes
+          ? CLASSES
+          : graph.er
+            ? ENTITIES
+            : SHAPES;
   const targetOf = (node: (typeof shown.nodes)[number]): LabelTarget =>
     node.type === 'caption'
       ? { kind: 'frame', id: node.data.caption.id }
@@ -1136,7 +1177,9 @@ function Canvas({
         onNodeDragStop={(_event, { id, position }) => {
           setDragging(null);
           if (!isMoved(id, position)) return;
+          const onto = graph.mindmap && branchAt(id, position);
           if (graph.sequence) dropParticipant(id, position);
+          else if (onto) onMoveBranch(id, onto.id);
           else onMove(id, position);
         }}
         connectionRadius={0}
@@ -1171,6 +1214,23 @@ function Canvas({
               {onlyGroup && say(text(' (inside)', '（枠の中）'))}
             </button>
           ))}
+          {graph.mindmap && graph.nodes.length === 0 && (
+            <button type="button" onClick={() => addBranch(null, 'child')}>
+              {say(text('+ Root', '+ 根'))}
+            </button>
+          )}
+          {onlyBranch && only && (
+            <>
+              <button type="button" onClick={() => addBranch(only.id, 'child')}>
+                {say(text('+ Child', '+ 子'))}
+              </button>
+              {onlyBranch.parent !== null && (
+                <button type="button" onClick={() => addBranch(only.id, 'sibling')}>
+                  {say(text('+ Sibling', '+ となり'))}
+                </button>
+              )}
+            </>
+          )}
           {noteTargets && (
             <button
               type="button"
@@ -1445,7 +1505,7 @@ function Canvas({
   );
 }
 
-// @trace SPEC-VIEW-016 SPEC-VIEW-017 SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-CLASS-001 SPEC-CLASS-002 SPEC-CLASS-003 SPEC-CLASS-004 SPEC-CLASS-009 SPEC-CLASS-010 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-SEQ-010 SPEC-SEQ-011 SPEC-SEQ-012 SPEC-SEQ-013 SPEC-GROUP-001 SPEC-GROUP-002 SPEC-GROUP-003 SPEC-GROUP-004 SPEC-NOTE-001 SPEC-NOTE-002 SPEC-NOTE-003 SPEC-NOTE-004 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005
+// @trace SPEC-VIEW-016 SPEC-VIEW-017 SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-CLASS-001 SPEC-CLASS-002 SPEC-CLASS-003 SPEC-CLASS-004 SPEC-CLASS-009 SPEC-CLASS-010 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-SEQ-010 SPEC-SEQ-011 SPEC-SEQ-012 SPEC-SEQ-013 SPEC-GROUP-001 SPEC-GROUP-002 SPEC-GROUP-003 SPEC-GROUP-004 SPEC-NOTE-001 SPEC-NOTE-002 SPEC-NOTE-003 SPEC-NOTE-004 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005 SPEC-MIND-002 SPEC-MIND-004
 export function Diagram(props: Props) {
   return (
     <ReactFlowProvider>

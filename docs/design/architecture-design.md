@@ -430,6 +430,24 @@ Entities are nodes (`shape: 'entity'`) and relationships are lines in the same g
 - Relationships to a subgraph are not drawn. Their number is kept in `er.hiddenLines` and shown as a notice.
 - An entity can be written in several places, so its attributes, colors and frame are gathered in `traits` and checked to be the same before and after.
 
+### 6.24 Mind maps
+
+Branches are nodes and the line from a parent to a child is an edge (`kind: 'line'`, with no arrowhead) in the same graph model. What only mind maps have is kept in `mindmap`: for each branch, its parent, the range of its line and of its text, and its indentation, plus the indentation width used in the code.
+
+| Part | File |
+|---|---|
+| Reading | `adapters/mindmap-parser.ts` (uses the official `@mermaid-js/diagram-mindmap`) |
+| Layout | The `tree` engine of `@mermaid-js/core`, as Mermaid uses, with the same spacing. Lines are drawn as curves |
+| Wrapping long text | `shownLabel` in `ui/measure.ts`, at the same width as Mermaid (200px). The screen and SVG draw the wrapped text |
+| Working out the rewrite | `domain/mindmap-edit.ts` |
+| Checking the result | `application/mindmap-edit-check.ts`, for every operation |
+
+- The node ID is the ID Mermaid gives the branch (`n:` and the name). A name used twice gets `@2` and so on.
+- Branches are written one per line. Adding, moving and deleting work on whole lines: a branch and the lines under it are one block.
+- A new line uses the indentation width found in the code (the first difference between a parent and a child). Moving a branch re-indents the whole block.
+- A branch can be dropped on another branch, or a line can be drawn from the new parent. The root cannot be moved, and a branch cannot be moved under itself.
+- Icons, `:::` classes and Markdown text are not drawn, and are shown as a notice. Cloud, bang and hexagon shapes are drawn as rounded boxes.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

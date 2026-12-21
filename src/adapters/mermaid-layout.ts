@@ -1,4 +1,5 @@
 import { type LayoutModelNode, type LayoutNode, layered } from '@mermaid-js/core/layout';
+import { tree } from '@mermaid-js/core/layout/tree';
 import { centerOf, edgeInset } from '../application/geometry.ts';
 import type {
   Box,
@@ -22,6 +23,8 @@ const DEFAULT_SIZE: Size = { width: 80, height: 40 };
 
 // Mermaid 13 の標準の値。`@mermaid-js/core/layout` の `pxProfile` と、図ごとの準備の処理に合わせる
 const SPACING = { node: 50, rank: 50, edge: 20 };
+/** マインドマップの間隔。`@mermaid-js/diagram-mindmap` の `MINDMAP_METRICS.spacing` に合わせる */
+const MINDMAP_SPACING = { node: 20, rank: 40, edge: 20 };
 const HEAD_ROOM = 7;
 const FRAME_PADDING = 20;
 const TITLE_PADDING = 16;
@@ -32,6 +35,14 @@ const STATE_TITLE_TOP = 8;
 function topPadding({ kind, title }: Frame): number {
   if (title === '') return FRAME_PADDING;
   return kind === 'state' ? STATE_TITLE_TOP * 1.5 + FRAME_PADDING : TITLE_PADDING;
+}
+
+/** マインドマップの枝の線。本物と同じく、横に出て横から入る曲線にする */
+function branchCurve(points: Point[]): { points: Point[]; smooth: true } {
+  const [a, b] = [points[0], points.at(-1)];
+  if (!a || !b) return { points, smooth: true };
+  const middle = (a.x + b.x) / 2;
+  return { points: [a, { x: middle, y: a.y }, { x: middle, y: b.y }, b], smooth: true };
 }
 
 /** 縁が外枠より内側にある形で、線をつなげる幅。`sideways` は左右の辺につなぐとき。 */
@@ -106,9 +117,12 @@ export const mermaidLayout: LayoutEngine = {
     // 並べる順番で配置が変わるので、Mermaid と同じ順番にする
     const interfaces = graph.classes ? graph.nodes.filter((n) => n.shape === 'other') : [];
     const others = graph.nodes.filter((n) => !interfaces.includes(n));
-    const model = layered({
+    // @trace SPEC-MIND-001
+    // マインドマップは、本物と同じく根を真ん中に置いて左右に枝を広げる
+    const engine = graph.mindmap ? tree : layered;
+    const model = engine({
       direction: graph.direction,
-      spacing: SPACING,
+      spacing: graph.mindmap ? MINDMAP_SPACING : SPACING,
       diagramPadding: 0,
       headRoom: HEAD_ROOM,
       routing: 'stepped',
@@ -190,7 +204,7 @@ export const mermaidLayout: LayoutEngine = {
       }
       const { label, startLabel, endLabel } = placed;
       edges.set(e.id, {
-        points,
+        ...(graph.mindmap ? branchCurve(points) : { points }),
         labelCenter: label && sizes.edgeLabels.has(e.id) ? shifted(label) : null,
         ...(startLabel ? { startLabel: shifted(startLabel) } : {}),
         ...(endLabel ? { endLabel: shifted(endLabel) } : {}),

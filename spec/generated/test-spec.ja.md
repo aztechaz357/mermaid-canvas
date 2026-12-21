@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 126 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 210 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 147 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 232 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 154 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -87,6 +87,13 @@
 | IT-GROUPNO | **枠についての、できない操作**<br>・…ときは、理由を返す<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-GROUP-005](traceability-matrix.ja.md#spec-group-005) | [group-edit.test.ts](../../src/adapters/group-edit.test.ts) |
 | IT-ID | **新しいノードの ID**<br>・… では … | [SPEC-EDIT-006](traceability-matrix.ja.md#spec-edit-006) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
 | IT-LAYOUT | **自動配置**<br>・… の向きに並ぶ<br>・ノードは重ならず、渡した大きさのままになる<br>・同じ組の矢印と、自分に戻る矢印にも、別々の線を引く<br>・ラベルのある矢印だけ、ラベルの位置を返す<br>・ひし形につなぐ線は、外枠ではなく辺で止まる<br>・丸につなぐ線は、外枠ではなく縁で止まる<br>・長く書いた矢印は、その分だけ離す<br>・空の図でも失敗しない | [SPEC-VIEW-006](traceability-matrix.ja.md#spec-view-006)<br>[SPEC-VIEW-007](traceability-matrix.ja.md#spec-view-007) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
+| IT-MMADD | **枝を足す**<br>・子は、いちばん下の子の後ろに、同じ字下げで足す<br>・子がなければ、本文の字下げの幅で 1 段深くする<br>・となりの枝は、下の枝の後ろに、同じ字下げで足す<br>・そのまま書けない文字は、四角の中に引用符で書く<br>・何もなければ、根を足す<br>・根のとなりや、ほかに根がある本文には足せない | [SPEC-MIND-002](traceability-matrix.ja.md#spec-mind-002)<br>[SPEC-MIND-006](traceability-matrix.ja.md#spec-mind-006) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
+| IT-MMANY | **どんなマインドマップでも、操作したところだけが変わる**<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-MIND-006](traceability-matrix.ja.md#spec-mind-006) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
+| IT-MMHIDE | **マインドマップの、まだ出せないもの**<br>・アイコン・雲などの形・Markdown を知らせる | [SPEC-MIND-007](traceability-matrix.ja.md#spec-mind-007) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
+| IT-MMMOVE | **枝を移す**<br>・下の枝と一緒に、新しい親のいちばん下の子にする<br>・線を引くと、引いた先の枝を、引いた元の枝の下へ移す<br>・アイコンとコメントも一緒に移す<br>・根や、自分の下へは移せない<br>・今の親へ移しても、何も変えない | [SPEC-MIND-004](traceability-matrix.ja.md#spec-mind-004)<br>[SPEC-MIND-006](traceability-matrix.ja.md#spec-mind-006) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
+| IT-MMREAD | **マインドマップを読む**<br>・根と枝を、形と親子と一緒に読む<br>・同じ名前の枝は、別の枝として読む<br>・見出しだけの本文は、誤りにしない | [SPEC-MIND-001](traceability-matrix.ja.md#spec-mind-001) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
+| IT-MMREMOVE | **枝を消す**<br>・下の枝も一緒に消す<br>・根は消せない<br>・線だけは消せない | [SPEC-MIND-005](traceability-matrix.ja.md#spec-mind-005)<br>[SPEC-MIND-006](traceability-matrix.ja.md#spec-mind-006) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
+| IT-MMRENAME | **枝の文字を変える**<br>・形の中の文字だけを書き換える<br>・形のない枝は、そのまま書ければそのまま、書けなければ四角にする<br>・空にはできない | [SPEC-MIND-003](traceability-matrix.ja.md#spec-mind-003)<br>[SPEC-MIND-006](traceability-matrix.ja.md#spec-mind-006) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
 | IT-MOVE | **ノードを動かす**<br>・値を変えて繰り返す確認<br>・整数に丸め、負の値は 0 にする（Mermaid は負の位置を無視する）<br>・同じ位置なら何も変えない<br>・… は断る<br>・形だけの指定があるノードも動かせる | [SPEC-MOVE-001](traceability-matrix.ja.md#spec-move-001) | [move-node.test.ts](../../src/adapters/move-node.test.ts) |
 | IT-MOVE | **動かしたときの性質**<br>・動かしたノードの位置だけが変わり、戻すと位置だけがなくなる | [SPEC-MOVE-001](traceability-matrix.ja.md#spec-move-001)<br>[SPEC-MOVE-005](traceability-matrix.ja.md#spec-move-005) | [move-node.test.ts](../../src/adapters/move-node.test.ts) |
 | IT-NOTE | **メモを読み取る**<br>・状態遷移図の、1 行と複数行のメモを読む<br>・枠の中の状態のメモは、同じ枠に入る<br>・シーケンス図のメモを、付いた参加者と一緒に読む<br>・クラス図の、クラスへのメモと全体へのメモを読む | [SPEC-NOTE-001](traceability-matrix.ja.md#spec-note-001) | [note.test.ts](../../src/adapters/note.test.ts) |
@@ -188,6 +195,13 @@
 | ST-LANG-01 | はじめの図も、どの種類の図のボタンも英語で出る | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001)<br>[SPEC-LANG-002](traceability-matrix.ja.md#spec-lang-002) | [language.spec.ts](../../tests/e2e/language.spec.ts) |
 | ST-LANG-02 | 断る理由と、本文に足す文字も英語になる | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001) | [language.spec.ts](../../tests/e2e/language.spec.ts) |
 | ST-LANG-03 | 日本語のブラウザでは、日本語で出る | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001) | [language.spec.ts](../../tests/e2e/language.spec.ts) |
+| ST-MIND-01 | 根を真ん中に置き、枝を左右に広げ、形を出す | [SPEC-MIND-001](traceability-matrix.ja.md#spec-mind-001)<br>[SPEC-MIND-007](traceability-matrix.ja.md#spec-mind-007) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-02 | 選んだ枝の下と、となりに枝を足す。字下げの幅はそろえる | [SPEC-MIND-002](traceability-matrix.ja.md#spec-mind-002)<br>[SPEC-MIND-006](traceability-matrix.ja.md#spec-mind-006) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-03 | 見出しだけの本文に、根を足せる | [SPEC-MIND-002](traceability-matrix.ja.md#spec-mind-002) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-04 | 枝をダブルクリックして、文字を変える | [SPEC-MIND-003](traceability-matrix.ja.md#spec-mind-003) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-05 | 枝をほかの枝の上で離すと、下の枝ごとその下へ移る | [SPEC-MIND-004](traceability-matrix.ja.md#spec-mind-004) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-06 | 枝を消すと下の枝も消え、根は消せない | [SPEC-MIND-005](traceability-matrix.ja.md#spec-mind-005) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-07 | SVG に書き出し、本物の Mermaid でも描ける | [SPEC-MIND-008](traceability-matrix.ja.md#spec-mind-008) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MOVE-01 | 動かすと、位置が本文に書かれ、ほかのノードと表示は動かない | [SPEC-MOVE-001](traceability-matrix.ja.md#spec-move-001) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
 | ST-MOVE-02 | 左や上にも動かせる | [SPEC-MOVE-001](traceability-matrix.ja.md#spec-move-001) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
 | ST-MOVE-03 | つかんでいる間も、矢印が付いてくる | [SPEC-MOVE-003](traceability-matrix.ja.md#spec-move-003) | [move.spec.ts](../../tests/e2e/move.spec.ts) |

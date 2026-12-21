@@ -79,7 +79,8 @@ function memberOf(nodes: FlowGraph['nodes'], id: string) {
 /** 新しい枠と区切りの文字。 */
 const NEW_CONDITION = text('condition', '条件');
 
-function newLabel({ state, sequence, classes, er }: FlowGraph): Text {
+function newLabel({ state, sequence, classes, er, mindmap }: FlowGraph): Text {
+  if (mindmap) return text('New branch', '新しい枝');
   if (classes) return text('New class', '新しいクラス');
   if (er) return text('New entity', '新しいエンティティ');
   if (sequence) return text('New participant', '新しい参加者');
@@ -148,7 +149,8 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       }
       const result = planEdit(source, outcome.graph, op);
       const { graph } = outcome;
-      const isFlowchart = !graph.state && !graph.sequence && !graph.classes && !graph.er;
+      const isFlowchart =
+        !graph.state && !graph.sequence && !graph.classes && !graph.er && !graph.mindmap;
       if (!result.ok || (op.kind !== 'remove' && isFlowchart && !isGroupEdit(graph, op))) {
         return result;
       }
@@ -234,6 +236,16 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     return run({ kind: 'addNode', nodeId, label, shape, ...place }) ? nodeId : null;
   };
 
+  // @trace SPEC-MIND-002
+  /** 足した枝の ID を返す。足せなければ `null`。`target` が `null` なら根を足す */
+  const onAddBranch = (target: string | null, place: 'child' | 'sibling'): string | null => {
+    const label = say(newLabel(current.view.graph));
+    const before = new Set(parser.parse(document.getSource()).graph.nodes.map((n) => n.id));
+    if (!run({ kind: 'addBranch', target, place, label })) return null;
+    const added = parser.parse(document.getSource()).graph.nodes.find((n) => !before.has(n.id));
+    return added?.id ?? null;
+  };
+
   /** 足したメモの ID を返す。足せなければ `null` */
   const onAddNote = (targets: readonly string[], after?: string): string | null => {
     const label = say(text('New note', '新しいメモ'));
@@ -303,6 +315,10 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onEditLabel,
       onAdd,
       onAddNote,
+      onAddBranch,
+      onMoveBranch: (nodeId: string, parent: string) => {
+        run({ kind: 'moveBranch', nodeId, parent });
+      },
       onGroup,
       onRemove,
       onMove: (nodeId: string, to: { readonly x: number; readonly y: number }) => {

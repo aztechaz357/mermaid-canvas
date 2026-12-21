@@ -2,7 +2,7 @@
   "name": "mermaid-canvas",
   "displayName": "Mermaid Canvas",
   "description": "%description%",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "publisher": "aztechaz357",
   "license": "MIT",
   "preview": true,
@@ -37,7 +37,8 @@
     "DFD"
   ],
   "activationEvents": [
-    "onLanguage:mermaid"
+    "onLanguage:mermaid",
+    "onLanguage:markdown"
   ],
   "main": "./dist/extension.cjs",
   "files": [
@@ -88,6 +89,12 @@
           },
           {
             "filenamePattern": "*.mermaid"
+          },
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
           }
         ],
         "priority": "option"
@@ -105,6 +112,11 @@
         "title": "%openCode%",
         "category": "Mermaid Canvas",
         "icon": "$(code)"
+      },
+      {
+        "command": "mermaidCanvas.openBlock",
+        "title": "%openBlock%",
+        "category": "Mermaid Canvas"
       }
     ],
     "menus": {
@@ -128,6 +140,10 @@
         {
           "command": "mermaidCanvas.openCode",
           "when": "activeCustomEditorId == mermaidCanvas.diagram"
+        },
+        {
+          "command": "mermaidCanvas.openBlock",
+          "when": "false"
         }
       ]
     }

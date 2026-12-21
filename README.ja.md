@@ -105,7 +105,7 @@ flowchart LR
 code --install-extension aztechaz357.mermaid-canvas
 ```
 
-入れたら `.mmd` ファイルを開くと、右に図が出ます。操作は[拡張機能の説明](extension/README.ja.md)にあります。
+入れたら `.mmd` ファイルを開くと、右に図が出ます。Markdown の中の ` ```mermaid ` は、ブロックの上の「図エディタで開く」で開けます。操作は[拡張機能の説明](extension/README.ja.md)にあります。
 
 ## 文書
 

@@ -118,6 +118,10 @@
 | **SPEC-VSC-010** | 本物の Mermaid で描いた図を表示し、SVG と PNG で保存する | [REQ-VSC-02](requirements-spec.ja.md#vsc) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-VSC-011** | 誤りのある場所に波線を引き、「問題」の一覧に理由を出す。直すか閉じると消す。図を開いていなくても働く | [REQ-VSC-03](requirements-spec.ja.md#vsc) | 機能 | UT 1、ST 2 | ✅ 実装済 |
 | **SPEC-VSC-012** | 図にできない種類の本文は、誤りとはせず、情報として 1 つだけ知らせる。何も書いていない本文には何も出さない | [REQ-VSC-03](requirements-spec.ja.md#vsc) | 機能 | UT 1 | ✅ 実装済 |
+| **SPEC-VSC-014** | Markdown の mermaid のブロックの上に「図エディタで開く」を出し、押すとそのブロックの図を右に開く | [REQ-VSC-04](requirements-spec.ja.md#vsc) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-VSC-015** | 図を変えると、そのブロックの中だけを、字下げを保って書き換える。前後の文章やほかのブロックは変わらない | [REQ-VSC-04](requirements-spec.ja.md#vsc) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| **SPEC-VSC-016** | 前に行が増えても、同じブロックを追いかける。ブロックが消えたら、書き換えずに理由を出す | [REQ-VSC-04](requirements-spec.ja.md#vsc) | 機能 | UT 2、ST 2 | ✅ 実装済 |
+| **SPEC-VSC-017** | 元に戻す・保存は、Markdown の文書のものを使う | [REQ-VSC-04](requirements-spec.ja.md#vsc) | 機能 | UT 1、ST 2 | ✅ 実装済 |
 
 ## STATE — 状態遷移図
 

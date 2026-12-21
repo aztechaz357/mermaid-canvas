@@ -429,3 +429,103 @@ test.describe('コードだけを開き、誤りがあるとき', () => {
     await expect(list).not.toContainText('Expected a node id');
   });
 });
+
+test.describe('Markdown の中の mermaid', () => {
+  const MARKDOWN = [
+    '# 設計',
+    '',
+    '```mermaid',
+    'flowchart TD',
+    '  A[甲] --> B[乙]',
+    '```',
+    '',
+    '- 流れ:',
+    '  ```mermaid',
+    '  flowchart LR',
+    '    P[一] --> Q[二]',
+    '  ```',
+    '',
+    '終わり',
+    '',
+  ].join('\n');
+  test.use({ fileName: 'design.md', content: MARKDOWN });
+
+  const lens = ({ page }: Workbench) => page.locator('.codelens-decoration a');
+  /** 拡張機能が動き始めて、ブロックの上に出るまで待つ */
+  const waitForLenses = (vscode: Workbench) =>
+    expect(lens(vscode)).toHaveText(['Open in Diagram Editor', 'Open in Diagram Editor'], {
+      timeout: 30_000,
+    });
+
+  // @verifies SPEC-VSC-014 SPEC-VSC-015 SPEC-VSC-017
+  test('ST-VSCODE-24 ブロックの上の「図エディタで開く」で右に図が開き、図で変えるとそのブロックだけが変わる', async ({
+    vscode,
+  }) => {
+    const { page } = vscode;
+    await waitForLenses(vscode);
+    // 開いただけでは、図は開かない
+    await expect(page.locator('iframe.webview')).toHaveCount(0);
+    await lens(vscode).nth(1).click();
+    await expect(node(vscode, 'P')).toHaveText('一');
+    await expect(node(vscode, 'A')).toHaveCount(0);
+    await rename(vscode, 'P', '始め');
+    await expectSaved(vscode, MARKDOWN.replace('P[一]', 'P[始め]'));
+    // 図から足した行にも、字下げが付く
+    await vscode.diagram.getByRole('button', { name: 'Add a rectangle node' }).click();
+    await page.keyboard.insertText('三');
+    await page.keyboard.press('Enter');
+    await expect(vscode.diagram.getByText('三')).toBeVisible();
+    await page.keyboard.press('Control+S');
+    await expect(() => {
+      const [, inner = ''] = vscode.saved().split('  ```mermaid\n');
+      const lines = inner.split('\n  ```\n')[0]?.split('\n') ?? [];
+      expect(lines.at(-1)).toMatch(/^ {4}\S.*\[三\]$/);
+      expect(vscode.saved().startsWith(MARKDOWN.slice(0, MARKDOWN.indexOf('- 流れ')))).toBe(true);
+      expect(vscode.saved().endsWith('  ```\n\n終わり\n')).toBe(true);
+    }).toPass({ timeout: 10_000 });
+  });
+
+  // @verifies SPEC-VSC-016 SPEC-VSC-017
+  test('ST-VSCODE-25 前に行が増えても同じブロックを追い、元に戻すと Markdown の文書が戻る', async ({
+    vscode,
+  }) => {
+    const { page } = vscode;
+    await waitForLenses(vscode);
+    await lens(vscode).nth(1).click();
+    await expect(node(vscode, 'P')).toHaveText('一');
+    // コードの先頭に行を足す
+    await code(vscode).click();
+    await page.keyboard.press('Control+Home');
+    await page.keyboard.insertText('前書き\n\n');
+    await rename(vscode, 'Q', '終');
+    await expectSaved(vscode, `前書き\n\n${MARKDOWN.replace('Q[二]', 'Q[終]')}`);
+    await node(vscode, 'Q').click();
+    await page.keyboard.press('Control+Z');
+    await expect(node(vscode, 'Q')).toHaveText('二');
+    await expectSaved(vscode, `前書き\n\n${MARKDOWN}`);
+  });
+
+  // @verifies SPEC-VSC-016
+  test('ST-VSCODE-26 ブロックを消すと、図から変えても書き換えずに理由を出す', async ({
+    vscode,
+  }) => {
+    const { page } = vscode;
+    await waitForLenses(vscode);
+    await lens(vscode).first().click();
+    await expect(node(vscode, 'A')).toHaveText('甲');
+    // 1 つめのブロックを、まるごと消す
+    await code(vscode).click();
+    await page.keyboard.press('Control+Home');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    for (let i = 0; i < 4; i++) await page.keyboard.press('Control+Shift+K');
+    await expect(code(vscode)).not.toContainText('甲');
+    await node(vscode, 'A').dblclick();
+    await page.keyboard.insertText('X');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.notifications-toasts')).toContainText(
+      'The mermaid block was not found, so nothing was changed',
+    );
+    await expect(code(vscode)).not.toContainText('X');
+  });
+});

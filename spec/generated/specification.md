@@ -118,6 +118,10 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-VSC-010** | A diagram drawn by the real Mermaid is shown, and can be saved as SVG and PNG | [REQ-VSC-02](requirements-spec.md#vsc) | Functional | UT 1, ST 1 | ✅ Implemented |
 | **SPEC-VSC-011** | Errors are underlined in the code and listed with their reason in Problems. They disappear when fixed or closed. This works without the diagram open | [REQ-VSC-03](requirements-spec.md#vsc) | Functional | UT 1, ST 2 | ✅ Implemented |
 | **SPEC-VSC-012** | A kind of diagram that cannot be shown is reported once as information, not as an error. Nothing is reported before anything is written | [REQ-VSC-03](requirements-spec.md#vsc) | Functional | UT 1 | ✅ Implemented |
+| **SPEC-VSC-014** | Open in Diagram Editor appears above each mermaid block of Markdown. Clicking it opens the diagram of that block on the right | [REQ-VSC-04](requirements-spec.md#vsc) | Functional | UT 1, ST 1 | ✅ Implemented |
+| **SPEC-VSC-015** | Changing the diagram rewrites only the inside of that block, keeping its indentation. The text before and after and other blocks do not change | [REQ-VSC-04](requirements-spec.md#vsc) | Functional | UT 2, ST 1 | ✅ Implemented |
+| **SPEC-VSC-016** | The same block is followed when lines are added before it. If the block is gone, nothing is rewritten and the reason is shown | [REQ-VSC-04](requirements-spec.md#vsc) | Functional | UT 2, ST 2 | ✅ Implemented |
+| **SPEC-VSC-017** | Undo and save use those of the Markdown document | [REQ-VSC-04](requirements-spec.md#vsc) | Functional | UT 1, ST 2 | ✅ Implemented |
 
 ## STATE — State diagrams
 

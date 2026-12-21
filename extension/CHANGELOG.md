@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.11.0
+
+- ` ```mermaid ` blocks in Markdown can be edited in the Diagram Editor. Click **Open in Diagram Editor** above a block. Changing the diagram rewrites only the inside of that block, keeping its indentation
+
 ## 0.10.0
 
 - Annotations (`<<interface>>`) and type parameters (`A~T~`) of classes, and multiplicities at both ends of lines, can be added, changed and removed from the diagram

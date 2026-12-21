@@ -3,5 +3,6 @@
   "openAutomatically": ".mmd と .mermaid のファイルを開いたら、右に図も開く",
   "diagram": "Mermaid の図エディタ",
   "openDiagram": "図エディタを横に開く",
-  "openCode": "コードを横に開く"
+  "openCode": "コードを横に開く",
+  "openBlock": "図エディタで開く"
 }

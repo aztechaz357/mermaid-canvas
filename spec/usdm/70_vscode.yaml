@@ -88,3 +88,31 @@ requirements:
         text:
           en: A kind of diagram that cannot be shown is reported once as information, not as an error. Nothing is reported before anything is written
           ja: 図にできない種類の本文は、誤りとはせず、情報として 1 つだけ知らせる。何も書いていない本文には何も出さない
+  - id: REQ-VSC-04
+    text:
+      en: Mermaid written inside Markdown can also be edited from the diagram
+      ja: Markdown の中に書いた mermaid も、図から編集できること
+    reason:
+      en: Diagrams in design documents and READMEs are often written in Markdown, and copying them to another file is a burden
+      ja: 設計書や README の図は Markdown の中に書くことが多く、別のファイルに写すのは手間なため
+    description:
+      en: A Markdown file has several diagrams, so the diagram is not opened automatically.
+      ja: 1 つの Markdown に図がいくつもあるので、図は自動では開かない。
+    status: implemented
+    specs:
+      - id: SPEC-VSC-014
+        text:
+          en: Open in Diagram Editor appears above each mermaid block of Markdown. Clicking it opens the diagram of that block on the right
+          ja: Markdown の mermaid のブロックの上に「図エディタで開く」を出し、押すとそのブロックの図を右に開く
+      - id: SPEC-VSC-015
+        text:
+          en: Changing the diagram rewrites only the inside of that block, keeping its indentation. The text before and after and other blocks do not change
+          ja: 図を変えると、そのブロックの中だけを、字下げを保って書き換える。前後の文章やほかのブロックは変わらない
+      - id: SPEC-VSC-016
+        text:
+          en: The same block is followed when lines are added before it. If the block is gone, nothing is rewritten and the reason is shown
+          ja: 前に行が増えても、同じブロックを追いかける。ブロックが消えたら、書き換えずに理由を出す
+      - id: SPEC-VSC-017
+        text:
+          en: Undo and save use those of the Markdown document
+          ja: 元に戻す・保存は、Markdown の文書のものを使う

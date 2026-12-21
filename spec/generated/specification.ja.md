@@ -46,7 +46,7 @@
 | **SPEC-EDIT-001** | ノードをダブルクリックしてラベルを変えると、そのラベルの範囲だけを書き換える | [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | **SPEC-EDIT-002** | Enter か欄の外のクリックで確定し、Shift+Enter で改行し、Escape で取りやめる | [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | 機能 | ST 4 | ✅ 実装済 |
 | **SPEC-EDIT-003** | 日本語入力の変換中の Enter では、確定しない | [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-EDIT-004** | 矢印をダブルクリックして、文字を足す・変える・消す | [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-EDIT-004** | 矢印をダブルクリックして、文字を足す・変える・消す | [REQ-EDIT-01-01](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 4 | ✅ 実装済 |
 | **SPEC-EDIT-005** | 四角・角丸・ひし形・丸・円柱のノードを足し、続けてラベルを入力できる | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | 機能 | IT 2、ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-006** | 足すノードの ID は、本文のどこにも現れないものにする | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-007** | ノードの端から線を引き、別のノードの上で離すと矢印でつなぐ | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | 機能 | IT 2、ST 2 | ✅ 実装済 |

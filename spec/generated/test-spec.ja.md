@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 126 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 207 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 145 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 146 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -157,6 +157,7 @@
 | ST-EDGE-03 | 空にすると、文字だけが消える | [SPEC-EDIT-004](traceability-matrix.ja.md#spec-edit-004) | [edge-label.spec.ts](../../tests/e2e/edge-label.spec.ts) |
 | ST-EDGE-04 | Escape でやめると、何も変わらない | [SPEC-EDIT-002](traceability-matrix.ja.md#spec-edit-002) | [edge-label.spec.ts](../../tests/e2e/edge-label.spec.ts) |
 | ST-EDGE-05 | 安全に書き換えられない矢印は、理由が出る | [SPEC-EDIT-013](traceability-matrix.ja.md#spec-edit-013) | [edge-label.spec.ts](../../tests/e2e/edge-label.spec.ts) |
+| ST-EDGE-06 | 枠の中の矢印でも、文字の入力欄が線より上に出る | [SPEC-EDIT-004](traceability-matrix.ja.md#spec-edit-004) | [edge-label.spec.ts](../../tests/e2e/edge-label.spec.ts) |
 | ST-ER-01 | エンティティの属性の表と、線の両端の記号・枠を表示する | [SPEC-ER-001](traceability-matrix.ja.md#spec-er-001)<br>[SPEC-ER-002](traceability-matrix.ja.md#spec-er-002) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
 | ST-ER-02 | エンティティを足して名前を入れ、つなぎ、表示名を変える | [SPEC-ER-003](traceability-matrix.ja.md#spec-er-003) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
 | ST-ER-03 | 選んだ線の両端の数と、実線か点線かを変える | [SPEC-ER-004](traceability-matrix.ja.md#spec-er-004) | [er.spec.ts](../../tests/e2e/er.spec.ts) |

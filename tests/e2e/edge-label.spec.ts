@@ -83,3 +83,19 @@ test('ST-EDGE-05 安全に書き換えられない矢印は、理由が出る', 
   await expect(page.getByRole('status')).toContainText('& でまとめた矢印');
   await expect(field(page)).toHaveCount(0);
 });
+
+// @verifies SPEC-EDIT-004
+test('ST-EDGE-06 枠の中の矢印でも、文字の入力欄が線より上に出る', async ({ page }) => {
+  await write(page, 'flowchart LR\n  subgraph G\n    A --> B\n  end\n  B -->|長い 長い 文字| A');
+  await expect(edges(page)).toHaveCount(2);
+  await page.locator('.edge-label', { hasText: '長い 長い 文字' }).dblclick();
+  await expect(field(page)).toBeFocused();
+  // 入力欄の真ん中を押すと、線ではなく入力欄に当たる
+  const box = await field(page).boundingBox();
+  if (!box) throw new Error('入力欄が見えない');
+  const hit = await page.evaluate(
+    ({ x, y }) => document.elementFromPoint(x, y)?.getAttribute('aria-label'),
+    { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+  );
+  expect(hit).toBe('ラベル');
+});

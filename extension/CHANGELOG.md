@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.13.0
+
+- Mind maps (`mindmap`) can be edited from the diagram: add a child or a sibling, change the text, move a branch by dropping it on another, and delete a branch with the branches below it. The layout follows Mermaid, with the root in the middle
+
 ## 0.12.3
 
 - Annotations written inside `class A { … }` with spaces, such as `<<struct / 01_app>>`, can be edited from the diagram. Closing the field without a change no longer shows an error

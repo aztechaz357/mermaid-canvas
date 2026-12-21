@@ -29,6 +29,8 @@ export type SvgStyle = {
   readonly fontFamily: string;
   readonly edgeLabels: ReadonlyMap<string, Size>;
   readonly entityWidths?: ReadonlyMap<string, readonly number[]>;
+  /** 折り返したノードの文字。なければ名前のまま */
+  readonly nodeTexts?: ReadonlyMap<string, string>;
 };
 export type SvgImage = Size & { readonly svg: string };
 
@@ -242,7 +244,7 @@ function writeNote(note: NoteBox, look: NoteLook): string {
   return `${line}${box}<text ${style}>${spans.join('')}</text>`;
 }
 
-// @trace SPEC-EXPORT-001 SPEC-CLASS-008 SPEC-NOTE-006 SPEC-ER-008
+// @trace SPEC-EXPORT-001 SPEC-CLASS-008 SPEC-NOTE-006 SPEC-ER-008 SPEC-MIND-008
 /** 画面と同じ配置と見た目の、単独で開ける SVG を作る。 */
 export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): SvgImage {
   const covered: Box[] = [];
@@ -301,7 +303,8 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     // 人の名前は、絵の下に書く
     const drop = shape === 'actor' ? ACTOR_HEIGHT : 0;
     const place = { ...box, y: box.y + drop, height: box.height - drop };
-    parts.push(writeShape(box, shape) + writeText(label, centerOf(place), NODE_FONT));
+    const shown = style.nodeTexts?.get(id) ?? label;
+    parts.push(writeShape(box, shape) + writeText(shown, centerOf(place), NODE_FONT));
   }
   for (const note of layout.notes?.values() ?? []) {
     covered.push(note.box);

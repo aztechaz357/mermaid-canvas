@@ -23,7 +23,8 @@ An editor for Mermaid diagrams that lets you work in the code and in the diagram
 | Sequence diagram (`sequenceDiagram`) | ✅ Supported ([details](#sequence-diagram-syntax)) |
 | Class diagram (`classDiagram`) | ✅ Supported ([details](#class-diagram-syntax)) |
 | ER diagram (`erDiagram`) | ✅ Supported ([details](#er-diagram-syntax)) |
-| Gantt, pie, mindmap, timeline, Git graph, user journey, C4, Sankey, block and all other diagrams | ❌ Not supported |
+| Mind map (`mindmap`) | ✅ Supported ([details](#mind-map-syntax)) |
+| Gantt, pie, timeline, Git graph, user journey, C4, Sankey, block and all other diagrams | ❌ Not supported |
 
 Opening an unsupported diagram shows an error and leaves the file unchanged.
 
@@ -95,6 +96,17 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Relationships to a `subgraph` | ❌ | ❌ Kept in the code |
 | Node positions | — | ❌ Mermaid has no syntax for them in ER diagrams |
 | Colors (`style`, `classDef`, `class`) | ❌ | ❌ Kept in the code |
+
+### Mind map syntax
+
+| Syntax | Shown in the diagram | Edited from the diagram |
+|---|---|---|
+| The root and branches, nested by indentation | ✅ The root in the middle and branches to the left and right, as in Mermaid | ✅ Select a branch and click **+ Child** or **+ Sibling**. In an empty mind map, click **+ Root**. The new line uses the indentation already in the code |
+| Text of a branch `A`, `id[text]`, `id(text)`, `id((text))` | ✅ As a rectangle, rounded box or circle. Long text wraps as in Mermaid | ✅ Double-click to change the text |
+| Moving a branch | — | ✅ Drop it on another branch. The branches below it move with it |
+| Removing a branch | — | ✅ The branches below it are removed with it. The root cannot be removed |
+| `))text((`, `)text(`, `{{text}}` | ⚠️ As a rounded box | ✅ The text can be changed |
+| `::icon()`, `:::class`, Markdown text | ❌ | ❌ Kept in the code |
 
 When an edit cannot be written back safely, the editor refuses it and tells you why.
 

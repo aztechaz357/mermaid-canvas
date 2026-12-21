@@ -80,6 +80,7 @@ export function useImages(options: Options) {
         fontFamily,
         edgeLabels: sizes.edgeLabels,
         ...(sizes.entityWidths ? { entityWidths: sizes.entityWidths } : {}),
+        ...(sizes.nodeTexts ? { nodeTexts: sizes.nodeTexts } : {}),
       }),
       format,
       'canvas',

@@ -563,3 +563,37 @@ ER 図の SVG: SVG of ER diagrams
 変えずに閉じると、決まりに合わない種類でも、何も書き換えない: Closing without a change rewrites nothing, even for an annotation that breaks the rules
 文の形の種類は、1 語に限る: Annotations written as a statement are limited to one word
 空白を含む本体の中の種類も、ダブルクリックで書き換えられる: Annotations with spaces inside the body can also be rewritten with a double-click
+根を真ん中に置き、枝を左右に広げ、形を出す: Places the root in the middle, spreads the branches left and right, and shows their shapes
+選んだ枝の下と、となりに枝を足す。字下げの幅はそろえる: Adds a branch under the selected branch and next to it, with the same indentation width
+見出しだけの本文に、根を足せる: A root can be added to a body with only the header
+枝をダブルクリックして、文字を変える: Double-clicking a branch changes its text
+枝をほかの枝の上で離すと、下の枝ごとその下へ移る: Dropping a branch on another moves it there with the branches below it
+枝を消すと下の枝も消え、根は消せない: Deleting a branch deletes the branches below it, and the root cannot be deleted
+マインドマップを読む: Reading a mind map
+根と枝を、形と親子と一緒に読む: Reads the root and branches with their shapes and parents
+同じ名前の枝は、別の枝として読む: Branches with the same name are read as different branches
+見出しだけの本文は、誤りにしない: A body with only the header is not an error
+マインドマップの、まだ出せないもの: What mind maps cannot show yet
+アイコン・雲などの形・Markdown を知らせる: Notifies about icons, shapes such as clouds, and Markdown
+枝を足す: Adding a branch
+子は、いちばん下の子の後ろに、同じ字下げで足す: A child is added after the last child, with the same indentation
+子がなければ、本文の字下げの幅で 1 段深くする: Without children, it is indented one level deeper by the width used in the body
+となりの枝は、下の枝の後ろに、同じ字下げで足す: A sibling is added after the branches below, with the same indentation
+そのまま書けない文字は、四角の中に引用符で書く: Text that cannot be written as it is goes in quotes inside a rectangle
+何もなければ、根を足す: With nothing, a root is added
+根のとなりや、ほかに根がある本文には足せない: Nothing can be added next to the root, or as a second root
+枝の文字を変える: Changing the text of a branch
+形の中の文字だけを書き換える: Rewrites only the text inside the shape
+形のない枝は、そのまま書ければそのまま、書けなければ四角にする: A branch without a shape is written as it is when possible, otherwise as a rectangle
+空にはできない: Cannot be made empty
+枝を移す: Moving a branch
+下の枝と一緒に、新しい親のいちばん下の子にする: Makes it the last child of the new parent, with the branches below it
+線を引くと、引いた先の枝を、引いた元の枝の下へ移す: Drawing a line moves the branch at the end under the branch it started from
+アイコンとコメントも一緒に移す: Icons and comments move with it
+根や、自分の下へは移せない: The root cannot be moved, nor can a branch go under itself
+今の親へ移しても、何も変えない: Moving to the current parent changes nothing
+枝を消す: Deleting a branch
+下の枝も一緒に消す: Deletes the branches below it too
+根は消せない: The root cannot be deleted
+線だけは消せない: A line alone cannot be deleted
+どんなマインドマップでも、操作したところだけが変わる: In any mind map, only the part operated on changes

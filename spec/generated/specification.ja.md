@@ -183,6 +183,19 @@
 | **SPEC-ER-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-ER-02](requirements-spec.ja.md#er) | 機能 | IT 2 | ✅ 実装済 |
 | **SPEC-ER-007** | まだ表示できないものがあれば知らせる | [REQ-ER-02](requirements-spec.ja.md#er) | 機能 | IT 1 | ✅ 実装済 |
 
+## MIND — マインドマップ
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-MIND-001** | 根と枝を、本物の Mermaid と同じく根を真ん中に両側へ広げて、形（四角・角丸・丸）と一緒に表示する | [REQ-MIND-01](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-MIND-002** | 選んだ枝の下に子を、同じ段にとなりの枝を足せる。何もなければ、根を足せる | [REQ-MIND-01](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-MIND-003** | 枝の文字を変えられる | [REQ-MIND-01](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-MIND-004** | 枝を、別の枝の上で離すか、その枝から線を引くと、下の枝と一緒にその下へ移せる。根は移せず、自分の下へも移せない | [REQ-MIND-01](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-MIND-005** | 枝を消すと、下の枝も消える。根は消せない | [REQ-MIND-01](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-MIND-008** | 画像に書き出せ、本物の Mermaid で描いて確かめられる | [REQ-MIND-01](requirements-spec.ja.md#mind) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-MIND-006** | 書いてある字下げの幅と文字を保つ。書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-MIND-02](requirements-spec.ja.md#mind) | 機能 | IT 5、ST 1 | ✅ 実装済 |
+| **SPEC-MIND-007** | アイコンや、雲・爆発・六角形の形など、まだ表示できないものがあれば知らせる | [REQ-MIND-02](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+
 ## LANG — 表示する言語
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |

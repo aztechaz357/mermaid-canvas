@@ -9,6 +9,7 @@ import type {
   NodeShape,
   Range,
 } from '../domain/graph.ts';
+import { text } from '../domain/text.ts';
 import { copyRange, lockedLabel, toPlainLabel } from './mermaid-text.ts';
 
 type Result = ReturnType<typeof parseMindmap>;
@@ -73,25 +74,22 @@ function toGraph(source: string, { ast, model }: Result): FlowGraph {
     if (!s) continue;
     const lineStart = source.lastIndexOf('\n', s.range.start - 1) + 1;
     const parent = n.parent === undefined ? null : (model.nodes[n.parent]?.ast ?? null);
-    const text = textRange(source, s);
+    const inner = textRange(source, s);
     places[n.ast] = {
       parent,
       statement: copyRange(s.range),
       end: Math.max(s.range.end, ...s.decorations.map((d) => d.range.end)),
       indent: source.slice(lineStart, s.range.start),
-      text: text ?? null,
+      text: inner ?? null,
     };
     traits[n.ast] = JSON.stringify([n.icon?.text ?? '', n.classes, n.markdown ?? false]);
     const label = toPlainLabel(n.label);
-    const range = text ?? s.range;
+    const range = inner ?? s.range;
     const labelPlace: LabelPlace =
-      text === undefined
+      inner === undefined
         ? {
             kind: 'locked',
-            reason: {
-              en: 'Change this branch in the code',
-              ja: 'この枝は、コードで変えてください',
-            },
+            reason: text('Change this branch in the code', 'この枝は、コードで変えてください'),
           }
         : (lockedLabel(n.markdown === true, label) ?? { kind: 'written', range: copyRange(range) });
     nodes.push({

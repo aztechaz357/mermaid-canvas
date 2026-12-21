@@ -27,7 +27,28 @@ export function entityWidths(attributes: readonly EntityAttribute[] = []): numbe
   );
 }
 
-function nodeSize({ direction, sequence }: FlowGraph, node: FlowNode): Size {
+/** Mermaid がマインドマップの文字を折り返す幅（`MINDMAP_METRICS.maxNodeWidth`） */
+const MINDMAP_WRAP = 200;
+
+// @trace SPEC-MIND-001
+/** ノードに出す文字。マインドマップは、本物と同じ幅で折り返す */
+export function shownLabel(graph: FlowGraph, { label }: FlowNode): string {
+  return graph.mindmap ? wrapLines(label, MINDMAP_WRAP, (s) => textSize(s).width) : label;
+}
+
+/** マインドマップの枝の大きさ。文字のまわりの余白は、本物の値に近づける */
+function branchSize(graph: FlowGraph, node: FlowNode): Size {
+  const text = textSize(shownLabel(graph, node));
+  if (node.shape === 'circle') {
+    const diameter = Math.ceil(Math.hypot(text.width, text.height)) + 20;
+    return { width: diameter, height: diameter };
+  }
+  return { width: text.width + 40, height: text.height + 20 };
+}
+
+function nodeSize(graph: FlowGraph, node: FlowNode): Size {
+  const { direction, sequence } = graph;
+  if (graph.mindmap) return branchSize(graph, node);
   const { label, shape, classBox, attributes = [] } = node;
   if (shape === 'entity') {
     const widths = entityWidths(attributes);
@@ -99,6 +120,9 @@ export function measureGraph(graph: FlowGraph): GraphSizes {
       }),
     ),
     notes: new Map((graph.notes ?? []).map((n) => [n.id, noteSize(graph, n)])),
+    ...(graph.mindmap
+      ? { nodeTexts: new Map(graph.nodes.map((n) => [n.id, shownLabel(graph, n)])) }
+      : {}),
     entityWidths: new Map(
       graph.nodes.flatMap((n) => (n.attributes ? [[n.id, entityWidths(n.attributes)]] : [])),
     ),

@@ -24,6 +24,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [SEQ Sequence diagrams](#seq) | 2 | 13 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 11 | Implemented |
 | [ER ER diagrams](#er) | 2 | 8 | Implemented |
+| [MIND Mind maps](#mind) | 2 | 8 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
 | [GROUP Frames of flowcharts and state diagrams](#group) | 2 | 5 | Implemented |
 | [NOTE Notes](#note) | 2 | 6 | Implemented |
@@ -393,6 +394,35 @@ Edits entity relationship diagrams (erDiagram) on the same screen as flowcharts.
 | Reason |  | An entity can be written in several places, so changing one of them can also change something else |  |
 | Specification | SPEC-ER-006 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
 | Specification | SPEC-ER-007 | A notice appears if there is something that cannot be shown yet |  |
+
+<a id="mind"></a>
+
+## MIND — Mind maps
+
+Edits mind maps (mindmap) on the same screen as flowcharts. Common to the browser and VS Code.
+
+### REQ-MIND-01 Mind maps can be edited from both the code and the diagram
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-MIND-01** | **Mind maps can be edited from both the code and the diagram** | ✅ Implemented |
+| Reason |  | They are often used to sort out ideas, and branches are easier to arrange in the diagram than by indenting the code |  |
+| Notes |  | Saving, undo and image export are the same as for flowcharts. Parents and children are written by indentation, so the operations are on branches instead of lines. |  |
+| Specification | SPEC-MIND-001 | The root and branches are laid out as in Mermaid, the root in the middle and branches on both sides, with their shapes (rectangle, rounded, circle) |  |
+| Specification | SPEC-MIND-002 | A child can be added under the selected branch, and a sibling next to it. With no node, the root can be added |  |
+| Specification | SPEC-MIND-003 | The text of a branch can be changed |  |
+| Specification | SPEC-MIND-004 | A branch can be moved under another branch together with the branches below it, by dropping it on that branch or drawing a line from it. The root cannot be moved, and a branch cannot be moved under itself |  |
+| Specification | SPEC-MIND-005 | Deleting a branch also deletes the branches below it. The root cannot be deleted |  |
+| Specification | SPEC-MIND-008 | The diagram can be exported as an image and checked by drawing it with the real Mermaid |  |
+
+### REQ-MIND-02 Operating a mind map never breaks the code either
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-MIND-02** | **Operating a mind map never breaks the code either** | ✅ Implemented |
+| Reason |  | Parents are decided by indentation, so a wrong indent moves other branches too |  |
+| Specification | SPEC-MIND-006 | The width and characters of the indentation already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown |  |
+| Specification | SPEC-MIND-007 | A notice appears if there is something that cannot be shown yet, such as icons and the cloud, bang and hexagon shapes |  |
 
 <a id="lang"></a>
 

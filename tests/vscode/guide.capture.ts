@@ -30,6 +30,75 @@ const GUIDES = [
   },
 ];
 
+const fence = '`'.repeat(3);
+
+/** Markdown の中の図を編集する様子 */
+const MARKDOWN_GUIDES = [
+  {
+    displayLanguage: 'en',
+    file: 'markdown.gif',
+    fileName: 'order.md',
+    lens: 'Open in Diagram Editor',
+    content: [
+      '# Order flow',
+      '',
+      'An order is handled like this.',
+      '',
+      `${fence}mermaid`,
+      'flowchart TD',
+      '  A[Receive order] --> B{In stock?}',
+      '  B -->|Yes| C(Ship)',
+      '  B -->|No| D(Reorder)',
+      fence,
+      '',
+      'Ask the warehouse if anything is unclear.',
+      '',
+    ].join('\n'),
+    renamed: 'Ship today',
+    captions: [
+      'Click Open in Diagram Editor above a mermaid block',
+      'Edit the diagram, and only that block changes',
+    ],
+  },
+  {
+    displayLanguage: 'ja',
+    file: 'markdown.ja.gif',
+    fileName: 'order.md',
+    lens: '図エディタで開く',
+    content: [
+      '# 注文の流れ',
+      '',
+      '注文は、次のように扱う。',
+      '',
+      `${fence}mermaid`,
+      'flowchart TD',
+      '  A[注文を受ける] --> B{在庫はある?}',
+      '  B -->|はい| C(発送する)',
+      '  B -->|いいえ| D(取り寄せる)',
+      fence,
+      '',
+      '分からないことは、倉庫に聞く。',
+      '',
+    ].join('\n'),
+    renamed: '今日中に発送',
+    captions: [
+      'mermaid のブロックの上の「図エディタで開く」を押す',
+      '図を変えると、そのブロックだけが変わる',
+    ],
+  },
+];
+
+const LOOK = {
+  'workbench.colorTheme': 'Default Light Modern',
+  'workbench.activityBar.location': 'hidden',
+  'workbench.sideBar.location': 'right',
+  'workbench.secondarySideBar.defaultVisibility': 'hidden',
+  'chat.disableAIFeatures': true,
+  'window.commandCenter': false,
+  'editor.minimap.enabled': false,
+  'editor.fontSize': 16,
+};
+
 /** 録画には入らない、説明の文とマウスの矢印を、画面に重ねて出す。 */
 async function addOverlay(page: Page) {
   await page.evaluate(() => {
@@ -148,20 +217,7 @@ async function record(page: Page, dir: string, file: string, act: () => Promise<
 
 for (const guide of GUIDES) {
   test.describe(guide.displayLanguage, () => {
-    test.use({
-      content: guide.content,
-      displayLanguage: guide.displayLanguage,
-      settings: {
-        'workbench.colorTheme': 'Default Light Modern',
-        'workbench.activityBar.location': 'hidden',
-        'workbench.sideBar.location': 'right',
-        'workbench.secondarySideBar.defaultVisibility': 'hidden',
-        'chat.disableAIFeatures': true,
-        'window.commandCenter': false,
-        'editor.minimap.enabled': false,
-        'editor.fontSize': 16,
-      },
-    });
+    test.use({ content: guide.content, displayLanguage: guide.displayLanguage, settings: LOOK });
     test(`使い方 ${guide.file}`, async ({ vscode }, { outputDir }) => {
       const { page, diagram } = vscode;
       const node = (id: string) => diagram.locator(`.react-flow__node[data-id="${id}"]`);
@@ -212,6 +268,65 @@ for (const guide of GUIDES) {
         await page.mouse.up();
         await expect(code).toContainText('D\u00a0-->\u00a0E');
         // つながった図を、じっくり見せる
+        await page.waitForTimeout(4500);
+      });
+    });
+  });
+}
+
+for (const guide of MARKDOWN_GUIDES) {
+  test.describe(`Markdown ${guide.displayLanguage}`, () => {
+    test.use({
+      content: guide.content,
+      fileName: guide.fileName,
+      displayLanguage: guide.displayLanguage,
+      settings: LOOK,
+    });
+    test(`使い方 ${guide.file}`, async ({ vscode }, { outputDir }) => {
+      const { page, diagram } = vscode;
+      const node = (id: string) => diagram.locator(`.react-flow__node[data-id="${id}"]`);
+      const code = page.locator('.editor-group-container').first().locator('.view-lines');
+      const lens = page.locator('.codelens-decoration a');
+      const [first = '', second = ''] = guide.captions;
+      await expect(lens).toHaveText([guide.lens], { timeout: 30_000 });
+      await page.keyboard.press('Control+B');
+      await page.waitForTimeout(800);
+      await addOverlay(page);
+      const start = await centerOf(code);
+      const move = pointer(page, start);
+
+      await record(page, outputDir, guide.file, async () => {
+        await say(page, first);
+        await page.waitForTimeout(1500);
+        await move(await centerOf(lens));
+        await page.waitForTimeout(400);
+        await lens.click();
+        await expect(node('C')).toBeVisible({ timeout: 30_000 });
+        await page.waitForTimeout(1800);
+
+        await say(page, second);
+        await move(await centerOf(node('C')));
+        await page.waitForTimeout(300);
+        await node('C').dblclick();
+        await expect(node('C').locator('textarea')).toBeFocused();
+        await page.waitForTimeout(500);
+        await page.keyboard.press('Control+A');
+        await page.keyboard.type(guide.renamed, { delay: 90 });
+        await page.keyboard.press('Enter');
+        await expect(code).toContainText(guide.renamed.replaceAll(' ', '\u00a0'));
+        await page.waitForTimeout(1500);
+
+        await move(await centerOf(node('D')));
+        const handle = node('D').locator('.react-flow__handle-bottom.source');
+        await move(await centerOf(handle));
+        await handle.hover();
+        await page.waitForTimeout(300);
+        await page.mouse.down();
+        await move(await centerOf(node('C')));
+        await page.waitForTimeout(300);
+        await page.mouse.up();
+        await expect(code).toContainText('D\u00a0-->\u00a0C');
+        // 書き換わったブロックを、じっくり見せる
         await page.waitForTimeout(4500);
       });
     });

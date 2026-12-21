@@ -8,6 +8,8 @@ Edit Mermaid flowcharts, state diagrams, sequence diagrams and class diagrams in
 
 For a ` ```mermaid ` block in Markdown, click **Open in Diagram Editor** above the block to open its diagram on the right. Changing the diagram rewrites only the inside of that block, keeping its indentation. A Markdown file can have several diagrams, so they are not opened automatically.
 
+![Clicking Open in Diagram Editor above a mermaid block in Markdown opens its diagram on the right, and editing the diagram changes only that block](https://raw.githubusercontent.com/aztechaz357/mermaid-canvas/main/docs/images/markdown.gif)
+
 Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change the code and the diagram follows. Change the diagram and only the matching part of the code is rewritten. Save and undo work as they do for any other file.
 
 | To | Do this in the diagram |

@@ -309,6 +309,27 @@ describe('IT-CLDECOR 種類・型引数・多重度を、図から変える', ()
     expect(run(chart(...before), setAnnotation('A', annotation))).toBe(chart(...after));
   });
 
+  it('本体の中の種類は、空白や / を含めて書き換えられる', () => {
+    const source = chart('class A {', '  <<struct / 01_app>>', '  +y', '}');
+    expect(run(source, setAnnotation('A', 'struct / 02_app'))).toBe(
+      chart('class A {', '  <<struct / 02_app>>', '  +y', '}'),
+    );
+    expect(run(source, setAnnotation('A', 'a{b'))).toEqual(refused);
+    expect(run(source, setAnnotation('A', 'a>'))).toEqual(refused);
+  });
+
+  it('変えずに閉じると、決まりに合わない種類でも、何も書き換えない', () => {
+    const source = chart('class A', '<<x>> A');
+    expect(run(source, setAnnotation('A', 'x'))).toBe(source);
+    const spaced = chart('class A {', '  <<struct / 01_app>>', '}');
+    expect(run(spaced, setAnnotation('A', ' struct / 01_app '))).toBe(spaced);
+  });
+
+  it('文の形の種類は、1 語に限る', () => {
+    expect(run(chart('class A', '<<x>> A'), setAnnotation('A', 'a b'))).toEqual(refused);
+    expect(run(chart('class A'), setAnnotation('A', 'a b'))).toEqual(refused);
+  });
+
   it.each([
     [['class A'], 'T', ['class A~T~']],
     [['class A~T~', 'A~T~ --> B'], 'K', ['class A~K~', 'A~T~ --> B']],

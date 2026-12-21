@@ -75,7 +75,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 |---|---|---|
 | Classes `class A`, `class A["text"]` | ✅ | ✅ |
 | Attributes and methods `{ +x int }`, `A : +x` | ✅ | ✅ Select a class to add them. Select a row to change its visibility, abstract, static and order, or double-click to rewrite it |
-| Annotations `<<interface>>` and type parameters `A~T~` | ✅ | ✅ Select a class and click **Annotation** or **Type parameter**, or double-click the «…» row. Leave it empty to remove it |
+| Annotations `<<interface>>` and type parameters `A~T~` | ✅ | ✅ Select a class and click **Annotation** or **Type parameter**, or double-click the «…» row. Leave it empty to remove it. Spaces can be used only inside `class A { … }` |
 | Lines `<\|--`, `..\|>`, `*--`, `o--`, `-->`, `..>`, `--` and their text | ✅ | ✅ Select a line and use the buttons to change its kind and direction |
 | Multiplicities `"1" --> "*"` | ✅ | ✅ Select a line and click **Start multiplicity** or **End multiplicity**. Leave it empty to remove it |
 | `namespace` | ✅ | ⚠️ The classes inside can be edited. The frame itself only in the code |

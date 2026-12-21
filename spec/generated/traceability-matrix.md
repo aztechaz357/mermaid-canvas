@@ -15,7 +15,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 |---|---|---|
 | Implemented specifications → tests | 134 | 134 |
 | Implemented specifications → code (constraints excluded) | 127 | 127 |
-| Tests → specifications | 242 | 242 |
+| Tests → specifications | 243 | 243 |
 | Planned specifications | 0 | — |
 
 ## 2. Requirement → specification → code → test
@@ -169,7 +169,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-CLASS-01](requirements-spec.md#class) | <a id="spec-class-008"></a>**SPEC-CLASS-008** The diagram can be exported as an image and checked by drawing it with the real Mermaid | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[toSvg](../../src/application/diagram-svg.ts) | [ST-CLASS-06](../../tests/e2e/class.spec.ts)<br>[UT-CLSVG](../../src/application/diagram-svg.test.ts) | ✅ |
 | [REQ-CLASS-01](requirements-spec.md#class) | <a id="spec-class-009"></a>**SPEC-CLASS-009** Attributes and methods can be added, changed and deleted from the diagram, where they are written (inside class A { … } or in A : …) | [linesIn](../../src/adapters/class-parser.ts)<br>[isExpectedClassEdit](../../src/application/class-edit-check.ts)<br>[planClassEdit](../../src/domain/class-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-CLMEMBER](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-08](../../tests/e2e/class.spec.ts) | ✅ |
 | [REQ-CLASS-01](requirements-spec.md#class) | <a id="spec-class-010"></a>**SPEC-CLASS-010** The visibility (+, -, | [isExpectedClassEdit](../../src/application/class-edit-check.ts)<br>[planClassEdit](../../src/domain/class-edit.ts)<br>[memberMarks](../../src/domain/class-member.ts)<br>[withVisibility](../../src/domain/class-member.ts)<br>[withClassifier](../../src/domain/class-member.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [ST-CLASS-09](../../tests/e2e/class.spec.ts)<br>[UT-CLVIS](../../src/domain/class-member.test.ts) | ✅ |
-| [REQ-CLASS-01](requirements-spec.md#class) | <a id="spec-class-011"></a>**SPEC-CLASS-011** The annotation (<<interface>>) and type parameter (A~T~) of a class, and the multiplicities at both ends of a line, can be added, changed and removed from the diagram | [annotationsIn](../../src/adapters/class-parser.ts)<br>[isExpectedClassEdit](../../src/application/class-edit-check.ts)<br>[ClassRowsView](../../src/ui/Diagram.tsx) | [IT-CLDECOR](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-10](../../tests/e2e/class.spec.ts)<br>[ST-CLASS-11](../../tests/e2e/class.spec.ts) | ✅ |
+| [REQ-CLASS-01](requirements-spec.md#class) | <a id="spec-class-011"></a>**SPEC-CLASS-011** The annotation (<<interface>>) and type parameter (A~T~) of a class, and the multiplicities at both ends of a line, can be added, changed and removed from the diagram | [annotationsIn](../../src/adapters/class-parser.ts)<br>[isExpectedClassEdit](../../src/application/class-edit-check.ts)<br>[ClassRowsView](../../src/ui/Diagram.tsx) | [IT-CLDECOR](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-10](../../tests/e2e/class.spec.ts)<br>[ST-CLASS-11](../../tests/e2e/class.spec.ts)<br>[ST-CLASS-12](../../tests/e2e/class.spec.ts) | ✅ |
 | [REQ-CLASS-02](requirements-spec.md#class) | <a id="spec-class-006"></a>**SPEC-CLASS-006** The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [isExpectedClassEdit](../../src/application/class-edit-check.ts)<br>[planClassEdit](../../src/domain/class-edit.ts)<br>[useDiagram](../../src/ui/use-diagram.ts) | [IT-CLANY](../../src/adapters/class-diagram.test.ts)<br>[IT-CLREFUSE](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-05](../../tests/e2e/class.spec.ts) | ✅ |
 | [REQ-CLASS-02](requirements-spec.md#class) | <a id="spec-class-007"></a>**SPEC-CLASS-007** A notice appears if there is something that cannot be shown yet, such as interfaces written with () | [unsupportedNotes](../../src/application/diagram-view.ts) | [IT-CLHIDE](../../src/adapters/class-diagram.test.ts) | ✅ |
 
@@ -335,7 +335,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-CLASS-008](#spec-class-008) |  | ●1 | ●1 |  |  |  | ○1 |  | ○1 |  |
 | [SPEC-CLASS-009](#spec-class-009) | ●1 | ●1 | ●1 | ●1 |  |  |  | ○1 | ○1 |  |
 | [SPEC-CLASS-010](#spec-class-010) | ●4 | ●1 |  | ●1 |  |  | ○1 |  | ○1 |  |
-| [SPEC-CLASS-011](#spec-class-011) |  | ●1 | ●1 | ●1 |  |  |  | ○1 | ○2 |  |
+| [SPEC-CLASS-011](#spec-class-011) |  | ●1 | ●1 | ●1 |  |  |  | ○1 | ○3 |  |
 | [SPEC-CLASS-006](#spec-class-006) | ●1 | ●1 |  | ●1 |  |  |  | ○2 | ○1 |  |
 | [SPEC-CLASS-007](#spec-class-007) |  | ●1 |  |  |  |  |  | ○1 |  |  |
 | [SPEC-ER-001](#spec-er-001) |  | ●1 | ●1 |  |  |  | ○2 | ○1 | ○1 |  |

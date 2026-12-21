@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.12.3
+
+- Annotations written inside `class A { … }` with spaces, such as `<<struct / 01_app>>`, can be edited from the diagram. Closing the field without a change no longer shows an error
+
 ## 0.12.2
 
 - When editing the text of an arrow inside a subgraph, the line no longer covers the text box

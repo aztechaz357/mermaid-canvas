@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.12.3
+
+- `class A { … }` の中に書いた、`<<struct / 01_app>>` のような空白を含む種類を、図から編集できるようにした。何も変えずに閉じたときに、誤りが出ないようにした
+
 ## 0.12.2
 
 - サブグラフの中の矢印の文字を編集するとき、線が入力欄に重ならないようにした

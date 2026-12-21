@@ -338,20 +338,27 @@ function setAnnotation(
   const found = classOf(graph, details, nodeId);
   if ('en' in found) return refuse(found);
   const name = written.trim();
+  const places = details.annotations[nodeId] ?? [];
+  const [first] = places;
+  if (first && name === source.slice(first.name.start, first.name.end).trim()) return accept();
+  if (name !== '' && first?.kind === 'body') {
+    // 本体の中の種類には、Mermaid は { } 以外の文字を許す。>> で閉じたと読まれる書き方は避ける
+    if (/[{}\r\n]|>>|^<|>$/.test(name))
+      return refuse(
+        text('An annotation cannot contain { } or >>', '種類には { } と >> を書けません'),
+      );
+    return accept({ range: first.name, insert: name });
+  }
   if (name !== '' && !/^[^\s<>{}"~:]+$/.test(name))
     return refuse(
       text(
-        'Write an annotation as one word, without < > { } " ~ :',
-        '種類は、空白と < > { } " ~ : を含まない 1 語で書いてください',
+        'Write an annotation as one word, without < > { } " ~ :. Inside class A { … }, spaces can be used',
+        '種類は、空白と < > { } " ~ : を含まない 1 語で書いてください。class A { … } の中なら空白も使えます',
       ),
     );
-  const places = details.annotations[nodeId] ?? [];
-  const [first] = places;
   if (name !== '') {
     if (!first) return append(source, graph, `<<${name}>> ${nameIn(source, found.mention)}`);
-    return name === source.slice(first.name.start, first.name.end)
-      ? accept()
-      : accept({ range: first.name, insert: name });
+    return accept({ range: first.name, insert: name });
   }
   // 種類の文だけに現れるクラスは、宣言にして残す
   const removed = new Set(places.flatMap((p) => (p.kind === 'statement' ? [p.remove.start] : [])));

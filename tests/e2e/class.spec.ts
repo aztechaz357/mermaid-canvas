@@ -221,3 +221,17 @@ test('ST-CLASS-11 «» の行をダブルクリックすると種類を、名前
   await expect(rows.nth(1)).toHaveText('動物');
   expect(await source(page)).not.toContain('abstract');
 });
+
+// @verifies SPEC-CLASS-011
+test('ST-CLASS-12 空白を含む本体の中の種類も、ダブルクリックで書き換えられる', async ({ page }) => {
+  await write(page, 'classDiagram\n  class AppContext {\n    <<struct / 01_app>>\n    -int a\n  }');
+  const rows = node(page, 'AppContext').locator('.class-rows text');
+  await expect(rows.first()).toHaveText('«struct / 01_app»');
+  await rows.first().dblclick();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.insertText('struct / 02_app');
+  await page.keyboard.press('Enter');
+  await expect(rows.first()).toHaveText('«struct / 02_app»');
+  await expect(page.getByRole('status')).toHaveText('');
+  expect(await source(page)).toContain('<<struct / 02_app>>');
+});

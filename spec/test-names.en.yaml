@@ -559,3 +559,7 @@ ER 図の SVG: SVG of ER diagrams
 見出しだけの本文に、はじめのエンティティを足せる: Can add the first entity to code that has only the header
 «» の行をダブルクリックすると種類を、名前の行なら名前を書き換える: Double-clicking the «» row changes the annotation, and the name row the name
 枠の中の矢印でも、文字の入力欄が線より上に出る: Even for an arrow inside a frame, the text box is shown above the line
+本体の中の種類は、空白や / を含めて書き換えられる: Annotations inside the body can be rewritten with spaces and /
+変えずに閉じると、決まりに合わない種類でも、何も書き換えない: Closing without a change rewrites nothing, even for an annotation that breaks the rules
+文の形の種類は、1 語に限る: Annotations written as a statement are limited to one word
+空白を含む本体の中の種類も、ダブルクリックで書き換えられる: Annotations with spaces inside the body can also be rewritten with a double-click

@@ -15,7 +15,7 @@
 |---|---|---|
 | 実装済みの仕様 → テスト | 134 | 134 |
 | 実装済みの仕様 → 実装（制約を除く） | 127 | 127 |
-| テスト → 仕様 | 242 | 242 |
+| テスト → 仕様 | 243 | 243 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -169,7 +169,7 @@
 | [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-008"></a>**SPEC-CLASS-008** 画像に書き出せ、本物の Mermaid で描いて確かめられる | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[toSvg](../../src/application/diagram-svg.ts) | [ST-CLASS-06](../../tests/e2e/class.spec.ts)<br>[UT-CLSVG](../../src/application/diagram-svg.test.ts) | ✅ |
 | [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-009"></a>**SPEC-CLASS-009** 属性と操作を、図から足し、変え、消せる。書いてある場所（class A { … } の中か A : …）で直す | [linesIn](../../src/adapters/class-parser.ts)<br>[isExpectedClassEdit](../../src/application/class-edit-check.ts)<br>[planClassEdit](../../src/domain/class-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-CLMEMBER](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-08](../../tests/e2e/class.spec.ts) | ✅ |
 | [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-010"></a>**SPEC-CLASS-010** 属性と操作の公開範囲（+・-・#・~）、抽象（*）、静的（$）と、同じ種類の中の並び順を変えられる | [isExpectedClassEdit](../../src/application/class-edit-check.ts)<br>[planClassEdit](../../src/domain/class-edit.ts)<br>[memberMarks](../../src/domain/class-member.ts)<br>[withVisibility](../../src/domain/class-member.ts)<br>[withClassifier](../../src/domain/class-member.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [ST-CLASS-09](../../tests/e2e/class.spec.ts)<br>[UT-CLVIS](../../src/domain/class-member.test.ts) | ✅ |
-| [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-011"></a>**SPEC-CLASS-011** クラスの種類（<<interface>>）と型引数（A~T~）、線の両端の多重度を、図から付け、変え、外せる | [annotationsIn](../../src/adapters/class-parser.ts)<br>[isExpectedClassEdit](../../src/application/class-edit-check.ts)<br>[ClassRowsView](../../src/ui/Diagram.tsx) | [IT-CLDECOR](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-10](../../tests/e2e/class.spec.ts)<br>[ST-CLASS-11](../../tests/e2e/class.spec.ts) | ✅ |
+| [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-011"></a>**SPEC-CLASS-011** クラスの種類（<<interface>>）と型引数（A~T~）、線の両端の多重度を、図から付け、変え、外せる | [annotationsIn](../../src/adapters/class-parser.ts)<br>[isExpectedClassEdit](../../src/application/class-edit-check.ts)<br>[ClassRowsView](../../src/ui/Diagram.tsx) | [IT-CLDECOR](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-10](../../tests/e2e/class.spec.ts)<br>[ST-CLASS-11](../../tests/e2e/class.spec.ts)<br>[ST-CLASS-12](../../tests/e2e/class.spec.ts) | ✅ |
 | [REQ-CLASS-02](requirements-spec.ja.md#class) | <a id="spec-class-006"></a>**SPEC-CLASS-006** 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [isExpectedClassEdit](../../src/application/class-edit-check.ts)<br>[planClassEdit](../../src/domain/class-edit.ts)<br>[useDiagram](../../src/ui/use-diagram.ts) | [IT-CLANY](../../src/adapters/class-diagram.test.ts)<br>[IT-CLREFUSE](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-05](../../tests/e2e/class.spec.ts) | ✅ |
 | [REQ-CLASS-02](requirements-spec.ja.md#class) | <a id="spec-class-007"></a>**SPEC-CLASS-007** () で書いたインターフェースなど、まだ表示できないものがあれば知らせる | [unsupportedNotes](../../src/application/diagram-view.ts) | [IT-CLHIDE](../../src/adapters/class-diagram.test.ts) | ✅ |
 
@@ -335,7 +335,7 @@
 | [SPEC-CLASS-008](#spec-class-008) |  | ●1 | ●1 |  |  |  | ○1 |  | ○1 |  |
 | [SPEC-CLASS-009](#spec-class-009) | ●1 | ●1 | ●1 | ●1 |  |  |  | ○1 | ○1 |  |
 | [SPEC-CLASS-010](#spec-class-010) | ●4 | ●1 |  | ●1 |  |  | ○1 |  | ○1 |  |
-| [SPEC-CLASS-011](#spec-class-011) |  | ●1 | ●1 | ●1 |  |  |  | ○1 | ○2 |  |
+| [SPEC-CLASS-011](#spec-class-011) |  | ●1 | ●1 | ●1 |  |  |  | ○1 | ○3 |  |
 | [SPEC-CLASS-006](#spec-class-006) | ●1 | ●1 |  | ●1 |  |  |  | ○2 | ○1 |  |
 | [SPEC-CLASS-007](#spec-class-007) |  | ●1 |  |  |  |  |  | ○1 |  |  |
 | [SPEC-ER-001](#spec-er-001) |  | ●1 | ●1 |  |  |  | ○2 | ○1 | ○1 |  |

@@ -12,10 +12,16 @@ async function centerOf(target: Locator) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-/** 名前の編集欄を開く。遅いときに打ち始めると文字が失われるので、入力を受け付けるまで待つ */
+/**
+ * 名前の編集欄を開く。遅いときは、図を描き直している間のダブルクリックが届かないことがあり、
+ * 開く前に打ち始めると文字が失われる。開いて入力を受け付けるまで、ダブルクリックをやり直す
+ */
 async function openField(vscode: Workbench, id: string) {
-  await node(vscode, id).dblclick();
-  await expect(node(vscode, id).locator('textarea')).toBeFocused();
+  const field = node(vscode, id).locator('textarea');
+  await expect(async () => {
+    if (!(await field.isVisible())) await node(vscode, id).dblclick();
+    await expect(field).toBeFocused({ timeout: 2_000 });
+  }).toPass({ timeout: 15_000 });
 }
 
 async function rename(vscode: Workbench, id: string, label: string) {

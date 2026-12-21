@@ -10,6 +10,9 @@ type Facts = {
     readonly id: string;
     label: string;
     readonly trait: string;
+    /** 種類。図に出るのは、はじめの 1 つ */
+    annotations: readonly string[];
+    type: string;
     /** 属性と操作の、書いた行 */
     members: [Line[], Line[]];
     /** 属性か操作のどちらかに足されるはずの行 */
@@ -32,6 +35,7 @@ function factsOf({ nodes, edges, classes }: FlowGraph): Facts {
   return {
     nodes: nodes.map(({ id, label, classBox }) => ({
       ...{ id, label, trait: classes?.traits[id] ?? '' },
+      ...{ annotations: classes?.annotationNames[id] ?? [], type: classBox?.type ?? '' },
       members: [linesOf(classBox?.attributes), linesOf(classBox?.methods)],
     })),
     edges: edges.map(({ id, from, to, label, relation: r }) => ({
@@ -54,10 +58,29 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
         id: op.nodeId,
         label: normalizeLabel(op.label),
         trait,
+        annotations: [],
+        type: '',
         members: [[], []],
       });
       break;
     }
+    case 'setAnnotation': {
+      const name = op.annotation.trim();
+      for (const n of facts.nodes)
+        if (n.id === op.nodeId) n.annotations = name ? [name, ...n.annotations.slice(1)] : [];
+      break;
+    }
+    case 'setTypeParameter':
+      for (const n of facts.nodes) if (n.id === op.nodeId) n.type = op.type.trim();
+      break;
+    case 'setMultiplicity':
+      for (const e of facts.edges) {
+        if (e.id !== op.edgeId) continue;
+        const relation = [...e.relation];
+        relation[op.side === 'start' ? 3 : 4] = op.text.trim();
+        e.relation = relation;
+      }
+      break;
     case 'addMember':
       for (const n of facts.nodes) if (n.id === op.nodeId) n.added = normalizeMember(op.text);
       break;
@@ -133,14 +156,23 @@ const writtenOf = (members: [Line[], Line[]]) => members.map((list) => list.map(
 const comparable = ({ nodes, edges }: Facts) =>
   JSON.stringify([
     nodes
-      .map((n) => JSON.stringify([plainId(n.id), n.label, n.trait, writtenOf(n.members)]))
+      .map((n) =>
+        JSON.stringify([
+          plainId(n.id),
+          n.label,
+          n.trait,
+          n.annotations,
+          n.type,
+          writtenOf(n.members),
+        ]),
+      )
       .sort(),
     edges.map((e) => JSON.stringify([plainId(e.from), plainId(e.to), e.label, e.relation])).sort(),
   ]);
 
 const framesOf = ({ frames }: FlowGraph) => frames.map((f) => JSON.stringify([f.id, f.title]));
 
-// @trace SPEC-CLASS-006 SPEC-CLASS-009 SPEC-CLASS-010
+// @trace SPEC-CLASS-006 SPEC-CLASS-009 SPEC-CLASS-010 SPEC-CLASS-011
 /** 書き換えた本文の図が、操作で決まるとおりになったか。属性・種類・色・メモが変わっていないことも見る。 */
 export function isExpectedClassEdit(
   before: FlowGraph,

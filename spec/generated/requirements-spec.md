@@ -22,7 +22,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [VSC VS Code extension](#vsc) | 3 | 13 | Implemented |
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 13 | Implemented |
-| [CLASS Class diagrams](#class) | 2 | 10 | Implemented |
+| [CLASS Class diagrams](#class) | 2 | 11 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
 | [GROUP Frames of flowcharts and state diagrams](#group) | 2 | 5 | Implemented |
 | [NOTE Notes](#note) | 2 | 6 | Implemented |
@@ -341,6 +341,7 @@ Edits class diagrams (classDiagram) on the same screen as flowcharts. Common to 
 | Specification | SPEC-CLASS-008 | The diagram can be exported as an image and checked by drawing it with the real Mermaid |  |
 | Specification | SPEC-CLASS-009 | Attributes and methods can be added, changed and deleted from the diagram, where they are written (inside class A { … } or in A : …) |  |
 | Specification | SPEC-CLASS-010 | The visibility (+, -, |  |
+| Specification | SPEC-CLASS-011 | The annotation (<<interface>>) and type parameter (A~T~) of a class, and the multiplicities at both ends of a line, can be added, changed and removed from the diagram |  |
 
 ### REQ-CLASS-02 Operating a class diagram never breaks the code either
 

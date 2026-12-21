@@ -75,6 +75,17 @@ export type GraphOperation =
   | { readonly kind: 'moveMessage'; readonly edgeId: string; readonly by: -1 | 1 }
   /** シーケンス図で、参加者を左から `to` 番目（0 から）に動かす */
   | { readonly kind: 'moveParticipant'; readonly nodeId: string; readonly to: number }
+  /** クラス図で、種類（`<<interface>>`）を変える。空なら外す */
+  | { readonly kind: 'setAnnotation'; readonly nodeId: string; readonly annotation: string }
+  /** クラス図で、型引数（`A~T~`）を変える。空なら外す */
+  | { readonly kind: 'setTypeParameter'; readonly nodeId: string; readonly type: string }
+  /** クラス図で、線の端の多重度を変える。空なら外す */
+  | {
+      readonly kind: 'setMultiplicity';
+      readonly edgeId: string;
+      readonly side: 'start' | 'end';
+      readonly text: string;
+    }
   /** クラス図で、属性か操作を足す。`text` は本文に書く行 */
   | { readonly kind: 'addMember'; readonly nodeId: string; readonly text: string }
   /** クラス図で、属性か操作の行を書き換える */
@@ -283,6 +294,9 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
     case 'addMember':
     case 'editMember':
     case 'moveMember':
+    case 'setAnnotation':
+    case 'setTypeParameter':
+    case 'setMultiplicity':
       return refuse(ONLY_MEMBERS);
     case 'wrapNodes':
     case 'removeFrame':

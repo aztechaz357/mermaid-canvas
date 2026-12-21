@@ -19,7 +19,7 @@ import {
 import type { WrapWord } from '../domain/sequence-frame.ts';
 import { type Text, text } from '../domain/text.ts';
 import { applyEdits } from '../domain/text-edit.ts';
-import type { LabelTarget } from './label-editing.ts';
+import type { ChosenKind, LabelTarget } from './label-editing.ts';
 import { useSay } from './language.ts';
 import { measureGraph } from './measure.ts';
 
@@ -28,6 +28,15 @@ const UPDATE_DELAY_MS = 150;
 
 function labelOperation({ kind, id }: LabelTarget, label: string): GraphOperation {
   if (kind === 'member') return { kind: 'editMember', memberId: id, text: label };
+  if (kind === 'annotation') return { kind: 'setAnnotation', nodeId: id, annotation: label };
+  if (kind === 'typeParameter') return { kind: 'setTypeParameter', nodeId: id, type: label };
+  if (kind === 'startText' || kind === 'endText')
+    return {
+      kind: 'setMultiplicity',
+      edgeId: id,
+      side: kind === 'startText' ? 'start' : 'end',
+      text: label,
+    };
   if (kind === 'frame') return { kind: 'relabelFrame', frameId: id, label };
   if (kind === 'note') return { kind: 'relabelNote', noteId: id, label };
   return kind === 'node'
@@ -47,6 +56,12 @@ function shownLabel(
     return frame?.title ?? '';
   }
   if (kind === 'member') return memberOf(nodes, id)?.member.written ?? '';
+  const box = nodes.find((n) => n.id === id)?.classBox;
+  if (kind === 'annotation') return box?.annotation ?? '';
+  if (kind === 'typeParameter') return box?.type ?? '';
+  const relation = edges.find((e) => e.id === id)?.relation;
+  if (kind === 'startText') return relation?.startText ?? '';
+  if (kind === 'endText') return relation?.endText ?? '';
   const items = { node: nodes, edge: edges, note: notes }[kind];
   return [...items].find((e) => e.id === id)?.label ?? '';
 }
@@ -194,8 +209,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     (targets: readonly LabelTarget[]) => {
       const frame = targets.find((t) => t.kind === 'frame');
       if (frame) return run({ kind: 'removeFrame', frameId: frame.id });
-      const idsOf = (kind: LabelTarget['kind']) =>
-        targets.filter((t) => t.kind === kind).map((t) => t.id);
+      const idsOf = (kind: ChosenKind) => targets.filter((t) => t.kind === kind).map((t) => t.id);
       return run({
         kind: 'remove',
         nodeIds: idsOf('node'),

@@ -2,6 +2,7 @@ import { type ClassMember as Member, parseClass } from '@mermaid-js/diagram-clas
 import { mentionsIn } from '../domain/class-edit.ts';
 import { outerFirst } from '../domain/frames.ts';
 import type {
+  AnnotationPlace,
   ChainMention,
   ClassBox,
   ClassMember,
@@ -26,6 +27,56 @@ type ClassStmt = Extract<Statement, { type: 'Class' }>;
 
 /** 本文に書いた属性と操作の行と、`A : +x` と書いたときの文の全体。 */
 type Lines = ReadonlyMap<string, { written: string; range: Range; statement: Range | null }>;
+
+const ANNOTATION = /<<([^<>\r\n]*)>>/;
+
+// @trace SPEC-CLASS-011
+/** クラスごとの、種類を書いた場所。 */
+function annotationsIn(source: string, statements: readonly Statement[]) {
+  const places: Record<string, AnnotationPlace[]> = {};
+  const add = (id: string, place: AnnotationPlace) => {
+    places[id] = [...(places[id] ?? []), place];
+  };
+  /** `from` から `to` までの中の、はじめの `<<x>>` */
+  const find = (from: number, to: number) => {
+    const found = ANNOTATION.exec(source.slice(from, to));
+    if (!found) return null;
+    const start = from + found.index;
+    const name = { start: start + 2, end: start + found[0].length - 2 };
+    return { name, whole: { start, end: start + found[0].length } };
+  };
+  const read = (all: readonly Statement[]) => {
+    for (const s of all) {
+      if (s.type === 'Class') {
+        const head = find(s.range.start, s.bodyRange?.start ?? s.range.end);
+        if (head) {
+          // 前の空白も一緒に消す
+          const before = /[ \t]*$/.exec(source.slice(s.range.start, head.whole.start))?.[0] ?? '';
+          const remove = { start: head.whole.start - before.length, end: head.whole.end };
+          add(s.classId, { name: head.name, remove, kind: 'header' });
+        }
+        const body = s.bodyRange;
+        if (body)
+          for (const line of source.slice(body.start, body.end).matchAll(/^[ \t]*<<[^\r\n]*$/gm)) {
+            const at = body.start + line.index;
+            const found = find(at, at + line[0].length);
+            if (found) add(s.classId, { name: found.name, remove: found.whole, kind: 'body' });
+          }
+      }
+      const isAbout =
+        s.type === 'Annotation' || (s.type === 'MemberStatement' && s.children.length === 1);
+      if (isAbout) {
+        const found = find(s.range.start, s.range.end);
+        const id = s.children[0]?.classId;
+        if (found && id)
+          add(id, { name: found.name, remove: copyRange(s.range), kind: 'statement' });
+      }
+      if (s.type === 'Namespace') read(s.children);
+    }
+  };
+  read(statements);
+  return places;
+}
 
 // @trace SPEC-CLASS-009
 function linesIn(source: string, statements: readonly Statement[]): Lines {
@@ -157,7 +208,9 @@ function readStatements(
         case 'Relation': {
           const [from, to] = s.children.map(toMention);
           if (!from || !to) return [];
-          return [{ ...base, kind: 'relation', edgeId: s.id, from, to }];
+          const startLabel = s.startLabel ? copyRange(s.startLabel.range) : null;
+          const endLabel = s.endLabel ? copyRange(s.endLabel.range) : null;
+          return [{ ...base, kind: 'relation', edgeId: s.id, from, to, startLabel, endLabel }];
         }
         case 'MemberStatement':
           return [{ ...base, kind: 'member', mention: toMention(s.children[0]) }];
@@ -237,13 +290,10 @@ function toEdges({ model, ast }: Result): FlowEdge[] {
   });
 }
 
-/** 書き換えても変わらないはずの、クラスの性質。属性と操作は、操作によって変わるので別に見る */
-function toTrait(c: BoxParts & Partial<ClassNode>): string {
-  const { annotation, type } = toBox(c);
+/** 書き換えても変わらないはずの、クラスの性質。属性・操作・種類・型引数は、操作によって変わるので別に見る */
+function toTrait(c: Partial<ClassNode>): string {
   return JSON.stringify([
     c.parent ?? '',
-    c.annotations,
-    [annotation, type],
     (c.classes ?? []).filter((name) => name !== 'default'),
     c.styles ?? [],
     [c.link ?? '', c.linkTarget ?? '', c.tooltip ?? ''],
@@ -309,6 +359,8 @@ function toGraph(source: string, result: Result): FlowGraph {
     classes: {
       statements,
       traits: Object.fromEntries(model.classes.map((c) => [c.id, toTrait(c)])),
+      annotations: annotationsIn(source, ast.children),
+      annotationNames: Object.fromEntries(model.classes.map((c) => [c.id, c.annotations])),
       blankTrait: toTrait(blank),
     },
     lastStatement: last ? copyRange(last.range) : null,

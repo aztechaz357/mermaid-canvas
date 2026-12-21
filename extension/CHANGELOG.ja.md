@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.10.0
+
+- クラス図の種類（`<<interface>>`）・型引数（`A~T~`）と、線の両端の多重度を、図から付け、変え、外せる
+
 ## 0.9.0
 
 - クラス図の属性と操作を、図から足し、書き換え、消せる。`class A { … }` の中でも `A : +x` でも、書いてある場所で直す

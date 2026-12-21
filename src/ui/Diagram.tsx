@@ -126,6 +126,8 @@ type RoutedEdge = Edge<
     number: { readonly text: string; readonly at: Point } | undefined;
     /** 多重度 */
     ends: readonly { readonly side: string; readonly text: string; readonly at: Point }[];
+    /** 多重度を書き換える欄を置く所 */
+    tips: { readonly start: Point; readonly end: Point } | undefined;
   },
   'routed'
 >;
@@ -278,6 +280,19 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
         </svg>
       )}
       {data.classBox && <ClassRowsView data={data} box={data.classBox} width={width} />}
+      {data.classBox &&
+        target?.id === id &&
+        (target.kind === 'annotation' || target.kind === 'typeParameter') && (
+          <div className="member-field" style={{ top: 2 }}>
+            <LabelField
+              initialLabel={
+                target.kind === 'annotation' ? data.classBox.annotation : data.classBox.type
+              }
+              onCommit={(next) => commit({ kind: target.kind, id }, next)}
+              onCancel={cancel}
+            />
+          </div>
+        )}
       <Handle
         type="target"
         position={inSide}
@@ -439,8 +454,12 @@ function NoteView({ id, data: { label, note, look }, selected }: NodeProps<NoteN
 function RoutedEdgeView({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
   const { target, commit, cancel } = useContext(LabelEditingContext);
   if (!data) return null;
-  const { path, label, anchor, labelSize, hasBorder, marks, ends, number } = data;
+  const { path, label, anchor, labelSize, hasBorder, marks, ends, number, tips } = data;
   const isEditing = target?.kind === 'edge' && target.id === id;
+  const side =
+    target?.id === id && (target.kind === 'startText' || target.kind === 'endText')
+      ? target.kind
+      : null;
   return (
     <>
       <BaseEdge
@@ -479,6 +498,24 @@ function RoutedEdgeView({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
           />
           <Lines label={label} center={anchor} size={13} />
         </g>
+      )}
+      {side && tips && (
+        <EdgeLabelRenderer>
+          <div
+            className="edge-label-field"
+            style={{
+              transform: `translate(-50%, -50%) translate(${tips[side === 'startText' ? 'start' : 'end'].x}px, ${tips[side === 'startText' ? 'start' : 'end'].y}px)`,
+            }}
+          >
+            <LabelField
+              initialLabel={
+                ends.find((e) => e.side === (side === 'startText' ? 'start' : 'end'))?.text ?? ''
+              }
+              onCommit={(next) => commit({ kind: side, id }, next)}
+              onCancel={cancel}
+            />
+          </div>
+        </EdgeLabelRenderer>
       )}
       {isEditing && (
         <EdgeLabelRenderer>
@@ -645,6 +682,12 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
           path: routePath(route, head, relation),
           marks: relation ? endMarks(route, relation) : [],
           ends,
+          tips: relation
+            ? {
+                start: route.startLabel ?? route.points[0] ?? anchorOf(route),
+                end: route.endLabel ?? route.points.at(-1) ?? anchorOf(route),
+              }
+            : undefined,
           number: e.number && route.badge ? { text: e.number, at: route.badge } : undefined,
           label: e.label,
           labelSize: sizes.edgeLabels.get(e.id),
@@ -658,6 +701,8 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
   });
   return { nodes, edges };
 }
+
+const anchorOf = (route: { readonly points: readonly Point[] }) => middleOf(route.points);
 
 type Props = {
   readonly graph: FlowGraph;
@@ -820,11 +865,16 @@ function Canvas({
         t.kind === 'frame'
           ? graph.sequence?.statements.some((s) => s.key === t.id && s.frame) ||
             graph.frames.some((f) => f.id === t.id)
-          : [
-              ...{ node: graph.nodes, edge: graph.edges, note: graph.notes ?? [], member: members }[
-                t.kind
-              ],
-            ].some(({ id }) => id === t.id),
+          : t.kind === 'node' || t.kind === 'edge' || t.kind === 'note' || t.kind === 'member'
+            ? [
+                ...{
+                  node: graph.nodes,
+                  edge: graph.edges,
+                  note: graph.notes ?? [],
+                  member: members,
+                }[t.kind],
+              ].some(({ id }) => id === t.id)
+            : false,
       ),
     [chosen, graph, members],
   );
@@ -1066,6 +1116,20 @@ function Canvas({
               >
                 {say(text('+ Method', '+ 操作'))}
               </button>
+              <button
+                type="button"
+                aria-label={say(text('Change the annotation', '種類を変える'))}
+                onClick={() => startEditing({ kind: 'annotation', id: onlyClass })}
+              >
+                {say(text('Annotation', '種類'))}
+              </button>
+              <button
+                type="button"
+                aria-label={say(text('Change the type parameter', '型引数を変える'))}
+                onClick={() => startEditing({ kind: 'typeParameter', id: onlyClass })}
+              >
+                {say(text('Type parameter', '型引数'))}
+              </button>
             </>
           )}
           {onlyMember && marks && (
@@ -1131,6 +1195,18 @@ function Canvas({
                 }
               >
                 {say(text('Reverse', '向きを逆に'))}
+              </button>
+              <button
+                type="button"
+                onClick={() => startEditing({ kind: 'startText', id: onlyRelation.id })}
+              >
+                {say(text('Start multiplicity', '始点の多重度'))}
+              </button>
+              <button
+                type="button"
+                onClick={() => startEditing({ kind: 'endText', id: onlyRelation.id })}
+              >
+                {say(text('End multiplicity', '終点の多重度'))}
               </button>
             </>
           )}

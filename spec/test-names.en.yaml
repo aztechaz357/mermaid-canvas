@@ -503,3 +503,8 @@
 "… の記号を読む": "Reads the marks of …"
 "… の公開範囲を … にする": "Sets the visibility of … to …"
 "… の抽象・静的を … にする": "Sets abstract or static of … to …"
+"種類・型引数・多重度を、図から変える": Change annotations, type parameters and multiplicities from the diagram
+"… の種類を「…」にする": "Sets the annotation of … to “…”"
+"… の型引数を「…」にする": "Sets the type parameter of … to “…”"
+線の両端の多重度を付け、変え、外す: Adds, changes and removes the multiplicities at both ends of a line
+種類・型引数・多重度を、図から付け、変え、外す: Adds, changes and removes annotations, type parameters and multiplicities from the diagram

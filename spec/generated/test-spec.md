@@ -13,8 +13,8 @@ Every test. Each name gives the condition and the expected result; the steps are
 | ID prefix | Level | What it checks | Tests |
 |---|---|---|---|
 | `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 109 |
-| `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 185 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 134 |
+| `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 188 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 135 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 20 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -57,6 +57,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | IT-ADD | **Adding a node**<br>• Writes … as …<br>• Checks repeated with different values<br>• Puts labels that contain symbols in quotes<br>• Refuses … | [SPEC-EDIT-005](traceability-matrix.md#spec-edit-005) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
 | IT-APPEND | **Properties of the code after adding**<br>• The original diagram is unchanged and only the added part appears at the end | [SPEC-EDIT-005](traceability-matrix.md#spec-edit-005)<br>[SPEC-EDIT-007](traceability-matrix.md#spec-edit-007) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
 | IT-CLANY | **In any class diagram, only what was operated on changes**<br>• Reading the rewritten code back gives the diagram the operation should produce | [SPEC-CLASS-006](traceability-matrix.md#spec-class-006) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
+| IT-CLDECOR | **Change annotations, type parameters and multiplicities from the diagram**<br>• Sets the annotation of … to “…”<br>• Sets the type parameter of … to “…”<br>• Adds, changes and removes the multiplicities at both ends of a line | [SPEC-CLASS-011](traceability-matrix.md#spec-class-011) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CLEDIT | **Adding to and changing class diagrams from the diagram**<br>• Adds and connects classes<br>• Changes the name shown for the class in …<br>• Adds, changes and deletes the text of a line<br>• Changes a line to …<br>• Changing the kind of a line keeps its direction<br>• The sign of a line does not join the name next to it<br>• Names and line text appear as typed, even with symbols | [SPEC-CLASS-003](traceability-matrix.md#spec-class-003)<br>[SPEC-CLASS-004](traceability-matrix.md#spec-class-004) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CLHIDE | **What cannot be shown yet in class diagrams**<br>• Tells you about interfaces written as circles | [SPEC-CLASS-007](traceability-matrix.md#spec-class-007) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CLLAYOUT | **Layout of class diagrams**<br>• Leaves room for marks and multiplicities, and places multiplicities near the ends<br>• The frame of a namespace surrounds its classes | [SPEC-CLASS-002](traceability-matrix.md#spec-class-002) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
@@ -123,6 +124,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-CLASS-07 | The first class can be added to code with only the header | [SPEC-CLASS-003](traceability-matrix.md#spec-class-003) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
 | ST-CLASS-08 | Adds, rewrites and deletes attributes and methods from the diagram | [SPEC-CLASS-009](traceability-matrix.md#spec-class-009) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
 | ST-CLASS-09 | Changes the visibility, abstract, static and the order | [SPEC-CLASS-010](traceability-matrix.md#spec-class-010) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
+| ST-CLASS-10 | Adds, changes and removes annotations, type parameters and multiplicities from the diagram | [SPEC-CLASS-011](traceability-matrix.md#spec-class-011) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
 | ST-CONNECT-01 | Dragging from the edge of a node and dropping on another node connects them | [SPEC-EDIT-007](traceability-matrix.md#spec-edit-007) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | ST-CONNECT-02 | With LR, the line is dragged from the right side | [SPEC-EDIT-007](traceability-matrix.md#spec-edit-007) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | ST-CONNECT-03 | Dropping on empty space or on the same node does nothing | [SPEC-EDIT-008](traceability-matrix.md#spec-edit-008) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |

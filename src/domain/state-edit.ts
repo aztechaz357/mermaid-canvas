@@ -217,6 +217,9 @@ export function planStateEdit(
     case 'addMember':
     case 'editMember':
     case 'moveMember':
+    case 'setAnnotation':
+    case 'setTypeParameter':
+    case 'setMultiplicity':
       return refuse(ONLY_MEMBERS);
     case 'resetPositions':
       return accept();

@@ -41,6 +41,12 @@ const editMember = (memberId: string, text: string) =>
   ({ kind: 'editMember', memberId, text }) as const;
 const moveMember = (memberId: string, by: -1 | 1) =>
   ({ kind: 'moveMember', memberId, by }) as const;
+const setAnnotation = (nodeId: string, annotation: string) =>
+  ({ kind: 'setAnnotation', nodeId, annotation }) as const;
+const setType = (nodeId: string, type: string) =>
+  ({ kind: 'setTypeParameter', nodeId, type }) as const;
+const setMultiplicity = (edgeId: string, side: 'start' | 'end', text: string) =>
+  ({ kind: 'setMultiplicity', edgeId, side, text }) as const;
 const removeMember = (...memberIds: string[]) =>
   ({ kind: 'remove', nodeIds: [], edgeIds: [], memberIds }) as const;
 
@@ -287,6 +293,51 @@ describe('IT-CLMEMBER 属性と操作を、図から足し、変え、消す', (
   });
 });
 
+// @verifies SPEC-CLASS-011
+describe('IT-CLDECOR 種類・型引数・多重度を、図から変える', () => {
+  it.each([
+    [['class A'], 'interface', ['class A', '<<interface>> A']],
+    [['A --> B~T~'], 'enum', ['A --> B~T~', '<<enum>> A']],
+    [['class A {', '  <<x>>', '  +y', '}'], 'enum', ['class A {', '  <<enum>>', '  +y', '}']],
+    [['class A <<x>>'], 'enum', ['class A <<enum>>']],
+    [['class A', '<<x>> A', '<<y>> A'], 'enum', ['class A', '<<enum>> A', '<<y>> A']],
+    [['class A', 'A : <<x>>'], 'enum', ['class A', 'A : <<enum>>']],
+    [['class A <<x>> {', '  <<y>>', '}', '<<z>> A'], '', ['class A {', '}']],
+    [['class A', '<<x>> A'], '', ['class A']],
+    [['class A {', '  <<x>>', '  +y', '}'], '', ['class A {', '  +y', '}']],
+  ])('%j の種類を「%s」にする', (before, annotation, after) => {
+    expect(run(chart(...before), setAnnotation('A', annotation))).toBe(chart(...after));
+  });
+
+  it.each([
+    [['class A'], 'T', ['class A~T~']],
+    [['class A~T~', 'A~T~ --> B'], 'K', ['class A~K~', 'A~T~ --> B']],
+    [['A --> B', 'class A'], 'T', ['A~T~ --> B', 'class A']],
+    [['class A~T~["犬"]', 'A~int~ --> B'], '', ['class A["犬"]', 'A --> B']],
+  ])('%j の型引数を「%s」にする', (before, type, after) => {
+    expect(run(chart(...before), setType('A', type))).toBe(chart(...after));
+  });
+
+  it('線の両端の多重度を付け、変え、外す', () => {
+    const source = chart('A --> B : 持つ', 'C "1" --> "*" D');
+    expect(run(source, setMultiplicity('e:A>B', 'start', '1'))).toBe(
+      chart('A "1" --> B : 持つ', 'C "1" --> "*" D'),
+    );
+    expect(run(source, setMultiplicity('e:A>B', 'end', '0..*'))).toBe(
+      chart('A --> "0..*" B : 持つ', 'C "1" --> "*" D'),
+    );
+    expect(run(source, setMultiplicity('e:C>D', 'end', 'many'))).toBe(
+      chart('A --> B : 持つ', 'C "1" --> "many" D'),
+    );
+    expect(run(source, setMultiplicity('e:C>D', 'start', ''))).toBe(
+      chart('A --> B : 持つ', 'C --> "*" D'),
+    );
+    expect(run(source, setMultiplicity('e:C>D', 'end', ' '))).toBe(
+      chart('A --> B : 持つ', 'C "1" --> D'),
+    );
+  });
+});
+
 // @verifies SPEC-CLASS-005
 describe('IT-CLREMOVE クラス図から消す', () => {
   it('クラスを消すと、線・属性・種類・メモ・色の指定も消し、つながっていたクラスは残す', () => {
@@ -349,6 +400,15 @@ describe('IT-CLREFUSE クラス図で、できないこと', () => {
     ['いちばん上より上', 'A : +x', moveMember('m:A#1', -1)],
     ['いちばん下より下', 'A : +x', moveMember('m:A#1', 1)],
     ['ない属性を消す', 'A : +x', removeMember('m:A#9')],
+    ['空白の入った種類', 'class A', setAnnotation('A', 'a b')],
+    ['かっこの入った種類', 'class A', setAnnotation('A', 'a>>')],
+    ['ないクラスの種類', 'class A', setAnnotation('Z', 'x')],
+    ['丸で書いたインターフェースの種類', 'I ()-- A', setAnnotation('()I', 'x')],
+    ['~ の入った型引数', 'class A', setType('A', 'a~b')],
+    ['丸で書いたインターフェースの型引数', 'I ()-- A', setType('()I', 'T')],
+    ['引用符の入った多重度', 'A --> B', setMultiplicity('e:A>B', 'start', 'a"b')],
+    ['ない線の多重度', 'A --> B', setMultiplicity('e:Z>B', 'start', '1')],
+    ['丸で書いたインターフェースの多重度', 'I ()-- A', setMultiplicity('e:I>A', 'end', '1')],
   ] as const)('%s は、理由を返す', (_, line, op) => {
     expect(run(chart(line), op)).toMatchObject(refused);
   });
@@ -425,7 +485,7 @@ describe('IT-CLANY どんなクラス図でも、操作したところだけが�
       text: source,
       n: fc.nat(),
       m: fc.nat(),
-      kind: fc.nat(10),
+      kind: fc.nat(14),
       label,
       type,
     });
@@ -460,6 +520,12 @@ describe('IT-CLANY どんなクラス図でも、操作したところだけが�
           member ? editMember(member.id, written) : null,
           member ? removeMember(member.id) : null,
           member ? moveMember(member.id, n % 2 === 0 ? -1 : 1) : null,
+          setAnnotation(node.id, m % 3 === 0 ? '' : 'service'),
+          setType(node.id, m % 3 === 0 ? '' : 'K'),
+          edge
+            ? setMultiplicity(edge.id, n % 2 === 0 ? 'start' : 'end', m % 3 === 0 ? '' : '0..1')
+            : null,
+          edge ? setMultiplicity(edge.id, n % 2 === 0 ? 'start' : 'end', written) : null,
         ];
         const op = ops[kind];
         if (!op) return;

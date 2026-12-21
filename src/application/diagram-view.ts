@@ -38,7 +38,7 @@ const HIDDEN: Readonly<Record<SequenceFeature, Text>> = {
   title: text('The title is not shown', '題（title）は出ません'),
 };
 
-// @trace SPEC-VIEW-013 SPEC-STATE-007 SPEC-SEQ-007 SPEC-CLASS-007
+// @trace SPEC-VIEW-013 SPEC-STATE-007 SPEC-SEQ-007 SPEC-CLASS-007 SPEC-ER-007
 /** まだ正確に表示できない要素の説明。 */
 export function unsupportedNotes(graph: FlowGraph): Text[] {
   const notes: Text[] = [];
@@ -52,6 +52,13 @@ export function unsupportedNotes(graph: FlowGraph): Text[] {
         ),
       );
     }
+    return notes;
+  }
+  if (graph.er) {
+    if (graph.er.hiddenLines > 0)
+      notes.push(
+        text('Lines connected to a subgraph are not shown', 'subgraph につないだ線は、出ません'),
+      );
     return notes;
   }
   if (graph.classes) {

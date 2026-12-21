@@ -1,10 +1,11 @@
 import { CLASS_PADDING, classRows } from '../application/class-box.ts';
+import { entityCells, entityColumns, entityWidth } from '../application/entity-box.ts';
 import { ACTOR_HEIGHT, CYLINDER_RIM } from '../application/geometry.ts';
 import type { GraphSizes, Size } from '../application/layout-engine.ts';
 import { STATE_NOTE_WIDTH, WRAP_WIDTH, wrapLines } from '../application/note-shape.ts';
 import { captionText } from '../application/sequence-frame-shape.ts';
 import { LINE_HEIGHT } from '../application/text-lines.ts';
-import type { FlowGraph, FlowNode, Note } from '../domain/graph.ts';
+import type { EntityAttribute, FlowGraph, FlowNode, Note } from '../domain/graph.ts';
 
 const MIN_WIDTH = 60;
 /** Mermaid が、文字の短いノードにも取る幅。丸には使わない */
@@ -19,8 +20,20 @@ function textSize(label: string, font = '14px'): Size {
   return { width: Math.ceil(width), height: lines.length * LINE_HEIGHT };
 }
 
+/** エンティティの表の、列ごとのいちばん長い文字の幅 */
+export function entityWidths(attributes: readonly EntityAttribute[] = []): number[] {
+  return entityColumns(attributes).map((c) =>
+    Math.max(0, ...attributes.map((a) => textSize(a[c]).width)),
+  );
+}
+
 function nodeSize({ direction, sequence }: FlowGraph, node: FlowNode): Size {
-  const { label, shape, classBox } = node;
+  const { label, shape, classBox, attributes = [] } = node;
+  if (shape === 'entity') {
+    const widths = entityWidths(attributes);
+    const { height } = entityCells(label, attributes, widths);
+    return { width: entityWidth(textSize(label, 'bold 14px').width, widths), height };
+  }
   if (classBox) {
     const { rows, height } = classRows(label, classBox);
     const fonts = { normal: '14px', underline: '14px', bold: 'bold 14px', italic: 'italic 14px' };
@@ -86,6 +99,9 @@ export function measureGraph(graph: FlowGraph): GraphSizes {
       }),
     ),
     notes: new Map((graph.notes ?? []).map((n) => [n.id, noteSize(graph, n)])),
+    entityWidths: new Map(
+      graph.nodes.flatMap((n) => (n.attributes ? [[n.id, entityWidths(n.attributes)]] : [])),
+    ),
     frameTitles: new Map([
       ...graph.frames.filter((f) => f.title !== '').map((f) => [f.id, textSize(f.title)] as const),
       ...(graph.sequence?.statements ?? []).flatMap(({ key, frame }) =>

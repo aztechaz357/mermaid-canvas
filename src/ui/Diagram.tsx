@@ -29,6 +29,7 @@ import {
   useState,
 } from 'react';
 import { CLASS_PADDING, classRows } from '../application/class-box.ts';
+import { entityCells } from '../application/entity-box.ts';
 import { classColors, frameRects, NODE_FILL, NODE_STROKE } from '../application/frame-shape.ts';
 import { actorPath, centerOf, cylinderPath } from '../application/geometry.ts';
 import { FORMATS, type ImageFormat } from '../application/image-file.ts';
@@ -66,9 +67,11 @@ import {
 } from '../domain/class-member.ts';
 import {
   type Activation,
+  type Cardinality,
   type ClassBox,
   type Direction,
   END_ID,
+  type EntityAttribute,
   type FlowGraph,
   type Frame,
   type NodeShape,
@@ -82,6 +85,7 @@ import { isCovered, isTyping } from './diagram-keys.ts';
 import { LabelField } from './LabelField.tsx';
 import { LabelEditingContext, type LabelTarget } from './label-editing.ts';
 import { useSay } from './language.ts';
+import { entityWidths } from './measure.ts';
 
 type ShapeNode = Node<
   {
@@ -89,6 +93,7 @@ type ShapeNode = Node<
     shape: NodeShape;
     direction: Direction;
     classBox: ClassBox | undefined;
+    attributes: readonly EntityAttribute[] | undefined;
     index: number;
   },
   'shape'
@@ -144,6 +149,9 @@ const SIDES: Readonly<Record<Direction, readonly [Position, Position]>> = {
 type Addable = readonly (readonly [AddableShape, name: Text, title: Text])[];
 const STATES: Addable = [['rounded', text('State', '状態'), text('Add a state', '状態を足す')]];
 const CLASSES: Addable = [['class', text('Class', 'クラス'), text('Add a class', 'クラスを足す')]];
+const ENTITIES: Addable = [
+  ['entity', text('Entity', 'エンティティ'), text('Add an entity', 'エンティティを足す')],
+];
 const PEOPLE: Addable = [
   ['rectangle', text('Participant', '参加者'), text('Add a participant', '参加者を足す')],
   ['actor', text('Actor', '人'), text('Add an actor', '人を足す')],
@@ -165,6 +173,60 @@ const RELATIONS: readonly (readonly [RelationType, Text])[] = [
   ['aggregation', text('Aggregation', '集約')],
   ['dependency', text('Dependency', '依存')],
 ];
+
+/** ER 図の線の端の数を選ぶボタン。 */
+const CARDINALITIES: readonly (readonly [Cardinality, Text])[] = [
+  ['onlyOne', text('1', '1')],
+  ['zeroOrOne', text('0..1', '0..1')],
+  ['oneOrMore', text('1..*', '1..*')],
+  ['zeroOrMore', text('0..*', '0..*')],
+];
+
+/** エンティティの箱の中身。属性は、今のところ本文で変える */
+function EntityRowsView({
+  data,
+  width,
+}: {
+  readonly data: ShapeNode['data'];
+  readonly width: number;
+}) {
+  const attributes = data.attributes ?? [];
+  const { title, cells, dividers, columnLines, height } = entityCells(
+    data.label,
+    attributes,
+    entityWidths(attributes),
+  );
+  const { stroke } = classColors(data.index);
+  const top = dividers[0] ?? height;
+  return (
+    <svg className="class-rows" role="img" aria-label={data.label}>
+      {/* 名前の欄は箱の色のままにし、表を白くする。箱の縁は覆わない */}
+      <rect
+        x={2}
+        y={top}
+        width={Math.max(0, width - 4)}
+        height={Math.max(0, height - top - 2)}
+        fill="#fff"
+      />
+      {dividers.map((y) => (
+        <line key={y} x1={0} x2={width} y1={y} y2={y} stroke={stroke} />
+      ))}
+      {columnLines.map((x) => (
+        <line key={x} x1={x} x2={x} y1={top} y2={height} stroke={stroke} />
+      ))}
+      {title.map((t) => (
+        <text key={t.y} className="bold" x={width / 2} y={t.y + 14 * 0.35} textAnchor="middle">
+          {t.text}
+        </text>
+      ))}
+      {cells.map((c) => (
+        <text key={`${c.x} ${c.y}`} x={c.x} y={c.y + 14 * 0.35}>
+          {c.text}
+        </text>
+      ))}
+    </svg>
+  );
+}
 
 type ClassRowsProps = {
   readonly data: ShapeNode['data'];
@@ -254,6 +316,15 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
     <div
       className={`shape shape-${data.shape}${selected ? ' selected' : ''}`}
       // 名前を編集する欄を、名前の行に重ねる。種類があれば、名前は 2 行目になる
+      {...(data.shape === 'entity'
+        ? {
+            style: {
+              paddingTop: 7,
+              background: classColors(data.index).fill,
+              borderColor: classColors(data.index).stroke,
+            },
+          }
+        : {})}
       {...(data.classBox
         ? {
             style: {
@@ -280,6 +351,7 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
         </svg>
       )}
       {data.classBox && <ClassRowsView data={data} box={data.classBox} width={width} />}
+      {data.shape === 'entity' && <EntityRowsView data={data} width={width} />}
       {data.classBox &&
         target?.id === id &&
         (target.kind === 'annotation' || target.kind === 'typeParameter') && (
@@ -306,7 +378,7 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
           onCancel={cancel}
         />
       ) : (
-        !data.classBox && <span>{data.label}</span>
+        !data.classBox && data.shape !== 'entity' && <span>{data.label}</span>
       )}
       <Handle
         type="source"
@@ -599,8 +671,8 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
     const box = layout.nodes.get(n.id);
     if (!box) return [];
     const { x, y, width, height } = box;
-    const { label, shape, classBox } = n;
-    const data = { label, shape, classBox, index, direction: graph.direction };
+    const { label, shape, classBox, attributes } = n;
+    const data = { label, shape, classBox, attributes, index, direction: graph.direction };
     // 大きさは計算済みなので、React Flow に測り直させない
     const size = { width, height };
     return [{ id: n.id, type: 'shape', position: { x, y }, ...size, measured: size, data }];
@@ -911,6 +983,9 @@ function Canvas({
   /** クラス図で、1 つだけ選んでいる線。 */
   const onlyRelation =
     graph.classes && only?.kind === 'edge' ? graph.edges.find((e) => e.id === only.id) : undefined;
+  /** ER 図で、1 つだけ選んでいる線。 */
+  const onlyErLine =
+    graph.er && only?.kind === 'edge' ? graph.edges.find((e) => e.id === only.id) : undefined;
   /** シーケンス図で、1 つだけ選んでいるメッセージ。 */
   const onlyMessage =
     graph.sequence && only?.kind === 'edge' ? graph.edges.find((e) => e.id === only.id) : undefined;
@@ -954,7 +1029,7 @@ function Canvas({
   })();
   /** 枠で囲めるノード。ほかのものも選んでいれば空 */
   const groupable =
-    !graph.sequence && !graph.classes && selection.every((t) => t.kind === 'node')
+    !graph.sequence && !graph.classes && !graph.er && selection.every((t) => t.kind === 'node')
       ? selection.map((t) => t.id)
       : [];
   const moveMessage = (by: -1 | 1) => {
@@ -996,7 +1071,15 @@ function Canvas({
     return !!from && Math.hypot(to.x - from.x, to.y - from.y) * getZoom() >= MIN_DRAG;
   };
 
-  const addable = graph.sequence ? PEOPLE : graph.state ? STATES : graph.classes ? CLASSES : SHAPES;
+  const addable = graph.sequence
+    ? PEOPLE
+    : graph.state
+      ? STATES
+      : graph.classes
+        ? CLASSES
+        : graph.er
+          ? ENTITIES
+          : SHAPES;
   const targetOf = (node: (typeof shown.nodes)[number]): LabelTarget =>
     node.type === 'caption'
       ? { kind: 'frame', id: node.data.caption.id }
@@ -1019,7 +1102,7 @@ function Canvas({
         nodeDragThreshold={0}
         onNodeDrag={(_event, { id, position }) => {
           // 状態遷移図とクラス図には位置を書けない。動かさずにおき、離したときに理由を出す
-          if (graph.state || graph.classes) return;
+          if (graph.state || graph.classes || graph.er) return;
           if (dragging || isMoved(id, position)) setDragging({ id, to: position });
         }}
         onNodeDragStop={(_event, { id, position }) => {
@@ -1207,6 +1290,45 @@ function Canvas({
                 onClick={() => startEditing({ kind: 'endText', id: onlyRelation.id })}
               >
                 {say(text('End multiplicity', '終点の多重度'))}
+              </button>
+            </>
+          )}
+          {onlyErLine?.relation && (
+            <>
+              {(['start', 'end'] as const).map((end) => (
+                <span key={end} className="button-group">
+                  {say(end === 'start' ? text('Start', '始点') : text('End', '終点'))}
+                  {CARDINALITIES.map(([cardinality, name]) => (
+                    <button
+                      key={cardinality}
+                      type="button"
+                      aria-label={`${say(end === 'start' ? text('Start', '始点') : text('End', '終点'))} ${say(name)}`}
+                      aria-pressed={onlyErLine.relation?.[end] === cardinality}
+                      onClick={() =>
+                        onlyErLine.relation &&
+                        onSetRelation(onlyErLine.id, {
+                          ...onlyErLine.relation,
+                          [end]: cardinality,
+                        })
+                      }
+                    >
+                      {say(name)}
+                    </button>
+                  ))}
+                </span>
+              ))}
+              <button
+                type="button"
+                aria-pressed={onlyErLine.relation.dotted}
+                onClick={() =>
+                  onlyErLine.relation &&
+                  onSetRelation(onlyErLine.id, {
+                    ...onlyErLine.relation,
+                    dotted: !onlyErLine.relation.dotted,
+                  })
+                }
+              >
+                {say(text('Dotted', '点線'))}
               </button>
             </>
           )}

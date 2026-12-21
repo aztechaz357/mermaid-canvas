@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.12.0
+
+- ER diagrams (`erDiagram`) can be edited. Entities are shown with a table of their attributes, and relationships with crow's foot marks at both ends
+- Add entities, connect them and change their names and the text of relationships from the diagram. Select a relationship to change the cardinality at each end and whether it is dotted
+
 ## 0.11.0
 
 - ` ```mermaid ` blocks in Markdown can be edited in the Diagram Editor. Click **Open in Diagram Editor** above a block. Changing the diagram rewrites only the inside of that block, keeping its indentation

@@ -170,6 +170,19 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-CLASS-006** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-CLASS-02](requirements-spec.md#class) | Functional | IT 2, ST 1 | ✅ Implemented |
 | **SPEC-CLASS-007** | A notice appears if there is something that cannot be shown yet, such as interfaces written with () | [REQ-CLASS-02](requirements-spec.md#class) | Functional | IT 1 | ✅ Implemented |
 
+## ER — ER diagrams
+
+| Specification | Content | Requirement | Kind | Verified by | Status |
+|---|---|---|---|---|---|
+| **SPEC-ER-001** | An entity is shown with a table of its attributes (type, name, keys and comment) | [REQ-ER-01](requirements-spec.md#er) | Functional | UT 2, IT 1, ST 1 | ✅ Implemented |
+| **SPEC-ER-002** | Relationships are shown with the cardinality mark at each end, a solid or dashed line and their text, and subgraphs as frames | [REQ-ER-01](requirements-spec.md#er) | Functional | UT 1, IT 1, ST 1 | ✅ Implemented |
+| **SPEC-ER-003** | Entities can be added and connected from the diagram, and the name shown for an entity changed | [REQ-ER-01](requirements-spec.md#er) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-ER-004** | The text of a relationship, the cardinality at each end and whether the line is solid or dashed can be changed | [REQ-ER-01](requirements-spec.md#er) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-ER-005** | Deleting an entity also deletes its relationships, and subgraphs left empty. Deleting a relationship keeps the entities at both ends | [REQ-ER-01](requirements-spec.md#er) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-ER-008** | The diagram can be exported as an image and checked by drawing it with the real Mermaid | [REQ-ER-01](requirements-spec.md#er) | Functional | UT 1, ST 1 | ✅ Implemented |
+| **SPEC-ER-006** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-ER-02](requirements-spec.md#er) | Functional | IT 2 | ✅ Implemented |
+| **SPEC-ER-007** | A notice appears if there is something that cannot be shown yet | [REQ-ER-02](requirements-spec.md#er) | Functional | IT 1 | ✅ Implemented |
+
 ## LANG — Language
 
 | Specification | Content | Requirement | Kind | Verified by | Status |

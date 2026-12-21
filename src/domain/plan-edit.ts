@@ -1,5 +1,6 @@
 import { appendLine } from './append-line.ts';
 import { ONLY_MEMBERS, ONLY_RELATIONS, planClassEdit } from './class-edit.ts';
+import { planErEdit } from './er-edit.ts';
 import type {
   Activation,
   FlowEdge,
@@ -96,10 +97,10 @@ export type GraphOperation =
 /** GUI から足せる形。 */
 export type WritableShape = Exclude<
   NodeShape,
-  'start' | 'end' | 'bar' | 'actor' | 'class' | 'other'
+  'start' | 'end' | 'bar' | 'actor' | 'class' | 'entity' | 'other'
 >;
 /** 図の種類ごとに、このうちのいくつかを足せる。 */
-export type AddableShape = WritableShape | 'actor' | 'class';
+export type AddableShape = WritableShape | 'actor' | 'class' | 'entity';
 
 // @trace SPEC-EDIT-006
 /** 本文のどこにも現れない、新しいノードの ID。 */
@@ -198,7 +199,7 @@ function addNode(
   }
   const label = normalizeLabel(written);
   if (label === '') return refuse(EMPTY_LABEL);
-  if (shape === 'actor' || shape === 'class')
+  if (shape === 'actor' || shape === 'class' || shape === 'entity')
     return refuse(
       text('This shape cannot be added to a flowchart', 'フローチャートには、この形を足せません'),
     );
@@ -262,6 +263,7 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
   if (graph.sequence) return planSequenceEdit(source, graph, graph.sequence, op);
   if (graph.state) return planStateEdit(source, graph, graph.state, op);
   if (graph.classes) return planClassEdit(source, graph, graph.classes, op);
+  if (graph.er) return planErEdit(source, graph, graph.er, op);
   switch (op.kind) {
     case 'renameLabel': {
       const node = graph.nodes.find((n) => n.id === op.nodeId);

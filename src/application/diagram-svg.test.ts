@@ -28,6 +28,7 @@ function draw(
   edges: FlowEdge[] = [],
   layout: Partial<GraphLayout> = {},
   frames: Frame[] = [],
+  entityWidths = new Map<string, number[]>(),
 ) {
   const graph: FlowGraph = {
     direction: 'TB',
@@ -62,6 +63,7 @@ function draw(
       edgeLabels: new Map(
         edges.filter((e) => e.label).map((e) => [e.id, { width: 300, height: 24 }]),
       ),
+      entityWidths,
     },
   );
 }
@@ -188,5 +190,33 @@ describe('UT-CLSVG クラス図の SVG', () => {
     expect(svg).toContain('font-style="italic"');
     expect(svg).toContain('stroke-dasharray');
     expect(svg).not.toContain('marker-end');
+  });
+});
+
+// @verifies SPEC-ER-001 SPEC-ER-002 SPEC-ER-008
+describe('UT-ERSVG ER 図の SVG', () => {
+  it('エンティティの名前と属性の表、線の両端の数の記号を書く', () => {
+    const attributes = [{ type: 'int', name: 'id', keys: 'PK', comment: '<番号>' }];
+    const relation = {
+      ...({
+        start: 'onlyOne',
+        end: 'zeroOrMore',
+        dotted: false,
+        startText: '',
+        endText: '',
+      } as const),
+    };
+    const { svg } = draw(
+      [{ ...node('A', '客', 'entity'), attributes }, node('B', 'B', 'entity')],
+      [{ ...edge('', 'line'), relation }],
+      {},
+      [],
+      new Map([['A', [20, 20, 20, 40]]]),
+    );
+    for (const part of ['>客<', '>int<', '>id<', '>PK<', '>&lt;番号&gt;<', '>B<'])
+      expect(svg).toContain(part);
+    // 両端に、記号を 1 つずつ描く
+    expect(svg.match(/<path d="[^"]*" fill="#fff"/g)).toHaveLength(2);
+    expect(svg).not.toContain('stroke-dasharray');
   });
 });

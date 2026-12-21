@@ -22,7 +22,8 @@ An editor for Mermaid diagrams that lets you work in the code and in the diagram
 | State diagram (`stateDiagram-v2`) | ✅ Supported ([details](#state-diagram-syntax)) |
 | Sequence diagram (`sequenceDiagram`) | ✅ Supported ([details](#sequence-diagram-syntax)) |
 | Class diagram (`classDiagram`) | ✅ Supported ([details](#class-diagram-syntax)) |
-| ER, Gantt, pie, mindmap, timeline, Git graph, user journey, C4, Sankey, block and all other diagrams | ❌ Not supported |
+| ER diagram (`erDiagram`) | ✅ Supported ([details](#er-diagram-syntax)) |
+| Gantt, pie, mindmap, timeline, Git graph, user journey, C4, Sankey, block and all other diagrams | ❌ Not supported |
 
 Opening an unsupported diagram shows an error and leaves the file unchanged.
 
@@ -82,6 +83,18 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Notes `note for`, `note` | ✅ | ✅ Adding to the selected class or the whole diagram, changing the text and deleting |
 | Node positions | — | ❌ Mermaid has no syntax for them in class diagrams |
 | Colors (`style`, `classDef`, `cssClass`) | ❌ | ❌ Kept in the code |
+
+### ER diagram syntax
+
+| Syntax | Shown in the diagram | Edited from the diagram |
+|---|---|---|
+| Entities `A`, `A["text"]` | ✅ | ✅ |
+| Attributes `A { int id PK "comment" }` | ✅ As a table of type, name, keys and comment | ❌ Change them in the code |
+| Relationships `\|\|--o{`, `}\|..\|{`, `one or more to only one` and their text | ✅ With the crow's foot marks at both ends | ✅ Select a line and use the buttons to change the cardinality at each end and whether it is dotted. Written words become signs |
+| `subgraph` | ✅ | ⚠️ The entities inside can be edited. The frame itself only in the code |
+| Relationships to a `subgraph` | ❌ | ❌ Kept in the code |
+| Node positions | — | ❌ Mermaid has no syntax for them in ER diagrams |
+| Colors (`style`, `classDef`, `class`) | ❌ | ❌ Kept in the code |
 
 When an edit cannot be written back safely, the editor refuses it and tells you why.
 

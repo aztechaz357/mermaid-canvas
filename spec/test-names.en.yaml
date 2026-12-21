@@ -557,3 +557,4 @@ ER 図の SVG: SVG of ER diagrams
 エンティティの名前と属性の表、線の両端の数の記号を書く: Writes entity names, attribute tables and cardinality signs at both ends of lines
 エンティティを消すと線も消え、空になった枠も消える: Removing an entity removes its lines and the frame left empty
 見出しだけの本文に、はじめのエンティティを足せる: Can add the first entity to code that has only the header
+«» の行をダブルクリックすると種類を、名前の行なら名前を書き換える: Double-clicking the «» row changes the annotation, and the name row the name

@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 126 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 207 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 144 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 145 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -137,6 +137,7 @@
 | ST-CLASS-08 | 属性と操作を図から足し、書き換え、消す | [SPEC-CLASS-009](traceability-matrix.ja.md#spec-class-009) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
 | ST-CLASS-09 | 公開範囲・抽象・静的と、並び順を変える | [SPEC-CLASS-010](traceability-matrix.ja.md#spec-class-010) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
 | ST-CLASS-10 | 種類・型引数・多重度を、図から付け、変え、外す | [SPEC-CLASS-011](traceability-matrix.ja.md#spec-class-011) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
+| ST-CLASS-11 | «» の行をダブルクリックすると種類を、名前の行なら名前を書き換える | [SPEC-CLASS-011](traceability-matrix.ja.md#spec-class-011) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
 | ST-CONNECT-01 | ノードの端から引いて、別のノードの上で離すとつながる | [SPEC-EDIT-007](traceability-matrix.ja.md#spec-edit-007) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | ST-CONNECT-02 | LR では、右端から引く | [SPEC-EDIT-007](traceability-matrix.ja.md#spec-edit-007) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | ST-CONNECT-03 | 何もない場所や自分の上で離すと、何も起きない | [SPEC-EDIT-008](traceability-matrix.ja.md#spec-edit-008) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |

@@ -229,13 +229,15 @@ function EntityRowsView({
 }
 
 type ClassRowsProps = {
+  readonly id: string;
   readonly data: ShapeNode['data'];
   readonly box: ClassBox;
   readonly width: number;
 };
 
-/** クラスの箱の中身。属性と操作の行は、押して選び、ダブルクリックで書き換える */
-function ClassRowsView({ data, box, width }: ClassRowsProps) {
+// @trace SPEC-CLASS-011
+/** クラスの箱の中身。属性と操作の行は、押して選び、ダブルクリックで書き換える。種類の行も、ダブルクリックで書き換える */
+function ClassRowsView({ id, data, box, width }: ClassRowsProps) {
   const { label } = data;
   const { rows, dividers } = classRows(label, box);
   const { target, commit, cancel, chosen = [], choose, edit } = useContext(LabelEditingContext);
@@ -261,6 +263,32 @@ function ClassRowsView({ data, box, width }: ClassRowsProps) {
               {text}
             </text>
           );
+          // 種類の行は、はじめの 1 行
+          if (member === undefined && box.annotation !== '' && y === rows[0]?.y)
+            return (
+              // biome-ignore lint/a11y/useSemanticElements: SVG の中には button を置けない
+              <g
+                key={y}
+                className="class-annotation"
+                role="button"
+                tabIndex={-1}
+                aria-label={text}
+                onKeyDown={() => {}}
+                onDoubleClick={(event) => {
+                  event.stopPropagation();
+                  edit?.({ kind: 'annotation', id });
+                }}
+              >
+                <rect
+                  className="member-hit"
+                  x={2}
+                  y={y - LINE_HEIGHT / 2}
+                  width={Math.max(0, width - 4)}
+                  height={LINE_HEIGHT}
+                />
+                {shown}
+              </g>
+            );
           if (member === undefined) return <g key={y}>{shown}</g>;
           const self = { kind: 'member', id: member } as const;
           return (
@@ -350,7 +378,7 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
           <path d={actorPath({ x: 0, y: 0, width, height })} />
         </svg>
       )}
-      {data.classBox && <ClassRowsView data={data} box={data.classBox} width={width} />}
+      {data.classBox && <ClassRowsView id={id} data={data} box={data.classBox} width={width} />}
       {data.shape === 'entity' && <EntityRowsView data={data} width={width} />}
       {data.classBox &&
         target?.id === id &&

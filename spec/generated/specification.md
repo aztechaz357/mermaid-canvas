@@ -166,7 +166,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-CLASS-008** | The diagram can be exported as an image and checked by drawing it with the real Mermaid | [REQ-CLASS-01](requirements-spec.md#class) | Functional | UT 1, ST 1 | ✅ Implemented |
 | **SPEC-CLASS-009** | Attributes and methods can be added, changed and deleted from the diagram, where they are written (inside class A { … } or in A : …) | [REQ-CLASS-01](requirements-spec.md#class) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-CLASS-010** | The visibility (+, -, | [REQ-CLASS-01](requirements-spec.md#class) | Functional | UT 1, ST 1 | ✅ Implemented |
-| **SPEC-CLASS-011** | The annotation (<<interface>>) and type parameter (A~T~) of a class, and the multiplicities at both ends of a line, can be added, changed and removed from the diagram | [REQ-CLASS-01](requirements-spec.md#class) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-CLASS-011** | The annotation (<<interface>>) and type parameter (A~T~) of a class, and the multiplicities at both ends of a line, can be added, changed and removed from the diagram | [REQ-CLASS-01](requirements-spec.md#class) | Functional | IT 1, ST 2 | ✅ Implemented |
 | **SPEC-CLASS-006** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-CLASS-02](requirements-spec.md#class) | Functional | IT 2, ST 1 | ✅ Implemented |
 | **SPEC-CLASS-007** | A notice appears if there is something that cannot be shown yet, such as interfaces written with () | [REQ-CLASS-02](requirements-spec.md#class) | Functional | IT 1 | ✅ Implemented |
 

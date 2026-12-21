@@ -200,3 +200,24 @@ test('ST-CLASS-10 種類・型引数・多重度を、図から付け、変え�
   await page.keyboard.press('Enter');
   await expect(page.locator('.cm-content')).not.toContainText('interface');
 });
+
+// @verifies SPEC-CLASS-011
+test('ST-CLASS-11 «» の行をダブルクリックすると種類を、名前の行なら名前を書き換える', async ({
+  page,
+}) => {
+  const rows = node(page, 'Animal').locator('.class-rows text');
+  await rows.first().dblclick();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.insertText('interface');
+  await page.keyboard.press('Enter');
+  await expect(rows.first()).toHaveText('«interface»');
+  await expect.poll(() => source(page)).toContain('<<interface>>');
+
+  // 名前の行は押せないので、その場所で箱を押す
+  await rows.nth(1).dblclick({ force: true });
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.insertText('動物');
+  await page.keyboard.press('Enter');
+  await expect(rows.nth(1)).toHaveText('動物');
+  expect(await source(page)).not.toContain('abstract');
+});

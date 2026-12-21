@@ -166,7 +166,7 @@
 | **SPEC-CLASS-008** | 画像に書き出せ、本物の Mermaid で描いて確かめられる | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-CLASS-009** | 属性と操作を、図から足し、変え、消せる。書いてある場所（class A { … } の中か A : …）で直す | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-CLASS-010** | 属性と操作の公開範囲（+・-・#・~）、抽象（*）、静的（$）と、同じ種類の中の並び順を変えられる | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-CLASS-011** | クラスの種類（<<interface>>）と型引数（A~T~）、線の両端の多重度を、図から付け、変え、外せる | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-CLASS-011** | クラスの種類（<<interface>>）と型引数（A~T~）、線の両端の多重度を、図から付け、変え、外せる | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | **SPEC-CLASS-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-CLASS-02](requirements-spec.ja.md#class) | 機能 | IT 2、ST 1 | ✅ 実装済 |
 | **SPEC-CLASS-007** | () で書いたインターフェースなど、まだ表示できないものがあれば知らせる | [REQ-CLASS-02](requirements-spec.ja.md#class) | 機能 | IT 1 | ✅ 実装済 |
 

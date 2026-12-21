@@ -507,7 +507,11 @@ main.embedded > section {
   stroke-width: 3;
 }
 
-/* 属性と操作の行は、押して選べる */
+/* 属性と操作の行は押して選べ、種類の行はダブルクリックで書き換えられる */
+.class-rows .class-annotation {
+  pointer-events: all;
+}
+
 .class-rows .class-member {
   pointer-events: all;
   cursor: pointer;

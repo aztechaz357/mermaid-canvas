@@ -14,7 +14,7 @@ Every test. Each name gives the condition and the expected result; the steps are
 |---|---|---|---|
 | `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 126 |
 | `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 207 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 144 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 145 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 20 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -137,6 +137,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-CLASS-08 | Adds, rewrites and deletes attributes and methods from the diagram | [SPEC-CLASS-009](traceability-matrix.md#spec-class-009) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
 | ST-CLASS-09 | Changes the visibility, abstract, static and the order | [SPEC-CLASS-010](traceability-matrix.md#spec-class-010) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
 | ST-CLASS-10 | Adds, changes and removes annotations, type parameters and multiplicities from the diagram | [SPEC-CLASS-011](traceability-matrix.md#spec-class-011) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
+| ST-CLASS-11 | Double-clicking the «» row changes the annotation, and the name row the name | [SPEC-CLASS-011](traceability-matrix.md#spec-class-011) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
 | ST-CONNECT-01 | Dragging from the edge of a node and dropping on another node connects them | [SPEC-EDIT-007](traceability-matrix.md#spec-edit-007) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | ST-CONNECT-02 | With LR, the line is dragged from the right side | [SPEC-EDIT-007](traceability-matrix.md#spec-edit-007) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | ST-CONNECT-03 | Dropping on empty space or on the same node does nothing | [SPEC-EDIT-008](traceability-matrix.md#spec-edit-008) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |

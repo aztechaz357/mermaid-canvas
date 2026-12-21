@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.12.1
+
+- Double-click the «…» row of a class to change its annotation. Double-clicking the name still changes the name
+
 ## 0.12.0
 
 - ER diagrams (`erDiagram`) can be edited. Entities are shown with a table of their attributes, and relationships with crow's foot marks at both ends

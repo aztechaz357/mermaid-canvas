@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.12.1
+
+- クラスの «…» の行をダブルクリックすると、種類を変えられる。名前の行のダブルクリックは、今までどおり名前を変える
+
 ## 0.12.0
 
 - ER 図（`erDiagram`）を編集できる。エンティティは属性の表と一緒に、関係は両端の鳥の足の記号と一緒に出る

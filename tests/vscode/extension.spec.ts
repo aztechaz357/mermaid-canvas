@@ -12,8 +12,20 @@ async function centerOf(target: Locator) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
+/**
+ * 名前の編集欄を開く。遅いときは、図を描き直している間のダブルクリックが届かないことがあり、
+ * 開く前に打ち始めると文字が失われる。開いて入力を受け付けるまで、ダブルクリックをやり直す
+ */
+async function openField(vscode: Workbench, id: string) {
+  const field = node(vscode, id).locator('textarea');
+  await expect(async () => {
+    if (!(await field.isVisible())) await node(vscode, id).dblclick();
+    await expect(field).toBeFocused({ timeout: 2_000 });
+  }).toPass({ timeout: 15_000 });
+}
+
 async function rename(vscode: Workbench, id: string, label: string) {
-  await node(vscode, id).dblclick();
+  await openField(vscode, id);
   await vscode.page.keyboard.insertText(label);
   await vscode.page.keyboard.press('Enter');
   await expect(node(vscode, id)).toHaveText(label);
@@ -132,7 +144,7 @@ test('ST-VSCODE-05 足す・つなぐ・動かす・消す操作が、コード�
 // @verifies SPEC-VSC-007
 test('ST-VSCODE-06 文字を入れている途中の Ctrl+S で、その文字も保存される', async ({ vscode }) => {
   await vscode.waitForDiagram();
-  await node(vscode, 'A').dblclick();
+  await openField(vscode, 'A');
   await vscode.page.keyboard.insertText('途中');
   await vscode.page.keyboard.press('Control+S');
   await expect.poll(vscode.saved).toBe('flowchart TD\n  %% メモ\n  A[途中] --> B[乙]\n');
@@ -520,7 +532,7 @@ test.describe('Markdown の中の mermaid', () => {
     await page.keyboard.press('ArrowDown');
     for (let i = 0; i < 4; i++) await page.keyboard.press('Control+Shift+K');
     await expect(code(vscode)).not.toContainText('甲');
-    await node(vscode, 'A').dblclick();
+    await openField(vscode, 'A');
     await page.keyboard.insertText('X');
     await page.keyboard.press('Enter');
     await expect(page.locator('.notifications-toasts')).toContainText(

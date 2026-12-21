@@ -79,7 +79,13 @@ describe('IT-ERREAD ER 図を読む', () => {
     ['A only one optionally to one or zero B : x', 'onlyOne', 'zeroOrOne', 'dottedLine'],
   ])('%s の線と、両端の数を読む', (line, start, end, kind) => {
     expect(graphOf(chart(line)).edges).toMatchObject([
-      { from: 'A', to: 'B', label: 'x', kind, relation: { start, end, startText: '', endText: '' } },
+      {
+        from: 'A',
+        to: 'B',
+        label: 'x',
+        kind,
+        relation: { start, end, startText: '', endText: '' },
+      },
     ]);
   });
 
@@ -200,6 +206,13 @@ describe('IT-ERREMOVE ER 図から消す', () => {
   it('線を消しても、両端のエンティティは残す', () => {
     expect(run(chart('A ||--o{ B : x', 'B ||--o{ C : y'), removeEdge('e:A>B'))).toBe(
       chart('A', 'B ||--o{ C : y'),
+    );
+  });
+
+  it('色の指定より前に現れなくなるエンティティは、名前を残す', () => {
+    const source = chart('A ||--o{ B : x', 'class A,B hot', 'B ||--o{ C : y');
+    expect(run(source, removeEdge('e:A>B'))).toBe(
+      chart('A', 'B', 'class A,B hot', 'B ||--o{ C : y'),
     );
   });
 

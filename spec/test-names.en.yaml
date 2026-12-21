@@ -526,3 +526,34 @@ mermaid のブロックだけを、開く行と一緒に返す。ほかの言語
 ブロックの上の「図エディタで開く」で右に図が開き、図で変えるとそのブロックだけが変わる: Open in Diagram Editor above a block opens its diagram on the right, and changing the diagram changes only that block
 前に行が増えても同じブロックを追い、元に戻すと Markdown の文書が戻る: Follows the same block when lines are added before it, and undo restores the Markdown document
 ブロックを消すと、図から変えても書き換えずに理由を出す: After the block is deleted, changing the diagram rewrites nothing and shows the reason
+どんな ER 図でも、操作したところだけが変わる: In any ER diagram, only what was operated on changes
+ER 図を、図から足して変える: Adding to and changing ER diagrams from the diagram
+エンティティを足し、つなぐ: Adds and connects entities
+… のエンティティの表示名を変える: Changes the display name of an entity …
+線の文字を変え、消す: Changes and clears the text of a line
+両端の数と線を … に変える: Changes the cardinalities and line to …
+言葉で書いた線も、記号にして変える: Lines written in words are also rewritten as signs
+ER 図の、まだ出せないもの: What ER diagrams cannot show yet
+subgraph につないだ線を知らせる: Reports lines connected to a subgraph
+ER 図を読む: Reading ER diagrams
+エンティティの名前と、属性の表を読む: Reads entity names and attribute tables
+… の線と、両端の数を読む: Reads the line and cardinalities of …
+線の文字を読む: Reads the text of lines
+subgraph を枠にする: Makes subgraphs frames
+ER 図で、できないこと: What cannot be done in ER diagrams
+ER 図から消す: Removing from ER diagrams
+エンティティを消すと、線と色の指定も消し、つながっていたエンティティは残す: Removing an entity also removes its lines and styling, and keeps the entities it was connected to
+線を消しても、両端のエンティティは残す: Removing a line keeps the entities at both ends
+色の指定より前に現れなくなるエンティティは、名前を残す: Keeps the name of an entity that would no longer appear before its styling
+中のエンティティがなくなった subgraph は、一緒に消す: Removes a subgraph whose entities are all gone
+エンティティの属性の表と、線の両端の記号・枠を表示する: Shows entity attribute tables, the signs at both ends of lines, and frames
+エンティティを足して名前を入れ、つなぎ、表示名を変える: Adds an entity, names it, connects it, and changes a display name
+選んだ線の両端の数と、実線か点線かを変える: Changes the cardinalities and solid or dotted style of the selected line
+エンティティの箱の中の並び: Layout inside entity boxes
+書かれている列だけを、型・名前・キー・説明の順に並べる: Shows only the columns that are written, in the order type, name, keys, comment
+名前の下に、属性を 1 行ずつ、列の幅をそろえて並べる: Lists attributes one per row below the name, with aligned columns
+属性がなければ、名前だけの箱にする: Without attributes, the box has only the name
+ER 図の SVG: SVG of ER diagrams
+エンティティの名前と属性の表、線の両端の数の記号を書く: Writes entity names, attribute tables and cardinality signs at both ends of lines
+エンティティを消すと線も消え、空になった枠も消える: Removing an entity removes its lines and the frame left empty
+見出しだけの本文に、はじめのエンティティを足せる: Can add the first entity to code that has only the header

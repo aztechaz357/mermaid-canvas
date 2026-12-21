@@ -1,6 +1,7 @@
 import { appendLine } from './append-line.ts';
 import { normalizeMember } from './class-member.ts';
 import type {
+  Cardinality,
   ChainMention,
   ClassDetails,
   ClassMember,
@@ -70,7 +71,10 @@ export function relationOf(type: RelationType, now: Relation | undefined): Relat
   return now && (isTip(now.start) || isWhole(now.end)) ? reversed(relation) : relation;
 }
 
-const START_SIGNS: Readonly<Record<EndMark, string>> = {
+type ClassMark = Exclude<EndMark, Cardinality>;
+const isClassMark = (mark: EndMark): mark is ClassMark => mark in START_SIGNS;
+
+const START_SIGNS: Readonly<Record<ClassMark, string>> = {
   none: '',
   extension: '<|',
   composition: '*',
@@ -78,7 +82,7 @@ const START_SIGNS: Readonly<Record<EndMark, string>> = {
   dependency: '<',
   lollipop: '()',
 };
-const END_SIGNS: Readonly<Record<EndMark, string>> = {
+const END_SIGNS: Readonly<Record<ClassMark, string>> = {
   ...START_SIGNS,
   extension: '|>',
   dependency: '>',
@@ -177,6 +181,10 @@ function setRelation(source: string, edge: FlowEdge, { start, end, dotted }: Rel
     );
   }
   if (now.start === start && now.end === end && now.dotted === dotted) return accept();
+  if (!isClassMark(start) || !isClassMark(end))
+    return refuse(
+      text('Choose a kind of line of class diagrams', 'クラス図の線の種類を選んでください'),
+    );
   const { arrowRange: range } = edge;
   const sign = START_SIGNS[start] + (dotted ? '..' : '--') + END_SIGNS[end];
   // `Ao--B` のように、となりの名前の一部と読まれるのを防ぐ

@@ -126,13 +126,7 @@ export type Cardinality = 'onlyOne' | 'zeroOrOne' | 'zeroOrMore' | 'oneOrMore';
  * 黒と白のひし形、`dependency` は矢印、`lollipop` は丸。ER 図では、数の記号（鳥の足の形）。
  */
 export type EndMark =
-  | 'none'
-  | 'extension'
-  | 'composition'
-  | 'aggregation'
-  | 'dependency'
-  | 'lollipop'
-  | Cardinality;
+  'none' | 'extension' | 'composition' | 'aggregation' | 'dependency' | 'lollipop' | Cardinality;
 
 /** クラス図と ER 図の線。 */
 export type Relation = {
@@ -356,7 +350,8 @@ export type ErStatement = { readonly range: Range; readonly parent: string | nul
       /** `:` の後の文字。引用符を含む */
       readonly label: Range;
     }
-  | { readonly kind: 'subgraph'; readonly key: string }
+  /** `key` は文ごとに違う。同じ名前の subgraph を、何か所にも書けるため */
+  | { readonly kind: 'subgraph'; readonly key: string; readonly name: string }
   /** `style`・`class`。`targets` はエンティティの ID の並び */
   | { readonly kind: 'reference'; readonly targets: Range }
 );

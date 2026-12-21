@@ -12,9 +12,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 122 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 188 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 138 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 126 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 207 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 144 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -29,6 +29,8 @@
 | UT-CLVIS | **属性と操作の、公開範囲・抽象・静的の記号**<br>・… の記号を読む<br>・… の公開範囲を … にする<br>・… の抽象・静的を … にする | [SPEC-CLASS-010](traceability-matrix.ja.md#spec-class-010) | [class-member.test.ts](../../src/domain/class-member.test.ts) |
 | UT-DOC | **仕様書とマトリクスの中身**<br>・仕様ごとに、上位の要求・定数・種別・検証の方法をまとめる<br>・仕様とモジュールの交わる所に、実装とテストの数を書く<br>・英語でも、同じ中身を書く | [SPEC-ARCH-002](traceability-matrix.ja.md#spec-arch-002) | [documents.test.ts](../../tests/trace/documents.test.ts) |
 | UT-EOL | **改行コードの維持**<br>・編集欄では \\n にそろえ、BOM を外す<br>・値を変えて繰り返す確認<br>・触っていなければ、元と完全に一致する<br>・何を書いても、本文は変わらない | [SPEC-FILE-002](traceability-matrix.ja.md#spec-file-002) | [line-endings.test.ts](../../src/application/line-endings.test.ts) |
+| UT-ERBOX | **エンティティの箱の中の並び**<br>・書かれている列だけを、型・名前・キー・説明の順に並べる<br>・名前の下に、属性を 1 行ずつ、列の幅をそろえて並べる<br>・属性がなければ、名前だけの箱にする | [SPEC-ER-001](traceability-matrix.ja.md#spec-er-001) | [entity-box.test.ts](../../src/application/entity-box.test.ts) |
+| UT-ERSVG | **ER 図の SVG**<br>・エンティティの名前と属性の表、線の両端の数の記号を書く | [SPEC-ER-001](traceability-matrix.ja.md#spec-er-001)<br>[SPEC-ER-002](traceability-matrix.ja.md#spec-er-002)<br>[SPEC-ER-008](traceability-matrix.ja.md#spec-er-008) | [diagram-svg.test.ts](../../src/application/diagram-svg.test.ts) |
 | UT-FRAME | **動かしたときの枠**<br>・中身を動かすと、同じ余白で囲み直し、外の枠も広がる<br>・中身に関係のない移動では、変わらない<br>・中身を寄せても、題より狭くならない<br>・枠につないだ矢印も、動いた枠の縁に引き直す | [SPEC-VIEW-017](traceability-matrix.ja.md#spec-view-017) | [placement.test.ts](../../src/application/placement.test.ts) |
 | UT-IMAGE | **画像のファイル名**<br>・値を変えて繰り返す確認 | [SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001)<br>[SPEC-EXPORT-005](traceability-matrix.ja.md#spec-export-005)<br>[SPEC-VSC-009](traceability-matrix.ja.md#spec-vsc-009)<br>[SPEC-VSC-010](traceability-matrix.ja.md#spec-vsc-010) | [image-file.test.ts](../../src/application/image-file.test.ts) |
 | UT-LANG | **言語を選ぶ**<br>・表示言語 … なら …<br>・組から選び、Mermaid が返す文は、そのまま出す | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001) | [text.test.ts](../../src/domain/text.test.ts) |
@@ -74,6 +76,12 @@
 | IT-DELETE | **ノードを消す**<br>・値を変えて繰り返す確認<br>・CRLF を保つ<br>・ないノードとサブグラフは断る | [SPEC-EDIT-010](traceability-matrix.ja.md#spec-edit-010)<br>[SPEC-MOVE-006](traceability-matrix.ja.md#spec-move-006) | [remove.test.ts](../../src/adapters/remove.test.ts) |
 | IT-DELETE | **消したときの性質**<br>・消したもの以外は、色や枠も含めて変わらない | [SPEC-EDIT-010](traceability-matrix.ja.md#spec-edit-010) | [remove.test.ts](../../src/adapters/remove.test.ts) |
 | IT-EDGE | **矢印のラベルの書き換え**<br>・値を変えて繰り返す確認<br>・続けて書いた矢印のうち、指定したものだけを変える<br>・… は、理由を出して断る<br>・どんな文字を入れても読み戻せ、消せば矢印だけが残り、ほかは変わらない | [SPEC-EDIT-004](traceability-matrix.ja.md#spec-edit-004)<br>[SPEC-EDIT-013](traceability-matrix.ja.md#spec-edit-013) | [relabel-edge.test.ts](../../src/adapters/relabel-edge.test.ts) |
+| IT-ERANY | **どんな ER 図でも、操作したところだけが変わる**<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-ER-006](traceability-matrix.ja.md#spec-er-006) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
+| IT-EREDIT | **ER 図を、図から足して変える**<br>・エンティティを足し、つなぐ<br>・… のエンティティの表示名を変える<br>・線の文字を変え、消す<br>・両端の数と線を … に変える<br>・言葉で書いた線も、記号にして変える<br>・表示名と線の文字は、記号を含んでいても、そのまま図に出る | [SPEC-ER-003](traceability-matrix.ja.md#spec-er-003)<br>[SPEC-ER-004](traceability-matrix.ja.md#spec-er-004) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
+| IT-ERHIDE | **ER 図の、まだ出せないもの**<br>・subgraph につないだ線を知らせる | [SPEC-ER-007](traceability-matrix.ja.md#spec-er-007) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
+| IT-ERREAD | **ER 図を読む**<br>・エンティティの名前と、属性の表を読む<br>・… の線と、両端の数を読む<br>・線の文字を読む<br>・subgraph を枠にする | [SPEC-ER-001](traceability-matrix.ja.md#spec-er-001)<br>[SPEC-ER-002](traceability-matrix.ja.md#spec-er-002) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
+| IT-ERREFUSE | **ER 図で、できないこと**<br>・… は、理由を返す<br>・操作したところ以外も変わった図は、見分ける<br>・誤りのある本文を、誤りと判断する | [SPEC-ER-006](traceability-matrix.ja.md#spec-er-006) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
+| IT-ERREMOVE | **ER 図から消す**<br>・エンティティを消すと、線と色の指定も消し、つながっていたエンティティは残す<br>・線を消しても、両端のエンティティは残す<br>・色の指定より前に現れなくなるエンティティは、名前を残す<br>・中のエンティティがなくなった subgraph は、一緒に消す | [SPEC-ER-005](traceability-matrix.ja.md#spec-er-005) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
 | IT-FRAME | **枠の配置**<br>・枠は、中のノードと中の枠と題を囲み、外のノードを囲まない<br>・枠の中だけの向きに並ぶ<br>・枠につないだ矢印は、枠の縁で止まる<br>・… でも失敗しない | [SPEC-VIEW-016](traceability-matrix.ja.md#spec-view-016) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
 | IT-GROUP | **枠で囲む、外す、題を変える、中に足す**<br>・フローチャートのノードを、新しいサブグラフで囲む<br>・状態を、新しい入れ子の状態で囲む<br>・…の中でも、囲める<br>・…で囲んで外すと、もとの本文に戻る<br>・サブグラフだけを外し、向きの指定と色も消して、中身と字下げを戻す<br>・入れ子の状態だけを外し、題の行も消して、開始は外側の開始にする<br>・内側の枠は残して、外側だけを外す<br>・題を変える（…）<br>・別の行に書いた状態の題は、その行を変える<br>・枠の中に、ノードと状態を足す | [SPEC-GROUP-001](traceability-matrix.ja.md#spec-group-001)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002)<br>[SPEC-GROUP-003](traceability-matrix.ja.md#spec-group-003)<br>[SPEC-GROUP-004](traceability-matrix.ja.md#spec-group-004) | [group-edit.test.ts](../../src/adapters/group-edit.test.ts) |
 | IT-GROUPNO | **枠についての、できない操作**<br>・…ときは、理由を返す<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-GROUP-005](traceability-matrix.ja.md#spec-group-005) | [group-edit.test.ts](../../src/adapters/group-edit.test.ts) |
@@ -148,6 +156,12 @@
 | ST-EDGE-03 | 空にすると、文字だけが消える | [SPEC-EDIT-004](traceability-matrix.ja.md#spec-edit-004) | [edge-label.spec.ts](../../tests/e2e/edge-label.spec.ts) |
 | ST-EDGE-04 | Escape でやめると、何も変わらない | [SPEC-EDIT-002](traceability-matrix.ja.md#spec-edit-002) | [edge-label.spec.ts](../../tests/e2e/edge-label.spec.ts) |
 | ST-EDGE-05 | 安全に書き換えられない矢印は、理由が出る | [SPEC-EDIT-013](traceability-matrix.ja.md#spec-edit-013) | [edge-label.spec.ts](../../tests/e2e/edge-label.spec.ts) |
+| ST-ER-01 | エンティティの属性の表と、線の両端の記号・枠を表示する | [SPEC-ER-001](traceability-matrix.ja.md#spec-er-001)<br>[SPEC-ER-002](traceability-matrix.ja.md#spec-er-002) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
+| ST-ER-02 | エンティティを足して名前を入れ、つなぎ、表示名を変える | [SPEC-ER-003](traceability-matrix.ja.md#spec-er-003) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
+| ST-ER-03 | 選んだ線の両端の数と、実線か点線かを変える | [SPEC-ER-004](traceability-matrix.ja.md#spec-er-004) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
+| ST-ER-04 | エンティティを消すと線も消え、空になった枠も消える | [SPEC-ER-005](traceability-matrix.ja.md#spec-er-005) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
+| ST-ER-05 | SVG に書き出し、本物の Mermaid でも描ける | [SPEC-ER-008](traceability-matrix.ja.md#spec-er-008) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
+| ST-ER-06 | 見出しだけの本文に、はじめのエンティティを足せる | [SPEC-ER-003](traceability-matrix.ja.md#spec-er-003) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
 | ST-EXPORT-01 | 見えている配置のまま、SVG に書き出す | [SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001) | [export.spec.ts](../../tests/e2e/export.spec.ts) |
 | ST-EXPORT-02 | PNG は、SVG の 2 倍の細かさで書き出す | [SPEC-EXPORT-002](traceability-matrix.ja.md#spec-export-002) | [export.spec.ts](../../tests/e2e/export.spec.ts) |
 | ST-EXPORT-03 | 拡大や選択をしても、同じ画像になる | [SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001) | [export.spec.ts](../../tests/e2e/export.spec.ts) |

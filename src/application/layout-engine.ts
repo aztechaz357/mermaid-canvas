@@ -15,6 +15,8 @@ export type GraphSizes = {
   readonly notes?: ReadonlyMap<string, Size & { readonly text: string }>;
   /** クラス図の、多重度のある線だけ */
   readonly endLabels?: ReadonlyMap<string, { readonly start?: Size; readonly end?: Size }>;
+  /** ER 図の、エンティティの表の列の幅 */
+  readonly entityWidths?: ReadonlyMap<string, readonly number[]>;
 };
 
 export type EdgeRoute = {

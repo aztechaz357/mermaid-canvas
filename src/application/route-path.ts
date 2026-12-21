@@ -24,7 +24,15 @@ const MARKS: Readonly<Record<EndMark, { readonly length: number; readonly line: 
   aggregation: { length: 18, line: 18 },
   dependency: { length: 11, line: 7 },
   lollipop: { length: 12, line: 12 },
+  // ER 図の数の記号は、線の上に重ねて描く
+  onlyOne: { length: 12, line: 0 },
+  zeroOrOne: { length: 18, line: 0 },
+  oneOrMore: { length: 16, line: 0 },
+  zeroOrMore: { length: 20, line: 0 },
 };
+/** ER 図の記号の、線を横切る棒と丸の大きさ */
+const BAR_HALF = 7;
+const RING = 4;
 /** 先の形の幅の半分。輪郭の線の太さを除く */
 const MARK_HALF = 5;
 /** 先の形の先端と、つなぐ相手の縁との間。 */
@@ -33,6 +41,18 @@ const MARK_GAP = 1;
 /** 配置のときに、先の形のために空ける大きさ。 */
 export const markRoom = (mark: EndMark) =>
   mark === 'none' ? null : { length: MARKS[mark].length + 2, width: 12 };
+
+type At = (along: number, across?: number) => string;
+/** 線を横切る棒 */
+const bar = (at: At, along: number) => `M${at(along, BAR_HALF)} L${at(along, -BAR_HALF)} `;
+/** 線の上の丸 */
+const ring = (at: At, center: number) => {
+  const arc = `A${RING},${RING} 0 1 1`;
+  return `M${at(center - RING)} ${arc} ${at(center + RING)} ${arc} ${at(center - RING)} Z `;
+};
+/** 鳥の足。中を白く塗っても線が見えるように、線もなぞる */
+const foot = (at: At) =>
+  `M${at(0, BAR_HALF)} L${at(10)} L${at(0, -BAR_HALF)} M${at(0)} L${at(10)} `;
 
 /** `tip` から `from` の向きに描いた、先の形の輪郭。 */
 function markPath(mark: EndMark, tip: Point, from: Point): string {
@@ -57,11 +77,19 @@ function markPath(mark: EndMark, tip: Point, from: Point): string {
       const arc = `A${half},${half} 0 1 1`;
       return `M${at(MARK_GAP)} ${arc} ${at(MARK_GAP + half * 2)} ${arc} ${at(MARK_GAP)} Z`;
     }
+    case 'onlyOne':
+      return bar(at, 6) + bar(at, 10);
+    case 'zeroOrOne':
+      return bar(at, 6) + ring(at, 14);
+    case 'oneOrMore':
+      return foot(at) + bar(at, 14);
+    case 'zeroOrMore':
+      return foot(at) + ring(at, 16);
   }
 }
 
-// @trace SPEC-CLASS-002
-/** クラス図の線の、両端に描く形。`hollow` なら中を白く塗る。 */
+// @trace SPEC-CLASS-002 SPEC-ER-002
+/** クラス図と ER 図の線の、両端に描く形。`hollow` なら中を白く塗る。 */
 export function endMarks(
   { points }: EdgeRoute,
   { start, end }: Ends,

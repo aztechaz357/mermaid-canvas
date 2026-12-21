@@ -79,8 +79,9 @@ function memberOf(nodes: FlowGraph['nodes'], id: string) {
 /** 新しい枠と区切りの文字。 */
 const NEW_CONDITION = text('condition', '条件');
 
-function newLabel({ state, sequence, classes }: FlowGraph): Text {
+function newLabel({ state, sequence, classes, er }: FlowGraph): Text {
   if (classes) return text('New class', '新しいクラス');
+  if (er) return text('New entity', '新しいエンティティ');
   if (sequence) return text('New participant', '新しい参加者');
   return state ? text('New state', '新しい状態') : text('New node', '新しいノード');
 }
@@ -147,7 +148,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       }
       const result = planEdit(source, outcome.graph, op);
       const { graph } = outcome;
-      const isFlowchart = !graph.state && !graph.sequence && !graph.classes;
+      const isFlowchart = !graph.state && !graph.sequence && !graph.classes && !graph.er;
       if (!result.ok || (op.kind !== 'remove' && isFlowchart && !isGroupEdit(graph, op))) {
         return result;
       }

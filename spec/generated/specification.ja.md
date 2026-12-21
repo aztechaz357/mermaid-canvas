@@ -170,6 +170,19 @@
 | **SPEC-CLASS-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-CLASS-02](requirements-spec.ja.md#class) | 機能 | IT 2、ST 1 | ✅ 実装済 |
 | **SPEC-CLASS-007** | () で書いたインターフェースなど、まだ表示できないものがあれば知らせる | [REQ-CLASS-02](requirements-spec.ja.md#class) | 機能 | IT 1 | ✅ 実装済 |
 
+## ER — ER 図
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-ER-001** | エンティティを、属性の表（型・名前・キー・説明）と一緒に表示する | [REQ-ER-01](requirements-spec.ja.md#er) | 機能 | UT 2、IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-ER-002** | 関係の線を、両端の数の記号・実線か点線・文字と一緒に表示し、subgraph を枠で表示する | [REQ-ER-01](requirements-spec.ja.md#er) | 機能 | UT 1、IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-ER-003** | 図からエンティティを足し、つなぎ、表示名を変えられる | [REQ-ER-01](requirements-spec.ja.md#er) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-ER-004** | 関係の文字・両端の数・実線か点線かを変えられる | [REQ-ER-01](requirements-spec.ja.md#er) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-ER-005** | エンティティを消すと、つながる線と、空になった subgraph も消す。線を消しても、両端のエンティティは残す | [REQ-ER-01](requirements-spec.ja.md#er) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-ER-008** | 画像に書き出せ、本物の Mermaid で描いて確かめられる | [REQ-ER-01](requirements-spec.ja.md#er) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-ER-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-ER-02](requirements-spec.ja.md#er) | 機能 | IT 2 | ✅ 実装済 |
+| **SPEC-ER-007** | まだ表示できないものがあれば知らせる | [REQ-ER-02](requirements-spec.ja.md#er) | 機能 | IT 1 | ✅ 実装済 |
+
 ## LANG — 表示する言語
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |

@@ -23,6 +23,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 13 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 11 | Implemented |
+| [ER ER diagrams](#er) | 2 | 8 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
 | [GROUP Frames of flowcharts and state diagrams](#group) | 2 | 5 | Implemented |
 | [NOTE Notes](#note) | 2 | 6 | Implemented |
@@ -363,6 +364,35 @@ Edits class diagrams (classDiagram) on the same screen as flowcharts. Common to 
 | Reason |  | A class can be written in several places, so changing one of them can also change something else |  |
 | Specification | SPEC-CLASS-006 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
 | Specification | SPEC-CLASS-007 | A notice appears if there is something that cannot be shown yet, such as interfaces written with () |  |
+
+<a id="er"></a>
+
+## ER — ER diagrams
+
+Edits entity relationship diagrams (erDiagram) on the same screen as flowcharts. Common to the browser and VS Code.
+
+### REQ-ER-01 ER diagrams can be edited from both the code and the diagram
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-ER-01** | **ER diagrams can be edited from both the code and the diagram** | ✅ Implemented |
+| Reason |  | They are often used when designing the tables of a database |  |
+| Notes |  | Saving, undo and image export are the same as for flowcharts. Attributes are changed in the code for now. |  |
+| Specification | SPEC-ER-001 | An entity is shown with a table of its attributes (type, name, keys and comment) |  |
+| Specification | SPEC-ER-002 | Relationships are shown with the cardinality mark at each end, a solid or dashed line and their text, and subgraphs as frames |  |
+| Specification | SPEC-ER-003 | Entities can be added and connected from the diagram, and the name shown for an entity changed |  |
+| Specification | SPEC-ER-004 | The text of a relationship, the cardinality at each end and whether the line is solid or dashed can be changed |  |
+| Specification | SPEC-ER-005 | Deleting an entity also deletes its relationships, and subgraphs left empty. Deleting a relationship keeps the entities at both ends |  |
+| Specification | SPEC-ER-008 | The diagram can be exported as an image and checked by drawing it with the real Mermaid |  |
+
+### REQ-ER-02 Operating an ER diagram never breaks the code either
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-ER-02** | **Operating an ER diagram never breaks the code either** | ✅ Implemented |
+| Reason |  | An entity can be written in several places, so changing one of them can also change something else |  |
+| Specification | SPEC-ER-006 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
+| Specification | SPEC-ER-007 | A notice appears if there is something that cannot be shown yet |  |
 
 <a id="lang"></a>
 

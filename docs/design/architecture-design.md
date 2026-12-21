@@ -410,6 +410,26 @@ English is the main language of the documents, in `name.md`. Japanese is in `nam
 - Test names stay in Japanese in the code. Their English is in `spec/test-names.en.yaml`, keyed by the Japanese name, so renaming a test shows that its translation is needed again.
 - Handwritten documents are translated by hand. The check compares the order of headings, tables, lists and diagrams, so a section added to only one language is noticed. Whether the meaning of each sentence matches cannot be checked automatically, so always change both in the same change.
 
+### 6.23 ER diagrams
+
+Entities are nodes (`shape: 'entity'`) and relationships are lines in the same graph model. What only ER diagrams have is kept in `er`, the attributes in `attributes` of the node, and the cardinality at each end in `relation` of the line.
+
+| Part | File |
+|---|---|
+| Reading | `adapters/er-parser.ts` (uses the official `@mermaid-js/diagram-er`) |
+| Places of the name and the attribute table | `application/entity-box.ts`, shared by the screen, the size calculation and SVG |
+| Crow's foot marks | `endMarks` in `application/route-path.ts`, as for class diagrams |
+| Working out the rewrite | `domain/er-edit.ts` |
+| Checking the result | `application/er-edit-check.ts`, for every operation |
+
+- The node ID is the entity name. A subgraph can have the same name as an entity, so its frame ID starts with `subgraph `.
+- The name shown is rewritten on the first `["text"]`, or added after the name of the first entity statement. For an entity that only appears in relationships, `A["text"]` is added at the end. `%` and `\` cannot be written in it, so they become character references.
+- A relationship is always written with signs (`||--o{`). Lines written in words are rewritten as signs when they are changed. Text that is a keyword, such as `end`, is quoted.
+- If deleting a relationship would also remove an entity, a line with only its name is kept. It is kept before a `class` or `style` that names it, because those only apply to entities that appear earlier.
+- A subgraph can be written in several places with the same name. They are one frame, and one is deleted only when all of its contents are gone.
+- Relationships to a subgraph are not drawn. Their number is kept in `er.hiddenLines` and shown as a notice.
+- An entity can be written in several places, so its attributes, colors and frame are gathered in `traits` and checked to be the same before and after.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

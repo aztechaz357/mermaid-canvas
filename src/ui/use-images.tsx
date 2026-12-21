@@ -76,7 +76,11 @@ export function useImages(options: Options) {
     const layout = placeNodes(graph, layoutDiagram(layoutEngine, graph, sizes), positionsOf(graph));
     const { fontFamily } = getComputedStyle(window.document.body);
     await save(
-      toSvg(graph, layout, { fontFamily, edgeLabels: sizes.edgeLabels }),
+      toSvg(graph, layout, {
+        fontFamily,
+        edgeLabels: sizes.edgeLabels,
+        ...(sizes.entityWidths ? { entityWidths: sizes.entityWidths } : {}),
+      }),
       format,
       'canvas',
     );

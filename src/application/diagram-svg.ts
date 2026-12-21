@@ -1,5 +1,6 @@
 import type { ClassBox, FlowEdge, FlowGraph, FlowNode, Frame, Point } from '../domain/graph.ts';
 import { CLASS_PADDING, type ClassRow, classRows } from './class-box.ts';
+import { entityCells } from './entity-box.ts';
 import { classColors, frameRects, NODE_FILL, NODE_STROKE } from './frame-shape.ts';
 import { ACTOR_HEIGHT, actorPath, centerOf, cylinderPath } from './geometry.ts';
 import type {
@@ -27,6 +28,7 @@ import { textLines } from './text-lines.ts';
 export type SvgStyle = {
   readonly fontFamily: string;
   readonly edgeLabels: ReadonlyMap<string, Size>;
+  readonly entityWidths?: ReadonlyMap<string, readonly number[]>;
 };
 export type SvgImage = Size & { readonly svg: string };
 
@@ -90,9 +92,13 @@ function writeShape({ x, y, width, height }: Box, shape: FlowNode['shape']): str
   if (shape === 'actor') return `<path d="${actorPath(inner)}" ${SHAPE}/>`;
   if (shape === 'cylinder') return `<path d="${cylinderPath(inner)}" ${SHAPE}/>`;
   const rect = `x="${inner.x}" y="${inner.y}" width="${inner.width}" height="${inner.height}"`;
-  const extra = { rectangle: '', rounded: ' rx="11"', class: '', other: ' stroke-dasharray="4 3"' }[
-    shape
-  ];
+  const extra = {
+    rectangle: '',
+    rounded: ' rx="11"',
+    class: '',
+    entity: '',
+    other: ' stroke-dasharray="4 3"',
+  }[shape];
   return `<rect ${rect}${extra} ${SHAPE}/>`;
 }
 
@@ -121,6 +127,35 @@ function writeClass(box: Box, label: string, classBox: ClassBox, index: number):
   const size = `width="${box.width - BORDER}" height="${box.height - BORDER}"`;
   const rect = `<rect ${place} ${size} fill="${fill}" stroke="${stroke}" ${strokeWidth}/>`;
   return rect + lines.join('') + texts.join('');
+}
+
+function writeEntity(box: Box, node: FlowNode, widths: readonly number[], index: number): string {
+  const { fill, stroke } = classColors(index);
+  const { title, cells, dividers, columnLines, height } = entityCells(
+    node.label,
+    node.attributes ?? [],
+    widths,
+  );
+  const half = BORDER / 2;
+  const line = (x1: number, y1: number, x2: number, y2: number) =>
+    `<line x1="${box.x + x1}" y1="${box.y + y1}" x2="${box.x + x2}" y2="${box.y + y2}" stroke="${stroke}"/>`;
+  const top = dividers[0] ?? height;
+  const text = (x: number, y: number, written: string, extra: string) =>
+    `<text x="${x}" y="${box.y + y + NODE_FONT * 0.35}" font-size="${NODE_FONT}" ${extra} xml:space="preserve">${escapeXml(written)}</text>`;
+  const place = `x="${box.x + half}" y="${box.y + half}"`;
+  const size = `width="${box.width - BORDER}" height="${box.height - BORDER}"`;
+  return [
+    // 名前の欄を箱の色、表を白で塗り、縁はその上に描く
+    `<rect ${place} ${size} fill="#fff"/>`,
+    `<rect ${place} width="${box.width - BORDER}" height="${top - half}" fill="${fill}"/>`,
+    ...dividers.map((y) => line(0, y, box.width, y)),
+    ...columnLines.map((x) => line(x, top, x, height)),
+    `<rect ${place} ${size} fill="none" stroke="${stroke}" ${strokeWidth}/>`,
+    ...title.map((t) =>
+      text(box.x + box.width / 2, t.y, t.text, 'text-anchor="middle" font-weight="700"'),
+    ),
+    ...cells.map((c) => text(box.x + c.x, c.y, c.text, 'text-anchor="start"')),
+  ].join('');
 }
 
 function labelBox(center: Point, { width, height }: Size): Box {
@@ -207,7 +242,7 @@ function writeNote(note: NoteBox, look: NoteLook): string {
   return `${line}${box}<text ${style}>${spans.join('')}</text>`;
 }
 
-// @trace SPEC-EXPORT-001 SPEC-CLASS-008 SPEC-NOTE-006
+// @trace SPEC-EXPORT-001 SPEC-CLASS-008 SPEC-NOTE-006 SPEC-ER-008
 /** 画面と同じ配置と見た目の、単独で開ける SVG を作る。 */
 export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): SvgImage {
   const covered: Box[] = [];
@@ -250,10 +285,15 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     }
     parts.push(writeEdge(edge, route, label, !graph.sequence));
   }
-  for (const [i, { id, label, shape, classBox }] of graph.nodes.entries()) {
+  for (const [i, node] of graph.nodes.entries()) {
+    const { id, label, shape, classBox } = node;
     const box = layout.nodes.get(id);
     if (!box) continue;
     covered.push(box);
+    if (shape === 'entity') {
+      parts.push(writeEntity(box, node, style.entityWidths?.get(id) ?? [], i));
+      continue;
+    }
     if (classBox) {
       parts.push(writeClass(box, label, classBox, i));
       continue;

@@ -95,6 +95,7 @@ footer p {
 
 .shape-rectangle,
 .shape-class,
+.shape-entity,
 .shape-rounded,
 .shape-circle,
 .shape-other {
@@ -134,8 +135,16 @@ footer p {
   align-items: end;
 }
 
-.shape-class {
+.shape-class,
+.shape-entity {
   align-items: start;
+}
+
+/* 線の端の数を選ぶボタンを、始点と終点でまとめる */
+.button-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .shape .class-rows {

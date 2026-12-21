@@ -380,6 +380,8 @@ export function planSequenceEdit(
       return moveMessage(source, statements, op);
     case 'moveParticipant':
       return moveParticipant(source, graph, statements, op.nodeId, op.to);
+    case 'addBranch':
+    case 'moveBranch':
     case 'wrapNodes':
     case 'setRelation':
       return refuse(ONLY_RELATIONS);

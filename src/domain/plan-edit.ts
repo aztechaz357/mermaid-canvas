@@ -13,6 +13,7 @@ import type {
 } from './graph.ts';
 import { addInside, planGroupEdit } from './group-edit.ts';
 import { encodeLabel, normalizeLabel } from './label.ts';
+import { planMindmapEdit } from './mindmap-edit.ts';
 import { NO_NOTES, type NoteOperation } from './note-edit.ts';
 import { planRemoval } from './remove.ts';
 import { planSequenceEdit } from './sequence-edit.ts';
@@ -46,6 +47,15 @@ export type GraphOperation =
   /** 矢印のラベルを変える。空なら消す */
   | { readonly kind: 'relabelEdge'; readonly edgeId: string; readonly label: string }
   | { readonly kind: 'moveNode'; readonly nodeId: string; readonly to: Point }
+  /** マインドマップで、`target` の子かとなりに枝を足す。`target` が `null` なら根を足す */
+  | {
+      readonly kind: 'addBranch';
+      readonly target: string | null;
+      readonly place: 'child' | 'sibling';
+      readonly label: string;
+    }
+  /** マインドマップで、枝を下の枝と一緒に `parent` のいちばん下の子にする */
+  | { readonly kind: 'moveBranch'; readonly nodeId: string; readonly parent: string }
   /** すべての位置の指定を消し、自動の配置に戻す */
   | { readonly kind: 'resetPositions' }
   /** ノードにつながる矢印も消す */
@@ -264,6 +274,7 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
   if (graph.state) return planStateEdit(source, graph, graph.state, op);
   if (graph.classes) return planClassEdit(source, graph, graph.classes, op);
   if (graph.er) return planErEdit(source, graph, graph.er, op);
+  if (graph.mindmap) return planMindmapEdit(source, graph, graph.mindmap, op);
   switch (op.kind) {
     case 'renameLabel': {
       const node = graph.nodes.find((n) => n.id === op.nodeId);
@@ -307,6 +318,8 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
     case 'addNote':
     case 'relabelNote':
       return refuse(NO_NOTES);
+    case 'addBranch':
+    case 'moveBranch':
     case 'wrapMessages':
     case 'splitFrame':
     case 'setActivation':

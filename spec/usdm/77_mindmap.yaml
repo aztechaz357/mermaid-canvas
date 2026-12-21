@@ -1,0 +1,61 @@
+group: MIND
+title:
+  en: Mind maps
+  ja: マインドマップ
+summary:
+  en: Edits mind maps (mindmap) on the same screen as flowcharts. Common to the browser and VS Code.
+  ja: マインドマップ（mindmap）を、フローチャートと同じ画面で編集する。ブラウザ版と VS Code に共通。
+requirements:
+  - id: REQ-MIND-01
+    text:
+      en: Mind maps can be edited from both the code and the diagram
+      ja: マインドマップを、コードと図の両方から編集できること
+    reason:
+      en: They are often used to sort out ideas, and branches are easier to arrange in the diagram than by indenting the code
+      ja: 考えを整理するときによく使い、枝の付け替えは、コードの字下げより図のほうがしやすいため
+    description:
+      en: Saving, undo and image export are the same as for flowcharts. Parents and children are written by indentation, so the operations are on branches instead of lines.
+      ja: 保存・元に戻す・画像の書き出しは、フローチャートと同じものを使う。親子は字下げで書くので、線ではなく枝を操作する。
+    status: implemented
+    specs:
+      - id: SPEC-MIND-001
+        text:
+          en: The root and branches are laid out as in Mermaid, the root in the middle and branches on both sides, with their shapes (rectangle, rounded, circle)
+          ja: 根と枝を、本物の Mermaid と同じく根を真ん中に両側へ広げて、形（四角・角丸・丸）と一緒に表示する
+      - id: SPEC-MIND-002
+        text:
+          en: A child can be added under the selected branch, and a sibling next to it. With no node, the root can be added
+          ja: 選んだ枝の下に子を、同じ段にとなりの枝を足せる。何もなければ、根を足せる
+      - id: SPEC-MIND-003
+        text:
+          en: The text of a branch can be changed
+          ja: 枝の文字を変えられる
+      - id: SPEC-MIND-004
+        text:
+          en: A branch can be moved under another branch together with the branches below it, by dropping it on that branch or drawing a line from it. The root cannot be moved, and a branch cannot be moved under itself
+          ja: 枝を、別の枝の上で離すか、その枝から線を引くと、下の枝と一緒にその下へ移せる。根は移せず、自分の下へも移せない
+      - id: SPEC-MIND-005
+        text:
+          en: Deleting a branch also deletes the branches below it. The root cannot be deleted
+          ja: 枝を消すと、下の枝も消える。根は消せない
+      - id: SPEC-MIND-008
+        text:
+          en: The diagram can be exported as an image and checked by drawing it with the real Mermaid
+          ja: 画像に書き出せ、本物の Mermaid で描いて確かめられる
+  - id: REQ-MIND-02
+    text:
+      en: Operating a mind map never breaks the code either
+      ja: マインドマップでも、図の操作で本文を壊さないこと
+    reason:
+      en: Parents are decided by indentation, so a wrong indent moves other branches too
+      ja: 親は字下げで決まるので、字下げを間違えると、ほかの枝まで動いてしまうため
+    status: implemented
+    specs:
+      - id: SPEC-MIND-006
+        text:
+          en: The width and characters of the indentation already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown
+          ja: 書いてある字下げの幅と文字を保つ。書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す
+      - id: SPEC-MIND-007
+        text:
+          en: A notice appears if there is something that cannot be shown yet, such as icons and the cloud, bang and hexagon shapes
+          ja: アイコンや、雲・爆発・六角形の形など、まだ表示できないものがあれば知らせる

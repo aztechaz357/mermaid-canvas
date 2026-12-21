@@ -38,7 +38,7 @@ const HIDDEN: Readonly<Record<SequenceFeature, Text>> = {
   title: text('The title is not shown', '題（title）は出ません'),
 };
 
-// @trace SPEC-VIEW-013 SPEC-STATE-007 SPEC-SEQ-007 SPEC-CLASS-007 SPEC-ER-007
+// @trace SPEC-VIEW-013 SPEC-STATE-007 SPEC-SEQ-007 SPEC-CLASS-007 SPEC-ER-007 SPEC-MIND-007
 /** まだ正確に表示できない要素の説明。 */
 export function unsupportedNotes(graph: FlowGraph): Text[] {
   const notes: Text[] = [];
@@ -52,6 +52,22 @@ export function unsupportedNotes(graph: FlowGraph): Text[] {
         ),
       );
     }
+    return notes;
+  }
+  if (graph.mindmap) {
+    const { icons, classes, markdown } = graph.mindmap.hidden;
+    if (icons > 0) notes.push(text('Icons are not shown', 'アイコンは出ません'));
+    if (classes > 0)
+      notes.push(text('Colors set with ::: are not shown', '::: で付けた色は出ません'));
+    if (markdown > 0)
+      notes.push(text('Markdown text is shown as plain text', 'Markdown の文字は、飾らずに出ます'));
+    if (graph.nodes.some((n) => n.shape === 'other'))
+      notes.push(
+        text(
+          'Cloud, bang and hexagon shapes are shown as a dashed box',
+          '雲・爆発・六角形の形は、点線の四角で出ます',
+        ),
+      );
     return notes;
   }
   if (graph.er) {

@@ -3,14 +3,18 @@ import type { GraphOperation } from '../domain/plan-edit.ts';
 import { isExpectedClassEdit } from './class-edit-check.ts';
 import { isExpectedErEdit } from './er-edit-check.ts';
 import { isExpectedGroupEdit } from './group-edit-check.ts';
+import { isExpectedMindmapEdit } from './mindmap-edit-check.ts';
 import { isExpectedNotes } from './note-check.ts';
 import { isCleanRemoval } from './removal-check.ts';
 import { isExpectedSequenceEdit } from './sequence-edit-check.ts';
 import { isExpectedStateEdit } from './state-edit-check.ts';
 
 /** サブグラフか入れ子の状態についての操作か。 */
-export function isGroupEdit({ sequence, classes, er }: FlowGraph, op: GraphOperation): boolean {
-  if (sequence || classes || er) return false;
+export function isGroupEdit(
+  { sequence, classes, er, mindmap }: FlowGraph,
+  op: GraphOperation,
+): boolean {
+  if (sequence || classes || er || mindmap) return false;
   if (op.kind === 'addNode') return op.parent !== undefined;
   return op.kind === 'wrapNodes' || op.kind === 'removeFrame' || op.kind === 'relabelFrame';
 }
@@ -23,6 +27,7 @@ export function isExpectedEdit(before: FlowGraph, after: FlowGraph, op: GraphOpe
   if (before.classes)
     return isExpectedClassEdit(before, after, op) && isExpectedNotes(before, after, op);
   if (before.er) return isExpectedErEdit(before, after, op);
+  if (before.mindmap) return isExpectedMindmapEdit(before, after, op);
   if (before.state)
     return isExpectedStateEdit(before, after, op) && isExpectedNotes(before, after, op);
   return op.kind === 'remove' && isCleanRemoval(before, after, op);

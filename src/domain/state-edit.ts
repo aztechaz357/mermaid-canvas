@@ -231,6 +231,9 @@ export function planStateEdit(
     case 'moveTask':
     case 'shiftTask':
     case 'resizeTask':
+    case 'setColumns':
+    case 'resizeBlock':
+    case 'moveBlock':
     case 'addBranch':
     case 'moveBranch':
     case 'wrapMessages':

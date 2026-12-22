@@ -25,6 +25,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [CLASS Class diagrams](#class) | 2 | 11 | Implemented |
 | [ER ER diagrams](#er) | 2 | 8 | Implemented |
 | [MIND Mind maps](#mind) | 2 | 8 | Implemented |
+| [BLOCK Block diagrams](#block) | 2 | 8 | Implemented |
 | [GANTT Gantt charts](#gantt) | 2 | 8 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
 | [GROUP Frames of flowcharts and state diagrams](#group) | 2 | 5 | Implemented |
@@ -424,6 +425,34 @@ Edits mind maps (mindmap) on the same screen as flowcharts. Common to the browse
 | Reason |  | Parents are decided by indentation, so a wrong indent moves other branches too |  |
 | Specification | SPEC-MIND-006 | The width and characters of the indentation already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown |  |
 | Specification | SPEC-MIND-007 | A notice appears if there is something that cannot be shown yet, such as icons and the cloud, bang and hexagon shapes |  |
+
+<a id="block"></a>
+
+## BLOCK — Block diagrams
+
+Edit block and block-beta diagrams in the browser and in VS Code.
+
+### REQ-BLOCK-01 Users can edit a block diagram in the code and on the canvas
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-BLOCK-01** | **Users can edit a block diagram in the code and on the canvas** | ✅ Implemented |
+| Reason |  | Users need to see how boxes line up as they change the grid |  |
+| Specification | SPEC-BLOCK-001 | Each grid lays out boxes and nested blocks in source order using columns, column spans and space counts |  |
+| Specification | SPEC-BLOCK-002 | Rectangles, rounded rectangles, diamonds, circles, cylinders and labeled solid or dotted links are shown |  |
+| Specification | SPEC-BLOCK-003 | Users can add and connect boxes, edit box and link labels and frame titles, and delete boxes and links |  |
+| Specification | SPEC-BLOCK-004 | Users can swap a box with a neighbor or space and change its width in columns |  |
+| Specification | SPEC-BLOCK-005 | Users can change the column count of the outer grid and each nested grid independently |  |
+| Specification | SPEC-BLOCK-008 | Users can export the diagram to SVG and PNG and preview it in Mermaid |  |
+
+### REQ-BLOCK-02 Canvas edits preserve unrelated code and report limitations
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-BLOCK-02** | **Canvas edits preserve unrelated code and report limitations** | ✅ Implemented |
+| Reason |  | A box can be mentioned in several places and share a line with other boxes |  |
+| Specification | SPEC-BLOCK-006 | Only affected ranges change. The editor parses the result again and explains any refusal without modifying the source |  |
+| Specification | SPEC-BLOCK-007 | The editor reports unsupported shapes, links, colors and Markdown formatting |  |
 
 <a id="gantt"></a>
 

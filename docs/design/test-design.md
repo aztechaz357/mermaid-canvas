@@ -82,6 +82,12 @@ A failure shows the smallest example that causes it. That example is also kept a
 
 Refusing an operation that cannot be rewritten safely is also part of the specification. The tests check not only what can be written but also that the operation is refused and that the code does not change then (ST-RENAME-07, ST-EDGE-05, ST-DELETE-07).
 
+### 4.4 Block diagrams
+
+`IT-BLOCKREAD` compares positions and frame boundaries for spans, spaces and nested boxes under both headers. `IT-BLOCKEDIT` checks the exact edited source and the diagram obtained by parsing it again. A deliberately unrelated change checks that the comparison rejects it.
+
+`ST-BLOCK-01` through `ST-BLOCK-05` exercise Chrome and check positions after changing columns, connections, a refused deletion, undo, SVG text, the PNG signature and the preview image.
+
 ## 5. Pass criteria
 
 - `just all` and `just e2e-vscode` pass in full. CI runs the same commands.

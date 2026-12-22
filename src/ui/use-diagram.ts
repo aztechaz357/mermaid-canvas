@@ -156,6 +156,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
         !graph.classes &&
         !graph.er &&
         !graph.mindmap &&
+        !graph.block &&
         !graph.gantt;
       if (!result.ok || (op.kind !== 'remove' && isFlowchart && !isGroupEdit(graph, op))) {
         return result;
@@ -342,6 +343,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onEditLabel,
       onAdd,
       onAddNote,
+      onBlock: run,
       onAddBranch,
       onAddTask,
       onMoveTask,

@@ -1,5 +1,6 @@
 import { type LayoutModelNode, type LayoutNode, layered } from '@mermaid-js/core/layout';
 import { tree } from '@mermaid-js/core/layout/tree';
+import { layoutBlocks } from '../application/block-layout.ts';
 import { centerOf, edgeInset } from '../application/geometry.ts';
 import type {
   Box,
@@ -88,6 +89,7 @@ function reachShape(points: Point[], end: 0 | -1, box: Box, shape: NodeShape): v
 /** Mermaid が標準で使う配置の計算を、そのまま使う。 */
 export const mermaidLayout: LayoutEngine = {
   layout(graph, sizes) {
+    if (graph.block) return layoutBlocks(graph, graph.block, sizes);
     const sideways = graph.direction === 'LR' || graph.direction === 'RL';
     const parents = new Map(graph.frames.flatMap((f) => f.nodeIds.map((id) => [id, f.id])));
     const known = new Set([...graph.nodes, ...graph.frames].map(({ id }) => id));

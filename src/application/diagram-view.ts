@@ -41,6 +41,8 @@ const HIDDEN: Readonly<Record<SequenceFeature, Text>> = {
 // @trace SPEC-VIEW-013 SPEC-STATE-007 SPEC-SEQ-007 SPEC-CLASS-007 SPEC-ER-007 SPEC-MIND-007 SPEC-GANTT-007
 /** まだ正確に表示できない要素の説明。 */
 export function unsupportedNotes(graph: FlowGraph): Text[] {
+  // @trace SPEC-BLOCK-007
+  if (graph.block) return [...graph.block.hidden];
   const notes: Text[] = [];
   if (graph.sequence) {
     notes.push(...graph.sequence.hidden.map((feature) => HIDDEN[feature]));

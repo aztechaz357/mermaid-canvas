@@ -470,6 +470,14 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - A new task is written with its own ID and start date (`name :N1, 2024-01-04, 1d`). IDs such as `task2` that Mermaid gives by order would shift if a task without an ID were added.
 - Reordering and deleting can also shift those IDs. The check follows every reference to the task it pointed to before, and refuses the rewrite if one has changed.
 
+### 6.26 Block diagrams
+
+`adapters/block-parser.ts` reads both headers with `@mermaid-js/diagram-block/language`. It gets boxes, links, frames and grid order from the model and source ranges for spans, columns, labels and references from the syntax tree. The first occurrence of each ID determines its position.
+
+`application/block-layout.ts` measures grids from the inside out, then allocates space from the outside in. A space advances the cell count. Image export shares layout and link routing with the canvas. Preview uses Mermaid's block plugin.
+
+`domain/block-edit.ts` selects the source ranges to edit. For example, deleting a link keeps boxes first declared at its ends. `application/block-edit-check.ts` compares the expected grids, shapes, labels, links and styles with the result of parsing the proposed edit. Only matching changes reach the document.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

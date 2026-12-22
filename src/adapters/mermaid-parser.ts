@@ -1,3 +1,4 @@
+import { detectBlock } from '@mermaid-js/diagram-block/language';
 import { detectClass } from '@mermaid-js/diagram-class/language';
 import { detectEr } from '@mermaid-js/diagram-er/language';
 import {
@@ -29,6 +30,7 @@ import type {
 } from '../domain/graph.ts';
 import { newNodeId } from '../domain/plan-edit.ts';
 import { text } from '../domain/text.ts';
+import { parseBlockDiagram } from './block-parser.ts';
 import { parseClassDiagram } from './class-parser.ts';
 import { parseErDiagram } from './er-parser.ts';
 import { parseGanttDiagram } from './gantt-parser.ts';
@@ -361,6 +363,7 @@ function parserFor(source: string) {
   if (detectEr(source)) return parseErDiagram;
   if (detectMindmap(source)) return parseMindmapDiagram;
   if (detectGantt(source)) return parseGanttDiagram;
+  if (detectBlock(source)) return parseBlockDiagram;
   return detectState(source) ? parseStateDiagram : parseFlow;
 }
 
@@ -372,6 +375,7 @@ export function supportsDiagram(source: string): boolean {
     detectEr,
     detectMindmap,
     detectGantt,
+    detectBlock,
     detectState,
     detectFlowchart,
   ];

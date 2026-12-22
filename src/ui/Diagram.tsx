@@ -58,6 +58,7 @@ import { ARROW_HEAD, endMarks, lineStyle, middleOf, routePath } from '../applica
 import { captionText, rectColor, tabPath } from '../application/sequence-frame-shape.ts';
 import { NUMBER_RADIUS, numberFont } from '../application/sequence-number.ts';
 import { LINE_HEIGHT, textLines } from '../application/text-lines.ts';
+import type { BlockOperation } from '../domain/block-edit.ts';
 import { type RelationType, relationOf, reversed } from '../domain/class-edit.ts';
 import {
   type Classifier,
@@ -745,7 +746,7 @@ function toFlow(
   )[] = [...ganttNodes(graph, layout, held), ...frames, ...shapes, ...notes];
   for (const { id, title: written, place } of graph.frames) {
     const box = layout.frames.get(id);
-    if (!box || !place) continue;
+    if (!box || (!place && !graph.block)) continue;
     const { x, y, width, height } = box.title
       ? { ...box.title, x: box.title.x - 8, y: box.title.y - 3 }
       : { x: box.x, y: box.y, width: 80, height: 18 };
@@ -851,6 +852,7 @@ type Props = {
   readonly onResizeTask: (nodeId: string, end: number) => void;
   /** 選んだノードを枠で囲み、枠の ID を返す。囲めなければ `null` */
   readonly onGroup: (nodeIds: readonly string[]) => string | null;
+  readonly onBlock: (op: BlockOperation) => void;
   readonly onConnect: (from: string, to: string) => void;
   readonly onMove: (nodeId: string, to: Point) => void;
   readonly onResetPositions: () => void;
@@ -929,6 +931,7 @@ function Canvas({
   onShiftTask,
   onResizeTask,
   onGroup,
+  onBlock,
   onConnect,
   onMove,
   onResetPositions,
@@ -1103,6 +1106,7 @@ function Canvas({
     !graph.classes &&
     !graph.er &&
     !graph.mindmap &&
+    !graph.block &&
     !graph.gantt &&
     selection.every((t) => t.kind === 'node')
       ? selection.map((t) => t.id)
@@ -1207,6 +1211,16 @@ function Canvas({
     if (id) setChosen([{ kind: 'node', id }]);
   };
 
+  // @trace SPEC-BLOCK-004 SPEC-BLOCK-005
+  const selectedBlock = only?.kind === 'node' || onlyGroup ? only?.id : undefined;
+  const containing = graph.block?.grids.find((g) => g.cells.some((c) => c.id === selectedBlock));
+  const cell = containing?.cells.find((c) => c.id === selectedBlock);
+  const grid = containing ?? graph.block?.grids[0];
+  const columns =
+    grid && grid.columns > 0
+      ? grid.columns
+      : Math.max(1, grid?.cells.reduce((n, c) => n + c.span, 0) ?? 1);
+
   const addable =
     graph.mindmap || gantt
       ? []
@@ -1242,6 +1256,7 @@ function Canvas({
         edges={shown.edges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
+        nodesDraggable={!graph.block}
         nodeExtent={NODE_EXTENT}
         // しきい値を使うと、超えるまでに動かした分だけ、つかんだ場所からずれる
         nodeDragThreshold={0}
@@ -1302,6 +1317,73 @@ function Canvas({
               {onlyGroup && say(text(' (inside)', '（枠の中）'))}
             </button>
           ))}
+          {grid && (
+            <>
+              <button
+                type="button"
+                aria-label={say(text('Fewer columns', '列を減らす'))}
+                disabled={columns <= 1}
+                onClick={() =>
+                  onBlock({ kind: 'setColumns', parent: grid.parent, columns: columns - 1 })
+                }
+              >
+                −
+              </button>
+              <span>
+                {say(text('Columns', '列数'))}{' '}
+                {grid.columns > 0 ? columns : say(text('Auto', '自動'))}
+              </span>
+              <button
+                type="button"
+                aria-label={say(text('More columns', '列を増やす'))}
+                onClick={() =>
+                  onBlock({ kind: 'setColumns', parent: grid.parent, columns: columns + 1 })
+                }
+              >
+                +
+              </button>
+            </>
+          )}
+          {cell && containing && (
+            <>
+              <button
+                type="button"
+                onClick={() => onBlock({ kind: 'moveBlock', nodeId: cell.id, by: -1 })}
+                disabled={containing.cells[0] === cell}
+              >
+                {say(text('Earlier', '前へ'))}
+              </button>
+              <button
+                type="button"
+                onClick={() => onBlock({ kind: 'moveBlock', nodeId: cell.id, by: 1 })}
+                disabled={containing.cells.at(-1) === cell}
+              >
+                {say(text('Later', '後ろへ'))}
+              </button>
+              <button
+                type="button"
+                aria-label={say(text('Decrease width', '幅を狭くする'))}
+                disabled={cell.span <= 1}
+                onClick={() =>
+                  onBlock({ kind: 'resizeBlock', nodeId: cell.id, width: cell.span - 1 })
+                }
+              >
+                −
+              </button>
+              <span>
+                {say(text('Width', '幅'))} {cell.span}
+              </span>
+              <button
+                type="button"
+                aria-label={say(text('Increase width', '幅を広くする'))}
+                onClick={() =>
+                  onBlock({ kind: 'resizeBlock', nodeId: cell.id, width: cell.span + 1 })
+                }
+              >
+                +
+              </button>
+            </>
+          )}
           {graph.mindmap && graph.nodes.length === 0 && (
             <button type="button" onClick={() => addBranch(null, 'child')}>
               {say(text('+ Root', '+ 根'))}
@@ -1575,7 +1657,7 @@ function Canvas({
               {say(text('Reset layout', '自動配置に戻す'))}
             </button>
           )}
-          {selection.length > 0 && (
+          {selection.length > 0 && !(onlyGroup && graph.block) && (
             <button type="button" onClick={removeSelection} title="Delete">
               {say(
                 !onlyFrame && !onlyGroup

@@ -649,3 +649,21 @@ after で決めた始まりは、引いても動かさず、理由を出す: A s
 見出しだけの本文に、はじめのタスクを足す: Adds the first task to code with only the header
 SVG と PNG に書き出す: Exports to SVG and PNG
 本物の Mermaid で描いて確かめる: Checks by drawing with the real Mermaid
+ブロック図で文字と幅を変えて保存し、コメントと改行を保つ: Saves label and span changes to a block diagram while preserving comments and line endings
+ブロック図を読む: Reading block diagrams
+自分への線と隣の箱を飛び越す線の文字を箱の外に置く: Places labels for loops and links across intervening boxes outside the boxes
+引用符と改行のある文字を読み戻し、ほかの行には触れない: Reads back quotes and line breaks in a label while preserving unrelated lines
+線の種類と文字を読み、色や未対応の形を知らせる: Reads link types and labels and reports colors and unsupported shapes
+列数・幅・空きに合わせて、入れ子の箱と線を並べる: Places nested boxes and links using columns, spans and spaces
+ブロック図を書き換える: Editing block diagrams
+点線の文字を付け外ししても、矢印の有無が変わらない: Adding or removing a dotted link label preserves its arrowhead setting
+枠の題を変えても、幅・中の文字・コメントを保つ: Changing a frame title preserves its span, contents and comments
+箱を消しても、別の箱の色の指定は残る: Removing one box preserves the color of another
+箱を内外に足し、つなぎ、線の文字を付け外しする: Adds boxes inside and outside a frame, connects them and adds and removes link labels
+削除した箱につながる線だけを消し、線だけの削除もできる: Removes only incident links when deleting a box and allows deleting a link alone
+空きとの入れ替え、列数と幅の追加で、改行とコメントを保つ: Swapping with a space and adding columns and spans preserves line endings and comments
+危険な書き換えは理由を返し、読み直して意図しない変更を検出する: Explains unsafe edits and detects unintended changes when parsing again
+文字・幅・順番・列数の指定だけを変える: Changes only the requested label, width, order or column count
+箱の順番と幅、外側と内側の列数を変える: Changes box order and width and the outer and inner column counts
+線の文字を変え、箱を足してつなぎ、消す: Edits a link label and adds, connects and deletes a box
+枠の題を変え、中に箱を足して元に戻す: Changes a frame title, adds a box inside and undoes the addition

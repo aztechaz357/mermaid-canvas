@@ -395,6 +395,17 @@ main .react-flow {
   cursor: pointer;
 }
 
+.toolbar > span {
+  align-self: center;
+  background: #fff;
+  padding: 4px;
+}
+
+.toolbar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .toolbar button:hover {
   border-color: #4a5bb0;
 }

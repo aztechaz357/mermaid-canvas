@@ -110,7 +110,7 @@
 | **SPEC-VSC-002** | 別のファイルやタブを選んだときも、コードは左、図は右の列に出す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-003** | 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-004** | コードを変えると、図に反映する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
+| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 4 | ✅ 実装済 |
 | **SPEC-VSC-006** | 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-007** | 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-008** | 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | UT 1 | ✅ 実装済 |
@@ -195,6 +195,19 @@
 | **SPEC-MIND-008** | 画像に書き出せ、本物の Mermaid で描いて確かめられる | [REQ-MIND-01](requirements-spec.ja.md#mind) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-MIND-006** | 書いてある字下げの幅と文字を保つ。書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-MIND-02](requirements-spec.ja.md#mind) | 機能 | IT 5、ST 1 | ✅ 実装済 |
 | **SPEC-MIND-007** | アイコンや、雲・爆発・六角形の形など、まだ表示できないものがあれば知らせる | [REQ-MIND-02](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+
+## BLOCK — ブロック図
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-BLOCK-001** | 列数・箱の幅・空き（space）の数に従い、箱と入れ子のブロックを記述順に並べる | [REQ-BLOCK-01](requirements-spec.ja.md#block) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-BLOCK-002** | 四角・角丸・ひし形・丸・円柱と、実線・点線の矢印や線とその文字を表示する | [REQ-BLOCK-01](requirements-spec.ja.md#block) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-BLOCK-003** | 箱を足してつなぎ、箱と線の文字や枠の題を変え、箱や線を消せる | [REQ-BLOCK-01](requirements-spec.ja.md#block) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-BLOCK-004** | 箱を隣の箱や空きと入れ替え、幅を列単位で変更できる | [REQ-BLOCK-01](requirements-spec.ja.md#block) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-BLOCK-005** | 外側と入れ子の列数を個別に変更できる | [REQ-BLOCK-01](requirements-spec.ja.md#block) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-BLOCK-008** | SVG と PNG に書き出し、本物の Mermaid で描いて確かめられる | [REQ-BLOCK-01](requirements-spec.ja.md#block) | 機能 | ST 2 | ✅ 実装済 |
+| **SPEC-BLOCK-006** | 操作した箇所だけを書き換えて読み直す。安全に変更できない場合は本文を保ち、理由を示す | [REQ-BLOCK-02](requirements-spec.ja.md#block) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-BLOCK-007** | 未対応の形・線・色・Markdown の装飾があれば知らせる | [REQ-BLOCK-02](requirements-spec.ja.md#block) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 
 ## GANTT — ガントチャート
 

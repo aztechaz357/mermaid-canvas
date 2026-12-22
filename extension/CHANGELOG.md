@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.15.0
+
+- Added `block` and `block-beta` diagrams. Add, connect, reorder and delete boxes, edit labels, widths and column counts, export SVG and PNG images and preview the diagram in Mermaid.
+
 ## 0.14.0
 
 - Gantt charts (`gantt`) can be edited from the diagram: drag a bar to change its start, drag its right edge to change its length, and add, rename, reorder and delete tasks. Tasks written with `after` follow the task before them. Dates keep the format in the code

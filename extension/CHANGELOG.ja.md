@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.15.0
+
+- ブロック図（`block`、`block-beta`）に対応。箱の追加・接続・並べ替え・削除、文字・幅・列数の変更、SVG・PNG の書き出しと Mermaid での確認ができる
+
 ## 0.14.0
 
 - ガントチャート（`gantt`）を、図から編集できるようにした。棒を引くと始まりが、右の端を引くと長さが変わり、タスクを足す・名前を変える・並べ替える・消すこともできる。`after` で書いたタスクは、前のタスクについて動く。日付は、コードにある書式のまま書く

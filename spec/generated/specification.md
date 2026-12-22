@@ -110,7 +110,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-VSC-002** | When another file or tab is selected, its code is on the left and its diagram on the right | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-003** | There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-004** | Changes to the code appear in the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
-| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
+| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 4 | ✅ Implemented |
 | **SPEC-VSC-006** | Diagram operations can also be undone and redone one at a time from the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-007** | Ctrl+S while typing text in the diagram saves that text too | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-008** | When a diagram operation crosses with a change to the code, it is refused instead of being written at an outdated position, and the diagram returns to the current code | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | UT 1 | ✅ Implemented |
@@ -195,6 +195,19 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-MIND-008** | The diagram can be exported as an image and checked by drawing it with the real Mermaid | [REQ-MIND-01](requirements-spec.md#mind) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-MIND-006** | The width and characters of the indentation already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown | [REQ-MIND-02](requirements-spec.md#mind) | Functional | IT 5, ST 1 | ✅ Implemented |
 | **SPEC-MIND-007** | A notice appears if there is something that cannot be shown yet, such as icons and the cloud, bang and hexagon shapes | [REQ-MIND-02](requirements-spec.md#mind) | Functional | IT 1, ST 1 | ✅ Implemented |
+
+## BLOCK — Block diagrams
+
+| Specification | Content | Requirement | Kind | Verified by | Status |
+|---|---|---|---|---|---|
+| **SPEC-BLOCK-001** | Each grid lays out boxes and nested blocks in source order using columns, column spans and space counts | [REQ-BLOCK-01](requirements-spec.md#block) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-BLOCK-002** | Rectangles, rounded rectangles, diamonds, circles, cylinders and labeled solid or dotted links are shown | [REQ-BLOCK-01](requirements-spec.md#block) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-BLOCK-003** | Users can add and connect boxes, edit box and link labels and frame titles, and delete boxes and links | [REQ-BLOCK-01](requirements-spec.md#block) | Functional | IT 1, ST 3 | ✅ Implemented |
+| **SPEC-BLOCK-004** | Users can swap a box with a neighbor or space and change its width in columns | [REQ-BLOCK-01](requirements-spec.md#block) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-BLOCK-005** | Users can change the column count of the outer grid and each nested grid independently | [REQ-BLOCK-01](requirements-spec.md#block) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-BLOCK-008** | Users can export the diagram to SVG and PNG and preview it in Mermaid | [REQ-BLOCK-01](requirements-spec.md#block) | Functional | ST 2 | ✅ Implemented |
+| **SPEC-BLOCK-006** | Only affected ranges change. The editor parses the result again and explains any refusal without modifying the source | [REQ-BLOCK-02](requirements-spec.md#block) | Functional | IT 1, ST 3 | ✅ Implemented |
+| **SPEC-BLOCK-007** | The editor reports unsupported shapes, links, colors and Markdown formatting | [REQ-BLOCK-02](requirements-spec.md#block) | Functional | IT 1, ST 1 | ✅ Implemented |
 
 ## GANTT — Gantt charts
 

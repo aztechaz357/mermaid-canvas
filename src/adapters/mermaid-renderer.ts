@@ -12,6 +12,7 @@ async function load() {
     { er },
     { mindmap },
     { gantt },
+    { block },
   ] = await Promise.all([
     import('@mermaid-js/mermaid-base'),
     import('@mermaid-js/diagram-flowchart'),
@@ -21,9 +22,20 @@ async function load() {
     import('@mermaid-js/diagram-er'),
     import('@mermaid-js/diagram-mindmap'),
     import('@mermaid-js/diagram-gantt'),
+    import('@mermaid-js/diagram-block'),
   ]);
   const mermaid = createMermaid();
-  await mermaid.registerPlugins([flowchart, sequence, state, classDiagram, er, mindmap, gantt]);
+  // @trace SPEC-BLOCK-008
+  await mermaid.registerPlugins([
+    flowchart,
+    sequence,
+    state,
+    classDiagram,
+    er,
+    mindmap,
+    gantt,
+    block,
+  ]);
   return mermaid;
 }
 

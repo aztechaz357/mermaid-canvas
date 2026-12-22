@@ -110,7 +110,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-VSC-002** | When another file or tab is selected, its code is on the left and its diagram on the right | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-003** | There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-004** | Changes to the code appear in the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
-| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 4 | ✅ Implemented |
+| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 5 | ✅ Implemented |
 | **SPEC-VSC-006** | Diagram operations can also be undone and redone one at a time from the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-007** | Ctrl+S while typing text in the diagram saves that text too | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-008** | When a diagram operation crosses with a change to the code, it is refused instead of being written at an outdated position, and the diagram returns to the current code | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | UT 1 | ✅ Implemented |
@@ -241,6 +241,19 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-GROUP-003** | Only the frame can be removed. What is inside stays | [REQ-GROUP-01](requirements-spec.md#group) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-GROUP-004** | The title of a frame can be changed in the diagram | [REQ-GROUP-01](requirements-spec.md#group) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-GROUP-005** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-GROUP-02](requirements-spec.md#group) | Functional | IT 1, ST 1 | ✅ Implemented |
+
+## JOURNEY — User journeys
+
+| Specification | Content | Requirement | Kind | Verified by | Status |
+|---|---|---|---|---|---|
+| **SPEC-JOURNEY-001** | The canvas shows the title, sections, tasks, scores and participants in source order | [REQ-JOURNEY-01](requirements-spec.md#journey) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-JOURNEY-002** | Each section has its own band and higher scores place the face higher | [REQ-JOURNEY-01](requirements-spec.md#journey) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-JOURNEY-003** | Users can add tasks with an initial score of 3, rename, reorder and delete them | [REQ-JOURNEY-01](requirements-spec.md#journey) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-JOURNEY-004** | Users can select an integer score from 0 to 5 for a task | [REQ-JOURNEY-01](requirements-spec.md#journey) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-JOURNEY-005** | Users can edit comma-separated names and clear the field to remove all participants | [REQ-JOURNEY-01](requirements-spec.md#journey) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-JOURNEY-006** | An edit preserves the rest of the source including comments and line endings. Unsafe edits leave the source intact and explain why | [REQ-JOURNEY-01](requirements-spec.md#journey) | Functional | IT 1, ST 3 | ✅ Implemented |
+| **SPEC-JOURNEY-007** | The editor reports invalid scores, ambiguous fields and accessibility descriptions omitted from the canvas | [REQ-JOURNEY-01](requirements-spec.md#journey) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-JOURNEY-008** | Users can export SVG and PNG images and preview the source in Mermaid | [REQ-JOURNEY-01](requirements-spec.md#journey) | Functional | IT 1, ST 2 | ✅ Implemented |
 
 ## NOTE — Notes
 

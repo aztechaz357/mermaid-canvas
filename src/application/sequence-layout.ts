@@ -1,6 +1,7 @@
 import { barsIn } from '../domain/activation.ts';
 import type { FlowEdge, FlowGraph, Note, SequenceStatement } from '../domain/graph.ts';
 import { layoutGantt } from './gantt-layout.ts';
+import { layoutJourney } from './journey-layout.ts';
 import type {
   Box,
   EdgeRoute,
@@ -319,6 +320,7 @@ export function layoutDiagram(
   graph: FlowGraph,
   sizes: GraphSizes,
 ): GraphLayout {
+  if (graph.journey) return layoutJourney(graph.journey, sizes);
   if (graph.gantt) return layoutGantt(graph, graph.gantt, sizes);
   return graph.sequence ? layoutSequence(graph, sizes) : engine.layout(graph, sizes);
 }

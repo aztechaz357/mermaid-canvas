@@ -122,6 +122,15 @@ export function measureGraph(graph: FlowGraph): GraphSizes {
       }),
     ),
     notes: new Map((graph.notes ?? []).map((n) => [n.id, noteSize(graph, n)])),
+    ...(graph.journey
+      ? {
+          journeyText: new Map([
+            ...graph.journey.rows.map((r) => [r.title, textSize(r.title)] as const),
+            ...graph.journey.tasks.flatMap((t) => t.actors.map((a) => [a, textSize(a)] as const)),
+            [graph.journey.title, textSize(graph.journey.title, '18px')] as const,
+          ]),
+        }
+      : {}),
     ...(graph.gantt
       ? {
           sectionWidth: Math.max(

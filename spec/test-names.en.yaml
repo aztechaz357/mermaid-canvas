@@ -667,3 +667,23 @@ SVG と PNG に書き出す: Exports to SVG and PNG
 箱の順番と幅、外側と内側の列数を変える: Changes box order and width and the outer and inner column counts
 線の文字を変え、箱を足してつなぎ、消す: Edits a link label and adds, connects and deletes a box
 枠の題を変え、中に箱を足して元に戻す: Changes a frame title, adds a box inside and undoes the addition
+
+# User journeys
+ユーザージャーニーを読む: Read a user journey
+点数の範囲外・余分な欄・読み上げ用の説明を知らせる: Reports scores outside the range, extra fields and accessibility descriptions
+題・場面・作業・点数・関わる人を順に読む: Reads the title, sections, tasks, scores and participants in order
+ユーザージャーニーの配置と画像: User journey layout and export
+点数が高いほど顔を上に置き、同名の場面を分けて SVG に書き出す: Places higher scores higher, separates sections with the same name and exports SVG
+ユーザージャーニーを書き換える: Edit a user journey
+見出しだけの本文や選んだ作業の後ろに点数 3 の作業を足す: Adds a task with a score of 3 after the header or the selected task
+同名の作業を入れ替え、場面の境を越えて動かせる: Swaps tasks with the same name and moves a task between sections
+複数の作業を消しても CRLF とコメントを残す: Preserves CRLF and comments when deleting multiple tasks
+名前に含むカンマを別の人と取り違えない: Preserves a comma within a name without splitting it into two people
+人の欄を足し、空にすると区切りごと外す: Adds the participants field and removes its separator when cleared
+余白と区切りを保ち、名前に含む記号を読み戻せる: Preserves whitespace and separators and reads back special characters in names
+危険な変更は理由を返し、ほかの場面の変化を検出する: Explains unsafe edits and detects changes to other sections
+選んだ作業の名前・点数・関わる人だけを変える: Changes only the selected task name, score or participants
+題と場面を表示し、点数と関わる人を変える: Shows the title and sections and edits a score and participants
+作業を足し、名前を変え、動かし、消して元に戻す: Adds, renames, moves and deletes a task and undoes the deletion
+表示できない欄を知らせ、変更を断って本文を保つ: Reports hidden fields and declines an edit while preserving the source
+ユーザージャーニーで名前と点数を変え、改行とコメントを保って保存する: Edits a user journey task name and score and saves with line endings and comments intact

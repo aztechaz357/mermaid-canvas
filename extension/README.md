@@ -2,7 +2,7 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/README.ja.md)
 
-Edit Mermaid flowcharts, state diagrams, sequence diagrams, class diagrams, ER diagrams, mind maps, Gantt charts and block diagrams in the code and in the diagram at the same time.
+Edit Mermaid flowcharts, state diagrams, sequence diagrams, class diagrams, ER diagrams, mind maps, Gantt charts, block diagrams and user journeys in the code and in the diagram at the same time.
 
 ![Typing a line of code adds a box to the diagram. Renaming a box and drawing a line in the diagram update the code](https://raw.githubusercontent.com/aztechaz357/mermaid-canvas/main/docs/images/guide.gif)
 
@@ -25,6 +25,7 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 | Edit a mind map | Select a branch and click **+ Child** or **+ Sibling** (**+ Root** in an empty mind map). Drop a branch on another branch to move it there with the branches below it |
 | Edit a Gantt chart | Click **+ Task**. Drag a bar to change its start and its right edge to change its length. Select a task and click **Move up** or **Move down** to reorder |
 | Edit a block diagram | Select a box and click **Earlier** or **Later**. Use − and + by **Width** or **Columns**. Select a box in a nested grid to change its column count |
+| Edit a user journey | Click **Add task**. Select a task to move it left or right, choose a score from 0 to 5 or click **Actors** to edit comma-separated names |
 | Connect nodes | Drag from the dot on the edge of a node and drop on another node |
 | Change the text | Double-click a node or an arrow |
 | Move a node | Drag it. The position is saved in the code. In state, class and ER diagrams nodes cannot be moved |
@@ -39,7 +40,7 @@ Errors are underlined in the code and listed in **Problems**, even when the diag
 
 Buttons and messages follow the display language of VS Code: Japanese when it is Japanese, English otherwise.
 
-Flowcharts, state diagrams, sequence diagrams, class diagrams, ER diagrams, mind maps, Gantt charts and block diagrams are supported, and data flow diagrams can be drawn as flowcharts. See the [full list](https://github.com/aztechaz357/mermaid-canvas/blob/main/README.md#supported-diagrams).
+Flowcharts, state diagrams, sequence diagrams, class diagrams, ER diagrams, mind maps, Gantt charts, block diagrams and user journeys are supported, and data flow diagrams can be drawn as flowcharts. See the [full list](https://github.com/aztechaz357/mermaid-canvas/blob/main/README.md#supported-diagrams).
 
 ## Privacy and licenses
 

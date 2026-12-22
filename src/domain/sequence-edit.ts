@@ -384,6 +384,8 @@ export function planSequenceEdit(
     case 'moveTask':
     case 'shiftTask':
     case 'resizeTask':
+    case 'setJourneyScore':
+    case 'setJourneyActors':
     case 'setColumns':
     case 'resizeBlock':
     case 'moveBlock':

@@ -12,6 +12,7 @@ export type LabelTarget = {
     | 'frame'
     | 'note'
     | 'member'
+    | 'actors'
     | 'annotation'
     | 'typeParameter'
     | 'startText'

@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.16.0
+
+- Added user journeys (`journey`). Add, rename, reorder and delete tasks, change scores and participants, export SVG or PNG images and preview the source in Mermaid.
+
 ## 0.15.0
 
 - Added `block` and `block-beta` diagrams. Add, connect, reorder and delete boxes, edit labels, widths and column counts, export SVG and PNG images and preview the diagram in Mermaid.

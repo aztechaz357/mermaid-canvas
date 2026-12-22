@@ -14,6 +14,7 @@ import type {
   Relation,
 } from './graph.ts';
 import { addInside, planGroupEdit } from './group-edit.ts';
+import { planJourneyEdit } from './journey-edit.ts';
 import { BRACKETS, encodeLabel, normalizeLabel } from './label.ts';
 import { planMindmapEdit } from './mindmap-edit.ts';
 import { NO_NOTES, type NoteOperation } from './note-edit.ts';
@@ -27,6 +28,8 @@ import { type TextEdit, wholeLine } from './text-edit.ts';
 /** GUI での 1 回の操作。 */
 export type GraphOperation =
   | BlockOperation
+  | { readonly kind: 'setJourneyScore'; readonly nodeId: string; readonly score: number }
+  | { readonly kind: 'setJourneyActors'; readonly nodeId: string; readonly actors: string }
   | FrameOperation
   | NoteOperation
   | { readonly kind: 'renameLabel'; readonly nodeId: string; readonly label: string }
@@ -59,7 +62,7 @@ export type GraphOperation =
     }
   /** マインドマップで、枝を下の枝と一緒に `parent` のいちばん下の子にする */
   | { readonly kind: 'moveBranch'; readonly nodeId: string; readonly parent: string }
-  /** ガントチャートで、`after` の次にタスクを足す。`null` なら最後に足す */
+  /** ガントチャートとユーザージャーニーで、指定した作業の次に足す。null なら最後 */
   | {
       readonly kind: 'addTask';
       readonly after: string | null;
@@ -67,7 +70,7 @@ export type GraphOperation =
       readonly nodeId: string;
       readonly label: string;
     }
-  /** ガントチャートで、タスクを 1 つ上（-1）か下（1）の行へ動かす */
+  /** 作業を 1 つ前（-1）か後（1）の行へ動かす */
   | { readonly kind: 'moveTask'; readonly nodeId: string; readonly by: -1 | 1 }
   /** ガントチャートで、長さを保って始まりを変える */
   | { readonly kind: 'shiftTask'; readonly nodeId: string; readonly start: number }
@@ -279,6 +282,7 @@ function resetPositions(source: string, graph: FlowGraph): EditPlan {
  * 安全に書き換えられないときは、推測せずに理由を返す。
  */
 export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): EditPlan {
+  if (graph.journey) return planJourneyEdit(source, graph, graph.journey, op);
   if (graph.block) return planBlockEdit(source, graph, graph.block, op);
   if (graph.sequence) return planSequenceEdit(source, graph, graph.sequence, op);
   if (graph.state) return planStateEdit(source, graph, graph.state, op);
@@ -329,6 +333,11 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
     case 'addNote':
     case 'relabelNote':
       return refuse(NO_NOTES);
+    case 'setJourneyScore':
+    case 'setJourneyActors':
+      return refuse(
+        text('This operation is for user journeys', 'ユーザージャーニーで使う操作です'),
+      );
     case 'setColumns':
     case 'resizeBlock':
     case 'moveBlock':

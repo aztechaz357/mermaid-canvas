@@ -12,6 +12,7 @@ import {
   TODAY,
 } from './gantt-shape.ts';
 import { ACTOR_HEIGHT, actorPath, centerOf, cylinderPath } from './geometry.ts';
+import { drawCard, drawJourney, type JourneyDrawing } from './journey-layout.ts';
 import type {
   Box,
   EdgeRoute,
@@ -76,6 +77,15 @@ function writeText(label: string, center: Point, fontSize: number): string {
   );
   return `<text font-size="${fontSize}" xml:space="preserve">${lines.join('')}</text>`;
 }
+
+const journeySvg: JourneyDrawing<string> = {
+  rect: ({ x, y, width, height }, fill, stroke) =>
+    `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="6" fill="${fill}" stroke="${stroke}"/>`,
+  circle: (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`,
+  path: (d, stroke, dash) =>
+    `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="1.5"${dash ? ' stroke-dasharray="4 4"' : ''}/>`,
+  text: (label, at, size, fill) => `<g fill="${fill}">${writeText(label, at, size)}</g>`,
+};
 
 function writeShape({ x, y, width, height }: Box, shape: FlowNode['shape']): string {
   if (shape === 'diamond') {
@@ -301,11 +311,16 @@ function writeNote(note: NoteBox, look: NoteLook): string {
   return `${line}${box}<text ${style}>${spans.join('')}</text>`;
 }
 
-// @trace SPEC-EXPORT-001 SPEC-CLASS-008 SPEC-NOTE-006 SPEC-ER-008 SPEC-MIND-008 SPEC-GANTT-008
+// @trace SPEC-EXPORT-001 SPEC-CLASS-008 SPEC-NOTE-006 SPEC-ER-008 SPEC-MIND-008 SPEC-GANTT-008 SPEC-JOURNEY-008
 /** 画面と同じ配置と見た目の、単独で開ける SVG を作る。 */
 export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): SvgImage {
   const covered: Box[] = [];
   const parts: string[] = [];
+  if (layout.journey) {
+    covered.push({ x: 0, y: 0, ...layout.journey.size });
+    parts.push(drawJourney(layout.journey, journeySvg).join(''));
+    for (const card of layout.journey.cards) parts.push(drawCard(card, journeySvg).join(''));
+  }
   if (layout.gantt) {
     covered.push({ x: 0, y: 0, ...layout.gantt.size });
     parts.push(writeChart(layout.gantt));
@@ -350,6 +365,7 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     parts.push(writeEdge(edge, route, label, !graph.sequence));
   }
   for (const [i, node] of graph.nodes.entries()) {
+    if (layout.journey) continue;
     const { id, label, shape, classBox } = node;
     const box = layout.nodes.get(id);
     if (!box) continue;

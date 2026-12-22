@@ -563,6 +563,39 @@ main.embedded > section {
   width: 100%;
 }
 
+.journey-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  cursor: pointer;
+}
+
+.journey-chart,
+.journey-card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  text-anchor: middle;
+  white-space: pre;
+  user-select: none;
+}
+
+.journey-step.selected .journey-card rect {
+  stroke: #3947be;
+  stroke-width: 3;
+}
+
+.journey-score {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 6px;
+  background: #fff;
+}
+
 .gantt-chart,
 .task svg {
   position: absolute;

@@ -30,12 +30,12 @@ async function openField(vscode: Workbench, id: string) {
  * 名前を変える。カーソルが途中でコードへ移っても文字がコードに入らないよう、今カーソルのある所ではなく、
  * 編集欄そのものに入れて確定する。欄が途中で閉じたときは、開き直す
  */
-async function rename(vscode: Workbench, id: string, label: string) {
+async function rename(vscode: Workbench, id: string, label: string, display = node(vscode, id)) {
   await expect(async () => {
     const field = await openField(vscode, id);
     await field.fill(label, { timeout: 2_000 });
     await field.press('Enter', { timeout: 2_000 });
-    await expect(node(vscode, id)).toHaveText(label, { timeout: 2_000 });
+    await expect(display).toHaveText(label, { timeout: 2_000 });
   }).toPass({ timeout: 30_000 });
 }
 
@@ -374,6 +374,23 @@ test.describe('シーケンス図', () => {
     await vscode.waitForDiagram('Add a participant');
     await rename(vscode, 'A', '画面');
     await expectSaved(vscode, 'sequenceDiagram\n  A->>B: 開始\n  participant A as 画面\n');
+  });
+});
+
+test.describe('ユーザージャーニー', () => {
+  const content =
+    'journey\r\n  title Day\r\n  section AM\r\n    %% keep\r\n    Wake : 2 : Me, Cat\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-JOURNEY-003 SPEC-JOURNEY-004 SPEC-JOURNEY-006 SPEC-VSC-005
+  test('ST-VSCODE-28 ユーザージャーニーで名前と点数を変え、改行とコメントを保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Add task');
+    await rename(vscode, 't:1', 'Wake up', node(vscode, 't:1').locator('text').first());
+    await node(vscode, 't:1').click();
+    await vscode.diagram.getByRole('button', { name: 'Score 4', exact: true }).click();
+    await expectSaved(vscode, content.replace('Wake : 2', 'Wake up : 4'));
   });
 });
 

@@ -1,0 +1,49 @@
+group: JOURNEY
+title:
+  en: User journeys
+  ja: ユーザージャーニー
+summary:
+  en: Edit user journeys in the browser and in VS Code.
+  ja: ブラウザと VS Code でユーザージャーニー（journey）を編集する。
+requirements:
+  - id: REQ-JOURNEY-01
+    text:
+      en: Users can edit a user journey in the code and on the canvas
+      ja: ユーザージャーニーをコードと図の両方から編集できること
+    reason:
+      en: Users need to compare satisfaction across tasks and see who takes part in each task
+      ja: 作業ごとの満足度を見比べ、どの場面で誰が関わるかを確認できるようにするため
+    status: implemented
+    specs:
+      - id: SPEC-JOURNEY-001
+        text:
+          en: The canvas shows the title, sections, tasks, scores and participants in source order
+          ja: 題・場面・作業・点数・関わる人を記述順に表示する
+      - id: SPEC-JOURNEY-002
+        text:
+          en: Each section has its own band and higher scores place the face higher
+          ja: 同名の場面も別の帯に分け、点数が高いほど顔を上に置く
+      - id: SPEC-JOURNEY-003
+        text:
+          en: Users can add tasks with an initial score of 3, rename, reorder and delete them
+          ja: 点数 3 の作業を足し、名前の変更・並べ替え・削除ができる
+      - id: SPEC-JOURNEY-004
+        text:
+          en: Users can select an integer score from 0 to 5 for a task
+          ja: 選んだ作業の点数を 0 から 5 の整数に変えられる
+      - id: SPEC-JOURNEY-005
+        text:
+          en: Users can edit comma-separated names and clear the field to remove all participants
+          ja: 関わる人をカンマ区切りで変え、空にすると人の欄を外せる
+      - id: SPEC-JOURNEY-006
+        text:
+          en: An edit preserves the rest of the source including comments and line endings. Unsafe edits leave the source intact and explain why
+          ja: 操作した箇所以外の本文・コメント・改行を保つ。安全に変更できないときは本文を保って理由を示す
+      - id: SPEC-JOURNEY-007
+        text:
+          en: The editor reports invalid scores, ambiguous fields and accessibility descriptions omitted from the canvas
+          ja: 不正な点数、区切りが曖昧な欄や図に出ない読み上げ用の説明を知らせる
+      - id: SPEC-JOURNEY-008
+        text:
+          en: Users can export SVG and PNG images and preview the source in Mermaid
+          ja: SVG・PNG に書き出し、元の本文を Mermaid で確認できる

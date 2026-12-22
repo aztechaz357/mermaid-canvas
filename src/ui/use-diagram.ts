@@ -27,6 +27,7 @@ import { measureGraph } from './measure.ts';
 const UPDATE_DELAY_MS = 150;
 
 function labelOperation({ kind, id }: LabelTarget, label: string): GraphOperation {
+  if (kind === 'actors') return { kind: 'setJourneyActors', nodeId: id, actors: label };
   if (kind === 'member') return { kind: 'editMember', memberId: id, text: label };
   if (kind === 'annotation') return { kind: 'setAnnotation', nodeId: id, annotation: label };
   if (kind === 'typeParameter') return { kind: 'setTypeParameter', nodeId: id, type: label };
@@ -46,9 +47,10 @@ function labelOperation({ kind, id }: LabelTarget, label: string): GraphOperatio
 
 /** 今の図に出ている文字。 */
 function shownLabel(
-  { nodes, edges, frames, notes = [], sequence }: FlowGraph,
+  { nodes, edges, frames, notes = [], sequence, journey }: FlowGraph,
   { kind, id }: LabelTarget,
 ): string {
+  if (kind === 'actors') return journey?.tasks.find((t) => t.id === id)?.actors.join(', ') ?? '';
   if (kind === 'frame') {
     const frame = sequence
       ? sequence.statements.find((s) => s.key === id)?.frame
@@ -79,7 +81,8 @@ function memberOf(nodes: FlowGraph['nodes'], id: string) {
 /** 新しい枠と区切りの文字。 */
 const NEW_CONDITION = text('condition', '条件');
 
-function newLabel({ state, sequence, classes, er, mindmap, gantt }: FlowGraph): Text {
+function newLabel({ state, sequence, classes, er, mindmap, gantt, journey }: FlowGraph): Text {
+  if (journey) return text('New task', '新しい作業');
   if (gantt) return text('New task', '新しいタスク');
   if (mindmap) return text('New branch', '新しい枝');
   if (classes) return text('New class', '新しいクラス');
@@ -156,6 +159,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
         !graph.classes &&
         !graph.er &&
         !graph.mindmap &&
+        !graph.journey &&
         !graph.block &&
         !graph.gantt;
       if (!result.ok || (op.kind !== 'remove' && isFlowchart && !isGroupEdit(graph, op))) {
@@ -255,10 +259,12 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
 
   // @trace SPEC-GANTT-003
   /** `at` 番目の行のタスクの ID。ID は行の順番で変わることがある */
-  const taskAt = (at: number) =>
-    parser.parse(document.getSource()).graph.gantt?.rows.at(at)?.id ?? null;
-  const rowOf = (id: string) =>
-    parser.parse(document.getSource()).graph.gantt?.rows.findIndex((r) => r.id === id) ?? -1;
+  const taskRows = () => {
+    const { gantt, journey } = parser.parse(document.getSource()).graph;
+    return journey?.rows ?? gantt?.rows;
+  };
+  const taskAt = (at: number) => taskRows()?.at(at)?.id ?? null;
+  const rowOf = (id: string) => taskRows()?.findIndex((r) => r.id === id) ?? -1;
   /** 足したタスクの ID を返す。足せなければ `null`。`after` が `null` なら最後に足す */
   const onAddTask = (after: string | null): string | null => {
     const nodeId = newNodeId(document.getSource());
@@ -347,6 +353,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onAddBranch,
       onAddTask,
       onMoveTask,
+      onScore: (nodeId: string, score: number) => run({ kind: 'setJourneyScore', nodeId, score }),
       onShiftTask: (nodeId: string, start: number) => {
         run({ kind: 'shiftTask', nodeId, start });
       },

@@ -88,6 +88,12 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 
 `ST-BLOCK-01` through `ST-BLOCK-05` exercise Chrome and check positions after changing columns, connections, a refused deletion, undo, SVG text, the PNG signature and the preview image.
 
+### 4.5 User journeys
+
+- IT-JOURNEYREAD, IT-JOURNEYVIEW and IT-JOURNEYEDIT cover duplicate names, score heights, whitespace, character references, comments and line endings. They check reasons for declining unsafe edits and detect unintended changes in another section.
+- ST-JOURNEY-01 through 05 cover updates from the code, editing and undo, unchanged source after a refusal, SVG and PNG exports and Mermaid preview.
+- ST-VSCODE-28 renames a task and changes its score, saves the file and compares its entire contents including comments and CRLF.
+
 ## 5. Pass criteria
 
 - `just all` and `just e2e-vscode` pass in full. CI runs the same commands.

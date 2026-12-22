@@ -550,6 +550,32 @@ export type BlockDetails = {
   readonly hidden: readonly Text[];
 };
 
+/** 作業の ID は本文の順に決まり、並べ替えると振り直される。 */
+export type JourneyTask = {
+  readonly id: string;
+  readonly title: string;
+  readonly range: Range;
+  readonly score: number;
+  readonly scoreRange: Range;
+  readonly actors: readonly string[];
+  readonly actorRanges: readonly Range[];
+  /** 人の欄の始まりのコロン。欄がなければ null */
+  readonly separator: number | null;
+  /** Mermaid が読み飛ばす欄やコメントと区別できない書き方 */
+  readonly ambiguous: boolean;
+};
+
+export type JourneyDetails = {
+  readonly title: string;
+  readonly rows: readonly (
+    | JourneyTask
+    | { readonly id: null; readonly title: string; readonly range: Range }
+  )[];
+  readonly tasks: readonly JourneyTask[];
+  readonly settings: readonly string[];
+  readonly hidden: readonly Text[];
+};
+
 /** 本文から作る図のモデル。 */
 export type FlowGraph = {
   readonly direction: Direction;
@@ -571,6 +597,7 @@ export type FlowGraph = {
   readonly mindmap?: MindmapDetails;
   /** ガントチャートのときだけある。`statements` の代わりに使う */
   readonly gantt?: GanttDetails;
+  readonly journey?: JourneyDetails;
   readonly block?: BlockDetails;
   /** シーケンス図のときだけある。`statements` の代わりに使う */
   readonly sequence?: SequenceDetails;

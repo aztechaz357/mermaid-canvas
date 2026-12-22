@@ -26,7 +26,8 @@ An editor for Mermaid diagrams that lets you work in the code and in the diagram
 | Mind map (`mindmap`) | ✅ Supported ([details](#mind-map-syntax)) |
 | Gantt chart (`gantt`) | ✅ Supported ([details](#gantt-chart-syntax)) |
 | Block diagram (`block`, `block-beta`) | ✅ Supported ([details](#block-diagram-syntax)) |
-| Pie, timeline, Git graph, user journey, C4, Sankey and all other diagrams | ❌ Not supported |
+| User journey (`journey`) | ✅ Supported ([details](#user-journey-syntax)) |
+| Pie, timeline, Git graph, C4, Sankey and all other diagrams | ❌ Not supported |
 
 Opening an unsupported diagram shows an error and leaves the file unchanged.
 
@@ -118,6 +119,24 @@ block-beta
 - Drag from the right edge of a box to another box to connect them. Double-click a box, link or named frame title to edit its text. Select a box or link and press Delete to remove it.
 - The canvas shows rectangles, rounded rectangles, circles, diamonds, cylinders and solid or dotted links. It uses dashed outlines for other shapes and links and omits colors and Markdown formatting. Use **Preview in Mermaid** to check the original rendering.
 - Add frames and spaces in the code. Also use the code to resize or reorder boxes declared in a link. The editor explains when an edit is unsafe, such as deleting a box referenced by a style.
+
+### User journey syntax
+
+```mermaid
+journey
+  title Shopping
+  section Store
+    Find an item: 2: Customer, Assistant
+    Choose: 4: Customer
+  section Home
+    Use the item: 5: Customer
+```
+
+- Edit the title and sections in the code. Tasks run from left to right. Higher faces indicate higher satisfaction.
+- **Add task** appends a task. Select a task and click **Add next task** to insert one after it. New tasks start at 3. Double-click to rename, use **Move left** or **Move right** to reorder across sections, or press Delete to remove a task.
+- Select a task and choose a score from 0 to 5. Click **Actors** to enter comma-separated names. Clear the field to remove the list.
+- A question mark indicates an invalid score. Check accessibility descriptions and extra fields in the code. If an edit could alter comments or unrelated fields, the editor explains why and leaves the source unchanged.
+- Export SVG or PNG images or preview the source in Mermaid.
 
 ### Gantt chart syntax
 

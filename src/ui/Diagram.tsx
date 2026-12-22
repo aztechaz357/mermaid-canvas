@@ -92,6 +92,13 @@ import {
   type TaskNode,
   TaskView,
 } from './GanttViews.tsx';
+import {
+  type JourneyNode,
+  JourneyView,
+  journeyNodes,
+  type StepNode,
+  StepView,
+} from './JourneyViews.tsx';
 import { LabelField } from './LabelField.tsx';
 import { LabelEditingContext, type LabelTarget } from './label-editing.ts';
 import { useSay } from './language.ts';
@@ -660,6 +667,8 @@ const nodeTypes = {
   frame: FrameView,
   chart: ChartView,
   task: TaskView,
+  journey: JourneyView,
+  step: StepView,
 };
 const edgeTypes = { routed: RoutedEdgeView };
 
@@ -715,7 +724,7 @@ function toFlow(
     ];
   });
   const shapes = graph.nodes.flatMap((n, index): ShapeNode[] => {
-    const box = graph.gantt ? undefined : layout.nodes.get(n.id);
+    const box = graph.gantt || graph.journey ? undefined : layout.nodes.get(n.id);
     if (!box) return [];
     const { x, y, width, height } = box;
     const { label, shape, classBox, attributes } = n;
@@ -743,7 +752,15 @@ function toFlow(
     | FrameNode
     | ChartNode
     | TaskNode
-  )[] = [...ganttNodes(graph, layout, held), ...frames, ...shapes, ...notes];
+    | JourneyNode
+    | StepNode
+  )[] = [
+    ...journeyNodes(layout.journey),
+    ...ganttNodes(graph, layout, held),
+    ...frames,
+    ...shapes,
+    ...notes,
+  ];
   for (const { id, title: written, place } of graph.frames) {
     const box = layout.frames.get(id);
     if (!box || (!place && !graph.block)) continue;
@@ -848,6 +865,7 @@ type Props = {
   readonly onAddTask: (after: string | null) => string | null;
   /** 動かした後のタスクの ID を返す。動かせなければ `null` */
   readonly onMoveTask: (nodeId: string, by: -1 | 1) => string | null;
+  readonly onScore: (nodeId: string, score: number) => void;
   readonly onShiftTask: (nodeId: string, start: number) => void;
   readonly onResizeTask: (nodeId: string, end: number) => void;
   /** 選んだノードを枠で囲み、枠の ID を返す。囲めなければ `null` */
@@ -928,6 +946,7 @@ function Canvas({
   onMoveBranch,
   onAddTask,
   onMoveTask,
+  onScore,
   onShiftTask,
   onResizeTask,
   onGroup,
@@ -972,6 +991,7 @@ function Canvas({
     () =>
       JSON.stringify([
         [...autoLayout.nodes],
+        autoLayout.journey?.size,
         [...autoLayout.edges.keys()],
         [...(autoLayout.notes ?? [])].map(([id, { box }]) => [id, box]),
       ]),
@@ -1106,6 +1126,7 @@ function Canvas({
     !graph.classes &&
     !graph.er &&
     !graph.mindmap &&
+    !graph.journey &&
     !graph.block &&
     !graph.gantt &&
     selection.every((t) => t.kind === 'node')
@@ -1176,7 +1197,7 @@ function Canvas({
     });
   };
 
-  const { gantt } = graph;
+  const { gantt, journey } = graph;
   const chart = autoLayout.gantt;
   const taskOf = (id: string) => gantt?.tasks.find((t) => t.id === id);
   /** 棒を横に引いた後の、始まりと終わり。動かせないタスクなら、もとのまま */
@@ -1199,7 +1220,8 @@ function Canvas({
     setHeldTask(null);
     if (end !== task.drawnEnd) onResizeTask(id, end);
   };
-  const onlyTask = gantt && only?.kind === 'node' ? taskOf(only.id) : undefined;
+  const step = only?.kind === 'node' ? journey?.tasks.find((t) => t.id === only.id) : undefined;
+  const onlyTask = step ?? (gantt && only?.kind === 'node' ? taskOf(only.id) : undefined);
   const addTask = () => {
     const id = onAddTask(onlyTask?.id ?? null);
     if (id === null) return;
@@ -1222,7 +1244,7 @@ function Canvas({
       : Math.max(1, grid?.cells.reduce((n, c) => n + c.span, 0) ?? 1);
 
   const addable =
-    graph.mindmap || gantt
+    graph.mindmap || gantt || journey
       ? []
       : graph.sequence
         ? PEOPLE
@@ -1256,7 +1278,7 @@ function Canvas({
         edges={shown.edges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
-        nodesDraggable={!graph.block}
+        nodesDraggable={!graph.block && !journey}
         nodeExtent={NODE_EXTENT}
         // しきい値を使うと、超えるまでに動かした分だけ、つかんだ場所からずれる
         nodeDragThreshold={0}
@@ -1389,12 +1411,48 @@ function Canvas({
               {say(text('+ Root', '+ 根'))}
             </button>
           )}
+          {journey && (
+            <button type="button" onClick={addTask}>
+              {say(step ? text('Add next task', '+ 次に作業') : text('Add task', '+ 作業'))}
+            </button>
+          )}
+          {step && (
+            <>
+              <button type="button" onClick={() => moveTask(-1)}>
+                {say(text('Move left', '左へ'))}
+              </button>
+              <button type="button" onClick={() => moveTask(1)}>
+                {say(text('Move right', '右へ'))}
+              </button>
+              <div className="journey-score">
+                {say(text('Score', '点数'))}
+                {[0, 1, 2, 3, 4, 5].map((score) => (
+                  <button
+                    type="button"
+                    key={score}
+                    aria-label={say(text(`Score ${score}`, `${score} 点`))}
+                    aria-pressed={step.score === score}
+                    onClick={() => onScore(step.id, score)}
+                  >
+                    {score}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                title={say(text('Separate names with commas', '名前をカンマで区切ってください'))}
+                onClick={() => startEditing({ kind: 'actors', id: step.id })}
+              >
+                {say(text('Actors', '関わる人'))}
+              </button>
+            </>
+          )}
           {gantt && (
             <button type="button" onClick={addTask}>
               {say(onlyTask ? text('+ Task below', '+ 下にタスク') : text('+ Task', '+ タスク'))}
             </button>
           )}
-          {onlyTask && (
+          {gantt && onlyTask && (
             <>
               <button type="button" onClick={() => moveTask(-1)}>
                 {say(text('Move up', '上へ'))}

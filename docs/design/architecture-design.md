@@ -448,6 +448,28 @@ Branches are nodes and the line from a parent to a child is an edge (`kind: 'lin
 - A branch can be dropped on another branch, or a line can be drawn from the new parent. The root cannot be moved, and a branch cannot be moved under itself.
 - Icons, `:::` classes and Markdown text are not drawn, and are shown as a notice. Cloud, bang and hexagon shapes are drawn as rounded boxes.
 
+### 6.25 Gantt charts
+
+A task is a node in the same graph model, and there are no edges. What only Gantt charts have is kept in `gantt`: for each task, the ranges of its fields, how its start and end are written, the tasks it refers to and its dates, plus the rows, the days off and the axis ticks.
+
+| Part | File |
+|---|---|
+| Reading | `adapters/gantt-parser.ts` (uses the official `@mermaid-js/diagram-gantt`) |
+| Reading and writing dates | `domain/gantt-date.ts` |
+| Layout | `application/gantt-layout.ts`. Positions are proportional to time |
+| Colors | `application/gantt-shape.ts`, shared by the screen and SVG |
+| Screen | `ui/GanttViews.tsx` |
+| Working out the rewrite | `domain/gantt-edit.ts` |
+| Checking the result | `application/gantt-edit-check.ts`, for every operation |
+
+- Dates are not worked out here. The layout of the official plugin is called and its start, end and ticks are used, so they are always the same as in Mermaid. Text sizes are not used, so the measuring part is a stub. The plugin therefore loads at startup, which adds about 40 kB (gzip) to the browser version.
+- An error in a date is thrown by the official layout, not by the parser. It is turned into an ordinary error with its position.
+- Dragging a bar moves in whole days. Only charts that use times of day move in steps of an hour or 15 minutes, depending on their span.
+- The start and the length are rewritten in the form already used: a date in `dateFormat`, or a number in the same unit. If the unit does not divide the new length, a smaller one is used. Months and years become days. Days off are not counted.
+- A task with no start in the code gets one when it is dragged. A start written with `after` and an end written with `until` are refused with a reason.
+- A new task is written with its own ID and start date (`name :N1, 2024-01-04, 1d`). IDs such as `task2` that Mermaid gives by order would shift if a task without an ID were added.
+- Reordering and deleting can also shift those IDs. The check follows every reference to the task it pointed to before, and refuses the rewrite if one has changed.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

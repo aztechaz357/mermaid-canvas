@@ -25,6 +25,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [CLASS Class diagrams](#class) | 2 | 11 | Implemented |
 | [ER ER diagrams](#er) | 2 | 8 | Implemented |
 | [MIND Mind maps](#mind) | 2 | 8 | Implemented |
+| [GANTT Gantt charts](#gantt) | 2 | 8 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
 | [GROUP Frames of flowcharts and state diagrams](#group) | 2 | 5 | Implemented |
 | [NOTE Notes](#note) | 2 | 6 | Implemented |
@@ -423,6 +424,35 @@ Edits mind maps (mindmap) on the same screen as flowcharts. Common to the browse
 | Reason |  | Parents are decided by indentation, so a wrong indent moves other branches too |  |
 | Specification | SPEC-MIND-006 | The width and characters of the indentation already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown |  |
 | Specification | SPEC-MIND-007 | A notice appears if there is something that cannot be shown yet, such as icons and the cloud, bang and hexagon shapes |  |
+
+<a id="gantt"></a>
+
+## GANTT — Gantt charts
+
+Edits Gantt charts (gantt) on the same screen as flowcharts. Common to the browser and VS Code.
+
+### REQ-GANTT-01 Gantt charts can be edited from both the code and the diagram
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-GANTT-01** | **Gantt charts can be edited from both the code and the diagram** | ✅ Implemented |
+| Reason |  | Dates are easier to adjust by dragging bars than by counting days in the code |  |
+| Notes |  | Saving, undo and image export are the same as for flowcharts. The chart has dates and lengths instead of lines, so the operations are on bars. |  |
+| Specification | SPEC-GANTT-001 | The date axis, sections, task bars and milestones are shown with the same dates as Mermaid |  |
+| Specification | SPEC-GANTT-002 | Tasks marked done, active and crit can be told apart |  |
+| Specification | SPEC-GANTT-003 | Tasks can be added, renamed, deleted and moved up or down. A task that another task or a click refers to cannot be deleted |  |
+| Specification | SPEC-GANTT-004 | Dragging a bar changes its start, and dragging its right edge changes its length. A start written with after and an end written with until cannot be dragged |  |
+| Specification | SPEC-GANTT-005 | A task whose start is written with after moves along with the task before it |  |
+| Specification | SPEC-GANTT-008 | The chart can be exported as an image and checked by drawing it with the real Mermaid |  |
+
+### REQ-GANTT-02 Operating a Gantt chart never breaks the code either
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-GANTT-02** | **Operating a Gantt chart never breaks the code either** | ✅ Implemented |
+| Reason |  | Dates have many ways of writing, and tasks refer to each other |  |
+| Specification | SPEC-GANTT-006 | The date format and duration unit already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown |  |
+| Specification | SPEC-GANTT-007 | A notice appears if there is something that cannot be shown yet, such as links and the compact display |  |
 
 <a id="lang"></a>
 

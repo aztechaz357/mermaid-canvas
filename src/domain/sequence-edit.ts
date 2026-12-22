@@ -380,6 +380,10 @@ export function planSequenceEdit(
       return moveMessage(source, statements, op);
     case 'moveParticipant':
       return moveParticipant(source, graph, statements, op.nodeId, op.to);
+    case 'addTask':
+    case 'moveTask':
+    case 'shiftTask':
+    case 'resizeTask':
     case 'addBranch':
     case 'moveBranch':
     case 'wrapNodes':

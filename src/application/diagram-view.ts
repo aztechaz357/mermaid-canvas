@@ -38,7 +38,7 @@ const HIDDEN: Readonly<Record<SequenceFeature, Text>> = {
   title: text('The title is not shown', '題（title）は出ません'),
 };
 
-// @trace SPEC-VIEW-013 SPEC-STATE-007 SPEC-SEQ-007 SPEC-CLASS-007 SPEC-ER-007 SPEC-MIND-007
+// @trace SPEC-VIEW-013 SPEC-STATE-007 SPEC-SEQ-007 SPEC-CLASS-007 SPEC-ER-007 SPEC-MIND-007 SPEC-GANTT-007
 /** まだ正確に表示できない要素の説明。 */
 export function unsupportedNotes(graph: FlowGraph): Text[] {
   const notes: Text[] = [];
@@ -66,6 +66,26 @@ export function unsupportedNotes(graph: FlowGraph): Text[] {
         text(
           'Cloud, bang and hexagon shapes are shown as a dashed box',
           '雲・爆発・六角形の形は、点線の四角で出ます',
+        ),
+      );
+    return notes;
+  }
+  if (graph.gantt) {
+    const { hidden } = graph.gantt;
+    if (hidden.includes('compact'))
+      notes.push(
+        text(
+          'The compact display is shown with one task per row',
+          '詰めた表示（compact）は、1 行に 1 つのタスクで出ます',
+        ),
+      );
+    if (hidden.includes('click'))
+      notes.push(text('Links set with click are not shown', 'click で付けたリンクは出ません'));
+    if (hidden.includes('todayStyle'))
+      notes.push(
+        text(
+          'The style of the today line is not shown',
+          '今日の線の見た目の指定（todayMarker）は出ません',
         ),
       );
     return notes;

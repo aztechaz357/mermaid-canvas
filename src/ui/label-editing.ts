@@ -31,6 +31,8 @@ type LabelEditing = {
   readonly choose?: (event: MouseEvent, target: LabelTarget) => void;
   /** 文字の編集を始める */
   readonly edit?: (target: LabelTarget) => void;
+  /** ガントチャートのタスクの右の端を `width` だけ引いた。`isDone` は、離したとき */
+  readonly resize?: (id: string, width: number, isDone: boolean) => void;
 };
 
 /** 図の中のノードと矢印に、どれを編集中かを伝える。 */

@@ -1,6 +1,7 @@
 import { appendLine } from './append-line.ts';
 import { ONLY_MEMBERS, ONLY_RELATIONS, planClassEdit } from './class-edit.ts';
 import { planErEdit } from './er-edit.ts';
+import { planGanttEdit } from './gantt-edit.ts';
 import type {
   Activation,
   FlowEdge,
@@ -56,6 +57,20 @@ export type GraphOperation =
     }
   /** マインドマップで、枝を下の枝と一緒に `parent` のいちばん下の子にする */
   | { readonly kind: 'moveBranch'; readonly nodeId: string; readonly parent: string }
+  /** ガントチャートで、`after` の次にタスクを足す。`null` なら最後に足す */
+  | {
+      readonly kind: 'addTask';
+      readonly after: string | null;
+      /** `newNodeId` で決めた ID */
+      readonly nodeId: string;
+      readonly label: string;
+    }
+  /** ガントチャートで、タスクを 1 つ上（-1）か下（1）の行へ動かす */
+  | { readonly kind: 'moveTask'; readonly nodeId: string; readonly by: -1 | 1 }
+  /** ガントチャートで、長さを保って始まりを変える */
+  | { readonly kind: 'shiftTask'; readonly nodeId: string; readonly start: number }
+  /** ガントチャートで、始まりを保って終わりを変える */
+  | { readonly kind: 'resizeTask'; readonly nodeId: string; readonly end: number }
   /** すべての位置の指定を消し、自動の配置に戻す */
   | { readonly kind: 'resetPositions' }
   /** ノードにつながる矢印も消す */
@@ -107,7 +122,7 @@ export type GraphOperation =
 /** GUI から足せる形。 */
 export type WritableShape = Exclude<
   NodeShape,
-  'start' | 'end' | 'bar' | 'actor' | 'class' | 'entity' | 'other'
+  'start' | 'end' | 'bar' | 'actor' | 'class' | 'entity' | 'task' | 'milestone' | 'vert' | 'other'
 >;
 /** 図の種類ごとに、このうちのいくつかを足せる。 */
 export type AddableShape = WritableShape | 'actor' | 'class' | 'entity';
@@ -275,6 +290,7 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
   if (graph.classes) return planClassEdit(source, graph, graph.classes, op);
   if (graph.er) return planErEdit(source, graph, graph.er, op);
   if (graph.mindmap) return planMindmapEdit(source, graph, graph.mindmap, op);
+  if (graph.gantt) return planGanttEdit(source, graph, graph.gantt, op);
   switch (op.kind) {
     case 'renameLabel': {
       const node = graph.nodes.find((n) => n.id === op.nodeId);
@@ -318,6 +334,13 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
     case 'addNote':
     case 'relabelNote':
       return refuse(NO_NOTES);
+    case 'addTask':
+    case 'moveTask':
+    case 'shiftTask':
+    case 'resizeTask':
+      return refuse(
+        text('Only Gantt charts have tasks', 'タスクがあるのは、ガントチャートだけです'),
+      );
     case 'addBranch':
     case 'moveBranch':
     case 'wrapMessages':

@@ -570,6 +570,10 @@ export function planClassEdit(
     case 'splitFrame':
     case 'removeFrame':
     case 'relabelFrame':
+    case 'addTask':
+    case 'moveTask':
+    case 'shiftTask':
+    case 'resizeTask':
     case 'addBranch':
     case 'moveBranch':
     case 'setActivation':

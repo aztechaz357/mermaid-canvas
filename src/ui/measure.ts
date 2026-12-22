@@ -33,6 +33,7 @@ const MINDMAP_WRAP = 200;
 // @trace SPEC-MIND-001
 /** ノードに出す文字。マインドマップは、本物と同じ幅で折り返す */
 export function shownLabel(graph: FlowGraph, { label }: FlowNode): string {
+  if (graph.gantt) return label.replaceAll('\n', ' ');
   return graph.mindmap ? wrapLines(label, MINDMAP_WRAP, (s) => textSize(s).width) : label;
 }
 
@@ -49,6 +50,7 @@ function branchSize(graph: FlowGraph, node: FlowNode): Size {
 function nodeSize(graph: FlowGraph, node: FlowNode): Size {
   const { direction, sequence } = graph;
   if (graph.mindmap) return branchSize(graph, node);
+  if (graph.gantt) return textSize(shownLabel(graph, node));
   const { label, shape, classBox, attributes = [] } = node;
   if (shape === 'entity') {
     const widths = entityWidths(attributes);
@@ -120,7 +122,15 @@ export function measureGraph(graph: FlowGraph): GraphSizes {
       }),
     ),
     notes: new Map((graph.notes ?? []).map((n) => [n.id, noteSize(graph, n)])),
-    ...(graph.mindmap
+    ...(graph.gantt
+      ? {
+          sectionWidth: Math.max(
+            0,
+            ...graph.gantt.rows.filter((r) => r.id === null).map((r) => textSize(r.title).width),
+          ),
+        }
+      : {}),
+    ...(graph.mindmap || graph.gantt
       ? { nodeTexts: new Map(graph.nodes.map((n) => [n.id, shownLabel(graph, n)])) }
       : {}),
     entityWidths: new Map(

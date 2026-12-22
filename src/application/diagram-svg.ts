@@ -1,4 +1,5 @@
 import type { ClassBox, FlowEdge, FlowGraph, FlowNode, Frame, Point } from '../domain/graph.ts';
+import { c4Caption } from './c4-caption.ts';
 import { CLASS_PADDING, type ClassRow, classRows } from './class-box.ts';
 import { entityCells } from './entity-box.ts';
 import { classColors, frameRects, NODE_FILL, NODE_STROKE } from './frame-shape.ts';
@@ -293,7 +294,7 @@ function writeEdge(
   const { x, y, width, height } = label;
   const border = hasBorder ? ` rx="6" stroke="${LINE}"` : '';
   const back = `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#fff"${border}/>`;
-  return `${line}\n${back}${writeText(edge.label, centerOf(label), EDGE_FONT)}`;
+  return `${line}\n${back}${writeText(c4Caption(edge), centerOf(label), EDGE_FONT)}`;
 }
 
 function writeNote(note: NoteBox, look: NoteLook): string {
@@ -387,7 +388,7 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     // 人の名前は、絵の下に書く
     const drop = shape === 'actor' ? ACTOR_HEIGHT : 0;
     const place = { ...box, y: box.y + drop, height: box.height - drop };
-    const shown = style.nodeTexts?.get(id) ?? label;
+    const shown = style.nodeTexts?.get(id) ?? c4Caption(node);
     parts.push(writeShape(box, shape) + writeText(shown, centerOf(place), NODE_FONT));
   }
   for (const note of layout.notes?.values() ?? []) {

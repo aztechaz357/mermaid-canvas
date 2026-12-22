@@ -8,6 +8,7 @@ import { addedNoteId } from '../application/note-check.ts';
 import { movedMessageId } from '../application/sequence-edit-check.ts';
 import { layoutDiagram } from '../application/sequence-layout.ts';
 import type { SourceDocument } from '../application/source-document.ts';
+import type { C4Macro } from '../domain/c4-edit.ts';
 import type { Activation, FlowGraph, Relation } from '../domain/graph.ts';
 import {
   type AddableShape,
@@ -27,6 +28,8 @@ import { measureGraph } from './measure.ts';
 const UPDATE_DELAY_MS = 150;
 
 function labelOperation({ kind, id }: LabelTarget, label: string): GraphOperation {
+  if (kind === 'techn' || kind === 'descr')
+    return { kind: 'setC4Field', nodeId: id, field: kind, value: label };
   if (kind === 'actors') return { kind: 'setJourneyActors', nodeId: id, actors: label };
   if (kind === 'member') return { kind: 'editMember', memberId: id, text: label };
   if (kind === 'annotation') return { kind: 'setAnnotation', nodeId: id, annotation: label };
@@ -50,6 +53,7 @@ function shownLabel(
   { nodes, edges, frames, notes = [], sequence, journey }: FlowGraph,
   { kind, id }: LabelTarget,
 ): string {
+  if (kind === 'techn' || kind === 'descr') return nodes.find((n) => n.id === id)?.c4?.[kind] ?? '';
   if (kind === 'actors') return journey?.tasks.find((t) => t.id === id)?.actors.join(', ') ?? '';
   if (kind === 'frame') {
     const frame = sequence
@@ -159,6 +163,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
         !graph.classes &&
         !graph.er &&
         !graph.mindmap &&
+        !graph.c4 &&
         !graph.journey &&
         !graph.block &&
         !graph.gantt;
@@ -348,6 +353,12 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       canEditLabel,
       onEditLabel,
       onAdd,
+      onAddC4: (macro: C4Macro, label: string, parent?: string) => {
+        const nodeId = newNodeId(document.getSource());
+        return run({ kind: 'addC4', macro, label, nodeId, ...(parent ? { parent } : {}) })
+          ? nodeId
+          : null;
+      },
       onAddNote,
       onBlock: run,
       onAddBranch,
@@ -393,7 +404,11 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
         run({ kind: 'editMember', memberId, text: written });
       },
       onConnect: (from: string, to: string) => {
-        const label = say(text('New message', '新しいメッセージ'));
+        const label = say(
+          current.view.graph.c4
+            ? text('New relation', '新しい関係')
+            : text('New message', '新しいメッセージ'),
+        );
         run({ kind: 'connect', from, to, label });
       },
     },

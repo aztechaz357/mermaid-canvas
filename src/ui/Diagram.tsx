@@ -28,6 +28,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { c4Caption } from '../application/c4-caption.ts';
 import { CLASS_PADDING, classRows } from '../application/class-box.ts';
 import { entityCells } from '../application/entity-box.ts';
 import { classColors, frameRects, NODE_FILL, NODE_STROKE } from '../application/frame-shape.ts';
@@ -59,6 +60,7 @@ import { captionText, rectColor, tabPath } from '../application/sequence-frame-s
 import { NUMBER_RADIUS, numberFont } from '../application/sequence-number.ts';
 import { LINE_HEIGHT, textLines } from '../application/text-lines.ts';
 import type { BlockOperation } from '../domain/block-edit.ts';
+import type { C4Macro } from '../domain/c4-edit.ts';
 import { type RelationType, relationOf, reversed } from '../domain/class-edit.ts';
 import {
   type Classifier,
@@ -109,6 +111,7 @@ type ShapeNode = Node<
     label: string;
     /** ノードに出す文字。折り返したもの */
     shown: string;
+    c4: { techn: string; descr: string } | undefined;
     shape: NodeShape;
     direction: Direction;
     classBox: ClassBox | undefined;
@@ -143,6 +146,7 @@ type RoutedEdge = Edge<
     path: string;
     label: string;
     anchor: Point;
+    caption: string;
     labelSize: Size | undefined;
     hasBorder: boolean;
     marks: ReturnType<typeof endMarks>;
@@ -418,10 +422,11 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
         isConnectableStart={false}
         className={canReceive ? 'receiving' : ''}
       />
-      {target?.kind === 'node' && target.id === id ? (
+      {target?.id === id &&
+      (target.kind === 'node' || target.kind === 'techn' || target.kind === 'descr') ? (
         <LabelField
-          initialLabel={data.label}
-          onCommit={(label) => commit({ kind: 'node', id }, label)}
+          initialLabel={target.kind === 'node' ? data.label : (data.c4?.[target.kind] ?? '')}
+          onCommit={(label) => commit(target, label)}
           onCancel={cancel}
         />
       ) : (
@@ -615,7 +620,7 @@ function RoutedEdgeView({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
             {...labelSize}
             {...(hasBorder ? { className: 'boxed', rx: 6 } : {})}
           />
-          <Lines label={label} center={anchor} size={13} />
+          <Lines label={data.caption} center={anchor} size={13} />
         </g>
       )}
       {side && tips && (
@@ -729,7 +734,16 @@ function toFlow(
     const { x, y, width, height } = box;
     const { label, shape, classBox, attributes } = n;
     const shown = shownLabel(graph, n);
-    const data = { label, shown, shape, classBox, attributes, index, direction: graph.direction };
+    const data = {
+      label,
+      shown,
+      c4: n.c4,
+      shape,
+      classBox,
+      attributes,
+      index,
+      direction: graph.direction,
+    };
     // 大きさは計算済みなので、React Flow に測り直させない
     const size = { width, height };
     return [{ id: n.id, type: 'shape', position: { x, y }, ...size, measured: size, data }];
@@ -763,7 +777,7 @@ function toFlow(
   ];
   for (const { id, title: written, place } of graph.frames) {
     const box = layout.frames.get(id);
-    if (!box || (!place && !graph.block)) continue;
+    if (!box || (!place && !graph.block && !graph.c4)) continue;
     const { x, y, width, height } = box.title
       ? { ...box.title, x: box.title.x - 8, y: box.title.y - 3 }
       : { x: box.x, y: box.y, width: 80, height: 18 };
@@ -831,6 +845,7 @@ function toFlow(
             : undefined,
           number: e.number && route.badge ? { text: e.number, at: route.badge } : undefined,
           label: e.label,
+          caption: c4Caption(e),
           labelSize: sizes.edgeLabels.get(e.id),
           hasBorder: !graph.sequence,
           anchor: route.labelCenter ?? middleOf(route.points),
@@ -854,6 +869,7 @@ type Props = {
   readonly canEditLabel: (target: LabelTarget) => boolean;
   readonly onEditLabel: (target: LabelTarget, label: string) => void;
   /** 足したノードの ID を返す。足せなければ `null`。`parent` は、中に足す枠 */
+  readonly onAddC4: (macro: C4Macro, label: string, parent?: string) => string | null;
   readonly onAdd: (shape: AddableShape, parent?: string) => string | null;
   /** 足したメモの ID を返す。足せなければ `null`。`after` は、すぐ下に足すメッセージ */
   readonly onAddNote: (targets: readonly string[], after?: string) => string | null;
@@ -928,6 +944,14 @@ const CLASSIFIERS: readonly (readonly [Exclude<Classifier, ''>, Text])[] = [
 /** これより短い移動（画面の px）は、クリックとみなす。 */
 const MIN_DRAG = 5;
 
+const C4_ELEMENTS: readonly [C4Macro, Text, Text][] = [
+  ['Person', text('Person', '人'), text('Add person', '人を足す')],
+  ['System', text('System', 'システム'), text('Add system', 'システムを足す')],
+  ['Container', text('Container', 'コンテナ'), text('Add container', 'コンテナを足す')],
+  ['ContainerDb', text('Database', 'データベース'), text('Add database', 'データベースを足す')],
+  ['ContainerQueue', text('Queue', 'キュー'), text('Add queue', 'キューを足す')],
+];
+
 /** 負の位置は本文に書けないので、そこへは動かさない。 */
 const NODE_EXTENT: CoordinateExtent = [
   [0, 0],
@@ -941,6 +965,7 @@ function Canvas({
   canEditLabel,
   onEditLabel,
   onAdd,
+  onAddC4,
   onAddNote,
   onAddBranch,
   onMoveBranch,
@@ -1127,6 +1152,7 @@ function Canvas({
     !graph.er &&
     !graph.mindmap &&
     !graph.journey &&
+    !graph.c4 &&
     !graph.block &&
     !graph.gantt &&
     selection.every((t) => t.kind === 'node')
@@ -1244,7 +1270,7 @@ function Canvas({
       : Math.max(1, grid?.cells.reduce((n, c) => n + c.span, 0) ?? 1);
 
   const addable =
-    graph.mindmap || gantt || journey
+    graph.mindmap || gantt || journey || graph.c4
       ? []
       : graph.sequence
         ? PEOPLE
@@ -1278,7 +1304,7 @@ function Canvas({
         edges={shown.edges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
-        nodesDraggable={!graph.block && !journey}
+        nodesDraggable={!graph.block && !journey && !graph.c4}
         nodeExtent={NODE_EXTENT}
         // しきい値を使うと、超えるまでに動かした分だけ、つかんだ場所からずれる
         nodeDragThreshold={0}
@@ -1325,6 +1351,31 @@ function Canvas({
         fitViewOptions={fitOptions(28)}
       >
         <Panel ref={toolbar} position="top-left" className="toolbar">
+          {graph.c4 &&
+            C4_ELEMENTS.map(([macro, name, title]) => (
+              <button
+                type="button"
+                key={macro}
+                aria-label={say(title)}
+                onClick={() => {
+                  const id = onAddC4(macro, say(name), onlyGroup?.id);
+                  if (id) setTarget({ kind: 'node', id });
+                }}
+              >
+                + {say(name)}
+                {onlyGroup && say(text(' (inside)', '（枠の中）'))}
+              </button>
+            ))}
+          {graph.c4 && only?.kind === 'node' && (
+            <>
+              <button type="button" onClick={() => startEditing({ id: only.id, kind: 'techn' })}>
+                {say(text('Technology', '技術'))}
+              </button>
+              <button type="button" onClick={() => startEditing({ id: only.id, kind: 'descr' })}>
+                {say(text('Description', '説明'))}
+              </button>
+            </>
+          )}
           {addable.map(([shape, name, title]) => (
             <button
               key={shape}
@@ -1715,7 +1766,7 @@ function Canvas({
               {say(text('Reset layout', '自動配置に戻す'))}
             </button>
           )}
-          {selection.length > 0 && !(onlyGroup && graph.block) && (
+          {selection.length > 0 && !(onlyGroup && (graph.block || graph.c4)) && (
             <button type="button" onClick={removeSelection} title="Delete">
               {say(
                 !onlyFrame && !onlyGroup

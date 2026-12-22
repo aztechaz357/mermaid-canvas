@@ -1,5 +1,6 @@
 import { appendLine } from './append-line.ts';
 import { type BlockOperation, planBlockEdit } from './block-edit.ts';
+import { type C4Operation, planC4Edit } from './c4-edit.ts';
 import { ONLY_MEMBERS, ONLY_RELATIONS, planClassEdit } from './class-edit.ts';
 import { planErEdit } from './er-edit.ts';
 import { planGanttEdit } from './gantt-edit.ts';
@@ -28,6 +29,7 @@ import { type TextEdit, wholeLine } from './text-edit.ts';
 /** GUI での 1 回の操作。 */
 export type GraphOperation =
   | BlockOperation
+  | C4Operation
   | { readonly kind: 'setJourneyScore'; readonly nodeId: string; readonly score: number }
   | { readonly kind: 'setJourneyActors'; readonly nodeId: string; readonly actors: string }
   | FrameOperation
@@ -283,6 +285,7 @@ function resetPositions(source: string, graph: FlowGraph): EditPlan {
  */
 export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): EditPlan {
   if (graph.journey) return planJourneyEdit(source, graph, graph.journey, op);
+  if (graph.c4) return planC4Edit(source, graph, graph.c4, op);
   if (graph.block) return planBlockEdit(source, graph, graph.block, op);
   if (graph.sequence) return planSequenceEdit(source, graph, graph.sequence, op);
   if (graph.state) return planStateEdit(source, graph, graph.state, op);
@@ -333,6 +336,9 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
     case 'addNote':
     case 'relabelNote':
       return refuse(NO_NOTES);
+    case 'setC4Field':
+    case 'addC4':
+      return refuse(text('This operation is for C4 containers', 'C4 コンテナ図で使う操作です'));
     case 'setJourneyScore':
     case 'setJourneyActors':
       return refuse(

@@ -13,9 +13,9 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 
 | Item | Total | Linked |
 |---|---|---|
-| Implemented specifications → tests | 166 | 166 |
-| Implemented specifications → code (constraints excluded) | 159 | 159 |
-| Tests → specifications | 290 | 290 |
+| Implemented specifications → tests | 174 | 174 |
+| Implemented specifications → code (constraints excluded) | 167 | 167 |
+| Tests → specifications | 298 | 298 |
 | Planned specifications | 0 | — |
 
 ## 2. Requirement → specification → code → test
@@ -113,7 +113,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-002"></a>**SPEC-VSC-002** When another file or tab is selected, its code is on the left and its diagram on the right | [openBeside](../../src/vscode/extension.ts)<br>[openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-09](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-22](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-23](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-003"></a>**SPEC-VSC-003** There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again | [openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-07](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-10](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-22](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-004"></a>**SPEC-VSC-004** Changes to the code appear in the diagram | [viewEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-02](../../tests/vscode/extension.spec.ts) | ✅ |
-| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-005"></a>**SPEC-VSC-005** Operating the diagram rewrites only the matching part of the code. Line endings do not change | [hostEnd](../../src/application/document-link.ts)<br>[positionOf](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-03](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-05](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-08](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-27](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-28](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-005"></a>**SPEC-VSC-005** Operating the diagram rewrites only the matching part of the code. Line endings do not change | [hostEnd](../../src/application/document-link.ts)<br>[positionOf](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-03](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-05](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-08](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-27](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-28](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-29](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-006"></a>**SPEC-VSC-006** Diagram operations can also be undone and redone one at a time from the diagram | [hostEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-04](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-007"></a>**SPEC-VSC-007** Ctrl+S while typing text in the diagram saves that text too | [hostEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-06](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-008"></a>**SPEC-VSC-008** When a diagram operation crosses with a change to the code, it is refused instead of being written at an outdated position, and the diagram returns to the current code | [hostEnd](../../src/application/document-link.ts)<br>[viewEnd](../../src/application/document-link.ts) | [UT-LINK](../../src/application/document-link.test.ts) | ✅ |
@@ -235,6 +235,19 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-LANG-02](requirements-spec.md#lang) | <a id="spec-lang-004"></a>**SPEC-LANG-004** The document site opens in English, and every page has a link to the same page in the other language | [layout](../../spec/tools/pages.ts) | [UT-PAGELANG](../../tests/trace/pages.test.ts) | ✅ |
 | [REQ-LANG-02](requirements-spec.md#lang) | <a id="spec-lang-005"></a>**SPEC-LANG-005** The traceability check fails if a requirement, specification, test name or handwritten document is missing in either language | [findMissingWords](../../spec/tools/languages.ts)<br>[translateTests](../../spec/tools/languages.ts)<br>[findShapeDifference](../../spec/tools/languages.ts) | [UT-WORDS](../../tests/trace/languages.test.ts) | ✅ |
 
+### C4 — C4 container diagrams
+
+| Requirement | Specification | Code | Tests | Status |
+|---|---|---|---|---|
+| [REQ-C4-01](requirements-spec.md#c4) | <a id="spec-c4-001"></a>**SPEC-C4-001** People, systems, containers, databases and queues show their names, types, technologies and descriptions | [parseContainer](../../src/adapters/c4-parser.ts)<br>[c4Caption](../../src/application/c4-caption.ts) | [IT-CONTAINERREAD](../../src/adapters/c4.test.ts)<br>[ST-CONTAINER-01](../../tests/e2e/c4.spec.ts) | ✅ |
+| [REQ-C4-01](requirements-spec.md#c4) | <a id="spec-c4-002"></a>**SPEC-C4-002** Boundaries enclose their members and Rel arrows show the label and technology | [parseContainer](../../src/adapters/c4-parser.ts)<br>[c4Caption](../../src/application/c4-caption.ts) | [IT-CONTAINERREAD](../../src/adapters/c4.test.ts)<br>[ST-CONTAINER-01](../../tests/e2e/c4.spec.ts) | ✅ |
+| [REQ-C4-01](requirements-spec.md#c4) | <a id="spec-c4-003"></a>**SPEC-C4-003** Users can add elements inside or outside a boundary, connect them and delete elements or relations | [planC4Edit](../../src/domain/c4-edit.ts) | [IT-CONTAINEREDIT](../../src/adapters/c4.test.ts)<br>[ST-CONTAINER-02](../../tests/e2e/c4.spec.ts) | ✅ |
+| [REQ-C4-01](requirements-spec.md#c4) | <a id="spec-c4-004"></a>**SPEC-C4-004** Users can change an element name, technology and description, including omitted fields | [planC4Edit](../../src/domain/c4-edit.ts) | [IT-CONTAINEREDIT](../../src/adapters/c4.test.ts)<br>[ST-CONTAINER-01](../../tests/e2e/c4.spec.ts)<br>[ST-VSCODE-29](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-C4-01](requirements-spec.md#c4) | <a id="spec-c4-005"></a>**SPEC-C4-005** Users can edit the selected relation label without changing the technology | [planC4Edit](../../src/domain/c4-edit.ts) | [IT-CONTAINEREDIT](../../src/adapters/c4.test.ts)<br>[ST-CONTAINER-01](../../tests/e2e/c4.spec.ts) | ✅ |
+| [REQ-C4-01](requirements-spec.md#c4) | <a id="spec-c4-006"></a>**SPEC-C4-006** Edits preserve other arguments, whitespace, comments and line endings. Unsafe edits leave the source intact and explain why | [isExpectedC4Edit](../../src/application/c4-edit-check.ts)<br>[planC4Edit](../../src/domain/c4-edit.ts) | [IT-CONTAINEREDIT](../../src/adapters/c4.test.ts)<br>[ST-CONTAINER-02](../../tests/e2e/c4.spec.ts)<br>[ST-CONTAINER-03](../../tests/e2e/c4.spec.ts)<br>[ST-VSCODE-29](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-C4-01](requirements-spec.md#c4) | <a id="spec-c4-007"></a>**SPEC-C4-007** The editor reports omitted styles, layout settings, extra fields and relationships that cannot be drawn faithfully | [parseContainer](../../src/adapters/c4-parser.ts) | [IT-CONTAINERREAD](../../src/adapters/c4.test.ts)<br>[ST-CONTAINER-03](../../tests/e2e/c4.spec.ts) | ✅ |
+| [REQ-C4-01](requirements-spec.md#c4) | <a id="spec-c4-008"></a>**SPEC-C4-008** Users can export SVG and PNG images and preview the source in Mermaid | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[c4Caption](../../src/application/c4-caption.ts) | [IT-CONTAINERREAD](../../src/adapters/c4.test.ts)<br>[ST-CONTAINER-04](../../tests/e2e/c4.spec.ts)<br>[ST-CONTAINER-05](../../tests/e2e/c4.spec.ts) | ✅ |
+
 ### GROUP — Frames of flowcharts and state diagrams
 
 | Requirement | Specification | Code | Tests | Status |
@@ -346,7 +359,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-VSC-002](#spec-vsc-002) |  |  |  |  | ●2 |  |  |  | ○3 |  |
 | [SPEC-VSC-003](#spec-vsc-003) |  |  |  |  | ●1 |  |  |  | ○3 |  |
 | [SPEC-VSC-004](#spec-vsc-004) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
-| [SPEC-VSC-005](#spec-vsc-005) |  | ●2 |  | ●1 |  |  |  |  | ○5 |  |
+| [SPEC-VSC-005](#spec-vsc-005) |  | ●2 |  | ●1 |  |  |  |  | ○6 |  |
 | [SPEC-VSC-006](#spec-vsc-006) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
 | [SPEC-VSC-007](#spec-vsc-007) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
 | [SPEC-VSC-008](#spec-vsc-008) |  | ●2 |  |  |  |  | ○1 |  |  |  |
@@ -427,6 +440,14 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-LANG-003](#spec-lang-003) | ●1 |  |  |  |  |  |  |  |  | ○1 |
 | [SPEC-LANG-004](#spec-lang-004) |  |  |  |  |  | ●1 | ○1 |  |  |  |
 | [SPEC-LANG-005](#spec-lang-005) |  |  |  |  |  | ●3 | ○1 |  |  |  |
+| [SPEC-C4-001](#spec-c4-001) |  | ●1 | ●1 |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-C4-002](#spec-c4-002) |  | ●1 | ●1 |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-C4-003](#spec-c4-003) | ●1 |  |  |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-C4-004](#spec-c4-004) | ●1 |  |  |  |  |  |  | ○1 | ○2 |  |
+| [SPEC-C4-005](#spec-c4-005) | ●1 |  |  |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-C4-006](#spec-c4-006) | ●1 | ●1 |  |  |  |  |  | ○1 | ○3 |  |
+| [SPEC-C4-007](#spec-c4-007) |  |  | ●1 |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-C4-008](#spec-c4-008) |  | ●1 | ●1 |  |  |  |  | ○1 | ○2 |  |
 | [SPEC-GROUP-001](#spec-group-001) | ●1 |  |  | ●1 |  |  |  | ○1 | ○2 |  |
 | [SPEC-GROUP-002](#spec-group-002) | ●1 |  |  | ●1 |  |  |  | ○1 | ○2 |  |
 | [SPEC-GROUP-003](#spec-group-003) | ●1 |  |  | ●1 |  |  |  | ○1 | ○1 |  |
@@ -466,6 +487,7 @@ Look up which specifications a file affects before changing it.
 | [spec/tools/trace.ts](../../spec/tools/trace.ts) | [SPEC-ARCH-002](#spec-arch-002) |
 | [src/adapters/block-parser.ts](../../src/adapters/block-parser.ts) | [SPEC-BLOCK-001](#spec-block-001), [SPEC-BLOCK-002](#spec-block-002) |
 | [src/adapters/browser-files.ts](../../src/adapters/browser-files.ts) | [SPEC-FILE-001](#spec-file-001), [SPEC-FILE-003](#spec-file-003), [SPEC-FILE-005](#spec-file-005), [SPEC-FILE-006](#spec-file-006) |
+| [src/adapters/c4-parser.ts](../../src/adapters/c4-parser.ts) | [SPEC-C4-001](#spec-c4-001), [SPEC-C4-002](#spec-c4-002), [SPEC-C4-007](#spec-c4-007) |
 | [src/adapters/class-parser.ts](../../src/adapters/class-parser.ts) | [SPEC-CLASS-001](#spec-class-001), [SPEC-CLASS-002](#spec-class-002), [SPEC-CLASS-009](#spec-class-009), [SPEC-CLASS-011](#spec-class-011), [SPEC-NOTE-001](#spec-note-001) |
 | [src/adapters/er-parser.ts](../../src/adapters/er-parser.ts) | [SPEC-ER-001](#spec-er-001), [SPEC-ER-002](#spec-er-002) |
 | [src/adapters/gantt-parser.ts](../../src/adapters/gantt-parser.ts) | [SPEC-GANTT-001](#spec-gantt-001), [SPEC-GANTT-002](#spec-gantt-002), [SPEC-GANTT-005](#spec-gantt-005) |
@@ -473,12 +495,14 @@ Look up which specifications a file affects before changing it.
 | [src/adapters/local-drafts.ts](../../src/adapters/local-drafts.ts) | [SPEC-FILE-008](#spec-file-008) |
 | [src/adapters/mermaid-layout.ts](../../src/adapters/mermaid-layout.ts) | [SPEC-CLASS-002](#spec-class-002), [SPEC-MIND-001](#spec-mind-001), [SPEC-NOTE-001](#spec-note-001), [SPEC-VIEW-006](#spec-view-006), [SPEC-VIEW-007](#spec-view-007), [SPEC-VIEW-016](#spec-view-016) |
 | [src/adapters/mermaid-parser.ts](../../src/adapters/mermaid-parser.ts) | [SPEC-MOVE-002](#spec-move-002), [SPEC-VIEW-002](#spec-view-002), [SPEC-VIEW-003](#spec-view-003), [SPEC-VIEW-006](#spec-view-006), [SPEC-VIEW-012](#spec-view-012) |
-| [src/adapters/mermaid-renderer.ts](../../src/adapters/mermaid-renderer.ts) | [SPEC-BLOCK-008](#spec-block-008), [SPEC-CLASS-008](#spec-class-008), [SPEC-ER-008](#spec-er-008), [SPEC-EXPORT-004](#spec-export-004), [SPEC-EXPORT-006](#spec-export-006), [SPEC-GANTT-008](#spec-gantt-008), [SPEC-JOURNEY-008](#spec-journey-008), [SPEC-MIND-008](#spec-mind-008), [SPEC-SEQ-008](#spec-seq-008), [SPEC-STATE-008](#spec-state-008) |
+| [src/adapters/mermaid-renderer.ts](../../src/adapters/mermaid-renderer.ts) | [SPEC-BLOCK-008](#spec-block-008), [SPEC-C4-008](#spec-c4-008), [SPEC-CLASS-008](#spec-class-008), [SPEC-ER-008](#spec-er-008), [SPEC-EXPORT-004](#spec-export-004), [SPEC-EXPORT-006](#spec-export-006), [SPEC-GANTT-008](#spec-gantt-008), [SPEC-JOURNEY-008](#spec-journey-008), [SPEC-MIND-008](#spec-mind-008), [SPEC-SEQ-008](#spec-seq-008), [SPEC-STATE-008](#spec-state-008) |
 | [src/adapters/mindmap-parser.ts](../../src/adapters/mindmap-parser.ts) | [SPEC-MIND-001](#spec-mind-001) |
 | [src/adapters/sequence-parser.ts](../../src/adapters/sequence-parser.ts) | [SPEC-SEQ-001](#spec-seq-001), [SPEC-SEQ-009](#spec-seq-009) |
 | [src/adapters/state-parser.ts](../../src/adapters/state-parser.ts) | [SPEC-NOTE-001](#spec-note-001), [SPEC-STATE-001](#spec-state-001), [SPEC-STATE-002](#spec-state-002) |
 | [src/application/block-edit-check.ts](../../src/application/block-edit-check.ts) | [SPEC-BLOCK-006](#spec-block-006) |
 | [src/application/block-layout.ts](../../src/application/block-layout.ts) | [SPEC-BLOCK-001](#spec-block-001), [SPEC-BLOCK-002](#spec-block-002) |
+| [src/application/c4-caption.ts](../../src/application/c4-caption.ts) | [SPEC-C4-001](#spec-c4-001), [SPEC-C4-002](#spec-c4-002), [SPEC-C4-008](#spec-c4-008) |
+| [src/application/c4-edit-check.ts](../../src/application/c4-edit-check.ts) | [SPEC-C4-006](#spec-c4-006) |
 | [src/application/class-box.ts](../../src/application/class-box.ts) | [SPEC-CLASS-001](#spec-class-001) |
 | [src/application/class-edit-check.ts](../../src/application/class-edit-check.ts) | [SPEC-CLASS-006](#spec-class-006), [SPEC-CLASS-009](#spec-class-009), [SPEC-CLASS-010](#spec-class-010), [SPEC-CLASS-011](#spec-class-011) |
 | [src/application/code-problems.ts](../../src/application/code-problems.ts) | [SPEC-VSC-011](#spec-vsc-011), [SPEC-VSC-012](#spec-vsc-012) |
@@ -511,6 +535,7 @@ Look up which specifications a file affects before changing it.
 | [src/application/state-edit-check.ts](../../src/application/state-edit-check.ts) | [SPEC-STATE-006](#spec-state-006) |
 | [src/domain/activation.ts](../../src/domain/activation.ts) | [SPEC-SEQ-010](#spec-seq-010) |
 | [src/domain/block-edit.ts](../../src/domain/block-edit.ts) | [SPEC-BLOCK-003](#spec-block-003), [SPEC-BLOCK-004](#spec-block-004), [SPEC-BLOCK-005](#spec-block-005), [SPEC-BLOCK-006](#spec-block-006) |
+| [src/domain/c4-edit.ts](../../src/domain/c4-edit.ts) | [SPEC-C4-003](#spec-c4-003), [SPEC-C4-004](#spec-c4-004), [SPEC-C4-005](#spec-c4-005), [SPEC-C4-006](#spec-c4-006) |
 | [src/domain/class-edit.ts](../../src/domain/class-edit.ts) | [SPEC-CLASS-003](#spec-class-003), [SPEC-CLASS-004](#spec-class-004), [SPEC-CLASS-005](#spec-class-005), [SPEC-CLASS-006](#spec-class-006), [SPEC-CLASS-009](#spec-class-009), [SPEC-CLASS-010](#spec-class-010) |
 | [src/domain/class-member.ts](../../src/domain/class-member.ts) | [SPEC-CLASS-010](#spec-class-010) |
 | [src/domain/er-edit.ts](../../src/domain/er-edit.ts) | [SPEC-ER-003](#spec-er-003), [SPEC-ER-004](#spec-er-004), [SPEC-ER-005](#spec-er-005), [SPEC-ER-006](#spec-er-006) |

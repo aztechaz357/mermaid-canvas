@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 126 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 292 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 175 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 303 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 181 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -74,6 +74,8 @@
 | IT-CLREFUSE | **クラス図で、できないこと**<br>・… は、理由を返す<br>・操作したところ以外も変わった図は、見分ける<br>・属性の行に書くと、ほかの意味になる文字は、断る<br>・誤りのある本文を、誤りと判断する | [SPEC-CLASS-006](traceability-matrix.ja.md#spec-class-006) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CLREMOVE | **クラス図から消す**<br>・クラスを消すと、線・属性・種類・メモ・色の指定も消し、つながっていたクラスは残す<br>・線を消しても、両端のクラスは残す<br>・中のクラスがなくなった namespace は、一緒に消す<br>・丸で書いたインターフェースを消しても、相手のクラスは残す | [SPEC-CLASS-005](traceability-matrix.ja.md#spec-class-005) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CONNECT | **ノードをつなぐ**<br>・矢印を 1 行足す<br>・矢印の番号で決まる書式が、ずれない<br>・… へは断る | [SPEC-EDIT-007](traceability-matrix.ja.md#spec-edit-007) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
+| IT-CONTAINEREDIT | **C4 コンテナ図を書き換える**<br>・位置引数と名前付き引数の値だけを変える<br>・省かれた技術と説明を足し、引用符と改行を読み戻す<br>・選んだ関係の文字だけを変え、技術を残す<br>・境界の内外に足してつなぎ、要素とその関係だけを消す<br>・省略された関係を知らせ、見えない参照を残す削除を断る<br>・両端の色の指定を残して関係だけを消せる<br>・入れ子の境界を保ち、同じ二つの要素を結ぶ関係を区別する<br>・重複した定義や参照の残る削除を断り、変更対象外の差を検出する | [SPEC-C4-003](traceability-matrix.ja.md#spec-c4-003)<br>[SPEC-C4-004](traceability-matrix.ja.md#spec-c4-004)<br>[SPEC-C4-005](traceability-matrix.ja.md#spec-c4-005)<br>[SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006) | [c4.test.ts](../../src/adapters/c4.test.ts) |
+| IT-CONTAINERREAD | **C4 コンテナ図を読む**<br>・外部の人・システム・コンテナ・データベース・キューと境界内の所属を読む<br>・境界と技術・説明を含めて SVG に書き出す<br>・色や配置の指定を省くときに知らせる | [SPEC-C4-001](traceability-matrix.ja.md#spec-c4-001)<br>[SPEC-C4-002](traceability-matrix.ja.md#spec-c4-002)<br>[SPEC-C4-007](traceability-matrix.ja.md#spec-c4-007)<br>[SPEC-C4-008](traceability-matrix.ja.md#spec-c4-008) | [c4.test.ts](../../src/adapters/c4.test.ts) |
 | IT-DELETE | **矢印を消す**<br>・値を変えて繰り返す確認<br>・linkStyle の番号を合わせ、指す矢印がなくなれば消す<br>・サブグラフの中では、ノードが枠から外れないように残す<br>・… は断る | [SPEC-EDIT-010](traceability-matrix.ja.md#spec-edit-010) | [remove.test.ts](../../src/adapters/remove.test.ts) |
 | IT-DELETE | **ノードを消す**<br>・値を変えて繰り返す確認<br>・CRLF を保つ<br>・ないノードとサブグラフは断る | [SPEC-EDIT-010](traceability-matrix.ja.md#spec-edit-010)<br>[SPEC-MOVE-006](traceability-matrix.ja.md#spec-move-006) | [remove.test.ts](../../src/adapters/remove.test.ts) |
 | IT-DELETE | **消したときの性質**<br>・消したもの以外は、色や枠も含めて変わらない | [SPEC-EDIT-010](traceability-matrix.ja.md#spec-edit-010) | [remove.test.ts](../../src/adapters/remove.test.ts) |
@@ -167,6 +169,11 @@
 | ST-CONNECT-02 | LR では、右端から引く | [SPEC-EDIT-007](traceability-matrix.ja.md#spec-edit-007) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | ST-CONNECT-03 | 何もない場所や自分の上で離すと、何も起きない | [SPEC-EDIT-008](traceability-matrix.ja.md#spec-edit-008) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | ST-CONNECT-04 | 1 回の Ctrl+Z で、つなぐ前に戻る | [SPEC-HIST-001](traceability-matrix.ja.md#spec-hist-001) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
+| ST-CONTAINER-01 | 境界内の名前・技術・説明と関係の文字を変える | [SPEC-C4-001](traceability-matrix.ja.md#spec-c4-001)<br>[SPEC-C4-002](traceability-matrix.ja.md#spec-c4-002)<br>[SPEC-C4-004](traceability-matrix.ja.md#spec-c4-004)<br>[SPEC-C4-005](traceability-matrix.ja.md#spec-c4-005) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
+| ST-CONTAINER-02 | 境界内にデータベースを足し、つないで消し、元に戻す | [SPEC-C4-003](traceability-matrix.ja.md#spec-c4-003)<br>[SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
+| ST-CONTAINER-03 | 色の指定を知らせ、参照先の削除を断る | [SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006)<br>[SPEC-C4-007](traceability-matrix.ja.md#spec-c4-007) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
+| ST-CONTAINER-04 | SVG と PNG に書き出す | [SPEC-C4-008](traceability-matrix.ja.md#spec-c4-008) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
+| ST-CONTAINER-05 | 本物の Mermaid で描いて確かめる | [SPEC-C4-008](traceability-matrix.ja.md#spec-c4-008) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
 | ST-DELETE-01 | ノードを選んで Delete を押すと、つながる矢印と style も消える | [SPEC-EDIT-009](traceability-matrix.ja.md#spec-edit-009)<br>[SPEC-EDIT-010](traceability-matrix.ja.md#spec-edit-010) | [delete.spec.ts](../../tests/e2e/delete.spec.ts) |
 | ST-DELETE-02 | 矢印を選んで Backspace を押すと、両端のノードは残る | [SPEC-EDIT-009](traceability-matrix.ja.md#spec-edit-009)<br>[SPEC-EDIT-010](traceability-matrix.ja.md#spec-edit-010) | [delete.spec.ts](../../tests/e2e/delete.spec.ts) |
 | ST-DELETE-03 | ボタンでも消せて、1 回の Ctrl+Z で戻る | [SPEC-EDIT-009](traceability-matrix.ja.md#spec-edit-009)<br>[SPEC-HIST-001](traceability-matrix.ja.md#spec-hist-001) | [delete.spec.ts](../../tests/e2e/delete.spec.ts) |
@@ -318,6 +325,7 @@
 | ST-VSCODE-26 | ブロックを消すと、図から変えても書き換えずに理由を出す | [SPEC-VSC-016](traceability-matrix.ja.md#spec-vsc-016) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-27 | ブロック図で文字と幅を変えて保存し、コメントと改行を保つ | [SPEC-BLOCK-001](traceability-matrix.ja.md#spec-block-001)<br>[SPEC-BLOCK-003](traceability-matrix.ja.md#spec-block-003)<br>[SPEC-BLOCK-004](traceability-matrix.ja.md#spec-block-004)<br>[SPEC-BLOCK-006](traceability-matrix.ja.md#spec-block-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-28 | ユーザージャーニーで名前と点数を変え、改行とコメントを保って保存する | [SPEC-JOURNEY-003](traceability-matrix.ja.md#spec-journey-003)<br>[SPEC-JOURNEY-004](traceability-matrix.ja.md#spec-journey-004)<br>[SPEC-JOURNEY-006](traceability-matrix.ja.md#spec-journey-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-29 | C4 の技術を変更し、名前付き引数・コメント・改行を保って保存する | [SPEC-C4-004](traceability-matrix.ja.md#spec-c4-004)<br>[SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

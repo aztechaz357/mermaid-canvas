@@ -687,3 +687,22 @@ SVG と PNG に書き出す: Exports to SVG and PNG
 作業を足し、名前を変え、動かし、消して元に戻す: Adds, renames, moves and deletes a task and undoes the deletion
 表示できない欄を知らせ、変更を断って本文を保つ: Reports hidden fields and declines an edit while preserving the source
 ユーザージャーニーで名前と点数を変え、改行とコメントを保って保存する: Edits a user journey task name and score and saves with line endings and comments intact
+
+# C4 container diagrams
+C4 コンテナ図を読む: Read a C4 container diagram
+外部の人・システム・コンテナ・データベース・キューと境界内の所属を読む: Reads an external person, a system, a container, a database, a queue and boundary membership
+境界と技術・説明を含めて SVG に書き出す: Exports boundaries, technologies and descriptions to SVG
+色や配置の指定を省くときに知らせる: Reports omitted styles and layout settings
+C4 コンテナ図を書き換える: Edit a C4 container diagram
+位置引数と名前付き引数の値だけを変える: Replaces only the selected positional or named argument value
+省かれた技術と説明を足し、引用符と改行を読み戻す: Adds missing technology and description fields and reads back quotes and line breaks
+選んだ関係の文字だけを変え、技術を残す: Changes the selected relation label while keeping its technology
+境界の内外に足してつなぎ、要素とその関係だけを消す: Adds elements inside and outside a boundary, connects them and deletes only the selected element and its relations
+省略された関係を知らせ、見えない参照を残す削除を断る: Reports an omitted relation and prevents deletion that would leave a dangling reference
+両端の色の指定を残して関係だけを消せる: Deletes a relation while preserving the colors of both endpoints
+入れ子の境界を保ち、同じ二つの要素を結ぶ関係を区別する: Preserves nested boundaries and distinguishes parallel relations
+重複した定義や参照の残る削除を断り、変更対象外の差を検出する: Rejects ambiguous definitions and unsafe deletions and detects unintended changes
+境界内の名前・技術・説明と関係の文字を変える: Changes a name, technology and description inside a boundary and edits a relation label
+境界内にデータベースを足し、つないで消し、元に戻す: Adds a database inside a boundary, connects it, deletes it and undoes the deletion
+色の指定を知らせ、参照先の削除を断る: Reports a color setting and prevents deletion of its target
+C4 の技術を変更し、名前付き引数・コメント・改行を保って保存する: Changes C4 technology and saves with named arguments, comments and line endings intact

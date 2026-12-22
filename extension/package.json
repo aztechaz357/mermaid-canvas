@@ -2,7 +2,7 @@
   "name": "mermaid-canvas",
   "displayName": "Mermaid Canvas",
   "description": "%description%",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "publisher": "aztechaz357",
   "license": "MIT",
   "preview": true,
@@ -38,6 +38,7 @@
     "gantt",
     "block diagram",
     "user journey",
+    "C4Container",
     "visual editor",
     "DFD"
   ],

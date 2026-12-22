@@ -13,6 +13,8 @@ export type LabelTarget = {
     | 'note'
     | 'member'
     | 'actors'
+    | 'techn'
+    | 'descr'
     | 'annotation'
     | 'typeParameter'
     | 'startText'

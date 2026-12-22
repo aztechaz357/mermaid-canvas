@@ -1,3 +1,4 @@
+import { c4Caption } from '../application/c4-caption.ts';
 import { CLASS_PADDING, classRows } from '../application/class-box.ts';
 import { entityCells, entityColumns, entityWidth } from '../application/entity-box.ts';
 import { ACTOR_HEIGHT, CYLINDER_RIM } from '../application/geometry.ts';
@@ -32,7 +33,8 @@ const MINDMAP_WRAP = 200;
 
 // @trace SPEC-MIND-001
 /** ノードに出す文字。マインドマップは、本物と同じ幅で折り返す */
-export function shownLabel(graph: FlowGraph, { label }: FlowNode): string {
+export function shownLabel(graph: FlowGraph, node: FlowNode): string {
+  const label = c4Caption(node);
   if (graph.gantt) return label.replaceAll('\n', ' ');
   return graph.mindmap ? wrapLines(label, MINDMAP_WRAP, (s) => textSize(s).width) : label;
 }
@@ -71,7 +73,7 @@ function nodeSize(graph: FlowGraph, node: FlowNode): Size {
       ? { width: 72, height: 10 }
       : { width: 10, height: 72 };
   if (shape === 'diamond' && label === '') return { width: 32, height: 32 };
-  const text = textSize(label);
+  const text = textSize(c4Caption(node));
   const wide = sequence ? text.width : Math.max(text.width, MIN_TEXT);
   // 中の長方形は、幅と高さの和が外枠の幅を超えなければ収まる
   if (shape === 'diamond') {
@@ -107,9 +109,9 @@ export function measureGraph(graph: FlowGraph): GraphSizes {
     nodes: new Map(graph.nodes.map((n) => [n.id, nodeSize(graph, n)])),
     edgeLabels: new Map(
       graph.edges
-        .filter((e) => e.label !== '')
+        .filter((e) => c4Caption(e) !== '')
         .map((e) => {
-          const { width, height } = textSize(e.label);
+          const { width, height } = textSize(c4Caption(e));
           return [e.id, { width: width + 16, height: height + 4 }];
         }),
     ),

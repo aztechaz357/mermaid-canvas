@@ -103,7 +103,24 @@ export type EntityAttribute = {
   readonly comment: string;
 };
 
+export type C4Field = 'label' | 'techn' | 'descr';
+export type C4Item = {
+  readonly macro: string;
+  readonly range: Range;
+  readonly techn: string;
+  readonly descr: string;
+  readonly places: Partial<Record<C4Field, Range>>;
+  readonly locked: boolean;
+};
+export type C4Details = {
+  readonly styledRelations: readonly { from: string; to: string }[];
+  readonly boundaries: readonly { id: string; range: Range; locked: boolean }[];
+  readonly settings: readonly string[];
+  readonly references: readonly string[];
+  readonly hidden: readonly Text[];
+};
 export type FlowNode = {
+  readonly c4?: C4Item;
   readonly id: string;
   /** 図に出る文字。文字参照は戻し、`<br>` は改行にしてある */
   readonly label: string;
@@ -142,6 +159,7 @@ export type Relation = {
 };
 
 export type FlowEdge = {
+  readonly c4?: C4Item;
   readonly id: string;
   /** ノードかサブグラフの ID */
   readonly from: string;
@@ -207,7 +225,7 @@ export type FramePlace = {
 /** ノードを囲む枠。`region` は、入れ子の状態の中を `--` で区切った部分 */
 export type Frame = {
   readonly id: string;
-  readonly kind: 'subgraph' | 'state' | 'region' | 'namespace' | 'block';
+  readonly kind: 'subgraph' | 'state' | 'region' | 'namespace' | 'block' | 'c4';
   /** 図に出る文字。なければ空 */
   readonly title: string;
   /** 直接入っている枠。いちばん外側なら `null` */
@@ -599,6 +617,7 @@ export type FlowGraph = {
   readonly gantt?: GanttDetails;
   readonly journey?: JourneyDetails;
   readonly block?: BlockDetails;
+  readonly c4?: C4Details;
   /** シーケンス図のときだけある。`statements` の代わりに使う */
   readonly sequence?: SequenceDetails;
   /** 見出し（`flowchart TD`）を除く、いちばん外側の最後の文。なければ `null` */

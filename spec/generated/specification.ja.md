@@ -110,7 +110,7 @@
 | **SPEC-VSC-002** | 別のファイルやタブを選んだときも、コードは左、図は右の列に出す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-003** | 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-004** | コードを変えると、図に反映する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 4 | ✅ 実装済 |
+| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 5 | ✅ 実装済 |
 | **SPEC-VSC-006** | 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-007** | 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-008** | 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | UT 1 | ✅ 実装済 |
@@ -241,6 +241,19 @@
 | **SPEC-GROUP-003** | 枠だけを外せる。中身は残る | [REQ-GROUP-01](requirements-spec.ja.md#group) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-GROUP-004** | 枠の題を、図から変えられる | [REQ-GROUP-01](requirements-spec.ja.md#group) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-GROUP-005** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-GROUP-02](requirements-spec.ja.md#group) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+
+## JOURNEY — ユーザージャーニー
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-JOURNEY-001** | 題・場面・作業・点数・関わる人を記述順に表示する | [REQ-JOURNEY-01](requirements-spec.ja.md#journey) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-JOURNEY-002** | 同名の場面も別の帯に分け、点数が高いほど顔を上に置く | [REQ-JOURNEY-01](requirements-spec.ja.md#journey) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-JOURNEY-003** | 点数 3 の作業を足し、名前の変更・並べ替え・削除ができる | [REQ-JOURNEY-01](requirements-spec.ja.md#journey) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-JOURNEY-004** | 選んだ作業の点数を 0 から 5 の整数に変えられる | [REQ-JOURNEY-01](requirements-spec.ja.md#journey) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-JOURNEY-005** | 関わる人をカンマ区切りで変え、空にすると人の欄を外せる | [REQ-JOURNEY-01](requirements-spec.ja.md#journey) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-JOURNEY-006** | 操作した箇所以外の本文・コメント・改行を保つ。安全に変更できないときは本文を保って理由を示す | [REQ-JOURNEY-01](requirements-spec.ja.md#journey) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-JOURNEY-007** | 不正な点数、区切りが曖昧な欄や図に出ない読み上げ用の説明を知らせる | [REQ-JOURNEY-01](requirements-spec.ja.md#journey) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-JOURNEY-008** | SVG・PNG に書き出し、元の本文を Mermaid で確認できる | [REQ-JOURNEY-01](requirements-spec.ja.md#journey) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 
 ## NOTE — メモ
 

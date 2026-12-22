@@ -29,6 +29,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [GANTT Gantt charts](#gantt) | 2 | 8 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
 | [GROUP Frames of flowcharts and state diagrams](#group) | 2 | 5 | Implemented |
+| [JOURNEY User journeys](#journey) | 1 | 8 | Implemented |
 | [NOTE Notes](#note) | 2 | 6 | Implemented |
 | [ARCH Structure and development](#arch) | 4 | 7 | Implemented |
 
@@ -534,6 +535,27 @@ Makes, changes and removes subgraphs and nested states from the diagram. Common 
 | **Requirement** | **REQ-GROUP-02** | **Operating frames never breaks the code** | ✅ Implemented |
 | Reason |  | A node written in two frames belongs to only one of them, so one line can change the meaning of the diagram |  |
 | Specification | SPEC-GROUP-005 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
+
+<a id="journey"></a>
+
+## JOURNEY — User journeys
+
+Edit user journeys in the browser and in VS Code.
+
+### REQ-JOURNEY-01 Users can edit a user journey in the code and on the canvas
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-JOURNEY-01** | **Users can edit a user journey in the code and on the canvas** | ✅ Implemented |
+| Reason |  | Users need to compare satisfaction across tasks and see who takes part in each task |  |
+| Specification | SPEC-JOURNEY-001 | The canvas shows the title, sections, tasks, scores and participants in source order |  |
+| Specification | SPEC-JOURNEY-002 | Each section has its own band and higher scores place the face higher |  |
+| Specification | SPEC-JOURNEY-003 | Users can add tasks with an initial score of 3, rename, reorder and delete them |  |
+| Specification | SPEC-JOURNEY-004 | Users can select an integer score from 0 to 5 for a task |  |
+| Specification | SPEC-JOURNEY-005 | Users can edit comma-separated names and clear the field to remove all participants |  |
+| Specification | SPEC-JOURNEY-006 | An edit preserves the rest of the source including comments and line endings. Unsafe edits leave the source intact and explain why |  |
+| Specification | SPEC-JOURNEY-007 | The editor reports invalid scores, ambiguous fields and accessibility descriptions omitted from the canvas |  |
+| Specification | SPEC-JOURNEY-008 | Users can export SVG and PNG images and preview the source in Mermaid |  |
 
 <a id="note"></a>
 

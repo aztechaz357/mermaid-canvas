@@ -478,6 +478,12 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 
 `domain/block-edit.ts` selects the source ranges to edit. For example, deleting a link keeps boxes first declared at its ends. `application/block-edit-check.ts` compares the expected grids, shapes, labels, links and styles with the result of parsing the proposed edit. Only matching changes reach the document.
 
+### 6.27 User journeys
+
+- `journey-parser.ts` reads sections and tasks from the Mermaid syntax tree in source order. It locates scores and names in the original text because decoding character references can change offsets.
+- `journey-layout.ts` sizes sections and cards from text measurements and maps scores to face heights. The canvas and SVG export share the layout and drawing functions.
+- `journey-edit.ts` replaces the affected ranges. Task IDs change with order, so `journey-edit-check.ts` compares the reparsed sections and tasks in order, including names, scores and participants, and checks the title and settings.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

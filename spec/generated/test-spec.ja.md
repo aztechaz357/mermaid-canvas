@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 126 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 281 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 169 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 292 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 175 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -95,6 +95,9 @@
 | IT-GROUP | **枠で囲む、外す、題を変える、中に足す**<br>・フローチャートのノードを、新しいサブグラフで囲む<br>・状態を、新しい入れ子の状態で囲む<br>・…の中でも、囲める<br>・…で囲んで外すと、もとの本文に戻る<br>・サブグラフだけを外し、向きの指定と色も消して、中身と字下げを戻す<br>・入れ子の状態だけを外し、題の行も消して、開始は外側の開始にする<br>・内側の枠は残して、外側だけを外す<br>・題を変える（…）<br>・別の行に書いた状態の題は、その行を変える<br>・枠の中に、ノードと状態を足す | [SPEC-GROUP-001](traceability-matrix.ja.md#spec-group-001)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002)<br>[SPEC-GROUP-003](traceability-matrix.ja.md#spec-group-003)<br>[SPEC-GROUP-004](traceability-matrix.ja.md#spec-group-004) | [group-edit.test.ts](../../src/adapters/group-edit.test.ts) |
 | IT-GROUPNO | **枠についての、できない操作**<br>・…ときは、理由を返す<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-GROUP-005](traceability-matrix.ja.md#spec-group-005) | [group-edit.test.ts](../../src/adapters/group-edit.test.ts) |
 | IT-ID | **新しいノードの ID**<br>・… では … | [SPEC-EDIT-006](traceability-matrix.ja.md#spec-edit-006) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
+| IT-JOURNEYEDIT | **ユーザージャーニーを書き換える**<br>・見出しだけの本文や選んだ作業の後ろに点数 3 の作業を足す<br>・同名の作業を入れ替え、場面の境を越えて動かせる<br>・複数の作業を消しても CRLF とコメントを残す<br>・名前に含むカンマを別の人と取り違えない<br>・人の欄を足し、空にすると区切りごと外す<br>・余白と区切りを保ち、名前に含む記号を読み戻せる<br>・危険な変更は理由を返し、ほかの場面の変化を検出する<br>・選んだ作業の名前・点数・関わる人だけを変える | [SPEC-JOURNEY-003](traceability-matrix.ja.md#spec-journey-003)<br>[SPEC-JOURNEY-004](traceability-matrix.ja.md#spec-journey-004)<br>[SPEC-JOURNEY-005](traceability-matrix.ja.md#spec-journey-005)<br>[SPEC-JOURNEY-006](traceability-matrix.ja.md#spec-journey-006) | [journey.test.ts](../../src/adapters/journey.test.ts) |
+| IT-JOURNEYREAD | **ユーザージャーニーを読む**<br>・点数の範囲外・余分な欄・読み上げ用の説明を知らせる<br>・題・場面・作業・点数・関わる人を順に読む | [SPEC-JOURNEY-001](traceability-matrix.ja.md#spec-journey-001)<br>[SPEC-JOURNEY-007](traceability-matrix.ja.md#spec-journey-007) | [journey.test.ts](../../src/adapters/journey.test.ts) |
+| IT-JOURNEYVIEW | **ユーザージャーニーの配置と画像**<br>・点数が高いほど顔を上に置き、同名の場面を分けて SVG に書き出す | [SPEC-JOURNEY-002](traceability-matrix.ja.md#spec-journey-002)<br>[SPEC-JOURNEY-008](traceability-matrix.ja.md#spec-journey-008) | [journey.test.ts](../../src/adapters/journey.test.ts) |
 | IT-LAYOUT | **自動配置**<br>・… の向きに並ぶ<br>・ノードは重ならず、渡した大きさのままになる<br>・同じ組の矢印と、自分に戻る矢印にも、別々の線を引く<br>・ラベルのある矢印だけ、ラベルの位置を返す<br>・ひし形につなぐ線は、外枠ではなく辺で止まる<br>・丸につなぐ線は、外枠ではなく縁で止まる<br>・長く書いた矢印は、その分だけ離す<br>・空の図でも失敗しない | [SPEC-VIEW-006](traceability-matrix.ja.md#spec-view-006)<br>[SPEC-VIEW-007](traceability-matrix.ja.md#spec-view-007) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
 | IT-MMADD | **枝を足す**<br>・子は、いちばん下の子の後ろに、同じ字下げで足す<br>・子がなければ、本文の字下げの幅で 1 段深くする<br>・となりの枝は、下の枝の後ろに、同じ字下げで足す<br>・そのまま書けない文字は、四角の中に引用符で書く<br>・何もなければ、根を足す<br>・根のとなりや、ほかに根がある本文には足せない | [SPEC-MIND-002](traceability-matrix.ja.md#spec-mind-002)<br>[SPEC-MIND-006](traceability-matrix.ja.md#spec-mind-006) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
 | IT-MMANY | **どんなマインドマップでも、操作したところだけが変わる**<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-MIND-006](traceability-matrix.ja.md#spec-mind-006) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
@@ -215,6 +218,11 @@
 | ST-GROUP-01 | ノードを囲み、題を変え、中に足し、枠だけを外す | [SPEC-GROUP-001](traceability-matrix.ja.md#spec-group-001)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002)<br>[SPEC-GROUP-003](traceability-matrix.ja.md#spec-group-003)<br>[SPEC-GROUP-004](traceability-matrix.ja.md#spec-group-004) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
 | ST-GROUP-02 | 入れ子の状態の中に、さらに入れ子を作る | [SPEC-GROUP-001](traceability-matrix.ja.md#spec-group-001)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
 | ST-GROUP-03 | 外せない枠は、本文を変えずに理由を出す | [SPEC-GROUP-005](traceability-matrix.ja.md#spec-group-005) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
+| ST-JOURNEY-01 | 題と場面を表示し、点数と関わる人を変える | [SPEC-JOURNEY-001](traceability-matrix.ja.md#spec-journey-001)<br>[SPEC-JOURNEY-002](traceability-matrix.ja.md#spec-journey-002)<br>[SPEC-JOURNEY-004](traceability-matrix.ja.md#spec-journey-004)<br>[SPEC-JOURNEY-005](traceability-matrix.ja.md#spec-journey-005) | [journey.spec.ts](../../tests/e2e/journey.spec.ts) |
+| ST-JOURNEY-02 | 作業を足し、名前を変え、動かし、消して元に戻す | [SPEC-JOURNEY-003](traceability-matrix.ja.md#spec-journey-003)<br>[SPEC-JOURNEY-006](traceability-matrix.ja.md#spec-journey-006) | [journey.spec.ts](../../tests/e2e/journey.spec.ts) |
+| ST-JOURNEY-03 | 表示できない欄を知らせ、変更を断って本文を保つ | [SPEC-JOURNEY-006](traceability-matrix.ja.md#spec-journey-006)<br>[SPEC-JOURNEY-007](traceability-matrix.ja.md#spec-journey-007) | [journey.spec.ts](../../tests/e2e/journey.spec.ts) |
+| ST-JOURNEY-04 | SVG と PNG に書き出す | [SPEC-JOURNEY-008](traceability-matrix.ja.md#spec-journey-008) | [journey.spec.ts](../../tests/e2e/journey.spec.ts) |
+| ST-JOURNEY-05 | 本物の Mermaid で描いて確かめる | [SPEC-JOURNEY-008](traceability-matrix.ja.md#spec-journey-008) | [journey.spec.ts](../../tests/e2e/journey.spec.ts) |
 | ST-LANG-01 | はじめの図も、どの種類の図のボタンも英語で出る | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001)<br>[SPEC-LANG-002](traceability-matrix.ja.md#spec-lang-002) | [language.spec.ts](../../tests/e2e/language.spec.ts) |
 | ST-LANG-02 | 断る理由と、本文に足す文字も英語になる | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001) | [language.spec.ts](../../tests/e2e/language.spec.ts) |
 | ST-LANG-03 | 日本語のブラウザでは、日本語で出る | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001) | [language.spec.ts](../../tests/e2e/language.spec.ts) |
@@ -309,6 +317,7 @@
 | ST-VSCODE-25 | 前に行が増えても同じブロックを追い、元に戻すと Markdown の文書が戻る | [SPEC-VSC-016](traceability-matrix.ja.md#spec-vsc-016)<br>[SPEC-VSC-017](traceability-matrix.ja.md#spec-vsc-017) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-26 | ブロックを消すと、図から変えても書き換えずに理由を出す | [SPEC-VSC-016](traceability-matrix.ja.md#spec-vsc-016) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-27 | ブロック図で文字と幅を変えて保存し、コメントと改行を保つ | [SPEC-BLOCK-001](traceability-matrix.ja.md#spec-block-001)<br>[SPEC-BLOCK-003](traceability-matrix.ja.md#spec-block-003)<br>[SPEC-BLOCK-004](traceability-matrix.ja.md#spec-block-004)<br>[SPEC-BLOCK-006](traceability-matrix.ja.md#spec-block-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-28 | ユーザージャーニーで名前と点数を変え、改行とコメントを保って保存する | [SPEC-JOURNEY-003](traceability-matrix.ja.md#spec-journey-003)<br>[SPEC-JOURNEY-004](traceability-matrix.ja.md#spec-journey-004)<br>[SPEC-JOURNEY-006](traceability-matrix.ja.md#spec-journey-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

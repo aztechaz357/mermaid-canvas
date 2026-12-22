@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.16.0
+
+- ユーザージャーニー（`journey`）に対応。作業の追加・名前の変更・並べ替え・削除、点数と関わる人の変更、SVG・PNG の書き出しと Mermaid での確認ができる
+
 ## 0.15.0
 
 - ブロック図（`block`、`block-beta`）に対応。箱の追加・接続・並べ替え・削除、文字・幅・列数の変更、SVG・PNG の書き出しと Mermaid での確認ができる

@@ -377,6 +377,30 @@ test.describe('シーケンス図', () => {
   });
 });
 
+test.describe('C4 コンテナ図', () => {
+  const content =
+    'C4Container\r\n  System_Boundary(s, "Shop") {\r\n    %% keep\r\n    Container(web, "Shop", $techn="TS", $descr="Order")\r\n  }\r\n';
+  test.use({ content });
+  // @verifies SPEC-C4-004 SPEC-C4-006 SPEC-VSC-005
+  test('ST-VSCODE-29 C4 の技術を変更し、名前付き引数・コメント・改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Add container');
+    await expect(async () => {
+      const web = node(vscode, 'web');
+      await web.click();
+      await vscode.diagram
+        .getByRole('button', { name: 'Technology', exact: true })
+        .click({ timeout: 2000 });
+      const field = web.locator('textarea');
+      await field.fill('Go', { timeout: 2000 });
+      await field.press('Enter', { timeout: 2000 });
+      await expect(web).toContainText('Go', { timeout: 2000 });
+    }).toPass({ timeout: 30000 });
+    await expectSaved(vscode, content.replace('TS', 'Go'));
+  });
+});
+
 test.describe('ユーザージャーニー', () => {
   const content =
     'journey\r\n  title Day\r\n  section AM\r\n    %% keep\r\n    Wake : 2 : Me, Cat\r\n';

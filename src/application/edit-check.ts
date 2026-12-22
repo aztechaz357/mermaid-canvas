@@ -1,6 +1,7 @@
 import type { FlowGraph } from '../domain/graph.ts';
 import type { GraphOperation } from '../domain/plan-edit.ts';
 import { isExpectedBlockEdit } from './block-edit-check.ts';
+import { isExpectedC4Edit } from './c4-edit-check.ts';
 import { isExpectedClassEdit } from './class-edit-check.ts';
 import { isExpectedErEdit } from './er-edit-check.ts';
 import { isExpectedGanttEdit } from './gantt-edit-check.ts';
@@ -14,16 +15,17 @@ import { isExpectedStateEdit } from './state-edit-check.ts';
 
 /** サブグラフか入れ子の状態についての操作か。 */
 export function isGroupEdit(
-  { sequence, classes, er, mindmap, gantt, block, journey }: FlowGraph,
+  { sequence, classes, er, mindmap, gantt, block, journey, c4 }: FlowGraph,
   op: GraphOperation,
 ): boolean {
-  if (sequence || classes || er || mindmap || gantt || block || journey) return false;
+  if (sequence || classes || er || mindmap || gantt || block || journey || c4) return false;
   if (op.kind === 'addNode') return op.parent !== undefined;
   return op.kind === 'wrapNodes' || op.kind === 'removeFrame' || op.kind === 'relabelFrame';
 }
 
 /** 書き換えた本文の図が、操作で決まるとおりになったか。 */
 export function isExpectedEdit(before: FlowGraph, after: FlowGraph, op: GraphOperation): boolean {
+  if (before.c4) return isExpectedC4Edit(before, after, op);
   if (before.journey) return isExpectedJourneyEdit(before.journey, after.journey, op);
   if (before.block) return isExpectedBlockEdit(before, after, op);
   if (before.sequence) return isExpectedSequenceEdit(before, after, op);

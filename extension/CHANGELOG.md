@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.17.0
+
+- Added C4 container diagrams (`C4Container`). Add, connect and delete elements inside and outside boundaries. Edit names, technologies, descriptions and relation labels, export SVG and PNG images and preview the source in Mermaid.
+
 ## 0.16.0
 
 - Added user journeys (`journey`). Add, rename, reorder and delete tasks, change scores and participants, export SVG or PNG images and preview the source in Mermaid.

@@ -37,6 +37,10 @@ export function frameRects(kind: Frame['kind'], index: number, frame: FrameBox):
     const style = { fill: 'none', stroke: NODE_STROKE, strokeWidth: 1, radius: 0, dash: true };
     return [{ ...box, ...style }];
   }
+  if (kind === 'c4')
+    return [
+      { ...box, fill: '#f6f9ff', stroke: '#46658a', strokeWidth: 1.5, radius: 8, dash: true },
+    ];
   if (kind === 'namespace') {
     const style = { fill: '#f9f9fb', stroke: '#d4d4de', strokeWidth: 1, radius: 0, dash: false };
     return [{ ...box, ...style }];

@@ -484,6 +484,12 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - `journey-layout.ts` sizes sections and cards from text measurements and maps scores to face heights. The canvas and SVG export share the layout and drawing functions.
 - `journey-edit.ts` replaces the affected ranges. Task IDs change with order, so `journey-edit-check.ts` compares the reparsed sections and tasks in order, including names, scores and participants, and checks the title and settings.
 
+### 6.28 C4 container diagrams
+
+- `c4-parser.ts` handles only the `C4Container` header. It reads boundary membership from the Mermaid model and positional and named argument ranges from the syntax tree. The statement list reveals incomplete relations missing from the tree.
+- Nested dashed frames use the existing automatic layout. `c4-caption.ts` builds the text for the canvas and SVG export. The edit field receives only the selected value.
+- `c4-edit.ts` replaces a value or appends a missing field by name. It checks references from relations and styles before deletion. `c4-edit-check.ts` compares the reparsed elements, memberships, boundaries, relations and settings with the expected result.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

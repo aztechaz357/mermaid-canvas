@@ -1,0 +1,49 @@
+group: C4
+title:
+  en: C4 container diagrams
+  ja: C4 コンテナ図
+summary:
+  en: Edit C4Container diagrams in the browser and in VS Code.
+  ja: ブラウザと VS Code で C4 コンテナ図（C4Container）を編集する。
+requirements:
+  - id: REQ-C4-01
+    text:
+      en: Users can edit a C4 container diagram in the code and on the canvas
+      ja: C4 のコンテナ図をコードと図の両方から編集できること
+    reason:
+      en: Users need to see what runs inside each system and how people and containers interact
+      ja: 各システムの中で何が動き、人やコンテナがどう関わるかを確かめながら設計するため
+    status: implemented
+    specs:
+      - id: SPEC-C4-001
+        text:
+          en: People, systems, containers, databases and queues show their names, types, technologies and descriptions
+          ja: 人・システム・コンテナ・データベース・キューに名前・種類・技術・説明を表示する
+      - id: SPEC-C4-002
+        text:
+          en: Boundaries enclose their members and Rel arrows show the label and technology
+          ja: 境界の枠で所属する要素を囲み、関係（Rel）の線・文字・技術を表示する
+      - id: SPEC-C4-003
+        text:
+          en: Users can add elements inside or outside a boundary, connect them and delete elements or relations
+          ja: 境界の内外に要素を足し、つなぎ、要素や関係を消せる
+      - id: SPEC-C4-004
+        text:
+          en: Users can change an element name, technology and description, including omitted fields
+          ja: 要素の名前・技術・説明を変え、省かれた技術や説明も足せる
+      - id: SPEC-C4-005
+        text:
+          en: Users can edit the selected relation label without changing the technology
+          ja: 関係の技術を保ったまま選んだ線の文字を変えられる
+      - id: SPEC-C4-006
+        text:
+          en: Edits preserve other arguments, whitespace, comments and line endings. Unsafe edits leave the source intact and explain why
+          ja: ほかの引数・空白・コメント・改行を保ち、安全に書き換えられないときは本文を変えず理由を示す
+      - id: SPEC-C4-007
+        text:
+          en: The editor reports omitted styles, layout settings, extra fields and relationships that cannot be drawn faithfully
+          ja: 図に反映しない色・配置の指定や追加の欄、正確に表示できない関係を知らせる
+      - id: SPEC-C4-008
+        text:
+          en: Users can export SVG and PNG images and preview the source in Mermaid
+          ja: SVG・PNG に書き出し、元の本文を Mermaid で確認できる

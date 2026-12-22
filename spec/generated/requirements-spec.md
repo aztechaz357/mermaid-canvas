@@ -28,6 +28,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [BLOCK Block diagrams](#block) | 2 | 8 | Implemented |
 | [GANTT Gantt charts](#gantt) | 2 | 8 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
+| [C4 C4 container diagrams](#c4) | 1 | 8 | Implemented |
 | [GROUP Frames of flowcharts and state diagrams](#group) | 2 | 5 | Implemented |
 | [JOURNEY User journeys](#journey) | 1 | 8 | Implemented |
 | [NOTE Notes](#note) | 2 | 6 | Implemented |
@@ -510,6 +511,27 @@ Shows the screen and the documents in English or Japanese.
 | Notes |  | Coverage reports and the steps in the test code are outside this requirement. |  |
 | Specification | SPEC-LANG-004 | The document site opens in English, and every page has a link to the same page in the other language |  |
 | Specification | SPEC-LANG-005 | The traceability check fails if a requirement, specification, test name or handwritten document is missing in either language |  |
+
+<a id="c4"></a>
+
+## C4 — C4 container diagrams
+
+Edit C4Container diagrams in the browser and in VS Code.
+
+### REQ-C4-01 Users can edit a C4 container diagram in the code and on the canvas
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-C4-01** | **Users can edit a C4 container diagram in the code and on the canvas** | ✅ Implemented |
+| Reason |  | Users need to see what runs inside each system and how people and containers interact |  |
+| Specification | SPEC-C4-001 | People, systems, containers, databases and queues show their names, types, technologies and descriptions |  |
+| Specification | SPEC-C4-002 | Boundaries enclose their members and Rel arrows show the label and technology |  |
+| Specification | SPEC-C4-003 | Users can add elements inside or outside a boundary, connect them and delete elements or relations |  |
+| Specification | SPEC-C4-004 | Users can change an element name, technology and description, including omitted fields |  |
+| Specification | SPEC-C4-005 | Users can edit the selected relation label without changing the technology |  |
+| Specification | SPEC-C4-006 | Edits preserve other arguments, whitespace, comments and line endings. Unsafe edits leave the source intact and explain why |  |
+| Specification | SPEC-C4-007 | The editor reports omitted styles, layout settings, extra fields and relationships that cannot be drawn faithfully |  |
+| Specification | SPEC-C4-008 | Users can export SVG and PNG images and preview the source in Mermaid |  |
 
 <a id="group"></a>
 

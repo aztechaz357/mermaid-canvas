@@ -27,7 +27,8 @@ An editor for Mermaid diagrams that lets you work in the code and in the diagram
 | Gantt chart (`gantt`) | ✅ Supported ([details](#gantt-chart-syntax)) |
 | Block diagram (`block`, `block-beta`) | ✅ Supported ([details](#block-diagram-syntax)) |
 | User journey (`journey`) | ✅ Supported ([details](#user-journey-syntax)) |
-| Pie, timeline, Git graph, C4, Sankey and all other diagrams | ❌ Not supported |
+| C4 container diagram (`C4Container`) | ✅ Supported ([details](#c4-container-syntax)) |
+| Pie, timeline, Git graph, other C4 diagrams, Sankey and all other diagrams | ❌ Not supported |
 
 Opening an unsupported diagram shows an error and leaves the file unchanged.
 
@@ -119,6 +120,29 @@ block-beta
 - Drag from the right edge of a box to another box to connect them. Double-click a box, link or named frame title to edit its text. Select a box or link and press Delete to remove it.
 - The canvas shows rectangles, rounded rectangles, circles, diamonds, cylinders and solid or dotted links. It uses dashed outlines for other shapes and links and omits colors and Markdown formatting. Use **Preview in Mermaid** to check the original rendering.
 - Add frames and spaces in the code. Also use the code to resize or reorder boxes declared in a link. The editor explains when an edit is unsafe, such as deleting a box referenced by a style.
+
+### C4 container syntax
+
+```mermaid
+C4Container
+  Person(u, "Customer")
+  System_Boundary(shop, "Store") {
+    Container(web, "Orders", "TypeScript", "Accepts orders")
+    ContainerDb(db, "Stock", $techn="SQL", $descr="Stores item counts")
+    ContainerQueue(q, "Notifications", "AMQP")
+  }
+  System_Ext(pay, "Payments")
+  Rel(u, web, "Orders", "HTTPS")
+  Rel(web, db, "Checks stock", "SQL")
+  Rel(web, q, "Sends notifications")
+  Rel(web, pay, "Charges customer", "HTTPS")
+```
+
+- Use **+ Person**, **+ System**, **+ Container**, **+ Database** or **+ Queue**. Select a boundary title first to add an element inside it.
+- Double-click an element name or relation label to edit it. Select an element and choose **Technology** or **Description** to edit just that field. Missing fields are added as named arguments.
+- Drag from the right edge of an element to another element to create a `Rel`. Press Delete on a relation to remove it, or on an element to remove it and its relations.
+- Edit boundary definitions and relation technologies in the code. If duplicate definitions, references or comments make an edit unsafe, the editor explains why and keeps the source intact.
+- The canvas uses automatic layout and omits custom styles, layout settings, the diagram title and relations to boundaries. Directional and bidirectional relations appear as ordinary arrows. Preview the source in Mermaid or export the canvas to SVG or PNG.
 
 ### User journey syntax
 

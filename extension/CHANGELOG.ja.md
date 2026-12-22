@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.17.0
+
+- C4 コンテナ図（`C4Container`）に対応。境界の内外で要素を追加・接続・削除し、名前・技術・説明と関係の文字を編集できる。SVG・PNG の書き出しと Mermaid での確認にも対応
+
 ## 0.16.0
 
 - ユーザージャーニー（`journey`）に対応。作業の追加・名前の変更・並べ替え・削除、点数と関わる人の変更、SVG・PNG の書き出しと Mermaid での確認ができる

@@ -94,6 +94,12 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 - ST-JOURNEY-01 through 05 cover updates from the code, editing and undo, unchanged source after a refusal, SVG and PNG exports and Mermaid preview.
 - ST-VSCODE-28 renames a task and changes its score, saves the file and compares its entire contents including comments and CRLF.
 
+### 4.6 C4 container diagrams
+
+- IT-CONTAINERREAD and IT-CONTAINEREDIT cover five element types, nested boundaries, parallel relations, positional and named arguments, quotes and line endings. They verify that hidden references prevent deletion and endpoint colors alone do not prevent removing a relation.
+- ST-CONTAINER-01 through 05 cover individual field edits, adding and connecting inside a boundary, deletion and undo, style notices, SVG and PNG export and Mermaid preview.
+- ST-VSCODE-29 changes only the technology, saves the file and compares its full contents including named arguments, comments and CRLF.
+
 ## 5. Pass criteria
 
 - `just all` and `just e2e-vscode` pass in full. CI runs the same commands.

@@ -13,8 +13,9 @@ async function centerOf(target: Locator) {
 }
 
 /**
- * 名前の編集欄を開く。遅いときは、図を描き直している間のダブルクリックが届かないことがあり、
- * 開く前に打ち始めると文字が失われる。開いて入力を受け付けるまで、ダブルクリックをやり直す
+ * 名前の編集欄を開いて返す。遅いときは、図を描き直している間のダブルクリックが届かないことがある。
+ * また拡張機能は、図を開いた最後にカーソルをコードへ戻すので、それが遅れると、開いた欄がすぐ閉じる。
+ * 開いて入力を受け付けるまで、ダブルクリックをやり直す
  */
 async function openField(vscode: Workbench, id: string) {
   const field = node(vscode, id).locator('textarea');
@@ -22,13 +23,20 @@ async function openField(vscode: Workbench, id: string) {
     if (!(await field.isVisible())) await node(vscode, id).dblclick();
     await expect(field).toBeFocused({ timeout: 2_000 });
   }).toPass({ timeout: 15_000 });
+  return field;
 }
 
+/**
+ * 名前を変える。カーソルが途中でコードへ移っても文字がコードに入らないよう、今カーソルのある所ではなく、
+ * 編集欄そのものに入れて確定する。欄が途中で閉じたときは、開き直す
+ */
 async function rename(vscode: Workbench, id: string, label: string) {
-  await openField(vscode, id);
-  await vscode.page.keyboard.insertText(label);
-  await vscode.page.keyboard.press('Enter');
-  await expect(node(vscode, id)).toHaveText(label);
+  await expect(async () => {
+    const field = await openField(vscode, id);
+    await field.fill(label, { timeout: 2_000 });
+    await field.press('Enter', { timeout: 2_000 });
+    await expect(node(vscode, id)).toHaveText(label, { timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
 }
 
 async function expectSaved(vscode: Workbench, content: string) {
@@ -144,10 +152,15 @@ test('ST-VSCODE-05 足す・つなぐ・動かす・消す操作が、コード�
 // @verifies SPEC-VSC-007
 test('ST-VSCODE-06 文字を入れている途中の Ctrl+S で、その文字も保存される', async ({ vscode }) => {
   await vscode.waitForDiagram();
-  await openField(vscode, 'A');
-  await vscode.page.keyboard.insertText('途中');
-  await vscode.page.keyboard.press('Control+S');
-  await expect.poll(vscode.saved).toBe('flowchart TD\n  %% メモ\n  A[途中] --> B[乙]\n');
+  // 欄が途中で閉じたときは、開き直してやり直す（rename と同じ理由）
+  await expect(async () => {
+    const field = await openField(vscode, 'A');
+    await field.fill('途中', { timeout: 2_000 });
+    await field.press('Control+S', { timeout: 2_000 });
+    await expect
+      .poll(vscode.saved, { timeout: 3_000 })
+      .toBe('flowchart TD\n  %% メモ\n  A[途中] --> B[乙]\n');
+  }).toPass({ timeout: 30_000 });
 });
 
 // @verifies SPEC-VSC-003
@@ -532,9 +545,9 @@ test.describe('Markdown の中の mermaid', () => {
     await page.keyboard.press('ArrowDown');
     for (let i = 0; i < 4; i++) await page.keyboard.press('Control+Shift+K');
     await expect(code(vscode)).not.toContainText('甲');
-    await openField(vscode, 'A');
-    await page.keyboard.insertText('X');
-    await page.keyboard.press('Enter');
+    const field = await openField(vscode, 'A');
+    await field.fill('X');
+    await field.press('Enter');
     await expect(page.locator('.notifications-toasts')).toContainText(
       'The mermaid block was not found, so nothing was changed',
     );

@@ -196,6 +196,19 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-MIND-006** | The width and characters of the indentation already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown | [REQ-MIND-02](requirements-spec.md#mind) | Functional | IT 5, ST 1 | ✅ Implemented |
 | **SPEC-MIND-007** | A notice appears if there is something that cannot be shown yet, such as icons and the cloud, bang and hexagon shapes | [REQ-MIND-02](requirements-spec.md#mind) | Functional | IT 1, ST 1 | ✅ Implemented |
 
+## GANTT — Gantt charts
+
+| Specification | Content | Requirement | Kind | Verified by | Status |
+|---|---|---|---|---|---|
+| **SPEC-GANTT-001** | The date axis, sections, task bars and milestones are shown with the same dates as Mermaid | [REQ-GANTT-01](requirements-spec.md#gantt) | Functional | IT 2, ST 1 | ✅ Implemented |
+| **SPEC-GANTT-002** | Tasks marked done, active and crit can be told apart | [REQ-GANTT-01](requirements-spec.md#gantt) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-GANTT-003** | Tasks can be added, renamed, deleted and moved up or down. A task that another task or a click refers to cannot be deleted | [REQ-GANTT-01](requirements-spec.md#gantt) | Functional | IT 1, ST 3 | ✅ Implemented |
+| **SPEC-GANTT-004** | Dragging a bar changes its start, and dragging its right edge changes its length. A start written with after and an end written with until cannot be dragged | [REQ-GANTT-01](requirements-spec.md#gantt) | Functional | IT 1, ST 3 | ✅ Implemented |
+| **SPEC-GANTT-005** | A task whose start is written with after moves along with the task before it | [REQ-GANTT-01](requirements-spec.md#gantt) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-GANTT-008** | The chart can be exported as an image and checked by drawing it with the real Mermaid | [REQ-GANTT-01](requirements-spec.md#gantt) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-GANTT-006** | The date format and duration unit already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown | [REQ-GANTT-02](requirements-spec.md#gantt) | Functional | IT 2, ST 1 | ✅ Implemented |
+| **SPEC-GANTT-007** | A notice appears if there is something that cannot be shown yet, such as links and the compact display | [REQ-GANTT-02](requirements-spec.md#gantt) | Functional | IT 1, ST 1 | ✅ Implemented |
+
 ## LANG — Language
 
 | Specification | Content | Requirement | Kind | Verified by | Status |

@@ -24,7 +24,8 @@ An editor for Mermaid diagrams that lets you work in the code and in the diagram
 | Class diagram (`classDiagram`) | ✅ Supported ([details](#class-diagram-syntax)) |
 | ER diagram (`erDiagram`) | ✅ Supported ([details](#er-diagram-syntax)) |
 | Mind map (`mindmap`) | ✅ Supported ([details](#mind-map-syntax)) |
-| Gantt, pie, timeline, Git graph, user journey, C4, Sankey, block and all other diagrams | ❌ Not supported |
+| Gantt chart (`gantt`) | ✅ Supported ([details](#gantt-chart-syntax)) |
+| Pie, timeline, Git graph, user journey, C4, Sankey, block and all other diagrams | ❌ Not supported |
 
 Opening an unsupported diagram shows an error and leaves the file unchanged.
 
@@ -96,6 +97,24 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Relationships to a `subgraph` | ❌ | ❌ Kept in the code |
 | Node positions | — | ❌ Mermaid has no syntax for them in ER diagrams |
 | Colors (`style`, `classDef`, `class`) | ❌ | ❌ Kept in the code |
+
+### Gantt chart syntax
+
+| Syntax | Shown in the diagram | Edited from the diagram |
+|---|---|---|
+| Tasks and `section` | ✅ One bar per row, on the same dates as Mermaid | ✅ Click **+ Task** to add one below the selected task, double-click to rename, and use **Move up** and **Move down** to reorder. Sections are changed in the code |
+| Start date | ✅ | ✅ Drag the bar. The length is kept |
+| `after` | ✅ | ✅ The task follows the task before it. Its own start is changed in the code |
+| Length such as `3d`, or an end date | ✅ | ✅ Drag the right edge. The way it is written is kept |
+| `until` | ✅ | ❌ Change it in the code |
+| `done`, `active`, `crit` | ✅ By color and border | ❌ Change them in the code |
+| `milestone`, `vert` | ✅ | ✅ Can be moved |
+| `dateFormat` | ✅ | ✅ Dates are written in the same format. Formats with ordinals, weekdays or week numbers, such as `Do`, can only be changed in the code |
+| `excludes`, `includes`, `weekend`, `inclusiveEndDates` | ✅ Days off are shaded | ✅ Days off are not counted in the length |
+| `title`, `axisFormat`, `tickInterval`, `topAxis`, `todayMarker off` | ✅ | ❌ Kept in the code |
+| `click`, the style of `todayMarker`, `displayMode: compact` | ❌ | ❌ Kept in the code |
+
+A task that another task or a `click` refers to cannot be removed until that is changed in the code.
 
 ### Mind map syntax
 

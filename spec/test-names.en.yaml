@@ -597,3 +597,55 @@ ER 図の SVG: SVG of ER diagrams
 根は消せない: The root cannot be deleted
 線だけは消せない: A line alone cannot be deleted
 どんなマインドマップでも、操作したところだけが変わる: In any mind map, only the part operated on changes
+タスクの始まりと長さを変える: Changing the start and length of a task
+長さで書いたタスクは、始まりの日だけを書き換える: Rewrites only the start date of a task written with a length
+終わりの日で書いたタスクは、両方の日を書き換える: Rewrites both dates of a task written with an end date
+始まりを書いていないタスクには、始まりの日を書き足す: Adds a start date to a task that has none in the code
+after で決めた始まりと、until で決めた終わりは変えられない: A start written with after and an end written with until cannot be changed
+長さは、もとの単位で書く: Writes the length in its original unit
+長さを 0 にはできない: The length cannot be zero
+休みの日を数えずに、引いた所までの長さにする: Sets the length up to where the edge was dropped, not counting days off
+終わりの日を含む書き方では、その日までにする: With inclusive end dates, the end is the last day itself
+ほかの日付の書式と時刻も、書いてあるとおりの書式で書く: Other date formats and times are written in the format in the code
+書けない日付の書式なら、理由を出す: Gives a reason if the date format cannot be written
+書式のない本文でも、日付を書き換えられる: Dates can be rewritten in code without a dateFormat too
+ガントチャートを本物の Mermaid で描く: Drawing a Gantt chart with the real Mermaid
+記号を入れた名前が、そのまま描かれる: A name with symbols is drawn as it is
+ガントチャートを並べる: Laying out a Gantt chart
+棒の幅は長さに比例し、行は重ならない: Bar widths are proportional to length and rows do not overlap
+横に引いた分を、日付だけの図では 1 日ずつにする: In a chart with only dates, a sideways drag moves in whole days
+タスクが 1 つの時刻だけでも、場所が決まる: Has a position even when the only task is a single moment
+SVG に、棒と日付と区分を書き出す: Exports bars, dates and sections to SVG
+ガントチャートの、まだ出せないもの: What cannot be shown in a Gantt chart yet
+詰めた表示・リンク・今日の線の見た目を知らせる: Shows a notice for the compact display, links and the style of the today line
+どんなガントチャートでも、操作したところだけが変わる: In any Gantt chart, only the part operated on changes
+書き換えるか、理由を出すかのどちらかになる: Either rewrites the code or gives a reason
+順番で決まる ID の指す先が変わる書き換えは、見つけて断る: Finds and refuses a rewrite that changes what an ID given by order refers to
+ガントチャートを読む: Reading a Gantt chart
+タスクの日付と、区分と、印を読む: Reads the dates of tasks, sections and tags
+区切りの点と縦の線は、別の形にする: Milestones and vertical markers have their own shapes
+読めない日付は、誤りとして場所と一緒に出す: Shows a date that cannot be read as an error with its position
+前のタスクを動かすと、after のタスクも動く: Moving a task also moves the task written with after
+done・active・crit の見た目は、どれも違う: Done, active and crit all look different
+タスクを足し、変え、消し、並べ替える: Adding, renaming, deleting and reordering tasks
+選んだタスクの次に、その終わりの日から 1 日のタスクを足す: Adds a one-day task after the selected one, starting where it ends
+選んでいなければ、最後に足す: Adds at the end when nothing is selected
+タスクのない図にも足せる: A task can be added to a chart with no tasks
+名前だけを変える: Changes only the name
+空の名前にはできない: The name cannot be empty
+タスクを消す: Deletes a task
+after や click が指すタスクは消せない: A task that an after or a click refers to cannot be deleted
+となりのタスクと入れ替える: Swaps a task with the one next to it
+区分の境目をこえて、となりの区分へ移す: Moves a task over a section boundary into the next section
+端のタスクは、それより先へは動かない: A task at the end does not move any further
+始まりの日のないタスクは、いちばん上にはできない: A task without a start date cannot become the first one
+1 行に 2 つ書いたタスクは、動かさない: Does not move tasks that share a line
+日付に合わせて棒を並べ、区分と目盛りを出す: Places bars by date and shows sections and the axis
+棒を引くと始まりの日が変わり、after のタスクもついてくる: Dragging a bar changes its start date and the task written with after follows
+右の端を引くと、長さか終わりの日が変わる: Dragging the right edge changes the length or the end date
+after で決めた始まりは、引いても動かさず、理由を出す: A start written with after does not move when dragged, and a reason is shown
+タスクを足し、名前を変え、並べ替え、消す: Adds, renames, reorders and deletes a task
+ほかのタスクが指すタスクは消さずに、理由を出す: Does not delete a task that another task refers to, and shows a reason
+見出しだけの本文に、はじめのタスクを足す: Adds the first task to code with only the header
+SVG と PNG に書き出す: Exports to SVG and PNG
+本物の Mermaid で描いて確かめる: Checks by drawing with the real Mermaid

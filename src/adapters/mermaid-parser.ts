@@ -5,6 +5,7 @@ import {
   type FlowParseResult,
   parseFlowchart,
 } from '@mermaid-js/diagram-flowchart/language';
+import { detectGantt } from '@mermaid-js/diagram-gantt/language';
 import { detectMindmap } from '@mermaid-js/diagram-mindmap/language';
 import { detectSequence } from '@mermaid-js/diagram-sequence/language';
 import { detectState } from '@mermaid-js/diagram-state/language';
@@ -30,6 +31,7 @@ import { newNodeId } from '../domain/plan-edit.ts';
 import { text } from '../domain/text.ts';
 import { parseClassDiagram } from './class-parser.ts';
 import { parseErDiagram } from './er-parser.ts';
+import { parseGanttDiagram } from './gantt-parser.ts';
 import { copyRange, framePlace, lockedLabel, toPlainLabel } from './mermaid-text.ts';
 import { parseMindmapDiagram } from './mindmap-parser.ts';
 import { parseSequenceDiagram } from './sequence-parser.ts';
@@ -358,6 +360,7 @@ function parserFor(source: string) {
   if (detectClass(source)) return parseClassDiagram;
   if (detectEr(source)) return parseErDiagram;
   if (detectMindmap(source)) return parseMindmapDiagram;
+  if (detectGantt(source)) return parseGanttDiagram;
   return detectState(source) ? parseStateDiagram : parseFlow;
 }
 
@@ -368,6 +371,7 @@ export function supportsDiagram(source: string): boolean {
     detectClass,
     detectEr,
     detectMindmap,
+    detectGantt,
     detectState,
     detectFlowchart,
   ];

@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.14.0
+
+- Gantt charts (`gantt`) can be edited from the diagram: drag a bar to change its start, drag its right edge to change its length, and add, rename, reorder and delete tasks. Tasks written with `after` follow the task before them. Dates keep the format in the code
+
 ## 0.13.0
 
 - Mind maps (`mindmap`) can be edited from the diagram: add a child or a sibling, change the text, move a branch by dropping it on another, and delete a branch with the branches below it. The layout follows Mermaid, with the root in the middle

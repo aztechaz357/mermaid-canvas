@@ -1,3 +1,5 @@
+import type { DaysOff } from './gantt-date.ts';
+
 import type { Text } from './text.ts';
 
 /** 本文中の範囲。`start` を含み、`end` を含まない。単位は文字列の添字。 */
@@ -23,6 +25,10 @@ export type NodeShape =
   | 'class'
   /** ER 図の、属性の表を付けた箱 */
   | 'entity'
+  /** ガントチャートの棒、区切りの点、縦の線 */
+  | 'task'
+  | 'milestone'
+  | 'vert'
   /** 読めるが、GUI ではまだ扱わない形 */
   | 'other';
 
@@ -393,6 +399,61 @@ export type MindmapDetails = {
   readonly hidden: { readonly icons: number; readonly classes: number; readonly markdown: number };
 };
 
+/** ガントチャートの 1 つのタスクが、本文のどこにあり、いつからいつまでか。 */
+export type GanttTask = {
+  /** ノードの ID */
+  readonly id: string;
+  readonly statement: Range;
+  /** `done`・`crit` など。書いた順 */
+  readonly tags: readonly string[];
+  /** 印の後ろの、`,` で区切った欄。読み取れなければ `null` */
+  readonly fields: readonly Range[] | null;
+  /** 欄の文字。`fields` と同じ順 */
+  readonly written: readonly string[];
+  /** 始まりの決め方。`previous` は書いてなく、前のタスクの終わりから始まる */
+  readonly startBy: 'date' | 'after' | 'previous';
+  readonly endBy: 'date' | 'duration' | 'until';
+  /** `after`・`until` が指すタスク。なければ、書いたままの名前に `?` を付ける */
+  readonly refers: readonly string[];
+  readonly start: number | null;
+  /** 休みの日で延びた分を含む */
+  readonly end: number | null;
+  /** 棒を描く終わり。終わりに続く休みの日は含まない */
+  readonly drawnEnd: number | null;
+};
+
+/** ガントチャートだけにあるもの。タスクはノードとして持つ。 */
+export type GanttDetails = {
+  /** 本文に現れた順。`nodes` と同じ */
+  readonly tasks: readonly GanttTask[];
+  /** 区分とタスクの文。本文に現れた順。区分の `id` は `null` */
+  readonly rows: readonly {
+    readonly id: string | null;
+    readonly title: string;
+    readonly range: Range;
+  }[];
+  /** `click` の文と、それが指すタスク */
+  readonly clicks: readonly { readonly range: Range; readonly targets: readonly string[] }[];
+  readonly title: string;
+  readonly dateFormat: string;
+  /** 終わりの日付を、その日の終わりとする */
+  readonly inclusiveEnd: boolean;
+  readonly daysOff: DaysOff;
+  /** 日付の目盛り */
+  readonly ticks: readonly { readonly time: number; readonly label: string }[];
+  /** 色を付ける、休みの期間 */
+  readonly shaded: readonly { readonly start: number; readonly end: number }[];
+  readonly topAxis: boolean;
+  /** 今日の線。描かないなら `null` */
+  readonly today: number | null;
+  /** 設定や題の文。書き換えても変わらないことを確かめるために使う */
+  readonly settings: readonly string[];
+  /** 日付が決まらないときに使う、今日の始まり */
+  readonly midnight: number;
+  /** まだ図に出せないもの。詰めた表示、リンク、今日の線の見た目 */
+  readonly hidden: readonly ('compact' | 'click' | 'todayStyle')[];
+};
+
 /** 矢印に付ける、活性の始まりと終わり。 */
 export type Activation = 'start' | 'end';
 
@@ -472,6 +533,8 @@ export type FlowGraph = {
   readonly er?: ErDetails;
   /** マインドマップのときだけある。`statements` の代わりに使う */
   readonly mindmap?: MindmapDetails;
+  /** ガントチャートのときだけある。`statements` の代わりに使う */
+  readonly gantt?: GanttDetails;
   /** シーケンス図のときだけある。`statements` の代わりに使う */
   readonly sequence?: SequenceDetails;
   /** 見出し（`flowchart TD`）を除く、いちばん外側の最後の文。なければ `null` */

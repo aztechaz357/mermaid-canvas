@@ -79,7 +79,8 @@ function memberOf(nodes: FlowGraph['nodes'], id: string) {
 /** 新しい枠と区切りの文字。 */
 const NEW_CONDITION = text('condition', '条件');
 
-function newLabel({ state, sequence, classes, er, mindmap }: FlowGraph): Text {
+function newLabel({ state, sequence, classes, er, mindmap, gantt }: FlowGraph): Text {
+  if (gantt) return text('New task', '新しいタスク');
   if (mindmap) return text('New branch', '新しい枝');
   if (classes) return text('New class', '新しいクラス');
   if (er) return text('New entity', '新しいエンティティ');
@@ -150,7 +151,12 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       const result = planEdit(source, outcome.graph, op);
       const { graph } = outcome;
       const isFlowchart =
-        !graph.state && !graph.sequence && !graph.classes && !graph.er && !graph.mindmap;
+        !graph.state &&
+        !graph.sequence &&
+        !graph.classes &&
+        !graph.er &&
+        !graph.mindmap &&
+        !graph.gantt;
       if (!result.ok || (op.kind !== 'remove' && isFlowchart && !isGroupEdit(graph, op))) {
         return result;
       }
@@ -246,6 +252,27 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     return added?.id ?? null;
   };
 
+  // @trace SPEC-GANTT-003
+  /** `at` 番目の行のタスクの ID。ID は行の順番で変わることがある */
+  const taskAt = (at: number) =>
+    parser.parse(document.getSource()).graph.gantt?.rows.at(at)?.id ?? null;
+  const rowOf = (id: string) =>
+    parser.parse(document.getSource()).graph.gantt?.rows.findIndex((r) => r.id === id) ?? -1;
+  /** 足したタスクの ID を返す。足せなければ `null`。`after` が `null` なら最後に足す */
+  const onAddTask = (after: string | null): string | null => {
+    const nodeId = newNodeId(document.getSource());
+    const label = say(newLabel(current.view.graph));
+    const at = after === null ? -1 : rowOf(after) + 1;
+    return run({ kind: 'addTask', after, nodeId, label }) ? taskAt(at) : null;
+  };
+  /** 動かした後のタスクの ID を返す。動かせなければ `null` */
+  const onMoveTask = (nodeId: string, by: -1 | 1): string | null => {
+    const before = document.getSource();
+    const at = rowOf(nodeId);
+    if (!run({ kind: 'moveTask', nodeId, by })) return null;
+    return document.getSource() === before ? nodeId : taskAt(at + by);
+  };
+
   /** 足したメモの ID を返す。足せなければ `null` */
   const onAddNote = (targets: readonly string[], after?: string): string | null => {
     const label = say(text('New note', '新しいメモ'));
@@ -316,6 +343,14 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onAdd,
       onAddNote,
       onAddBranch,
+      onAddTask,
+      onMoveTask,
+      onShiftTask: (nodeId: string, start: number) => {
+        run({ kind: 'shiftTask', nodeId, start });
+      },
+      onResizeTask: (nodeId: string, end: number) => {
+        run({ kind: 'resizeTask', nodeId, end });
+      },
       onMoveBranch: (nodeId: string, parent: string) => {
         run({ kind: 'moveBranch', nodeId, parent });
       },

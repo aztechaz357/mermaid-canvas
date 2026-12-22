@@ -1,0 +1,61 @@
+group: GANTT
+title:
+  en: Gantt charts
+  ja: ガントチャート
+summary:
+  en: Edits Gantt charts (gantt) on the same screen as flowcharts. Common to the browser and VS Code.
+  ja: ガントチャート（gantt）を、フローチャートと同じ画面で編集する。ブラウザ版と VS Code に共通。
+requirements:
+  - id: REQ-GANTT-01
+    text:
+      en: Gantt charts can be edited from both the code and the diagram
+      ja: ガントチャートを、コードと図の両方から編集できること
+    reason:
+      en: Dates are easier to adjust by dragging bars than by counting days in the code
+      ja: 日程は、コードで日数を数えるより、棒を引いて直すほうがしやすいため
+    description:
+      en: Saving, undo and image export are the same as for flowcharts. The chart has dates and lengths instead of lines, so the operations are on bars.
+      ja: 保存・元に戻す・画像の書き出しは、フローチャートと同じものを使う。線ではなく日付と長さの図なので、棒を操作する。
+    status: implemented
+    specs:
+      - id: SPEC-GANTT-001
+        text:
+          en: The date axis, sections, task bars and milestones are shown with the same dates as Mermaid
+          ja: 日付の目盛り・区分・タスクの棒・区切りの点を、本物の Mermaid と同じ日付で表示する
+      - id: SPEC-GANTT-002
+        text:
+          en: Tasks marked done, active and crit can be told apart
+          ja: done・active・crit を付けたタスクを見分けられる
+      - id: SPEC-GANTT-003
+        text:
+          en: Tasks can be added, renamed, deleted and moved up or down. A task that another task or a click refers to cannot be deleted
+          ja: タスクを足し、名前を変え、消し、上下に動かせる。ほかのタスクや click が指しているタスクは消せない
+      - id: SPEC-GANTT-004
+        text:
+          en: Dragging a bar changes its start, and dragging its right edge changes its length. A start written with after and an end written with until cannot be dragged
+          ja: 棒を引くと始まりが、右の端を引くと長さが変わる。after で決めた始まりと、until で決めた終わりは引けない
+      - id: SPEC-GANTT-005
+        text:
+          en: A task whose start is written with after moves along with the task before it
+          ja: after で始まりを決めたタスクは、前のタスクに合わせて動く
+      - id: SPEC-GANTT-008
+        text:
+          en: The chart can be exported as an image and checked by drawing it with the real Mermaid
+          ja: 画像に書き出せ、本物の Mermaid で描いて確かめられる
+  - id: REQ-GANTT-02
+    text:
+      en: Operating a Gantt chart never breaks the code either
+      ja: ガントチャートでも、図の操作で本文を壊さないこと
+    reason:
+      en: Dates have many ways of writing, and tasks refer to each other
+      ja: 日付にはいろいろな書き方があり、タスクどうしも互いを指しているため
+    status: implemented
+    specs:
+      - id: SPEC-GANTT-006
+        text:
+          en: The date format and duration unit already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown
+          ja: 書いてある日付の書式と長さの単位を保つ。書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す
+      - id: SPEC-GANTT-007
+        text:
+          en: A notice appears if there is something that cannot be shown yet, such as links and the compact display
+          ja: リンクや詰めた表示など、まだ表示できないものがあれば知らせる

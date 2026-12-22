@@ -2,11 +2,21 @@ import type { ClassBox, FlowEdge, FlowGraph, FlowNode, Frame, Point } from '../d
 import { CLASS_PADDING, type ClassRow, classRows } from './class-box.ts';
 import { entityCells } from './entity-box.ts';
 import { classColors, frameRects, NODE_FILL, NODE_STROKE } from './frame-shape.ts';
+import {
+  BAND_FILLS,
+  barLook,
+  diamondPoints,
+  GRID,
+  SHADE,
+  TICK_FONT,
+  TODAY,
+} from './gantt-shape.ts';
 import { ACTOR_HEIGHT, actorPath, centerOf, cylinderPath } from './geometry.ts';
 import type {
   Box,
   EdgeRoute,
   FrameBox,
+  GanttLayout,
   GraphLayout,
   NoteBox,
   SequenceFrameBox,
@@ -100,6 +110,10 @@ function writeShape({ x, y, width, height }: Box, shape: FlowNode['shape']): str
     class: '',
     entity: '',
     other: ' stroke-dasharray="4 3"',
+    // ガントチャートの棒は `writeTask` で描く
+    task: '',
+    milestone: '',
+    vert: '',
   }[shape];
   return `<rect ${rect}${extra} ${SHAPE}/>`;
 }
@@ -194,6 +208,49 @@ function writeSequenceFrame({ box, word, tab, captions }: SequenceFrameBox): str
   ].join('');
 }
 
+/** ガントチャートの、棒の後ろに描くもの。 */
+function writeChart(chart: GanttLayout): string {
+  const { plot, bands, shaded, ticks, tickRows, today, titles } = chart;
+  const rect = ({ x, y, width, height }: Box, fill: string) =>
+    `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}"/>`;
+  const line = (x: number, stroke: string, width: number) =>
+    `<line x1="${x}" x2="${x}" y1="${plot.y}" y2="${plot.y + plot.height}" stroke="${stroke}" stroke-width="${width}"/>`;
+  return [
+    ...bands.map((b) => rect(b, BAND_FILLS[b.slot % 2] ?? '#fff')),
+    ...shaded.map((s) => rect(s, SHADE)),
+    ...ticks.map(({ x }) => line(x, GRID, 1)),
+    ...tickRows.flatMap((y) => ticks.map(({ x, label }) => writeText(label, { x, y }, TICK_FONT))),
+    ...(today === null ? [] : [line(today, TODAY, 2)]),
+    ...titles.map(({ text, at }) => writeText(text, at, NODE_FONT)),
+  ].join('');
+}
+
+/** ガントチャートの棒と文字。 */
+function writeTask(
+  box: Box,
+  shape: FlowNode['shape'],
+  tags: readonly string[],
+  text: string,
+  side: 'inside' | 'right' | 'below',
+): string {
+  const { fill, stroke, strokeWidth } = barLook(tags);
+  const paint = `fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}"`;
+  const center = centerOf(box);
+  if (shape === 'vert') {
+    const ends = `y1="${box.y}" y2="${box.y + box.height}"`;
+    const below = { x: center.x, y: box.y + box.height + 40 };
+    return `<line x1="${center.x}" x2="${center.x}" ${ends} stroke="${stroke}" stroke-width="3"/>${writeText(text, below, NODE_FONT)}`;
+  }
+  const { x, y, width, height } = box;
+  const bar =
+    shape === 'milestone'
+      ? `<polygon points="${diamondPoints(box)}" ${paint}/>`
+      : `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="4" ${paint}/>`;
+  if (side === 'inside') return bar + writeText(text, center, NODE_FONT);
+  const at = `x="${x + width + 6}" y="${center.y + NODE_FONT * 0.35}"`;
+  return `${bar}<text ${at} font-size="${NODE_FONT}" text-anchor="start" xml:space="preserve">${escapeXml(text)}</text>`;
+}
+
 /** 線の始まりに置く、番号の丸。 */
 function writeNumber(number: string, { x, y }: Point): string {
   const size = numberFont(number);
@@ -244,11 +301,16 @@ function writeNote(note: NoteBox, look: NoteLook): string {
   return `${line}${box}<text ${style}>${spans.join('')}</text>`;
 }
 
-// @trace SPEC-EXPORT-001 SPEC-CLASS-008 SPEC-NOTE-006 SPEC-ER-008 SPEC-MIND-008
+// @trace SPEC-EXPORT-001 SPEC-CLASS-008 SPEC-NOTE-006 SPEC-ER-008 SPEC-MIND-008 SPEC-GANTT-008
 /** 画面と同じ配置と見た目の、単独で開ける SVG を作る。 */
 export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): SvgImage {
   const covered: Box[] = [];
   const parts: string[] = [];
+  if (layout.gantt) {
+    covered.push({ x: 0, y: 0, ...layout.gantt.size });
+    parts.push(writeChart(layout.gantt));
+  }
+  const tagsOf = new Map(graph.gantt?.tasks.map((t) => [t.id, t.tags]));
   const frames = layout.sequence?.frames ?? [];
   for (const { box, word, color } of frames) {
     covered.push(box);
@@ -292,6 +354,12 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     const box = layout.nodes.get(id);
     if (!box) continue;
     covered.push(box);
+    const side = layout.gantt?.labels.get(id);
+    if (side) {
+      const text = style.nodeTexts?.get(id) ?? label;
+      parts.push(writeTask(box, shape, tagsOf.get(id) ?? [], text, side));
+      continue;
+    }
     if (shape === 'entity') {
       parts.push(writeEntity(box, node, style.entityWidths?.get(id) ?? [], i));
       continue;

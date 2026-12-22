@@ -13,9 +13,9 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 
 | Item | Total | Linked |
 |---|---|---|
-| Implemented specifications → tests | 142 | 142 |
-| Implemented specifications → code (constraints excluded) | 135 | 135 |
-| Tests → specifications | 257 | 257 |
+| Implemented specifications → tests | 150 | 150 |
+| Implemented specifications → code (constraints excluded) | 143 | 143 |
+| Tests → specifications | 273 | 273 |
 | Planned specifications | 0 | — |
 
 ## 2. Requirement → specification → code → test
@@ -199,6 +199,19 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-MIND-02](requirements-spec.md#mind) | <a id="spec-mind-006"></a>**SPEC-MIND-006** The width and characters of the indentation already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown | [isExpectedMindmapEdit](../../src/application/mindmap-edit-check.ts)<br>[planMindmapEdit](../../src/domain/mindmap-edit.ts) | [IT-MMADD](../../src/adapters/mindmap.test.ts)<br>[IT-MMANY](../../src/adapters/mindmap.test.ts)<br>[IT-MMMOVE](../../src/adapters/mindmap.test.ts)<br>[IT-MMREMOVE](../../src/adapters/mindmap.test.ts)<br>[IT-MMRENAME](../../src/adapters/mindmap.test.ts)<br>[ST-MIND-02](../../tests/e2e/mindmap.spec.ts) | ✅ |
 | [REQ-MIND-02](requirements-spec.md#mind) | <a id="spec-mind-007"></a>**SPEC-MIND-007** A notice appears if there is something that cannot be shown yet, such as icons and the cloud, bang and hexagon shapes | [unsupportedNotes](../../src/application/diagram-view.ts) | [IT-MMHIDE](../../src/adapters/mindmap.test.ts)<br>[ST-MIND-01](../../tests/e2e/mindmap.spec.ts) | ✅ |
 
+### GANTT — Gantt charts
+
+| Requirement | Specification | Code | Tests | Status |
+|---|---|---|---|---|
+| [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-001"></a>**SPEC-GANTT-001** The date axis, sections, task bars and milestones are shown with the same dates as Mermaid | [parseGanttDiagram](../../src/adapters/gantt-parser.ts)<br>[layoutGantt](../../src/application/gantt-layout.ts)<br>[ChartView](../../src/ui/GanttViews.tsx)<br>[TaskView](../../src/ui/GanttViews.tsx) | [IT-GALAYOUT](../../src/adapters/gantt.test.ts)<br>[IT-GAREAD](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-01](../../tests/e2e/gantt.spec.ts) | ✅ |
+| [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-002"></a>**SPEC-GANTT-002** Tasks marked done, active and crit can be told apart | [parseGanttDiagram](../../src/adapters/gantt-parser.ts)<br>[barLook](../../src/application/gantt-shape.ts)<br>[TaskView](../../src/ui/GanttViews.tsx) | [IT-GAREAD](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-01](../../tests/e2e/gantt.spec.ts) | ✅ |
+| [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-003"></a>**SPEC-GANTT-003** Tasks can be added, renamed, deleted and moved up or down. A task that another task or a click refers to cannot be deleted | [planGanttEdit](../../src/domain/gantt-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx)<br>[taskAt](../../src/ui/use-diagram.ts) | [IT-GATASK](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-05](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-06](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-07](../../tests/e2e/gantt.spec.ts) | ✅ |
+| [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-004"></a>**SPEC-GANTT-004** Dragging a bar changes its start, and dragging its right edge changes its length. A start written with after and an end written with until cannot be dragged | [moveTime](../../src/application/gantt-layout.ts)<br>[planGanttEdit](../../src/domain/gantt-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx)<br>[TaskView](../../src/ui/GanttViews.tsx) | [IT-GADATE](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-02](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-03](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-04](../../tests/e2e/gantt.spec.ts) | ✅ |
+| [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-005"></a>**SPEC-GANTT-005** A task whose start is written with after moves along with the task before it | [parseGanttDiagram](../../src/adapters/gantt-parser.ts) | [IT-GAREAD](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-02](../../tests/e2e/gantt.spec.ts) | ✅ |
+| [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-008"></a>**SPEC-GANTT-008** The chart can be exported as an image and checked by drawing it with the real Mermaid | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[toSvg](../../src/application/diagram-svg.ts) | [IT-GADRAW](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-08](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-09](../../tests/e2e/gantt.spec.ts) | ✅ |
+| [REQ-GANTT-02](requirements-spec.md#gantt) | <a id="spec-gantt-006"></a>**SPEC-GANTT-006** The date format and duration unit already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown | [isExpectedGanttEdit](../../src/application/gantt-edit-check.ts)<br>[planGanttEdit](../../src/domain/gantt-edit.ts) | [IT-GADATE](../../src/adapters/gantt.test.ts)<br>[IT-GAPROP](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-03](../../tests/e2e/gantt.spec.ts) | ✅ |
+| [REQ-GANTT-02](requirements-spec.md#gantt) | <a id="spec-gantt-007"></a>**SPEC-GANTT-007** A notice appears if there is something that cannot be shown yet, such as links and the compact display | [unsupportedNotes](../../src/application/diagram-view.ts) | [IT-GANOTE](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-01](../../tests/e2e/gantt.spec.ts) | ✅ |
+
 ### LANG — Language
 
 | Requirement | Specification | Code | Tests | Status |
@@ -367,6 +380,14 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-MIND-008](#spec-mind-008) |  | ●1 | ●1 |  |  |  |  |  | ○1 |  |
 | [SPEC-MIND-006](#spec-mind-006) | ●1 | ●1 |  |  |  |  |  | ○5 | ○1 |  |
 | [SPEC-MIND-007](#spec-mind-007) |  | ●1 |  |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-GANTT-001](#spec-gantt-001) |  | ●1 | ●1 | ●2 |  |  |  | ○2 | ○1 |  |
+| [SPEC-GANTT-002](#spec-gantt-002) |  | ●1 | ●1 | ●1 |  |  |  | ○1 | ○1 |  |
+| [SPEC-GANTT-003](#spec-gantt-003) | ●1 |  |  | ●2 |  |  |  | ○1 | ○3 |  |
+| [SPEC-GANTT-004](#spec-gantt-004) | ●1 | ●1 |  | ●2 |  |  |  | ○1 | ○3 |  |
+| [SPEC-GANTT-005](#spec-gantt-005) |  |  | ●1 |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-GANTT-008](#spec-gantt-008) |  | ●1 | ●1 |  |  |  |  | ○1 | ○2 |  |
+| [SPEC-GANTT-006](#spec-gantt-006) | ●1 | ●1 |  |  |  |  |  | ○2 | ○1 |  |
+| [SPEC-GANTT-007](#spec-gantt-007) |  | ●1 |  |  |  |  |  | ○1 | ○1 |  |
 | [SPEC-LANG-001](#spec-lang-001) | ●1 |  |  | ●1 |  |  | ○1 |  | ○4 |  |
 | [SPEC-LANG-002](#spec-lang-002) |  |  |  | ●1 |  |  |  |  | ○1 |  |
 | [SPEC-LANG-003](#spec-lang-003) | ●1 |  |  |  |  |  |  |  |  | ○1 |
@@ -404,22 +425,26 @@ Look up which specifications a file affects before changing it.
 | [src/adapters/browser-files.ts](../../src/adapters/browser-files.ts) | [SPEC-FILE-001](#spec-file-001), [SPEC-FILE-003](#spec-file-003), [SPEC-FILE-005](#spec-file-005), [SPEC-FILE-006](#spec-file-006) |
 | [src/adapters/class-parser.ts](../../src/adapters/class-parser.ts) | [SPEC-CLASS-001](#spec-class-001), [SPEC-CLASS-002](#spec-class-002), [SPEC-CLASS-009](#spec-class-009), [SPEC-CLASS-011](#spec-class-011), [SPEC-NOTE-001](#spec-note-001) |
 | [src/adapters/er-parser.ts](../../src/adapters/er-parser.ts) | [SPEC-ER-001](#spec-er-001), [SPEC-ER-002](#spec-er-002) |
+| [src/adapters/gantt-parser.ts](../../src/adapters/gantt-parser.ts) | [SPEC-GANTT-001](#spec-gantt-001), [SPEC-GANTT-002](#spec-gantt-002), [SPEC-GANTT-005](#spec-gantt-005) |
 | [src/adapters/local-drafts.ts](../../src/adapters/local-drafts.ts) | [SPEC-FILE-008](#spec-file-008) |
 | [src/adapters/mermaid-layout.ts](../../src/adapters/mermaid-layout.ts) | [SPEC-CLASS-002](#spec-class-002), [SPEC-MIND-001](#spec-mind-001), [SPEC-NOTE-001](#spec-note-001), [SPEC-VIEW-006](#spec-view-006), [SPEC-VIEW-007](#spec-view-007), [SPEC-VIEW-016](#spec-view-016) |
 | [src/adapters/mermaid-parser.ts](../../src/adapters/mermaid-parser.ts) | [SPEC-MOVE-002](#spec-move-002), [SPEC-VIEW-002](#spec-view-002), [SPEC-VIEW-003](#spec-view-003), [SPEC-VIEW-006](#spec-view-006), [SPEC-VIEW-012](#spec-view-012) |
-| [src/adapters/mermaid-renderer.ts](../../src/adapters/mermaid-renderer.ts) | [SPEC-CLASS-008](#spec-class-008), [SPEC-ER-008](#spec-er-008), [SPEC-EXPORT-004](#spec-export-004), [SPEC-EXPORT-006](#spec-export-006), [SPEC-MIND-008](#spec-mind-008), [SPEC-SEQ-008](#spec-seq-008), [SPEC-STATE-008](#spec-state-008) |
+| [src/adapters/mermaid-renderer.ts](../../src/adapters/mermaid-renderer.ts) | [SPEC-CLASS-008](#spec-class-008), [SPEC-ER-008](#spec-er-008), [SPEC-EXPORT-004](#spec-export-004), [SPEC-EXPORT-006](#spec-export-006), [SPEC-GANTT-008](#spec-gantt-008), [SPEC-MIND-008](#spec-mind-008), [SPEC-SEQ-008](#spec-seq-008), [SPEC-STATE-008](#spec-state-008) |
 | [src/adapters/mindmap-parser.ts](../../src/adapters/mindmap-parser.ts) | [SPEC-MIND-001](#spec-mind-001) |
 | [src/adapters/sequence-parser.ts](../../src/adapters/sequence-parser.ts) | [SPEC-SEQ-001](#spec-seq-001), [SPEC-SEQ-009](#spec-seq-009) |
 | [src/adapters/state-parser.ts](../../src/adapters/state-parser.ts) | [SPEC-NOTE-001](#spec-note-001), [SPEC-STATE-001](#spec-state-001), [SPEC-STATE-002](#spec-state-002) |
 | [src/application/class-box.ts](../../src/application/class-box.ts) | [SPEC-CLASS-001](#spec-class-001) |
 | [src/application/class-edit-check.ts](../../src/application/class-edit-check.ts) | [SPEC-CLASS-006](#spec-class-006), [SPEC-CLASS-009](#spec-class-009), [SPEC-CLASS-010](#spec-class-010), [SPEC-CLASS-011](#spec-class-011) |
 | [src/application/code-problems.ts](../../src/application/code-problems.ts) | [SPEC-VSC-011](#spec-vsc-011), [SPEC-VSC-012](#spec-vsc-012) |
-| [src/application/diagram-svg.ts](../../src/application/diagram-svg.ts) | [SPEC-CLASS-008](#spec-class-008), [SPEC-ER-008](#spec-er-008), [SPEC-EXPORT-001](#spec-export-001), [SPEC-MIND-008](#spec-mind-008), [SPEC-NOTE-006](#spec-note-006) |
-| [src/application/diagram-view.ts](../../src/application/diagram-view.ts) | [SPEC-CLASS-007](#spec-class-007), [SPEC-ER-007](#spec-er-007), [SPEC-MIND-007](#spec-mind-007), [SPEC-SEQ-007](#spec-seq-007), [SPEC-STATE-007](#spec-state-007), [SPEC-VIEW-011](#spec-view-011), [SPEC-VIEW-013](#spec-view-013) |
+| [src/application/diagram-svg.ts](../../src/application/diagram-svg.ts) | [SPEC-CLASS-008](#spec-class-008), [SPEC-ER-008](#spec-er-008), [SPEC-EXPORT-001](#spec-export-001), [SPEC-GANTT-008](#spec-gantt-008), [SPEC-MIND-008](#spec-mind-008), [SPEC-NOTE-006](#spec-note-006) |
+| [src/application/diagram-view.ts](../../src/application/diagram-view.ts) | [SPEC-CLASS-007](#spec-class-007), [SPEC-ER-007](#spec-er-007), [SPEC-GANTT-007](#spec-gantt-007), [SPEC-MIND-007](#spec-mind-007), [SPEC-SEQ-007](#spec-seq-007), [SPEC-STATE-007](#spec-state-007), [SPEC-VIEW-011](#spec-view-011), [SPEC-VIEW-013](#spec-view-013) |
 | [src/application/document-link.ts](../../src/application/document-link.ts) | [SPEC-VSC-004](#spec-vsc-004), [SPEC-VSC-005](#spec-vsc-005), [SPEC-VSC-006](#spec-vsc-006), [SPEC-VSC-007](#spec-vsc-007), [SPEC-VSC-008](#spec-vsc-008) |
 | [src/application/entity-box.ts](../../src/application/entity-box.ts) | [SPEC-ER-001](#spec-er-001) |
 | [src/application/er-edit-check.ts](../../src/application/er-edit-check.ts) | [SPEC-ER-006](#spec-er-006) |
 | [src/application/frame-shape.ts](../../src/application/frame-shape.ts) | [SPEC-CLASS-001](#spec-class-001), [SPEC-VIEW-016](#spec-view-016) |
+| [src/application/gantt-edit-check.ts](../../src/application/gantt-edit-check.ts) | [SPEC-GANTT-006](#spec-gantt-006) |
+| [src/application/gantt-layout.ts](../../src/application/gantt-layout.ts) | [SPEC-GANTT-001](#spec-gantt-001), [SPEC-GANTT-004](#spec-gantt-004) |
+| [src/application/gantt-shape.ts](../../src/application/gantt-shape.ts) | [SPEC-GANTT-002](#spec-gantt-002) |
 | [src/application/geometry.ts](../../src/application/geometry.ts) | [SPEC-SEQ-002](#spec-seq-002), [SPEC-VIEW-007](#spec-view-007), [SPEC-VIEW-015](#spec-view-015) |
 | [src/application/group-edit-check.ts](../../src/application/group-edit-check.ts) | [SPEC-GROUP-005](#spec-group-005) |
 | [src/application/image-file.ts](../../src/application/image-file.ts) | [SPEC-EXPORT-001](#spec-export-001), [SPEC-EXPORT-005](#spec-export-005), [SPEC-VSC-009](#spec-vsc-009), [SPEC-VSC-010](#spec-vsc-010) |
@@ -440,6 +465,7 @@ Look up which specifications a file affects before changing it.
 | [src/domain/class-edit.ts](../../src/domain/class-edit.ts) | [SPEC-CLASS-003](#spec-class-003), [SPEC-CLASS-004](#spec-class-004), [SPEC-CLASS-005](#spec-class-005), [SPEC-CLASS-006](#spec-class-006), [SPEC-CLASS-009](#spec-class-009), [SPEC-CLASS-010](#spec-class-010) |
 | [src/domain/class-member.ts](../../src/domain/class-member.ts) | [SPEC-CLASS-010](#spec-class-010) |
 | [src/domain/er-edit.ts](../../src/domain/er-edit.ts) | [SPEC-ER-003](#spec-er-003), [SPEC-ER-004](#spec-er-004), [SPEC-ER-005](#spec-er-005), [SPEC-ER-006](#spec-er-006) |
+| [src/domain/gantt-edit.ts](../../src/domain/gantt-edit.ts) | [SPEC-GANTT-003](#spec-gantt-003), [SPEC-GANTT-004](#spec-gantt-004), [SPEC-GANTT-006](#spec-gantt-006) |
 | [src/domain/group-edit.ts](../../src/domain/group-edit.ts) | [SPEC-GROUP-001](#spec-group-001), [SPEC-GROUP-002](#spec-group-002), [SPEC-GROUP-003](#spec-group-003), [SPEC-GROUP-004](#spec-group-004), [SPEC-GROUP-005](#spec-group-005) |
 | [src/domain/label.ts](../../src/domain/label.ts) | [SPEC-CLASS-004](#spec-class-004), [SPEC-EDIT-001](#spec-edit-001), [SPEC-NOTE-003](#spec-note-003), [SPEC-SEQ-003](#spec-seq-003), [SPEC-STATE-003](#spec-state-003) |
 | [src/domain/mindmap-edit.ts](../../src/domain/mindmap-edit.ts) | [SPEC-MIND-002](#spec-mind-002), [SPEC-MIND-003](#spec-mind-003), [SPEC-MIND-004](#spec-mind-004), [SPEC-MIND-005](#spec-mind-005), [SPEC-MIND-006](#spec-mind-006) |
@@ -452,8 +478,9 @@ Look up which specifications a file affects before changing it.
 | [src/domain/text.ts](../../src/domain/text.ts) | [SPEC-LANG-001](#spec-lang-001), [SPEC-LANG-003](#spec-lang-003) |
 | [src/ui/App.tsx](../../src/ui/App.tsx) | [SPEC-FILE-001](#spec-file-001), [SPEC-FILE-004](#spec-file-004), [SPEC-FILE-005](#spec-file-005), [SPEC-FILE-007](#spec-file-007), [SPEC-FILE-008](#spec-file-008), [SPEC-HIST-001](#spec-hist-001), [SPEC-VIEW-001](#spec-view-001) |
 | [src/ui/CodeEditor.tsx](../../src/ui/CodeEditor.tsx) | [SPEC-HIST-001](#spec-hist-001), [SPEC-VIEW-005](#spec-view-005), [SPEC-VIEW-012](#spec-view-012) |
-| [src/ui/Diagram.tsx](../../src/ui/Diagram.tsx) | [SPEC-CLASS-001](#spec-class-001), [SPEC-CLASS-002](#spec-class-002), [SPEC-CLASS-003](#spec-class-003), [SPEC-CLASS-004](#spec-class-004), [SPEC-CLASS-009](#spec-class-009), [SPEC-CLASS-010](#spec-class-010), [SPEC-CLASS-011](#spec-class-011), [SPEC-EDIT-001](#spec-edit-001), [SPEC-EDIT-004](#spec-edit-004), [SPEC-EDIT-005](#spec-edit-005), [SPEC-EDIT-007](#spec-edit-007), [SPEC-EDIT-008](#spec-edit-008), [SPEC-EDIT-009](#spec-edit-009), [SPEC-GROUP-001](#spec-group-001), [SPEC-GROUP-002](#spec-group-002), [SPEC-GROUP-003](#spec-group-003), [SPEC-GROUP-004](#spec-group-004), [SPEC-MIND-002](#spec-mind-002), [SPEC-MIND-004](#spec-mind-004), [SPEC-MOVE-001](#spec-move-001), [SPEC-MOVE-003](#spec-move-003), [SPEC-MOVE-004](#spec-move-004), [SPEC-MOVE-005](#spec-move-005), [SPEC-NOTE-001](#spec-note-001), [SPEC-NOTE-002](#spec-note-002), [SPEC-NOTE-003](#spec-note-003), [SPEC-NOTE-004](#spec-note-004), [SPEC-SEQ-002](#spec-seq-002), [SPEC-SEQ-003](#spec-seq-003), [SPEC-SEQ-004](#spec-seq-004), [SPEC-SEQ-010](#spec-seq-010), [SPEC-SEQ-011](#spec-seq-011), [SPEC-SEQ-012](#spec-seq-012), [SPEC-SEQ-013](#spec-seq-013), [SPEC-STATE-002](#spec-state-002), [SPEC-STATE-003](#spec-state-003), [SPEC-STATE-004](#spec-state-004), [SPEC-VIEW-008](#spec-view-008), [SPEC-VIEW-009](#spec-view-009), [SPEC-VIEW-015](#spec-view-015), [SPEC-VIEW-016](#spec-view-016), [SPEC-VIEW-017](#spec-view-017) |
+| [src/ui/Diagram.tsx](../../src/ui/Diagram.tsx) | [SPEC-CLASS-001](#spec-class-001), [SPEC-CLASS-002](#spec-class-002), [SPEC-CLASS-003](#spec-class-003), [SPEC-CLASS-004](#spec-class-004), [SPEC-CLASS-009](#spec-class-009), [SPEC-CLASS-010](#spec-class-010), [SPEC-CLASS-011](#spec-class-011), [SPEC-EDIT-001](#spec-edit-001), [SPEC-EDIT-004](#spec-edit-004), [SPEC-EDIT-005](#spec-edit-005), [SPEC-EDIT-007](#spec-edit-007), [SPEC-EDIT-008](#spec-edit-008), [SPEC-EDIT-009](#spec-edit-009), [SPEC-GANTT-003](#spec-gantt-003), [SPEC-GANTT-004](#spec-gantt-004), [SPEC-GROUP-001](#spec-group-001), [SPEC-GROUP-002](#spec-group-002), [SPEC-GROUP-003](#spec-group-003), [SPEC-GROUP-004](#spec-group-004), [SPEC-MIND-002](#spec-mind-002), [SPEC-MIND-004](#spec-mind-004), [SPEC-MOVE-001](#spec-move-001), [SPEC-MOVE-003](#spec-move-003), [SPEC-MOVE-004](#spec-move-004), [SPEC-MOVE-005](#spec-move-005), [SPEC-NOTE-001](#spec-note-001), [SPEC-NOTE-002](#spec-note-002), [SPEC-NOTE-003](#spec-note-003), [SPEC-NOTE-004](#spec-note-004), [SPEC-SEQ-002](#spec-seq-002), [SPEC-SEQ-003](#spec-seq-003), [SPEC-SEQ-004](#spec-seq-004), [SPEC-SEQ-010](#spec-seq-010), [SPEC-SEQ-011](#spec-seq-011), [SPEC-SEQ-012](#spec-seq-012), [SPEC-SEQ-013](#spec-seq-013), [SPEC-STATE-002](#spec-state-002), [SPEC-STATE-003](#spec-state-003), [SPEC-STATE-004](#spec-state-004), [SPEC-VIEW-008](#spec-view-008), [SPEC-VIEW-009](#spec-view-009), [SPEC-VIEW-015](#spec-view-015), [SPEC-VIEW-016](#spec-view-016), [SPEC-VIEW-017](#spec-view-017) |
 | [src/ui/EmbeddedApp.tsx](../../src/ui/EmbeddedApp.tsx) | [SPEC-VSC-004](#spec-vsc-004), [SPEC-VSC-005](#spec-vsc-005), [SPEC-VSC-006](#spec-vsc-006), [SPEC-VSC-007](#spec-vsc-007) |
+| [src/ui/GanttViews.tsx](../../src/ui/GanttViews.tsx) | [SPEC-GANTT-001](#spec-gantt-001), [SPEC-GANTT-002](#spec-gantt-002), [SPEC-GANTT-004](#spec-gantt-004) |
 | [src/ui/LabelField.tsx](../../src/ui/LabelField.tsx) | [SPEC-EDIT-002](#spec-edit-002), [SPEC-EDIT-003](#spec-edit-003) |
 | [src/ui/Preview.tsx](../../src/ui/Preview.tsx) | [SPEC-EXPORT-004](#spec-export-004), [SPEC-EXPORT-005](#spec-export-005), [SPEC-EXPORT-006](#spec-export-006) |
 | [src/ui/diagram-keys.ts](../../src/ui/diagram-keys.ts) | [SPEC-EDIT-011](#spec-edit-011), [SPEC-EXPORT-008](#spec-export-008), [SPEC-HIST-002](#spec-hist-002) |
@@ -461,7 +488,7 @@ Look up which specifications a file affects before changing it.
 | [src/ui/image-data.ts](../../src/ui/image-data.ts) | [SPEC-EXPORT-002](#spec-export-002), [SPEC-EXPORT-005](#spec-export-005) |
 | [src/ui/language.ts](../../src/ui/language.ts) | [SPEC-LANG-001](#spec-lang-001), [SPEC-LANG-002](#spec-lang-002) |
 | [src/ui/measure.ts](../../src/ui/measure.ts) | [SPEC-MIND-001](#spec-mind-001) |
-| [src/ui/use-diagram.ts](../../src/ui/use-diagram.ts) | [SPEC-CLASS-006](#spec-class-006), [SPEC-EDIT-012](#spec-edit-012), [SPEC-EDIT-013](#spec-edit-013), [SPEC-GROUP-005](#spec-group-005), [SPEC-MIND-002](#spec-mind-002), [SPEC-SEQ-006](#spec-seq-006), [SPEC-STATE-006](#spec-state-006), [SPEC-VIEW-004](#spec-view-004), [SPEC-VIEW-011](#spec-view-011), [SPEC-VIEW-012](#spec-view-012) |
+| [src/ui/use-diagram.ts](../../src/ui/use-diagram.ts) | [SPEC-CLASS-006](#spec-class-006), [SPEC-EDIT-012](#spec-edit-012), [SPEC-EDIT-013](#spec-edit-013), [SPEC-GANTT-003](#spec-gantt-003), [SPEC-GROUP-005](#spec-group-005), [SPEC-MIND-002](#spec-mind-002), [SPEC-SEQ-006](#spec-seq-006), [SPEC-STATE-006](#spec-state-006), [SPEC-VIEW-004](#spec-view-004), [SPEC-VIEW-011](#spec-view-011), [SPEC-VIEW-012](#spec-view-012) |
 | [src/ui/use-images.tsx](../../src/ui/use-images.tsx) | [SPEC-EXPORT-001](#spec-export-001), [SPEC-EXPORT-003](#spec-export-003), [SPEC-EXPORT-007](#spec-export-007), [SPEC-VSC-009](#spec-vsc-009), [SPEC-VSC-010](#spec-vsc-010) |
 | [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001), [SPEC-VSC-002](#spec-vsc-002), [SPEC-VSC-003](#spec-vsc-003), [SPEC-VSC-009](#spec-vsc-009), [SPEC-VSC-010](#spec-vsc-010), [SPEC-VSC-013](#spec-vsc-013), [SPEC-VSC-014](#spec-vsc-014) |
 | [src/vscode/problems.ts](../../src/vscode/problems.ts) | [SPEC-VSC-011](#spec-vsc-011) |

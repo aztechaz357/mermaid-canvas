@@ -17,6 +17,8 @@ export type GraphSizes = {
   readonly endLabels?: ReadonlyMap<string, { readonly start?: Size; readonly end?: Size }>;
   /** ER 図の、エンティティの表の列の幅 */
   readonly entityWidths?: ReadonlyMap<string, readonly number[]>;
+  /** ガントチャートの、いちばん長い区分の題の幅 */
+  readonly sectionWidth?: number;
   /** マインドマップの、折り返したノードの文字 */
   readonly nodeTexts?: ReadonlyMap<string, string>;
 };
@@ -68,12 +70,34 @@ export type SequenceFrameBox = {
   readonly captions: readonly SequenceCaption[];
 };
 
+/** ガントチャートの、棒の後ろに描くものと、時刻と横の位置の対応。 */
+export type GanttLayout = {
+  readonly size: Size;
+  /** 棒を並べる所 */
+  readonly plot: Box;
+  /** `plot` の左右の端の時刻 */
+  readonly start: number;
+  readonly end: number;
+  /** 区分ごとの帯。`slot` は区分の順番 */
+  readonly bands: readonly (Box & { readonly slot: number })[];
+  readonly shaded: readonly Box[];
+  readonly ticks: readonly { readonly x: number; readonly label: string }[];
+  /** 目盛りの文字の中心の高さ。上にも出すなら 2 つ */
+  readonly tickRows: readonly number[];
+  readonly today: number | null;
+  /** 図の題と区分の題。`at` は文字の中心 */
+  readonly titles: readonly { readonly text: string; readonly at: Point }[];
+  /** 棒の文字を、棒の中と右のどちらに置くか、下に置くか */
+  readonly labels: ReadonlyMap<string, 'inside' | 'right' | 'below'>;
+};
+
 export type GraphLayout = {
   /** 左上の座標と大きさ */
   readonly nodes: ReadonlyMap<string, Box>;
   readonly edges: ReadonlyMap<string, EdgeRoute>;
   readonly frames: ReadonlyMap<string, FrameBox>;
   readonly notes?: ReadonlyMap<string, NoteBox>;
+  readonly gantt?: GanttLayout;
   /** シーケンス図のときだけある。`size` は左上を原点とした、図の全体 */
   readonly sequence?: {
     readonly lifelines: readonly Lifeline[];

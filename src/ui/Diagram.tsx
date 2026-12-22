@@ -31,6 +31,7 @@ import {
 import { CLASS_PADDING, classRows } from '../application/class-box.ts';
 import { entityCells } from '../application/entity-box.ts';
 import { classColors, frameRects, NODE_FILL, NODE_STROKE } from '../application/frame-shape.ts';
+import { moveTime, timeOf } from '../application/gantt-layout.ts';
 import { actorPath, centerOf, cylinderPath } from '../application/geometry.ts';
 import { FORMATS, type ImageFormat } from '../application/image-file.ts';
 import type {
@@ -82,6 +83,14 @@ import type { AddableShape } from '../domain/plan-edit.ts';
 import { dividerAt, type WrapWord } from '../domain/sequence-frame.ts';
 import { type Text, text } from '../domain/text.ts';
 import { isCovered, isTyping } from './diagram-keys.ts';
+import {
+  type ChartNode,
+  ChartView,
+  ganttNodes,
+  type HeldTask,
+  type TaskNode,
+  TaskView,
+} from './GanttViews.tsx';
 import { LabelField } from './LabelField.tsx';
 import { LabelEditingContext, type LabelTarget } from './label-editing.ts';
 import { useSay } from './language.ts';
@@ -648,6 +657,8 @@ const nodeTypes = {
   caption: CaptionView,
   note: NoteView,
   frame: FrameView,
+  chart: ChartView,
+  task: TaskView,
 };
 const edgeTypes = { routed: RoutedEdgeView };
 
@@ -686,7 +697,12 @@ const BEHIND = {
   style: { pointerEvents: 'none' },
 } as const;
 
-function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
+function toFlow(
+  graph: FlowGraph,
+  layout: GraphLayout,
+  sizes: GraphSizes,
+  held: HeldTask | null = null,
+) {
   const frames = graph.frames.flatMap((frame, index): FrameNode[] => {
     const box = layout.frames.get(frame.id);
     if (!box) return [];
@@ -698,7 +714,7 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
     ];
   });
   const shapes = graph.nodes.flatMap((n, index): ShapeNode[] => {
-    const box = layout.nodes.get(n.id);
+    const box = graph.gantt ? undefined : layout.nodes.get(n.id);
     if (!box) return [];
     const { x, y, width, height } = box;
     const { label, shape, classBox, attributes } = n;
@@ -718,11 +734,15 @@ function toFlow(graph: FlowGraph, layout: GraphLayout, sizes: GraphSizes) {
     const data = { label, note, look };
     return [{ id, type: 'note', ...place, data, draggable: false, connectable: false }];
   });
-  const nodes: (ShapeNode | LifelinesNode | CaptionNode | NoteNode | FrameNode)[] = [
-    ...frames,
-    ...shapes,
-    ...notes,
-  ];
+  const nodes: (
+    | ShapeNode
+    | LifelinesNode
+    | CaptionNode
+    | NoteNode
+    | FrameNode
+    | ChartNode
+    | TaskNode
+  )[] = [...ganttNodes(graph, layout, held), ...frames, ...shapes, ...notes];
   for (const { id, title: written, place } of graph.frames) {
     const box = layout.frames.get(id);
     if (!box || !place) continue;
@@ -823,6 +843,12 @@ type Props = {
   readonly onAddBranch: (target: string | null, place: 'child' | 'sibling') => string | null;
   /** 枝を、下の枝ごと `parent` の下へ移す */
   readonly onMoveBranch: (nodeId: string, parent: string) => void;
+  /** 足したタスクの ID を返す。足せなければ `null`。`after` が `null` なら最後に足す */
+  readonly onAddTask: (after: string | null) => string | null;
+  /** 動かした後のタスクの ID を返す。動かせなければ `null` */
+  readonly onMoveTask: (nodeId: string, by: -1 | 1) => string | null;
+  readonly onShiftTask: (nodeId: string, start: number) => void;
+  readonly onResizeTask: (nodeId: string, end: number) => void;
   /** 選んだノードを枠で囲み、枠の ID を返す。囲めなければ `null` */
   readonly onGroup: (nodeIds: readonly string[]) => string | null;
   readonly onConnect: (from: string, to: string) => void;
@@ -898,6 +924,10 @@ function Canvas({
   onAddNote,
   onAddBranch,
   onMoveBranch,
+  onAddTask,
+  onMoveTask,
+  onShiftTask,
+  onResizeTask,
   onGroup,
   onConnect,
   onMove,
@@ -919,8 +949,11 @@ function Canvas({
   const { fitView, getZoom } = useReactFlow();
   /** つかんでいるノードの、今の位置。離すまで本文には書かない */
   const [dragging, setDragging] = useState<{ id: string; to: Point } | null>(null);
+  /** 引いているガントチャートのタスク */
+  const [heldTask, setHeldTask] = useState<HeldTask | null>(null);
   const positions = useMemo(() => positionsOf(graph), [graph]);
   const flow = useMemo(() => {
+    if (graph.gantt) return toFlow(graph, autoLayout, sizes, heldTask);
     const held = dragging && graph.sequence && autoLayout.nodes.get(dragging.id);
     if (held) {
       // 参加者は左右にだけ動く。メッセージは、離して順番が決まってから引き直す
@@ -929,7 +962,7 @@ function Canvas({
     }
     const shown = dragging ? new Map(positions).set(dragging.id, dragging.to) : positions;
     return toFlow(graph, placeNodes(graph, autoLayout, shown), sizes);
-  }, [graph, sizes, autoLayout, positions, dragging]);
+  }, [graph, sizes, autoLayout, positions, dragging, heldTask]);
 
   // 図の中身が変わったときだけ、全体を収め直す。動かすたびに収めると、動かした先が分からなくなる
   const contents = useMemo(
@@ -1070,6 +1103,7 @@ function Canvas({
     !graph.classes &&
     !graph.er &&
     !graph.mindmap &&
+    !graph.gantt &&
     selection.every((t) => t.kind === 'node')
       ? selection.map((t) => t.id)
       : [];
@@ -1138,17 +1172,53 @@ function Canvas({
     });
   };
 
-  const addable = graph.mindmap
-    ? []
-    : graph.sequence
-      ? PEOPLE
-      : graph.state
-        ? STATES
-        : graph.classes
-          ? CLASSES
-          : graph.er
-            ? ENTITIES
-            : SHAPES;
+  const { gantt } = graph;
+  const chart = autoLayout.gantt;
+  const taskOf = (id: string) => gantt?.tasks.find((t) => t.id === id);
+  /** 棒を横に引いた後の、始まりと終わり。動かせないタスクなら、もとのまま */
+  const shiftedTo = (id: string, x: number): HeldTask | null => {
+    const task = taskOf(id);
+    const box = autoLayout.nodes.get(id);
+    if (!gantt || !chart || !box || !task || task.start === null || task.drawnEnd === null)
+      return null;
+    const start = moveTime(gantt, chart, task.start, timeOf(chart, x - box.x));
+    return { id, start, end: task.drawnEnd + start - task.start };
+  };
+  const resizeTask = (id: string, width: number, isDone: boolean) => {
+    const task = taskOf(id);
+    if (!gantt || !chart || !task || task.start === null || task.drawnEnd === null) return;
+    const end = moveTime(gantt, chart, task.drawnEnd, timeOf(chart, width));
+    if (!isDone) {
+      if (task.endBy !== 'until') setHeldTask({ id, start: task.start, end });
+      return;
+    }
+    setHeldTask(null);
+    if (end !== task.drawnEnd) onResizeTask(id, end);
+  };
+  const onlyTask = gantt && only?.kind === 'node' ? taskOf(only.id) : undefined;
+  const addTask = () => {
+    const id = onAddTask(onlyTask?.id ?? null);
+    if (id === null) return;
+    setChosen([{ kind: 'node', id }]);
+    setTarget({ kind: 'node', id });
+  };
+  const moveTask = (by: -1 | 1) => {
+    const id = onlyTask && onMoveTask(onlyTask.id, by);
+    if (id) setChosen([{ kind: 'node', id }]);
+  };
+
+  const addable =
+    graph.mindmap || gantt
+      ? []
+      : graph.sequence
+        ? PEOPLE
+        : graph.state
+          ? STATES
+          : graph.classes
+            ? CLASSES
+            : graph.er
+              ? ENTITIES
+              : SHAPES;
   const targetOf = (node: (typeof shown.nodes)[number]): LabelTarget =>
     node.type === 'caption'
       ? { kind: 'frame', id: node.data.caption.id }
@@ -1159,7 +1229,13 @@ function Canvas({
 
   return (
     <LabelEditingContext
-      value={{ ...editing, chosen: selection, choose: select, edit: startEditing }}
+      value={{
+        ...editing,
+        chosen: selection,
+        choose: select,
+        edit: startEditing,
+        resize: resizeTask,
+      }}
     >
       <ReactFlow
         nodes={shown.nodes}
@@ -1172,11 +1248,23 @@ function Canvas({
         onNodeDrag={(_event, { id, position }) => {
           // 状態遷移図とクラス図には位置を書けない。動かさずにおき、離したときに理由を出す
           if (graph.state || graph.classes || graph.er) return;
+          if (gantt) {
+            // after で決めた始まりは動かさずにおき、離したときに理由を出す
+            const next = taskOf(id)?.startBy === 'after' ? null : shiftedTo(id, position.x);
+            if (next && (heldTask || isMoved(id, position))) setHeldTask(next);
+            return;
+          }
           if (dragging || isMoved(id, position)) setDragging({ id, to: position });
         }}
         onNodeDragStop={(_event, { id, position }) => {
           setDragging(null);
+          setHeldTask(null);
           if (!isMoved(id, position)) return;
+          if (gantt) {
+            const next = shiftedTo(id, position.x);
+            if (next && next.start !== taskOf(id)?.start) onShiftTask(id, next.start);
+            return;
+          }
           const onto = graph.mindmap && branchAt(id, position);
           if (graph.sequence) dropParticipant(id, position);
           else if (onto) onMoveBranch(id, onto.id);
@@ -1218,6 +1306,21 @@ function Canvas({
             <button type="button" onClick={() => addBranch(null, 'child')}>
               {say(text('+ Root', '+ 根'))}
             </button>
+          )}
+          {gantt && (
+            <button type="button" onClick={addTask}>
+              {say(onlyTask ? text('+ Task below', '+ 下にタスク') : text('+ Task', '+ タスク'))}
+            </button>
+          )}
+          {onlyTask && (
+            <>
+              <button type="button" onClick={() => moveTask(-1)}>
+                {say(text('Move up', '上へ'))}
+              </button>
+              <button type="button" onClick={() => moveTask(1)}>
+                {say(text('Move down', '下へ'))}
+              </button>
+            </>
           )}
           {onlyBranch && only && (
             <>
@@ -1505,7 +1608,7 @@ function Canvas({
   );
 }
 
-// @trace SPEC-VIEW-016 SPEC-VIEW-017 SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-CLASS-001 SPEC-CLASS-002 SPEC-CLASS-003 SPEC-CLASS-004 SPEC-CLASS-009 SPEC-CLASS-010 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-SEQ-010 SPEC-SEQ-011 SPEC-SEQ-012 SPEC-SEQ-013 SPEC-GROUP-001 SPEC-GROUP-002 SPEC-GROUP-003 SPEC-GROUP-004 SPEC-NOTE-001 SPEC-NOTE-002 SPEC-NOTE-003 SPEC-NOTE-004 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005 SPEC-MIND-002 SPEC-MIND-004
+// @trace SPEC-VIEW-016 SPEC-VIEW-017 SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-CLASS-001 SPEC-CLASS-002 SPEC-CLASS-003 SPEC-CLASS-004 SPEC-CLASS-009 SPEC-CLASS-010 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-SEQ-010 SPEC-SEQ-011 SPEC-SEQ-012 SPEC-SEQ-013 SPEC-GROUP-001 SPEC-GROUP-002 SPEC-GROUP-003 SPEC-GROUP-004 SPEC-NOTE-001 SPEC-NOTE-002 SPEC-NOTE-003 SPEC-NOTE-004 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005 SPEC-MIND-002 SPEC-MIND-004 SPEC-GANTT-003 SPEC-GANTT-004
 export function Diagram(props: Props) {
   return (
     <ReactFlowProvider>

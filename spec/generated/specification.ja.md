@@ -196,6 +196,19 @@
 | **SPEC-MIND-006** | 書いてある字下げの幅と文字を保つ。書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-MIND-02](requirements-spec.ja.md#mind) | 機能 | IT 5、ST 1 | ✅ 実装済 |
 | **SPEC-MIND-007** | アイコンや、雲・爆発・六角形の形など、まだ表示できないものがあれば知らせる | [REQ-MIND-02](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 
+## GANTT — ガントチャート
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-GANTT-001** | 日付の目盛り・区分・タスクの棒・区切りの点を、本物の Mermaid と同じ日付で表示する | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | IT 2、ST 1 | ✅ 実装済 |
+| **SPEC-GANTT-002** | done・active・crit を付けたタスクを見分けられる | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-GANTT-003** | タスクを足し、名前を変え、消し、上下に動かせる。ほかのタスクや click が指しているタスクは消せない | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-GANTT-004** | 棒を引くと始まりが、右の端を引くと長さが変わる。after で決めた始まりと、until で決めた終わりは引けない | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-GANTT-005** | after で始まりを決めたタスクは、前のタスクに合わせて動く | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-GANTT-008** | 画像に書き出せ、本物の Mermaid で描いて確かめられる | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-GANTT-006** | 書いてある日付の書式と長さの単位を保つ。書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-GANTT-02](requirements-spec.ja.md#gantt) | 機能 | IT 2、ST 1 | ✅ 実装済 |
+| **SPEC-GANTT-007** | リンクや詰めた表示など、まだ表示できないものがあれば知らせる | [REQ-GANTT-02](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+
 ## LANG — 表示する言語
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |

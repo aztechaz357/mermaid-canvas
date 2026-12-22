@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 126 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 232 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 154 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 269 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 163 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -83,6 +83,13 @@
 | IT-ERREFUSE | **ER 図で、できないこと**<br>・… は、理由を返す<br>・操作したところ以外も変わった図は、見分ける<br>・誤りのある本文を、誤りと判断する | [SPEC-ER-006](traceability-matrix.ja.md#spec-er-006) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
 | IT-ERREMOVE | **ER 図から消す**<br>・エンティティを消すと、線と色の指定も消し、つながっていたエンティティは残す<br>・線を消しても、両端のエンティティは残す<br>・色の指定より前に現れなくなるエンティティは、名前を残す<br>・中のエンティティがなくなった subgraph は、一緒に消す | [SPEC-ER-005](traceability-matrix.ja.md#spec-er-005) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
 | IT-FRAME | **枠の配置**<br>・枠は、中のノードと中の枠と題を囲み、外のノードを囲まない<br>・枠の中だけの向きに並ぶ<br>・枠につないだ矢印は、枠の縁で止まる<br>・… でも失敗しない | [SPEC-VIEW-016](traceability-matrix.ja.md#spec-view-016) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
+| IT-GADATE | **タスクの始まりと長さを変える**<br>・長さで書いたタスクは、始まりの日だけを書き換える<br>・終わりの日で書いたタスクは、両方の日を書き換える<br>・始まりを書いていないタスクには、始まりの日を書き足す<br>・after で決めた始まりと、until で決めた終わりは変えられない<br>・長さは、もとの単位で書く<br>・長さを 0 にはできない<br>・休みの日を数えずに、引いた所までの長さにする<br>・終わりの日を含む書き方では、その日までにする<br>・ほかの日付の書式と時刻も、書いてあるとおりの書式で書く<br>・書けない日付の書式なら、理由を出す<br>・書式のない本文でも、日付を書き換えられる | [SPEC-GANTT-004](traceability-matrix.ja.md#spec-gantt-004)<br>[SPEC-GANTT-006](traceability-matrix.ja.md#spec-gantt-006) | [gantt.test.ts](../../src/adapters/gantt.test.ts) |
+| IT-GADRAW | **ガントチャートを本物の Mermaid で描く**<br>・記号を入れた名前が、そのまま描かれる | [SPEC-GANTT-008](traceability-matrix.ja.md#spec-gantt-008) | [gantt.test.ts](../../src/adapters/gantt.test.ts) |
+| IT-GALAYOUT | **ガントチャートを並べる**<br>・棒の幅は長さに比例し、行は重ならない<br>・横に引いた分を、日付だけの図では 1 日ずつにする<br>・タスクが 1 つの時刻だけでも、場所が決まる<br>・SVG に、棒と日付と区分を書き出す | [SPEC-GANTT-001](traceability-matrix.ja.md#spec-gantt-001) | [gantt.test.ts](../../src/adapters/gantt.test.ts) |
+| IT-GANOTE | **ガントチャートの、まだ出せないもの**<br>・詰めた表示・リンク・今日の線の見た目を知らせる | [SPEC-GANTT-007](traceability-matrix.ja.md#spec-gantt-007) | [gantt.test.ts](../../src/adapters/gantt.test.ts) |
+| IT-GAPROP | **どんなガントチャートでも、操作したところだけが変わる**<br>・書き換えるか、理由を出すかのどちらかになる<br>・順番で決まる ID の指す先が変わる書き換えは、見つけて断る | [SPEC-GANTT-006](traceability-matrix.ja.md#spec-gantt-006) | [gantt.test.ts](../../src/adapters/gantt.test.ts) |
+| IT-GAREAD | **ガントチャートを読む**<br>・タスクの日付と、区分と、印を読む<br>・区切りの点と縦の線は、別の形にする<br>・見出しだけの本文は、誤りにしない<br>・読めない日付は、誤りとして場所と一緒に出す<br>・前のタスクを動かすと、after のタスクも動く<br>・done・active・crit の見た目は、どれも違う | [SPEC-GANTT-001](traceability-matrix.ja.md#spec-gantt-001)<br>[SPEC-GANTT-002](traceability-matrix.ja.md#spec-gantt-002)<br>[SPEC-GANTT-005](traceability-matrix.ja.md#spec-gantt-005) | [gantt.test.ts](../../src/adapters/gantt.test.ts) |
+| IT-GATASK | **タスクを足し、変え、消し、並べ替える**<br>・選んだタスクの次に、その終わりの日から 1 日のタスクを足す<br>・選んでいなければ、最後に足す<br>・タスクのない図にも足せる<br>・名前だけを変える<br>・空の名前にはできない<br>・タスクを消す<br>・after や click が指すタスクは消せない<br>・となりのタスクと入れ替える<br>・区分の境目をこえて、となりの区分へ移す<br>・端のタスクは、それより先へは動かない<br>・始まりの日のないタスクは、いちばん上にはできない<br>・1 行に 2 つ書いたタスクは、動かさない | [SPEC-GANTT-003](traceability-matrix.ja.md#spec-gantt-003) | [gantt.test.ts](../../src/adapters/gantt.test.ts) |
 | IT-GROUP | **枠で囲む、外す、題を変える、中に足す**<br>・フローチャートのノードを、新しいサブグラフで囲む<br>・状態を、新しい入れ子の状態で囲む<br>・…の中でも、囲める<br>・…で囲んで外すと、もとの本文に戻る<br>・サブグラフだけを外し、向きの指定と色も消して、中身と字下げを戻す<br>・入れ子の状態だけを外し、題の行も消して、開始は外側の開始にする<br>・内側の枠は残して、外側だけを外す<br>・題を変える（…）<br>・別の行に書いた状態の題は、その行を変える<br>・枠の中に、ノードと状態を足す | [SPEC-GROUP-001](traceability-matrix.ja.md#spec-group-001)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002)<br>[SPEC-GROUP-003](traceability-matrix.ja.md#spec-group-003)<br>[SPEC-GROUP-004](traceability-matrix.ja.md#spec-group-004) | [group-edit.test.ts](../../src/adapters/group-edit.test.ts) |
 | IT-GROUPNO | **枠についての、できない操作**<br>・…ときは、理由を返す<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-GROUP-005](traceability-matrix.ja.md#spec-group-005) | [group-edit.test.ts](../../src/adapters/group-edit.test.ts) |
 | IT-ID | **新しいノードの ID**<br>・… では … | [SPEC-EDIT-006](traceability-matrix.ja.md#spec-edit-006) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
@@ -189,6 +196,15 @@
 | ST-FILE-08 | 誤りのあるファイルを開いても、前の図が残らず、Ctrl+Z で前の本文に戻らない | [SPEC-FILE-007](traceability-matrix.ja.md#spec-file-007) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
 | ST-FILE-09 | ファイルを直接扱えないブラウザでは、ダウンロードで保存する | [SPEC-FILE-003](traceability-matrix.ja.md#spec-file-003) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
 | ST-FRAME-01 | 枠が中身を囲み、中身を動かすと付いてきて、枠の矢印も直せる | [SPEC-VIEW-016](traceability-matrix.ja.md#spec-view-016)<br>[SPEC-VIEW-017](traceability-matrix.ja.md#spec-view-017)<br>[SPEC-EDIT-001](traceability-matrix.ja.md#spec-edit-001) | [diagram.spec.ts](../../tests/e2e/diagram.spec.ts) |
+| ST-GANTT-01 | 日付に合わせて棒を並べ、区分と目盛りを出す | [SPEC-GANTT-001](traceability-matrix.ja.md#spec-gantt-001)<br>[SPEC-GANTT-002](traceability-matrix.ja.md#spec-gantt-002)<br>[SPEC-GANTT-007](traceability-matrix.ja.md#spec-gantt-007) | [gantt.spec.ts](../../tests/e2e/gantt.spec.ts) |
+| ST-GANTT-02 | 棒を引くと始まりの日が変わり、after のタスクもついてくる | [SPEC-GANTT-004](traceability-matrix.ja.md#spec-gantt-004)<br>[SPEC-GANTT-005](traceability-matrix.ja.md#spec-gantt-005) | [gantt.spec.ts](../../tests/e2e/gantt.spec.ts) |
+| ST-GANTT-03 | 右の端を引くと、長さか終わりの日が変わる | [SPEC-GANTT-004](traceability-matrix.ja.md#spec-gantt-004)<br>[SPEC-GANTT-006](traceability-matrix.ja.md#spec-gantt-006) | [gantt.spec.ts](../../tests/e2e/gantt.spec.ts) |
+| ST-GANTT-04 | after で決めた始まりは、引いても動かさず、理由を出す | [SPEC-GANTT-004](traceability-matrix.ja.md#spec-gantt-004) | [gantt.spec.ts](../../tests/e2e/gantt.spec.ts) |
+| ST-GANTT-05 | タスクを足し、名前を変え、並べ替え、消す | [SPEC-GANTT-003](traceability-matrix.ja.md#spec-gantt-003) | [gantt.spec.ts](../../tests/e2e/gantt.spec.ts) |
+| ST-GANTT-06 | ほかのタスクが指すタスクは消さずに、理由を出す | [SPEC-GANTT-003](traceability-matrix.ja.md#spec-gantt-003) | [gantt.spec.ts](../../tests/e2e/gantt.spec.ts) |
+| ST-GANTT-07 | 見出しだけの本文に、はじめのタスクを足す | [SPEC-GANTT-003](traceability-matrix.ja.md#spec-gantt-003) | [gantt.spec.ts](../../tests/e2e/gantt.spec.ts) |
+| ST-GANTT-08 | SVG と PNG に書き出す | [SPEC-GANTT-008](traceability-matrix.ja.md#spec-gantt-008) | [gantt.spec.ts](../../tests/e2e/gantt.spec.ts) |
+| ST-GANTT-09 | 本物の Mermaid で描いて確かめる | [SPEC-GANTT-008](traceability-matrix.ja.md#spec-gantt-008) | [gantt.spec.ts](../../tests/e2e/gantt.spec.ts) |
 | ST-GROUP-01 | ノードを囲み、題を変え、中に足し、枠だけを外す | [SPEC-GROUP-001](traceability-matrix.ja.md#spec-group-001)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002)<br>[SPEC-GROUP-003](traceability-matrix.ja.md#spec-group-003)<br>[SPEC-GROUP-004](traceability-matrix.ja.md#spec-group-004) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
 | ST-GROUP-02 | 入れ子の状態の中に、さらに入れ子を作る | [SPEC-GROUP-001](traceability-matrix.ja.md#spec-group-001)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
 | ST-GROUP-03 | 外せない枠は、本文を変えずに理由を出す | [SPEC-GROUP-005](traceability-matrix.ja.md#spec-group-005) | [group.spec.ts](../../tests/e2e/group.spec.ts) |

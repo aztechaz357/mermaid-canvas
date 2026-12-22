@@ -2,7 +2,7 @@
   "name": "mermaid-canvas",
   "displayName": "Mermaid Canvas",
   "description": "%description%",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "publisher": "aztechaz357",
   "license": "MIT",
   "preview": true,
@@ -36,6 +36,7 @@
     "ER diagram",
     "mindmap",
     "gantt",
+    "block diagram",
     "visual editor",
     "DFD"
   ],

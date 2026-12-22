@@ -70,29 +70,11 @@ function placeFrames(
   return placed;
 }
 
-// @trace SPEC-MOVE-002 SPEC-MOVE-003
-/** 自動配置のうち、位置を決めたノードだけを動かし、つながる矢印を引き直す。 */
-export function placeNodes(
+/** 位置の決まった箱どうしを結ぶ。並行する線は曲げて分ける。 */
+export function routeBetween(
   graph: FlowGraph,
-  auto: GraphLayout,
-  positions: ReadonlyMap<string, Point>,
-): GraphLayout {
-  if (positions.size === 0) return auto;
-
-  const nodes = new Map<string, Box>();
-  const moved = new Map<string, Point>();
-  for (const [id, box] of auto.nodes) {
-    const to = positions.get(id) ?? box;
-    nodes.set(id, { ...box, x: to.x, y: to.y });
-    moved.set(id, { x: to.x - box.x, y: to.y - box.y });
-  }
-  const frames = placeFrames(graph, auto, nodes);
-  for (const [id, box] of frames) {
-    const from = auto.frames.get(id);
-    // 大きさの変わった枠には、線の形を保ったままつなげない
-    if (!from || from.width !== box.width || from.height !== box.height) continue;
-    moved.set(id, { x: box.x - from.x, y: box.y - from.y });
-  }
+  { nodes, frames }: Pick<GraphLayout, 'nodes' | 'frames'>,
+) {
   const shapes = new Map(graph.nodes.map((n) => [n.id, n.shape]));
   const pairs = Map.groupBy(graph.edges, pairOf);
 
@@ -121,6 +103,33 @@ export function placeNodes(
     const onCurve = { x: bend.x * 0.75 + ends.x * 0.25, y: bend.y * 0.75 + ends.y * 0.25 };
     return { points: [first, bend, last], labelCenter: hasLabel ? onCurve : null, smooth: true };
   };
+  return connect;
+}
+
+// @trace SPEC-MOVE-002 SPEC-MOVE-003
+/** 自動配置のうち、位置を決めたノードだけを動かし、つながる矢印を引き直す。 */
+export function placeNodes(
+  graph: FlowGraph,
+  auto: GraphLayout,
+  positions: ReadonlyMap<string, Point>,
+): GraphLayout {
+  if (positions.size === 0) return auto;
+
+  const nodes = new Map<string, Box>();
+  const moved = new Map<string, Point>();
+  for (const [id, box] of auto.nodes) {
+    const to = positions.get(id) ?? box;
+    nodes.set(id, { ...box, x: to.x, y: to.y });
+    moved.set(id, { x: to.x - box.x, y: to.y - box.y });
+  }
+  const frames = placeFrames(graph, auto, nodes);
+  for (const [id, box] of frames) {
+    const from = auto.frames.get(id);
+    // 大きさの変わった枠には、線の形を保ったままつなげない
+    if (!from || from.width !== box.width || from.height !== box.height) continue;
+    moved.set(id, { x: box.x - from.x, y: box.y - from.y });
+  }
+  const connect = routeBetween(graph, { nodes, frames });
 
   const edges = new Map<string, EdgeRoute>();
   for (const edge of graph.edges) {

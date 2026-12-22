@@ -207,7 +207,7 @@ export type FramePlace = {
 /** ノードを囲む枠。`region` は、入れ子の状態の中を `--` で区切った部分 */
 export type Frame = {
   readonly id: string;
-  readonly kind: 'subgraph' | 'state' | 'region' | 'namespace';
+  readonly kind: 'subgraph' | 'state' | 'region' | 'namespace' | 'block';
   /** 図に出る文字。なければ空 */
   readonly title: string;
   /** 直接入っている枠。いちばん外側なら `null` */
@@ -514,6 +514,42 @@ export type SequenceDetails = {
   readonly hidden: readonly SequenceFeature[];
 };
 
+/** ブロック図の 1 つの箱・枠・空き。幅と置き場所は最初の記述で決まる。 */
+export type BlockCell = {
+  readonly id: string;
+  readonly span: number;
+  readonly space: boolean;
+  readonly range: Range;
+  /** 幅の数字。指定がなければ挿入位置、書き換えられなければ null */
+  readonly width: Range | null;
+  readonly linked: boolean;
+  readonly traits: string;
+};
+
+export type BlockGrid = {
+  readonly parent: string | null;
+  readonly columns: number;
+  readonly count: Range | null;
+  readonly cells: readonly BlockCell[];
+  readonly title: LabelPlace | null;
+  readonly first: Range | null;
+  readonly last: Range | null;
+};
+
+export type BlockDetails = {
+  readonly grids: readonly BlockGrid[];
+  /** 線の両端を含め、本文に現れた順。削除するときに使う */
+  readonly parts: readonly {
+    readonly kind: 'node' | 'edge';
+    readonly id: string;
+    readonly range: Range;
+    readonly bare: boolean;
+  }[];
+  readonly settings: readonly string[];
+  readonly references: readonly string[];
+  readonly hidden: readonly Text[];
+};
+
 /** 本文から作る図のモデル。 */
 export type FlowGraph = {
   readonly direction: Direction;
@@ -535,6 +571,7 @@ export type FlowGraph = {
   readonly mindmap?: MindmapDetails;
   /** ガントチャートのときだけある。`statements` の代わりに使う */
   readonly gantt?: GanttDetails;
+  readonly block?: BlockDetails;
   /** シーケンス図のときだけある。`statements` の代わりに使う */
   readonly sequence?: SequenceDetails;
   /** 見出し（`flowchart TD`）を除く、いちばん外側の最後の文。なければ `null` */

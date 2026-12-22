@@ -1,0 +1,58 @@
+group: BLOCK
+title:
+  en: Block diagrams
+  ja: ブロック図
+summary:
+  en: Edit block and block-beta diagrams in the browser and in VS Code.
+  ja: ブラウザと VS Code でブロック図（block、block-beta）を編集する。
+requirements:
+  - id: REQ-BLOCK-01
+    text:
+      en: Users can edit a block diagram in the code and on the canvas
+      ja: ブロック図をコードと図の両方から編集できること
+    reason:
+      en: Users need to see how boxes line up as they change the grid
+      ja: 箱の並びを見ながら、列数や幅を調整できるようにするため
+    status: implemented
+    specs:
+      - id: SPEC-BLOCK-001
+        text:
+          en: Each grid lays out boxes and nested blocks in source order using columns, column spans and space counts
+          ja: 列数・箱の幅・空き（space）の数に従い、箱と入れ子のブロックを記述順に並べる
+      - id: SPEC-BLOCK-002
+        text:
+          en: Rectangles, rounded rectangles, diamonds, circles, cylinders and labeled solid or dotted links are shown
+          ja: 四角・角丸・ひし形・丸・円柱と、実線・点線の矢印や線とその文字を表示する
+      - id: SPEC-BLOCK-003
+        text:
+          en: Users can add and connect boxes, edit box and link labels and frame titles, and delete boxes and links
+          ja: 箱を足してつなぎ、箱と線の文字や枠の題を変え、箱や線を消せる
+      - id: SPEC-BLOCK-004
+        text:
+          en: Users can swap a box with a neighbor or space and change its width in columns
+          ja: 箱を隣の箱や空きと入れ替え、幅を列単位で変更できる
+      - id: SPEC-BLOCK-005
+        text:
+          en: Users can change the column count of the outer grid and each nested grid independently
+          ja: 外側と入れ子の列数を個別に変更できる
+      - id: SPEC-BLOCK-008
+        text:
+          en: Users can export the diagram to SVG and PNG and preview it in Mermaid
+          ja: SVG と PNG に書き出し、本物の Mermaid で描いて確かめられる
+  - id: REQ-BLOCK-02
+    text:
+      en: Canvas edits preserve unrelated code and report limitations
+      ja: 図からの編集でほかの記述を保ち、制限があれば知らせること
+    reason:
+      en: A box can be mentioned in several places and share a line with other boxes
+      ja: 同じ箱を何度も参照でき、同じ行に複数の箱を書けるため
+    status: implemented
+    specs:
+      - id: SPEC-BLOCK-006
+        text:
+          en: Only affected ranges change. The editor parses the result again and explains any refusal without modifying the source
+          ja: 操作した箇所だけを書き換えて読み直す。安全に変更できない場合は本文を保ち、理由を示す
+      - id: SPEC-BLOCK-007
+        text:
+          en: The editor reports unsupported shapes, links, colors and Markdown formatting
+          ja: 未対応の形・線・色・Markdown の装飾があれば知らせる

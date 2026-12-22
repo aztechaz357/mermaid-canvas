@@ -1,3 +1,11 @@
+export const BRACKETS = {
+  rectangle: ['[', ']'],
+  rounded: ['(', ')'],
+  diamond: ['{', '}'],
+  circle: ['((', '))'],
+  cylinder: ['[(', ')]'],
+} as const;
+
 /** 引用符なしで書いても、意味が変わらない文字だけでできたラベル。 */
 const PLAIN = /^[\p{L}\p{N} _、。・！？]+$/u;
 

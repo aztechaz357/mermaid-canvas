@@ -1,4 +1,5 @@
 import { appendLine } from './append-line.ts';
+import { type BlockOperation, planBlockEdit } from './block-edit.ts';
 import { ONLY_MEMBERS, ONLY_RELATIONS, planClassEdit } from './class-edit.ts';
 import { planErEdit } from './er-edit.ts';
 import { planGanttEdit } from './gantt-edit.ts';
@@ -13,7 +14,7 @@ import type {
   Relation,
 } from './graph.ts';
 import { addInside, planGroupEdit } from './group-edit.ts';
-import { encodeLabel, normalizeLabel } from './label.ts';
+import { BRACKETS, encodeLabel, normalizeLabel } from './label.ts';
 import { planMindmapEdit } from './mindmap-edit.ts';
 import { NO_NOTES, type NoteOperation } from './note-edit.ts';
 import { planRemoval } from './remove.ts';
@@ -25,6 +26,7 @@ import { type TextEdit, wholeLine } from './text-edit.ts';
 
 /** GUI での 1 回の操作。 */
 export type GraphOperation =
+  | BlockOperation
   | FrameOperation
   | NoteOperation
   | { readonly kind: 'renameLabel'; readonly nodeId: string; readonly label: string }
@@ -199,14 +201,6 @@ function relabelEdge(source: string, edge: FlowEdge, written: string): EditPlan 
   return accept({ range: place.range, insert: encodeLabel(label, quoted) });
 }
 
-const BRACKETS: Readonly<Record<WritableShape, readonly [string, string]>> = {
-  rectangle: ['[', ']'],
-  rounded: ['(', ')'],
-  diamond: ['{', '}'],
-  circle: ['((', '))'],
-  cylinder: ['[(', ')]'],
-};
-
 function append(source: string, graph: FlowGraph, statement: string): EditPlan {
   const edit = appendLine(source, graph, statement);
   return edit
@@ -285,6 +279,7 @@ function resetPositions(source: string, graph: FlowGraph): EditPlan {
  * 安全に書き換えられないときは、推測せずに理由を返す。
  */
 export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): EditPlan {
+  if (graph.block) return planBlockEdit(source, graph, graph.block, op);
   if (graph.sequence) return planSequenceEdit(source, graph, graph.sequence, op);
   if (graph.state) return planStateEdit(source, graph, graph.state, op);
   if (graph.classes) return planClassEdit(source, graph, graph.classes, op);
@@ -334,6 +329,10 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
     case 'addNote':
     case 'relabelNote':
       return refuse(NO_NOTES);
+    case 'setColumns':
+    case 'resizeBlock':
+    case 'moveBlock':
+      return refuse(text('This operation is for block diagrams', 'ブロック図で使う操作です'));
     case 'addTask':
     case 'moveTask':
     case 'shiftTask':

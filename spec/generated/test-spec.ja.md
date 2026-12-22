@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 126 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 269 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 163 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 281 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 169 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -62,6 +62,8 @@
 |---|---|---|---|
 | IT-ADD | **ノードを足す**<br>・… は … と書く<br>・値を変えて繰り返す確認<br>・記号を含むラベルは、引用符で囲む<br>・… は断る | [SPEC-EDIT-005](traceability-matrix.ja.md#spec-edit-005) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
 | IT-APPEND | **足した後の本文の性質**<br>・もとの図はそのままで、足したものだけが最後に増える | [SPEC-EDIT-005](traceability-matrix.ja.md#spec-edit-005)<br>[SPEC-EDIT-007](traceability-matrix.ja.md#spec-edit-007) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
+| IT-BLOCKEDIT | **ブロック図を書き換える**<br>・引用符と改行のある文字を読み戻し、ほかの行には触れない<br>・点線の文字を付け外ししても、矢印の有無が変わらない<br>・枠の題を変えても、幅・中の文字・コメントを保つ<br>・箱を消しても、別の箱の色の指定は残る<br>・箱を内外に足し、つなぎ、線の文字を付け外しする<br>・削除した箱につながる線だけを消し、線だけの削除もできる<br>・空きとの入れ替え、列数と幅の追加で、改行とコメントを保つ<br>・危険な書き換えは理由を返し、読み直して意図しない変更を検出する<br>・文字・幅・順番・列数の指定だけを変える | [SPEC-BLOCK-003](traceability-matrix.ja.md#spec-block-003)<br>[SPEC-BLOCK-004](traceability-matrix.ja.md#spec-block-004)<br>[SPEC-BLOCK-005](traceability-matrix.ja.md#spec-block-005)<br>[SPEC-BLOCK-006](traceability-matrix.ja.md#spec-block-006) | [block.test.ts](../../src/adapters/block.test.ts) |
+| IT-BLOCKREAD | **ブロック図を読む**<br>・自分への線と隣の箱を飛び越す線の文字を箱の外に置く<br>・線の種類と文字を読み、色や未対応の形を知らせる<br>・列数・幅・空きに合わせて、入れ子の箱と線を並べる | [SPEC-BLOCK-001](traceability-matrix.ja.md#spec-block-001)<br>[SPEC-BLOCK-002](traceability-matrix.ja.md#spec-block-002)<br>[SPEC-BLOCK-007](traceability-matrix.ja.md#spec-block-007) | [block.test.ts](../../src/adapters/block.test.ts) |
 | IT-CLANY | **どんなクラス図でも、操作したところだけが変わる**<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-CLASS-006](traceability-matrix.ja.md#spec-class-006) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CLDECOR | **種類・型引数・多重度を、図から変える**<br>・… の種類を「…」にする<br>・本体の中の種類は、空白や / を含めて書き換えられる<br>・変えずに閉じると、決まりに合わない種類でも、何も書き換えない<br>・文の形の種類は、1 語に限る<br>・… の型引数を「…」にする<br>・線の両端の多重度を付け、変え、外す | [SPEC-CLASS-011](traceability-matrix.ja.md#spec-class-011) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CLEDIT | **クラス図を、図から足して変える**<br>・クラスを足し、つなぐ<br>・… のクラスの表示名を変える<br>・線の文字を付け、変え、消す<br>・線を … に変える<br>・線の種類を変えても、もとの向きを保つ<br>・線の記号が、となりの名前とくっつかないようにする<br>・表示名と線の文字は、記号を含んでいても、そのまま図に出る | [SPEC-CLASS-003](traceability-matrix.ja.md#spec-class-003)<br>[SPEC-CLASS-004](traceability-matrix.ja.md#spec-class-004) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
@@ -141,6 +143,11 @@
 | ST-ADD-01 | 四角のノードを足し、続けてラベルを書ける | [SPEC-EDIT-005](traceability-matrix.ja.md#spec-edit-005) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | ST-ADD-02 | 続けて足しても、ID が重ならない | [SPEC-EDIT-006](traceability-matrix.ja.md#spec-edit-006) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | ST-ADD-03 | 本文に誤りがある間は足せず、理由が出る | [SPEC-EDIT-012](traceability-matrix.ja.md#spec-edit-012) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
+| ST-BLOCK-01 | 箱の順番と幅、外側と内側の列数を変える | [SPEC-BLOCK-001](traceability-matrix.ja.md#spec-block-001)<br>[SPEC-BLOCK-002](traceability-matrix.ja.md#spec-block-002)<br>[SPEC-BLOCK-004](traceability-matrix.ja.md#spec-block-004)<br>[SPEC-BLOCK-005](traceability-matrix.ja.md#spec-block-005) | [block.spec.ts](../../tests/e2e/block.spec.ts) |
+| ST-BLOCK-02 | 線の文字を変え、箱を足してつなぎ、消す | [SPEC-BLOCK-003](traceability-matrix.ja.md#spec-block-003)<br>[SPEC-BLOCK-006](traceability-matrix.ja.md#spec-block-006)<br>[SPEC-BLOCK-007](traceability-matrix.ja.md#spec-block-007) | [block.spec.ts](../../tests/e2e/block.spec.ts) |
+| ST-BLOCK-03 | SVG と PNG に書き出す | [SPEC-BLOCK-008](traceability-matrix.ja.md#spec-block-008) | [block.spec.ts](../../tests/e2e/block.spec.ts) |
+| ST-BLOCK-04 | 枠の題を変え、中に箱を足して元に戻す | [SPEC-BLOCK-003](traceability-matrix.ja.md#spec-block-003)<br>[SPEC-BLOCK-006](traceability-matrix.ja.md#spec-block-006) | [block.spec.ts](../../tests/e2e/block.spec.ts) |
+| ST-BLOCK-05 | 本物の Mermaid で描いて確かめる | [SPEC-BLOCK-008](traceability-matrix.ja.md#spec-block-008) | [block.spec.ts](../../tests/e2e/block.spec.ts) |
 | ST-CLASS-01 | クラスの中身と、線の先・多重度・枠を表示する | [SPEC-CLASS-001](traceability-matrix.ja.md#spec-class-001)<br>[SPEC-CLASS-002](traceability-matrix.ja.md#spec-class-002) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
 | ST-CLASS-02 | クラスを足して名前を入れ、つなぎ、表示名を変える | [SPEC-CLASS-003](traceability-matrix.ja.md#spec-class-003) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
 | ST-CLASS-03 | 選んだ線の種類と向きを変える | [SPEC-CLASS-004](traceability-matrix.ja.md#spec-class-004) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
@@ -301,6 +308,7 @@
 | ST-VSCODE-24 | ブロックの上の「図エディタで開く」で右に図が開き、図で変えるとそのブロックだけが変わる | [SPEC-VSC-014](traceability-matrix.ja.md#spec-vsc-014)<br>[SPEC-VSC-015](traceability-matrix.ja.md#spec-vsc-015)<br>[SPEC-VSC-017](traceability-matrix.ja.md#spec-vsc-017) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-25 | 前に行が増えても同じブロックを追い、元に戻すと Markdown の文書が戻る | [SPEC-VSC-016](traceability-matrix.ja.md#spec-vsc-016)<br>[SPEC-VSC-017](traceability-matrix.ja.md#spec-vsc-017) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-26 | ブロックを消すと、図から変えても書き換えずに理由を出す | [SPEC-VSC-016](traceability-matrix.ja.md#spec-vsc-016) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-27 | ブロック図で文字と幅を変えて保存し、コメントと改行を保つ | [SPEC-BLOCK-001](traceability-matrix.ja.md#spec-block-001)<br>[SPEC-BLOCK-003](traceability-matrix.ja.md#spec-block-003)<br>[SPEC-BLOCK-004](traceability-matrix.ja.md#spec-block-004)<br>[SPEC-BLOCK-006](traceability-matrix.ja.md#spec-block-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

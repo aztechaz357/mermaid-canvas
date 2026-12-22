@@ -377,6 +377,22 @@ test.describe('シーケンス図', () => {
   });
 });
 
+test.describe('ブロック図', () => {
+  const content = 'block\r\n  columns 3\r\n  %% メモ\r\n  A["開始"]:2 B\r\n  A --> B\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-BLOCK-001 SPEC-BLOCK-003 SPEC-BLOCK-004 SPEC-BLOCK-006 SPEC-VSC-005
+  test('ST-VSCODE-27 ブロック図で文字と幅を変えて保存し、コメントと改行を保つ', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Fewer columns');
+    await rename(vscode, 'A', '受付');
+    await node(vscode, 'A').click();
+    await vscode.diagram.getByRole('button', { name: 'Decrease width' }).click();
+    await expectSaved(vscode, content.replace('開始"]:2', '受付"]:1'));
+  });
+});
+
 test.describe('CRLF のファイル', () => {
   test.use({ content: 'flowchart TD\r\n  %% メモ\r\n  A[甲] --> B[乙]\r\n  B --> C\r\n' });
 

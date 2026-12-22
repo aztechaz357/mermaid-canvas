@@ -25,7 +25,8 @@ An editor for Mermaid diagrams that lets you work in the code and in the diagram
 | ER diagram (`erDiagram`) | ✅ Supported ([details](#er-diagram-syntax)) |
 | Mind map (`mindmap`) | ✅ Supported ([details](#mind-map-syntax)) |
 | Gantt chart (`gantt`) | ✅ Supported ([details](#gantt-chart-syntax)) |
-| Pie, timeline, Git graph, user journey, C4, Sankey, block and all other diagrams | ❌ Not supported |
+| Block diagram (`block`, `block-beta`) | ✅ Supported ([details](#block-diagram-syntax)) |
+| Pie, timeline, Git graph, user journey, C4, Sankey and all other diagrams | ❌ Not supported |
 
 Opening an unsupported diagram shows an error and leaves the file unchanged.
 
@@ -97,6 +98,26 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Relationships to a `subgraph` | ❌ | ❌ Kept in the code |
 | Node positions | — | ❌ Mermaid has no syntax for them in ER diagrams |
 | Colors (`style`, `classDef`, `class`) | ❌ | ❌ Kept in the code |
+
+### Block diagram syntax
+
+```mermaid
+block-beta
+  columns 3
+  A["Intake"]:2 B(("Done"))
+  space
+  block:work:2
+    columns 2
+    C("Process") D{"Check"}
+  end
+  A -- "Send" --> B
+```
+
+- `A["Intake"]:2` spans two columns. Select a box and click **Earlier** or **Later** to swap it with a neighbor, including a space. Use − and + by **Width** to change its span. `space:2` leaves two cells empty.
+- Use − and + by **Columns** to change the column count. Select a box inside a frame to change just that grid. Select the top of a frame and click a shape button to add a box inside.
+- Drag from the right edge of a box to another box to connect them. Double-click a box, link or named frame title to edit its text. Select a box or link and press Delete to remove it.
+- The canvas shows rectangles, rounded rectangles, circles, diamonds, cylinders and solid or dotted links. It uses dashed outlines for other shapes and links and omits colors and Markdown formatting. Use **Preview in Mermaid** to check the original rendering.
+- Add frames and spaces in the code. Also use the code to resize or reorder boxes declared in a link. The editor explains when an edit is unsafe, such as deleting a box referenced by a style.
 
 ### Gantt chart syntax
 

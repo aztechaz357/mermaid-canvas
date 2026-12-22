@@ -29,6 +29,7 @@
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.44.3",
     "@mermaid-js/core": "13.0.0",
+    "@mermaid-js/diagram-block": "13.0.0",
     "@mermaid-js/diagram-class": "13.0.0",
     "@mermaid-js/diagram-er": "13.0.0",
     "@mermaid-js/diagram-flowchart": "13.0.0",

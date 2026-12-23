@@ -377,6 +377,20 @@ test.describe('シーケンス図', () => {
   });
 });
 
+test.describe('タイムライン', () => {
+  const content =
+    'timeline\r\n  title Plan\r\n  section First\r\n  %% keep\r\n  2026  :  Design : Test\r\n';
+  test.use({ content });
+  // @verifies SPEC-TIMELINE-001 SPEC-TIMELINE-004 SPEC-TIMELINE-006 SPEC-VSC-005
+  test('ST-VSCODE-32 タイムラインの出来事を変え、他の出来事・コメント・改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Add period');
+    await rename(vscode, 'ev:1.1', 'Build');
+    await expectSaved(vscode, content.replace('Design', 'Build'));
+  });
+});
+
 test.describe('シーケンス図の配色', () => {
   test.use({
     content:

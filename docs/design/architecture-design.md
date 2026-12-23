@@ -493,6 +493,12 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - Nested dashed frames use the existing automatic layout. `c4-caption.ts` builds the text for the canvas and SVG export. The edit field receives only the selected value.
 - `c4-edit.ts` replaces a value or appends a missing field by name. It checks references from relations and styles before deletion. `c4-edit-check.ts` compares the reparsed elements, memberships, boundaries, relations and settings with the expected result.
 
+### 6.29 Timelines
+
+- `timeline-parser.ts` uses Mermaid 13's syntax tree. Each period records its section index and ordered events. The adapter keeps separate source ranges for each statement and its editable label so colons, whitespace and character references remain intact.
+- `timeline-layout.ts` measures along the time axis and perpendicular to it. TD exchanges the axes while keeping labels upright. The React canvas and SVG writer share the same boxes, connectors and drawing functions. PNG uses the resulting SVG.
+- `timeline-edit.ts` swaps label ranges for events and contiguous blocks for periods. It groups removals by source line, leaving standalone comments in place. `timeline-edit-check.ts` compares the reparsed result with the expected direction, settings, sections, periods and events. The UI uses the new positions to restore selection after IDs change.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

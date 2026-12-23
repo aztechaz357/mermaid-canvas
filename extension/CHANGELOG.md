@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.19.0
+
+- Added timeline diagrams (`timeline`, `timeline LR`, `timeline TD`). Add, rename, reorder and delete periods and events on the canvas. Export SVG and PNG images or preview the source in Mermaid.
+
 ## 0.18.1
 
 - Fixed sequence diagram colors on the canvas and in SVG and PNG exports. Participant boxes, actors and databases now follow Mermaid 13's default palette. Activation bars match their participant.

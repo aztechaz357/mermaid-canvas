@@ -124,6 +124,15 @@ export function measureGraph(graph: FlowGraph): GraphSizes {
       }),
     ),
     notes: new Map((graph.notes ?? []).map((n) => [n.id, noteSize(graph, n)])),
+    ...(graph.timeline
+      ? {
+          timelineText: new Map([
+            ...graph.timeline.sections.map((s) => [s.title, textSize(s.title)] as const),
+            ...graph.nodes.map((n) => [n.label, textSize(n.label)] as const),
+            [graph.timeline.title, textSize(graph.timeline.title, '18px')] as const,
+          ]),
+        }
+      : {}),
     ...(graph.journey
       ? {
           journeyText: new Map([

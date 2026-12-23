@@ -28,7 +28,8 @@ An editor for Mermaid diagrams that lets you work in the code and in the diagram
 | Block diagram (`block`, `block-beta`) | ✅ Supported ([details](#block-diagram-syntax)) |
 | User journey (`journey`) | ✅ Supported ([details](#user-journey-syntax)) |
 | C4 container diagram (`C4Container`) | ✅ Supported ([details](#c4-container-syntax)) |
-| Pie, timeline, Git graph, other C4 diagrams, Sankey and all other diagrams | ❌ Not supported |
+| Timeline (`timeline`) | ✅ Supported ([details](#timeline-syntax)) |
+| Pie, Git graph, other C4 diagrams, Sankey and all other diagrams | ❌ Not supported |
 
 Opening an unsupported diagram shows an error and leaves the file unchanged.
 
@@ -125,6 +126,25 @@ block-beta
 - Drag from the right edge of a box to another box to connect them. Double-click a box, link or named frame title to edit its text. Select a box or link and press Delete to remove it.
 - The canvas shows rectangles, rounded rectangles, circles, diamonds, cylinders and solid or dotted links. It uses dashed outlines for other shapes and links and omits colors and Markdown formatting. Use **Preview in Mermaid** to check the original rendering.
 - Add frames and spaces in the code. Also use the code to resize or reorder boxes declared in a link. The editor explains when an edit is unsafe, such as deleting a box referenced by a style.
+
+### Timeline syntax
+
+```mermaid
+timeline
+  title Product plan
+  section Preparation
+    Spring : Research : Design
+           : Prototype
+    Summer : Testing
+  section Delivery
+    Autumn : Launch
+```
+
+- Edit the title and sections in the code. Periods run from left to right by default. Use `timeline TD` to run from top to bottom.
+- Click **+ Period** to append a period, or select a period first to insert one after it. Select a period and click **+ Event** to append an event. Select an event first to insert one immediately after it.
+- Double-click a name to edit it. Use the direction buttons to swap neighbors or press Delete to remove the selection. **Moving or deleting a period also moves or deletes its events.** You can reorder individual events within a period.
+- Follow each colon with a space. Events can share a line or continue on separate lines. If an edit could disturb other text, such as a comment between a period and its events, the editor explains why it cannot proceed.
+- Accessibility descriptions and rendering settings stay in the code. Preview the source in Mermaid or export the canvas layout as SVG or PNG.
 
 ### C4 container syntax
 

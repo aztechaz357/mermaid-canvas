@@ -4,6 +4,7 @@ import type { FlowGraph, Point } from '../domain/graph.ts';
 export type ActivationBar = Box & { readonly participantIndex: number };
 
 import type { JourneyLayout } from './journey-layout.ts';
+import type { TimelineLayout } from './timeline-layout.ts';
 
 export type { Point };
 
@@ -24,6 +25,7 @@ export type GraphSizes = {
   readonly entityWidths?: ReadonlyMap<string, readonly number[]>;
   /** ガントチャートの、いちばん長い区分の題の幅 */
   readonly sectionWidth?: number;
+  readonly timelineText?: ReadonlyMap<string, Size>;
   readonly journeyText?: ReadonlyMap<string, Size>;
   /** マインドマップの、折り返したノードの文字 */
   readonly nodeTexts?: ReadonlyMap<string, string>;
@@ -105,6 +107,7 @@ export type GraphLayout = {
   readonly notes?: ReadonlyMap<string, NoteBox>;
   readonly gantt?: GanttLayout;
   readonly journey?: JourneyLayout;
+  readonly timeline?: TimelineLayout;
   /** シーケンス図のときだけある。`size` は左上を原点とした、図の全体 */
   readonly sequence?: {
     readonly lifelines: readonly Lifeline[];

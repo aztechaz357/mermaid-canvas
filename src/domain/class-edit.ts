@@ -574,6 +574,8 @@ export function planClassEdit(
     case 'moveTask':
     case 'shiftTask':
     case 'resizeTask':
+    case 'addTimelineItem':
+    case 'moveTimelineItem':
     case 'setJourneyScore':
     case 'setJourneyActors':
     case 'addC4':

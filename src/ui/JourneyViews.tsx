@@ -14,7 +14,7 @@ import { LabelEditingContext } from './label-editing.ts';
 export type JourneyNode = Node<{ chart: JourneyLayout }, 'journey'>;
 export type StepNode = Node<{ card: JourneyCard }, 'step'>;
 
-const drawing: JourneyDrawing<ReactNode> = {
+export const drawing: JourneyDrawing<ReactNode> = {
   rect: (box, fill, stroke) => <rect {...box} rx={6} fill={fill} stroke={stroke} />,
   circle: (cx, cy, r, fill) => <circle {...{ cx, cy, r, fill }} />,
   path: (d, stroke, dash) => (

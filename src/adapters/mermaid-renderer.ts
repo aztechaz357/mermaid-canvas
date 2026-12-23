@@ -13,6 +13,7 @@ async function load() {
     { mindmap },
     { gantt },
     { block },
+    { timeline },
     { journey },
     { c4 },
   ] = await Promise.all([
@@ -25,6 +26,7 @@ async function load() {
     import('@mermaid-js/diagram-mindmap'),
     import('@mermaid-js/diagram-gantt'),
     import('@mermaid-js/diagram-block'),
+    import('@mermaid-js/diagram-timeline'),
     import('@mermaid-js/diagram-journey'),
     import('@mermaid-js/diagram-c4'),
   ]);
@@ -38,6 +40,7 @@ async function load() {
     mindmap,
     gantt,
     block,
+    timeline,
     journey,
     c4,
   ]);
@@ -55,7 +58,7 @@ function getMermaid() {
   return loading;
 }
 
-// @trace SPEC-EXPORT-004 SPEC-EXPORT-006 SPEC-STATE-008 SPEC-SEQ-008 SPEC-CLASS-008 SPEC-ER-008 SPEC-MIND-008 SPEC-GANTT-008 SPEC-BLOCK-008 SPEC-JOURNEY-008 SPEC-C4-008
+// @trace SPEC-EXPORT-004 SPEC-EXPORT-006 SPEC-STATE-008 SPEC-SEQ-008 SPEC-CLASS-008 SPEC-ER-008 SPEC-MIND-008 SPEC-GANTT-008 SPEC-BLOCK-008 SPEC-JOURNEY-008 SPEC-TIMELINE-008 SPEC-C4-008
 export const mermaidRenderer: DiagramRenderer = {
   async render(source) {
     const mermaid = await getMermaid();

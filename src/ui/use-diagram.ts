@@ -20,6 +20,7 @@ import {
 import type { WrapWord } from '../domain/sequence-frame.ts';
 import { type Text, text } from '../domain/text.ts';
 import { applyEdits } from '../domain/text-edit.ts';
+import { type TimelineOperation, timelinePosition } from '../domain/timeline-edit.ts';
 import type { ChosenKind, LabelTarget } from './label-editing.ts';
 import { useSay } from './language.ts';
 import { measureGraph } from './measure.ts';
@@ -166,6 +167,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
         !graph.er &&
         !graph.mindmap &&
         !graph.c4 &&
+        !graph.timeline &&
         !graph.journey &&
         !graph.block &&
         !graph.gantt;
@@ -287,6 +289,26 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     return document.getSource() === before ? nodeId : taskAt(at + by);
   };
 
+  /** 連番が変わるため、操作した位置から次の選択先を決める。 */
+  const onTimeline = (op: TimelineOperation): string | null => {
+    const { timeline } = parser.parse(document.getSource()).graph;
+    if (!timeline) return null;
+    const id = op.kind === 'addTimelineItem' ? op.after : op.nodeId;
+    const at = id ? timelinePosition(timeline, id) : null;
+    if (!run(op)) return null;
+    const periods = parser.parse(document.getSource()).graph.timeline?.periods;
+    if (!periods) return null;
+    if (!at) return periods.at(-1)?.id ?? null;
+    const { index, event, period } = at;
+    if (op.kind === 'addTimelineItem') {
+      if (op.item === 'period') return periods[index + 1]?.id ?? null;
+      return periods[index]?.events[event < 0 ? period.events.length : event + 1]?.id ?? null;
+    }
+    return (
+      (event < 0 ? periods[index + op.by]?.id : periods[index]?.events[event + op.by]?.id) ?? null
+    );
+  };
+
   /** 足したメモの ID を返す。足せなければ `null` */
   const onAddNote = (targets: readonly string[], after?: string): string | null => {
     const label = say(text('New note', '新しいメモ'));
@@ -368,6 +390,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onAddNote,
       onBlock: run,
       onAddBranch,
+      onTimeline,
       onAddTask,
       onMoveTask,
       onScore: (nodeId: string, score: number) => run({ kind: 'setJourneyScore', nodeId, score }),

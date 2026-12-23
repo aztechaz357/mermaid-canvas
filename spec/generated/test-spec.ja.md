@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 128 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 309 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 187 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 320 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 192 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -142,6 +142,9 @@
 | IT-STEDIT | **状態の文字を変え、足し、つなぐ**<br>・値を変えて繰り返す確認<br>・入れ子の中の状態でも、同じ枠の中に書く<br>・… は、理由を付けて断る<br>・状態を、最後に足す<br>・状態どうしと、開始・終了をつなぐ<br>・矢印の文字を… | [SPEC-STATE-003](traceability-matrix.ja.md#spec-state-003)<br>[SPEC-STATE-006](traceability-matrix.ja.md#spec-state-006) | [state-diagram.test.ts](../../src/adapters/state-diagram.test.ts) |
 | IT-STREAD | **状態遷移図を読む**<br>・状態・開始・終了と、矢印とその文字を読む<br>・… を、文字のない … にする<br>・入れ子の状態は、枠にする<br>・-- で区切った部分も、題のない枠にする<br>・… で始まる本文を、状態遷移図として読む<br>・誤りは、場所と理由を返す | [SPEC-STATE-001](traceability-matrix.ja.md#spec-state-001)<br>[SPEC-STATE-002](traceability-matrix.ja.md#spec-state-002) | [state-diagram.test.ts](../../src/adapters/state-diagram.test.ts) |
 | IT-SUBGRAPH | **サブグラフの枠**<br>・入れ子は、外側から書かれた順に並べ、題と向きを読む<br>・2 つの枠に書かれたノードは、片方だけに入る | [SPEC-VIEW-016](traceability-matrix.ja.md#spec-view-016) | [mermaid-parser.test.ts](../../src/adapters/mermaid-parser.test.ts) |
+| IT-TIMEEDIT | **時期と出来事の編集**<br>・空の図や選んだ時期の直後に時期を足し、出来事も足せる<br>・余白・区切り・コメント・改行を保ち、選んだ文字だけを変える<br>・時期は出来事ごと動かし、出来事は時期の中で入れ替える<br>・続きの行の出来事を複数選んで消しても、残す文字の区切りを壊さない<br>・末尾に足す時期は、最後の出来事が別の行でも前の時期と字下げをそろえる<br>・選んだ出来事だけ、または時期とその出来事をまとめて消す | [SPEC-TIMELINE-003](traceability-matrix.ja.md#spec-timeline-003)<br>[SPEC-TIMELINE-004](traceability-matrix.ja.md#spec-timeline-004)<br>[SPEC-TIMELINE-005](traceability-matrix.ja.md#spec-timeline-005)<br>[SPEC-TIMELINE-006](traceability-matrix.ja.md#spec-timeline-006) | [timeline.test.ts](../../src/adapters/timeline.test.ts) |
+| IT-TIMEREAD | **タイムラインの表示と書き出し**<br>・題・同名の区分・時期・同じ行と次の行の出来事を読み、横と縦に並べる<br>・編集したタイムラインを本物の Mermaid でも描ける | [SPEC-TIMELINE-001](traceability-matrix.ja.md#spec-timeline-001)<br>[SPEC-TIMELINE-002](traceability-matrix.ja.md#spec-timeline-002)<br>[SPEC-TIMELINE-008](traceability-matrix.ja.md#spec-timeline-008) | [timeline.test.ts](../../src/adapters/timeline.test.ts) |
+| IT-TIMESAFE | **タイムラインの安全な編集**<br>・描画設定と重複する題を知らせ、設定を残して名前を変える<br>・表示しない説明や曖昧な行を知らせ、空欄や危険な変更を理由付きで断る<br>・同名の時期でも、別の出来事や区分や向きの変化を見逃さない | [SPEC-TIMELINE-006](traceability-matrix.ja.md#spec-timeline-006)<br>[SPEC-TIMELINE-007](traceability-matrix.ja.md#spec-timeline-007) | [timeline.test.ts](../../src/adapters/timeline.test.ts) |
 
 ## システムテスト（ST）
 
@@ -288,6 +291,10 @@
 | ST-STATE-04 | 文字を変え、消して、元に戻せる | [SPEC-STATE-003](traceability-matrix.ja.md#spec-state-003)<br>[SPEC-STATE-005](traceability-matrix.ja.md#spec-state-005) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
 | ST-STATE-05 | できない操作と、表示できない書き方は、理由を出す | [SPEC-STATE-006](traceability-matrix.ja.md#spec-state-006)<br>[SPEC-STATE-007](traceability-matrix.ja.md#spec-state-007) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
 | ST-STATE-06 | 画像に書き出し、本物の Mermaid で確かめる | [SPEC-STATE-002](traceability-matrix.ja.md#spec-state-002)<br>[SPEC-STATE-008](traceability-matrix.ja.md#spec-state-008) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
+| ST-TIMELINE-01 | 題と区分を表示し、縦向きでは時期を上下、出来事を左右に動かす | [SPEC-TIMELINE-001](traceability-matrix.ja.md#spec-timeline-001)<br>[SPEC-TIMELINE-002](traceability-matrix.ja.md#spec-timeline-002)<br>[SPEC-TIMELINE-005](traceability-matrix.ja.md#spec-timeline-005) | [timeline.spec.ts](../../tests/e2e/timeline.spec.ts) |
+| ST-TIMELINE-02 | 時期と出来事を足し、編集・移動・削除して元に戻す | [SPEC-TIMELINE-003](traceability-matrix.ja.md#spec-timeline-003)<br>[SPEC-TIMELINE-004](traceability-matrix.ja.md#spec-timeline-004)<br>[SPEC-TIMELINE-005](traceability-matrix.ja.md#spec-timeline-005)<br>[SPEC-TIMELINE-006](traceability-matrix.ja.md#spec-timeline-006) | [timeline.spec.ts](../../tests/e2e/timeline.spec.ts) |
+| ST-TIMELINE-03 | 曖昧な出来事を知らせ、削除を断って本文を保つ | [SPEC-TIMELINE-006](traceability-matrix.ja.md#spec-timeline-006)<br>[SPEC-TIMELINE-007](traceability-matrix.ja.md#spec-timeline-007) | [timeline.spec.ts](../../tests/e2e/timeline.spec.ts) |
+| ST-TIMELINE-04 | タイムラインを SVG と PNG に書き出し、Mermaid で確認する | [SPEC-TIMELINE-008](traceability-matrix.ja.md#spec-timeline-008) | [timeline.spec.ts](../../tests/e2e/timeline.spec.ts) |
 | ST-UNDO-01 | 消した直後に、図から戻して、やり直せる | [SPEC-HIST-001](traceability-matrix.ja.md#spec-hist-001) | [undo.spec.ts](../../tests/e2e/undo.spec.ts) |
 | ST-UNDO-02 | コードの編集と図の操作を、行った順に 1 つずつ戻せる | [SPEC-HIST-001](traceability-matrix.ja.md#spec-hist-001) | [undo.spec.ts](../../tests/e2e/undo.spec.ts) |
 | ST-UNDO-03 | すぐに続けた図の操作も、1 つずつ戻る | [SPEC-HIST-001](traceability-matrix.ja.md#spec-hist-001) | [undo.spec.ts](../../tests/e2e/undo.spec.ts) |
@@ -334,6 +341,7 @@
 | ST-VSCODE-29 | C4 の技術を変更し、名前付き引数・コメント・改行を保って保存する | [SPEC-C4-004](traceability-matrix.ja.md#spec-c4-004)<br>[SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-30 | ER 図の属性を変え、関係・コメント・改行を保って保存する | [SPEC-ER-006](traceability-matrix.ja.md#spec-er-006)<br>[SPEC-ER-009](traceability-matrix.ja.md#spec-er-009)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-31 | 人と箱を順に色分けし、活性の帯を箱と同じ色にする | [SPEC-SEQ-014](traceability-matrix.ja.md#spec-seq-014)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-32 | タイムラインの出来事を変え、他の出来事・コメント・改行を保って保存する | [SPEC-TIMELINE-001](traceability-matrix.ja.md#spec-timeline-001)<br>[SPEC-TIMELINE-004](traceability-matrix.ja.md#spec-timeline-004)<br>[SPEC-TIMELINE-006](traceability-matrix.ja.md#spec-timeline-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

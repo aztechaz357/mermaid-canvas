@@ -88,6 +88,7 @@ import {
 import type { AddableShape } from '../domain/plan-edit.ts';
 import { dividerAt, type WrapWord } from '../domain/sequence-frame.ts';
 import { type Text, text } from '../domain/text.ts';
+import type { TimelineOperation } from '../domain/timeline-edit.ts';
 import { isCovered, isTyping } from './diagram-keys.ts';
 import {
   type ChartNode,
@@ -108,6 +109,14 @@ import { LabelField } from './LabelField.tsx';
 import { LabelEditingContext, type LabelTarget } from './label-editing.ts';
 import { useSay } from './language.ts';
 import { entityWidths, shownLabel } from './measure.ts';
+import {
+  type TimelineItemNode,
+  TimelineItemView,
+  type TimelineNode,
+  TimelineTools,
+  TimelineView,
+  timelineNodes,
+} from './TimelineViews.tsx';
 
 type ShapeNode = Node<
   {
@@ -739,6 +748,8 @@ const nodeTypes = {
   frame: FrameView,
   chart: ChartView,
   task: TaskView,
+  timeline: TimelineView,
+  timelineItem: TimelineItemView,
   journey: JourneyView,
   step: StepView,
 };
@@ -796,7 +807,7 @@ function toFlow(
     ];
   });
   const shapes = graph.nodes.flatMap((n, index): ShapeNode[] => {
-    const box = graph.gantt || graph.journey ? undefined : layout.nodes.get(n.id);
+    const box = graph.gantt || graph.journey || graph.timeline ? undefined : layout.nodes.get(n.id);
     if (!box) return [];
     const { x, y, width, height } = box;
     const { label, shape, classBox, attributes } = n;
@@ -835,9 +846,12 @@ function toFlow(
     | FrameNode
     | ChartNode
     | TaskNode
+    | TimelineNode
+    | TimelineItemNode
     | JourneyNode
     | StepNode
   )[] = [
+    ...timelineNodes(layout.timeline),
     ...journeyNodes(layout.journey),
     ...ganttNodes(graph, layout, held),
     ...frames,
@@ -947,6 +961,7 @@ type Props = {
   /** 枝を、下の枝ごと `parent` の下へ移す */
   readonly onMoveBranch: (nodeId: string, parent: string) => void;
   /** 足したタスクの ID を返す。足せなければ `null`。`after` が `null` なら最後に足す */
+  readonly onTimeline: (op: TimelineOperation) => string | null;
   readonly onAddTask: (after: string | null) => string | null;
   /** 動かした後のタスクの ID を返す。動かせなければ `null` */
   readonly onMoveTask: (nodeId: string, by: -1 | 1) => string | null;
@@ -1038,6 +1053,7 @@ function Canvas({
   onAddNote,
   onAddBranch,
   onMoveBranch,
+  onTimeline,
   onAddTask,
   onMoveTask,
   onScore,
@@ -1085,6 +1101,7 @@ function Canvas({
     () =>
       JSON.stringify([
         [...autoLayout.nodes],
+        autoLayout.timeline?.size,
         autoLayout.journey?.size,
         [...autoLayout.edges.keys()],
         [...(autoLayout.notes ?? [])].map(([id, { box }]) => [id, box]),
@@ -1221,6 +1238,7 @@ function Canvas({
     !graph.classes &&
     !graph.er &&
     !graph.mindmap &&
+    !graph.timeline &&
     !graph.journey &&
     !graph.c4 &&
     !graph.block &&
@@ -1340,7 +1358,7 @@ function Canvas({
       : Math.max(1, grid?.cells.reduce((n, c) => n + c.span, 0) ?? 1);
 
   const addable =
-    graph.mindmap || gantt || journey || graph.c4
+    graph.mindmap || gantt || journey || graph.timeline || graph.c4
       ? []
       : graph.sequence
         ? PEOPLE
@@ -1374,7 +1392,7 @@ function Canvas({
         edges={shown.edges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
-        nodesDraggable={!graph.block && !journey && !graph.c4}
+        nodesDraggable={!graph.block && !journey && !graph.timeline && !graph.c4}
         nodeExtent={NODE_EXTENT}
         // しきい値を使うと、超えるまでに動かした分だけ、つかんだ場所からずれる
         nodeDragThreshold={0}
@@ -1531,6 +1549,18 @@ function Canvas({
             <button type="button" onClick={() => addBranch(null, 'child')}>
               {say(text('+ Root', '+ 根'))}
             </button>
+          )}
+          {graph.timeline && (
+            <TimelineTools
+              timeline={graph.timeline}
+              id={only?.kind === 'node' ? only.id : null}
+              run={(op) => {
+                const id = onTimeline(op);
+                if (id === null) return;
+                setChosen([{ kind: 'node', id }]);
+                if (op.kind === 'addTimelineItem') setTarget({ kind: 'node', id });
+              }}
+            />
           )}
           {journey && (
             <button type="button" onClick={addTask}>

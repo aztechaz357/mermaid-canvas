@@ -25,9 +25,11 @@ import type { FrameOperation } from './sequence-frame.ts';
 import { planStateEdit } from './state-edit.ts';
 import { type Text, text } from './text.ts';
 import { type TextEdit, wholeLine } from './text-edit.ts';
+import { planTimelineEdit, type TimelineOperation } from './timeline-edit.ts';
 
 /** GUI での 1 回の操作。 */
 export type GraphOperation =
+  | TimelineOperation
   | BlockOperation
   | C4Operation
   | { readonly kind: 'setJourneyScore'; readonly nodeId: string; readonly score: number }
@@ -284,6 +286,7 @@ function resetPositions(source: string, graph: FlowGraph): EditPlan {
  * 安全に書き換えられないときは、推測せずに理由を返す。
  */
 export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): EditPlan {
+  if (graph.timeline) return planTimelineEdit(source, graph, graph.timeline, op);
   if (graph.journey) return planJourneyEdit(source, graph, graph.journey, op);
   if (graph.c4) return planC4Edit(source, graph, graph.c4, op);
   if (graph.block) return planBlockEdit(source, graph, graph.block, op);
@@ -339,6 +342,9 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
     case 'setC4Field':
     case 'addC4':
       return refuse(text('This operation is for C4 containers', 'C4 コンテナ図で使う操作です'));
+    case 'addTimelineItem':
+    case 'moveTimelineItem':
+      return refuse(text('This operation is for timelines', 'タイムラインで使う操作です'));
     case 'setJourneyScore':
     case 'setJourneyActors':
       return refuse(

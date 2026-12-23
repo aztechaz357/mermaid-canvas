@@ -44,6 +44,7 @@ export function unsupportedNotes(graph: FlowGraph): Text[] {
   // @trace SPEC-BLOCK-007
   if (graph.block) return [...graph.block.hidden];
   if (graph.c4) return [...graph.c4.hidden];
+  if (graph.timeline) return [...graph.timeline.hidden];
   if (graph.journey) return [...graph.journey.hidden];
   const notes: Text[] = [];
   if (graph.sequence) {

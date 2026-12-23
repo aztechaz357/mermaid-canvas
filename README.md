@@ -29,6 +29,7 @@ An editor for Mermaid diagrams that lets you work in the code and in the diagram
 | User journey (`journey`) | ✅ Supported ([details](#user-journey-syntax)) |
 | C4 container diagram (`C4Container`) | ✅ Supported ([details](#c4-container-syntax)) |
 | Timeline (`timeline`) | ✅ Supported ([details](#timeline-syntax)) |
+| Use case diagram (`usecase`) | ✅ Supported ([details](#use-case-syntax)) |
 | Pie, Git graph, other C4 diagrams, Sankey and all other diagrams | ❌ Not supported |
 
 Opening an unsupported diagram shows an error and leaves the file unchanged.
@@ -168,6 +169,38 @@ C4Container
 - Drag from the right edge of an element to another element to create a `Rel`. Press Delete on a relation to remove it, or on an element to remove it and its relations.
 - Edit boundary definitions and relation technologies in the code. If duplicate definitions, references or comments make an edit unsafe, the editor explains why and keeps the source intact.
 - The canvas uses automatic layout and omits custom styles, layout settings, the diagram title and relations to boundaries. Directional and bidirectional relations appear as ordinary arrows. Preview the source in Mermaid or export the canvas to SVG or PNG.
+
+### Use case syntax
+
+`usecase` needs Mermaid 13. Places that use an older version, which may include GitHub, cannot draw it.
+
+```text
+usecase
+  actor User("Customer")
+  actor Admin("Manager")
+  systemBoundary shop["Online store"]
+    Buy("Buy an item")
+    Pay("Pay")
+    Report["See sales"]
+  end
+  User --> Buy
+  Admin -- "daily" --> Report
+  Buy ..> : include Pay
+  Coupon("Use a coupon") ..> : extend Buy
+  Admin --|> User
+```
+
+| Syntax | Shown in the diagram | Edited from the diagram |
+|---|---|---|
+| `actor A("name")` | ✅ | ✅ Add with **+ Actor**. Double-click to rename. The ID stays the same |
+| `A("name")`, `A["name"]`, `A` | ✅ Ellipse, rectangle, ellipse. An endpoint without a declaration is an ellipse too | ✅ Add with **+ Use case** or **+ Rectangular use case**. Renaming a name without a declaration adds one |
+| `systemBoundary s["title"]` … `end` | ✅ | ✅ Add with **+ Boundary**, or select elements and click **Wrap in a frame**. Select an element and choose its **Boundary** to move it in or out. **Remove frame only** keeps what is inside |
+| `-->`, `<--`, `--`, `--o`, `o--`, `--x`, `x--` | ✅ | ✅ Drag to connect. Select a line and choose its kind under **Line**. Double-click to change its text |
+| `..> : include`, `..> : extend` | ✅ Dotted line with a label | ✅ Only between use cases, and without text of your own |
+| `--\|>` | ✅ White triangle | ✅ Only between two actors or two use cases |
+| `@{ type: … }`, `@{ business: true }`, `<<name>>`, `note for`, `json`, colors | ❌ The editor tells you what is not shown | ❌ Stays in the code |
+
+Elements that a note, a style, a JSON node or another statement refers to cannot be deleted until you change that line in the code. The message names the line. Positions are always automatic.
 
 ### User journey syntax
 

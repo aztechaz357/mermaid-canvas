@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.23.0
+
+- ユースケース図（`usecase`）に対応。アクターとユースケースを足し、名前を変え、つなぎ、消せる。線の種類を変え、システムの境界を足して要素を出し入れできる。SVG・PNG の書き出しと「Mermaid で確認」にも対応
+
 ## 0.22.0
 
 - コードのノード・矢印・枠・属性や操作にカーソルを置くと、その要素を図で同じ色で示し、見える所まで動かすようにした。Markdown でも使える

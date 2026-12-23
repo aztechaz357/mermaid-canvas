@@ -400,6 +400,24 @@ main .react-flow {
   cursor: pointer;
 }
 
+.toolbar .choice {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  background: #fff;
+}
+
+.toolbar select {
+  max-width: 200px;
+  padding: 5px;
+  border: 1px solid #c3c8d4;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
 .toolbar > span {
   align-self: center;
   background: #fff;

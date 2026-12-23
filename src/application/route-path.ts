@@ -24,6 +24,9 @@ const MARKS: Readonly<Record<EndMark, { readonly length: number; readonly line: 
   aggregation: { length: 18, line: 18 },
   dependency: { length: 11, line: 7 },
   lollipop: { length: 12, line: 12 },
+  dot: { length: 12, line: 11 },
+  // 線の上に重ねて描く
+  cross: { length: 12, line: 0 },
   // ER 図の数の記号は、線の上に重ねて描く
   onlyOne: { length: 12, line: 0 },
   zeroOrOne: { length: 18, line: 0 },
@@ -73,10 +76,13 @@ function markPath(mark: EndMark, tip: Point, from: Point): string {
     case 'composition':
     case 'aggregation':
       return `M${at(MARK_GAP)} L${at(middle, half)} L${at(length)} L${at(middle, -half)} Z`;
+    case 'dot':
     case 'lollipop': {
       const arc = `A${half},${half} 0 1 1`;
       return `M${at(MARK_GAP)} ${arc} ${at(MARK_GAP + half * 2)} ${arc} ${at(MARK_GAP)} Z`;
     }
+    case 'cross':
+      return `M${at(2, half)} L${at(length, -half)} M${at(2, -half)} L${at(length, half)}`;
     case 'onlyOne':
       return bar(at, 6) + bar(at, 10);
     case 'zeroOrOne':
@@ -88,8 +94,8 @@ function markPath(mark: EndMark, tip: Point, from: Point): string {
   }
 }
 
-// @trace SPEC-CLASS-002 SPEC-ER-002
-/** クラス図と ER 図の線の、両端に描く形。`hollow` なら中を白く塗る。 */
+// @trace SPEC-CLASS-002 SPEC-ER-002 SPEC-USECASE-002
+/** クラス図・ER 図・ユースケース図の線の、両端に描く形。`hollow` なら中を白く塗る。 */
 export function endMarks(
   { points }: EdgeRoute,
   { start, end }: Ends,
@@ -100,7 +106,7 @@ export function endMarks(
   ] as const;
   return sides.flatMap(([mark, tip, from]) => {
     if (mark === 'none' || !tip || !from) return [];
-    const hollow = mark !== 'composition' && mark !== 'dependency';
+    const hollow = mark !== 'composition' && mark !== 'dependency' && mark !== 'dot';
     return [{ path: markPath(mark, tip, from), hollow }];
   });
 }

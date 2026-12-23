@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.23.0
+
+- Added use case diagrams (`usecase`). Add, rename, connect and delete actors and use cases, change the kind of a line, add system boundaries and move elements in and out of them. Export SVG and PNG images or preview the source in Mermaid
+
 ## 0.22.0
 
 - Put the cursor on the code of a node, an arrow, a frame or a class member and it is marked in the diagram in the same color, and moved into view. Works in Markdown too

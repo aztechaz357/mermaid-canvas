@@ -71,7 +71,7 @@ export function relationOf(type: RelationType, now: Relation | undefined): Relat
   return now && (isTip(now.start) || isWhole(now.end)) ? reversed(relation) : relation;
 }
 
-type ClassMark = Exclude<EndMark, Cardinality>;
+type ClassMark = Exclude<EndMark, Cardinality | 'dot' | 'cross'>;
 const isClassMark = (mark: EndMark): mark is ClassMark => mark in START_SIGNS;
 
 const START_SIGNS: Readonly<Record<ClassMark, string>> = {
@@ -578,6 +578,8 @@ export function planClassEdit(
     case 'moveTimelineItem':
     case 'setJourneyScore':
     case 'setJourneyActors':
+    case 'setUsecaseArrow':
+    case 'placeInBoundary':
     case 'addC4':
     case 'setC4Field':
     case 'setColumns':

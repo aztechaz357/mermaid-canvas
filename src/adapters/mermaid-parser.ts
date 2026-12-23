@@ -43,6 +43,7 @@ import { parseMindmapDiagram } from './mindmap-parser.ts';
 import { parseSequenceDiagram } from './sequence-parser.ts';
 import { parseStateDiagram } from './state-parser.ts';
 import { parseTimelineDiagram } from './timeline-parser.ts';
+import { detectUsecase, parseUsecaseDiagram } from './usecase-parser.ts';
 
 type Statement = FlowParseResult['ast']['children'][number];
 type ChainItem = Extract<Statement, { type: 'Chain' }>['children'][number];
@@ -369,6 +370,7 @@ function parserFor(source: string) {
   if (detectMindmap(source)) return parseMindmapDiagram;
   if (detectGantt(source)) return parseGanttDiagram;
   if (detectContainer(source)) return parseContainer;
+  if (detectUsecase(source)) return parseUsecaseDiagram;
   if (detectTimeline(source)) return parseTimelineDiagram;
   if (detectJourney(source)) return parseJourneyDiagram;
   if (detectBlock(source)) return parseBlockDiagram;
@@ -384,6 +386,7 @@ export function supportsDiagram(source: string): boolean {
     detectMindmap,
     detectGantt,
     detectContainer,
+    detectUsecase,
     detectTimeline,
     detectJourney,
     detectBlock,

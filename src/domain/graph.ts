@@ -121,6 +121,51 @@ export type C4Details = {
   readonly references: readonly string[];
   readonly hidden: readonly Text[];
 };
+/** ユースケース図の線の種類。`reversed` は、始点の側に先が付く */
+export type UsecaseArrow =
+  | 'point'
+  | 'reversedPoint'
+  | 'line'
+  | 'circle'
+  | 'reversedCircle'
+  | 'cross'
+  | 'reversedCross'
+  | 'include'
+  | 'extend'
+  | 'generalization';
+
+/** ユースケース図で、アクターかユースケースを書いた 1 か所。 */
+export type UsecaseMention = {
+  readonly id: string;
+  /** 前に書いた `actor` や、後ろの `@{ … }` を含む */
+  readonly range: Range;
+  /** 名前。引用符を含む */
+  readonly name: Range;
+  /** かっこの中の文字。引用符を含む。なければ `null` */
+  readonly label: Range | null;
+  /** 線の端に名前だけを書いたのではなく、宣言している */
+  readonly declares: boolean;
+};
+
+/** ユースケース図の文。`mentions` は、文に書かれたアクターとユースケース */
+export type UsecaseStatement = {
+  readonly range: Range;
+  readonly mentions: readonly UsecaseMention[];
+} /** `parent` は、直接入っている境界の ID */ & (
+  | { readonly kind: 'declare'; readonly parent: string | null }
+  | { readonly kind: 'relation'; readonly edgeId: string }
+  /** メモや色など、名前で相手を指す文。`word` は、利用者に見せる書き方の名前 */
+  | { readonly kind: 'reference'; readonly word: string; readonly targets: readonly string[] }
+);
+
+export type UsecaseDetails = {
+  /** 境界の中も含め、本文に現れた順 */
+  readonly statements: readonly UsecaseStatement[];
+  /** 要素と境界ごとの、種類と色。書き換えても変わらないことを確かめるために使う */
+  readonly traits: Readonly<Record<string, string>>;
+  readonly settings: readonly string[];
+  readonly hidden: readonly Text[];
+};
 export type FlowNode = {
   readonly c4?: C4Item;
   readonly id: string;
@@ -152,7 +197,16 @@ export type Cardinality = 'onlyOne' | 'zeroOrOne' | 'zeroOrMore' | 'oneOrMore';
  * 黒と白のひし形、`dependency` は矢印、`lollipop` は丸。ER 図では、数の記号（鳥の足の形）。
  */
 export type EndMark =
-  'none' | 'extension' | 'composition' | 'aggregation' | 'dependency' | 'lollipop' | Cardinality;
+  | 'none'
+  | 'extension'
+  | 'composition'
+  | 'aggregation'
+  | 'dependency'
+  | 'lollipop'
+  /** ユースケース図の、塗りつぶした丸とばつ印 */
+  | 'dot'
+  | 'cross'
+  | Cardinality;
 
 /** クラス図と ER 図の線。 */
 export type Relation = {
@@ -162,6 +216,8 @@ export type Relation = {
 };
 
 export type FlowEdge = {
+  /** ユースケース図のときだけある。`name` は `e1@-->` の `e1` で、なければ `null` */
+  readonly usecase?: { readonly arrow: UsecaseArrow; readonly name: string | null };
   readonly c4?: C4Item;
   readonly id: string;
   /** ノードかサブグラフの ID */
@@ -228,7 +284,7 @@ export type FramePlace = {
 /** ノードを囲む枠。`region` は、入れ子の状態の中を `--` で区切った部分 */
 export type Frame = {
   readonly id: string;
-  readonly kind: 'subgraph' | 'state' | 'region' | 'namespace' | 'block' | 'c4';
+  readonly kind: 'subgraph' | 'state' | 'region' | 'namespace' | 'block' | 'c4' | 'boundary';
   /** 図に出る文字。なければ空 */
   readonly title: string;
   /** 直接入っている枠。いちばん外側なら `null` */
@@ -645,6 +701,8 @@ export type FlowGraph = {
   readonly timeline?: TimelineDetails;
   readonly block?: BlockDetails;
   readonly c4?: C4Details;
+  /** ユースケース図のときだけある。`statements` の代わりに使う */
+  readonly usecase?: UsecaseDetails;
   /** シーケンス図のときだけある。`statements` の代わりに使う */
   readonly sequence?: SequenceDetails;
   /** 見出し（`flowchart TD`）を除く、いちばん外側の最後の文。なければ `null` */

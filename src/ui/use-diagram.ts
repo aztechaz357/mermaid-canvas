@@ -92,7 +92,14 @@ const NOTHING: Pointed['targets'] = [];
 /** 新しい枠と区切りの文字。 */
 const NEW_CONDITION = text('condition', '条件');
 
-function newLabel({ state, sequence, classes, er, mindmap, gantt, journey }: FlowGraph): Text {
+function newLabel(
+  { state, sequence, classes, er, mindmap, gantt, journey, usecase }: FlowGraph,
+  shape?: AddableShape,
+): Text {
+  if (usecase)
+    return shape === 'actor'
+      ? text('New actor', '新しいアクター')
+      : text('New use case', '新しいユースケース');
   if (journey) return text('New task', '新しい作業');
   if (gantt) return text('New task', '新しいタスク');
   if (mindmap) return text('New branch', '新しい枝');
@@ -179,6 +186,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
         !graph.er &&
         !graph.mindmap &&
         !graph.c4 &&
+        !graph.usecase &&
         !graph.timeline &&
         !graph.journey &&
         !graph.block &&
@@ -258,12 +266,16 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
   /** 新しい枠の ID を返す。囲めなければ `null` */
   const onGroup = (nodeIds: readonly string[]): string | null => {
     const frameId = newNodeId(document.getSource());
-    const title = say(text('New group', '新しい枠'));
+    const title = say(
+      current.view.graph.usecase
+        ? text('New boundary', '新しい境界')
+        : text('New group', '新しい枠'),
+    );
     return run({ kind: 'wrapNodes', nodeIds, frameId, title }) ? frameId : null;
   };
   const onAdd = (shape: AddableShape, parent?: string): string | null => {
     const nodeId = newNodeId(document.getSource());
-    const label = say(newLabel(current.view.graph));
+    const label = say(newLabel(current.view.graph, shape));
     const place = parent === undefined ? {} : { parent };
     return run({ kind: 'addNode', nodeId, label, shape, ...place }) ? nodeId : null;
   };
@@ -446,6 +458,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       },
       onAddNote,
       onBlock: run,
+      onUsecase: run,
       onAddBranch,
       onTimeline,
       onAddTask,

@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 150 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 321 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 210 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 341 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 216 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -148,6 +148,12 @@
 | IT-TIMEEDIT | **時期と出来事の編集**<br>・空の図や選んだ時期の直後に時期を足し、出来事も足せる<br>・余白・区切り・コメント・改行を保ち、選んだ文字だけを変える<br>・時期は出来事ごと動かし、出来事は時期の中で入れ替える<br>・続きの行の出来事を複数選んで消しても、残す文字の区切りを壊さない<br>・末尾に足す時期は、最後の出来事が別の行でも前の時期と字下げをそろえる<br>・選んだ出来事だけ、または時期とその出来事をまとめて消す | [SPEC-TIMELINE-003](traceability-matrix.ja.md#spec-timeline-003)<br>[SPEC-TIMELINE-004](traceability-matrix.ja.md#spec-timeline-004)<br>[SPEC-TIMELINE-005](traceability-matrix.ja.md#spec-timeline-005)<br>[SPEC-TIMELINE-006](traceability-matrix.ja.md#spec-timeline-006) | [timeline.test.ts](../../src/adapters/timeline.test.ts) |
 | IT-TIMEREAD | **タイムラインの表示と書き出し**<br>・題・同名の区分・時期・同じ行と次の行の出来事を読み、横と縦に並べる<br>・編集したタイムラインを本物の Mermaid でも描ける | [SPEC-TIMELINE-001](traceability-matrix.ja.md#spec-timeline-001)<br>[SPEC-TIMELINE-002](traceability-matrix.ja.md#spec-timeline-002)<br>[SPEC-TIMELINE-008](traceability-matrix.ja.md#spec-timeline-008) | [timeline.test.ts](../../src/adapters/timeline.test.ts) |
 | IT-TIMESAFE | **タイムラインの安全な編集**<br>・描画設定と重複する題を知らせ、設定を残して名前を変える<br>・表示しない説明や曖昧な行を知らせ、空欄や危険な変更を理由付きで断る<br>・同名の時期でも、別の出来事や区分や向きの変化を見逃さない | [SPEC-TIMELINE-006](traceability-matrix.ja.md#spec-timeline-006)<br>[SPEC-TIMELINE-007](traceability-matrix.ja.md#spec-timeline-007) | [timeline.test.ts](../../src/adapters/timeline.test.ts) |
+| IT-USECASEALL | **ユースケース図に、できる操作をすべてかける**<br>・正しく書き換えるか理由を示して断り、コメントと改行を保つ | [SPEC-USECASE-006](traceability-matrix.ja.md#spec-usecase-006) | [usecase.test.ts](../../src/adapters/usecase.test.ts) |
+| IT-USECASEBOUNDARY | **ユースケース図の境界を変える**<br>・空の境界か、選んだものを囲む境界を足す<br>・境界の題を変える<br>・境界に入れ、別の境界へ移し、外へ出す<br>・境界だけを外し、色の指定や 2 か所に書いた境界は断る | [SPEC-USECASE-005](traceability-matrix.ja.md#spec-usecase-005)<br>[SPEC-USECASE-006](traceability-matrix.ja.md#spec-usecase-006) | [usecase.test.ts](../../src/adapters/usecase.test.ts) |
+| IT-USECASEEDIT | **ユースケース図のアクターとユースケースを変える**<br>・アクターと、楕円と四角のユースケースを、外と境界の中に足す<br>・名前を変えても ID と参照は変わらず、宣言がなければ書き足す<br>・改行と記号のある名前も、そのまま読める<br>・消すと、つながる線も消し、線の行でだけ書いていた相手は残す<br>・メモや色から参照されていれば、対象と行を示して断る<br>・CRLF とコメントを保つ | [SPEC-USECASE-003](traceability-matrix.ja.md#spec-usecase-003)<br>[SPEC-USECASE-006](traceability-matrix.ja.md#spec-usecase-006) | [usecase.test.ts](../../src/adapters/usecase.test.ts) |
+| IT-USECASELINE | **ユースケース図の関係を変える**<br>・つなぐと、最後に線を足す<br>・種類を変えても、線の名前と文字と長さを保つ<br>・線の文字を付け、変え、消す<br>・線だけを消し、色の指定があれば断る | [SPEC-USECASE-004](traceability-matrix.ja.md#spec-usecase-004)<br>[SPEC-USECASE-006](traceability-matrix.ja.md#spec-usecase-006) | [usecase.test.ts](../../src/adapters/usecase.test.ts) |
+| IT-USECASEREAD | **ユースケース図を読む**<br>・アクター・楕円・四角・境界を区別し、宣言のない端は楕円にする<br>・関係の線の種類・文字・長さを読む<br>・見出しの別名・前置き・引用符だけの名前・CRLF も読む<br>・図に出ない指定を知らせ、何もなければ知らせない | [SPEC-USECASE-001](traceability-matrix.ja.md#spec-usecase-001)<br>[SPEC-USECASE-002](traceability-matrix.ja.md#spec-usecase-002)<br>[SPEC-USECASE-007](traceability-matrix.ja.md#spec-usecase-007) | [usecase.test.ts](../../src/adapters/usecase.test.ts) |
+| IT-USECASERENDER | **ユースケース図を本物の Mermaid で描く**<br>・アクター・境界・関係を含む SVG を返す | [SPEC-USECASE-008](traceability-matrix.ja.md#spec-usecase-008) | [usecase.test.ts](../../src/adapters/usecase.test.ts) |
 
 ## システムテスト（ST）
 
@@ -315,6 +321,11 @@
 | ST-UNDO-03 | すぐに続けた図の操作も、1 つずつ戻る | [SPEC-HIST-001](traceability-matrix.ja.md#spec-hist-001) | [undo.spec.ts](../../tests/e2e/undo.spec.ts) |
 | ST-UNDO-04 | 図の文字を編集している間は、その欄の中だけで戻る | [SPEC-HIST-002](traceability-matrix.ja.md#spec-hist-002) | [undo.spec.ts](../../tests/e2e/undo.spec.ts) |
 | ST-UNDO-05 | コードの側で戻しても、二重には戻らない | [SPEC-HIST-001](traceability-matrix.ja.md#spec-hist-001) | [undo.spec.ts](../../tests/e2e/undo.spec.ts) |
+| ST-USECASE-01 | アクター・楕円・四角・境界・関係を区別して表示する | [SPEC-USECASE-001](traceability-matrix.ja.md#spec-usecase-001)<br>[SPEC-USECASE-002](traceability-matrix.ja.md#spec-usecase-002) | [usecase.spec.ts](../../tests/e2e/usecase.spec.ts) |
+| ST-USECASE-02 | 足して名前を付け、つないで種類を変え、消して元に戻す | [SPEC-USECASE-003](traceability-matrix.ja.md#spec-usecase-003)<br>[SPEC-USECASE-004](traceability-matrix.ja.md#spec-usecase-004) | [usecase.spec.ts](../../tests/e2e/usecase.spec.ts) |
+| ST-USECASE-03 | 境界を足して名前を付け、要素を出し入れし、枠だけ外す | [SPEC-USECASE-005](traceability-matrix.ja.md#spec-usecase-005) | [usecase.spec.ts](../../tests/e2e/usecase.spec.ts) |
+| ST-USECASE-04 | 図に出ない指定を知らせ、使われている要素は理由を示して残す | [SPEC-USECASE-006](traceability-matrix.ja.md#spec-usecase-006)<br>[SPEC-USECASE-007](traceability-matrix.ja.md#spec-usecase-007) | [usecase.spec.ts](../../tests/e2e/usecase.spec.ts) |
+| ST-USECASE-05 | SVG と PNG に書き出し、Mermaid で確認する | [SPEC-USECASE-008](traceability-matrix.ja.md#spec-usecase-008) | [usecase.spec.ts](../../tests/e2e/usecase.spec.ts) |
 | ST-VIEW-01 | 最初の例が図になっている | [SPEC-VIEW-001](traceability-matrix.ja.md#spec-view-001) | [diagram.spec.ts](../../tests/e2e/diagram.spec.ts) |
 | ST-VIEW-02 | 本文を変えると、図が変わる | [SPEC-VIEW-004](traceability-matrix.ja.md#spec-view-004) | [diagram.spec.ts](../../tests/e2e/diagram.spec.ts) |
 | ST-VIEW-03 | TD は縦、LR は横に並ぶ | [SPEC-VIEW-006](traceability-matrix.ja.md#spec-view-006) | [diagram.spec.ts](../../tests/e2e/diagram.spec.ts) |
@@ -363,6 +374,7 @@
 | ST-VSCODE-36 | 明るいテーマでも、図と同じ色でコードを強調する | [SPEC-VIEW-022](traceability-matrix.ja.md#spec-view-022) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-37 | コードのカーソルの所の要素を図で強調し、図を操作すると消える | [SPEC-VSC-019](traceability-matrix.ja.md#spec-vsc-019)<br>[SPEC-VIEW-024](traceability-matrix.ja.md#spec-view-024)<br>[SPEC-VIEW-025](traceability-matrix.ja.md#spec-view-025) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-38 | Markdown では、開いているブロックの中にカーソルがあるときだけ、図で強調する | [SPEC-VSC-019](traceability-matrix.ja.md#spec-vsc-019) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-39 | ユースケースを改名して境界に入れ、線の種類を変え、コメントと改行を保って保存する | [SPEC-USECASE-001](traceability-matrix.ja.md#spec-usecase-001)<br>[SPEC-USECASE-003](traceability-matrix.ja.md#spec-usecase-003)<br>[SPEC-USECASE-004](traceability-matrix.ja.md#spec-usecase-004)<br>[SPEC-USECASE-005](traceability-matrix.ja.md#spec-usecase-005)<br>[SPEC-USECASE-006](traceability-matrix.ja.md#spec-usecase-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

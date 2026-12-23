@@ -12,9 +12,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 126 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 128 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 309 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 184 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 187 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -48,6 +48,7 @@
 | UT-PLACE | **決めた位置への配置**<br>・決めた位置がなければ、自動配置のまま<br>・決めたノードだけが動き、関係のない矢印は変わらない<br>・動いたノードの矢印は、両端のノードの辺を結び、文字は線の中ほどに置く<br>・両端が同じだけ動いたら、線の形を保つ<br>・ひし形では、外枠ではなく辺で止まる<br>・丸では、外枠ではなく縁で止まる<br>・同じ組を結ぶ矢印は、向きが逆でも重ならない<br>・ぴったり重ねても、計算できない値にならない | [SPEC-MOVE-002](traceability-matrix.ja.md#spec-move-002)<br>[SPEC-MOVE-003](traceability-matrix.ja.md#spec-move-003) | [placement.test.ts](../../src/application/placement.test.ts) |
 | UT-PROBLEMS | **コードに出す誤り**<br>・正しい本文には、何も出さない<br>・誤りの場所を、行と桁で返す<br>・CRLF のファイルでも、場所がずれない<br>・値を変えて繰り返す確認<br>・書き始める前の本文 … には、何も出さない<br>・扱えない種類の図 … は、誤りとはせず、1 つだけ知らせる | [SPEC-VSC-011](traceability-matrix.ja.md#spec-vsc-011)<br>[SPEC-VSC-012](traceability-matrix.ja.md#spec-vsc-012) | [code-problems.test.ts](../../src/application/code-problems.test.ts) |
 | UT-SQACT | **活性の帯**<br>・… の帯の数・重なり・持ち主が、本物の Mermaid と同じになる<br>・始めたメッセージの線から、終えたメッセージの線まで伸びる<br>・矢印は、帯の縁につながる<br>・すぐに終わる活性も、見える長さにする<br>・SVG に帯を描く | [SPEC-SEQ-010](traceability-matrix.ja.md#spec-seq-010) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
+| UT-SQCOLOR | **シーケンス図の参加者の色**<br>・箱・人・データベースの塗りと線が、色が一巡した後も本物の Mermaid と同じになる<br>・入れ子と明示的な活性の帯の色が本物の Mermaid と同じになる | [SPEC-SEQ-014](traceability-matrix.ja.md#spec-seq-014) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | UT-SQFRAME | **シーケンス図の枠**<br>・… の枠の種類・題・区切りが、本物の Mermaid と同じになる<br>・枠は中のメッセージだけを囲み、内側の枠は外側より小さい<br>・題の行は、メッセージの文字と重ならない<br>・長い題と、深い入れ子でも、枠が図からはみ出さない<br>・SVG に、枠・区切り・題と、rect の色を描く<br>・色として読めない文字は、SVG に入れない | [SPEC-SEQ-012](traceability-matrix.ja.md#spec-seq-012) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | UT-SQLAYOUT | **シーケンス図の配置**<br>・参加者を左から順に、重ねずに並べる<br>・メッセージを上から順に、文字が重ならないように並べる<br>・長い文字は、両端の線の間に収まる<br>・SVG に、縦の線と、線の種類を描く | [SPEC-SEQ-002](traceability-matrix.ja.md#spec-seq-002) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | UT-SQNUM | **番号の丸**<br>・続けて送っても、丸どうしと、参加者の箱に重ならない<br>・SVG に、丸と番号を描き、画像の中に収める<br>・桁が多いほど、文字を小さくする | [SPEC-SEQ-009](traceability-matrix.ja.md#spec-seq-009) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
@@ -206,6 +207,7 @@
 | ST-EXPORT-05 | 書き出せないときは、理由が出る | [SPEC-EXPORT-003](traceability-matrix.ja.md#spec-export-003) | [export.spec.ts](../../tests/e2e/export.spec.ts) |
 | ST-EXPORT-06 | 矢印の文字の改行が、画面でも行に分かれる | [SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001) | [export.spec.ts](../../tests/e2e/export.spec.ts) |
 | ST-EXPORT-07 | 円柱のふたの中も、同じ色で塗る | [SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001)<br>[SPEC-VIEW-015](traceability-matrix.ja.md#spec-view-015) | [export.spec.ts](../../tests/e2e/export.spec.ts) |
+| ST-EXPORT-08 | 参加者の箱と活性の帯の色を SVG と PNG に書き出す | [SPEC-SEQ-014](traceability-matrix.ja.md#spec-seq-014)<br>[SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001) | [export.spec.ts](../../tests/e2e/export.spec.ts) |
 | ST-FILE-01 | 開いて GUI で変え、上書き保存すると、そこだけが変わる | [SPEC-FILE-001](traceability-matrix.ja.md#spec-file-001) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
 | ST-FILE-02 | 変えずに保存すると、元と完全に一致する | [SPEC-FILE-002](traceability-matrix.ja.md#spec-file-002) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
 | ST-FILE-03 | 新しい図は、保存先を選んで保存し、次からは上書きする | [SPEC-FILE-001](traceability-matrix.ja.md#spec-file-001) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
@@ -279,6 +281,7 @@
 | ST-SEQ-07 | autonumber の番号を出し、順番を変えると付け直す | [SPEC-SEQ-009](traceability-matrix.ja.md#spec-seq-009) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-SEQ-08 | 活性の帯を出し、図から始まりと終わりを付け外しする | [SPEC-SEQ-010](traceability-matrix.ja.md#spec-seq-010)<br>[SPEC-SEQ-011](traceability-matrix.ja.md#spec-seq-011) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-SEQ-09 | メッセージを枠で囲み、区切り、文字を変えて、枠だけを外す | [SPEC-SEQ-012](traceability-matrix.ja.md#spec-seq-012)<br>[SPEC-SEQ-013](traceability-matrix.ja.md#spec-seq-013) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
+| ST-SEQ-10 | 参加者を並べ替えると、絵・箱と活性の帯の色も変わる | [SPEC-SEQ-014](traceability-matrix.ja.md#spec-seq-014) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-STATE-01 | 状態・開始・終了と、矢印の文字を表示する | [SPEC-STATE-001](traceability-matrix.ja.md#spec-state-001)<br>[SPEC-STATE-002](traceability-matrix.ja.md#spec-state-002) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
 | ST-STATE-02 | 状態を足して文字を入れ、つなぎ、矢印に文字を付ける | [SPEC-STATE-003](traceability-matrix.ja.md#spec-state-003) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
 | ST-STATE-03 | 選んだ状態を、開始と終了につなぐ | [SPEC-STATE-004](traceability-matrix.ja.md#spec-state-004) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
@@ -330,6 +333,7 @@
 | ST-VSCODE-28 | ユーザージャーニーで名前と点数を変え、改行とコメントを保って保存する | [SPEC-JOURNEY-003](traceability-matrix.ja.md#spec-journey-003)<br>[SPEC-JOURNEY-004](traceability-matrix.ja.md#spec-journey-004)<br>[SPEC-JOURNEY-006](traceability-matrix.ja.md#spec-journey-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-29 | C4 の技術を変更し、名前付き引数・コメント・改行を保って保存する | [SPEC-C4-004](traceability-matrix.ja.md#spec-c4-004)<br>[SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-30 | ER 図の属性を変え、関係・コメント・改行を保って保存する | [SPEC-ER-006](traceability-matrix.ja.md#spec-er-006)<br>[SPEC-ER-009](traceability-matrix.ja.md#spec-er-009)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-31 | 人と箱を順に色分けし、活性の帯を箱と同じ色にする | [SPEC-SEQ-014](traceability-matrix.ja.md#spec-seq-014)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

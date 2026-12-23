@@ -92,7 +92,7 @@
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-EXPORT-001** | 今の本文の図を、見えている配置のまま SVG に書き出す。拡大や選択の状態は入れない | [REQ-EXPORT-01](requirements-spec.ja.md#export) | 機能 | UT 2、ST 5 | ✅ 実装済 |
+| **SPEC-EXPORT-001** | 今の本文の図を、見えている配置のまま SVG に書き出す。拡大や選択の状態は入れない | [REQ-EXPORT-01](requirements-spec.ja.md#export) | 機能 | UT 2、ST 6 | ✅ 実装済 |
 | **SPEC-EXPORT-002** | PNG は、SVG の `png_scale`（2 倍）の細かさで書き出す | [REQ-EXPORT-01](requirements-spec.ja.md#export) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-EXPORT-003** | 書き出せないときは、理由を出す | [REQ-EXPORT-01](requirements-spec.ja.md#export) | 機能 | ST 2 | ✅ 実装済 |
 | **SPEC-EXPORT-004** | 今の本文を、本物の Mermaid で描いて表示する | [REQ-EXPORT-02](requirements-spec.ja.md#export) | 機能 | IT 1、ST 1 | ✅ 実装済 |
@@ -110,7 +110,7 @@
 | **SPEC-VSC-002** | 別のファイルやタブを選んだときも、コードは左、図は右の列に出す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-003** | 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-004** | コードを変えると、図に反映する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 7 | ✅ 実装済 |
+| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 8 | ✅ 実装済 |
 | **SPEC-VSC-006** | 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-007** | 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-008** | 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | UT 1 | ✅ 実装済 |
@@ -151,6 +151,7 @@
 | **SPEC-SEQ-011** | 図からメッセージに、活性の始まりと終わりを付け外しできる。始まる前に終わる活性ができるなら、理由を出す | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-012** | alt や loop などの枠を、中のメッセージと関係する参加者を囲み、種類・条件・区切りを付けて表示する。入れ子の内側ほど小さくし、rect は背景の色で表示する | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-013** | 図で選んだメッセージを alt・opt・loop で囲める。区切りを足し、条件の文字を変え、中身を残して枠や区切りだけを外せる | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-014** | 参加者の箱・人・データベースに左から Mermaid 13 標準の塗りと線の色を割り当て、13 人目から 12 色を繰り返す。活性の帯は入れ子でも持ち主の色にする。並べ替えた後も画面・SVG・PNG で同じ順に色を付ける | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、ST 3 | ✅ 実装済 |
 | **SPEC-SEQ-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | IT 6、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-007** | 参加者の囲みなど、まだ表示できないものがあれば知らせる | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | ST 1 | ✅ 実装済 |
 

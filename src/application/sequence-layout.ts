@@ -44,7 +44,7 @@ const NOTE_GAP = 25;
 /** メモと、となりの縦の線の間隔。 */
 const NOTE_MARGIN = 10;
 
-// @trace SPEC-SEQ-002 SPEC-SEQ-009 SPEC-SEQ-010 SPEC-SEQ-012 SPEC-NOTE-001
+// @trace SPEC-SEQ-002 SPEC-SEQ-009 SPEC-SEQ-010 SPEC-SEQ-012 SPEC-SEQ-014 SPEC-NOTE-001
 /** 参加者を左から、メッセージを上から順に並べる。文字が収まるように、間を広げる。 */
 export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout {
   const columns = new Map(graph.nodes.map((n, i) => [n.id, i]));
@@ -259,7 +259,7 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
   }
   const bars = spans.map((b) => {
     const [start, end] = [ends[b.start] ?? top, ends[b.end ?? -1] ?? top];
-    const place = { x: barX(b), width: BAR.width };
+    const place = { x: barX(b), width: BAR.width, participantIndex: columns.get(b.id) ?? 0 };
     // すぐに終わる活性も見えるようにする
     if (end - start < BAR.height) return { ...place, y: end - BAR_LEAD, height: BAR.height };
     return { ...place, y: start, height: end - start };

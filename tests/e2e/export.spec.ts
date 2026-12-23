@@ -55,6 +55,44 @@ test('ST-EXPORT-02 PNG は、SVG の 2 倍の細かさで書き出す', async ({
   expect([data.readUInt32BE(16), data.readUInt32BE(20)]).toEqual([svg.width * 2, svg.height * 2]);
 });
 
+// @verifies SPEC-SEQ-014 SPEC-EXPORT-001
+test('ST-EXPORT-08 参加者の箱と活性の帯の色を SVG と PNG に書き出す', async ({ page }) => {
+  await write(page, 'sequenceDiagram\nA->>+B: Hello\nB-->>-A: Hi');
+  await expect(page.locator('.lifelines > rect')).toHaveCount(1);
+  const svg = (await download(page, 'SVG')).data.toString('utf8');
+  const png = (await download(page, 'PNG')).data.toString('base64');
+  const colors = await page.evaluate(
+    async ({ svg, png }) => {
+      const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+      const view = doc.querySelector('svg')?.viewBox.baseVal;
+      if (!view) throw new Error('SVG がない');
+      const image = new Image();
+      image.src = `data:image/png;base64,${png}`;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d');
+      context?.drawImage(image, 0, 0);
+      // 帯、左の箱、右の箱の順に、左上から 5 px 内側を読む。
+      return Array.from(doc.querySelectorAll<SVGRectElement>('rect[stroke]'), (rect) => {
+        const x = (rect.x.baseVal.value - view.x + 5) * 2;
+        const y = (rect.y.baseVal.value - view.y + 5) * 2;
+        return [
+          rect.getAttribute('fill'),
+          [...(context?.getImageData(x, y, 1, 1).data.slice(0, 3) ?? [])],
+        ];
+      });
+    },
+    { svg, png },
+  );
+  expect(colors).toEqual([
+    ['#f0fdfa', [240, 253, 250]],
+    ['#fdf4ff', [253, 244, 255]],
+    ['#f0fdfa', [240, 253, 250]],
+  ]);
+});
+
 // @verifies SPEC-EXPORT-001 SPEC-VIEW-015
 test('ST-EXPORT-07 円柱のふたの中も、同じ色で塗る', async ({ page }) => {
   await write(page, 'flowchart TD\n  D[(台帳)]');

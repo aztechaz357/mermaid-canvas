@@ -377,6 +377,30 @@ test.describe('シーケンス図', () => {
   });
 });
 
+test.describe('シーケンス図の配色', () => {
+  test.use({
+    content:
+      'sequenceDiagram\r\n  actor U\r\n  participant S\r\n  U->>+S: Hello\r\n  S-->>-U: Hi\r\n',
+  });
+
+  // @verifies SPEC-SEQ-014 SPEC-VSC-005
+  test('ST-VSCODE-31 人と箱を順に色分けし、活性の帯を箱と同じ色にする', async ({ vscode }) => {
+    await vscode.waitForDiagram('Add a participant');
+    await expect(node(vscode, 'U').locator('.shape-actor path')).toHaveCSS(
+      'fill',
+      'rgb(253, 244, 255)',
+    );
+    await expect(node(vscode, 'S').locator('.shape')).toHaveCSS(
+      'background-color',
+      'rgb(240, 253, 250)',
+    );
+    await expect(vscode.diagram.locator('.lifelines > rect')).toHaveCSS(
+      'fill',
+      'rgb(240, 253, 250)',
+    );
+  });
+});
+
 test.describe('ER 図', () => {
   const content =
     'erDiagram\r\n  CUSTOMER {\r\n    int id PK "key"\r\n    %% keep\r\n    string name\r\n  }\r\n  CUSTOMER ||--o{ ITEM : buys\r\n';

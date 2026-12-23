@@ -1,5 +1,8 @@
 import type { FlowGraph, Point } from '../domain/graph.ts';
 
+/** 活性の帯と、色を決める参加者の列番号。 */
+export type ActivationBar = Box & { readonly participantIndex: number };
+
 import type { JourneyLayout } from './journey-layout.ts';
 
 export type { Point };
@@ -106,7 +109,7 @@ export type GraphLayout = {
   readonly sequence?: {
     readonly lifelines: readonly Lifeline[];
     /** 活性の帯。始まった順で、後のものを上に重ねる */
-    readonly bars: readonly Box[];
+    readonly bars: readonly ActivationBar[];
     readonly frames: readonly SequenceFrameBox[];
     readonly size: Size;
   };

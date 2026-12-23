@@ -20,9 +20,9 @@ const PALETTE = FILLS.split(' ').map((fill, i) => ({
   stroke: STROKES.split(' ')[i] ?? fill,
 }));
 
-// @trace SPEC-CLASS-001
-/** クラスの箱の色。Mermaid は、本文に現れた順番ごとに変える。 */
-export const classColors = (index: number) =>
+// @trace SPEC-CLASS-001 SPEC-SEQ-014
+/** クラス、エンティティ、シーケンス図の参加者に、本文に現れた順で色を割り当てる。 */
+export const paletteColors = (index: number) =>
   PALETTE[index % PALETTE.length] ?? { fill: NODE_FILL, stroke: NODE_STROKE };
 
 export const NODE_FILL = '#f0f1fe';

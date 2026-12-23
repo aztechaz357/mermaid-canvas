@@ -32,11 +32,12 @@ import {
 import { c4Caption } from '../application/c4-caption.ts';
 import { CLASS_PADDING, classRows } from '../application/class-box.ts';
 import { entityCells } from '../application/entity-box.ts';
-import { classColors, frameRects, NODE_FILL, NODE_STROKE } from '../application/frame-shape.ts';
+import { frameRects, NODE_FILL, NODE_STROKE, paletteColors } from '../application/frame-shape.ts';
 import { moveTime, timeOf } from '../application/gantt-layout.ts';
 import { actorPath, centerOf, cylinderPath } from '../application/geometry.ts';
 import { FORMATS, type ImageFormat } from '../application/image-file.ts';
 import type {
+  ActivationBar,
   Box,
   FrameBox,
   GraphLayout,
@@ -115,6 +116,7 @@ type ShapeNode = Node<
     shown: string;
     c4: { techn: string; descr: string } | undefined;
     shape: NodeShape;
+    sequence: boolean;
     direction: Direction;
     classBox: ClassBox | undefined;
     attributes: readonly EntityAttribute[] | undefined;
@@ -127,7 +129,7 @@ type ShapeNode = Node<
 type LifelinesNode = Node<
   {
     lifelines: readonly Lifeline[];
-    bars: readonly Box[];
+    bars: readonly ActivationBar[];
     frames: readonly SequenceFrameBox[];
   },
   'lifelines'
@@ -268,7 +270,7 @@ function EntityRowsView({
     attributes,
     entityWidths(attributes),
   );
-  const { stroke } = classColors(data.index);
+  const { stroke } = paletteColors(data.index);
   const top = dividers[0] ?? height;
   const columns = columnLines.length + 1;
   return (
@@ -350,7 +352,7 @@ function ClassRowsView({ id, data, box, width }: ClassRowsProps) {
     <>
       <svg className="class-rows" role="img" aria-label={label}>
         {dividers.map((y) => (
-          <line key={y} x1={0} x2={width} y1={y} y2={y} stroke={classColors(data.index).stroke} />
+          <line key={y} x1={0} x2={width} y1={y} y2={y} stroke={paletteColors(data.index).stroke} />
         ))}
         {rows.map(({ text, y, align, look, member }) => {
           const shown = (
@@ -417,34 +419,35 @@ function ClassRowsView({ id, data, box, width }: ClassRowsProps) {
   );
 }
 
+// @trace SPEC-SEQ-014
 function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<ShapeNode>) {
   const say = useSay();
   const [inSide, outSide] = SIDES[data.direction];
   // つなぐ先を選んでいる間は、ノードのどこで離してもつながるように、受け口を全体に広げる
   const canReceive = useConnection((c) => c.inProgress && c.fromNode.id !== id);
   const { target, commit, cancel } = useContext(LabelEditingContext);
+  const colors =
+    data.sequence || data.classBox || data.shape === 'entity'
+      ? paletteColors(data.index)
+      : undefined;
+  const path = data.shape === 'actor' || data.shape === 'cylinder';
   return (
     <div
       className={`shape shape-${data.shape}${selected ? ' selected' : ''}`}
       // 名前を編集する欄を、名前の行に重ねる。種類があれば、名前は 2 行目になる
-      {...(data.shape === 'entity'
-        ? {
-            style: {
-              paddingTop: 7,
-              background: classColors(data.index).fill,
-              borderColor: classColors(data.index).stroke,
-            },
-          }
-        : {})}
-      {...(data.classBox
-        ? {
-            style: {
-              paddingTop: data.classBox.annotation ? 27 : 7,
-              background: classColors(data.index).fill,
-              borderColor: classColors(data.index).stroke,
-            },
-          }
-        : {})}
+      style={
+        colors && !path
+          ? {
+              paddingTop: data.classBox?.annotation
+                ? 27
+                : data.classBox || data.shape === 'entity'
+                  ? 7
+                  : undefined,
+              background: colors.fill,
+              borderColor: colors.stroke,
+            }
+          : undefined
+      }
     >
       {data.shape === 'diamond' && (
         <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -453,12 +456,15 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
       )}
       {data.shape === 'cylinder' && (
         <svg aria-hidden="true">
-          <path d={cylinderPath({ x: 1, y: 1, width: width - 2, height: height - 2 })} />
+          <path
+            style={colors}
+            d={cylinderPath({ x: 1, y: 1, width: width - 2, height: height - 2 })}
+          />
         </svg>
       )}
       {data.shape === 'actor' && (
         <svg aria-hidden="true">
-          <path d={actorPath({ x: 0, y: 0, width, height })} />
+          <path style={colors} d={actorPath({ x: 0, y: 0, width, height })} />
         </svg>
       )}
       {data.classBox && <ClassRowsView id={id} data={data} box={data.classBox} width={width} />}
@@ -548,6 +554,7 @@ function Lines({ label, center, size }: { label: string; center: Point; size: nu
   );
 }
 
+// @trace SPEC-SEQ-014
 function LifelinesView({ data }: NodeProps<LifelinesNode>) {
   return (
     <svg aria-hidden="true" className="lifelines">
@@ -559,8 +566,8 @@ function LifelinesView({ data }: NodeProps<LifelinesNode>) {
       {data.lifelines.map(({ x, top, bottom }) => (
         <line key={x} x1={x} x2={x} y1={top} y2={bottom} />
       ))}
-      {data.bars.map((bar) => (
-        <rect key={`${bar.x} ${bar.y}`} {...bar} fill={NODE_FILL} stroke={NODE_STROKE} />
+      {data.bars.map(({ participantIndex, ...bar }) => (
+        <rect key={`${bar.x} ${bar.y}`} {...bar} {...paletteColors(participantIndex)} />
       ))}
       {data.frames
         .filter((f) => f.word !== 'rect')
@@ -798,6 +805,7 @@ function toFlow(
       label,
       shown,
       c4: n.c4,
+      sequence: !!graph.sequence,
       attributeRows: n.attributeRows,
       shape,
       classBox,

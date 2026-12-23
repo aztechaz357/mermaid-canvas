@@ -92,7 +92,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 
 | Specification | Content | Requirement | Kind | Verified by | Status |
 |---|---|---|---|---|---|
-| **SPEC-EXPORT-001** | The diagram of the current code is exported as SVG with the layout on the screen. Zoom and selection are not included | [REQ-EXPORT-01](requirements-spec.md#export) | Functional | UT 2, ST 5 | ✅ Implemented |
+| **SPEC-EXPORT-001** | The diagram of the current code is exported as SVG with the layout on the screen. Zoom and selection are not included | [REQ-EXPORT-01](requirements-spec.md#export) | Functional | UT 2, ST 6 | ✅ Implemented |
 | **SPEC-EXPORT-002** | PNG is exported at a resolution of `png_scale` (2 ×) relative to the SVG | [REQ-EXPORT-01](requirements-spec.md#export) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-EXPORT-003** | When the export is not possible, the reason is shown | [REQ-EXPORT-01](requirements-spec.md#export) | Functional | ST 2 | ✅ Implemented |
 | **SPEC-EXPORT-004** | The current code is drawn with the real Mermaid and shown | [REQ-EXPORT-02](requirements-spec.md#export) | Functional | IT 1, ST 1 | ✅ Implemented |
@@ -110,7 +110,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-VSC-002** | When another file or tab is selected, its code is on the left and its diagram on the right | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-003** | There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-004** | Changes to the code appear in the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
-| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 7 | ✅ Implemented |
+| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 8 | ✅ Implemented |
 | **SPEC-VSC-006** | Diagram operations can also be undone and redone one at a time from the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-007** | Ctrl+S while typing text in the diagram saves that text too | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-008** | When a diagram operation crosses with a change to the code, it is refused instead of being written at an outdated position, and the diagram returns to the current code | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | UT 1 | ✅ Implemented |
@@ -151,6 +151,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-SEQ-011** | The start and end of an activation can be added to and removed from a message in the diagram. If an activation would end before it starts, the reason is shown | [REQ-SEQ-01](requirements-spec.md#seq) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-SEQ-012** | Frames such as alt and loop surround their messages and the participants involved, with the kind, the conditions and the dividers. Inner frames are smaller, and rect is shown as a background color | [REQ-SEQ-01](requirements-spec.md#seq) | Functional | UT 1, IT 1, ST 1 | ✅ Implemented |
 | **SPEC-SEQ-013** | Selected messages can be wrapped in alt, opt or loop. Dividers can be added, conditions changed, and a frame or divider removed while keeping its messages | [REQ-SEQ-01](requirements-spec.md#seq) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-SEQ-014** | Assign the 12 default Mermaid 13 fill and stroke pairs to participant boxes, actors and databases from left to right, repeating from the 13th participant. Activation bars use their participant's colors even when nested. The canvas, SVG and PNG follow the same order after reordering | [REQ-SEQ-01](requirements-spec.md#seq) | Functional | UT 1, ST 3 | ✅ Implemented |
 | **SPEC-SEQ-006** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-SEQ-02](requirements-spec.md#seq) | Functional | IT 6, ST 1 | ✅ Implemented |
 | **SPEC-SEQ-007** | A notice appears if there is something that cannot be shown yet, such as boxes around participants | [REQ-SEQ-02](requirements-spec.md#seq) | Functional | ST 1 | ✅ Implemented |
 

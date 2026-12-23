@@ -2,7 +2,7 @@ import type { ClassBox, FlowEdge, FlowGraph, FlowNode, Frame, Point } from '../d
 import { c4Caption } from './c4-caption.ts';
 import { CLASS_PADDING, type ClassRow, classRows } from './class-box.ts';
 import { entityCells } from './entity-box.ts';
-import { classColors, frameRects, NODE_FILL, NODE_STROKE } from './frame-shape.ts';
+import { frameRects, NODE_FILL, NODE_STROKE, paletteColors } from './frame-shape.ts';
 import {
   BAND_FILLS,
   barLook,
@@ -56,7 +56,6 @@ const INK = '#1f2430';
 const LINE = '#1f2240';
 const LIFELINE = '#a9b0c0';
 const strokeWidth = `stroke-width="${BORDER}"`;
-const SHAPE = `fill="${NODE_FILL}" stroke="${NODE_STROKE}" ${strokeWidth}`;
 
 /** XML に書けない文字を除き、記号を置き換える。 */
 function escapeXml(text: string): string {
@@ -88,17 +87,22 @@ const journeySvg: JourneyDrawing<string> = {
   text: (label, at, size, fill) => `<g fill="${fill}">${writeText(label, at, size)}</g>`,
 };
 
-function writeShape({ x, y, width, height }: Box, shape: FlowNode['shape']): string {
+function writeShape(
+  { x, y, width, height }: Box,
+  shape: FlowNode['shape'],
+  { fill, stroke } = { fill: NODE_FILL, stroke: NODE_STROKE },
+): string {
+  const paint = `fill="${fill}" stroke="${stroke}" ${strokeWidth}`;
   if (shape === 'diamond') {
     const [cx, cy] = [x + width / 2, y + height / 2];
-    return `<polygon points="${cx},${y} ${x + width},${cy} ${cx},${y + height} ${x},${cy}" ${SHAPE}/>`;
+    return `<polygon points="${cx},${y} ${x + width},${cy} ${cx},${y + height} ${x},${cy}" ${paint}/>`;
   }
   // 画面の枠線は箱の内側に付くので、線の太さの半分だけ内側に描く
   const half = BORDER / 2;
   const inner = { x: x + half, y: y + half, width: width - BORDER, height: height - BORDER };
   if (shape === 'circle') {
     const { x: cx, y: cy } = centerOf(inner);
-    return `<ellipse cx="${cx}" cy="${cy}" rx="${inner.width / 2}" ry="${inner.height / 2}" ${SHAPE}/>`;
+    return `<ellipse cx="${cx}" cy="${cy}" rx="${inner.width / 2}" ry="${inner.height / 2}" ${paint}/>`;
   }
   if (shape === 'start' || shape === 'end') {
     const { x: cx, y: cy } = centerOf(inner);
@@ -112,8 +116,8 @@ function writeShape({ x, y, width, height }: Box, shape: FlowNode['shape']): str
   if (shape === 'bar') {
     return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="2" fill="${INK}"/>`;
   }
-  if (shape === 'actor') return `<path d="${actorPath(inner)}" ${SHAPE}/>`;
-  if (shape === 'cylinder') return `<path d="${cylinderPath(inner)}" ${SHAPE}/>`;
+  if (shape === 'actor') return `<path d="${actorPath(inner)}" ${paint}/>`;
+  if (shape === 'cylinder') return `<path d="${cylinderPath(inner)}" ${paint}/>`;
   const rect = `x="${inner.x}" y="${inner.y}" width="${inner.width}" height="${inner.height}"`;
   const extra = {
     rectangle: '',
@@ -126,7 +130,7 @@ function writeShape({ x, y, width, height }: Box, shape: FlowNode['shape']): str
     milestone: '',
     vert: '',
   }[shape];
-  return `<rect ${rect}${extra} ${SHAPE}/>`;
+  return `<rect ${rect}${extra} ${paint}/>`;
 }
 
 const LOOKS: Readonly<Record<ClassRow['look'], string>> = {
@@ -137,7 +141,7 @@ const LOOKS: Readonly<Record<ClassRow['look'], string>> = {
 };
 
 function writeClass(box: Box, label: string, classBox: ClassBox, index: number): string {
-  const { fill, stroke } = classColors(index);
+  const { fill, stroke } = paletteColors(index);
   const { rows, dividers } = classRows(label, classBox);
   const lines = dividers.map((y) => {
     const at = `y1="${box.y + y}" y2="${box.y + y}"`;
@@ -157,7 +161,7 @@ function writeClass(box: Box, label: string, classBox: ClassBox, index: number):
 }
 
 function writeEntity(box: Box, node: FlowNode, widths: readonly number[], index: number): string {
-  const { fill, stroke } = classColors(index);
+  const { fill, stroke } = paletteColors(index);
   const { title, cells, dividers, columnLines, height } = entityCells(
     node.label,
     node.attributes ?? [],
@@ -312,7 +316,7 @@ function writeNote(note: NoteBox, look: NoteLook): string {
   return `${line}${box}<text ${style}>${spans.join('')}</text>`;
 }
 
-// @trace SPEC-EXPORT-001 SPEC-CLASS-008 SPEC-NOTE-006 SPEC-ER-008 SPEC-MIND-008 SPEC-GANTT-008 SPEC-JOURNEY-008
+// @trace SPEC-EXPORT-001 SPEC-SEQ-014 SPEC-CLASS-008 SPEC-NOTE-006 SPEC-ER-008 SPEC-MIND-008 SPEC-GANTT-008 SPEC-JOURNEY-008
 /** 画面と同じ配置と見た目の、単独で開ける SVG を作る。 */
 export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): SvgImage {
   const covered: Box[] = [];
@@ -342,8 +346,9 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
   for (const bar of layout.sequence?.bars ?? []) {
     const { x, y, width, height } = bar;
     covered.push(bar);
+    const { fill, stroke } = paletteColors(bar.participantIndex);
     parts.push(
-      `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${NODE_FILL}" stroke="${NODE_STROKE}"/>`,
+      `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}" stroke="${stroke}"/>`,
     );
   }
   parts.push(...frames.map(writeSequenceFrame));
@@ -389,7 +394,10 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     const drop = shape === 'actor' ? ACTOR_HEIGHT : 0;
     const place = { ...box, y: box.y + drop, height: box.height - drop };
     const shown = style.nodeTexts?.get(id) ?? c4Caption(node);
-    parts.push(writeShape(box, shape) + writeText(shown, centerOf(place), NODE_FONT));
+    parts.push(
+      writeShape(box, shape, graph.sequence ? paletteColors(i) : undefined) +
+        writeText(shown, centerOf(place), NODE_FONT),
+    );
   }
   for (const note of layout.notes?.values() ?? []) {
     covered.push(note.box);

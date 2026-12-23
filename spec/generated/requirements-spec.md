@@ -21,7 +21,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 8 | Implemented |
 | [VSC VS Code extension](#vsc) | 4 | 17 | Implemented |
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
-| [SEQ Sequence diagrams](#seq) | 2 | 13 | Implemented |
+| [SEQ Sequence diagrams](#seq) | 2 | 14 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 11 | Implemented |
 | [ER ER diagrams](#er) | 2 | 10 | Implemented |
 | [MIND Mind maps](#mind) | 2 | 8 | Implemented |
@@ -328,6 +328,7 @@ Edits sequence diagrams (sequenceDiagram) as a series of participants and messag
 | Specification | SPEC-SEQ-011 | The start and end of an activation can be added to and removed from a message in the diagram. If an activation would end before it starts, the reason is shown |  |
 | Specification | SPEC-SEQ-012 | Frames such as alt and loop surround their messages and the participants involved, with the kind, the conditions and the dividers. Inner frames are smaller, and rect is shown as a background color |  |
 | Specification | SPEC-SEQ-013 | Selected messages can be wrapped in alt, opt or loop. Dividers can be added, conditions changed, and a frame or divider removed while keeping its messages |  |
+| Specification | SPEC-SEQ-014 | Assign the 12 default Mermaid 13 fill and stroke pairs to participant boxes, actors and databases from left to right, repeating from the 13th participant. Activation bars use their participant's colors even when nested. The canvas, SVG and PNG follow the same order after reordering |  |
 
 ### REQ-SEQ-02 Operating a sequence diagram never breaks the code either
 

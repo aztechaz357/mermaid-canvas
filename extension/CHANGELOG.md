@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.18.1
+
+- Fixed sequence diagram colors on the canvas and in SVG and PNG exports. Participant boxes, actors and databases now follow Mermaid 13's default palette. Activation bars match their participant.
+
 ## 0.18.0
 
 - Edit ER attributes on the canvas. Add a row, double-click it to change its type, name, keys or comment, move it up or down, or delete selected rows.

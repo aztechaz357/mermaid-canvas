@@ -102,13 +102,19 @@ describe('IT-GAREAD ガントチャートを読む', () => {
 
 // @verifies SPEC-GANTT-001
 describe('IT-GALAYOUT ガントチャートを並べる', () => {
-  const layoutOf = (graph: FlowGraph) =>
-    layoutGantt(graph, graph.gantt as GanttDetails, {
-      nodes: new Map(graph.nodes.map((n) => [n.id, { width: 40, height: 20 }])),
-      edgeLabels: new Map(),
-      frameTitles: new Map(),
-      sectionWidth: 40,
-    });
+  const layoutOf = (graph: FlowGraph, available?: number) =>
+    layoutGantt(
+      graph,
+      graph.gantt as GanttDetails,
+      {
+        nodes: new Map(graph.nodes.map((n) => [n.id, { width: 40, height: 20 }])),
+        edgeLabels: new Map(),
+        frameTitles: new Map(),
+        sectionWidth: 40,
+        tickWidth: 60,
+      },
+      available,
+    );
 
   it('棒の幅は長さに比例し、行は重ならない', () => {
     const { nodes, gantt } = layoutOf(graphOf(SOURCE));
@@ -118,6 +124,24 @@ describe('IT-GALAYOUT ガントチャートを並べる', () => {
     expect(b?.y).toBeGreaterThan((a?.y ?? 0) + (a?.height ?? 0));
     expect(c?.y).toBeGreaterThan(b?.y ?? 0);
     expect(gantt?.bands.map((band) => band.height)).toEqual([72, 72]);
+  });
+
+  // @verifies SPEC-GANTT-009
+  it('使える幅に収め、目盛りの文字は重ねない', () => {
+    // 右の端の点の文字は、棒を並べる所の外に出る
+    const graph = graphOf(`${SOURCE}    出す :milestone, 2024-01-17, 0d\n`);
+    for (const available of [450, 600, 900]) {
+      const { gantt } = layoutOf(graph, available);
+      expect(gantt?.size.width).toBeLessThanOrEqual(available);
+      expect(gantt?.size.width).toBeGreaterThan(available - 60);
+      const shown = gantt?.ticks.filter((t) => t.label !== '').map((t) => t.x) ?? [];
+      expect(shown.length).toBeGreaterThan(1);
+      for (const [i, x] of shown.slice(1).entries())
+        expect(x - (shown[i] ?? 0)).toBeGreaterThanOrEqual(60);
+    }
+    // 広い欄でも、狭すぎる欄でも、決まった幅より先へは変えない
+    expect(layoutOf(graph, 5000)).toEqual(layoutOf(graph));
+    expect(layoutOf(graph, 100)).toEqual(layoutOf(graph, 50));
   });
 
   it('横に引いた分を、日付だけの図では 1 日ずつにする', () => {

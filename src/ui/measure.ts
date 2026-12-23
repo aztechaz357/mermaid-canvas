@@ -1,6 +1,7 @@
 import { c4Caption } from '../application/c4-caption.ts';
 import { CLASS_PADDING, classRows } from '../application/class-box.ts';
 import { entityCells, entityColumns, entityWidth } from '../application/entity-box.ts';
+import { TICK_FONT } from '../application/gantt-shape.ts';
 import { ACTOR_HEIGHT, CYLINDER_RIM } from '../application/geometry.ts';
 import type { GraphSizes, Size } from '../application/layout-engine.ts';
 import { STATE_NOTE_WIDTH, WRAP_WIDTH, wrapLines } from '../application/note-shape.ts';
@@ -147,6 +148,10 @@ export function measureGraph(graph: FlowGraph): GraphSizes {
           sectionWidth: Math.max(
             0,
             ...graph.gantt.rows.filter((r) => r.id === null).map((r) => textSize(r.title).width),
+          ),
+          tickWidth: Math.max(
+            0,
+            ...graph.gantt.ticks.map((t) => textSize(t.label, `${TICK_FONT}px`).width),
           ),
         }
       : {}),

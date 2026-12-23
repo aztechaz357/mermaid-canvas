@@ -25,6 +25,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -33,7 +34,7 @@ import { c4Caption } from '../application/c4-caption.ts';
 import { CLASS_PADDING, classRows } from '../application/class-box.ts';
 import { entityCells } from '../application/entity-box.ts';
 import { frameRects, NODE_FILL, NODE_STROKE, paletteColors } from '../application/frame-shape.ts';
-import { moveTime, timeOf } from '../application/gantt-layout.ts';
+import { layoutGantt, moveTime, timeOf } from '../application/gantt-layout.ts';
 import { actorPath, centerOf, cylinderPath } from '../application/geometry.ts';
 import { FORMATS, type ImageFormat } from '../application/image-file.ts';
 import type {
@@ -736,9 +737,10 @@ function RoutedEdgeView({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
 }
 
 /** 上に重なる道具の並びを避けて、全体を収める。幅が狭いと、並びは 2 段以上になる。 */
+const SIDE_PADDING = 24;
 const fitOptions = (toolbarHeight: number): FitViewOptions => ({
   maxZoom: 1,
-  padding: { top: `${toolbarHeight + 28}px`, x: '24px', bottom: '24px' },
+  padding: { top: `${toolbarHeight + 28}px`, x: `${SIDE_PADDING}px`, bottom: '24px' },
 });
 const nodeTypes = {
   shape: ShapeNodeView,
@@ -1045,7 +1047,7 @@ const NODE_EXTENT: CoordinateExtent = [
 function Canvas({
   graph,
   sizes,
-  autoLayout,
+  autoLayout: standardLayout,
   canEditLabel,
   onEditLabel,
   onAdd,
@@ -1079,6 +1081,25 @@ function Canvas({
 }: Props) {
   const say = useSay();
   const { fitView, getZoom } = useReactFlow();
+  const pane = useRef<HTMLDivElement>(null);
+  const [paneWidth, setPaneWidth] = useState(0);
+  useLayoutEffect(() => {
+    if (!pane.current) return;
+    const { current } = pane;
+    const measure = () => setPaneWidth(Math.round(current.clientWidth));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(current);
+    return () => observer.disconnect();
+  }, []);
+  // ガントチャートは、欄の幅に合わせて並べる。全体を縮めて収めると、文字が読めなくなる
+  const autoLayout = useMemo(
+    () =>
+      graph.gantt && paneWidth > 0
+        ? layoutGantt(graph, graph.gantt, sizes, paneWidth - SIDE_PADDING * 2)
+        : standardLayout,
+    [graph, sizes, standardLayout, paneWidth],
+  );
   /** つかんでいるノードの、今の位置。離すまで本文には書かない */
   const [dragging, setDragging] = useState<{ id: string; to: Point } | null>(null);
   /** 引いているガントチャートのタスク */
@@ -1388,6 +1409,7 @@ function Canvas({
       }}
     >
       <ReactFlow
+        ref={pane}
         nodes={shown.nodes}
         edges={shown.edges}
         nodeTypes={nodeTypes}

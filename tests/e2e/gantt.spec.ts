@@ -56,7 +56,7 @@ test('ST-GANTT-01 日付に合わせて棒を並べ、区分と目盛りを出�
   expect(b.y).toBeGreaterThan(a.y);
   expect(c.width / a.width).toBeCloseTo(10 / 3, 1);
   const chart = page.locator('.gantt-chart');
-  for (const text of ['計画', '設計', '作る', '2024-01-03'])
+  for (const text of ['計画', '設計', '作る', '2024-01-01'])
     await expect(chart.getByText(text, { exact: true })).toHaveCount(1);
   const look = (id: string) =>
     node(page, id)
@@ -143,6 +143,29 @@ test('ST-GANTT-07 見出しだけの本文に、はじめのタスクを足す',
   await page.keyboard.press('Enter');
   await expect(node(page, 't:N1')).toContainText('はじめ');
   expect(await source(page)).toMatch(/\n {4}はじめ :N1, \d{4}-\d\d-\d\d, 1d$/);
+});
+
+// @verifies SPEC-GANTT-009
+test('ST-GANTT-10 欄が狭くても文字は縮まず、書き出す画像も変わらない', async ({ page }) => {
+  const save = async () => {
+    const waiting = page.waitForEvent('download');
+    await button(page, 'SVG で書き出す').click();
+    return readFile(await (await waiting).path(), 'utf8');
+  };
+  // 目盛りの文字の、画面での高さ
+  const textHeight = async () =>
+    (await boxOf(page.locator('.gantt-chart').getByText('2024-01-01', { exact: true }))).height;
+  const [height, image] = [await textHeight(), await save()];
+  const wide = (await boxOf(node(page, 't:b1'))).width;
+
+  await page.setViewportSize({ width: 900, height: 720 });
+  await expect.poll(async () => (await boxOf(node(page, 't:b1'))).width).toBeLessThan(wide * 0.8);
+  await expect.poll(textHeight).toBeCloseTo(height, 0);
+  await expect(node(page, 't:m1')).toBeInViewport({ ratio: 0.99 });
+  expect(await save()).toBe(image);
+
+  await drag(page, node(page, 't:a1'), 2);
+  await expect.poll(() => source(page)).toBe(SOURCE.replace('2024-01-01', '2024-01-03'));
 });
 
 // @verifies SPEC-GANTT-008

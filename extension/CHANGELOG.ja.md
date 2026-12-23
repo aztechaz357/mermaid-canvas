@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.19.1
+
+- 図の欄が狭くても、ガントチャートの文字が小さくならないようにした。欄の幅に合わせて並べ、日付の目盛りの文字も重ならない
+
 ## 0.19.0
 
 - タイムライン（`timeline`、`timeline LR`、`timeline TD`）に対応。時期と出来事を図から追加・編集・並べ替え・削除できる。SVG・PNG の書き出しと「Mermaid で確認」にも対応

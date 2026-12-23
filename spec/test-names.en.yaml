@@ -744,3 +744,5 @@ ER 図の属性を変え、関係・コメント・改行を保って保存す�
 曖昧な出来事を知らせ、削除を断って本文を保つ: Reports an ambiguous event and refuses deletion without changing the source
 タイムラインを SVG と PNG に書き出し、Mermaid で確認する: Exports a timeline to SVG and PNG and previews it in Mermaid
 タイムラインの出来事を変え、他の出来事・コメント・改行を保って保存する: Saves an edited timeline event while preserving other events, comments and line endings
+使える幅に収め、目盛りの文字は重ねない: Fits the available width without overlapping axis labels
+欄が狭くても文字は縮まず、書き出す画像も変わらない: Text does not shrink in a narrow pane and the exported image is the same

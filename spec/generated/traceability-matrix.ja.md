@@ -13,9 +13,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 185 | 185 |
-| 実装済みの仕様 → 実装（制約を除く） | 178 | 178 |
-| テスト → 仕様 | 314 | 314 |
+| 実装済みの仕様 → テスト | 186 | 186 |
+| 実装済みの仕様 → 実装（制約を除く） | 179 | 179 |
+| テスト → 仕様 | 315 | 315 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -224,6 +224,7 @@
 | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | <a id="spec-gantt-003"></a>**SPEC-GANTT-003** タスクを足し、名前を変え、消し、上下に動かせる。ほかのタスクや click が指しているタスクは消せない | [planGanttEdit](../../src/domain/gantt-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx)<br>[taskRows](../../src/ui/use-diagram.ts) | [IT-GATASK](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-05](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-06](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-07](../../tests/e2e/gantt.spec.ts) | ✅ |
 | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | <a id="spec-gantt-004"></a>**SPEC-GANTT-004** 棒を引くと始まりが、右の端を引くと長さが変わる。after で決めた始まりと、until で決めた終わりは引けない | [moveTime](../../src/application/gantt-layout.ts)<br>[planGanttEdit](../../src/domain/gantt-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx)<br>[TaskView](../../src/ui/GanttViews.tsx) | [IT-GADATE](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-02](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-03](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-04](../../tests/e2e/gantt.spec.ts) | ✅ |
 | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | <a id="spec-gantt-005"></a>**SPEC-GANTT-005** after で始まりを決めたタスクは、前のタスクに合わせて動く | [parseGanttDiagram](../../src/adapters/gantt-parser.ts) | [IT-GAREAD](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-02](../../tests/e2e/gantt.spec.ts) | ✅ |
+| [REQ-GANTT-01](requirements-spec.ja.md#gantt) | <a id="spec-gantt-009"></a>**SPEC-GANTT-009** 欄の幅に合わせて並べ、狭い欄でも文字の大きさを保つ。目盛りの文字は重ならず、書き出す画像は欄の幅によらない | [layoutGantt](../../src/application/gantt-layout.ts) | [ST-GANTT-10](../../tests/e2e/gantt.spec.ts) | ✅ |
 | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | <a id="spec-gantt-008"></a>**SPEC-GANTT-008** 画像に書き出せ、本物の Mermaid で描いて確かめられる | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[toSvg](../../src/application/diagram-svg.ts) | [IT-GADRAW](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-08](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-09](../../tests/e2e/gantt.spec.ts) | ✅ |
 | [REQ-GANTT-02](requirements-spec.ja.md#gantt) | <a id="spec-gantt-006"></a>**SPEC-GANTT-006** 書いてある日付の書式と長さの単位を保つ。書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [isExpectedGanttEdit](../../src/application/gantt-edit-check.ts)<br>[planGanttEdit](../../src/domain/gantt-edit.ts) | [IT-GADATE](../../src/adapters/gantt.test.ts)<br>[IT-GAPROP](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-03](../../tests/e2e/gantt.spec.ts) | ✅ |
 | [REQ-GANTT-02](requirements-spec.ja.md#gantt) | <a id="spec-gantt-007"></a>**SPEC-GANTT-007** リンクや詰めた表示など、まだ表示できないものがあれば知らせる | [unsupportedNotes](../../src/application/diagram-view.ts) | [IT-GANOTE](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-01](../../tests/e2e/gantt.spec.ts) | ✅ |
@@ -451,6 +452,7 @@
 | [SPEC-GANTT-003](#spec-gantt-003) | ●1 |  |  | ●2 |  |  |  | ○1 | ○3 |  |
 | [SPEC-GANTT-004](#spec-gantt-004) | ●1 | ●1 |  | ●2 |  |  |  | ○1 | ○3 |  |
 | [SPEC-GANTT-005](#spec-gantt-005) |  |  | ●1 |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-GANTT-009](#spec-gantt-009) |  | ●1 |  |  |  |  |  |  | ○1 |  |
 | [SPEC-GANTT-008](#spec-gantt-008) |  | ●1 | ●1 |  |  |  |  | ○1 | ○2 |  |
 | [SPEC-GANTT-006](#spec-gantt-006) | ●1 | ●1 |  |  |  |  |  | ○2 | ○1 |  |
 | [SPEC-GANTT-007](#spec-gantt-007) |  | ●1 |  |  |  |  |  | ○1 | ○1 |  |
@@ -541,7 +543,7 @@
 | [src/application/er-edit-check.ts](../../src/application/er-edit-check.ts) | [SPEC-ER-006](#spec-er-006) |
 | [src/application/frame-shape.ts](../../src/application/frame-shape.ts) | [SPEC-CLASS-001](#spec-class-001)、[SPEC-SEQ-014](#spec-seq-014)、[SPEC-VIEW-016](#spec-view-016) |
 | [src/application/gantt-edit-check.ts](../../src/application/gantt-edit-check.ts) | [SPEC-GANTT-006](#spec-gantt-006) |
-| [src/application/gantt-layout.ts](../../src/application/gantt-layout.ts) | [SPEC-GANTT-001](#spec-gantt-001)、[SPEC-GANTT-004](#spec-gantt-004) |
+| [src/application/gantt-layout.ts](../../src/application/gantt-layout.ts) | [SPEC-GANTT-001](#spec-gantt-001)、[SPEC-GANTT-004](#spec-gantt-004)、[SPEC-GANTT-009](#spec-gantt-009) |
 | [src/application/gantt-shape.ts](../../src/application/gantt-shape.ts) | [SPEC-GANTT-002](#spec-gantt-002) |
 | [src/application/geometry.ts](../../src/application/geometry.ts) | [SPEC-SEQ-002](#spec-seq-002)、[SPEC-VIEW-007](#spec-view-007)、[SPEC-VIEW-015](#spec-view-015) |
 | [src/application/group-edit-check.ts](../../src/application/group-edit-check.ts) | [SPEC-GROUP-005](#spec-group-005) |

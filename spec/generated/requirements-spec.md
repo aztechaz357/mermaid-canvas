@@ -26,7 +26,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [ER ER diagrams](#er) | 2 | 10 | Implemented |
 | [MIND Mind maps](#mind) | 2 | 8 | Implemented |
 | [BLOCK Block diagrams](#block) | 2 | 8 | Implemented |
-| [GANTT Gantt charts](#gantt) | 2 | 8 | Implemented |
+| [GANTT Gantt charts](#gantt) | 2 | 9 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
 | [C4 C4 container diagrams](#c4) | 1 | 8 | Implemented |
 | [GROUP Frames of flowcharts and state diagrams](#group) | 2 | 5 | Implemented |
@@ -478,6 +478,7 @@ Edits Gantt charts (gantt) on the same screen as flowcharts. Common to the brows
 | Specification | SPEC-GANTT-003 | Tasks can be added, renamed, deleted and moved up or down. A task that another task or a click refers to cannot be deleted |  |
 | Specification | SPEC-GANTT-004 | Dragging a bar changes its start, and dragging its right edge changes its length. A start written with after and an end written with until cannot be dragged |  |
 | Specification | SPEC-GANTT-005 | A task whose start is written with after moves along with the task before it |  |
+| Specification | SPEC-GANTT-009 | The chart is laid out to the width of the pane, so text keeps its size in a narrow pane. Axis labels do not overlap, and exported images do not depend on the pane |  |
 | Specification | SPEC-GANTT-008 | The chart can be exported as an image and checked by drawing it with the real Mermaid |  |
 
 ### REQ-GANTT-02 Operating a Gantt chart never breaks the code either

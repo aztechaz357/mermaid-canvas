@@ -25,6 +25,8 @@ export type GraphSizes = {
   readonly entityWidths?: ReadonlyMap<string, readonly number[]>;
   /** ガントチャートの、いちばん長い区分の題の幅 */
   readonly sectionWidth?: number;
+  /** ガントチャートの、いちばん長い目盛りの文字の幅 */
+  readonly tickWidth?: number;
   readonly timelineText?: ReadonlyMap<string, Size>;
   readonly journeyText?: ReadonlyMap<string, Size>;
   /** マインドマップの、折り返したノードの文字 */

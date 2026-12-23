@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 126 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 303 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 181 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 309 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 184 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -81,6 +81,7 @@
 | IT-DELETE | **消したときの性質**<br>・消したもの以外は、色や枠も含めて変わらない | [SPEC-EDIT-010](traceability-matrix.ja.md#spec-edit-010) | [remove.test.ts](../../src/adapters/remove.test.ts) |
 | IT-EDGE | **矢印のラベルの書き換え**<br>・値を変えて繰り返す確認<br>・続けて書いた矢印のうち、指定したものだけを変える<br>・… は、理由を出して断る<br>・どんな文字を入れても読み戻せ、消せば矢印だけが残り、ほかは変わらない | [SPEC-EDIT-004](traceability-matrix.ja.md#spec-edit-004)<br>[SPEC-EDIT-013](traceability-matrix.ja.md#spec-edit-013) | [relabel-edge.test.ts](../../src/adapters/relabel-edge.test.ts) |
 | IT-ERANY | **どんな ER 図でも、操作したところだけが変わる**<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-ER-006](traceability-matrix.ja.md#spec-er-006) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
+| IT-ERATTR | **ER 図の属性行を図から編集する**<br>・属性の原文と位置を読み、選んだ行だけを変える<br>・既存の表・表示名だけの箱・関係にだけ書いた箱に属性を足す<br>・行を入れ替えても字下げとコメントを残し、属性だけを複数消せる<br>・分けて書いた同名の属性と一行の表を区別する<br>・説明の波かっこを保ち、複数行にまたがる属性の削除を断る<br>・空欄や複数行を断り、別の属性・関係・色の変化を見逃さない | [SPEC-ER-009](traceability-matrix.ja.md#spec-er-009)<br>[SPEC-ER-010](traceability-matrix.ja.md#spec-er-010)<br>[SPEC-ER-006](traceability-matrix.ja.md#spec-er-006) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
 | IT-EREDIT | **ER 図を、図から足して変える**<br>・エンティティを足し、つなぐ<br>・… のエンティティの表示名を変える<br>・線の文字を変え、消す<br>・両端の数と線を … に変える<br>・言葉で書いた線も、記号にして変える<br>・表示名と線の文字は、記号を含んでいても、そのまま図に出る | [SPEC-ER-003](traceability-matrix.ja.md#spec-er-003)<br>[SPEC-ER-004](traceability-matrix.ja.md#spec-er-004) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
 | IT-ERHIDE | **ER 図の、まだ出せないもの**<br>・subgraph につないだ線を知らせる | [SPEC-ER-007](traceability-matrix.ja.md#spec-er-007) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
 | IT-ERREAD | **ER 図を読む**<br>・エンティティの名前と、属性の表を読む<br>・… の線と、両端の数を読む<br>・線の文字を読む<br>・subgraph を枠にする | [SPEC-ER-001](traceability-matrix.ja.md#spec-er-001)<br>[SPEC-ER-002](traceability-matrix.ja.md#spec-er-002) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
@@ -194,8 +195,10 @@
 | ST-ER-02 | エンティティを足して名前を入れ、つなぎ、表示名を変える | [SPEC-ER-003](traceability-matrix.ja.md#spec-er-003) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
 | ST-ER-03 | 選んだ線の両端の数と、実線か点線かを変える | [SPEC-ER-004](traceability-matrix.ja.md#spec-er-004) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
 | ST-ER-04 | エンティティを消すと線も消え、空になった枠も消える | [SPEC-ER-005](traceability-matrix.ja.md#spec-er-005) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
-| ST-ER-05 | SVG に書き出し、本物の Mermaid でも描ける | [SPEC-ER-008](traceability-matrix.ja.md#spec-er-008) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
+| ST-ER-05 | SVG と PNG に書き出し、本物の Mermaid でも描ける | [SPEC-ER-008](traceability-matrix.ja.md#spec-er-008) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
 | ST-ER-06 | 見出しだけの本文に、はじめのエンティティを足せる | [SPEC-ER-003](traceability-matrix.ja.md#spec-er-003) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
+| ST-ER-07 | 属性を足して編集し、並べ替え・削除・取り消しを行う | [SPEC-ER-009](traceability-matrix.ja.md#spec-er-009)<br>[SPEC-ER-010](traceability-matrix.ja.md#spec-er-010)<br>[SPEC-ER-006](traceability-matrix.ja.md#spec-er-006) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
+| ST-ER-08 | 取り消しや不正な属性で本文を変えず、理由を表示する | [SPEC-ER-006](traceability-matrix.ja.md#spec-er-006)<br>[SPEC-ER-009](traceability-matrix.ja.md#spec-er-009) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
 | ST-EXPORT-01 | 見えている配置のまま、SVG に書き出す | [SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001) | [export.spec.ts](../../tests/e2e/export.spec.ts) |
 | ST-EXPORT-02 | PNG は、SVG の 2 倍の細かさで書き出す | [SPEC-EXPORT-002](traceability-matrix.ja.md#spec-export-002) | [export.spec.ts](../../tests/e2e/export.spec.ts) |
 | ST-EXPORT-03 | 拡大や選択をしても、同じ画像になる | [SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001) | [export.spec.ts](../../tests/e2e/export.spec.ts) |
@@ -326,6 +329,7 @@
 | ST-VSCODE-27 | ブロック図で文字と幅を変えて保存し、コメントと改行を保つ | [SPEC-BLOCK-001](traceability-matrix.ja.md#spec-block-001)<br>[SPEC-BLOCK-003](traceability-matrix.ja.md#spec-block-003)<br>[SPEC-BLOCK-004](traceability-matrix.ja.md#spec-block-004)<br>[SPEC-BLOCK-006](traceability-matrix.ja.md#spec-block-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-28 | ユーザージャーニーで名前と点数を変え、改行とコメントを保って保存する | [SPEC-JOURNEY-003](traceability-matrix.ja.md#spec-journey-003)<br>[SPEC-JOURNEY-004](traceability-matrix.ja.md#spec-journey-004)<br>[SPEC-JOURNEY-006](traceability-matrix.ja.md#spec-journey-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-29 | C4 の技術を変更し、名前付き引数・コメント・改行を保って保存する | [SPEC-C4-004](traceability-matrix.ja.md#spec-c4-004)<br>[SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-30 | ER 図の属性を変え、関係・コメント・改行を保って保存する | [SPEC-ER-006](traceability-matrix.ja.md#spec-er-006)<br>[SPEC-ER-009](traceability-matrix.ja.md#spec-er-009)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

@@ -706,3 +706,16 @@ C4 コンテナ図を書き換える: Edit a C4 container diagram
 境界内にデータベースを足し、つないで消し、元に戻す: Adds a database inside a boundary, connects it, deletes it and undoes the deletion
 色の指定を知らせ、参照先の削除を断る: Reports a color setting and prevents deletion of its target
 C4 の技術を変更し、名前付き引数・コメント・改行を保って保存する: Changes C4 technology and saves with named arguments, comments and line endings intact
+
+# ER attributes
+ER 図の属性行を図から編集する: Edit ER attributes on the canvas
+属性の原文と位置を読み、選んだ行だけを変える: Reads attribute text and ranges and changes only the selected row
+既存の表・表示名だけの箱・関係にだけ書いた箱に属性を足す: Adds attributes to an existing table, a named entity and an entity mentioned only in a relationship
+行を入れ替えても字下げとコメントを残し、属性だけを複数消せる: Preserves indentation and comments when reordering and deletes multiple attributes
+分けて書いた同名の属性と一行の表を区別する: Distinguishes duplicate attribute names in separate declarations and handles inline tables
+説明の波かっこを保ち、複数行にまたがる属性の削除を断る: Preserves braces in comments and declines removal of multiline attributes
+空欄や複数行を断り、別の属性・関係・色の変化を見逃さない: Declines blank and multiline input and detects unintended changes to attributes, relationships or colors
+属性を足して編集し、並べ替え・削除・取り消しを行う: Adds, edits, reorders and deletes an attribute and undoes the deletion
+取り消しや不正な属性で本文を変えず、理由を表示する: Leaves the source intact after cancellation and explains invalid input
+SVG と PNG に書き出し、本物の Mermaid でも描ける: Exports SVG and PNG and renders with Mermaid
+ER 図の属性を変え、関係・コメント・改行を保って保存する: Edits and saves an ER attribute while preserving relationships, comments and line endings

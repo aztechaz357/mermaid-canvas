@@ -13,9 +13,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 174 | 174 |
-| 実装済みの仕様 → 実装（制約を除く） | 167 | 167 |
-| テスト → 仕様 | 298 | 298 |
+| 実装済みの仕様 → テスト | 176 | 176 |
+| 実装済みの仕様 → 実装（制約を除く） | 169 | 169 |
+| テスト → 仕様 | 302 | 302 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -113,7 +113,7 @@
 | [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-002"></a>**SPEC-VSC-002** 別のファイルやタブを選んだときも、コードは左、図は右の列に出す | [openBeside](../../src/vscode/extension.ts)<br>[openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-09](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-22](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-23](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-003"></a>**SPEC-VSC-003** 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない | [openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-07](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-10](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-22](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-004"></a>**SPEC-VSC-004** コードを変えると、図に反映する | [viewEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-02](../../tests/vscode/extension.spec.ts) | ✅ |
-| [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-005"></a>**SPEC-VSC-005** 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [hostEnd](../../src/application/document-link.ts)<br>[positionOf](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-03](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-05](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-08](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-27](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-28](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-29](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-005"></a>**SPEC-VSC-005** 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [hostEnd](../../src/application/document-link.ts)<br>[positionOf](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-03](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-05](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-08](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-27](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-28](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-29](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-30](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-006"></a>**SPEC-VSC-006** 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [hostEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-04](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-007"></a>**SPEC-VSC-007** 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [hostEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-06](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-008"></a>**SPEC-VSC-008** 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [hostEnd](../../src/application/document-link.ts)<br>[viewEnd](../../src/application/document-link.ts) | [UT-LINK](../../src/application/document-link.test.ts) | ✅ |
@@ -182,8 +182,10 @@
 | [REQ-ER-01](requirements-spec.ja.md#er) | <a id="spec-er-003"></a>**SPEC-ER-003** 図からエンティティを足し、つなぎ、表示名を変えられる | [planErEdit](../../src/domain/er-edit.ts) | [IT-EREDIT](../../src/adapters/er-diagram.test.ts)<br>[ST-ER-02](../../tests/e2e/er.spec.ts)<br>[ST-ER-06](../../tests/e2e/er.spec.ts) | ✅ |
 | [REQ-ER-01](requirements-spec.ja.md#er) | <a id="spec-er-004"></a>**SPEC-ER-004** 関係の文字・両端の数・実線か点線かを変えられる | [erLine](../../src/domain/er-edit.ts)<br>[planErEdit](../../src/domain/er-edit.ts) | [IT-EREDIT](../../src/adapters/er-diagram.test.ts)<br>[ST-ER-03](../../tests/e2e/er.spec.ts) | ✅ |
 | [REQ-ER-01](requirements-spec.ja.md#er) | <a id="spec-er-005"></a>**SPEC-ER-005** エンティティを消すと、つながる線と、空になった subgraph も消す。線を消しても、両端のエンティティは残す | [planErEdit](../../src/domain/er-edit.ts) | [IT-ERREMOVE](../../src/adapters/er-diagram.test.ts)<br>[ST-ER-04](../../tests/e2e/er.spec.ts) | ✅ |
+| [REQ-ER-01](requirements-spec.ja.md#er) | <a id="spec-er-009"></a>**SPEC-ER-009** エンティティに属性を足し、行をダブルクリックして型・名前・キー・説明を変えられる | [addAttribute](../../src/domain/er-edit.ts)<br>[attributeEdit](../../src/domain/er-edit.ts)<br>[EntityRowsView](../../src/ui/Diagram.tsx) | [IT-ERATTR](../../src/adapters/er-diagram.test.ts)<br>[ST-ER-07](../../tests/e2e/er.spec.ts)<br>[ST-ER-08](../../tests/e2e/er.spec.ts)<br>[ST-VSCODE-30](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-ER-01](requirements-spec.ja.md#er) | <a id="spec-er-010"></a>**SPEC-ER-010** エンティティ・コメント・関係を保ったまま、属性行を並べ替えたり選んだ行を消したりできる | [addAttribute](../../src/domain/er-edit.ts)<br>[attributeEdit](../../src/domain/er-edit.ts)<br>[EntityRowsView](../../src/ui/Diagram.tsx) | [IT-ERATTR](../../src/adapters/er-diagram.test.ts)<br>[ST-ER-07](../../tests/e2e/er.spec.ts) | ✅ |
 | [REQ-ER-01](requirements-spec.ja.md#er) | <a id="spec-er-008"></a>**SPEC-ER-008** 画像に書き出せ、本物の Mermaid で描いて確かめられる | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[toSvg](../../src/application/diagram-svg.ts) | [ST-ER-05](../../tests/e2e/er.spec.ts)<br>[UT-ERSVG](../../src/application/diagram-svg.test.ts) | ✅ |
-| [REQ-ER-02](requirements-spec.ja.md#er) | <a id="spec-er-006"></a>**SPEC-ER-006** 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [isExpectedErEdit](../../src/application/er-edit-check.ts)<br>[planErEdit](../../src/domain/er-edit.ts) | [IT-ERANY](../../src/adapters/er-diagram.test.ts)<br>[IT-ERREFUSE](../../src/adapters/er-diagram.test.ts) | ✅ |
+| [REQ-ER-02](requirements-spec.ja.md#er) | <a id="spec-er-006"></a>**SPEC-ER-006** 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [isExpectedErEdit](../../src/application/er-edit-check.ts)<br>[attributeEdit](../../src/domain/er-edit.ts)<br>[planErEdit](../../src/domain/er-edit.ts) | [IT-ERANY](../../src/adapters/er-diagram.test.ts)<br>[IT-ERATTR](../../src/adapters/er-diagram.test.ts)<br>[IT-ERREFUSE](../../src/adapters/er-diagram.test.ts)<br>[ST-ER-07](../../tests/e2e/er.spec.ts)<br>[ST-ER-08](../../tests/e2e/er.spec.ts)<br>[ST-VSCODE-30](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-ER-02](requirements-spec.ja.md#er) | <a id="spec-er-007"></a>**SPEC-ER-007** まだ表示できないものがあれば知らせる | [unsupportedNotes](../../src/application/diagram-view.ts) | [IT-ERHIDE](../../src/adapters/er-diagram.test.ts) | ✅ |
 
 ### MIND — マインドマップ
@@ -359,7 +361,7 @@
 | [SPEC-VSC-002](#spec-vsc-002) |  |  |  |  | ●2 |  |  |  | ○3 |  |
 | [SPEC-VSC-003](#spec-vsc-003) |  |  |  |  | ●1 |  |  |  | ○3 |  |
 | [SPEC-VSC-004](#spec-vsc-004) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
-| [SPEC-VSC-005](#spec-vsc-005) |  | ●2 |  | ●1 |  |  |  |  | ○6 |  |
+| [SPEC-VSC-005](#spec-vsc-005) |  | ●2 |  | ●1 |  |  |  |  | ○7 |  |
 | [SPEC-VSC-006](#spec-vsc-006) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
 | [SPEC-VSC-007](#spec-vsc-007) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
 | [SPEC-VSC-008](#spec-vsc-008) |  | ●2 |  |  |  |  | ○1 |  |  |  |
@@ -408,8 +410,10 @@
 | [SPEC-ER-003](#spec-er-003) | ●1 |  |  |  |  |  |  | ○1 | ○2 |  |
 | [SPEC-ER-004](#spec-er-004) | ●2 |  |  |  |  |  |  | ○1 | ○1 |  |
 | [SPEC-ER-005](#spec-er-005) | ●1 |  |  |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-ER-009](#spec-er-009) | ●2 |  |  | ●1 |  |  |  | ○1 | ○3 |  |
+| [SPEC-ER-010](#spec-er-010) | ●2 |  |  | ●1 |  |  |  | ○1 | ○1 |  |
 | [SPEC-ER-008](#spec-er-008) |  | ●1 | ●1 |  |  |  | ○1 |  | ○1 |  |
-| [SPEC-ER-006](#spec-er-006) | ●1 | ●1 |  |  |  |  |  | ○2 |  |  |
+| [SPEC-ER-006](#spec-er-006) | ●2 | ●1 |  |  |  |  |  | ○3 | ○3 |  |
 | [SPEC-ER-007](#spec-er-007) |  | ●1 |  |  |  |  |  | ○1 |  |  |
 | [SPEC-MIND-001](#spec-mind-001) |  |  | ●2 | ●1 |  |  |  | ○1 | ○1 |  |
 | [SPEC-MIND-002](#spec-mind-002) | ●2 |  |  | ●2 |  |  |  | ○1 | ○2 |  |
@@ -538,7 +542,7 @@
 | [src/domain/c4-edit.ts](../../src/domain/c4-edit.ts) | [SPEC-C4-003](#spec-c4-003)、[SPEC-C4-004](#spec-c4-004)、[SPEC-C4-005](#spec-c4-005)、[SPEC-C4-006](#spec-c4-006) |
 | [src/domain/class-edit.ts](../../src/domain/class-edit.ts) | [SPEC-CLASS-003](#spec-class-003)、[SPEC-CLASS-004](#spec-class-004)、[SPEC-CLASS-005](#spec-class-005)、[SPEC-CLASS-006](#spec-class-006)、[SPEC-CLASS-009](#spec-class-009)、[SPEC-CLASS-010](#spec-class-010) |
 | [src/domain/class-member.ts](../../src/domain/class-member.ts) | [SPEC-CLASS-010](#spec-class-010) |
-| [src/domain/er-edit.ts](../../src/domain/er-edit.ts) | [SPEC-ER-003](#spec-er-003)、[SPEC-ER-004](#spec-er-004)、[SPEC-ER-005](#spec-er-005)、[SPEC-ER-006](#spec-er-006) |
+| [src/domain/er-edit.ts](../../src/domain/er-edit.ts) | [SPEC-ER-003](#spec-er-003)、[SPEC-ER-004](#spec-er-004)、[SPEC-ER-005](#spec-er-005)、[SPEC-ER-006](#spec-er-006)、[SPEC-ER-009](#spec-er-009)、[SPEC-ER-010](#spec-er-010) |
 | [src/domain/gantt-edit.ts](../../src/domain/gantt-edit.ts) | [SPEC-GANTT-003](#spec-gantt-003)、[SPEC-GANTT-004](#spec-gantt-004)、[SPEC-GANTT-006](#spec-gantt-006) |
 | [src/domain/group-edit.ts](../../src/domain/group-edit.ts) | [SPEC-GROUP-001](#spec-group-001)、[SPEC-GROUP-002](#spec-group-002)、[SPEC-GROUP-003](#spec-group-003)、[SPEC-GROUP-004](#spec-group-004)、[SPEC-GROUP-005](#spec-group-005) |
 | [src/domain/journey-edit.ts](../../src/domain/journey-edit.ts) | [SPEC-JOURNEY-003](#spec-journey-003)、[SPEC-JOURNEY-004](#spec-journey-004)、[SPEC-JOURNEY-005](#spec-journey-005)、[SPEC-JOURNEY-006](#spec-journey-006) |
@@ -553,7 +557,7 @@
 | [src/domain/text.ts](../../src/domain/text.ts) | [SPEC-LANG-001](#spec-lang-001)、[SPEC-LANG-003](#spec-lang-003) |
 | [src/ui/App.tsx](../../src/ui/App.tsx) | [SPEC-FILE-001](#spec-file-001)、[SPEC-FILE-004](#spec-file-004)、[SPEC-FILE-005](#spec-file-005)、[SPEC-FILE-007](#spec-file-007)、[SPEC-FILE-008](#spec-file-008)、[SPEC-HIST-001](#spec-hist-001)、[SPEC-VIEW-001](#spec-view-001) |
 | [src/ui/CodeEditor.tsx](../../src/ui/CodeEditor.tsx) | [SPEC-HIST-001](#spec-hist-001)、[SPEC-VIEW-005](#spec-view-005)、[SPEC-VIEW-012](#spec-view-012) |
-| [src/ui/Diagram.tsx](../../src/ui/Diagram.tsx) | [SPEC-BLOCK-004](#spec-block-004)、[SPEC-BLOCK-005](#spec-block-005)、[SPEC-CLASS-001](#spec-class-001)、[SPEC-CLASS-002](#spec-class-002)、[SPEC-CLASS-003](#spec-class-003)、[SPEC-CLASS-004](#spec-class-004)、[SPEC-CLASS-009](#spec-class-009)、[SPEC-CLASS-010](#spec-class-010)、[SPEC-CLASS-011](#spec-class-011)、[SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-004](#spec-edit-004)、[SPEC-EDIT-005](#spec-edit-005)、[SPEC-EDIT-007](#spec-edit-007)、[SPEC-EDIT-008](#spec-edit-008)、[SPEC-EDIT-009](#spec-edit-009)、[SPEC-GANTT-003](#spec-gantt-003)、[SPEC-GANTT-004](#spec-gantt-004)、[SPEC-GROUP-001](#spec-group-001)、[SPEC-GROUP-002](#spec-group-002)、[SPEC-GROUP-003](#spec-group-003)、[SPEC-GROUP-004](#spec-group-004)、[SPEC-MIND-002](#spec-mind-002)、[SPEC-MIND-004](#spec-mind-004)、[SPEC-MOVE-001](#spec-move-001)、[SPEC-MOVE-003](#spec-move-003)、[SPEC-MOVE-004](#spec-move-004)、[SPEC-MOVE-005](#spec-move-005)、[SPEC-NOTE-001](#spec-note-001)、[SPEC-NOTE-002](#spec-note-002)、[SPEC-NOTE-003](#spec-note-003)、[SPEC-NOTE-004](#spec-note-004)、[SPEC-SEQ-002](#spec-seq-002)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-SEQ-010](#spec-seq-010)、[SPEC-SEQ-011](#spec-seq-011)、[SPEC-SEQ-012](#spec-seq-012)、[SPEC-SEQ-013](#spec-seq-013)、[SPEC-STATE-002](#spec-state-002)、[SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-004](#spec-state-004)、[SPEC-VIEW-008](#spec-view-008)、[SPEC-VIEW-009](#spec-view-009)、[SPEC-VIEW-015](#spec-view-015)、[SPEC-VIEW-016](#spec-view-016)、[SPEC-VIEW-017](#spec-view-017) |
+| [src/ui/Diagram.tsx](../../src/ui/Diagram.tsx) | [SPEC-BLOCK-004](#spec-block-004)、[SPEC-BLOCK-005](#spec-block-005)、[SPEC-CLASS-001](#spec-class-001)、[SPEC-CLASS-002](#spec-class-002)、[SPEC-CLASS-003](#spec-class-003)、[SPEC-CLASS-004](#spec-class-004)、[SPEC-CLASS-009](#spec-class-009)、[SPEC-CLASS-010](#spec-class-010)、[SPEC-CLASS-011](#spec-class-011)、[SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-004](#spec-edit-004)、[SPEC-EDIT-005](#spec-edit-005)、[SPEC-EDIT-007](#spec-edit-007)、[SPEC-EDIT-008](#spec-edit-008)、[SPEC-EDIT-009](#spec-edit-009)、[SPEC-ER-009](#spec-er-009)、[SPEC-ER-010](#spec-er-010)、[SPEC-GANTT-003](#spec-gantt-003)、[SPEC-GANTT-004](#spec-gantt-004)、[SPEC-GROUP-001](#spec-group-001)、[SPEC-GROUP-002](#spec-group-002)、[SPEC-GROUP-003](#spec-group-003)、[SPEC-GROUP-004](#spec-group-004)、[SPEC-MIND-002](#spec-mind-002)、[SPEC-MIND-004](#spec-mind-004)、[SPEC-MOVE-001](#spec-move-001)、[SPEC-MOVE-003](#spec-move-003)、[SPEC-MOVE-004](#spec-move-004)、[SPEC-MOVE-005](#spec-move-005)、[SPEC-NOTE-001](#spec-note-001)、[SPEC-NOTE-002](#spec-note-002)、[SPEC-NOTE-003](#spec-note-003)、[SPEC-NOTE-004](#spec-note-004)、[SPEC-SEQ-002](#spec-seq-002)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-SEQ-010](#spec-seq-010)、[SPEC-SEQ-011](#spec-seq-011)、[SPEC-SEQ-012](#spec-seq-012)、[SPEC-SEQ-013](#spec-seq-013)、[SPEC-STATE-002](#spec-state-002)、[SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-004](#spec-state-004)、[SPEC-VIEW-008](#spec-view-008)、[SPEC-VIEW-009](#spec-view-009)、[SPEC-VIEW-015](#spec-view-015)、[SPEC-VIEW-016](#spec-view-016)、[SPEC-VIEW-017](#spec-view-017) |
 | [src/ui/EmbeddedApp.tsx](../../src/ui/EmbeddedApp.tsx) | [SPEC-VSC-004](#spec-vsc-004)、[SPEC-VSC-005](#spec-vsc-005)、[SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-007](#spec-vsc-007) |
 | [src/ui/GanttViews.tsx](../../src/ui/GanttViews.tsx) | [SPEC-GANTT-001](#spec-gantt-001)、[SPEC-GANTT-002](#spec-gantt-002)、[SPEC-GANTT-004](#spec-gantt-004) |
 | [src/ui/JourneyViews.tsx](../../src/ui/JourneyViews.tsx) | [SPEC-JOURNEY-001](#spec-journey-001)、[SPEC-JOURNEY-002](#spec-journey-002)、[SPEC-JOURNEY-003](#spec-journey-003)、[SPEC-JOURNEY-005](#spec-journey-005) |

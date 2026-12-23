@@ -39,6 +39,79 @@ const setRelation = (edgeId: string, relation: Relation) =>
 const add = (nodeId: string, label: string) =>
   ({ kind: 'addNode', nodeId, label, shape: 'entity' }) as const;
 
+// @verifies SPEC-ER-009 SPEC-ER-010 SPEC-ER-006
+describe('IT-ERATTR ER 図の属性行を図から編集する', () => {
+  const source = chart(
+    'A["客"] {',
+    '  int id PK, FK "番号"',
+    '  %% keep',
+    '  string   name UK',
+    '}',
+    'A ||--o{ B : buys',
+    'style A fill:red',
+  ).replaceAll('\n', '\r\n');
+  const row = (s: string, i: number) => graphOf(s).nodes[0]?.attributeRows?.[i]?.id ?? '';
+  const addRow = (nodeId: string) => ({ kind: 'addMember', nodeId, text: 'int qty' }) as const;
+  const edit = (s: string, i: number, text: string) =>
+    ({ kind: 'editMember', memberId: row(s, i), text }) as const;
+  const del = (...memberIds: string[]) => ({ ...remove(), memberIds });
+  it('属性の原文と位置を読み、選んだ行だけを変える', () => {
+    const rows = graphOf(source).nodes[0]?.attributeRows;
+    expect(rows?.map((r) => source.slice(r.range.start, r.range.end))).toEqual([
+      'int id PK, FK "番号"',
+      'string   name UK',
+    ]);
+    const text = 'uuid customer_id PK "識別子"';
+    expect(run(source, edit(source, 0, text))).toBe(source.replace('int id PK, FK "番号"', text));
+  });
+  it('既存の表・表示名だけの箱・関係にだけ書いた箱に属性を足す', () => {
+    expect(run(source, addRow('A'))).toBe(source.replace('  }', '    int qty\r\n  }'));
+    expect(run(chart('A["顧客"]'), addRow('A'))).toBe(chart('A["顧客"] {', '  int qty', '}'));
+    expect(run(source, addRow('B'))).toBe(`${source}  B {\r\n    int qty\r\n  }\r\n`);
+    expect(run(chart('A {}'), addRow('A'))).toBe(chart('A {', '  int qty', '}'));
+  });
+  it('行を入れ替えても字下げとコメントを残し、属性だけを複数消せる', () => {
+    const moved = run(source, { kind: 'moveMember', memberId: row(source, 1), by: -1 });
+    expect(moved).toBe(
+      source
+        .replace('int id PK, FK "番号"', 'temp')
+        .replace('string   name UK', 'int id PK, FK "番号"')
+        .replace('temp', 'string   name UK'),
+    );
+    expect(run(source, del(row(source, 0), row(source, 1)))).toBe(
+      source.replace('    int id PK, FK "番号"\r\n', '').replace('    string   name UK\r\n', ''),
+    );
+  });
+  it('分けて書いた同名の属性と一行の表を区別する', () => {
+    const compact = chart('A { int id }', 'A { string id int other }');
+    expect(run(compact, edit(compact, 1, 'uuid id FK'))).toBe(
+      compact.replace('string id', 'uuid id FK'),
+    );
+    expect(run(compact, del(row(compact, 0)))).toBe(compact.replace('int id', ''));
+    expect(run(compact, addRow('A'))).toBe(compact.replace('int other', 'int other int qty'));
+  });
+  it('説明の波かっこを保ち、複数行にまたがる属性の削除を断る', () => {
+    const v = 'int id PK "{user}"';
+    expect(run(source, edit(source, 0, v))).toBe(source.replace('int id PK, FK "番号"', v));
+    const split = chart('A {', '  int', '  id', '}');
+    expect(run(split, del(row(split, 0)))).toEqual(refused);
+  });
+  it('空欄や複数行を断り、別の属性・関係・色の変化を見逃さない', () => {
+    for (const t of ['', 'int x\nint y', 'int x }'])
+      expect(run(source, edit(source, 0, t))).toEqual(refused);
+    expect(run(source, { kind: 'moveMember', memberId: 'missing', by: 1 })).toEqual(refused);
+    const op = edit(source, 1, 'string nick');
+    const edited = source.replace('string   name UK', 'string nick');
+    for (const s of [
+      edited.replace('PK, FK', 'PK'),
+      edited.replace('buys', 'sells'),
+      edited.replace('red', 'green'),
+      edited.replace('string nick', 'string nick int extra'),
+    ])
+      expect(isExpectedErEdit(graphOf(source), graphOf(s), op)).toBe(false);
+  });
+});
+
 // @verifies SPEC-ER-001 SPEC-ER-002
 describe('IT-ERREAD ER 図を読む', () => {
   it('エンティティの名前と、属性の表を読む', () => {

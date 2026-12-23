@@ -13,8 +13,8 @@ Every test. Each name gives the condition and the expected result; the steps are
 | ID prefix | Level | What it checks | Tests |
 |---|---|---|---|
 | `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 126 |
-| `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 303 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 181 |
+| `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 309 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 184 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 20 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -81,6 +81,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | IT-DELETE | **Properties of deletion**<br>• Everything except what was deleted stays the same, including colors and frames | [SPEC-EDIT-010](traceability-matrix.md#spec-edit-010) | [remove.test.ts](../../src/adapters/remove.test.ts) |
 | IT-EDGE | **Rewriting arrow labels**<br>• Checks repeated with different values<br>• Changes only the chosen arrow among arrows written in a row<br>• Refuses …, with a reason<br>• Any text can be read back, removing it leaves only the arrow, and nothing else changes | [SPEC-EDIT-004](traceability-matrix.md#spec-edit-004)<br>[SPEC-EDIT-013](traceability-matrix.md#spec-edit-013) | [relabel-edge.test.ts](../../src/adapters/relabel-edge.test.ts) |
 | IT-ERANY | **In any ER diagram, only what was operated on changes**<br>• Reading the rewritten code back gives the diagram the operation should produce | [SPEC-ER-006](traceability-matrix.md#spec-er-006) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
+| IT-ERATTR | **Edit ER attributes on the canvas**<br>• Reads attribute text and ranges and changes only the selected row<br>• Adds attributes to an existing table, a named entity and an entity mentioned only in a relationship<br>• Preserves indentation and comments when reordering and deletes multiple attributes<br>• Distinguishes duplicate attribute names in separate declarations and handles inline tables<br>• Preserves braces in comments and declines removal of multiline attributes<br>• Declines blank and multiline input and detects unintended changes to attributes, relationships or colors | [SPEC-ER-009](traceability-matrix.md#spec-er-009)<br>[SPEC-ER-010](traceability-matrix.md#spec-er-010)<br>[SPEC-ER-006](traceability-matrix.md#spec-er-006) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
 | IT-EREDIT | **Adding to and changing ER diagrams from the diagram**<br>• Adds and connects entities<br>• Changes the display name of an entity …<br>• Changes and clears the text of a line<br>• Changes the cardinalities and line to …<br>• Lines written in words are also rewritten as signs<br>• Names and line text appear as typed, even with symbols | [SPEC-ER-003](traceability-matrix.md#spec-er-003)<br>[SPEC-ER-004](traceability-matrix.md#spec-er-004) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
 | IT-ERHIDE | **What ER diagrams cannot show yet**<br>• Reports lines connected to a subgraph | [SPEC-ER-007](traceability-matrix.md#spec-er-007) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
 | IT-ERREAD | **Reading ER diagrams**<br>• Reads entity names and attribute tables<br>• Reads the line and cardinalities of …<br>• Reads the text of lines<br>• Makes subgraphs frames | [SPEC-ER-001](traceability-matrix.md#spec-er-001)<br>[SPEC-ER-002](traceability-matrix.md#spec-er-002) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
@@ -194,8 +195,10 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-ER-02 | Adds an entity, names it, connects it, and changes a display name | [SPEC-ER-003](traceability-matrix.md#spec-er-003) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
 | ST-ER-03 | Changes the cardinalities and solid or dotted style of the selected line | [SPEC-ER-004](traceability-matrix.md#spec-er-004) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
 | ST-ER-04 | Removing an entity removes its lines and the frame left empty | [SPEC-ER-005](traceability-matrix.md#spec-er-005) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
-| ST-ER-05 | Exports to SVG and can be drawn by the real Mermaid | [SPEC-ER-008](traceability-matrix.md#spec-er-008) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
+| ST-ER-05 | Exports SVG and PNG and renders with Mermaid | [SPEC-ER-008](traceability-matrix.md#spec-er-008) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
 | ST-ER-06 | Can add the first entity to code that has only the header | [SPEC-ER-003](traceability-matrix.md#spec-er-003) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
+| ST-ER-07 | Adds, edits, reorders and deletes an attribute and undoes the deletion | [SPEC-ER-009](traceability-matrix.md#spec-er-009)<br>[SPEC-ER-010](traceability-matrix.md#spec-er-010)<br>[SPEC-ER-006](traceability-matrix.md#spec-er-006) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
+| ST-ER-08 | Leaves the source intact after cancellation and explains invalid input | [SPEC-ER-006](traceability-matrix.md#spec-er-006)<br>[SPEC-ER-009](traceability-matrix.md#spec-er-009) | [er.spec.ts](../../tests/e2e/er.spec.ts) |
 | ST-EXPORT-01 | Exports SVG with the layout on the screen | [SPEC-EXPORT-001](traceability-matrix.md#spec-export-001) | [export.spec.ts](../../tests/e2e/export.spec.ts) |
 | ST-EXPORT-02 | Exports PNG at twice the resolution of the SVG | [SPEC-EXPORT-002](traceability-matrix.md#spec-export-002) | [export.spec.ts](../../tests/e2e/export.spec.ts) |
 | ST-EXPORT-03 | Zooming or selecting does not change the image | [SPEC-EXPORT-001](traceability-matrix.md#spec-export-001) | [export.spec.ts](../../tests/e2e/export.spec.ts) |
@@ -326,6 +329,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-VSCODE-27 | Saves label and span changes to a block diagram while preserving comments and line endings | [SPEC-BLOCK-001](traceability-matrix.md#spec-block-001)<br>[SPEC-BLOCK-003](traceability-matrix.md#spec-block-003)<br>[SPEC-BLOCK-004](traceability-matrix.md#spec-block-004)<br>[SPEC-BLOCK-006](traceability-matrix.md#spec-block-006)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-28 | Edits a user journey task name and score and saves with line endings and comments intact | [SPEC-JOURNEY-003](traceability-matrix.md#spec-journey-003)<br>[SPEC-JOURNEY-004](traceability-matrix.md#spec-journey-004)<br>[SPEC-JOURNEY-006](traceability-matrix.md#spec-journey-006)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-29 | Changes C4 technology and saves with named arguments, comments and line endings intact | [SPEC-C4-004](traceability-matrix.md#spec-c4-004)<br>[SPEC-C4-006](traceability-matrix.md#spec-c4-006)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-30 | Edits and saves an ER attribute while preserving relationships, comments and line endings | [SPEC-ER-006](traceability-matrix.md#spec-er-006)<br>[SPEC-ER-009](traceability-matrix.md#spec-er-009)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## Static checks (SA)
 

@@ -14,8 +14,8 @@ requirements:
       en: They are often used when designing the tables of a database
       ja: データベースの表を設計するときに、よく使うため
     description:
-      en: Saving, undo and image export are the same as for flowcharts. Attributes are changed in the code for now.
-      ja: 保存・元に戻す・画像の書き出しは、フローチャートと同じものを使う。属性は、今のところコードで変える。
+      en: Saving, undo and image export work as in flowcharts. Users can edit attribute rows directly in the table.
+      ja: 保存・元に戻す・画像の書き出しは、フローチャートと同じものを使う。表の属性行は図から直接編集できる。
     status: implemented
     specs:
       - id: SPEC-ER-001
@@ -38,6 +38,14 @@ requirements:
         text:
           en: Deleting an entity also deletes its relationships, and subgraphs left empty. Deleting a relationship keeps the entities at both ends
           ja: エンティティを消すと、つながる線と、空になった subgraph も消す。線を消しても、両端のエンティティは残す
+      - id: SPEC-ER-009
+        text:
+          en: Users can add an attribute to an entity and double-click a row to edit its type, name, keys and comment
+          ja: エンティティに属性を足し、行をダブルクリックして型・名前・キー・説明を変えられる
+      - id: SPEC-ER-010
+        text:
+          en: Users can reorder or delete selected attribute rows without changing the entity, comments or relationships
+          ja: エンティティ・コメント・関係を保ったまま、属性行を並べ替えたり選んだ行を消したりできる
       - id: SPEC-ER-008
         text:
           en: The diagram can be exported as an image and checked by drawing it with the real Mermaid

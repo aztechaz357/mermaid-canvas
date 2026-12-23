@@ -428,7 +428,9 @@ Entities are nodes (`shape: 'entity'`) and relationships are lines in the same g
 - If deleting a relationship would also remove an entity, a line with only its name is kept. It is kept before a `class` or `style` that names it, because those only apply to entities that appear earlier.
 - A subgraph can be written in several places with the same name. They are one frame, and one is deleted only when all of its contents are gone.
 - Relationships to a subgraph are not drawn. Their number is kept in `er.hiddenLines` and shown as a notice.
-- An entity can be written in several places, so its attributes, colors and frame are gathered in `traits` and checked to be the same before and after.
+- `attributeRows` holds source text and ranges. The entity name and row index distinguish repeated attribute names across declarations. Class and ER diagrams share row selection, input fields and move buttons.
+- New attributes go into the last attribute table. If there is no table, the editor extends an existing declaration or appends a declaration for an entity mentioned only in relationships. Swapping raw attribute text preserves indentation and separate comments.
+- The editor parses the new source and compares the ordered attribute text, colors and frame membership (`traits`), and relationships. If an edit produces unexpected changes such as multiple new attributes, it leaves the source intact.
 
 ### 6.24 Mind maps
 

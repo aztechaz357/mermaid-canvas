@@ -70,7 +70,15 @@ function readStatements(source: string, { ast, model }: Result): ErStatement[] {
       switch (s.type) {
         case 'Entity': {
           const alias = s.aliasRange ? copyRange(s.aliasRange) : null;
-          return [{ ...base, kind: 'entity', mention: toMention(s), alias }];
+          return [
+            {
+              ...base,
+              kind: 'entity',
+              mention: toMention(s),
+              alias,
+              block: s.blockRange ? copyRange(s.blockRange) : null,
+            },
+          ];
         }
         case 'Relationship': {
           const [from, to] = s.children;
@@ -171,7 +179,16 @@ function toEdges(source: string, { model, ast }: Result): FlowEdge[] {
   });
 }
 
+/** 表示用の値では、総称型やキーの間の空白を元に戻せない。原文の範囲を別に取る。 */
+function attributeRanges(statements: readonly Statement[], out = new Map<string, Range>()) {
+  for (const s of statements) {
+    if (s.type === 'Subgraph') attributeRanges(s.children, out);
+    if (s.type === 'Entity') for (const a of s.children ?? []) out.set(a.id, copyRange(a.range));
+  }
+  return out;
+}
 function toGraph(source: string, result: Result): FlowGraph {
+  const ranges = attributeRanges(result.ast.children);
   const { model, ast } = result;
   const statements = readStatements(source, result);
   const mentions = statements.flatMap(mentionsInEr);
@@ -202,10 +219,22 @@ function toGraph(source: string, result: Result): FlowGraph {
       position: NOWHERE,
       mentions: mentions.filter((m) => m.id === e.name),
       attributes: e.attributes.map(toAttribute),
+      attributeRows: e.attributes.flatMap((a, i) => {
+        const range = ranges.get(a.id);
+        return range
+          ? [
+              {
+                id: JSON.stringify([e.name, i]),
+                written: source.slice(range.start, range.end),
+                range,
+              },
+            ]
+          : [];
+      }),
     }),
   );
-  const traitOf = (e: Pick<Entity, 'name' | 'classes' | 'styles' | 'attributes'>) =>
-    JSON.stringify([parentOf(e.name) ?? '', e.classes, e.styles, e.attributes.map(toAttribute)]);
+  const traitOf = (e: Pick<Entity, 'name' | 'classes' | 'styles'>) =>
+    JSON.stringify([parentOf(e.name) ?? '', e.classes, e.styles]);
   const header = ast.children.find((s) => s.type === 'Header');
   const last = ast.children.findLast((s) => s.type !== 'Header');
   return {
@@ -217,7 +246,7 @@ function toGraph(source: string, result: Result): FlowGraph {
     er: {
       statements,
       traits: Object.fromEntries(model.entities.map((e) => [e.name, traitOf(e)])),
-      blankTrait: traitOf({ name: '', classes: [], styles: [], attributes: [] }),
+      blankTrait: traitOf({ name: '', classes: [], styles: [] }),
       hiddenLines: model.relationships.filter((r) => r.from.subgraph || r.to.subgraph).length,
     },
     lastStatement: last ? copyRange(last.range) : null,

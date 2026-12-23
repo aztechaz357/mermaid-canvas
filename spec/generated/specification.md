@@ -110,7 +110,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-VSC-002** | When another file or tab is selected, its code is on the left and its diagram on the right | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-003** | There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-004** | Changes to the code appear in the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
-| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 6 | ✅ Implemented |
+| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 7 | ✅ Implemented |
 | **SPEC-VSC-006** | Diagram operations can also be undone and redone one at a time from the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-007** | Ctrl+S while typing text in the diagram saves that text too | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-008** | When a diagram operation crosses with a change to the code, it is refused instead of being written at an outdated position, and the diagram returns to the current code | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | UT 1 | ✅ Implemented |
@@ -179,8 +179,10 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-ER-003** | Entities can be added and connected from the diagram, and the name shown for an entity changed | [REQ-ER-01](requirements-spec.md#er) | Functional | IT 1, ST 2 | ✅ Implemented |
 | **SPEC-ER-004** | The text of a relationship, the cardinality at each end and whether the line is solid or dashed can be changed | [REQ-ER-01](requirements-spec.md#er) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-ER-005** | Deleting an entity also deletes its relationships, and subgraphs left empty. Deleting a relationship keeps the entities at both ends | [REQ-ER-01](requirements-spec.md#er) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-ER-009** | Users can add an attribute to an entity and double-click a row to edit its type, name, keys and comment | [REQ-ER-01](requirements-spec.md#er) | Functional | IT 1, ST 3 | ✅ Implemented |
+| **SPEC-ER-010** | Users can reorder or delete selected attribute rows without changing the entity, comments or relationships | [REQ-ER-01](requirements-spec.md#er) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-ER-008** | The diagram can be exported as an image and checked by drawing it with the real Mermaid | [REQ-ER-01](requirements-spec.md#er) | Functional | UT 1, ST 1 | ✅ Implemented |
-| **SPEC-ER-006** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-ER-02](requirements-spec.md#er) | Functional | IT 2 | ✅ Implemented |
+| **SPEC-ER-006** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-ER-02](requirements-spec.md#er) | Functional | IT 3, ST 3 | ✅ Implemented |
 | **SPEC-ER-007** | A notice appears if there is something that cannot be shown yet | [REQ-ER-02](requirements-spec.md#er) | Functional | IT 1 | ✅ Implemented |
 
 ## MIND — Mind maps

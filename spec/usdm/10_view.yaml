@@ -117,3 +117,24 @@ requirements:
           en: Showing and operating the diagram causes no internal warnings or exceptions
           ja: 表示と操作の間に、画面の内部の警告や例外を出さない
         kind: constraint
+  - id: REQ-VIEW-04
+    text:
+      en: An element can be found by its text, even in a large diagram
+      ja: 大きな図でも、文字から要素を探せること
+    reason:
+      en: It is hard to find an element that is out of view, or to tell apart several with similar names
+      ja: 見えている範囲の外にある要素や、名前の似た要素は、目で探しにくいため
+    status: implemented
+    specs:
+      - id: SPEC-VIEW-018
+        text:
+          en: Nodes and arrows whose text contains the search text are found, nodes first, each in the order of the code. Upper and lower case, full and half width, and line breaks are not distinguished
+          ja: 入れた文字を含むノードと矢印を、ノードを先に、それぞれ本文の順で見つける。大文字と小文字、全角と半角、改行の違いは区別しない
+      - id: SPEC-VIEW-019
+        text:
+          en: Every match is highlighted and the number of matches and the current one are shown. Next and Previous bring a match to the center at a readable size and go around at the ends. A message appears if there is no match
+          ja: 見つけたものをすべて強調し、件数と今の番号を出す。「次へ」「前へ」で、読める大きさにして中央に出し、端まで行くと反対の端へ回る。なければ知らせる
+      - id: SPEC-VIEW-020
+        text:
+          en: Closing the search removes the highlights. Searching never changes the code, the selection or the undo history
+          ja: 検索を閉じると、強調が消える。検索では、本文・選択・元に戻す履歴を変えない

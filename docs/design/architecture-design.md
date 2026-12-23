@@ -500,6 +500,12 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - `timeline-layout.ts` measures along the time axis and perpendicular to it. TD exchanges the axes while keeping labels upright. The React canvas and SVG writer share the same boxes, connectors and drawing functions. PNG uses the resulting SVG.
 - `timeline-edit.ts` swaps label ranges for events and contiguous blocks for periods. It groups removals by source line, leaving standalone comments in place. `timeline-edit-check.ts` compares the reparsed result with the expected direction, settings, sections, periods and events. The UI uses the new positions to restore selection after IDs change.
 
+### 6.30 Finding text
+
+- `application/find-text.ts` looks for the text in node names and arrow labels, so it works the same for every kind of diagram. Full and half width and upper and lower case are made the same with NFKC. A line break also matches nothing or a space. Titles, frames, notes, and the attributes and methods of classes are not searched.
+- `Diagram` holds the search text and the current match, and highlights matches with a class name of the React Flow element. The selection is not used, so Delete cannot remove a match by mistake.
+- Ctrl+F opens the search only outside the code editor. The key is caught before VS Code gets it; otherwise the search of the code opens too and takes the cursor. In the browser version, the browser's own search still opens from the code.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

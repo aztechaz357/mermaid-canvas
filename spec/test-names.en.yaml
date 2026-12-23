@@ -746,3 +746,12 @@ ER 図の属性を変え、関係・コメント・改行を保って保存す�
 タイムラインの出来事を変え、他の出来事・コメント・改行を保って保存する: Saves an edited timeline event while preserving other events, comments and line endings
 使える幅に収め、目盛りの文字は重ねない: Fits the available width without overlapping axis labels
 欄が狭くても文字は縮まず、書き出す画像も変わらない: Text does not shrink in a narrow pane and the exported image is the same
+ノードの名前と矢印の文字を、一部の文字で探す: Finds node names and arrow labels by part of their text
+大文字と小文字、全角と半角、改行の違いを気にせずに探す: Ignores differences in case, width and line breaks when searching
+何も入れていないか、空白だけなら、何も見つけない: Finds nothing for an empty or blank search
+文字を探し、件数と今の位置を見ながら、次と前へ移動する: Finds text and goes to the next and previous match while showing the count and position
+見つからなければ知らせ、閉じると強調が消える: Reports no results and removes the highlights when closed
+検索しても、本文・選択・元に戻す履歴は変わらない: Searching does not change the code, the selection or the undo history
+ほかの種類の図でも探せる: Searches other kinds of diagrams too
+図の中の文字を Ctrl+F で探し、閉じてもファイルは変わらない: Finds text in the diagram with Ctrl+F and leaves the file unchanged after closing
+図の中の文字を探す: Finding text in the diagram

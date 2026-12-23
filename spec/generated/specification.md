@@ -38,6 +38,9 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-VIEW-012** | The place and reason of an error are shown at the bottom of the screen. In the browser the code is also underlined | [REQ-VIEW-03](requirements-spec.md#view) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-VIEW-013** | A notice appears if the diagram has something that cannot be shown exactly yet (other shapes or lines) | [REQ-VIEW-03](requirements-spec.md#view) | Functional | UT 1, ST 1 | ✅ Implemented |
 | **SPEC-VIEW-014** | Showing and operating the diagram causes no internal warnings or exceptions | [REQ-VIEW-03](requirements-spec.md#view) | Constraint | ST 2 | ✅ Implemented |
+| **SPEC-VIEW-018** | Nodes and arrows whose text contains the search text are found, nodes first, each in the order of the code. Upper and lower case, full and half width, and line breaks are not distinguished | [REQ-VIEW-04](requirements-spec.md#view) | Functional | UT 1, ST 3 | ✅ Implemented |
+| **SPEC-VIEW-019** | Every match is highlighted and the number of matches and the current one are shown. Next and Previous bring a match to the center at a readable size and go around at the ends. A message appears if there is no match | [REQ-VIEW-04](requirements-spec.md#view) | Functional | ST 4 | ✅ Implemented |
+| **SPEC-VIEW-020** | Closing the search removes the highlights. Searching never changes the code, the selection or the undo history | [REQ-VIEW-04](requirements-spec.md#view) | Functional | ST 3 | ✅ Implemented |
 
 ## EDIT — Editing from the diagram
 

@@ -92,6 +92,7 @@ import type { AddableShape } from '../domain/plan-edit.ts';
 import { dividerAt, type WrapWord } from '../domain/sequence-frame.ts';
 import { type Text, text } from '../domain/text.ts';
 import type { TimelineOperation } from '../domain/timeline-edit.ts';
+import type { UsecaseOperation } from '../domain/usecase-edit.ts';
 import { isCovered, isTyping } from './diagram-keys.ts';
 import { FindBar } from './FindBar.tsx';
 import {
@@ -121,6 +122,7 @@ import {
   TimelineView,
   timelineNodes,
 } from './TimelineViews.tsx';
+import { UsecaseTools } from './UsecaseTools.tsx';
 
 type ShapeNode = Node<
   {
@@ -196,6 +198,15 @@ const ENTITIES: Addable = [
 const PEOPLE: Addable = [
   ['rectangle', text('Participant', '参加者'), text('Add a participant', '参加者を足す')],
   ['actor', text('Actor', '人'), text('Add an actor', '人を足す')],
+];
+const USECASES: Addable = [
+  ['actor', text('Actor', 'アクター'), text('Add an actor', 'アクターを足す')],
+  ['circle', text('Use case', 'ユースケース'), text('Add a use case', 'ユースケースを足す')],
+  [
+    'rectangle',
+    text('Rectangular use case', '四角のユースケース'),
+    text('Add a rectangular use case', '四角のユースケースを足す'),
+  ],
 ];
 const SHAPES: Addable = [
   ['rectangle', text('Rectangle', '四角'), text('Add a rectangle node', '四角のノードを足す')],
@@ -867,7 +878,7 @@ function toFlow(
   ];
   for (const { id, title: written, place } of graph.frames) {
     const box = layout.frames.get(id);
-    if (!box || (!place && !graph.block && !graph.c4)) continue;
+    if (!box || (!place && !graph.block && !graph.c4 && !graph.usecase)) continue;
     const { x, y, width, height } = box.title
       ? { ...box.title, x: box.title.x - 8, y: box.title.y - 3 }
       : { x: box.x, y: box.y, width: 80, height: 18 };
@@ -986,6 +997,7 @@ type Props = {
   /** 選んだノードを枠で囲み、枠の ID を返す。囲めなければ `null` */
   readonly onGroup: (nodeIds: readonly string[]) => string | null;
   readonly onBlock: (op: BlockOperation) => void;
+  readonly onUsecase: (op: UsecaseOperation) => void;
   readonly onConnect: (from: string, to: string) => void;
   readonly onMove: (nodeId: string, to: Point) => void;
   readonly onResetPositions: () => void;
@@ -1080,6 +1092,7 @@ function Canvas({
   onResizeTask,
   onGroup,
   onBlock,
+  onUsecase,
   onConnect,
   onMove,
   onResetPositions,
@@ -1401,9 +1414,17 @@ function Canvas({
     !graph.c4 &&
     !graph.block &&
     !graph.gantt &&
+    // ユースケース図の境界は 1 段だけ
+    !(graph.usecase && selection.some((t) => graph.frames.some((f) => f.nodeIds.includes(t.id)))) &&
     selection.every((t) => t.kind === 'node')
       ? selection.map((t) => t.id)
       : [];
+  const group = (nodeIds: readonly string[]) => {
+    const id = onGroup(nodeIds);
+    if (id === null) return;
+    setChosen([{ kind: 'frame', id }]);
+    setTarget({ kind: 'frame', id });
+  };
   const moveMessage = (by: -1 | 1) => {
     const moved = only && onMoveMessage(only.id, by);
     if (moved) setChosen([{ kind: 'edge', id: moved }]);
@@ -1526,7 +1547,9 @@ function Canvas({
             ? CLASSES
             : graph.er
               ? ENTITIES
-              : SHAPES;
+              : graph.usecase
+                ? USECASES
+                : SHAPES;
   const targetOf = (node: (typeof shown.nodes)[number]): LabelTarget =>
     node.type === 'caption'
       ? { kind: 'frame', id: node.data.caption.id }
@@ -1552,7 +1575,7 @@ function Canvas({
         edges={shown.edges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
-        nodesDraggable={!graph.block && !journey && !graph.timeline && !graph.c4}
+        nodesDraggable={!graph.block && !journey && !graph.timeline && !graph.c4 && !graph.usecase}
         nodeExtent={NODE_EXTENT}
         // しきい値を使うと、超えるまでに動かした分だけ、つかんだ場所からずれる
         nodeDragThreshold={0}
@@ -1641,6 +1664,12 @@ function Canvas({
               {onlyGroup && say(text(' (inside)', '（枠の中）'))}
             </button>
           ))}
+          {graph.usecase && selection.length === 0 && (
+            <button type="button" onClick={() => group([])}>
+              {say(text('+ Boundary', '+ 境界'))}
+            </button>
+          )}
+          {graph.usecase && <UsecaseTools graph={graph} selection={selection} run={onUsecase} />}
           {grid && (
             <>
               <button
@@ -2007,15 +2036,7 @@ function Canvas({
             </>
           )}
           {groupable.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                const id = onGroup(groupable);
-                if (id === null) return;
-                setChosen([{ kind: 'frame', id }]);
-                setTarget({ kind: 'frame', id });
-              }}
-            >
+            <button type="button" onClick={() => group(groupable)}>
               {say(text('Wrap in a frame', '枠で囲む'))}
             </button>
           )}

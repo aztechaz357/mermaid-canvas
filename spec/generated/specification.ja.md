@@ -118,7 +118,7 @@
 | **SPEC-VSC-002** | 別のファイルやタブを選んだときも、コードは左、図は右の列に出す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-003** | 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-004** | コードを変えると、図に反映する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 9 | ✅ 実装済 |
+| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 10 | ✅ 実装済 |
 | **SPEC-VSC-006** | 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-007** | 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-008** | 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | UT 1 | ✅ 実装済 |
@@ -305,6 +305,19 @@
 | **SPEC-TIMELINE-006** | 操作した箇所以外の文字・空白・コメント・改行を保つ。変更後の本文を読み直し、安全に変更できなければ理由を示して断る | [REQ-TIMELINE-01](requirements-spec.ja.md#timeline) | 機能 | IT 2、ST 3 | ✅ 実装済 |
 | **SPEC-TIMELINE-007** | 表示しない読み上げ用の説明・描画設定・重複する題・HTML 書式や曖昧なラベルを知らせる | [REQ-TIMELINE-01](requirements-spec.ja.md#timeline) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-TIMELINE-008** | 画面の配置で SVG・PNG に書き出し、本文を Mermaid で確認できる | [REQ-TIMELINE-01](requirements-spec.ja.md#timeline) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+
+## USECASE — ユースケース図
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-USECASE-001** | アクター、楕円と四角のユースケース、システムの境界を区別して表示する。宣言のない線の端は、楕円のユースケースにする | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-USECASE-002** | 関連・包含（include）・拡張（extend）・汎化を、線と先の形と文字で区別して表示する | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-USECASE-003** | アクターとユースケースを境界の内外に足し、ID を変えずに名前を変え、つながる線と一緒に消せる | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-USECASE-004** | 要素をつなぎ、線の種類と文字を変え、消せる。両端の組み合わせで使えない種類は、理由を示して断る | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-USECASE-005** | 境界を足し、題を変え、要素を出し入れし、枠だけを外せる。境界は 1 段だけにし、中に線を書かない | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-USECASE-006** | ほかの本文・コメント・改行を保つ。メモや色などが指しているものを消すときは、対象と行を示して断る | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | 機能 | IT 4、ST 2 | ✅ 実装済 |
+| **SPEC-USECASE-007** | アクターの種類、<<...>>、メモ、JSON ノード、色など、図に出ない指定を知らせ、本文に残す | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-USECASE-008** | SVG・PNG に書き出し、元の本文を Mermaid で確認できる | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 
 ## ARCH — 構造と開発
 

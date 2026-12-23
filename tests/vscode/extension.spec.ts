@@ -843,3 +843,30 @@ test.describe('明るいテーマ', () => {
     await expect.poll(() => highlighted(vscode, 0.3)).toEqual(['A[甲] --> B[乙]']);
   });
 });
+
+test.describe('ユースケース図', () => {
+  const content =
+    'usecase\r\n  actor User("客")\r\n  systemBoundary shop["店"]\r\n    %% keep\r\n    Buy("買う")\r\n  end\r\n  User --> Buy\r\n  Buy ..> : include Login\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-USECASE-001 SPEC-USECASE-003 SPEC-USECASE-004 SPEC-USECASE-005 SPEC-USECASE-006 SPEC-VSC-005
+  test('ST-VSCODE-39 ユースケースを改名して境界に入れ、線の種類を変え、コメントと改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Add a use case');
+    const choice = (name: string) => vscode.diagram.getByRole('combobox', { name, exact: true });
+    await rename(vscode, 'Login', '入る');
+    await node(vscode, 'Login').click();
+    await choice('Boundary').selectOption({ label: '店' });
+    await expect(choice('Boundary')).toHaveValue('shop');
+    await vscode.diagram.locator('.edge-label').click();
+    await choice('Line').selectOption('extend');
+    await expect(choice('Line')).toHaveValue('extend');
+    await expectSaved(
+      vscode,
+      content
+        .replace('買う")', '買う")\r\n    Login("入る")')
+        .replace(': include Login', ': extend Login("入る")'),
+    );
+  });
+});

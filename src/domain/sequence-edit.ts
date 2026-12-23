@@ -388,6 +388,8 @@ export function planSequenceEdit(
     case 'moveTimelineItem':
     case 'setJourneyScore':
     case 'setJourneyActors':
+    case 'setUsecaseArrow':
+    case 'placeInBoundary':
     case 'addC4':
     case 'setC4Field':
     case 'setColumns':

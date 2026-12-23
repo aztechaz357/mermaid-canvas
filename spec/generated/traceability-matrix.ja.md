@@ -13,9 +13,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 196 | 196 |
-| 実装済みの仕様 → 実装（制約を除く） | 189 | 189 |
-| テスト → 仕様 | 335 | 335 |
+| 実装済みの仕様 → テスト | 204 | 204 |
+| 実装済みの仕様 → 実装（制約を除く） | 197 | 197 |
+| テスト → 仕様 | 347 | 347 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -121,7 +121,7 @@
 | [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-002"></a>**SPEC-VSC-002** 別のファイルやタブを選んだときも、コードは左、図は右の列に出す | [openBeside](../../src/vscode/extension.ts)<br>[openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-09](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-22](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-23](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-003"></a>**SPEC-VSC-003** 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない | [openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-07](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-10](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-22](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-004"></a>**SPEC-VSC-004** コードを変えると、図に反映する | [viewEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-02](../../tests/vscode/extension.spec.ts) | ✅ |
-| [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-005"></a>**SPEC-VSC-005** 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [hostEnd](../../src/application/document-link.ts)<br>[positionOf](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-03](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-05](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-08](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-27](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-28](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-29](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-30](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-31](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-32](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-005"></a>**SPEC-VSC-005** 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [hostEnd](../../src/application/document-link.ts)<br>[positionOf](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-03](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-05](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-08](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-27](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-28](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-29](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-30](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-31](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-32](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-39](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-006"></a>**SPEC-VSC-006** 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [hostEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-04](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-007"></a>**SPEC-VSC-007** 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [hostEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-06](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-008"></a>**SPEC-VSC-008** 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [hostEnd](../../src/application/document-link.ts)<br>[viewEnd](../../src/application/document-link.ts) | [UT-LINK](../../src/application/document-link.test.ts) | ✅ |
@@ -309,6 +309,19 @@
 | [REQ-TIMELINE-01](requirements-spec.ja.md#timeline) | <a id="spec-timeline-007"></a>**SPEC-TIMELINE-007** 表示しない読み上げ用の説明・描画設定・重複する題・HTML 書式や曖昧なラベルを知らせる | [parseTimelineDiagram](../../src/adapters/timeline-parser.ts) | [IT-TIMESAFE](../../src/adapters/timeline.test.ts)<br>[ST-TIMELINE-03](../../tests/e2e/timeline.spec.ts) | ✅ |
 | [REQ-TIMELINE-01](requirements-spec.ja.md#timeline) | <a id="spec-timeline-008"></a>**SPEC-TIMELINE-008** 画面の配置で SVG・PNG に書き出し、本文を Mermaid で確認できる | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[toSvg](../../src/application/diagram-svg.ts)<br>[drawTimeline](../../src/application/timeline-layout.ts) | [IT-TIMEREAD](../../src/adapters/timeline.test.ts)<br>[ST-TIMELINE-04](../../tests/e2e/timeline.spec.ts) | ✅ |
 
+### USECASE — ユースケース図
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-USECASE-01](requirements-spec.ja.md#usecase) | <a id="spec-usecase-001"></a>**SPEC-USECASE-001** アクター、楕円と四角のユースケース、システムの境界を区別して表示する。宣言のない線の端は、楕円のユースケースにする | [parseUsecaseDiagram](../../src/adapters/usecase-parser.ts) | [IT-USECASEREAD](../../src/adapters/usecase.test.ts)<br>[ST-USECASE-01](../../tests/e2e/usecase.spec.ts)<br>[ST-VSCODE-39](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-USECASE-01](requirements-spec.ja.md#usecase) | <a id="spec-usecase-002"></a>**SPEC-USECASE-002** 関連・包含（include）・拡張（extend）・汎化を、線と先の形と文字で区別して表示する | [parseUsecaseDiagram](../../src/adapters/usecase-parser.ts)<br>[endMarks](../../src/application/route-path.ts) | [IT-USECASEREAD](../../src/adapters/usecase.test.ts)<br>[ST-USECASE-01](../../tests/e2e/usecase.spec.ts) | ✅ |
+| [REQ-USECASE-01](requirements-spec.ja.md#usecase) | <a id="spec-usecase-003"></a>**SPEC-USECASE-003** アクターとユースケースを境界の内外に足し、ID を変えずに名前を変え、つながる線と一緒に消せる | [planUsecaseEdit](../../src/domain/usecase-edit.ts) | [IT-USECASEEDIT](../../src/adapters/usecase.test.ts)<br>[ST-USECASE-02](../../tests/e2e/usecase.spec.ts)<br>[ST-VSCODE-39](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-USECASE-01](requirements-spec.ja.md#usecase) | <a id="spec-usecase-004"></a>**SPEC-USECASE-004** 要素をつなぎ、線の種類と文字を変え、消せる。両端の組み合わせで使えない種類は、理由を示して断る | [planUsecaseEdit](../../src/domain/usecase-edit.ts)<br>[UsecaseTools](../../src/ui/UsecaseTools.tsx) | [IT-USECASELINE](../../src/adapters/usecase.test.ts)<br>[ST-USECASE-02](../../tests/e2e/usecase.spec.ts)<br>[ST-VSCODE-39](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-USECASE-01](requirements-spec.ja.md#usecase) | <a id="spec-usecase-005"></a>**SPEC-USECASE-005** 境界を足し、題を変え、要素を出し入れし、枠だけを外せる。境界は 1 段だけにし、中に線を書かない | [planUsecaseEdit](../../src/domain/usecase-edit.ts)<br>[UsecaseTools](../../src/ui/UsecaseTools.tsx) | [IT-USECASEBOUNDARY](../../src/adapters/usecase.test.ts)<br>[ST-USECASE-03](../../tests/e2e/usecase.spec.ts)<br>[ST-VSCODE-39](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-USECASE-01](requirements-spec.ja.md#usecase) | <a id="spec-usecase-006"></a>**SPEC-USECASE-006** ほかの本文・コメント・改行を保つ。メモや色などが指しているものを消すときは、対象と行を示して断る | [isExpectedUsecaseEdit](../../src/application/usecase-edit-check.ts)<br>[planUsecaseEdit](../../src/domain/usecase-edit.ts) | [IT-USECASEALL](../../src/adapters/usecase.test.ts)<br>[IT-USECASEBOUNDARY](../../src/adapters/usecase.test.ts)<br>[IT-USECASEEDIT](../../src/adapters/usecase.test.ts)<br>[IT-USECASELINE](../../src/adapters/usecase.test.ts)<br>[ST-USECASE-04](../../tests/e2e/usecase.spec.ts)<br>[ST-VSCODE-39](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-USECASE-01](requirements-spec.ja.md#usecase) | <a id="spec-usecase-007"></a>**SPEC-USECASE-007** アクターの種類、<<...>>、メモ、JSON ノード、色など、図に出ない指定を知らせ、本文に残す | [parseUsecaseDiagram](../../src/adapters/usecase-parser.ts) | [IT-USECASEREAD](../../src/adapters/usecase.test.ts)<br>[ST-USECASE-04](../../tests/e2e/usecase.spec.ts) | ✅ |
+| [REQ-USECASE-01](requirements-spec.ja.md#usecase) | <a id="spec-usecase-008"></a>**SPEC-USECASE-008** SVG・PNG に書き出し、元の本文を Mermaid で確認できる | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts) | [IT-USECASERENDER](../../src/adapters/usecase.test.ts)<br>[ST-USECASE-05](../../tests/e2e/usecase.spec.ts) | ✅ |
+
 ### ARCH — 構造と開発
 
 | 要求 | 仕様 | 実装 | テスト | 状態 |
@@ -394,7 +407,7 @@
 | [SPEC-VSC-002](#spec-vsc-002) |  |  |  |  | ●2 |  |  |  | ○3 |  |
 | [SPEC-VSC-003](#spec-vsc-003) |  |  |  |  | ●1 |  |  |  | ○3 |  |
 | [SPEC-VSC-004](#spec-vsc-004) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
-| [SPEC-VSC-005](#spec-vsc-005) |  | ●2 |  | ●1 |  |  |  |  | ○9 |  |
+| [SPEC-VSC-005](#spec-vsc-005) |  | ●2 |  | ●1 |  |  |  |  | ○10 |  |
 | [SPEC-VSC-006](#spec-vsc-006) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
 | [SPEC-VSC-007](#spec-vsc-007) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
 | [SPEC-VSC-008](#spec-vsc-008) |  | ●2 |  |  |  |  | ○1 |  |  |  |
@@ -516,6 +529,14 @@
 | [SPEC-TIMELINE-006](#spec-timeline-006) | ●1 | ●1 |  |  |  |  |  | ○2 | ○3 |  |
 | [SPEC-TIMELINE-007](#spec-timeline-007) |  |  | ●1 |  |  |  |  | ○1 | ○1 |  |
 | [SPEC-TIMELINE-008](#spec-timeline-008) |  | ●2 | ●1 |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-USECASE-001](#spec-usecase-001) |  |  | ●1 |  |  |  |  | ○1 | ○2 |  |
+| [SPEC-USECASE-002](#spec-usecase-002) |  | ●1 | ●1 |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-USECASE-003](#spec-usecase-003) | ●1 |  |  |  |  |  |  | ○1 | ○2 |  |
+| [SPEC-USECASE-004](#spec-usecase-004) | ●1 |  |  | ●1 |  |  |  | ○1 | ○2 |  |
+| [SPEC-USECASE-005](#spec-usecase-005) | ●1 |  |  | ●1 |  |  |  | ○1 | ○2 |  |
+| [SPEC-USECASE-006](#spec-usecase-006) | ●1 | ●1 |  |  |  |  |  | ○4 | ○2 |  |
+| [SPEC-USECASE-007](#spec-usecase-007) |  |  | ●1 |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-USECASE-008](#spec-usecase-008) |  |  | ●1 |  |  |  |  | ○1 | ○1 |  |
 | [SPEC-ARCH-001](#spec-arch-001) |  |  |  |  |  |  |  |  |  | ○1 |
 | [SPEC-ARCH-002](#spec-arch-002) |  |  |  |  |  | ●1 | ○2 |  |  |  |
 | [SPEC-ARCH-003](#spec-arch-003) |  |  |  |  |  | ●1 | ○1 |  |  |  |
@@ -544,11 +565,12 @@
 | [src/adapters/local-drafts.ts](../../src/adapters/local-drafts.ts) | [SPEC-FILE-008](#spec-file-008) |
 | [src/adapters/mermaid-layout.ts](../../src/adapters/mermaid-layout.ts) | [SPEC-CLASS-002](#spec-class-002)、[SPEC-MIND-001](#spec-mind-001)、[SPEC-NOTE-001](#spec-note-001)、[SPEC-VIEW-006](#spec-view-006)、[SPEC-VIEW-007](#spec-view-007)、[SPEC-VIEW-016](#spec-view-016) |
 | [src/adapters/mermaid-parser.ts](../../src/adapters/mermaid-parser.ts) | [SPEC-MOVE-002](#spec-move-002)、[SPEC-VIEW-002](#spec-view-002)、[SPEC-VIEW-003](#spec-view-003)、[SPEC-VIEW-006](#spec-view-006)、[SPEC-VIEW-012](#spec-view-012) |
-| [src/adapters/mermaid-renderer.ts](../../src/adapters/mermaid-renderer.ts) | [SPEC-BLOCK-008](#spec-block-008)、[SPEC-C4-008](#spec-c4-008)、[SPEC-CLASS-008](#spec-class-008)、[SPEC-ER-008](#spec-er-008)、[SPEC-EXPORT-004](#spec-export-004)、[SPEC-EXPORT-006](#spec-export-006)、[SPEC-GANTT-008](#spec-gantt-008)、[SPEC-JOURNEY-008](#spec-journey-008)、[SPEC-MIND-008](#spec-mind-008)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-STATE-008](#spec-state-008)、[SPEC-TIMELINE-008](#spec-timeline-008) |
+| [src/adapters/mermaid-renderer.ts](../../src/adapters/mermaid-renderer.ts) | [SPEC-BLOCK-008](#spec-block-008)、[SPEC-C4-008](#spec-c4-008)、[SPEC-CLASS-008](#spec-class-008)、[SPEC-ER-008](#spec-er-008)、[SPEC-EXPORT-004](#spec-export-004)、[SPEC-EXPORT-006](#spec-export-006)、[SPEC-GANTT-008](#spec-gantt-008)、[SPEC-JOURNEY-008](#spec-journey-008)、[SPEC-MIND-008](#spec-mind-008)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-STATE-008](#spec-state-008)、[SPEC-TIMELINE-008](#spec-timeline-008)、[SPEC-USECASE-008](#spec-usecase-008) |
 | [src/adapters/mindmap-parser.ts](../../src/adapters/mindmap-parser.ts) | [SPEC-MIND-001](#spec-mind-001) |
 | [src/adapters/sequence-parser.ts](../../src/adapters/sequence-parser.ts) | [SPEC-SEQ-001](#spec-seq-001)、[SPEC-SEQ-009](#spec-seq-009) |
 | [src/adapters/state-parser.ts](../../src/adapters/state-parser.ts) | [SPEC-NOTE-001](#spec-note-001)、[SPEC-STATE-001](#spec-state-001)、[SPEC-STATE-002](#spec-state-002) |
 | [src/adapters/timeline-parser.ts](../../src/adapters/timeline-parser.ts) | [SPEC-TIMELINE-001](#spec-timeline-001)、[SPEC-TIMELINE-007](#spec-timeline-007) |
+| [src/adapters/usecase-parser.ts](../../src/adapters/usecase-parser.ts) | [SPEC-USECASE-001](#spec-usecase-001)、[SPEC-USECASE-002](#spec-usecase-002)、[SPEC-USECASE-007](#spec-usecase-007) |
 | [src/application/block-edit-check.ts](../../src/application/block-edit-check.ts) | [SPEC-BLOCK-006](#spec-block-006) |
 | [src/application/block-layout.ts](../../src/application/block-layout.ts) | [SPEC-BLOCK-001](#spec-block-001)、[SPEC-BLOCK-002](#spec-block-002) |
 | [src/application/c4-caption.ts](../../src/application/c4-caption.ts) | [SPEC-C4-001](#spec-c4-001)、[SPEC-C4-002](#spec-c4-002)、[SPEC-C4-008](#spec-c4-008) |
@@ -580,7 +602,7 @@
 | [src/application/note-check.ts](../../src/application/note-check.ts) | [SPEC-NOTE-005](#spec-note-005) |
 | [src/application/placement.ts](../../src/application/placement.ts) | [SPEC-MOVE-002](#spec-move-002)、[SPEC-MOVE-003](#spec-move-003)、[SPEC-VIEW-017](#spec-view-017) |
 | [src/application/removal-check.ts](../../src/application/removal-check.ts) | [SPEC-EDIT-013](#spec-edit-013) |
-| [src/application/route-path.ts](../../src/application/route-path.ts) | [SPEC-CLASS-002](#spec-class-002)、[SPEC-ER-002](#spec-er-002)、[SPEC-VIEW-008](#spec-view-008) |
+| [src/application/route-path.ts](../../src/application/route-path.ts) | [SPEC-CLASS-002](#spec-class-002)、[SPEC-ER-002](#spec-er-002)、[SPEC-USECASE-002](#spec-usecase-002)、[SPEC-VIEW-008](#spec-view-008) |
 | [src/application/sequence-edit-check.ts](../../src/application/sequence-edit-check.ts) | [SPEC-SEQ-006](#spec-seq-006) |
 | [src/application/sequence-frame-shape.ts](../../src/application/sequence-frame-shape.ts) | [SPEC-SEQ-012](#spec-seq-012) |
 | [src/application/sequence-layout.ts](../../src/application/sequence-layout.ts) | [SPEC-NOTE-001](#spec-note-001)、[SPEC-SEQ-002](#spec-seq-002)、[SPEC-SEQ-009](#spec-seq-009)、[SPEC-SEQ-010](#spec-seq-010)、[SPEC-SEQ-012](#spec-seq-012)、[SPEC-SEQ-014](#spec-seq-014) |
@@ -589,6 +611,7 @@
 | [src/application/state-edit-check.ts](../../src/application/state-edit-check.ts) | [SPEC-STATE-006](#spec-state-006) |
 | [src/application/timeline-edit-check.ts](../../src/application/timeline-edit-check.ts) | [SPEC-TIMELINE-006](#spec-timeline-006) |
 | [src/application/timeline-layout.ts](../../src/application/timeline-layout.ts) | [SPEC-TIMELINE-001](#spec-timeline-001)、[SPEC-TIMELINE-002](#spec-timeline-002)、[SPEC-TIMELINE-008](#spec-timeline-008) |
+| [src/application/usecase-edit-check.ts](../../src/application/usecase-edit-check.ts) | [SPEC-USECASE-006](#spec-usecase-006) |
 | [src/domain/activation.ts](../../src/domain/activation.ts) | [SPEC-SEQ-010](#spec-seq-010) |
 | [src/domain/block-edit.ts](../../src/domain/block-edit.ts) | [SPEC-BLOCK-003](#spec-block-003)、[SPEC-BLOCK-004](#spec-block-004)、[SPEC-BLOCK-005](#spec-block-005)、[SPEC-BLOCK-006](#spec-block-006) |
 | [src/domain/c4-edit.ts](../../src/domain/c4-edit.ts) | [SPEC-C4-003](#spec-c4-003)、[SPEC-C4-004](#spec-c4-004)、[SPEC-C4-005](#spec-c4-005)、[SPEC-C4-006](#spec-c4-006) |
@@ -608,6 +631,7 @@
 | [src/domain/state-edit.ts](../../src/domain/state-edit.ts) | [SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-004](#spec-state-004)、[SPEC-STATE-005](#spec-state-005)、[SPEC-STATE-006](#spec-state-006) |
 | [src/domain/text.ts](../../src/domain/text.ts) | [SPEC-LANG-001](#spec-lang-001)、[SPEC-LANG-003](#spec-lang-003) |
 | [src/domain/timeline-edit.ts](../../src/domain/timeline-edit.ts) | [SPEC-TIMELINE-003](#spec-timeline-003)、[SPEC-TIMELINE-004](#spec-timeline-004)、[SPEC-TIMELINE-005](#spec-timeline-005)、[SPEC-TIMELINE-006](#spec-timeline-006) |
+| [src/domain/usecase-edit.ts](../../src/domain/usecase-edit.ts) | [SPEC-USECASE-003](#spec-usecase-003)、[SPEC-USECASE-004](#spec-usecase-004)、[SPEC-USECASE-005](#spec-usecase-005)、[SPEC-USECASE-006](#spec-usecase-006) |
 | [src/ui/App.tsx](../../src/ui/App.tsx) | [SPEC-FILE-001](#spec-file-001)、[SPEC-FILE-004](#spec-file-004)、[SPEC-FILE-005](#spec-file-005)、[SPEC-FILE-007](#spec-file-007)、[SPEC-FILE-008](#spec-file-008)、[SPEC-HIST-001](#spec-hist-001)、[SPEC-VIEW-001](#spec-view-001) |
 | [src/ui/CodeEditor.tsx](../../src/ui/CodeEditor.tsx) | [SPEC-HIST-001](#spec-hist-001)、[SPEC-VIEW-005](#spec-view-005)、[SPEC-VIEW-012](#spec-view-012)、[SPEC-VIEW-021](#spec-view-021)、[SPEC-VIEW-023](#spec-view-023) |
 | [src/ui/Diagram.tsx](../../src/ui/Diagram.tsx) | [SPEC-BLOCK-004](#spec-block-004)、[SPEC-BLOCK-005](#spec-block-005)、[SPEC-CLASS-001](#spec-class-001)、[SPEC-CLASS-002](#spec-class-002)、[SPEC-CLASS-003](#spec-class-003)、[SPEC-CLASS-004](#spec-class-004)、[SPEC-CLASS-009](#spec-class-009)、[SPEC-CLASS-010](#spec-class-010)、[SPEC-CLASS-011](#spec-class-011)、[SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-004](#spec-edit-004)、[SPEC-EDIT-005](#spec-edit-005)、[SPEC-EDIT-007](#spec-edit-007)、[SPEC-EDIT-008](#spec-edit-008)、[SPEC-EDIT-009](#spec-edit-009)、[SPEC-ER-009](#spec-er-009)、[SPEC-ER-010](#spec-er-010)、[SPEC-GANTT-003](#spec-gantt-003)、[SPEC-GANTT-004](#spec-gantt-004)、[SPEC-GROUP-001](#spec-group-001)、[SPEC-GROUP-002](#spec-group-002)、[SPEC-GROUP-003](#spec-group-003)、[SPEC-GROUP-004](#spec-group-004)、[SPEC-MIND-002](#spec-mind-002)、[SPEC-MIND-004](#spec-mind-004)、[SPEC-MOVE-001](#spec-move-001)、[SPEC-MOVE-003](#spec-move-003)、[SPEC-MOVE-004](#spec-move-004)、[SPEC-MOVE-005](#spec-move-005)、[SPEC-NOTE-001](#spec-note-001)、[SPEC-NOTE-002](#spec-note-002)、[SPEC-NOTE-003](#spec-note-003)、[SPEC-NOTE-004](#spec-note-004)、[SPEC-SEQ-002](#spec-seq-002)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-SEQ-010](#spec-seq-010)、[SPEC-SEQ-011](#spec-seq-011)、[SPEC-SEQ-012](#spec-seq-012)、[SPEC-SEQ-013](#spec-seq-013)、[SPEC-SEQ-014](#spec-seq-014)、[SPEC-STATE-002](#spec-state-002)、[SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-004](#spec-state-004)、[SPEC-VIEW-008](#spec-view-008)、[SPEC-VIEW-009](#spec-view-009)、[SPEC-VIEW-015](#spec-view-015)、[SPEC-VIEW-016](#spec-view-016)、[SPEC-VIEW-017](#spec-view-017)、[SPEC-VIEW-018](#spec-view-018)、[SPEC-VIEW-019](#spec-view-019)、[SPEC-VIEW-020](#spec-view-020)、[SPEC-VIEW-024](#spec-view-024)、[SPEC-VIEW-025](#spec-view-025) |
@@ -618,6 +642,7 @@
 | [src/ui/LabelField.tsx](../../src/ui/LabelField.tsx) | [SPEC-EDIT-002](#spec-edit-002)、[SPEC-EDIT-003](#spec-edit-003) |
 | [src/ui/Preview.tsx](../../src/ui/Preview.tsx) | [SPEC-EXPORT-004](#spec-export-004)、[SPEC-EXPORT-005](#spec-export-005)、[SPEC-EXPORT-006](#spec-export-006) |
 | [src/ui/TimelineViews.tsx](../../src/ui/TimelineViews.tsx) | [SPEC-TIMELINE-001](#spec-timeline-001)、[SPEC-TIMELINE-002](#spec-timeline-002)、[SPEC-TIMELINE-003](#spec-timeline-003)、[SPEC-TIMELINE-004](#spec-timeline-004)、[SPEC-TIMELINE-005](#spec-timeline-005) |
+| [src/ui/UsecaseTools.tsx](../../src/ui/UsecaseTools.tsx) | [SPEC-USECASE-004](#spec-usecase-004)、[SPEC-USECASE-005](#spec-usecase-005) |
 | [src/ui/diagram-keys.ts](../../src/ui/diagram-keys.ts) | [SPEC-EDIT-011](#spec-edit-011)、[SPEC-EXPORT-008](#spec-export-008)、[SPEC-HIST-002](#spec-hist-002) |
 | [src/ui/download.ts](../../src/ui/download.ts) | [SPEC-EXPORT-001](#spec-export-001)、[SPEC-EXPORT-002](#spec-export-002)、[SPEC-EXPORT-005](#spec-export-005) |
 | [src/ui/image-data.ts](../../src/ui/image-data.ts) | [SPEC-EXPORT-002](#spec-export-002)、[SPEC-EXPORT-005](#spec-export-005) |

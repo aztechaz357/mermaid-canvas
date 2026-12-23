@@ -16,6 +16,7 @@ async function load() {
     { timeline },
     { journey },
     { c4 },
+    { usecase },
   ] = await Promise.all([
     import('@mermaid-js/mermaid-base'),
     import('@mermaid-js/diagram-flowchart'),
@@ -29,6 +30,7 @@ async function load() {
     import('@mermaid-js/diagram-timeline'),
     import('@mermaid-js/diagram-journey'),
     import('@mermaid-js/diagram-c4'),
+    import('@mermaid-js/diagram-usecase'),
   ]);
   const mermaid = createMermaid();
   await mermaid.registerPlugins([
@@ -43,6 +45,7 @@ async function load() {
     timeline,
     journey,
     c4,
+    usecase,
   ]);
   return mermaid;
 }
@@ -58,7 +61,7 @@ function getMermaid() {
   return loading;
 }
 
-// @trace SPEC-EXPORT-004 SPEC-EXPORT-006 SPEC-STATE-008 SPEC-SEQ-008 SPEC-CLASS-008 SPEC-ER-008 SPEC-MIND-008 SPEC-GANTT-008 SPEC-BLOCK-008 SPEC-JOURNEY-008 SPEC-TIMELINE-008 SPEC-C4-008
+// @trace SPEC-EXPORT-004 SPEC-EXPORT-006 SPEC-STATE-008 SPEC-SEQ-008 SPEC-CLASS-008 SPEC-ER-008 SPEC-MIND-008 SPEC-GANTT-008 SPEC-BLOCK-008 SPEC-JOURNEY-008 SPEC-TIMELINE-008 SPEC-C4-008 SPEC-USECASE-008
 export const mermaidRenderer: DiagramRenderer = {
   async render(source) {
     const mermaid = await getMermaid();

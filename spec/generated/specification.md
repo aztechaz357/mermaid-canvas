@@ -118,7 +118,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-VSC-002** | When another file or tab is selected, its code is on the left and its diagram on the right | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-003** | There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-004** | Changes to the code appear in the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
-| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 9 | ✅ Implemented |
+| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 10 | ✅ Implemented |
 | **SPEC-VSC-006** | Diagram operations can also be undone and redone one at a time from the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-007** | Ctrl+S while typing text in the diagram saves that text too | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-008** | When a diagram operation crosses with a change to the code, it is refused instead of being written at an outdated position, and the diagram returns to the current code | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | UT 1 | ✅ Implemented |
@@ -305,6 +305,19 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-TIMELINE-006** | Preserve unrelated text, spacing, comments and line endings. Reparse and refuse unsafe changes with a reason | [REQ-TIMELINE-01](requirements-spec.md#timeline) | Functional | IT 2, ST 3 | ✅ Implemented |
 | **SPEC-TIMELINE-007** | Report omitted accessibility descriptions, rendering settings, repeated titles, HTML formatting and ambiguous labels | [REQ-TIMELINE-01](requirements-spec.md#timeline) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-TIMELINE-008** | Export the canvas as SVG or PNG and preview the source in Mermaid | [REQ-TIMELINE-01](requirements-spec.md#timeline) | Functional | IT 1, ST 1 | ✅ Implemented |
+
+## USECASE — Use case diagrams
+
+| Specification | Content | Requirement | Kind | Verified by | Status |
+|---|---|---|---|---|---|
+| **SPEC-USECASE-001** | Actors, elliptical and rectangular use cases and system boundaries look different. An endpoint without a declaration is an elliptical use case | [REQ-USECASE-01](requirements-spec.md#usecase) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-USECASE-002** | Associations, include, extend and generalization are drawn with different lines, ends and labels | [REQ-USECASE-01](requirements-spec.md#usecase) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-USECASE-003** | Users can add actors and use cases inside or outside a boundary, rename them without changing their IDs, and delete them with their lines | [REQ-USECASE-01](requirements-spec.md#usecase) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-USECASE-004** | Users can connect elements, change the kind and the text of a line and delete it. Kinds that Mermaid does not allow between the two elements are refused with a reason | [REQ-USECASE-01](requirements-spec.md#usecase) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-USECASE-005** | Users can add and rename a boundary, move elements in and out of it, and remove only the frame. Boundaries stay one level deep and hold no lines | [REQ-USECASE-01](requirements-spec.md#usecase) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-USECASE-006** | Edits preserve all other code, comments and line endings. Deleting something that a note, a style or another statement refers to is refused with the name and the line | [REQ-USECASE-01](requirements-spec.md#usecase) | Functional | IT 4, ST 2 | ✅ Implemented |
+| **SPEC-USECASE-007** | The editor reports actor types, stereotypes, notes, JSON nodes, styles and other settings that it does not show, and keeps them in the code | [REQ-USECASE-01](requirements-spec.md#usecase) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-USECASE-008** | Users can export SVG and PNG images and preview the source in Mermaid | [REQ-USECASE-01](requirements-spec.md#usecase) | Functional | IT 1, ST 1 | ✅ Implemented |
 
 ## ARCH — Structure and development
 

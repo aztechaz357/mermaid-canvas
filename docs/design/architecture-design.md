@@ -521,6 +521,15 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - Edits from the diagram move the cursor too. The browser version reports it only while the code has the focus, and VS Code only while the diagram tab is not active.
 - In the diagram the element gets the `pointed` class. It is not a selection, so Delete and other actions do not apply to it.
 
+### 6.33 Use case diagrams
+
+- `usecase-parser.ts` takes elements, boundaries and lines from the Mermaid model, and the places of statements and names from the syntax tree. The same element can be written in many places, so every place (`UsecaseMention`) is kept with its statement. The ranges from Mermaid leave out the word `actor`, so the parser looks at the text before them.
+- An ellipse is the existing `circle` with a wide size. Layout and export already treat width and height separately. `point`, `include` and `extend` are arrows, and the other lines use the end marks of `Relation`. `dot` and `cross` were added for this diagram.
+- When `usecase-edit.ts` deletes a statement that holds the only mention of another element, it leaves that element on the line. Moving into a boundary moves the declaration line, or adds one inside if the element is only an endpoint. Repeated declarations must agree, so renaming changes all of them.
+- Statements that refer to something by name, such as notes, styles and lines to JSON nodes, are kept together as `reference`. Deleting what they refer to is refused with the line number.
+- `usecase-edit-check.ts` compares the reparsed elements, memberships, lines, boundaries and hidden settings (`traits` and `settings`) with the expected result. The place of a declaration changes the order of elements, so elements are compared by ID. The order of lines must not change.
+- The kind of line and the boundary have many choices, so they are select boxes rather than buttons (`UsecaseTools.tsx`).
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

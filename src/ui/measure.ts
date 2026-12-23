@@ -84,6 +84,13 @@ function nodeSize(graph: FlowGraph, node: FlowNode): Size {
   if (shape === 'actor') {
     return { width: Math.max(MIN_WIDTH, text.width + 8), height: ACTOR_HEIGHT + text.height + 4 };
   }
+  // 楕円は、文字の四角がちょうど収まる大きさにする
+  if (shape === 'circle' && graph.usecase) {
+    return {
+      width: Math.max(MIN_TEXT, Math.ceil(text.width * Math.SQRT2) + 16),
+      height: Math.ceil(text.height * Math.SQRT2) + 16,
+    };
+  }
   if (shape === 'circle') {
     const diameter = Math.max(MIN_WIDTH, Math.ceil(Math.hypot(text.width, text.height)) + 16);
     return { width: diameter, height: diameter };

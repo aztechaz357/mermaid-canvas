@@ -26,12 +26,14 @@ import { planStateEdit } from './state-edit.ts';
 import { type Text, text } from './text.ts';
 import { type TextEdit, wholeLine } from './text-edit.ts';
 import { planTimelineEdit, type TimelineOperation } from './timeline-edit.ts';
+import { planUsecaseEdit, type UsecaseOperation } from './usecase-edit.ts';
 
 /** GUI での 1 回の操作。 */
 export type GraphOperation =
   | TimelineOperation
   | BlockOperation
   | C4Operation
+  | UsecaseOperation
   | { readonly kind: 'setJourneyScore'; readonly nodeId: string; readonly score: number }
   | { readonly kind: 'setJourneyActors'; readonly nodeId: string; readonly actors: string }
   | FrameOperation
@@ -288,6 +290,7 @@ function resetPositions(source: string, graph: FlowGraph): EditPlan {
 export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): EditPlan {
   if (graph.timeline) return planTimelineEdit(source, graph, graph.timeline, op);
   if (graph.journey) return planJourneyEdit(source, graph, graph.journey, op);
+  if (graph.usecase) return planUsecaseEdit(source, graph, graph.usecase, op);
   if (graph.c4) return planC4Edit(source, graph, graph.c4, op);
   if (graph.block) return planBlockEdit(source, graph, graph.block, op);
   if (graph.sequence) return planSequenceEdit(source, graph, graph.sequence, op);
@@ -339,6 +342,11 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
     case 'addNote':
     case 'relabelNote':
       return refuse(NO_NOTES);
+    case 'setUsecaseArrow':
+    case 'placeInBoundary':
+      return refuse(
+        text('This operation is for use case diagrams', 'ユースケース図で使う操作です'),
+      );
     case 'setC4Field':
     case 'addC4':
       return refuse(text('This operation is for C4 containers', 'C4 コンテナ図で使う操作です'));

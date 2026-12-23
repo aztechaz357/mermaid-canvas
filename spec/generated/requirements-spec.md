@@ -33,6 +33,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [JOURNEY User journeys](#journey) | 1 | 8 | Implemented |
 | [NOTE Notes](#note) | 2 | 6 | Implemented |
 | [TIMELINE Timelines](#timeline) | 1 | 8 | Implemented |
+| [USECASE Use case diagrams](#usecase) | 1 | 8 | Implemented |
 | [ARCH Structure and development](#arch) | 4 | 7 | Implemented |
 
 <a id="view"></a>
@@ -661,6 +662,27 @@ Edit Mermaid timelines in the browser and in VS Code.
 | Specification | SPEC-TIMELINE-006 | Preserve unrelated text, spacing, comments and line endings. Reparse and refuse unsafe changes with a reason |  |
 | Specification | SPEC-TIMELINE-007 | Report omitted accessibility descriptions, rendering settings, repeated titles, HTML formatting and ambiguous labels |  |
 | Specification | SPEC-TIMELINE-008 | Export the canvas as SVG or PNG and preview the source in Mermaid |  |
+
+<a id="usecase"></a>
+
+## USECASE — Use case diagrams
+
+Edit use case diagrams (usecase) in the browser and in VS Code.
+
+### REQ-USECASE-01 Users can edit a use case diagram in the code and on the canvas
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-USECASE-01** | **Users can edit a use case diagram in the code and on the canvas** | ✅ Implemented |
+| Reason |  | Users need to work out who uses the system for what, and what is inside the system |  |
+| Specification | SPEC-USECASE-001 | Actors, elliptical and rectangular use cases and system boundaries look different. An endpoint without a declaration is an elliptical use case |  |
+| Specification | SPEC-USECASE-002 | Associations, include, extend and generalization are drawn with different lines, ends and labels |  |
+| Specification | SPEC-USECASE-003 | Users can add actors and use cases inside or outside a boundary, rename them without changing their IDs, and delete them with their lines |  |
+| Specification | SPEC-USECASE-004 | Users can connect elements, change the kind and the text of a line and delete it. Kinds that Mermaid does not allow between the two elements are refused with a reason |  |
+| Specification | SPEC-USECASE-005 | Users can add and rename a boundary, move elements in and out of it, and remove only the frame. Boundaries stay one level deep and hold no lines |  |
+| Specification | SPEC-USECASE-006 | Edits preserve all other code, comments and line endings. Deleting something that a note, a style or another statement refers to is refused with the name and the line |  |
+| Specification | SPEC-USECASE-007 | The editor reports actor types, stereotypes, notes, JSON nodes, styles and other settings that it does not show, and keeps them in the code |  |
+| Specification | SPEC-USECASE-008 | Users can export SVG and PNG images and preview the source in Mermaid |  |
 
 <a id="arch"></a>
 

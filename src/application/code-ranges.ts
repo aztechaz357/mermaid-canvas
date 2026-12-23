@@ -11,10 +11,14 @@ const contains = (outer: Range, inner: Range) =>
  * 現れた所を選ぶ。
  */
 function nodeRange(graph: FlowGraph, id: string): Range | undefined {
-  const { classes, er, sequence, gantt, journey, timeline, mindmap, block } = graph;
+  const { classes, er, sequence, gantt, journey, timeline, mindmap, block, usecase } = graph;
   const node = graph.nodes.find((n) => n.id === id);
   if (!node) return undefined;
   if (node.c4) return node.c4.range;
+  if (usecase) {
+    const own = usecase.statements.flatMap((s) => s.mentions).filter((m) => m.id === id);
+    return (own.find((m) => m.label) ?? own.find((m) => m.declares) ?? own[0])?.range;
+  }
   if (mindmap) return mindmap.places[id]?.statement;
   if (gantt) return gantt.tasks.find((t) => t.id === id)?.statement;
   if (journey) return journey.tasks.find((t) => t.id === id)?.range;

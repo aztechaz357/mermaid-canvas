@@ -13,13 +13,25 @@ import { isCleanRemoval } from './removal-check.ts';
 import { isExpectedSequenceEdit } from './sequence-edit-check.ts';
 import { isExpectedStateEdit } from './state-edit-check.ts';
 import { isExpectedTimelineEdit } from './timeline-edit-check.ts';
+import { isExpectedUsecaseEdit } from './usecase-edit-check.ts';
 
 /** サブグラフか入れ子の状態についての操作か。 */
 export function isGroupEdit(
-  { sequence, classes, er, mindmap, gantt, block, journey, timeline, c4 }: FlowGraph,
+  { sequence, classes, er, mindmap, gantt, block, journey, timeline, c4, usecase }: FlowGraph,
   op: GraphOperation,
 ): boolean {
-  if (sequence || classes || er || mindmap || gantt || block || journey || timeline || c4)
+  if (
+    sequence ||
+    classes ||
+    er ||
+    mindmap ||
+    gantt ||
+    block ||
+    journey ||
+    timeline ||
+    c4 ||
+    usecase
+  )
     return false;
   if (op.kind === 'addNode') return op.parent !== undefined;
   return op.kind === 'wrapNodes' || op.kind === 'removeFrame' || op.kind === 'relabelFrame';
@@ -27,6 +39,7 @@ export function isGroupEdit(
 
 /** 書き換えた本文の図が、操作で決まるとおりになったか。 */
 export function isExpectedEdit(before: FlowGraph, after: FlowGraph, op: GraphOperation): boolean {
+  if (before.usecase) return isExpectedUsecaseEdit(before, after, op);
   if (before.c4) return isExpectedC4Edit(before, after, op);
   if (before.timeline) return isExpectedTimelineEdit(before.timeline, after.timeline, op);
   if (before.journey) return isExpectedJourneyEdit(before.journey, after.journey, op);

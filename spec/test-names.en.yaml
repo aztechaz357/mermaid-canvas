@@ -788,3 +788,34 @@ Markdown では、選んだブロックの中だけを強調する: Highlights o
 画面の外の要素なら見える所まで動かし、見えていれば動かさない: Moves the diagram to an element outside the view and does not move it otherwise
 コードのカーソルの所の要素を図で強調し、図を操作すると消える: Marks the element at the cursor in the diagram until the diagram is used
 Markdown では、開いているブロックの中にカーソルがあるときだけ、図で強調する: In Markdown, marks the diagram only while the cursor is inside the open block
+ユースケース図を読む: Read a use case diagram
+アクター・楕円・四角・境界を区別し、宣言のない端は楕円にする: Tells actors, ellipses, rectangles and boundaries apart and makes undeclared endpoints ellipses
+関係の線の種類・文字・長さを読む: Reads the kind, text and length of lines
+見出しの別名・前置き・引用符だけの名前・CRLF も読む: Reads the header alias, front matter, quoted names and CRLF too
+図に出ない指定を知らせ、何もなければ知らせない: Reports settings that are not shown and nothing when there are none
+ユースケース図のアクターとユースケースを変える: Edit actors and use cases
+アクターと、楕円と四角のユースケースを、外と境界の中に足す: Adds actors and elliptical and rectangular use cases outside and inside a boundary
+名前を変えても ID と参照は変わらず、宣言がなければ書き足す: Renaming keeps the ID and the references and adds a declaration if there is none
+改行と記号のある名前も、そのまま読める: Names with line breaks and symbols can be read back as they are
+消すと、つながる線も消し、線の行でだけ書いていた相手は残す: Deleting removes the connected lines and keeps elements written only on those lines
+メモや色から参照されていれば、対象と行を示して断る: Refuses with the name and the line when a note or a style refers to it
+CRLF とコメントを保つ: Keeps CRLF and comments
+ユースケース図の関係を変える: Edit lines in a use case diagram
+つなぐと、最後に線を足す: Connecting adds a line at the end
+種類を変えても、線の名前と文字と長さを保つ: Changing the kind keeps the ID, text and length of the line
+線だけを消し、色の指定があれば断る: Deletes only the line and refuses when it is styled
+ユースケース図の境界を変える: Edit boundaries in a use case diagram
+空の境界か、選んだものを囲む境界を足す: Adds an empty boundary or one around the selected elements
+境界の題を変える: Renames a boundary
+境界に入れ、別の境界へ移し、外へ出す: Moves elements into a boundary, to another one and out
+境界だけを外し、色の指定や 2 か所に書いた境界は断る: Removes only the boundary and refuses one that is styled or written in two places
+ユースケース図に、できる操作をすべてかける: Try every operation on use case diagrams
+正しく書き換えるか理由を示して断り、コメントと改行を保つ: Edits correctly or refuses with a reason, keeping comments and line endings
+ユースケース図を本物の Mermaid で描く: Draw a use case diagram with Mermaid itself
+アクター・境界・関係を含む SVG を返す: Returns an SVG with the actors, boundaries and lines
+アクター・楕円・四角・境界・関係を区別して表示する: Shows actors, ellipses, rectangles, boundaries and lines differently
+足して名前を付け、つないで種類を変え、消して元に戻す: Adds and names an actor, connects it, changes the kind of line, deletes and undoes
+境界を足して名前を付け、要素を出し入れし、枠だけ外す: Adds and names a boundary, moves elements in and out and removes only the frame
+図に出ない指定を知らせ、使われている要素は理由を示して残す: Reports settings that are not shown and keeps an element in use with a reason
+SVG と PNG に書き出し、Mermaid で確認する: Exports SVG and PNG and previews in Mermaid
+ユースケースを改名して境界に入れ、線の種類を変え、コメントと改行を保って保存する: Renames a use case, moves it into a boundary, changes a line and saves with comments and line endings kept

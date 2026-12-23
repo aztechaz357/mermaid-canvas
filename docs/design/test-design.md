@@ -118,6 +118,12 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 - IT-TIMESAFE checks omitted settings, refusals and detection of changes to unrelated events, sections or direction. ST-TIMELINE-01 through 04 cover both orientations, editing, undo, warnings, both export formats and preview.
 - ST-VSCODE-32 saves a renamed event and compares the entire file, including CRLF, spacing, the neighboring event and a comment.
 
+### 4.10 Use case diagrams
+
+- IT-USECASEREAD covers shapes, membership, kinds of lines, undeclared endpoints and notices about hidden settings. IT-USECASEEDIT, IT-USECASELINE and IT-USECASEBOUNDARY compare the full code after each operation.
+- IT-USECASEALL tries every operation on seven differently written sources, each with LF and CRLF. Each one must either give the expected diagram or be refused with a reason, and comments and line endings must stay.
+- ST-USECASE-01 through 05 cover display, adding, connecting, changing the kind, deletion and undo, moving in and out of boundaries, notices and refusals, SVG and PNG export and Mermaid preview. ST-VSCODE-39 compares the whole saved file.
+
 ## 5. Pass criteria
 
 - `just all` and `just e2e-vscode` pass in full. CI runs the same commands.

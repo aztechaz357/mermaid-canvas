@@ -91,12 +91,56 @@ test('ST-ER-04 エンティティを消すと線も消え、空になった枠�
   expect(await source(page)).not.toContain('Shop');
 });
 
+const row = (page: Page, name: string) =>
+  node(page, 'CUSTOMER').getByRole('button', { name, exact: true });
+async function enterRow(page: Page, value: string) {
+  const field = page.getByRole('textbox', { name: 'ラベル', exact: true });
+  await field.fill(value);
+  await field.press('Enter');
+}
+// @verifies SPEC-ER-009 SPEC-ER-010 SPEC-ER-006
+test('ST-ER-07 属性を足して編集し、並べ替え・削除・取り消しを行う', async ({ page }) => {
+  const at = await centerOf(node(page, 'CUSTOMER').locator('text.bold'));
+  await page.mouse.click(at.x, at.y);
+  await button(page, '属性を足す').click();
+  await enterRow(page, 'int shop_id FK "店"');
+  const added = row(page, 'int shop_id FK "店"');
+  await expect(added).toBeVisible();
+  await added.dblclick();
+  await enterRow(page, 'uuid shop_id PK, FK "店舗"');
+  const changed = row(page, 'uuid shop_id PK, FK "店舗"');
+  await changed.click();
+  await button(page, '上へ').click();
+  const moved = SOURCE.replace(
+    '    string name',
+    '    uuid shop_id PK, FK "店舗"\n    string name',
+  );
+  await expect.poll(() => source(page)).toBe(moved);
+  await page.keyboard.press('Delete');
+  await expect.poll(() => source(page)).toBe(SOURCE);
+  await page.keyboard.press('ControlOrMeta+Z');
+  await expect.poll(() => source(page)).toBe(moved);
+});
+// @verifies SPEC-ER-006 SPEC-ER-009
+test('ST-ER-08 取り消しや不正な属性で本文を変えず、理由を表示する', async ({ page }) => {
+  const name = row(page, 'string name');
+  await name.dblclick();
+  await page.keyboard.press('Escape');
+  expect(await source(page)).toBe(SOURCE);
+  await name.dblclick();
+  await enterRow(page, 'int a int b');
+  await expect(page.getByRole('status')).toContainText('安全');
+  expect(await source(page)).toBe(SOURCE);
+});
 // @verifies SPEC-ER-008
-test('ST-ER-05 SVG に書き出し、本物の Mermaid でも描ける', async ({ page }) => {
+test('ST-ER-05 SVG と PNG に書き出し、本物の Mermaid でも描ける', async ({ page }) => {
   const downloading = page.waitForEvent('download');
   await button(page, 'SVG で書き出す').click();
   const svg = await readFile(await (await downloading).path(), 'utf8');
   for (const part of ['客', '番号', 'places', 'Shop']) expect(svg).toContain(part);
+  const png = page.waitForEvent('download');
+  await button(page, 'PNG で書き出す').click();
+  expect((await readFile(await (await png).path())).subarray(1, 4).toString()).toBe('PNG');
 
   await button(page, 'Mermaid で確認').click();
   await expect(page.getByRole('dialog').getByRole('img')).toBeVisible();

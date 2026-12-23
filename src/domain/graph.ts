@@ -96,6 +96,8 @@ export type ClassBox = {
 };
 
 /** ER 図のエンティティの属性。`keys` は `PK, FK` のように書いたとおり */
+/** ER 属性の原文。名前が重複しても、エンティティ内の出現順で行を区別する。 */
+export type AttributeRow = { readonly id: string; readonly written: string; readonly range: Range };
 export type EntityAttribute = {
   readonly type: string;
   readonly name: string;
@@ -133,6 +135,7 @@ export type FlowNode = {
   readonly classBox?: ClassBox;
   /** `shape` が `entity` のときだけある */
   readonly attributes?: readonly EntityAttribute[];
+  readonly attributeRows?: readonly AttributeRow[];
 };
 
 /**
@@ -359,6 +362,7 @@ export type ClassDetails = {
 export type ErStatement = { readonly range: Range; readonly parent: string | null } & (
   | {
       readonly kind: 'entity';
+      readonly block: Range | null;
       readonly mention: ChainMention;
       /** `[表示名]` の中。引用符を含む */
       readonly alias: Range | null;
@@ -384,7 +388,7 @@ export type ErStatement = { readonly range: Range; readonly parent: string | nul
 export type ErDetails = {
   /** subgraph の中も含め、本文に現れた順 */
   readonly statements: readonly ErStatement[];
-  /** エンティティごとの、属性・色など。書き換えても変わらないことを確かめるために使う */
+  /** エンティティごとの所属と色。属性行は別に比べる。 */
   readonly traits: Readonly<Record<string, string>>;
   /** 足したばかりのエンティティの、`traits` の値 */
   readonly blankTrait: string;

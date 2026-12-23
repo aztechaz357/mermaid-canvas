@@ -100,6 +100,12 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 - ST-CONTAINER-01 through 05 cover individual field edits, adding and connecting inside a boundary, deletion and undo, style notices, SVG and PNG export and Mermaid preview.
 - ST-VSCODE-29 changes only the technology, saves the file and compares its full contents including named arguments, comments and CRLF.
 
+### 4.7 ER attributes
+
+- IT-ERATTR covers named entities, entities mentioned only in relationships and duplicate attribute names across tables. Check unaffected rows, comments, indentation, colors and relationships.
+- ST-ER-07 and ST-ER-08 cover adding, editing, reordering, deletion, undo, cancellation and unchanged source after invalid input. ST-ER-05 checks SVG, PNG and Mermaid preview.
+- ST-VSCODE-30 adds a key and comment and compares the saved file including relationships, comments and CRLF.
+
 ## 5. Pass criteria
 
 - `just all` and `just e2e-vscode` pass in full. CI runs the same commands.

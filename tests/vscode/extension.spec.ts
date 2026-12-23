@@ -377,6 +377,32 @@ test.describe('シーケンス図', () => {
   });
 });
 
+test.describe('ER 図', () => {
+  const content =
+    'erDiagram\r\n  CUSTOMER {\r\n    int id PK "key"\r\n    %% keep\r\n    string name\r\n  }\r\n  CUSTOMER ||--o{ ITEM : buys\r\n';
+  test.use({ content });
+  // @verifies SPEC-ER-006 SPEC-ER-009 SPEC-VSC-005
+  test('ST-VSCODE-30 ER 図の属性を変え、関係・コメント・改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Add an entity');
+    const customer = node(vscode, 'CUSTOMER');
+    const value = 'string name UK "unique"';
+    await expect(async () => {
+      await customer
+        .getByRole('button', { name: 'string name', exact: true })
+        .dblclick({ timeout: 2000 });
+      const field = customer.locator('textarea');
+      await field.fill(value, { timeout: 2000 });
+      await field.press('Enter', { timeout: 2000 });
+      await expect(customer.getByRole('button', { name: value, exact: true })).toBeVisible({
+        timeout: 2000,
+      });
+    }).toPass({ timeout: 30000 });
+    await expectSaved(vscode, content.replace('string name', value));
+  });
+});
+
 test.describe('C4 コンテナ図', () => {
   const content =
     'C4Container\r\n  System_Boundary(s, "Shop") {\r\n    %% keep\r\n    Container(web, "Shop", $techn="TS", $descr="Order")\r\n  }\r\n';

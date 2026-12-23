@@ -21,6 +21,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import {
   type MouseEvent as ReactMouseEvent,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
@@ -71,6 +72,7 @@ import {
 } from '../domain/class-member.ts';
 import {
   type Activation,
+  type AttributeRow,
   type Cardinality,
   type ClassBox,
   type Direction,
@@ -116,6 +118,7 @@ type ShapeNode = Node<
     direction: Direction;
     classBox: ClassBox | undefined;
     attributes: readonly EntityAttribute[] | undefined;
+    attributeRows: readonly AttributeRow[] | undefined;
     index: number;
   },
   'shape'
@@ -205,7 +208,49 @@ const CARDINALITIES: readonly (readonly [Cardinality, Text])[] = [
   ['zeroOrMore', text('0..*', '0..*')],
 ];
 
-/** エンティティの箱の中身。属性は、今のところ本文で変える */
+/** クラスのメンバーと ER の属性に共通の、行全体の選択と編集。 */
+function MemberRow({
+  member,
+  text,
+  top,
+  height,
+  width,
+  children,
+}: {
+  member: string;
+  text: string;
+  top: number;
+  height: number;
+  width: number;
+  children: ReactNode;
+}) {
+  const { chosen = [], choose, edit } = useContext(LabelEditingContext);
+  const self = { kind: 'member', id: member } as const;
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: SVG の中には button を置けない
+    <g
+      className={`class-member${chosen.some((t) => t.kind === 'member' && t.id === member) ? ' selected' : ''}`}
+      role="button"
+      tabIndex={-1}
+      aria-label={text}
+      onClick={(event) => {
+        event.stopPropagation();
+        choose?.(event, self);
+      }}
+      onDoubleClick={(event) => {
+        event.stopPropagation();
+        edit?.(self);
+      }}
+      onKeyDown={() => {}}
+    >
+      <rect className="member-hit" x={2} y={top} width={Math.max(0, width - 4)} height={height} />
+      {children}
+    </g>
+  );
+}
+
+// @trace SPEC-ER-009 SPEC-ER-010
+/** エンティティの箱の中身。編集欄には、表示用に組み立てる前の原文を入れる。 */
 function EntityRowsView({
   data,
   width,
@@ -214,6 +259,10 @@ function EntityRowsView({
   readonly width: number;
 }) {
   const attributes = data.attributes ?? [];
+  const rows = data.attributeRows ?? [];
+  const { target, commit, cancel } = useContext(LabelEditingContext);
+  const active = target?.kind === 'member' ? rows.findIndex((r) => r.id === target.id) : -1;
+  const editing = rows[active];
   const { title, cells, dividers, columnLines, height } = entityCells(
     data.label,
     attributes,
@@ -221,33 +270,62 @@ function EntityRowsView({
   );
   const { stroke } = classColors(data.index);
   const top = dividers[0] ?? height;
+  const columns = columnLines.length + 1;
   return (
-    <svg className="class-rows" role="img" aria-label={data.label}>
-      {/* 名前の欄は箱の色のままにし、表を白くする。箱の縁は覆わない */}
-      <rect
-        x={2}
-        y={top}
-        width={Math.max(0, width - 4)}
-        height={Math.max(0, height - top - 2)}
-        fill="#fff"
-      />
-      {dividers.map((y) => (
-        <line key={y} x1={0} x2={width} y1={y} y2={y} stroke={stroke} />
-      ))}
-      {columnLines.map((x) => (
-        <line key={x} x1={x} x2={x} y1={top} y2={height} stroke={stroke} />
-      ))}
-      {title.map((t) => (
-        <text key={t.y} className="bold" x={width / 2} y={t.y + 14 * 0.35} textAnchor="middle">
-          {t.text}
-        </text>
-      ))}
-      {cells.map((c) => (
-        <text key={`${c.x} ${c.y}`} x={c.x} y={c.y + 14 * 0.35}>
-          {c.text}
-        </text>
-      ))}
-    </svg>
+    <>
+      <svg className="class-rows" role="img" aria-label={data.label}>
+        {/* 名前の欄は箱の色のままにし、表を白くする。箱の縁は覆わない */}
+        <rect
+          x={2}
+          y={top}
+          width={Math.max(0, width - 4)}
+          height={Math.max(0, height - top - 2)}
+          fill="#fff"
+        />
+        {dividers.map((y) => (
+          <line key={y} x1={0} x2={width} y1={y} y2={y} stroke={stroke} />
+        ))}
+        {columnLines.map((x) => (
+          <line key={x} x1={x} x2={x} y1={top} y2={height} stroke={stroke} />
+        ))}
+        {title.map((t) => (
+          <text key={t.y} className="bold" x={width / 2} y={t.y + 14 * 0.35} textAnchor="middle">
+            {t.text}
+          </text>
+        ))}
+        {dividers.map((y, i) => {
+          const row = rows[i];
+          const shown = cells.slice(i * columns, (i + 1) * columns).map((c) => (
+            <text key={c.x} x={c.x} y={c.y + 14 * 0.35}>
+              {c.text}
+            </text>
+          ));
+          return row ? (
+            <MemberRow
+              key={row.id}
+              member={row.id}
+              text={row.written}
+              top={y}
+              height={(dividers[i + 1] ?? height) - y}
+              width={width}
+            >
+              {shown}
+            </MemberRow>
+          ) : (
+            <g key={y}>{shown}</g>
+          );
+        })}
+      </svg>
+      {editing && (
+        <div className="member-field" style={{ top: dividers[active] }}>
+          <LabelField
+            initialLabel={editing.written}
+            onCommit={(written) => commit({ kind: 'member', id: editing.id }, written)}
+            onCancel={cancel}
+          />
+        </div>
+      )}
+    </>
   );
 }
 
@@ -263,12 +341,11 @@ type ClassRowsProps = {
 function ClassRowsView({ id, data, box, width }: ClassRowsProps) {
   const { label } = data;
   const { rows, dividers } = classRows(label, box);
-  const { target, commit, cancel, chosen = [], choose, edit } = useContext(LabelEditingContext);
+  const { target, commit, cancel, edit } = useContext(LabelEditingContext);
   const members = [...box.attributes, ...box.methods];
   const editing = rows.find(
     (r) => r.member !== undefined && target?.kind === 'member' && target.id === r.member,
   );
-  const isChosen = (id: string) => chosen.some((t) => t.kind === 'member' && t.id === id);
   return (
     <>
       <svg className="class-rows" role="img" aria-label={label}>
@@ -313,34 +390,17 @@ function ClassRowsView({ id, data, box, width }: ClassRowsProps) {
               </g>
             );
           if (member === undefined) return <g key={y}>{shown}</g>;
-          const self = { kind: 'member', id: member } as const;
           return (
-            // biome-ignore lint/a11y/useSemanticElements: SVG の中には button を置けない
-            <g
+            <MemberRow
               key={y}
-              className={`class-member${isChosen(member) ? ' selected' : ''}`}
-              role="button"
-              tabIndex={-1}
-              aria-label={text}
-              onClick={(event) => {
-                event.stopPropagation();
-                choose?.(event, self);
-              }}
-              onDoubleClick={(event) => {
-                event.stopPropagation();
-                edit?.(self);
-              }}
-              onKeyDown={() => {}}
+              member={member}
+              text={text}
+              top={y - LINE_HEIGHT / 2}
+              height={LINE_HEIGHT}
+              width={width}
             >
-              <rect
-                className="member-hit"
-                x={2}
-                y={y - LINE_HEIGHT / 2}
-                width={Math.max(0, width - 4)}
-                height={LINE_HEIGHT}
-              />
               {shown}
-            </g>
+            </MemberRow>
           );
         })}
       </svg>
@@ -738,6 +798,7 @@ function toFlow(
       label,
       shown,
       c4: n.c4,
+      attributeRows: n.attributeRows,
       shape,
       classBox,
       attributes,
@@ -1043,8 +1104,8 @@ function Canvas({
   const [chosen, setChosen] = useState<readonly LabelTarget[]>([]);
   const members = useMemo(
     () =>
-      graph.nodes.flatMap((n) =>
-        n.classBox ? [...n.classBox.attributes, ...n.classBox.methods] : [],
+      graph.nodes.flatMap<{ id: string; written: string }>((n) =>
+        n.classBox ? [...n.classBox.attributes, ...n.classBox.methods] : (n.attributeRows ?? []),
       ),
     [graph],
   );
@@ -1121,7 +1182,8 @@ function Canvas({
       : undefined;
   /** クラス図で、1 つだけ選んでいる属性か操作。 */
   const onlyMember = only?.kind === 'member' ? members.find((m) => m.id === only.id) : undefined;
-  const marks = onlyMember && memberMarks(onlyMember.written);
+  const marks = graph.classes && onlyMember && memberMarks(onlyMember.written);
+  const attributeOwner = onlyClass ?? (graph.er && only?.kind === 'node' ? only.id : undefined);
   const addMember = (nodeId: string, kind: 'attribute' | 'method') => {
     const id = onAddMember(nodeId, kind);
     if (id === null) return;
@@ -1565,15 +1627,17 @@ function Canvas({
               </button>
             </>
           )}
+          {attributeOwner && (
+            <button
+              type="button"
+              aria-label={say(text('Add an attribute', '属性を足す'))}
+              onClick={() => addMember(attributeOwner, 'attribute')}
+            >
+              {say(text('+ Attribute', '+ 属性'))}
+            </button>
+          )}
           {onlyClass && (
             <>
-              <button
-                type="button"
-                aria-label={say(text('Add an attribute', '属性を足す'))}
-                onClick={() => addMember(onlyClass, 'attribute')}
-              >
-                {say(text('+ Attribute', '+ 属性'))}
-              </button>
               <button
                 type="button"
                 aria-label={say(text('Add a method', '操作を足す'))}
@@ -1631,6 +1695,10 @@ function Canvas({
                   {say(name)} {sign}
                 </button>
               ))}
+            </>
+          )}
+          {onlyMember && (
+            <>
               <button type="button" onClick={() => moveMember(-1)}>
                 {say(text('Move up', '上へ'))}
               </button>

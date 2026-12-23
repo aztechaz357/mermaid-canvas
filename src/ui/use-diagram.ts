@@ -75,7 +75,9 @@ function shownLabel(
 /** 属性か操作と、同じ種類の並び。 */
 function memberOf(nodes: FlowGraph['nodes'], id: string) {
   for (const n of nodes)
-    for (const list of n.classBox ? [n.classBox.attributes, n.classBox.methods] : []) {
+    for (const list of n.classBox
+      ? [n.classBox.attributes, n.classBox.methods]
+      : [n.attributeRows ?? []]) {
       const member = list.find((m) => m.id === id);
       if (member) return { member, list };
     }
@@ -303,18 +305,22 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
 
   /** 足した属性か操作の ID を返す。足せなければ `null` */
   const onAddMember = (nodeId: string, kind: 'attribute' | 'method'): string | null => {
-    const written = say(
-      kind === 'attribute' ? text('+attribute', '+属性') : text('+method()', '+操作()'),
-    );
-    const op = { kind: 'addMember', nodeId, text: written } as const;
     const before = parser.parse(document.getSource()).graph;
-    return run(op) ? addedMemberId(before, parser.parse(document.getSource()).graph, nodeId) : null;
+    const written = before.er
+      ? 'string attribute'
+      : say(kind === 'attribute' ? text('+attribute', '+属性') : text('+method()', '+操作()'));
+    const op = { kind: 'addMember', nodeId, text: written } as const;
+    if (!run(op)) return null;
+    const after = parser.parse(document.getSource()).graph;
+    if (before.er)
+      return after.nodes.find((n) => n.id === nodeId)?.attributeRows?.at(-1)?.id ?? null;
+    return addedMemberId(before, after, nodeId);
   };
 
   /** 動かした後の ID を返す。動かせなければ `null` */
   const onMoveMember = (memberId: string, by: -1 | 1): string | null => {
     const found = memberOf(parser.parse(document.getSource()).graph.nodes, memberId);
-    const other = found?.list[found.list.indexOf(found.member) + by];
+    const other = found?.list[found.list.findIndex((m) => m.id === memberId) + by];
     // 行の中身を入れ替えるので、動かした行は、となりの行の ID になる
     return other && run({ kind: 'moveMember', memberId, by }) ? other.id : null;
   };

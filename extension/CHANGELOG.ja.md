@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.18.0
+
+- ER 図の表で属性を追加・編集・並べ替え・削除できる。行をダブルクリックすると型・名前・キー・説明を変更できる
+
 ## 0.17.0
 
 - C4 コンテナ図（`C4Container`）に対応。境界の内外で要素を追加・接続・削除し、名前・技術・説明と関係の文字を編集できる。SVG・PNG の書き出しと Mermaid での確認にも対応

@@ -94,12 +94,16 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Syntax | Shown in the diagram | Edited from the diagram |
 |---|---|---|
 | Entities `A`, `A["text"]` | ✅ | ✅ |
-| Attributes `A { int id PK "comment" }` | ✅ As a table of type, name, keys and comment | ❌ Change them in the code |
+| Attributes `A { int id PK "comment" }` | ✅ As a table of type, name, keys and comment | ✅ Add, edit, reorder and delete rows |
 | Relationships `\|\|--o{`, `}\|..\|{`, `one or more to only one` and their text | ✅ With the crow's foot marks at both ends | ✅ Select a line and use the buttons to change the cardinality at each end and whether it is dotted. Written words become signs |
 | `subgraph` | ✅ | ⚠️ The entities inside can be edited. The frame itself only in the code |
 | Relationships to a `subgraph` | ❌ | ❌ Kept in the code |
 | Node positions | — | ❌ Mermaid has no syntax for them in ER diagrams |
 | Colors (`style`, `classDef`, `class`) | ❌ | ❌ Kept in the code |
+
+Click the entity name and choose **+ Attribute** to append `string attribute` and open the editor. Double-click an existing row to edit it. Enter one attribute per line, such as `int customer_id PK, FK "Customer number"`. Press Enter to save or Escape to cancel typing. Use Undo to reverse the addition itself.
+
+Select a row and click **Move up** or **Move down** to reorder it. Delete removes only the selected rows. Edit attributes that span multiple lines in the code.
 
 ### Block diagram syntax
 

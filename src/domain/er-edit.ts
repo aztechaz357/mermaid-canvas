@@ -13,7 +13,7 @@ import { encodeLabel, normalizeLabel } from './label.ts';
 import type { EditPlan, GraphOperation } from './plan-edit.ts';
 import { rewriteTargets } from './remove.ts';
 import { type Text, text } from './text.ts';
-import { deleteStatement, eolOf, indentAt, type TextEdit } from './text-edit.ts';
+import { deleteStatement, eolOf, indentAt, type TextEdit, wholeLine } from './text-edit.ts';
 
 const refuse = (reason: Text): EditPlan => ({ ok: false, reason });
 const accept = (...edits: TextEdit[]): EditPlan => ({ ok: true, edits });
@@ -210,7 +210,7 @@ function remove(
   const missing = op.nodeIds.find((id) => !graph.nodes.some((n) => n.id === id));
   if (missing !== undefined) return refuse(missingEntity(missing));
   if (op.edgeIds.some((id) => !graph.edges.some((e) => e.id === id))) return refuse(MISSING_LINE);
-  if ((op.noteIds ?? []).length > 0 || (op.memberIds ?? []).length > 0)
+  if (op.noteIds?.length)
     return refuse(text('ER diagrams have no notes', 'ER 図にはメモがありません'));
 
   const gone = goneStatements(statements, nodes, new Set(op.edgeIds));
@@ -254,6 +254,107 @@ function remove(
   return accept(...edits);
 }
 
+const unsafeRow = text(
+  'Check the attribute and its braces in the code',
+  '属性と波かっこをコードで確認してください',
+);
+
+// @trace SPEC-ER-009 SPEC-ER-010
+/** 最後の属性の後ろに足す。既存の改行、コメント、別名と色指定をそのまま残す。 */
+function addAttribute(
+  source: string,
+  graph: FlowGraph,
+  details: ErDetails,
+  id: string,
+  written: string,
+): EditPlan {
+  const n = graph.nodes.find((n) => n.id === id);
+  const mention = mentionOf(details, id);
+  if (!n || !mention) return refuse(missingEntity(id));
+  const entity =
+    details.statements.findLast((s) => s.kind === 'entity' && s.mention.id === id && s.block) ??
+    details.statements.find((s) => s.kind === 'entity' && s.mention.id === id);
+  const eol = eolOf(source);
+  const indent = indentAt(source, entity?.range.start ?? mention.range.start);
+  const body = `${eol}${indent}  ${written}${eol}${indent}`;
+  if (entity?.kind !== 'entity')
+    return append(source, graph, `${nameIn(source, mention)} {${body}}`);
+  if (!entity.block) return insertAt(entity.range.end, ` {${body}}`);
+  const { start, end } = entity.block;
+  if (source[start] !== '{' || source[end - 1] !== '}') return refuse(unsafeRow);
+  const last = n.attributeRows?.at(-1);
+  const lineStart = source.lastIndexOf('\n', end - 2) + 1;
+  if (lineStart <= start) {
+    if (!source.slice(start + 1, end - 1).trim()) return insertAt(start + 1, body);
+    if (!last || last.range.start <= start) return refuse(unsafeRow);
+    return insertAt(last.range.end, ` ${written}`);
+  }
+  if (source.slice(lineStart, end - 1).trim()) return refuse(unsafeRow);
+  const pad =
+    last && last.range.start > start && wholeLine(source, last.range)
+      ? indentAt(source, last.range.start)
+      : `${indent}  `;
+  return insertAt(lineStart, pad + written + eol);
+}
+
+const multiLine = text(
+  'Edit attributes that span multiple lines in the code',
+  '複数行にまたがる属性はコードで変更してください',
+);
+const spansLines = (s: string) => /[\r\n]/.test(s);
+
+// @trace SPEC-ER-009 SPEC-ER-010 SPEC-ER-006
+function attributeEdit(
+  source: string,
+  graph: FlowGraph,
+  details: ErDetails,
+  op: Extract<GraphOperation, { kind: 'addMember' | 'editMember' | 'moveMember' | 'remove' }>,
+): EditPlan {
+  if (op.kind === 'remove') {
+    if (op.nodeIds.length || op.edgeIds.length || op.noteIds?.length)
+      return refuse(text('Select only attribute rows', '属性の行だけを選んでください'));
+    const ids = new Set(op.memberIds);
+    const edits: TextEdit[] = [];
+    for (const n of graph.nodes)
+      for (const row of n.attributeRows ?? []) {
+        if (!ids.delete(row.id)) continue;
+        if (spansLines(row.written)) return refuse(multiLine);
+        edits.push({ range: wholeLine(source, row.range) ?? row.range, insert: '' });
+      }
+    return ids.size ? refuse(unsafeRow) : accept(...edits);
+  }
+  if (op.kind !== 'moveMember') {
+    if (!op.text.trim() || spansLines(op.text) || /[{}]/.test(op.text.replace(/"[^"]*"/g, '')))
+      return refuse(
+        text(
+          'Enter one attribute with its type and name',
+          '型と名前を含む属性を1行で入力してください',
+        ),
+      );
+    if (op.kind === 'addMember')
+      return addAttribute(source, graph, details, op.nodeId, op.text.trim());
+  }
+  for (const { attributeRows: rows = [] } of graph.nodes) {
+    const i = rows.findIndex((r) => r.id === op.memberId);
+    const row = rows[i];
+    if (!row) continue;
+    if (spansLines(row.written)) return refuse(multiLine);
+    if (op.kind === 'editMember')
+      return row.written === op.text.trim()
+        ? accept()
+        : accept({ range: row.range, insert: op.text.trim() });
+    const next = rows[i + op.by];
+    if (next && spansLines(next.written)) return refuse(multiLine);
+    return next
+      ? accept(
+          { range: row.range, insert: next.written },
+          { range: next.range, insert: row.written },
+        )
+      : accept();
+  }
+  return refuse(unsafeRow);
+}
+
 // @trace SPEC-ER-003 SPEC-ER-004 SPEC-ER-005 SPEC-ER-006
 /** ER 図での操作を、本文の書き換えに変える。 */
 export function planErEdit(
@@ -277,7 +378,12 @@ export function planErEdit(
       return addEntity(source, graph, op);
     case 'connect':
       return connect(source, graph, details, op.from, op.to);
+    case 'addMember':
+    case 'editMember':
+    case 'moveMember':
+      return attributeEdit(source, graph, details, op);
     case 'remove':
+      if (op.memberIds?.length) return attributeEdit(source, graph, details, op);
       return remove(source, graph, details, op);
     case 'resetPositions':
       return accept();

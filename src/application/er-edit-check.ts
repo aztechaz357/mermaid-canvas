@@ -4,7 +4,12 @@ import { normalizeLabel } from '../domain/label.ts';
 import type { GraphOperation } from '../domain/plan-edit.ts';
 
 type Facts = {
-  nodes: { readonly id: string; label: string; readonly trait: string }[];
+  nodes: {
+    readonly id: string;
+    label: string;
+    readonly trait: string;
+    rows: { id: string; written: string }[];
+  }[];
   edges: {
     readonly id: string;
     readonly from: string;
@@ -22,7 +27,12 @@ type Facts = {
 
 function factsOf({ nodes, edges, frames, er }: FlowGraph): Facts {
   return {
-    nodes: nodes.map(({ id, label }) => ({ id, label, trait: er?.traits[id] ?? '' })),
+    nodes: nodes.map(({ id, label, attributeRows = [] }) => ({
+      id,
+      label,
+      trait: er?.traits[id] ?? '',
+      rows: attributeRows.map(({ id, written }) => ({ id, written })),
+    })),
     edges: edges.map(({ id, from, to, label, relation: r }) => ({
       ...{ id, from, to, label },
       relation: [r?.start, r?.end, r?.dotted],
@@ -50,6 +60,24 @@ function withoutEmptyFrames(frames: Facts['frames']): Facts['frames'] {
 function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
   const facts = factsOf(before);
   switch (op.kind) {
+    case 'addMember':
+    case 'editMember':
+    case 'moveMember':
+      for (const n of facts.nodes) {
+        if (op.kind === 'addMember') {
+          if (n.id === op.nodeId) n.rows.push({ id: '', written: op.text.trim() });
+          continue;
+        }
+        const i = n.rows.findIndex((r) => r.id === op.memberId);
+        const row = n.rows[i];
+        if (!row) continue;
+        if (op.kind === 'editMember') row.written = op.text.trim();
+        else if (n.rows[i + op.by]) {
+          n.rows.splice(i, 1);
+          n.rows.splice(i + op.by, 0, row);
+        }
+      }
+      break;
     case 'renameLabel':
       for (const n of facts.nodes) if (n.id === op.nodeId) n.label = normalizeLabel(op.label);
       break;
@@ -58,6 +86,7 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
         id: op.nodeId,
         label: normalizeLabel(op.label),
         trait: before.er?.blankTrait ?? '',
+        rows: [],
       });
       break;
     case 'connect': {
@@ -78,6 +107,7 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
       const nodes = new Set(op.nodeIds);
       const edges = new Set(op.edgeIds);
       facts.nodes = facts.nodes.filter((n) => !nodes.has(n.id));
+      for (const n of facts.nodes) n.rows = n.rows.filter((r) => !op.memberIds?.includes(r.id));
       facts.edges = facts.edges.filter(
         (e) => !edges.has(e.id) && !nodes.has(e.from) && !nodes.has(e.to),
       );
@@ -94,7 +124,7 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
 /** 線の ID は、足したり消したりすると番号がずれるので、両端と中身で比べる */
 const comparable = ({ nodes, edges, frames }: Facts) =>
   JSON.stringify([
-    nodes.map((n) => JSON.stringify([n.id, n.label, n.trait])).sort(),
+    nodes.map((n) => JSON.stringify([n.id, n.label, n.trait, n.rows.map((r) => r.written)])).sort(),
     edges.map((e) => JSON.stringify([e.from, e.to, e.label, e.relation])).sort(),
     frames.map((f) => JSON.stringify([f.id, f.title, f.parent, [...f.nodeIds].sort()])).sort(),
   ]);

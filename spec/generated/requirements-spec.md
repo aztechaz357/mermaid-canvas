@@ -23,7 +23,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 13 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 11 | Implemented |
-| [ER ER diagrams](#er) | 2 | 8 | Implemented |
+| [ER ER diagrams](#er) | 2 | 10 | Implemented |
 | [MIND Mind maps](#mind) | 2 | 8 | Implemented |
 | [BLOCK Block diagrams](#block) | 2 | 8 | Implemented |
 | [GANTT Gantt charts](#gantt) | 2 | 8 | Implemented |
@@ -382,12 +382,14 @@ Edits entity relationship diagrams (erDiagram) on the same screen as flowcharts.
 |---|---|---|---|
 | **Requirement** | **REQ-ER-01** | **ER diagrams can be edited from both the code and the diagram** | ✅ Implemented |
 | Reason |  | They are often used when designing the tables of a database |  |
-| Notes |  | Saving, undo and image export are the same as for flowcharts. Attributes are changed in the code for now. |  |
+| Notes |  | Saving, undo and image export work as in flowcharts. Users can edit attribute rows directly in the table. |  |
 | Specification | SPEC-ER-001 | An entity is shown with a table of its attributes (type, name, keys and comment) |  |
 | Specification | SPEC-ER-002 | Relationships are shown with the cardinality mark at each end, a solid or dashed line and their text, and subgraphs as frames |  |
 | Specification | SPEC-ER-003 | Entities can be added and connected from the diagram, and the name shown for an entity changed |  |
 | Specification | SPEC-ER-004 | The text of a relationship, the cardinality at each end and whether the line is solid or dashed can be changed |  |
 | Specification | SPEC-ER-005 | Deleting an entity also deletes its relationships, and subgraphs left empty. Deleting a relationship keeps the entities at both ends |  |
+| Specification | SPEC-ER-009 | Users can add an attribute to an entity and double-click a row to edit its type, name, keys and comment |  |
+| Specification | SPEC-ER-010 | Users can reorder or delete selected attribute rows without changing the entity, comments or relationships |  |
 | Specification | SPEC-ER-008 | The diagram can be exported as an image and checked by drawing it with the real Mermaid |  |
 
 ### REQ-ER-02 Operating an ER diagram never breaks the code either

@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.18.0
+
+- Edit ER attributes on the canvas. Add a row, double-click it to change its type, name, keys or comment, move it up or down, or delete selected rows.
+
 ## 0.17.0
 
 - Added C4 container diagrams (`C4Container`). Add, connect and delete elements inside and outside boundaries. Edit names, technologies, descriptions and relation labels, export SVG and PNG images and preview the source in Mermaid.

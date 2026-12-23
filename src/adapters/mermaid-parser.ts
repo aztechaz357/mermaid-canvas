@@ -11,6 +11,7 @@ import { detectJourney } from '@mermaid-js/diagram-journey/language';
 import { detectMindmap } from '@mermaid-js/diagram-mindmap/language';
 import { detectSequence } from '@mermaid-js/diagram-sequence/language';
 import { detectState } from '@mermaid-js/diagram-state/language';
+import { detectTimeline } from '@mermaid-js/diagram-timeline/language';
 import type { DiagramParser, Problem } from '../application/diagram-parser.ts';
 import { outerFirst } from '../domain/frames.ts';
 import type {
@@ -41,6 +42,7 @@ import { copyRange, framePlace, lockedLabel, toPlainLabel } from './mermaid-text
 import { parseMindmapDiagram } from './mindmap-parser.ts';
 import { parseSequenceDiagram } from './sequence-parser.ts';
 import { parseStateDiagram } from './state-parser.ts';
+import { parseTimelineDiagram } from './timeline-parser.ts';
 
 type Statement = FlowParseResult['ast']['children'][number];
 type ChainItem = Extract<Statement, { type: 'Chain' }>['children'][number];
@@ -367,6 +369,7 @@ function parserFor(source: string) {
   if (detectMindmap(source)) return parseMindmapDiagram;
   if (detectGantt(source)) return parseGanttDiagram;
   if (detectContainer(source)) return parseContainer;
+  if (detectTimeline(source)) return parseTimelineDiagram;
   if (detectJourney(source)) return parseJourneyDiagram;
   if (detectBlock(source)) return parseBlockDiagram;
   return detectState(source) ? parseStateDiagram : parseFlow;
@@ -381,6 +384,7 @@ export function supportsDiagram(source: string): boolean {
     detectMindmap,
     detectGantt,
     detectContainer,
+    detectTimeline,
     detectJourney,
     detectBlock,
     detectState,

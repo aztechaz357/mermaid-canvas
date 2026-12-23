@@ -14,6 +14,7 @@ import type {
 } from './layout-engine.ts';
 import { notePadding } from './note-shape.ts';
 import { NUMBER_RADIUS } from './sequence-number.ts';
+import { layoutTimeline } from './timeline-layout.ts';
 
 /** となりの参加者との、最小の間隔。 */
 const COLUMN_GAP = 40;
@@ -320,6 +321,7 @@ export function layoutDiagram(
   graph: FlowGraph,
   sizes: GraphSizes,
 ): GraphLayout {
+  if (graph.timeline) return layoutTimeline(graph.timeline, sizes);
   if (graph.journey) return layoutJourney(graph.journey, sizes);
   if (graph.gantt) return layoutGantt(graph, graph.gantt, sizes);
   return graph.sequence ? layoutSequence(graph, sizes) : engine.layout(graph, sizes);

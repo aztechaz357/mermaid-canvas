@@ -112,6 +112,12 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 - ST-SEQ-10 moves a participant and checks the new colors on the canvas. ST-VSCODE-31 checks an actor, a box and an activation bar in the extension.
 - ST-EXPORT-08 compares the SVG fills and the RGB values of PNG pixels inside both boxes and the activation bar.
 
+### 4.9 Timelines
+
+- IT-TIMEREAD checks repeated section names, continuation lines, LR and TD layout, SVG escaping and Mermaid rendering. IT-TIMEEDIT checks exact source edits including all 15 nonempty selections on a four-event continuation line.
+- IT-TIMESAFE checks omitted settings, refusals and detection of changes to unrelated events, sections or direction. ST-TIMELINE-01 through 04 cover both orientations, editing, undo, warnings, both export formats and preview.
+- ST-VSCODE-32 saves a renamed event and compares the entire file, including CRLF, spacing, the neighboring event and a comment.
+
 ## 5. Pass criteria
 
 - `just all` and `just e2e-vscode` pass in full. CI runs the same commands.

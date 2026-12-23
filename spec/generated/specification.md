@@ -110,7 +110,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-VSC-002** | When another file or tab is selected, its code is on the left and its diagram on the right | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-003** | There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-004** | Changes to the code appear in the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
-| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 8 | ✅ Implemented |
+| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 9 | ✅ Implemented |
 | **SPEC-VSC-006** | Diagram operations can also be undone and redone one at a time from the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-007** | Ctrl+S while typing text in the diagram saves that text too | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-008** | When a diagram operation crosses with a change to the code, it is refused instead of being written at an outdated position, and the diagram returns to the current code | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | UT 1 | ✅ Implemented |
@@ -281,6 +281,19 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-NOTE-004** | Only the note can be deleted. The states, classes and participants it is attached to stay | [REQ-NOTE-01](requirements-spec.md#note) | Functional | IT 2, ST 1 | ✅ Implemented |
 | **SPEC-NOTE-006** | Notes also appear in exported images | [REQ-NOTE-01](requirements-spec.md#note) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-NOTE-005** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-NOTE-02](requirements-spec.md#note) | Functional | IT 2, ST 1 | ✅ Implemented |
+
+## TIMELINE — Timelines
+
+| Specification | Content | Requirement | Kind | Verified by | Status |
+|---|---|---|---|---|---|
+| **SPEC-TIMELINE-001** | Show the title, sections, periods and events in source order. An event on a continuation line belongs to the preceding period | [REQ-TIMELINE-01](requirements-spec.md#timeline) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-TIMELINE-002** | Keep repeated section names separate. Periods run left to right by default and top to bottom for TD. Events run perpendicular to the time axis | [REQ-TIMELINE-01](requirements-spec.md#timeline) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-TIMELINE-003** | Add a period at the end or after the selected period, rename it and delete it with its events | [REQ-TIMELINE-01](requirements-spec.md#timeline) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-TIMELINE-004** | Add an event to a period or after a selected event, rename it and remove selected events | [REQ-TIMELINE-01](requirements-spec.md#timeline) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-TIMELINE-005** | Swap adjacent periods with their events, including across sections. Reorder events within their period | [REQ-TIMELINE-01](requirements-spec.md#timeline) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-TIMELINE-006** | Preserve unrelated text, spacing, comments and line endings. Reparse and refuse unsafe changes with a reason | [REQ-TIMELINE-01](requirements-spec.md#timeline) | Functional | IT 2, ST 3 | ✅ Implemented |
+| **SPEC-TIMELINE-007** | Report omitted accessibility descriptions, rendering settings, repeated titles, HTML formatting and ambiguous labels | [REQ-TIMELINE-01](requirements-spec.md#timeline) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-TIMELINE-008** | Export the canvas as SVG or PNG and preview the source in Mermaid | [REQ-TIMELINE-01](requirements-spec.md#timeline) | Functional | IT 1, ST 1 | ✅ Implemented |
 
 ## ARCH — Structure and development
 

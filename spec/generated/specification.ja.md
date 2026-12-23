@@ -110,7 +110,7 @@
 | **SPEC-VSC-002** | 別のファイルやタブを選んだときも、コードは左、図は右の列に出す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-003** | 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-004** | コードを変えると、図に反映する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 8 | ✅ 実装済 |
+| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 9 | ✅ 実装済 |
 | **SPEC-VSC-006** | 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-007** | 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-008** | 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | UT 1 | ✅ 実装済 |
@@ -281,6 +281,19 @@
 | **SPEC-NOTE-004** | メモだけを消せる。付いていた状態・クラス・参加者は残る | [REQ-NOTE-01](requirements-spec.ja.md#note) | 機能 | IT 2、ST 1 | ✅ 実装済 |
 | **SPEC-NOTE-006** | 書き出す画像にも、メモを出す | [REQ-NOTE-01](requirements-spec.ja.md#note) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-NOTE-005** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-NOTE-02](requirements-spec.ja.md#note) | 機能 | IT 2、ST 1 | ✅ 実装済 |
+
+## TIMELINE — タイムライン
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-TIMELINE-001** | 題・区分・時期・出来事を記述順に表示する。続きの行の出来事も直前の時期に含める | [REQ-TIMELINE-01](requirements-spec.ja.md#timeline) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-TIMELINE-002** | 同名の区分も別々に表示する。時期は標準では左から右へ、TD では上から下へ並べる。出来事は時間軸と直角に並べる | [REQ-TIMELINE-01](requirements-spec.ja.md#timeline) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-TIMELINE-003** | 末尾か選んだ時期の次に時期を足し、文字を変え、出来事ごと削除できる | [REQ-TIMELINE-01](requirements-spec.ja.md#timeline) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-TIMELINE-004** | 時期の末尾か選んだ出来事の次に出来事を足し、文字を変え、選んだ出来事を削除できる | [REQ-TIMELINE-01](requirements-spec.ja.md#timeline) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-TIMELINE-005** | 区分をまたぐ場合も隣の時期と出来事ごと入れ替える。出来事は同じ時期の中で並べ替える | [REQ-TIMELINE-01](requirements-spec.ja.md#timeline) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-TIMELINE-006** | 操作した箇所以外の文字・空白・コメント・改行を保つ。変更後の本文を読み直し、安全に変更できなければ理由を示して断る | [REQ-TIMELINE-01](requirements-spec.ja.md#timeline) | 機能 | IT 2、ST 3 | ✅ 実装済 |
+| **SPEC-TIMELINE-007** | 表示しない読み上げ用の説明・描画設定・重複する題・HTML 書式や曖昧なラベルを知らせる | [REQ-TIMELINE-01](requirements-spec.ja.md#timeline) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-TIMELINE-008** | 画面の配置で SVG・PNG に書き出し、本文を Mermaid で確認できる | [REQ-TIMELINE-01](requirements-spec.ja.md#timeline) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 
 ## ARCH — 構造と開発
 

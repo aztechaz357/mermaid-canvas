@@ -587,6 +587,28 @@ export type JourneyTask = {
   readonly ambiguous: boolean;
 };
 
+export type TimelineItem = {
+  readonly id: string;
+  readonly label: string;
+  /** 出来事では先頭のコロンも含む。 */
+  readonly range: Range;
+  readonly name: Range;
+  readonly ambiguous: boolean;
+};
+export type TimelinePeriod = TimelineItem & {
+  /** 最初の区分より前は -1。同名の区分は出現順で区別する。 */
+  readonly section: number;
+  readonly events: readonly TimelineItem[];
+};
+export type TimelineDetails = {
+  readonly title: string;
+  readonly vertical: boolean;
+  readonly sections: readonly { title: string; range: Range }[];
+  readonly periods: readonly TimelinePeriod[];
+  readonly settings: readonly string[];
+  readonly hidden: readonly Text[];
+};
+
 export type JourneyDetails = {
   readonly title: string;
   readonly rows: readonly (
@@ -620,6 +642,7 @@ export type FlowGraph = {
   /** ガントチャートのときだけある。`statements` の代わりに使う */
   readonly gantt?: GanttDetails;
   readonly journey?: JourneyDetails;
+  readonly timeline?: TimelineDetails;
   readonly block?: BlockDetails;
   readonly c4?: C4Details;
   /** シーケンス図のときだけある。`statements` の代わりに使う */

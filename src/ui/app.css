@@ -563,6 +563,7 @@ main.embedded > section {
   width: 100%;
 }
 
+.timeline-item,
 .journey-step {
   display: flex;
   align-items: center;
@@ -571,6 +572,8 @@ main.embedded > section {
   cursor: pointer;
 }
 
+.timeline-chart,
+.timeline-card,
 .journey-chart,
 .journey-card {
   position: absolute;
@@ -583,6 +586,7 @@ main.embedded > section {
   user-select: none;
 }
 
+.timeline-item.selected .timeline-card rect,
 .journey-step.selected .journey-card rect {
   stroke: #3947be;
   stroke-width: 3;

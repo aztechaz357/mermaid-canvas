@@ -725,3 +725,22 @@ ER 図の属性を変え、関係・コメント・改行を保って保存す�
 参加者を並べ替えると、絵・箱と活性の帯の色も変わる: Recolors actors, boxes and activation bars when participants move
 参加者の箱と活性の帯の色を SVG と PNG に書き出す: Exports participant box and activation bar colors to SVG and PNG
 人と箱を順に色分けし、活性の帯を箱と同じ色にする: Colors the actor and box in order and matches the activation bar to its box
+タイムラインの表示と書き出し: Displaying and exporting timelines
+題・同名の区分・時期・同じ行と次の行の出来事を読み、横と縦に並べる: Reads the title, repeated sections, periods and inline or continued events in both orientations
+編集したタイムラインを本物の Mermaid でも描ける: Renders the edited timeline in Mermaid
+時期と出来事の編集: Editing periods and events
+空の図や選んだ時期の直後に時期を足し、出来事も足せる: Adds a period to an empty chart or after a selection and adds events
+余白・区切り・コメント・改行を保ち、選んだ文字だけを変える: Changes only the selected label and preserves spacing, separators, comments and line endings
+時期は出来事ごと動かし、出来事は時期の中で入れ替える: Moves periods with their events and swaps events within a period
+続きの行の出来事を複数選んで消しても、残す文字の区切りを壊さない: Preserves separators when removing multiple events from a continuation line
+末尾に足す時期は、最後の出来事が別の行でも前の時期と字下げをそろえる: Matches period indentation when appending after a continuation line
+選んだ出来事だけ、または時期とその出来事をまとめて消す: Deletes selected events or a period with all its events
+タイムラインの安全な編集: Safe timeline editing
+描画設定と重複する題を知らせ、設定を残して名前を変える: Reports rendering settings and repeated titles and preserves settings on rename
+表示しない説明や曖昧な行を知らせ、空欄や危険な変更を理由付きで断る: Reports hidden descriptions and ambiguous lines and explains rejected blank or unsafe edits
+同名の時期でも、別の出来事や区分や向きの変化を見逃さない: Detects changes to other events, sections or orientation even with repeated period names
+題と区分を表示し、縦向きでは時期を上下、出来事を左右に動かす: Shows the title and sections and moves periods vertically and events horizontally in TD
+時期と出来事を足し、編集・移動・削除して元に戻す: Adds, edits, reorders and deletes periods and events and undoes the deletion
+曖昧な出来事を知らせ、削除を断って本文を保つ: Reports an ambiguous event and refuses deletion without changing the source
+タイムラインを SVG と PNG に書き出し、Mermaid で確認する: Exports a timeline to SVG and PNG and previews it in Mermaid
+タイムラインの出来事を変え、他の出来事・コメント・改行を保って保存する: Saves an edited timeline event while preserving other events, comments and line endings

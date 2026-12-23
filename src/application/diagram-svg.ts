@@ -36,6 +36,7 @@ import { ARROW_HEAD, endMarks, lineStyle, middleOf, routePath } from './route-pa
 import { captionText, rectColor, tabPath } from './sequence-frame-shape.ts';
 import { NUMBER_RADIUS, numberFont } from './sequence-number.ts';
 import { textLines } from './text-lines.ts';
+import { drawTimeline, drawTimelineCard } from './timeline-layout.ts';
 
 export type SvgStyle = {
   readonly fontFamily: string;
@@ -316,11 +317,17 @@ function writeNote(note: NoteBox, look: NoteLook): string {
   return `${line}${box}<text ${style}>${spans.join('')}</text>`;
 }
 
-// @trace SPEC-EXPORT-001 SPEC-SEQ-014 SPEC-CLASS-008 SPEC-NOTE-006 SPEC-ER-008 SPEC-MIND-008 SPEC-GANTT-008 SPEC-JOURNEY-008
+// @trace SPEC-EXPORT-001 SPEC-SEQ-014 SPEC-CLASS-008 SPEC-NOTE-006 SPEC-ER-008 SPEC-MIND-008 SPEC-GANTT-008 SPEC-JOURNEY-008 SPEC-TIMELINE-008
 /** 画面と同じ配置と見た目の、単独で開ける SVG を作る。 */
 export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): SvgImage {
   const covered: Box[] = [];
   const parts: string[] = [];
+  if (layout.timeline) {
+    covered.push({ x: 0, y: 0, ...layout.timeline.size });
+    parts.push(drawTimeline(layout.timeline, journeySvg).join(''));
+    for (const card of layout.timeline.cards)
+      parts.push(drawTimelineCard(card, journeySvg).join(''));
+  }
   if (layout.journey) {
     covered.push({ x: 0, y: 0, ...layout.journey.size });
     parts.push(drawJourney(layout.journey, journeySvg).join(''));
@@ -371,7 +378,7 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     parts.push(writeEdge(edge, route, label, !graph.sequence));
   }
   for (const [i, node] of graph.nodes.entries()) {
-    if (layout.journey) continue;
+    if (layout.journey || layout.timeline) continue;
     const { id, label, shape, classBox } = node;
     const box = layout.nodes.get(id);
     if (!box) continue;

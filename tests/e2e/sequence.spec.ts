@@ -19,6 +19,29 @@ test.beforeEach(async ({ page }) => {
   await expect(label(page, '画面を返す')).toBeInViewport({ ratio: 0.99 });
 });
 
+// @verifies SPEC-SEQ-014
+test('ST-SEQ-10 参加者を並べ替えると、絵・箱と活性の帯の色も変わる', async ({ page }) => {
+  await write(
+    page,
+    'sequenceDiagram\nactor U\nparticipant S\nparticipant D@{ "type": "database" }\nU->>+S: Hello\nS-->>-U: Hi',
+  );
+  const actor = node(page, 'U').locator('.shape-actor path');
+  const server = node(page, 'S').locator('.shape');
+  const database = node(page, 'D').locator('.shape-cylinder path');
+  const bar = page.locator('.lifelines > rect');
+  await expect(database).toHaveCSS('fill', 'rgb(255, 247, 237)');
+  await expect(database).toHaveCSS('stroke', 'rgb(251, 146, 60)');
+  await expect(actor).toHaveCSS('fill', 'rgb(253, 244, 255)');
+  await expect(server).toHaveCSS('background-color', 'rgb(240, 253, 250)');
+  await expect(bar).toHaveCSS('fill', 'rgb(240, 253, 250)');
+  await expect(bar).toHaveCSS('stroke', 'rgb(45, 212, 191)');
+  await server.click();
+  await button(page, '左へ').click();
+  await expect(actor).toHaveCSS('stroke', 'rgb(45, 212, 191)');
+  await expect(server).toHaveCSS('border-top-color', 'rgb(232, 121, 249)');
+  await expect(bar).toHaveCSS('fill', 'rgb(253, 244, 255)');
+});
+
 // @verifies SPEC-SEQ-001 SPEC-SEQ-002
 test('ST-SEQ-01 参加者を横に、メッセージを上から順に表示する', async ({ page }) => {
   await expect(node(page, 'U')).toHaveText('利用者');

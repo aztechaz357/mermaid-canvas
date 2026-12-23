@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.18.1
+
+- シーケンス図の画面と SVG・PNG 書き出しで、参加者の箱・人・データベースの色を Mermaid 13 の標準配色に修正。活性の帯も持ち主と同じ色になる
+
 ## 0.18.0
 
 - ER 図の表で属性を追加・編集・並べ替え・削除できる。行をダブルクリックすると型・名前・キー・説明を変更できる

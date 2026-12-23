@@ -106,6 +106,12 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 - ST-ER-07 and ST-ER-08 cover adding, editing, reordering, deletion, undo, cancellation and unchanged source after invalid input. ST-ER-05 checks SVG, PNG and Mermaid preview.
 - ST-VSCODE-30 adds a key and comment and compares the saved file including relationships, comments and CRLF.
 
+### 4.8 Sequence diagram colors
+
+- UT-SQCOLOR compares exported fills and strokes with Mermaid 13 for 13 participants, including an actor and a database. It also checks nested activations and explicit `activate` statements.
+- ST-SEQ-10 moves a participant and checks the new colors on the canvas. ST-VSCODE-31 checks an actor, a box and an activation bar in the extension.
+- ST-EXPORT-08 compares the SVG fills and the RGB values of PNG pixels inside both boxes and the activation bar.
+
 ## 5. Pass criteria
 
 - `just all` and `just e2e-vscode` pass in full. CI runs the same commands.

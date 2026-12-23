@@ -70,6 +70,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | `loop`, `alt`, `opt`, `par`, `critical`, `break` | ✅ With conditions and dividers (`else`, `and`, `option`) | ✅ Wrapping messages in `alt`, `opt` or `loop`, adding dividers, changing conditions and removing only the frame. Other kinds of frames are added in the code |
 | `rect` | ✅ | ⚠️ The messages inside. The color and the `rect` itself only in the code |
 | Activation (`activate`, `+`, `-`) | ✅ Activations with no end are not shown, as in Mermaid | ✅ Starts and ends can be added to and removed from messages. Edits that would break a pair are refused |
+| Participant colors | ✅ | Boxes, actors and databases use Mermaid 13's 12 default colors from left to right, starting over at participant 13. Activation bars follow their participant's color, including in SVG and PNG exports. |
 | Numbers (`autonumber`, `autonumber 10 5`, `autonumber off`) | ✅ | ⚠️ Renumbered when messages move. How they are numbered is changed in the code |
 | Notes `Note over`, `Note left of`, `Note right of` | ✅ | ✅ Adding below the selected message or to a participant, changing the text and deleting. Changing the place only in the code |
 | `box`, `title` | ❌ | ❌ Kept in the code |

@@ -51,20 +51,25 @@ test('ST-HIGHLIGHT-01 ノード・矢印・枠を選ぶと、コードのその�
 // @verifies SPEC-VIEW-023
 test('ST-HIGHLIGHT-02 選んでも、本文・カーソル・元に戻す履歴は変わらない', async ({ page }) => {
   await write(page, `${SOURCE}\n  %% 終わり`);
-  // 続けて打つと、1 回の「元に戻す」にまとまる
+  const last = page.locator('.cm-line').last();
+  // 続けて打つと、1 回の「元に戻す」にまとまるので、間を空ける
   await page.waitForTimeout(600);
   await page.keyboard.insertText('x');
   await node(page, 'A').click();
   await expect(marks(page)).toHaveText(['A[同じ名前]']);
   await expect(editor(page)).not.toBeFocused();
-  // 選んだことは履歴に入らず、1 回で x だけが戻る
-  await page.keyboard.press('ControlOrMeta+z');
   // コードに戻ると、カーソルは元の所にある
+  await page.waitForTimeout(600);
   await editor(page).focus();
   await page.keyboard.insertText('y');
-  await expect(page.locator('.cm-line').last()).toHaveText('  %% 終わりy');
+  await expect(last).toHaveText('  %% 終わりxy');
+  // 選んだことは履歴に入らず、1 回に 1 つずつ戻る
+  await node(page, 'B').click();
+  await expect(marks(page)).toHaveText(['B[同じ名前]']);
   await page.keyboard.press('ControlOrMeta+z');
-  await expect(page.locator('.cm-line').last()).toHaveText('  %% 終わり');
+  await expect(last).toHaveText('  %% 終わりx');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(last).toHaveText('  %% 終わり');
 });
 
 // @verifies SPEC-VIEW-021 SPEC-VIEW-023

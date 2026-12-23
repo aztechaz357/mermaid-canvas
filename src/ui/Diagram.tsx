@@ -952,6 +952,8 @@ type Props = {
   readonly sizes: GraphSizes;
   /** 利用者が決めた位置を反映する前の、自動配置 */
   readonly autoLayout: GraphLayout;
+  /** 選んだものか、図が変わった。最後に選んだものが最後に来る */
+  readonly onChoose: (targets: readonly LabelTarget[]) => void;
   /** ラベルの編集を始めてよければ `true` を返す */
   readonly canEditLabel: (target: LabelTarget) => boolean;
   readonly onEditLabel: (target: LabelTarget, label: string) => void;
@@ -1050,6 +1052,7 @@ function Canvas({
   graph,
   sizes,
   autoLayout: standardLayout,
+  onChoose,
   canEditLabel,
   onEditLabel,
   onAdd,
@@ -1239,6 +1242,7 @@ function Canvas({
       ),
     [chosen, graph, members],
   );
+  useEffect(() => onChoose(selection), [selection, onChoose]);
   const shown = useMemo(() => {
     const isSelected = (kind: LabelTarget['kind'], id: string) =>
       selection.some((t) => t.kind === kind && t.id === id);

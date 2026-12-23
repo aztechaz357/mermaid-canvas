@@ -1,3 +1,8 @@
+:root {
+  /* 図で選んだものと、コードでそれを書いた所の色。VS Code では highlight.ts */
+  --selected: #e07a1f;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -240,8 +245,8 @@ footer p {
 }
 
 .caption.selected {
-  border-color: #4a5bb0;
-  background: rgb(74 91 176 / 12%);
+  border-color: var(--selected);
+  background: rgb(224 122 31 / 15%);
 }
 
 .caption svg {
@@ -325,7 +330,7 @@ main .react-flow {
 }
 
 .note.selected rect {
-  stroke: #4a5bb0;
+  stroke: var(--selected);
   stroke-width: 3;
 }
 
@@ -460,12 +465,12 @@ main .react-flow {
 }
 
 .shape.selected {
-  outline: 2px solid #e07a1f;
+  outline: 2px solid var(--selected);
   outline-offset: 3px;
 }
 
 .react-flow__edge.selected .react-flow__edge-path {
-  stroke: #e07a1f;
+  stroke: var(--selected);
   stroke-width: 3;
 }
 
@@ -519,7 +524,7 @@ main.embedded > section {
 }
 
 .frame.selected rect:first-of-type {
-  stroke: #4a5bb0;
+  stroke: var(--selected);
   stroke-width: 3;
 }
 
@@ -549,7 +554,7 @@ main.embedded > section {
 }
 
 .class-member.selected .member-hit {
-  fill: #c9d0f7;
+  fill: #f7d9bf;
 }
 
 .member-field {
@@ -588,7 +593,7 @@ main.embedded > section {
 
 .timeline-item.selected .timeline-card rect,
 .journey-step.selected .journey-card rect {
-  stroke: #3947be;
+  stroke: var(--selected);
   stroke-width: 3;
 }
 
@@ -629,7 +634,7 @@ main.embedded > section {
 }
 
 .task.selected .task-bar {
-  outline: 3px solid #4a5bb0;
+  outline: 3px solid var(--selected);
   outline-offset: 2px;
 }
 
@@ -713,7 +718,7 @@ main.embedded > section {
 }
 
 .react-flow__node.found-current {
-  outline: 4px solid #d9480f;
+  outline: 4px solid #c2185b;
 }
 
 .react-flow__edge.found .edge-label:not(.end-label) rect {
@@ -723,6 +728,10 @@ main.embedded > section {
 }
 
 .react-flow__edge.found-current .edge-label:not(.end-label) rect {
-  stroke: #d9480f;
+  stroke: #c2185b;
   stroke-width: 3;
+}
+
+.code-highlight {
+  background: rgb(224 122 31 / 30%);
 }

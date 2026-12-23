@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.21.0
+
+- Select a node, an arrow or a frame in the diagram and its code is highlighted in the same color and scrolled into view. The cursor and the file do not change. Works in Markdown too
+- Everything selected in the diagram is now orange. The current search match is now magenta, so that the two are not confused
+
 ## 0.20.0
 
 - Find nodes and arrows by their text. Click **Find** or press Ctrl+F in the diagram, then use **Next** and **Previous** to go through the matches. Works in every supported diagram

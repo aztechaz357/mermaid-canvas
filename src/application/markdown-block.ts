@@ -94,6 +94,23 @@ export function blockText(text: string, block: MermaidBlock): string {
     .join('');
 }
 
+/** 中の本文での位置を、外の本文での位置にする関数を作る。 */
+function outerOffset(text: string, block: MermaidBlock) {
+  const { rows, end } = rowsOf(text, block);
+  return (offset: number) => {
+    const row = rows.findLast((r) => r.inner <= offset) ?? end;
+    const at = offset >= end.inner ? end : row;
+    return at.outer + at.strip + (offset - at.inner);
+  };
+}
+
+// @trace SPEC-VSC-018
+/** ブロックの中の本文の範囲を、Markdown の本文の範囲にする。 */
+export function outerRanges(text: string, block: MermaidBlock, ranges: readonly Range[]): Range[] {
+  const outerOf = outerOffset(text, block);
+  return ranges.map(({ start, end }) => ({ start: outerOf(start), end: outerOf(end) }));
+}
+
 // @trace SPEC-VSC-015 SPEC-VSC-017
 /** ブロックの中の本文への書き換えを、Markdown の本文への書き換えにする。足す行には字下げを付ける。 */
 export function outerEdits(
@@ -101,13 +118,9 @@ export function outerEdits(
   block: MermaidBlock,
   edits: readonly TextEdit[],
 ): TextEdit[] {
-  const { rows, end } = rowsOf(text, block);
+  const { rows } = rowsOf(text, block);
   const pad = ' '.repeat(block.indent);
-  const outerOf = (offset: number) => {
-    const row = rows.findLast((r) => r.inner <= offset) ?? end;
-    const at = offset >= end.inner ? end : row;
-    return at.outer + at.strip + (offset - at.inner);
-  };
+  const outerOf = outerOffset(text, block);
   // 最後の改行まで消すと、閉じる ``` が同じ行に付いてしまうので、改行を足す
   const inner = rows.map((r) => `${r.text}\n`).join('');
   const isOpenEnd = /[^\n]$/.test(applyEdits(inner, edits));

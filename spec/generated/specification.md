@@ -41,6 +41,9 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-VIEW-018** | Nodes and arrows whose text contains the search text are found, nodes first, each in the order of the code. Upper and lower case, full and half width, and line breaks are not distinguished | [REQ-VIEW-04](requirements-spec.md#view) | Functional | UT 1, ST 3 | ✅ Implemented |
 | **SPEC-VIEW-019** | Every match is highlighted and the number of matches and the current one are shown. Next and Previous bring a match to the center at a readable size and go around at the ends. A message appears if there is no match | [REQ-VIEW-04](requirements-spec.md#view) | Functional | ST 4 | ✅ Implemented |
 | **SPEC-VIEW-020** | Closing the search removes the highlights. Searching never changes the code, the selection or the undo history | [REQ-VIEW-04](requirements-spec.md#view) | Functional | ST 3 | ✅ Implemented |
+| **SPEC-VIEW-021** | Selecting a node, arrow, frame, note or class member highlights its code and scrolls to it. If a node is written in several places, the place with its contents or name is used, or else the first one. With several selected, all are highlighted and the last one is scrolled to. Deselecting removes the highlight | [REQ-VIEW-05](requirements-spec.md#view) | Functional | UT 1, ST 3 | ✅ Implemented |
+| **SPEC-VIEW-022** | The highlight in the code has the same color as the selection in the diagram, in both light and dark themes | [REQ-VIEW-05](requirements-spec.md#view) | Functional | UT 1, ST 3 | ✅ Implemented |
+| **SPEC-VIEW-023** | Selecting never changes the code, the cursor or the undo history. The highlight follows changes to the code. If something is selected while the code has an error, nothing is highlighted, because the place may have shifted | [REQ-VIEW-05](requirements-spec.md#view) | Functional | ST 3 | ✅ Implemented |
 
 ## EDIT — Editing from the diagram
 
@@ -125,6 +128,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-VSC-015** | Changing the diagram rewrites only the inside of that block, keeping its indentation. The text before and after and other blocks do not change | [REQ-VSC-04](requirements-spec.md#vsc) | Functional | UT 2, ST 1 | ✅ Implemented |
 | **SPEC-VSC-016** | The same block is followed when lines are added before it. If the block is gone, nothing is rewritten and the reason is shown | [REQ-VSC-04](requirements-spec.md#vsc) | Functional | UT 2, ST 2 | ✅ Implemented |
 | **SPEC-VSC-017** | Undo and save use those of the Markdown document | [REQ-VSC-04](requirements-spec.md#vsc) | Functional | UT 1, ST 2 | ✅ Implemented |
+| **SPEC-VSC-018** | Selecting in the diagram highlights the code in the VS Code editor. In Markdown only the selected block is highlighted. The highlight disappears when the diagram is closed or rebuilt | [REQ-VSC-05](requirements-spec.md#vsc) | Functional | ST 2 | ✅ Implemented |
 
 ## STATE — State diagrams
 

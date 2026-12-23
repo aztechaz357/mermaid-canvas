@@ -77,6 +77,7 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
     () => ({
       getSource: () => editor.current?.getSource() ?? first.text,
       apply: (edits) => editor.current?.apply(edits),
+      highlight: (highlight) => editor.current?.highlight(highlight),
     }),
     [first],
   );

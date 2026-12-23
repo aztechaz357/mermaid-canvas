@@ -20,6 +20,8 @@ function link(text: string) {
     images: [] as ImageFile[],
     refused: 0,
     shown: [] as string[],
+    /** 強調した文字と、そこまで動かすか */
+    lit: [] as [string[], boolean][],
     isReadOnly: false,
   };
   const doc = { text };
@@ -37,6 +39,9 @@ function link(text: string) {
     },
     redo: async () => {
       log.done.push(`redo ${doc.text}`);
+    },
+    highlight: (ranges, reveals) => {
+      log.lit.push([ranges.map((r) => doc.text.slice(r.start, r.end)), reveals]);
     },
     save: async () => {
       log.saved.push(doc.text);
@@ -120,6 +125,34 @@ describe('UT-LINK 図の画面と、外にある文書をつなぐ', () => {
     await l.deliverAll();
     expect(l.doc.text).toBe('abc12');
     expect(l.log.refused).toBe(0);
+  });
+
+  // @verifies SPEC-VSC-018
+  it('強調は、もとの本文が今の本文と同じときだけ、文書に付ける', async () => {
+    const l = link('abc');
+    await l.start();
+    l.log.lit.length = 0;
+    // 図から書き換えてすぐに強調しても、書き換えが入ってから付く
+    l.view.apply([at(0, 0, 'X')]);
+    l.view.highlight({ base: 'Xabc', ranges: [{ start: 1, end: 3 }], isNew: true });
+    await l.deliverAll();
+    expect(l.log.lit).toEqual([[['ab'], true]]);
+    // コードを変えた直後は位置がずれているので、同じものの付け直しは待つ
+    l.doc.text = 'YYXabc';
+    l.view.highlight({ base: 'Xabc', ranges: [{ start: 1, end: 3 }], isNew: false });
+    await l.deliverAll();
+    expect(l.log.lit).toHaveLength(1);
+    // 別のものを選んだのなら、前の強調は残さない
+    l.view.highlight({ base: 'Xabc', ranges: [{ start: 0, end: 1 }], isNew: true });
+    await l.deliverAll();
+    expect(l.log.lit.at(-1)).toEqual([[], true]);
+  });
+
+  // @verifies SPEC-VSC-018
+  it('図の画面が開き直されたら、前の強調を消す', async () => {
+    const l = link('abc');
+    await l.start();
+    expect(l.log.lit).toEqual([[[], false]]);
   });
 
   it('続けて届いた 2 つの書き換えを、1 つずつ順に行う', async () => {

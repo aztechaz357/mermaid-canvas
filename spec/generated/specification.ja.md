@@ -41,6 +41,9 @@
 | **SPEC-VIEW-018** | 入れた文字を含むノードと矢印を、ノードを先に、それぞれ本文の順で見つける。大文字と小文字、全角と半角、改行の違いは区別しない | [REQ-VIEW-04](requirements-spec.ja.md#view) | 機能 | UT 1、ST 3 | ✅ 実装済 |
 | **SPEC-VIEW-019** | 見つけたものをすべて強調し、件数と今の番号を出す。「次へ」「前へ」で、読める大きさにして中央に出し、端まで行くと反対の端へ回る。なければ知らせる | [REQ-VIEW-04](requirements-spec.ja.md#view) | 機能 | ST 4 | ✅ 実装済 |
 | **SPEC-VIEW-020** | 検索を閉じると、強調が消える。検索では、本文・選択・元に戻す履歴を変えない | [REQ-VIEW-04](requirements-spec.ja.md#view) | 機能 | ST 3 | ✅ 実装済 |
+| **SPEC-VIEW-021** | ノード・矢印・枠・メモ・属性や操作を選ぶと、それを書いた所を強調し、見える所まで動かす。ノードが何か所にも書いてあれば、中身や名前を書いた所、なければはじめに現れた所にする。いくつも選ぶと、すべて強調し、最後に選んだ所まで動かす。選択を外すと消す | [REQ-VIEW-05](requirements-spec.ja.md#view) | 機能 | UT 1、ST 3 | ✅ 実装済 |
+| **SPEC-VIEW-022** | コードの強調は、図の選択と同じ色にする。明るいテーマでも暗いテーマでも同じ | [REQ-VIEW-05](requirements-spec.ja.md#view) | 機能 | UT 1、ST 3 | ✅ 実装済 |
+| **SPEC-VIEW-023** | 選んでも、本文・カーソル・元に戻す履歴は変えない。本文を変えると、強調も一緒に動く。本文に誤りがある間に選んだものは、場所がずれているかもしれないので強調しない | [REQ-VIEW-05](requirements-spec.ja.md#view) | 機能 | ST 3 | ✅ 実装済 |
 
 ## EDIT — 図からの編集
 
@@ -125,6 +128,7 @@
 | **SPEC-VSC-015** | 図を変えると、そのブロックの中だけを、字下げを保って書き換える。前後の文章やほかのブロックは変わらない | [REQ-VSC-04](requirements-spec.ja.md#vsc) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | **SPEC-VSC-016** | 前に行が増えても、同じブロックを追いかける。ブロックが消えたら、書き換えずに理由を出す | [REQ-VSC-04](requirements-spec.ja.md#vsc) | 機能 | UT 2、ST 2 | ✅ 実装済 |
 | **SPEC-VSC-017** | 元に戻す・保存は、Markdown の文書のものを使う | [REQ-VSC-04](requirements-spec.ja.md#vsc) | 機能 | UT 1、ST 2 | ✅ 実装済 |
+| **SPEC-VSC-018** | 図で選ぶと、VS Code のエディタでコードを強調する。Markdown では、選んだブロックの中だけに付ける。図を閉じるか、開き直すと消す | [REQ-VSC-05](requirements-spec.ja.md#vsc) | 機能 | ST 2 | ✅ 実装済 |
 
 ## STATE — 状態遷移図
 

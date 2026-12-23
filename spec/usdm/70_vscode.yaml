@@ -116,3 +116,16 @@ requirements:
         text:
           en: Undo and save use those of the Markdown document
           ja: 元に戻す・保存は、Markdown の文書のものを使う
+  - id: REQ-VSC-05
+    text:
+      en: In VS Code too, the code of what is selected in the diagram can be found at once
+      ja: VS Code でも、図で選んだものを書いたコードが、すぐに分かること
+    reason:
+      en: The code and the diagram are side by side, but it is hard to see which line is which element
+      ja: コードと図を並べていても、どの行がどの要素なのかは見つけにくいため
+    status: implemented
+    specs:
+      - id: SPEC-VSC-018
+        text:
+          en: Selecting in the diagram highlights the code in the VS Code editor. In Markdown only the selected block is highlighted. The highlight disappears when the diagram is closed or rebuilt
+          ja: 図で選ぶと、VS Code のエディタでコードを強調する。Markdown では、選んだブロックの中だけに付ける。図を閉じるか、開き直すと消す

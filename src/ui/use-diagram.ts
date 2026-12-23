@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { addedMemberId } from '../application/class-edit-check.ts';
+import { codeRanges } from '../application/code-ranges.ts';
 import { type DiagramParser, hasErrors } from '../application/diagram-parser.ts';
 import { nextView, unsupportedNotes } from '../application/diagram-view.ts';
 import { isExpectedEdit, isGroupEdit } from '../application/edit-check.ts';
@@ -110,6 +111,8 @@ type Options = {
 export function useDiagram({ parser, layoutEngine, document, initialSource }: Options) {
   const [current, setCurrent] = useState(() => ({
     source: initialSource,
+    /** 今の図のもとの本文。誤りがある間は、直近の正しい本文 */
+    drawn: initialSource,
     view: nextView(null, parser.parse(initialSource)),
   }));
   const say = useSay();
@@ -121,7 +124,11 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     (source: string) => {
       window.clearTimeout(timer.current);
       setNotice(null);
-      setCurrent((previous) => ({ source, view: nextView(previous.view, parser.parse(source)) }));
+      setCurrent((previous) => {
+        const view = nextView(previous.view, parser.parse(source));
+        const drawn = view.graph === previous.view.graph ? previous.drawn : source;
+        return { source, drawn, view };
+      });
     },
     [parser],
   );
@@ -138,7 +145,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     (source: string) => {
       window.clearTimeout(timer.current);
       setNotice(null);
-      setCurrent({ source, view: nextView(null, parser.parse(source)) });
+      setCurrent({ source, drawn: source, view: nextView(null, parser.parse(source)) });
     },
     [parser],
   );
@@ -347,8 +354,21 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     return other && run({ kind: 'moveMember', memberId, by }) ? other.id : null;
   };
 
-  const { source, view } = current;
+  const { source, drawn, view } = current;
   const { graph, problems, stale } = view;
+  // @trace SPEC-VIEW-021 SPEC-VIEW-023
+  const lastChosen = useRef('');
+  /** 図で選んだものを書いた所を、コードで強調する。 */
+  const onChoose = useCallback(
+    (targets: readonly LabelTarget[]) => {
+      const key = targets.length === 0 ? '' : JSON.stringify(targets);
+      const isNew = key !== lastChosen.current;
+      if (!isNew && key === '') return;
+      lastChosen.current = key;
+      document.highlight({ base: drawn, ranges: codeRanges(drawn, graph, targets), isNew });
+    },
+    [document, drawn, graph],
+  );
   const sizes = useMemo(() => measureGraph(graph), [graph]);
   const autoLayout = useMemo(
     () => layoutDiagram(layoutEngine, graph, sizes),
@@ -378,6 +398,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       graph,
       sizes,
       autoLayout,
+      onChoose,
       canEditLabel,
       onEditLabel,
       onAdd,

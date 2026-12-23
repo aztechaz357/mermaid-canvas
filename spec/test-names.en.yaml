@@ -755,3 +755,19 @@ ER 図の属性を変え、関係・コメント・改行を保って保存す�
 ほかの種類の図でも探せる: Searches other kinds of diagrams too
 図の中の文字を Ctrl+F で探し、閉じてもファイルは変わらない: Finds text in the diagram with Ctrl+F and leaves the file unchanged after closing
 図の中の文字を探す: Finding text in the diagram
+選んだものに対応する本文の範囲: Ranges of the code for what is selected
+フローチャートでは、名前を書いた所、矢印、枠の見出しを返す: Returns the place with the name, the arrow and the frame heading in flowcharts
+同じ名前でも、ID と出現の順で区別する: Tells elements with the same name apart by ID and order
+いくつも選んだら、最後に選んだものを先頭にして返す: Returns the last selected one first when several are selected
+状態遷移図とシーケンス図では、文の全体か、枠の見出しを返す: Returns the whole statement or the frame heading in state and sequence diagrams
+クラス図と ER 図では、中身を書いた文を返し、属性はその行だけを返す: Returns the statement with the body in class and ER diagrams and only the line for a member
+ほかの図でも、項目を書いた所を返す: Returns the place of an item in other diagrams too
+強調は、もとの本文が今の本文と同じときだけ、文書に付ける: Highlights the document only when the code it was worked out from is the current code
+図の画面が開き直されたら、前の強調を消す: Removes the old highlight when the diagram is opened again
+強調は、選んだブロックの中だけに付け、ブロックが消えたら付けない: Highlights only inside the chosen block and nothing when the block is gone
+ノード・矢印・枠を選ぶと、コードのその所まで動いて同じ色で強調する: Selecting a node, arrow or frame scrolls to its code and highlights it in the same color
+選んでも、本文・カーソル・元に戻す履歴は変わらない: Selecting does not change the code, the cursor or the undo history
+コードを変えると強調も動き、消えたものの強調は残らない: The highlight follows changes to the code and does not stay for removed elements
+図で選ぶと、コードのその行まで動いて強調し、カーソルとファイルは変わらない: Selecting in the diagram scrolls to and highlights the line without changing the cursor or the file
+Markdown では、選んだブロックの中だけを強調する: Highlights only inside the chosen block in Markdown
+明るいテーマでも、図と同じ色でコードを強調する: Highlights the code in the same color as the diagram in a light theme too

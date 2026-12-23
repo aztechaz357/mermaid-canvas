@@ -4,6 +4,7 @@ import { applyEdits, type TextEdit } from '../domain/text-edit.ts';
 import {
   type HostDocument,
   hostEnd,
+  isMovedInCode,
   offsetOf,
   positionOf,
   type ToHost,
@@ -290,6 +291,23 @@ describe('UT-LINK 図の画面と、外にある文書をつなぐ', () => {
       }),
       { numRuns: 200 },
     );
+  });
+
+  // @verifies SPEC-VSC-019
+  it.each([
+    ['マウスかキーで動かした', { byHand: true }, true],
+    [
+      '図が選ばれたままと伝わっていても、マウスかキーで動かした',
+      { byHand: true, inCode: false },
+      true,
+    ],
+    ['コードで元に戻すなどして動いた', {}, true],
+    ['図を使っている間に動いた', { inCode: false }, false],
+    ['図からの書き換えで動いた', { isWriting: true }, false],
+    ['図からの書き換えの途中にキーで動いた', { byHand: true, isWriting: true }, false],
+  ])('コードのカーソルを利用者が動かしたかを見分ける: %s', (_, given, expected) => {
+    const move = { byHand: false, inCode: true, isWriting: false, ...given };
+    expect(isMovedInCode(move)).toBe(expected);
   });
 
   it.each([

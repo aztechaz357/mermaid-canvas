@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.23.1
+
+- Editing in the diagram no longer sometimes brings back the mark for the cursor in the code
+- Going from the diagram to the code no longer sometimes leaves the mark in the diagram where it was
+
 ## 0.23.0
 
 - Added use case diagrams (`usecase`). Add, rename, connect and delete actors and use cases, change the kind of a line, add system boundaries and move elements in and out of them. Export SVG and PNG images or preview the source in Mermaid

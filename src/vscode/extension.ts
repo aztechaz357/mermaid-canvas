@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import {
   type HostDocument,
   hostEnd,
+  isMovedInCode,
   offsetOf,
   positionOf,
   type ToHost,
@@ -87,7 +88,7 @@ async function saveImage({ uri, isUntitled }: vscode.TextDocument, image: ImageF
 function hostDocument(
   document: vscode.TextDocument,
   highlighter: ReturnType<typeof codeHighlighter>,
-): HostDocument {
+): HostDocument & { readonly isWriting: () => boolean } {
   const getText = () => document.getText().replaceAll('\r\n', '\n');
   /** 本文の範囲を、行と桁にする関数を作る。 */
   const rangeMaker = () => {
@@ -98,8 +99,19 @@ function hostDocument(
     };
     return ({ start, end }: Range) => new vscode.Range(toPosition(start), toPosition(end));
   };
+  let writing = 0;
+  const write = async <T>(change: () => Thenable<T>): Promise<T> => {
+    writing++;
+    try {
+      return await change();
+    } finally {
+      writing--;
+    }
+  };
   return {
     getText,
+    /** 図からの書き換えの途中か。カーソルが動いた知らせは、書き換えの終わりより先に届く */
+    isWriting: () => writing > 0,
     async replace(edits) {
       const toRange = rangeMaker();
       const change = new vscode.WorkspaceEdit();
@@ -107,7 +119,7 @@ function hostDocument(
         document.uri,
         edits.map(({ range, insert }) => vscode.TextEdit.replace(toRange(range), insert)),
       );
-      return vscode.workspace.applyEdit(change);
+      return write(() => vscode.workspace.applyEdit(change));
     },
     highlight(ranges, reveals) {
       highlighter.show(document, ranges.map(rangeMaker()), reveals);
@@ -118,10 +130,10 @@ function hostDocument(
     saveImage: (image) => saveImage(document, image),
     // 図の画面にフォーカスがあるので、その文書の履歴に効く
     async undo() {
-      await vscode.commands.executeCommand('undo');
+      await write(() => vscode.commands.executeCommand('undo'));
     },
     async redo() {
-      await vscode.commands.executeCommand('redo');
+      await write(() => vscode.commands.executeCommand('redo'));
     },
   };
 }
@@ -310,10 +322,14 @@ export function activate(context: vscode.ExtensionContext): void {
             host.changed();
           }),
           // @trace SPEC-VSC-019
-          vscode.window.onDidChangeTextEditorSelection(({ textEditor, selections }) => {
+          vscode.window.onDidChangeTextEditorSelection(({ textEditor, selections, kind }) => {
+            if (textEditor.document !== document) return;
             // 図からの書き換えでもカーソルは動く。利用者がコードで動かしたときだけ伝える
-            if (textEditor.document !== document || panel.active) return;
-            if (vscode.window.activeTextEditor !== textEditor) return;
+            const byHand =
+              kind === vscode.TextEditorSelectionChangeKind.Mouse ||
+              kind === vscode.TextEditorSelectionChangeKind.Keyboard;
+            const inCode = !panel.active && vscode.window.activeTextEditor === textEditor;
+            if (!isMovedInCode({ byHand, inCode, isWriting: whole.isWriting() })) return;
             const [cursor] = selections;
             if (!cursor) return;
             const offset = offsetOf(whole.getText(), cursor.active);

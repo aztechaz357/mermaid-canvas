@@ -518,7 +518,7 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - `application/code-target.ts` finds the element from the cursor position. The places come from `codeRanges` in 6.31 and from the places with only a name. The shorter one wins when they overlap, and otherwise the nearest one on the line.
 - The cursor arrives with the code of that moment. If it differs from the code of the diagram, the old mark stays until the diagram is rebuilt.
 - Whichever was used last wins. Moving the cursor clears the selection in the diagram, and selecting in the diagram forgets the cursor (`cursor` in `use-diagram.ts`). Highlighting the code never moves the cursor, so the two sides cannot keep notifying each other.
-- Edits from the diagram move the cursor too. The browser version reports it only while the code has the focus, and VS Code only while the diagram tab is not active.
+- Edits from the diagram move the cursor too. The browser version reports it only while the code has the focus, and VS Code never reports it while an edit from the diagram (including undo and redo) is being applied, and always does when the mouse or a key moved it. VS Code may be late in telling which of the two is in use, so that is checked only when nothing else decides (`isMovedInCode`).
 - In the diagram the element gets the `pointed` class. It is not a selection, so Delete and other actions do not apply to it.
 
 ### 6.33 Use case diagrams

@@ -795,6 +795,30 @@ test.describe('長いコード', () => {
     await expectSaved(vscode, content.replace('甲', '新しい'));
   });
 
+  // @verifies SPEC-VSC-019 SPEC-VIEW-025
+  test('ST-VSCODE-40 図が選ばれたと VS Code が伝える前に図で書き換えても、動いたカーソルを数えない', async ({
+    vscode,
+  }) => {
+    const { page } = vscode;
+    await vscode.waitForDiagram();
+    await codeLine(vscode, 'A[甲]').click();
+    await page.keyboard.press('End');
+    await expect(node(vscode, 'B')).toHaveClass(/pointed/);
+    // フォーカスをコードに残したまま図を操作し、知らせが遅れたときと同じ状態にする
+    const press = (target: Locator) => target.dispatchEvent('click');
+    await press(vscode.diagram.locator('.react-flow__edge'));
+    await expect(pointed(vscode)).toHaveCount(0);
+    await press(vscode.diagram.getByRole('button', { name: 'Delete', exact: true }));
+    await expect(vscode.diagram.locator('.react-flow__edge')).toHaveCount(0);
+    await expect(code(vscode)).not.toContainText('-->');
+    // 書き換えで動いたカーソルの知らせが届くのを待つ
+    await page.waitForTimeout(1_000);
+    await expect(pointed(vscode)).toHaveCount(0);
+    // その後に利用者が動かしたカーソルは、数える
+    await page.keyboard.press('Home');
+    await expect(node(vscode, 'A')).toHaveClass(/pointed/);
+  });
+
   // @verifies SPEC-VSC-019 SPEC-VIEW-024 SPEC-VIEW-025
   test('ST-VSCODE-37 コードのカーソルの所の要素を図で強調し、図を操作すると消える', async ({
     vscode,

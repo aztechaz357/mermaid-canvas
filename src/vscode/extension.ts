@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import {
   type HostDocument,
   hostEnd,
+  offsetOf,
   positionOf,
   type ToHost,
 } from '../application/document-link.ts';
@@ -307,6 +308,16 @@ export function activate(context: vscode.ExtensionContext): void {
             if (event.document !== document || event.contentChanges.length === 0) return;
             block?.changed(lineChanges(event.contentChanges));
             host.changed();
+          }),
+          // @trace SPEC-VSC-019
+          vscode.window.onDidChangeTextEditorSelection(({ textEditor, selections }) => {
+            // 図からの書き換えでもカーソルは動く。利用者がコードで動かしたときだけ伝える
+            if (textEditor.document !== document || panel.active) return;
+            if (vscode.window.activeTextEditor !== textEditor) return;
+            const [cursor] = selections;
+            if (!cursor) return;
+            const offset = offsetOf(whole.getText(), cursor.active);
+            host.cursor(block ? block.innerOffset(offset) : offset);
           }),
         ];
         panel.onDidDispose(() => {

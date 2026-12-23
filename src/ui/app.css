@@ -712,6 +712,23 @@ main.embedded > section {
   background: #fff;
 }
 
+/* コードのカーソルがある所の要素。選んだものと同じ色で、選択ではないので点線にする */
+.react-flow__node.pointed {
+  outline: 3px dashed var(--selected);
+  outline-offset: 3px;
+}
+
+.react-flow__edge.pointed .react-flow__edge-path {
+  stroke: var(--selected);
+  stroke-width: 3;
+}
+
+.class-member.pointed .member-hit {
+  fill: #f7d9bf;
+  stroke: var(--selected);
+  stroke-dasharray: 4 3;
+}
+
 .react-flow__node.found {
   outline: 3px solid #f2c230;
   outline-offset: 3px;

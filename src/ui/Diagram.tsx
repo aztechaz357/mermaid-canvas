@@ -32,6 +32,7 @@ import {
 } from 'react';
 import { c4Caption } from '../application/c4-caption.ts';
 import { CLASS_PADDING, classRows } from '../application/class-box.ts';
+import type { Target } from '../application/code-ranges.ts';
 import { entityCells } from '../application/entity-box.ts';
 import { findText } from '../application/find-text.ts';
 import { frameRects, NODE_FILL, NODE_STROKE, paletteColors } from '../application/frame-shape.ts';
@@ -238,12 +239,14 @@ function MemberRow({
   width: number;
   children: ReactNode;
 }) {
-  const { chosen = [], choose, edit } = useContext(LabelEditingContext);
+  const { chosen = [], pointed = [], choose, edit } = useContext(LabelEditingContext);
+  const isIn = (targets: readonly Target[]) =>
+    targets.some((t) => t.kind === 'member' && t.id === member);
   const self = { kind: 'member', id: member } as const;
   return (
     // biome-ignore lint/a11y/useSemanticElements: SVG の中には button を置けない
     <g
-      className={`class-member${chosen.some((t) => t.kind === 'member' && t.id === member) ? ' selected' : ''}`}
+      className={`class-member${isIn(chosen) ? ' selected' : ''}${isIn(pointed) ? ' pointed' : ''}`}
       role="button"
       tabIndex={-1}
       aria-label={text}
@@ -954,6 +957,12 @@ type Props = {
   readonly autoLayout: GraphLayout;
   /** 選んだものか、図が変わった。最後に選んだものが最後に来る */
   readonly onChoose: (targets: readonly LabelTarget[]) => void;
+  /** コードのカーソルが動くたびに、別のものになる。図の側を操作したら `null` */
+  readonly cursor: object | null;
+  /** コードのカーソルがある所の要素 */
+  readonly pointed: readonly Target[];
+  /** 図の何もない所を押した */
+  readonly onLeaveCode: () => void;
   /** ラベルの編集を始めてよければ `true` を返す */
   readonly canEditLabel: (target: LabelTarget) => boolean;
   readonly onEditLabel: (target: LabelTarget, label: string) => void;
@@ -1053,6 +1062,9 @@ function Canvas({
   sizes,
   autoLayout: standardLayout,
   onChoose,
+  cursor,
+  pointed,
+  onLeaveCode,
   canEditLabel,
   onEditLabel,
   onAdd,
@@ -1085,7 +1097,7 @@ function Canvas({
   onPreview,
 }: Props) {
   const say = useSay();
-  const { fitView, getZoom, setCenter } = useReactFlow();
+  const { fitView, getViewport, getZoom, setCenter } = useReactFlow();
   const pane = useRef<HTMLDivElement>(null);
   const [paneWidth, setPaneWidth] = useState(0);
   useLayoutEffect(() => {
@@ -1144,9 +1156,8 @@ function Canvas({
   const [foundAt, setFoundAt] = useState(0);
   // @trace SPEC-VIEW-018 SPEC-VIEW-019 SPEC-VIEW-020
   /** 見つけたものと、その中央。描いていないものは除く */
-  const found = useMemo(() => {
-    if (query === null) return [];
-    const centers = {
+  const centers = useMemo(
+    () => ({
       node: new Map(
         flow.nodes.map(({ id, position, width = 0, height = 0 }) => [
           id,
@@ -1154,12 +1165,16 @@ function Canvas({
         ]),
       ),
       edge: new Map(flow.edges.map(({ id, data }) => [id, data?.anchor])),
-    };
+    }),
+    [flow],
+  );
+  const found = useMemo(() => {
+    if (query === null) return [];
     return findText(graph, query).flatMap((t) => {
       const center = centers[t.kind].get(t.id);
       return center ? [{ ...t, center }] : [];
     });
-  }, [graph, flow, query]);
+  }, [graph, centers, query]);
   // コードを変えて、見つけたものが減ることがある
   const foundIndex = Math.min(foundAt, found.length - 1);
   const goTo = (point: Point | undefined) => {
@@ -1243,18 +1258,62 @@ function Canvas({
     [chosen, graph, members],
   );
   useEffect(() => onChoose(selection), [selection, onChoose]);
+  // @trace SPEC-VIEW-024 SPEC-VIEW-025
+  // コードと図の、後から操作したほうに合わせる
+  useEffect(() => {
+    if (cursor) setChosen((now) => (now.length > 0 ? [] : now));
+  }, [cursor]);
+  /** 図の中で、その要素を描いているもの。属性や操作なら、その箱 */
+  const drawnId = ({ kind, id }: Target) => {
+    if (kind === 'frame') return centers.node.has(captionId(id)) ? captionId(id) : id;
+    if (kind !== 'member') return id;
+    const owns = (list: readonly { readonly id: string }[] = []) => list.some((m) => m.id === id);
+    return graph.nodes.find(
+      (n) => owns(n.classBox?.attributes) || owns(n.classBox?.methods) || owns(n.attributeRows),
+    )?.id;
+  };
+  const shownContents = useRef(contents);
+  // カーソルが動いたときだけ動かす。図を動かして見ている間は、引き戻さない
+  useEffect(() => {
+    // 図の中身が変わったときは、全体を収め直している
+    const isRefitted = shownContents.current !== contents;
+    shownContents.current = contents;
+    const [first] = pointed;
+    if (isRefitted || !first || !pane.current) return;
+    const id = drawnId(first) ?? '';
+    const center = first.kind === 'edge' ? centers.edge.get(id) : centers.node.get(id);
+    if (!center) return;
+    const { x, y, zoom } = getViewport();
+    const at = { x: center.x * zoom + x, y: center.y * zoom + y };
+    const top = toolbar.current?.offsetHeight ?? 0;
+    const { clientWidth, clientHeight } = pane.current;
+    const isShown = at.x >= 0 && at.x <= clientWidth && at.y >= top && at.y <= clientHeight;
+    if (!isShown) void setCenter(center.x, center.y, { zoom });
+  }, [pointed]);
   const shown = useMemo(() => {
     const isSelected = (kind: LabelTarget['kind'], id: string) =>
       selection.some((t) => t.kind === kind && t.id === id);
-    const marks = new Map(
-      found.map(({ kind, id }, i) => [
-        `${kind} ${id}`,
-        { className: i === foundIndex ? 'found found-current' : 'found' },
-      ]),
-    );
+    const classes = new Map<string, string>();
+    const mark = (key: string, name: string) =>
+      classes.set(key, `${classes.get(key) ?? ''} ${name}`.trim());
+    found.forEach(({ kind, id }, i) => {
+      mark(`${kind} ${id}`, i === foundIndex ? 'found found-current' : 'found');
+    });
+    for (const { kind, id } of pointed) {
+      if (kind === 'edge') mark(`edge ${id}`, 'pointed');
+      else if (kind === 'frame') {
+        // 囲みがなく、題だけのものがある
+        const hasBox = flow.nodes.some((n) => n.id === id);
+        mark(`node ${hasBox ? id : captionId(id)}`, 'pointed');
+      } else if (kind !== 'member') mark(`node ${id}`, 'pointed');
+    }
+    const marked = (key: string) => {
+      const className = classes.get(key);
+      return className ? { className } : {};
+    };
     return {
       nodes: flow.nodes.map((node) => {
-        const n = { ...node, ...marks.get(`node ${node.id}`) };
+        const n = { ...node, ...marked(`node ${node.id}`) };
         // `selected` を付けると、枠が前に出て中身を隠してしまう
         if (n.type === 'frame')
           return { ...n, data: { ...n.data, isSelected: isSelected('frame', n.id) } };
@@ -1265,11 +1324,11 @@ function Canvas({
         return isChosen ? { ...n, selected: true } : n;
       }),
       edges: flow.edges.map((edge) => {
-        const e = { ...edge, ...marks.get(`edge ${edge.id}`) };
+        const e = { ...edge, ...marked(`edge ${edge.id}`) };
         return isSelected('edge', e.id) ? { ...e, selected: true } : e;
       }),
     };
-  }, [flow, selection, found, foundIndex]);
+  }, [flow, selection, found, foundIndex, pointed]);
 
   /** 状態遷移図で、開始や終了とつなげる状態を 1 つだけ選んでいれば、その ID。 */
   const [first] = selection;
@@ -1481,6 +1540,7 @@ function Canvas({
       value={{
         ...editing,
         chosen: selection,
+        pointed,
         choose: select,
         edit: startEditing,
         resize: resizeTask,
@@ -1530,7 +1590,10 @@ function Canvas({
         selectionKeyCode={null}
         onNodeClick={(event, node) => select(event, targetOf(node))}
         onEdgeClick={(event, { id }) => select(event, { kind: 'edge', id })}
-        onPaneClick={() => setChosen([])}
+        onPaneClick={() => {
+          setChosen([]);
+          onLeaveCode();
+        }}
         zoomOnDoubleClick={false}
         onNodeDoubleClick={(_event, node) => startEditing(targetOf(node))}
         onEdgeDoubleClick={(_event, { id }) => startEditing({ kind: 'edge', id })}

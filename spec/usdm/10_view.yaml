@@ -159,3 +159,11 @@ requirements:
         text:
           en: Selecting never changes the code, the cursor or the undo history. The highlight follows changes to the code. If something is selected while the code has an error, nothing is highlighted, because the place may have shifted
           ja: 選んでも、本文・カーソル・元に戻す履歴は変えない。本文を変えると、強調も一緒に動く。本文に誤りがある間に選んだものは、場所がずれているかもしれないので強調しない
+      - id: SPEC-VIEW-024
+        text:
+          en: The element at the cursor in the code is marked in the diagram, and its code is highlighted, both in the color of the selection. With several elements on a line, the one at the cursor is used, or else the nearest one. Comments, blank lines and lines without an element mark nothing. If the element is outside the view, the diagram moves to show it without changing the zoom
+          ja: コードのカーソルの所にある要素を図で示し、その記述も強調する。どちらも、選んだものと同じ色にする。1 行にいくつもあれば、カーソルのある所か、いちばん近いものにする。コメント・空行・要素のない行では、何も示さない。要素が画面の外にあれば、大きさは変えずに、見える所まで図を動かす
+      - id: SPEC-VIEW-025
+        text:
+          en: Whichever of the code and the diagram was used last decides the highlight. Moving the cursor or typing in the code deselects in the diagram. Selecting or clicking an empty place in the diagram removes the mark for the cursor. Nothing is marked while the code has an error
+          ja: コードと図の、後から操作したほうに合わせる。コードでカーソルを動かすか打つと、図の選択を外す。図で選ぶか、何もない所を押すと、カーソルの所の印を消す。本文に誤りがある間は、何も示さない

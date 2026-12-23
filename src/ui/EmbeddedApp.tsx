@@ -17,6 +17,7 @@ import { useImages } from './use-images.tsx';
 export type EmbeddedEvents = {
   onText: (source: string) => void;
   onRefused: () => void;
+  onCursor: (base: string, offset: number | null) => void;
 };
 
 type Props = {
@@ -38,7 +39,7 @@ export function EmbeddedApp(props: Props) {
     props;
   const say = useSay();
   const initialSource = useRef(document.getSource()).current;
-  const { stale, notice, setNotice, updateSoon, refuse, remarks, diagram } = useDiagram({
+  const { stale, notice, setNotice, updateSoon, onCursor, refuse, remarks, diagram } = useDiagram({
     parser,
     layoutEngine,
     document,
@@ -56,6 +57,7 @@ export function EmbeddedApp(props: Props) {
   useEffect(() => {
     onReady({
       onText: updateSoon,
+      onCursor,
       onRefused: () =>
         refuse(
           text(
@@ -65,7 +67,7 @@ export function EmbeddedApp(props: Props) {
         ),
     });
     return () => onReady(null);
-  }, [onReady, updateSoon, refuse]);
+  }, [onReady, updateSoon, onCursor, refuse]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

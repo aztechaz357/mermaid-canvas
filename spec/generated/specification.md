@@ -42,8 +42,10 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-VIEW-019** | Every match is highlighted and the number of matches and the current one are shown. Next and Previous bring a match to the center at a readable size and go around at the ends. A message appears if there is no match | [REQ-VIEW-04](requirements-spec.md#view) | Functional | ST 4 | ✅ Implemented |
 | **SPEC-VIEW-020** | Closing the search removes the highlights. Searching never changes the code, the selection or the undo history | [REQ-VIEW-04](requirements-spec.md#view) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VIEW-021** | Selecting a node, arrow, frame, note or class member highlights its code and scrolls to it. If a node is written in several places, the place with its contents or name is used, or else the first one. With several selected, all are highlighted and the last one is scrolled to. Deselecting removes the highlight | [REQ-VIEW-05](requirements-spec.md#view) | Functional | UT 1, ST 3 | ✅ Implemented |
-| **SPEC-VIEW-022** | The highlight in the code has the same color as the selection in the diagram, in both light and dark themes | [REQ-VIEW-05](requirements-spec.md#view) | Functional | UT 1, ST 3 | ✅ Implemented |
+| **SPEC-VIEW-022** | The highlight in the code has the same color as the selection in the diagram, in both light and dark themes | [REQ-VIEW-05](requirements-spec.md#view) | Functional | UT 1, ST 4 | ✅ Implemented |
 | **SPEC-VIEW-023** | Selecting never changes the code, the cursor or the undo history. The highlight follows changes to the code. If something is selected while the code has an error, nothing is highlighted, because the place may have shifted | [REQ-VIEW-05](requirements-spec.md#view) | Functional | ST 3 | ✅ Implemented |
+| **SPEC-VIEW-024** | The element at the cursor in the code is marked in the diagram, and its code is highlighted, both in the color of the selection. With several elements on a line, the one at the cursor is used, or else the nearest one. Comments, blank lines and lines without an element mark nothing. If the element is outside the view, the diagram moves to show it without changing the zoom | [REQ-VIEW-05](requirements-spec.md#view) | Functional | UT 1, ST 4 | ✅ Implemented |
+| **SPEC-VIEW-025** | Whichever of the code and the diagram was used last decides the highlight. Moving the cursor or typing in the code deselects in the diagram. Selecting or clicking an empty place in the diagram removes the mark for the cursor. Nothing is marked while the code has an error | [REQ-VIEW-05](requirements-spec.md#view) | Functional | ST 3 | ✅ Implemented |
 
 ## EDIT — Editing from the diagram
 
@@ -129,6 +131,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-VSC-016** | The same block is followed when lines are added before it. If the block is gone, nothing is rewritten and the reason is shown | [REQ-VSC-04](requirements-spec.md#vsc) | Functional | UT 2, ST 2 | ✅ Implemented |
 | **SPEC-VSC-017** | Undo and save use those of the Markdown document | [REQ-VSC-04](requirements-spec.md#vsc) | Functional | UT 1, ST 2 | ✅ Implemented |
 | **SPEC-VSC-018** | Selecting in the diagram highlights the code in the VS Code editor. In Markdown only the selected block is highlighted. The highlight disappears when the diagram is closed or rebuilt | [REQ-VSC-05](requirements-spec.md#vsc) | Functional | ST 2 | ✅ Implemented |
+| **SPEC-VSC-019** | Moving the cursor in the VS Code editor marks the element in the diagram. In Markdown this happens only while the cursor is inside the open block. Edits made from the diagram do not count as moving the cursor | [REQ-VSC-05](requirements-spec.md#vsc) | Functional | ST 2 | ✅ Implemented |
 
 ## STATE — State diagrams
 

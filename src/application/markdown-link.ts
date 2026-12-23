@@ -3,6 +3,7 @@ import type { HostDocument } from './document-link.ts';
 import {
   blockAt,
   blockText,
+  innerOffset,
   type LineChange,
   outerEdits,
   outerRanges,
@@ -56,6 +57,11 @@ export function blockDocument(outer: HostDocument, line: number, warn: (reason: 
   };
   return {
     document,
+    /** Markdown の本文での位置を、図にしているブロックの中の位置にする。中でなければ `null` */
+    innerOffset(offset: number): number | null {
+      const block = current();
+      return block && innerOffset(outer.getText(), block, offset);
+    },
     /** 本文が変わったら、変化を後ろのものから順に渡す */
     changed(changes: readonly LineChange[]) {
       open = trackLine(open, changes);

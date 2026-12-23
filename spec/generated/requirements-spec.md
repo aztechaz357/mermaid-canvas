@@ -13,13 +13,13 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
-| [VIEW Showing the diagram](#view) | 5 | 23 | Implemented |
+| [VIEW Showing the diagram](#view) | 5 | 25 | Implemented |
 | [EDIT Editing from the diagram](#edit) | 2 | 13 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 8 | Implemented |
-| [VSC VS Code extension](#vsc) | 5 | 18 | Implemented |
+| [VSC VS Code extension](#vsc) | 5 | 19 | Implemented |
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 14 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 11 | Implemented |
@@ -103,6 +103,8 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Specification | SPEC-VIEW-021 | Selecting a node, arrow, frame, note or class member highlights its code and scrolls to it. If a node is written in several places, the place with its contents or name is used, or else the first one. With several selected, all are highlighted and the last one is scrolled to. Deselecting removes the highlight |  |
 | Specification | SPEC-VIEW-022 | The highlight in the code has the same color as the selection in the diagram, in both light and dark themes |  |
 | Specification | SPEC-VIEW-023 | Selecting never changes the code, the cursor or the undo history. The highlight follows changes to the code. If something is selected while the code has an error, nothing is highlighted, because the place may have shifted |  |
+| Specification | SPEC-VIEW-024 | The element at the cursor in the code is marked in the diagram, and its code is highlighted, both in the color of the selection. With several elements on a line, the one at the cursor is used, or else the nearest one. Comments, blank lines and lines without an element mark nothing. If the element is outside the view, the diagram moves to show it without changing the zoom |  |
+| Specification | SPEC-VIEW-025 | Whichever of the code and the diagram was used last decides the highlight. Moving the cursor or typing in the code deselects in the diagram. Selecting or clicking an empty place in the diagram removes the mark for the cursor. Nothing is marked while the code has an error |  |
 
 <a id="edit"></a>
 
@@ -303,6 +305,7 @@ Edit from both the code and the diagram inside VS Code.
 | **Requirement** | **REQ-VSC-05** | **In VS Code too, the code of what is selected in the diagram can be found at once** | ✅ Implemented |
 | Reason |  | The code and the diagram are side by side, but it is hard to see which line is which element |  |
 | Specification | SPEC-VSC-018 | Selecting in the diagram highlights the code in the VS Code editor. In Markdown only the selected block is highlighted. The highlight disappears when the diagram is closed or rebuilt |  |
+| Specification | SPEC-VSC-019 | Moving the cursor in the VS Code editor marks the element in the diagram. In Markdown this happens only while the cursor is inside the open block. Edits made from the diagram do not count as moving the cursor |  |
 
 <a id="state"></a>
 

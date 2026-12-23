@@ -111,6 +111,15 @@ export function outerRanges(text: string, block: MermaidBlock, ranges: readonly 
   return ranges.map(({ start, end }) => ({ start: outerOf(start), end: outerOf(end) }));
 }
 
+// @trace SPEC-VSC-019
+/** Markdown の本文での位置を、ブロックの中の本文での位置にする。中の行でなければ `null`。 */
+export function innerOffset(text: string, block: MermaidBlock, offset: number): number | null {
+  const row = rowsOf(text, block).rows.find(
+    (r) => r.outer <= offset && offset <= r.outer + r.strip + r.text.length,
+  );
+  return row ? row.inner + Math.max(0, offset - row.outer - row.strip) : null;
+}
+
 // @trace SPEC-VSC-015 SPEC-VSC-017
 /** ブロックの中の本文への書き換えを、Markdown の本文への書き換えにする。足す行には字下げを付ける。 */
 export function outerEdits(

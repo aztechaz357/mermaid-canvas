@@ -51,15 +51,19 @@ type Props = {
   readonly problems: readonly Problem[];
   /** 日本語入力の変換中は呼ばない */
   readonly onChange: (source: string) => void;
+  /** 利用者がカーソルを動かしたか、文字を打った */
+  readonly onCursor: (source: string, offset: number) => void;
 };
 
 // @trace SPEC-VIEW-021 SPEC-VIEW-023 SPEC-VIEW-005 SPEC-VIEW-012 SPEC-HIST-001
-export function CodeEditor({ ref, initialSource, problems, onChange }: Props) {
+export function CodeEditor({ ref, initialSource, problems, onChange, onCursor }: Props) {
   const parent = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const say = useSay();
   const notify = useRef(onChange);
   notify.current = onChange;
+  const notifyCursor = useRef(onCursor);
+  notifyCursor.current = onCursor;
   const firstSource = useRef(initialSource);
 
   const createState = useRef((doc: string) =>
@@ -77,11 +81,19 @@ export function CodeEditor({ ref, initialSource, problems, onChange }: Props) {
           if (update.docChanged && !update.view.composing) {
             notify.current(update.state.doc.toString());
           }
+          // 図からの書き換えでもカーソルは動くが、そのときフォーカスは図にある
+          const isMoved = update.selectionSet || update.docChanged;
+          if (isMoved && update.view.hasFocus && !update.view.composing)
+            notifyCursor.current(update.state.doc.toString(), update.state.selection.main.head);
         }),
         EditorView.domEventHandlers({
           // 変換の確定が本文に入ってから知らせる
           compositionend: (_event, v) => {
-            setTimeout(() => notify.current(v.state.doc.toString()));
+            setTimeout(() => {
+              const source = v.state.doc.toString();
+              notify.current(source);
+              notifyCursor.current(source, v.state.selection.main.head);
+            });
           },
         }),
       ],

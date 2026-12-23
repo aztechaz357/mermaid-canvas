@@ -97,6 +97,25 @@ describe('UT-MDLINK 図の画面を、Markdown の 1 つのブロックにつな
     expect(log.lit.at(-1)).toEqual([]);
   });
 
+  // @verifies SPEC-VSC-019
+  it('カーソルが選んだブロックの中にあるときだけ、中の位置にする', () => {
+    const text = SOURCE + md('- 流れ', '  ```mermaid', '  graph LR', '    X[甲]', '  ```');
+    const { log, document } = outer(text);
+    const block = blockDocument(document, 11, () => {});
+    const inner = block.document.getText();
+    const x = text.lastIndexOf('X[甲]');
+    expect(block.innerOffset(x + 2)).toBe(inner.indexOf('X[甲]') + 2);
+    // 外した字下げの中なら、行の先頭
+    expect(block.innerOffset(text.lastIndexOf('  graph LR') + 1)).toBe(0);
+    // ほかのブロック、ブロックの始まりと終わりの行、外の文章
+    expect(block.innerOffset(text.indexOf('A'))).toBeNull();
+    expect(block.innerOffset(text.lastIndexOf('```mermaid') + 3)).toBeNull();
+    expect(block.innerOffset(text.lastIndexOf('```') + 1)).toBeNull();
+    expect(block.innerOffset(0)).toBeNull();
+    log.text = '';
+    expect(block.innerOffset(0)).toBeNull();
+  });
+
   it('別のブロックに切り替えられる', () => {
     const { log, document } = outer(SOURCE);
     const block = blockDocument(document, 1, (reason) => log.warned.push(reason));

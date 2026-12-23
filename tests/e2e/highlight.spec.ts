@@ -24,6 +24,8 @@ test.beforeEach(async ({ page }) => {
 test('ST-HIGHLIGHT-01 ノード・矢印・枠を選ぶと、コードのその所まで動いて同じ色で強調する', async ({
   page,
 }) => {
+  // 書いた後のカーソルの所の強調を、先に消しておく
+  await page.locator('.react-flow__pane').click({ position: { x: 5, y: 400 } });
   await expect(marks(page)).toHaveCount(0);
   // カーソルは最後の行にあるので、はじめの行は見えていない
   await node(page, 'B').click();
@@ -77,24 +79,27 @@ test('ST-HIGHLIGHT-03 コードを変えると強調も動き、消えたもの�
   await write(page, 'flowchart TD\n  A[甲] --> B[乙]');
   await node(page, 'B').click();
   await expect(marks(page)).toHaveText(['B[乙]']);
-  await editor(page).press('ControlOrMeta+Home');
-  await page.keyboard.insertText('%% 前に足す\n');
-  await expect(marks(page)).toHaveText(['B[乙]']);
   // 名前を図から変えても、同じノードに付いている
   await node(page, 'B').dblclick();
   await page.keyboard.insertText('新しい名前');
   await page.keyboard.press('Enter');
   await expect(marks(page)).toHaveText(['B[新しい名前]']);
-  // 書きかけで誤りがある間に選び直しても、ずれた所は強調しない
+  // 書きかけで誤りがある間に選んでも、ずれた所は強調しない
+  await page.waitForTimeout(600);
   await editor(page).press('ControlOrMeta+Home');
   await page.keyboard.insertText('[[[\n');
   await expect(page.locator('section[data-stale="true"]')).toBeVisible();
-  await expect(marks(page)).toHaveText(['B[新しい名前]']);
   await node(page, 'A').click();
+  await expect(node(page, 'A').locator('.shape')).toHaveClass(/selected/);
   await expect(marks(page)).toHaveCount(0);
-  await write(page, 'flowchart TD\n  X --> A[甲]');
+  // 誤りがなくなると付き、本文が前にずれても同じ所に付いている
+  await page.keyboard.press('ControlOrMeta+z');
   await expect(marks(page)).toHaveText(['A[甲]']);
-  await write(page, 'flowchart TD\n  X --> Y');
-  await expect(node(page, 'Y')).toBeVisible();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(node(page, 'B')).toContainText('乙');
+  await expect(marks(page)).toHaveText(['A[甲]']);
+  // 選んだものが消えると、強調も消える
+  await page.keyboard.press('Delete');
+  await expect(node(page, 'A')).toHaveCount(0);
   await expect(marks(page)).toHaveCount(0);
 });

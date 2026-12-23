@@ -47,6 +47,13 @@ async function expectSaved(vscode: Workbench, content: string) {
   }).toPass({ timeout: 10_000 });
 }
 
+/** コードのカーソルの所にあるとして、図で強調しているもの */
+const pointed = ({ diagram }: Workbench) => diagram.locator('.pointed');
+
+/** `text` のあるコードの行 */
+const codeLine = ({ page }: Workbench, text: string) =>
+  page.locator('.monaco-editor .view-line', { hasText: text }).first();
+
 /** コードの側で強調している所の、行の文字。`alpha` は、テーマごとの色の濃さ */
 const highlighted = ({ page }: Workbench, alpha = 0.4) =>
   page.evaluate((color) => {
@@ -727,7 +734,8 @@ test.describe('Markdown の中の mermaid', () => {
     await node(vscode, 'Q').click();
     await expect.poll(() => highlighted(vscode)).toEqual(['P[一] --> Q[二]']);
     // ほかのファイルで隠れたコードをもう一度出しても、強調が付いている
-    await code(vscode).click();
+    await codeLine(vscode, 'P[一]').click();
+    await expect.poll(() => highlighted(vscode)).toEqual(['P[一] --> Q[二]']);
     await vscode.page.keyboard.press('Control+N');
     await expect(vscode.page.locator('.tab', { hasText: 'Untitled-1' })).toBeVisible();
     await expect.poll(() => highlighted(vscode)).toEqual([]);
@@ -738,6 +746,22 @@ test.describe('Markdown の中の mermaid', () => {
     await expect.poll(() => highlighted(vscode)).toEqual([]);
     await node(vscode, 'A').click();
     await expect.poll(() => highlighted(vscode)).toEqual(['A[甲] --> B[乙]']);
+  });
+
+  // @verifies SPEC-VSC-019
+  test('ST-VSCODE-38 Markdown では、開いているブロックの中にカーソルがあるときだけ、図で強調する', async ({
+    vscode,
+  }) => {
+    await waitForLenses(vscode);
+    await lens(vscode).nth(1).click();
+    await expect(node(vscode, 'P')).toBeVisible();
+    await codeLine(vscode, 'P[一]').click();
+    await expect(pointed(vscode)).toHaveCount(1);
+    await expect.poll(() => highlighted(vscode)).toEqual(['P[一] --> Q[二]']);
+    // ほかのブロックでは、図にも、コードにも付けない
+    await codeLine(vscode, 'A[甲]').click();
+    await expect(pointed(vscode)).toHaveCount(0);
+    await expect.poll(() => highlighted(vscode)).toEqual([]);
   });
 });
 
@@ -768,6 +792,39 @@ test.describe('長いコード', () => {
     await expect.poll(() => highlighted(vscode)).toEqual(['A[新しい] --> B']);
     await vscode.diagram.locator('.react-flow__pane').click({ position: { x: 5, y: 300 } });
     await expect.poll(() => highlighted(vscode)).toEqual([]);
+    await expectSaved(vscode, content.replace('甲', '新しい'));
+  });
+
+  // @verifies SPEC-VSC-019 SPEC-VIEW-024 SPEC-VIEW-025
+  test('ST-VSCODE-37 コードのカーソルの所の要素を図で強調し、図を操作すると消える', async ({
+    vscode,
+  }) => {
+    const { page } = vscode;
+    await vscode.waitForDiagram();
+    await codeLine(vscode, 'A[甲]').click();
+    await page.keyboard.press('Home');
+    await expect(node(vscode, 'A')).toHaveClass(/pointed/);
+    await expect(node(vscode, 'A')).toHaveCSS('outline-color', 'rgb(224, 122, 31)');
+    await expect.poll(() => highlighted(vscode)).toEqual(['A[甲] --> B']);
+    await page.keyboard.press('End');
+    await expect(node(vscode, 'B')).toHaveClass(/pointed/);
+    await expect(pointed(vscode)).toHaveCount(1);
+    // 打っている間も付いている
+    await page.keyboard.insertText('2');
+    await expect(node(vscode, 'B2')).toHaveClass(/pointed/);
+    await page.keyboard.press('Backspace');
+    await expect(node(vscode, 'B2')).toHaveCount(0);
+    await expect(node(vscode, 'B')).toHaveClass(/pointed/);
+    await page.keyboard.press('ArrowDown');
+    await expect(pointed(vscode)).toHaveCount(0);
+    await expect.poll(() => highlighted(vscode)).toEqual([]);
+    await page.keyboard.press('ArrowUp');
+    await expect(pointed(vscode)).toHaveCount(1);
+    // 図で選んで書き換えても、カーソルの所の強調に戻らない
+    await rename(vscode, 'A', '新しい');
+    await expect.poll(() => highlighted(vscode)).toEqual(['A[新しい] --> B']);
+    await expect(pointed(vscode)).toHaveCount(0);
+    await expect(node(vscode, 'A').locator('.shape')).toHaveClass(/selected/);
     await expectSaved(vscode, content.replace('甲', '新しい'));
   });
 });

@@ -1,4 +1,5 @@
 import { createContext, type MouseEvent } from 'react';
+import type { Target } from '../application/code-ranges.ts';
 
 /**
  * 図の中で選び、文字を編集する相手。`frame` は、枠か、シーケンス図の区切り。
@@ -31,6 +32,8 @@ type LabelEditing = {
   readonly cancel: () => void;
   /** 選んでいるもの */
   readonly chosen?: readonly LabelTarget[];
+  /** コードのカーソルがある所の要素 */
+  readonly pointed?: readonly Target[];
   readonly choose?: (event: MouseEvent, target: LabelTarget) => void;
   /** 文字の編集を始める */
   readonly edit?: (target: LabelTarget) => void;

@@ -15,7 +15,7 @@
 |---|---|---|
 | 実装済みの仕様 → テスト | 204 | 204 |
 | 実装済みの仕様 → 実装（制約を除く） | 197 | 197 |
-| テスト → 仕様 | 347 | 347 |
+| テスト → 仕様 | 348 | 348 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -48,7 +48,7 @@
 | [REQ-VIEW-05](requirements-spec.ja.md#view) | <a id="spec-view-022"></a>**SPEC-VIEW-022** コードの強調は、図の選択と同じ色にする。明るいテーマでも暗いテーマでも同じ | [codeRanges](../../src/application/code-ranges.ts)<br>[codeHighlighter](../../src/vscode/highlight.ts) | [ST-CURSOR-01](../../tests/e2e/cursor.spec.ts)<br>[ST-HIGHLIGHT-01](../../tests/e2e/highlight.spec.ts)<br>[ST-VSCODE-34](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-36](../../tests/vscode/extension.spec.ts)<br>[UT-CODERANGE](../../src/adapters/code-ranges.test.ts) | ✅ |
 | [REQ-VIEW-05](requirements-spec.ja.md#view) | <a id="spec-view-023"></a>**SPEC-VIEW-023** 選んでも、本文・カーソル・元に戻す履歴は変えない。本文を変えると、強調も一緒に動く。本文に誤りがある間に選んだものは、場所がずれているかもしれないので強調しない | [rangesFor](../../src/application/source-document.ts)<br>[CodeEditor](../../src/ui/CodeEditor.tsx)<br>[](../../src/ui/use-diagram.ts) | [ST-HIGHLIGHT-02](../../tests/e2e/highlight.spec.ts)<br>[ST-HIGHLIGHT-03](../../tests/e2e/highlight.spec.ts)<br>[ST-VSCODE-34](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VIEW-05](requirements-spec.ja.md#view) | <a id="spec-view-024"></a>**SPEC-VIEW-024** コードのカーソルの所にある要素を図で示し、その記述も強調する。どちらも、選んだものと同じ色にする。1 行にいくつもあれば、カーソルのある所か、いちばん近いものにする。コメント・空行・要素のない行では、何も示さない。要素が画面の外にあれば、大きさは変えずに、見える所まで図を動かす | [targetsAt](../../src/application/code-target.ts)<br>[](../../src/ui/Diagram.tsx)<br>[](../../src/ui/use-diagram.ts) | [ST-CURSOR-01](../../tests/e2e/cursor.spec.ts)<br>[ST-CURSOR-03](../../tests/e2e/cursor.spec.ts)<br>[ST-CURSOR-04](../../tests/e2e/cursor.spec.ts)<br>[ST-VSCODE-37](../../tests/vscode/extension.spec.ts)<br>[UT-CODETARGET](../../src/adapters/code-target.test.ts) | ✅ |
-| [REQ-VIEW-05](requirements-spec.ja.md#view) | <a id="spec-view-025"></a>**SPEC-VIEW-025** コードと図の、後から操作したほうに合わせる。コードでカーソルを動かすか打つと、図の選択を外す。図で選ぶか、何もない所を押すと、カーソルの所の印を消す。本文に誤りがある間は、何も示さない | [](../../src/ui/Diagram.tsx)<br>[](../../src/ui/use-diagram.ts) | [ST-CURSOR-02](../../tests/e2e/cursor.spec.ts)<br>[ST-CURSOR-03](../../tests/e2e/cursor.spec.ts)<br>[ST-VSCODE-37](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-VIEW-05](requirements-spec.ja.md#view) | <a id="spec-view-025"></a>**SPEC-VIEW-025** コードと図の、後から操作したほうに合わせる。コードでカーソルを動かすか打つと、図の選択を外す。図で選ぶか、何もない所を押すと、カーソルの所の印を消す。本文に誤りがある間は、何も示さない | [](../../src/ui/Diagram.tsx)<br>[](../../src/ui/use-diagram.ts) | [ST-CURSOR-02](../../tests/e2e/cursor.spec.ts)<br>[ST-CURSOR-03](../../tests/e2e/cursor.spec.ts)<br>[ST-VSCODE-37](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-40](../../tests/vscode/extension.spec.ts) | ✅ |
 
 ### EDIT — 図からの編集
 
@@ -134,7 +134,7 @@
 | [REQ-VSC-04](requirements-spec.ja.md#vsc) | <a id="spec-vsc-016"></a>**SPEC-VSC-016** 前に行が増えても、同じブロックを追いかける。ブロックが消えたら、書き換えずに理由を出す | [trackLine](../../src/application/markdown-block.ts)<br>[blockDocument](../../src/application/markdown-link.ts) | [ST-VSCODE-25](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-26](../../tests/vscode/extension.spec.ts)<br>[UT-MDLINK](../../src/application/markdown-link.test.ts)<br>[UT-MDTRACK](../../src/application/markdown-block.test.ts) | ✅ |
 | [REQ-VSC-04](requirements-spec.ja.md#vsc) | <a id="spec-vsc-017"></a>**SPEC-VSC-017** 元に戻す・保存は、Markdown の文書のものを使う | [outerEdits](../../src/application/markdown-block.ts)<br>[blockDocument](../../src/application/markdown-link.ts) | [ST-VSCODE-24](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-25](../../tests/vscode/extension.spec.ts)<br>[UT-MDLINK](../../src/application/markdown-link.test.ts) | ✅ |
 | [REQ-VSC-05](requirements-spec.ja.md#vsc) | <a id="spec-vsc-018"></a>**SPEC-VSC-018** 図で選ぶと、VS Code のエディタでコードを強調する。Markdown では、選んだブロックの中だけに付ける。図を閉じるか、開き直すと消す | [outerRanges](../../src/application/markdown-block.ts)<br>[rangesFor](../../src/application/source-document.ts)<br>[codeHighlighter](../../src/vscode/highlight.ts) | [ST-VSCODE-34](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-35](../../tests/vscode/extension.spec.ts) | ✅ |
-| [REQ-VSC-05](requirements-spec.ja.md#vsc) | <a id="spec-vsc-019"></a>**SPEC-VSC-019** VS Code のエディタでカーソルを動かすと、その所の要素を図で示す。Markdown では、開いているブロックの中にカーソルがあるときだけにする。図からの書き換えで動いたカーソルは、数えない | [offsetOf](../../src/application/document-link.ts)<br>[innerOffset](../../src/application/markdown-block.ts)<br>[](../../src/vscode/extension.ts) | [ST-VSCODE-37](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-38](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-VSC-05](requirements-spec.ja.md#vsc) | <a id="spec-vsc-019"></a>**SPEC-VSC-019** VS Code のエディタでカーソルを動かすと、その所の要素を図で示す。Markdown では、開いているブロックの中にカーソルがあるときだけにする。図からの書き換えで動いたカーソルは、数えない | [isMovedInCode](../../src/application/document-link.ts)<br>[offsetOf](../../src/application/document-link.ts)<br>[innerOffset](../../src/application/markdown-block.ts)<br>[](../../src/vscode/extension.ts) | [ST-VSCODE-37](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-38](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-40](../../tests/vscode/extension.spec.ts) | ✅ |
 
 ### STATE — 状態遷移図
 
@@ -364,7 +364,7 @@
 | [SPEC-VIEW-022](#spec-view-022) |  | ●1 |  |  | ●1 |  | ○1 |  | ○4 |  |
 | [SPEC-VIEW-023](#spec-view-023) |  | ●1 |  | ●2 |  |  |  |  | ○3 |  |
 | [SPEC-VIEW-024](#spec-view-024) |  | ●1 |  | ●2 |  |  | ○1 |  | ○4 |  |
-| [SPEC-VIEW-025](#spec-view-025) |  |  |  | ●2 |  |  |  |  | ○3 |  |
+| [SPEC-VIEW-025](#spec-view-025) |  |  |  | ●2 |  |  |  |  | ○4 |  |
 | [SPEC-EDIT-001](#spec-edit-001) | ●2 |  |  | ●1 |  |  |  | ○1 | ○2 |  |
 | [SPEC-EDIT-002](#spec-edit-002) |  |  |  | ●1 |  |  |  |  | ○4 |  |
 | [SPEC-EDIT-003](#spec-edit-003) |  |  |  | ●1 |  |  |  |  | ○1 |  |
@@ -420,7 +420,7 @@
 | [SPEC-VSC-016](#spec-vsc-016) |  | ●2 |  |  |  |  | ○2 |  | ○2 |  |
 | [SPEC-VSC-017](#spec-vsc-017) |  | ●2 |  |  |  |  | ○1 |  | ○2 |  |
 | [SPEC-VSC-018](#spec-vsc-018) |  | ●2 |  |  | ●1 |  |  |  | ○2 |  |
-| [SPEC-VSC-019](#spec-vsc-019) |  | ●2 |  |  | ●1 |  |  |  | ○2 |  |
+| [SPEC-VSC-019](#spec-vsc-019) |  | ●3 |  |  | ●1 |  |  |  | ○3 |  |
 | [SPEC-STATE-001](#spec-state-001) |  |  | ●1 |  |  |  |  | ○1 | ○2 |  |
 | [SPEC-STATE-002](#spec-state-002) |  |  | ●1 | ●1 |  |  |  | ○1 | ○2 |  |
 | [SPEC-STATE-003](#spec-state-003) | ●2 |  |  | ●1 |  |  |  | ○1 | ○3 |  |

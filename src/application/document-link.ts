@@ -136,6 +136,21 @@ export function positionOf(text: string, offset: number) {
 }
 
 // @trace SPEC-VSC-019
+/**
+ * コードのカーソルが動いたとき、利用者がコードで動かしたものか。
+ * コードと図のどちらが使われているか（`inCode`）は遅れて伝わるので、ほかで決まらないときだけ見る。
+ */
+export function isMovedInCode(move: {
+  /** マウスかキーで動いた */
+  readonly byHand: boolean;
+  readonly inCode: boolean;
+  /** 図からの書き換えの途中 */
+  readonly isWriting: boolean;
+}): boolean {
+  return !move.isWriting && (move.byHand || move.inCode);
+}
+
+// @trace SPEC-VSC-019
 /** `positionOf` の逆。 */
 export function offsetOf(
   text: string,

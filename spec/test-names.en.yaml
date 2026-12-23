@@ -786,6 +786,8 @@ Markdown では、選んだブロックの中だけを強調する: Highlights o
 コードと図の、後から操作したほうに合わせる: Follows whichever of the code and the diagram was used last
 打っている間も同じ要素を指し、誤りがある間と図からの書き換えの後は消す: Keeps the mark while typing and removes it during an error and after an edit from the diagram
 画面の外の要素なら見える所まで動かし、見えていれば動かさない: Moves the diagram to an element outside the view and does not move it otherwise
+"コードのカーソルを利用者が動かしたかを見分ける: …": "Tells whether the user moved the cursor in the code: …"
+図が選ばれたと VS Code が伝える前に図で書き換えても、動いたカーソルを数えない: Ignores the cursor moved by a diagram edit even before VS Code reports the diagram as active
 コードのカーソルの所の要素を図で強調し、図を操作すると消える: Marks the element at the cursor in the diagram until the diagram is used
 Markdown では、開いているブロックの中にカーソルがあるときだけ、図で強調する: In Markdown, marks the diagram only while the cursor is inside the open block
 ユースケース図を読む: Read a use case diagram

@@ -15,7 +15,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 |---|---|---|
 | Implemented specifications → tests | 204 | 204 |
 | Implemented specifications → code (constraints excluded) | 197 | 197 |
-| Tests → specifications | 347 | 347 |
+| Tests → specifications | 348 | 348 |
 | Planned specifications | 0 | — |
 
 ## 2. Requirement → specification → code → test
@@ -48,7 +48,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-VIEW-05](requirements-spec.md#view) | <a id="spec-view-022"></a>**SPEC-VIEW-022** The highlight in the code has the same color as the selection in the diagram, in both light and dark themes | [codeRanges](../../src/application/code-ranges.ts)<br>[codeHighlighter](../../src/vscode/highlight.ts) | [ST-CURSOR-01](../../tests/e2e/cursor.spec.ts)<br>[ST-HIGHLIGHT-01](../../tests/e2e/highlight.spec.ts)<br>[ST-VSCODE-34](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-36](../../tests/vscode/extension.spec.ts)<br>[UT-CODERANGE](../../src/adapters/code-ranges.test.ts) | ✅ |
 | [REQ-VIEW-05](requirements-spec.md#view) | <a id="spec-view-023"></a>**SPEC-VIEW-023** Selecting never changes the code, the cursor or the undo history. The highlight follows changes to the code. If something is selected while the code has an error, nothing is highlighted, because the place may have shifted | [rangesFor](../../src/application/source-document.ts)<br>[CodeEditor](../../src/ui/CodeEditor.tsx)<br>[](../../src/ui/use-diagram.ts) | [ST-HIGHLIGHT-02](../../tests/e2e/highlight.spec.ts)<br>[ST-HIGHLIGHT-03](../../tests/e2e/highlight.spec.ts)<br>[ST-VSCODE-34](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VIEW-05](requirements-spec.md#view) | <a id="spec-view-024"></a>**SPEC-VIEW-024** The element at the cursor in the code is marked in the diagram, and its code is highlighted, both in the color of the selection. With several elements on a line, the one at the cursor is used, or else the nearest one. Comments, blank lines and lines without an element mark nothing. If the element is outside the view, the diagram moves to show it without changing the zoom | [targetsAt](../../src/application/code-target.ts)<br>[](../../src/ui/Diagram.tsx)<br>[](../../src/ui/use-diagram.ts) | [ST-CURSOR-01](../../tests/e2e/cursor.spec.ts)<br>[ST-CURSOR-03](../../tests/e2e/cursor.spec.ts)<br>[ST-CURSOR-04](../../tests/e2e/cursor.spec.ts)<br>[ST-VSCODE-37](../../tests/vscode/extension.spec.ts)<br>[UT-CODETARGET](../../src/adapters/code-target.test.ts) | ✅ |
-| [REQ-VIEW-05](requirements-spec.md#view) | <a id="spec-view-025"></a>**SPEC-VIEW-025** Whichever of the code and the diagram was used last decides the highlight. Moving the cursor or typing in the code deselects in the diagram. Selecting or clicking an empty place in the diagram removes the mark for the cursor. Nothing is marked while the code has an error | [](../../src/ui/Diagram.tsx)<br>[](../../src/ui/use-diagram.ts) | [ST-CURSOR-02](../../tests/e2e/cursor.spec.ts)<br>[ST-CURSOR-03](../../tests/e2e/cursor.spec.ts)<br>[ST-VSCODE-37](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-VIEW-05](requirements-spec.md#view) | <a id="spec-view-025"></a>**SPEC-VIEW-025** Whichever of the code and the diagram was used last decides the highlight. Moving the cursor or typing in the code deselects in the diagram. Selecting or clicking an empty place in the diagram removes the mark for the cursor. Nothing is marked while the code has an error | [](../../src/ui/Diagram.tsx)<br>[](../../src/ui/use-diagram.ts) | [ST-CURSOR-02](../../tests/e2e/cursor.spec.ts)<br>[ST-CURSOR-03](../../tests/e2e/cursor.spec.ts)<br>[ST-VSCODE-37](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-40](../../tests/vscode/extension.spec.ts) | ✅ |
 
 ### EDIT — Editing from the diagram
 
@@ -134,7 +134,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-VSC-04](requirements-spec.md#vsc) | <a id="spec-vsc-016"></a>**SPEC-VSC-016** The same block is followed when lines are added before it. If the block is gone, nothing is rewritten and the reason is shown | [trackLine](../../src/application/markdown-block.ts)<br>[blockDocument](../../src/application/markdown-link.ts) | [ST-VSCODE-25](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-26](../../tests/vscode/extension.spec.ts)<br>[UT-MDLINK](../../src/application/markdown-link.test.ts)<br>[UT-MDTRACK](../../src/application/markdown-block.test.ts) | ✅ |
 | [REQ-VSC-04](requirements-spec.md#vsc) | <a id="spec-vsc-017"></a>**SPEC-VSC-017** Undo and save use those of the Markdown document | [outerEdits](../../src/application/markdown-block.ts)<br>[blockDocument](../../src/application/markdown-link.ts) | [ST-VSCODE-24](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-25](../../tests/vscode/extension.spec.ts)<br>[UT-MDLINK](../../src/application/markdown-link.test.ts) | ✅ |
 | [REQ-VSC-05](requirements-spec.md#vsc) | <a id="spec-vsc-018"></a>**SPEC-VSC-018** Selecting in the diagram highlights the code in the VS Code editor. In Markdown only the selected block is highlighted. The highlight disappears when the diagram is closed or rebuilt | [outerRanges](../../src/application/markdown-block.ts)<br>[rangesFor](../../src/application/source-document.ts)<br>[codeHighlighter](../../src/vscode/highlight.ts) | [ST-VSCODE-34](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-35](../../tests/vscode/extension.spec.ts) | ✅ |
-| [REQ-VSC-05](requirements-spec.md#vsc) | <a id="spec-vsc-019"></a>**SPEC-VSC-019** Moving the cursor in the VS Code editor marks the element in the diagram. In Markdown this happens only while the cursor is inside the open block. Edits made from the diagram do not count as moving the cursor | [offsetOf](../../src/application/document-link.ts)<br>[innerOffset](../../src/application/markdown-block.ts)<br>[](../../src/vscode/extension.ts) | [ST-VSCODE-37](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-38](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-VSC-05](requirements-spec.md#vsc) | <a id="spec-vsc-019"></a>**SPEC-VSC-019** Moving the cursor in the VS Code editor marks the element in the diagram. In Markdown this happens only while the cursor is inside the open block. Edits made from the diagram do not count as moving the cursor | [isMovedInCode](../../src/application/document-link.ts)<br>[offsetOf](../../src/application/document-link.ts)<br>[innerOffset](../../src/application/markdown-block.ts)<br>[](../../src/vscode/extension.ts) | [ST-VSCODE-37](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-38](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-40](../../tests/vscode/extension.spec.ts) | ✅ |
 
 ### STATE — State diagrams
 
@@ -364,7 +364,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-VIEW-022](#spec-view-022) |  | ●1 |  |  | ●1 |  | ○1 |  | ○4 |  |
 | [SPEC-VIEW-023](#spec-view-023) |  | ●1 |  | ●2 |  |  |  |  | ○3 |  |
 | [SPEC-VIEW-024](#spec-view-024) |  | ●1 |  | ●2 |  |  | ○1 |  | ○4 |  |
-| [SPEC-VIEW-025](#spec-view-025) |  |  |  | ●2 |  |  |  |  | ○3 |  |
+| [SPEC-VIEW-025](#spec-view-025) |  |  |  | ●2 |  |  |  |  | ○4 |  |
 | [SPEC-EDIT-001](#spec-edit-001) | ●2 |  |  | ●1 |  |  |  | ○1 | ○2 |  |
 | [SPEC-EDIT-002](#spec-edit-002) |  |  |  | ●1 |  |  |  |  | ○4 |  |
 | [SPEC-EDIT-003](#spec-edit-003) |  |  |  | ●1 |  |  |  |  | ○1 |  |
@@ -420,7 +420,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-VSC-016](#spec-vsc-016) |  | ●2 |  |  |  |  | ○2 |  | ○2 |  |
 | [SPEC-VSC-017](#spec-vsc-017) |  | ●2 |  |  |  |  | ○1 |  | ○2 |  |
 | [SPEC-VSC-018](#spec-vsc-018) |  | ●2 |  |  | ●1 |  |  |  | ○2 |  |
-| [SPEC-VSC-019](#spec-vsc-019) |  | ●2 |  |  | ●1 |  |  |  | ○2 |  |
+| [SPEC-VSC-019](#spec-vsc-019) |  | ●3 |  |  | ●1 |  |  |  | ○3 |  |
 | [SPEC-STATE-001](#spec-state-001) |  |  | ●1 |  |  |  |  | ○1 | ○2 |  |
 | [SPEC-STATE-002](#spec-state-002) |  |  | ●1 | ●1 |  |  |  | ○1 | ○2 |  |
 | [SPEC-STATE-003](#spec-state-003) | ●2 |  |  | ●1 |  |  |  | ○1 | ○3 |  |

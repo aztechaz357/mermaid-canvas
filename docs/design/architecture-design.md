@@ -467,6 +467,7 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 
 - Dates are not worked out here. The layout of the official plugin is called and its start, end and ticks are used, so they are always the same as in Mermaid. Text sizes are not used, so the measuring part is a stub. The plugin therefore loads at startup, which adds about 40 kB (gzip) to the browser version.
 - An error in a date is thrown by the official layout, not by the parser. It is turned into an ordinary error with its position.
+- On the screen, only the area for the bars is made narrower to fit the pane (`layoutGantt` is called again in `ui/Diagram.tsx` with the width), so text keeps its size. Below 320px the whole chart is scaled down. Exported images always use the standard width (1050px), so they do not depend on the pane.
 - Dragging a bar moves in whole days. Only charts that use times of day move in steps of an hour or 15 minutes, depending on their span.
 - The start and the length are rewritten in the form already used: a date in `dateFormat`, or a number in the same unit. If the unit does not divide the new length, a smaller one is used. Months and years become days. Days off are not counted.
 - A task with no start in the code gets one when it is dragged. A start written with `after` and an end written with `until` are refused with a reason.

@@ -221,6 +221,7 @@
 | **SPEC-GANTT-003** | タスクを足し、名前を変え、消し、上下に動かせる。ほかのタスクや click が指しているタスクは消せない | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | **SPEC-GANTT-004** | 棒を引くと始まりが、右の端を引くと長さが変わる。after で決めた始まりと、until で決めた終わりは引けない | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | **SPEC-GANTT-005** | after で始まりを決めたタスクは、前のタスクに合わせて動く | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-GANTT-009** | 欄の幅に合わせて並べ、狭い欄でも文字の大きさを保つ。目盛りの文字は重ならず、書き出す画像は欄の幅によらない | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-GANTT-008** | 画像に書き出せ、本物の Mermaid で描いて確かめられる | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | **SPEC-GANTT-006** | 書いてある日付の書式と長さの単位を保つ。書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-GANTT-02](requirements-spec.ja.md#gantt) | 機能 | IT 2、ST 1 | ✅ 実装済 |
 | **SPEC-GANTT-007** | リンクや詰めた表示など、まだ表示できないものがあれば知らせる | [REQ-GANTT-02](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 1 | ✅ 実装済 |

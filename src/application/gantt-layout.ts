@@ -3,6 +3,10 @@ import type { FlowGraph, GanttDetails, GanttTask } from '../domain/graph.ts';
 import type { Box, GanttLayout, GraphLayout, GraphSizes } from './layout-engine.ts';
 
 const PLOT_WIDTH = 1050;
+/** これより狭い欄では、図の全体を縮めて収める */
+const MIN_PLOT_WIDTH = 320;
+/** となり合う目盛りの文字の間 */
+const TICK_GAP = 8;
 const ROW = 36;
 const BAR = 26;
 const AXIS = 28;
@@ -51,12 +55,48 @@ export function spanText(details: GanttDetails, start: number, end: number): str
   return start === end ? `${from}` : `${from} → ${to}`;
 }
 
-// @trace SPEC-GANTT-001
-/** タスクを 1 行に 1 つ、時刻に合わせて横に並べる。 */
+const leftOf = (sizes: GraphSizes) => (sizes.sectionWidth ?? 0) + 24;
+
+// @trace SPEC-GANTT-001 SPEC-GANTT-009
+/**
+ * タスクを 1 行に 1 つ、時刻に合わせて横に並べる。`available` は、使える横幅。
+ * なければ決まった幅で並べる。文字の大きさは変えずに、棒を並べる所だけを狭くする。
+ */
 export function layoutGantt(
   graph: FlowGraph,
   details: GanttDetails,
   sizes: GraphSizes,
+  available = Number.POSITIVE_INFINITY,
+): GraphLayout {
+  const fit = (width: number) => Math.min(PLOT_WIDTH, Math.max(MIN_PLOT_WIDTH, width));
+  let width = fit(available - leftOf(sizes));
+  let layout = place(graph, details, sizes, width);
+  // 棒の右に出る文字の幅は、棒を並べてみるまで決まらない
+  for (let n = 0; n < 5; n++) {
+    const over = (layout.gantt?.size.width ?? 0) - available;
+    if (over <= 0 || width === MIN_PLOT_WIDTH) break;
+    width = fit(width - over);
+    layout = place(graph, details, sizes, width);
+  }
+  return layout;
+}
+
+/** 重ならない目盛りにだけ、文字を付ける。 */
+function placeTicks(details: GanttDetails, scale: Scale, width: number): GanttLayout['ticks'] {
+  let last = Number.NEGATIVE_INFINITY;
+  return details.ticks.map(({ time, label }) => {
+    const x = xAt(scale, time);
+    if (x - last < width + TICK_GAP) return { x, label: '' };
+    last = x;
+    return { x, label };
+  });
+}
+
+function place(
+  graph: FlowGraph,
+  details: GanttDetails,
+  sizes: GraphSizes,
+  plotWidth: number,
 ): GraphLayout {
   const { rows, title, topAxis } = details;
   const tasks = new Map(details.tasks.map((t) => [t.id, t]));
@@ -68,7 +108,7 @@ export function layoutGantt(
   const latest = times.reduce((a, b) => Math.max(a, b), start);
   const end = latest === start ? addDays(start, 1) : latest;
 
-  const left = (sizes.sectionWidth ?? 0) + 24;
+  const left = leftOf(sizes);
   const top = (title === '' ? 0 : TITLE) + (topAxis ? AXIS : 0);
   const bands: { x: number; y: number; width: number; height: number; slot: number }[] = [];
   const titles: { text: string; at: { x: number; y: number } }[] = [];
@@ -87,7 +127,7 @@ export function layoutGantt(
     const last = bands.at(-1);
     if (last && !isNew) last.height += ROW;
     else {
-      bands.push({ x: 0, y, width: left + PLOT_WIDTH, height: ROW, slot: bands.length });
+      bands.push({ x: 0, y, width: left + plotWidth, height: ROW, slot: bands.length });
       titles.push({ text: section, at: { x: left / 2, y } });
     }
     isNew = false;
@@ -98,13 +138,16 @@ export function layoutGantt(
     const heading = titles[i];
     if (heading) heading.at.y = band.y + band.height / 2;
   }
-  const plot = { x: left, y: top, width: PLOT_WIDTH, height: Math.max(ROW, y - top) };
+  const plot = { x: left, y: top, width: plotWidth, height: Math.max(ROW, y - top) };
   const bottom = plot.y + plot.height;
   const scale = { plot, start, end };
 
   const nodes = new Map<string, Box>();
   const labels = new Map<string, 'inside' | 'right' | 'below'>();
-  let right = plot.x + plot.width;
+  const tickWidth = sizes.tickWidth ?? 0;
+  const ticks = placeTicks(details, scale, tickWidth);
+  const lastTick = ticks.findLast((t) => t.label !== '')?.x ?? 0;
+  let right = Math.max(plot.x + plot.width, lastTick + tickWidth / 2);
   for (const { task, y: at } of placed) {
     if (task.start === null || task.drawnEnd === null) continue;
     const text = sizes.nodes.get(task.id)?.width ?? 0;
@@ -148,7 +191,7 @@ export function layoutGantt(
         const width = xAt(scale, Math.min(end, s.end)) - x;
         return width > 0 ? [{ x, y: plot.y, width, height: plot.height }] : [];
       }),
-      ticks: details.ticks.map(({ time, label }) => ({ x: xAt(scale, time), label })),
+      ticks,
       tickRows: [bottom + AXIS / 2, ...(topAxis ? [plot.y - AXIS / 2] : [])],
       today: details.today === null ? null : xAt(scale, details.today),
       titles: [

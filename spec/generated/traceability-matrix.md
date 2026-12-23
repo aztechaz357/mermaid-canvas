@@ -13,9 +13,9 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 
 | Item | Total | Linked |
 |---|---|---|
-| Implemented specifications → tests | 185 | 185 |
-| Implemented specifications → code (constraints excluded) | 178 | 178 |
-| Tests → specifications | 314 | 314 |
+| Implemented specifications → tests | 186 | 186 |
+| Implemented specifications → code (constraints excluded) | 179 | 179 |
+| Tests → specifications | 315 | 315 |
 | Planned specifications | 0 | — |
 
 ## 2. Requirement → specification → code → test
@@ -224,6 +224,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-003"></a>**SPEC-GANTT-003** Tasks can be added, renamed, deleted and moved up or down. A task that another task or a click refers to cannot be deleted | [planGanttEdit](../../src/domain/gantt-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx)<br>[taskRows](../../src/ui/use-diagram.ts) | [IT-GATASK](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-05](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-06](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-07](../../tests/e2e/gantt.spec.ts) | ✅ |
 | [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-004"></a>**SPEC-GANTT-004** Dragging a bar changes its start, and dragging its right edge changes its length. A start written with after and an end written with until cannot be dragged | [moveTime](../../src/application/gantt-layout.ts)<br>[planGanttEdit](../../src/domain/gantt-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx)<br>[TaskView](../../src/ui/GanttViews.tsx) | [IT-GADATE](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-02](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-03](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-04](../../tests/e2e/gantt.spec.ts) | ✅ |
 | [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-005"></a>**SPEC-GANTT-005** A task whose start is written with after moves along with the task before it | [parseGanttDiagram](../../src/adapters/gantt-parser.ts) | [IT-GAREAD](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-02](../../tests/e2e/gantt.spec.ts) | ✅ |
+| [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-009"></a>**SPEC-GANTT-009** The chart is laid out to the width of the pane, so text keeps its size in a narrow pane. Axis labels do not overlap, and exported images do not depend on the pane | [layoutGantt](../../src/application/gantt-layout.ts) | [ST-GANTT-10](../../tests/e2e/gantt.spec.ts) | ✅ |
 | [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-008"></a>**SPEC-GANTT-008** The chart can be exported as an image and checked by drawing it with the real Mermaid | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[toSvg](../../src/application/diagram-svg.ts) | [IT-GADRAW](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-08](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-09](../../tests/e2e/gantt.spec.ts) | ✅ |
 | [REQ-GANTT-02](requirements-spec.md#gantt) | <a id="spec-gantt-006"></a>**SPEC-GANTT-006** The date format and duration unit already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown | [isExpectedGanttEdit](../../src/application/gantt-edit-check.ts)<br>[planGanttEdit](../../src/domain/gantt-edit.ts) | [IT-GADATE](../../src/adapters/gantt.test.ts)<br>[IT-GAPROP](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-03](../../tests/e2e/gantt.spec.ts) | ✅ |
 | [REQ-GANTT-02](requirements-spec.md#gantt) | <a id="spec-gantt-007"></a>**SPEC-GANTT-007** A notice appears if there is something that cannot be shown yet, such as links and the compact display | [unsupportedNotes](../../src/application/diagram-view.ts) | [IT-GANOTE](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-01](../../tests/e2e/gantt.spec.ts) | ✅ |
@@ -451,6 +452,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-GANTT-003](#spec-gantt-003) | ●1 |  |  | ●2 |  |  |  | ○1 | ○3 |  |
 | [SPEC-GANTT-004](#spec-gantt-004) | ●1 | ●1 |  | ●2 |  |  |  | ○1 | ○3 |  |
 | [SPEC-GANTT-005](#spec-gantt-005) |  |  | ●1 |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-GANTT-009](#spec-gantt-009) |  | ●1 |  |  |  |  |  |  | ○1 |  |
 | [SPEC-GANTT-008](#spec-gantt-008) |  | ●1 | ●1 |  |  |  |  | ○1 | ○2 |  |
 | [SPEC-GANTT-006](#spec-gantt-006) | ●1 | ●1 |  |  |  |  |  | ○2 | ○1 |  |
 | [SPEC-GANTT-007](#spec-gantt-007) |  | ●1 |  |  |  |  |  | ○1 | ○1 |  |
@@ -541,7 +543,7 @@ Look up which specifications a file affects before changing it.
 | [src/application/er-edit-check.ts](../../src/application/er-edit-check.ts) | [SPEC-ER-006](#spec-er-006) |
 | [src/application/frame-shape.ts](../../src/application/frame-shape.ts) | [SPEC-CLASS-001](#spec-class-001), [SPEC-SEQ-014](#spec-seq-014), [SPEC-VIEW-016](#spec-view-016) |
 | [src/application/gantt-edit-check.ts](../../src/application/gantt-edit-check.ts) | [SPEC-GANTT-006](#spec-gantt-006) |
-| [src/application/gantt-layout.ts](../../src/application/gantt-layout.ts) | [SPEC-GANTT-001](#spec-gantt-001), [SPEC-GANTT-004](#spec-gantt-004) |
+| [src/application/gantt-layout.ts](../../src/application/gantt-layout.ts) | [SPEC-GANTT-001](#spec-gantt-001), [SPEC-GANTT-004](#spec-gantt-004), [SPEC-GANTT-009](#spec-gantt-009) |
 | [src/application/gantt-shape.ts](../../src/application/gantt-shape.ts) | [SPEC-GANTT-002](#spec-gantt-002) |
 | [src/application/geometry.ts](../../src/application/geometry.ts) | [SPEC-SEQ-002](#spec-seq-002), [SPEC-VIEW-007](#spec-view-007), [SPEC-VIEW-015](#spec-view-015) |
 | [src/application/group-edit-check.ts](../../src/application/group-edit-check.ts) | [SPEC-GROUP-005](#spec-group-005) |

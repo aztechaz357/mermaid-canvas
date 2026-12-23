@@ -47,6 +47,23 @@ async function expectSaved(vscode: Workbench, content: string) {
   }).toPass({ timeout: 10_000 });
 }
 
+/** コードの側で強調している所の、行の文字。`alpha` は、テーマごとの色の濃さ */
+const highlighted = ({ page }: Workbench, alpha = 0.4) =>
+  page.evaluate((color) => {
+    const editor = document.querySelector('.monaco-editor');
+    const lines = [...(editor?.querySelectorAll('.view-line') ?? [])];
+    return [...(editor?.querySelectorAll('.view-overlays .cdr') ?? [])]
+      .filter((mark) => getComputedStyle(mark).backgroundColor === color)
+      .map((mark) => {
+        const { top, height } = mark.getBoundingClientRect();
+        const line = lines.find((l) => {
+          const box = l.getBoundingClientRect();
+          return box.top <= top + height / 2 && top + height / 2 < box.bottom;
+        });
+        return (line?.textContent ?? '').replaceAll('\u00a0', ' ').trim();
+      });
+  }, `rgba(224, 122, 31, ${alpha})`);
+
 // @verifies SPEC-VSC-013
 test('ST-VSCODE-21 図のタブは、図エディタだと分かる名前になる', async ({ vscode }) => {
   await vscode.waitForDiagram();
@@ -701,5 +718,71 @@ test.describe('Markdown の中の mermaid', () => {
       'The mermaid block was not found, so nothing was changed',
     );
     await expect(code(vscode)).not.toContainText('X');
+  });
+
+  // @verifies SPEC-VSC-018
+  test('ST-VSCODE-35 Markdown では、選んだブロックの中だけを強調する', async ({ vscode }) => {
+    await waitForLenses(vscode);
+    await lens(vscode).nth(1).click();
+    await node(vscode, 'Q').click();
+    await expect.poll(() => highlighted(vscode)).toEqual(['P[一] --> Q[二]']);
+    // ほかのファイルで隠れたコードをもう一度出しても、強調が付いている
+    await code(vscode).click();
+    await vscode.page.keyboard.press('Control+N');
+    await expect(vscode.page.locator('.tab', { hasText: 'Untitled-1' })).toBeVisible();
+    await expect.poll(() => highlighted(vscode)).toEqual([]);
+    await vscode.page.locator('.tab', { hasText: 'design.md' }).first().click();
+    await expect.poll(() => highlighted(vscode)).toEqual(['P[一] --> Q[二]']);
+    await lens(vscode).first().click();
+    await expect(node(vscode, 'A')).toHaveText('甲');
+    await expect.poll(() => highlighted(vscode)).toEqual([]);
+    await node(vscode, 'A').click();
+    await expect.poll(() => highlighted(vscode)).toEqual(['A[甲] --> B[乙]']);
+  });
+});
+
+test.describe('長いコード', () => {
+  const content = `flowchart TD\r\n  A[甲] --> B\r\n${'  %% 間\r\n'.repeat(120)}  B[乙]\r\n`;
+  test.use({ content });
+
+  // @verifies SPEC-VSC-018 SPEC-VIEW-021 SPEC-VIEW-022 SPEC-VIEW-023
+  test('ST-VSCODE-34 図で選ぶと、コードのその行まで動いて強調し、カーソルとファイルは変わらない', async ({
+    vscode,
+  }) => {
+    const { page } = vscode;
+    await vscode.waitForDiagram();
+    await expect(page.locator('.statusbar')).toContainText('Ln 1, Col 1');
+    // 遠くの行なので、はじめは見えていない
+    await expect(code(vscode)).not.toContainText('B[乙]');
+    await node(vscode, 'B').click();
+    await expect.poll(() => highlighted(vscode)).toEqual(['B[乙]']);
+    // コードに戻ると、カーソルは元の行にある。図の画面が、少し遅れてフォーカスを取ることがある
+    await expect(async () => {
+      await page.keyboard.press('Control+1');
+      await expect(page.locator('.statusbar')).toContainText('Ln 1, Col 1', { timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
+    await node(vscode, 'A').click();
+    await expect.poll(() => highlighted(vscode)).toEqual(['A[甲] --> B']);
+    // 図で名前を変えた後も、同じ所に付いている
+    await rename(vscode, 'A', '新しい');
+    await expect.poll(() => highlighted(vscode)).toEqual(['A[新しい] --> B']);
+    await vscode.diagram.locator('.react-flow__pane').click({ position: { x: 5, y: 300 } });
+    await expect.poll(() => highlighted(vscode)).toEqual([]);
+    await expectSaved(vscode, content.replace('甲', '新しい'));
+  });
+});
+
+test.describe('明るいテーマ', () => {
+  test.use({ settings: { 'workbench.colorTheme': 'Default Light Modern' } });
+
+  // @verifies SPEC-VIEW-022
+  test('ST-VSCODE-36 明るいテーマでも、図と同じ色でコードを強調する', async ({ vscode }) => {
+    await vscode.waitForDiagram();
+    await node(vscode, 'A').click();
+    await expect(node(vscode, 'A').locator('.shape')).toHaveCSS(
+      'outline-color',
+      'rgb(224, 122, 31)',
+    );
+    await expect.poll(() => highlighted(vscode, 0.3)).toEqual(['A[甲] --> B[乙]']);
   });
 });

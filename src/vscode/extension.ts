@@ -8,7 +8,9 @@ import {
 import { type ImageFile, imageFileName } from '../application/image-file.ts';
 import { type LineChange, mermaidBlocks } from '../application/markdown-block.ts';
 import { blockDocument } from '../application/markdown-link.ts';
+import type { Range } from '../domain/graph.ts';
 import { languageOf, say, text } from '../domain/text.ts';
+import { codeHighlighter } from './highlight.ts';
 import { watchProblems } from './problems.ts';
 
 const VIEW_TYPE = 'mermaidCanvas.diagram';
@@ -81,27 +83,33 @@ async function saveImage({ uri, isUntitled }: vscode.TextDocument, image: ImageF
 }
 
 /** VS Code の文書。1 つの文書の改行は 1 種類なので、`\n` にそろえても行と桁は変わらない。 */
-function hostDocument(document: vscode.TextDocument): HostDocument {
+function hostDocument(
+  document: vscode.TextDocument,
+  highlighter: ReturnType<typeof codeHighlighter>,
+): HostDocument {
   const getText = () => document.getText().replaceAll('\r\n', '\n');
+  /** 本文の範囲を、行と桁にする関数を作る。 */
+  const rangeMaker = () => {
+    const text = getText();
+    const toPosition = (offset: number) => {
+      const { line, character } = positionOf(text, offset);
+      return new vscode.Position(line, character);
+    };
+    return ({ start, end }: Range) => new vscode.Range(toPosition(start), toPosition(end));
+  };
   return {
     getText,
     async replace(edits) {
-      const text = getText();
-      const toPosition = (offset: number) => {
-        const { line, character } = positionOf(text, offset);
-        return new vscode.Position(line, character);
-      };
+      const toRange = rangeMaker();
       const change = new vscode.WorkspaceEdit();
       change.set(
         document.uri,
-        edits.map(({ range, insert }) =>
-          vscode.TextEdit.replace(
-            new vscode.Range(toPosition(range.start), toPosition(range.end)),
-            insert,
-          ),
-        ),
+        edits.map(({ range, insert }) => vscode.TextEdit.replace(toRange(range), insert)),
       );
       return vscode.workspace.applyEdit(change);
+    },
+    highlight(ranges, reveals) {
+      highlighter.show(document, ranges.map(rangeMaker()), reveals);
     },
     async save() {
       await document.save();
@@ -257,8 +265,10 @@ export function activate(context: vscode.ExtensionContext): void {
   const first = tabGroups.activeTabGroup.activeTab;
   if (first) void openDiagramOf(first);
   const switchedTabs = frontWatcher();
+  const highlighter = codeHighlighter();
   context.subscriptions.push(
     watchProblems(language),
+    highlighter,
     tabGroups.onDidChangeTabs(({ opened }) => {
       // 図を閉じただけでは、コードのタブは替わらないので、開き直さない
       for (const tab of new Set([...opened, ...switchedTabs()])) void openDiagramOf(tab);
@@ -276,17 +286,14 @@ export function activate(context: vscode.ExtensionContext): void {
         panel.title = say(text(`Diagram Editor: ${name}`, `図エディタ: ${name}`), language);
         webview.options = { enableScripts: true, localResourceRoots: [dist] };
         const key = document.uri.toString();
+        const whole = hostDocument(document, highlighter);
         // Markdown なら、選んだ 1 つのブロックだけを図にする
         const block = isMarkdown(document)
-          ? blockDocument(
-              hostDocument(document),
-              chosen.get(key) ?? firstBlock(document),
-              (reason) => {
-                void vscode.window.showWarningMessage(say(reason, language));
-              },
-            )
+          ? blockDocument(whole, chosen.get(key) ?? firstBlock(document), (reason) => {
+              void vscode.window.showWarningMessage(say(reason, language));
+            })
           : null;
-        const host = hostEnd(block?.document ?? hostDocument(document), (message) => {
+        const host = hostEnd(block?.document ?? whole, (message) => {
           void webview.postMessage(message);
         });
         if (block)
@@ -304,6 +311,7 @@ export function activate(context: vscode.ExtensionContext): void {
         ];
         panel.onDidDispose(() => {
           if (block) shown.delete(key);
+          whole.highlight([], false);
           for (const listener of listeners) listener.dispose();
         });
         webview.html = pageOf(webview, dist);

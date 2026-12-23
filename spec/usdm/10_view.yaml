@@ -138,3 +138,24 @@ requirements:
         text:
           en: Closing the search removes the highlights. Searching never changes the code, the selection or the undo history
           ja: 検索を閉じると、強調が消える。検索では、本文・選択・元に戻す履歴を変えない
+  - id: REQ-VIEW-05
+    text:
+      en: The code of what is selected in the diagram can be found at once
+      ja: 図で選んだものを書いたコードが、すぐに分かること
+    reason:
+      en: In a large diagram it takes time to look for the line that describes an element
+      ja: 大きな図では、要素を書いた行を探すのに手間がかかるため
+    status: implemented
+    specs:
+      - id: SPEC-VIEW-021
+        text:
+          en: Selecting a node, arrow, frame, note or class member highlights its code and scrolls to it. If a node is written in several places, the place with its contents or name is used, or else the first one. With several selected, all are highlighted and the last one is scrolled to. Deselecting removes the highlight
+          ja: ノード・矢印・枠・メモ・属性や操作を選ぶと、それを書いた所を強調し、見える所まで動かす。ノードが何か所にも書いてあれば、中身や名前を書いた所、なければはじめに現れた所にする。いくつも選ぶと、すべて強調し、最後に選んだ所まで動かす。選択を外すと消す
+      - id: SPEC-VIEW-022
+        text:
+          en: The highlight in the code has the same color as the selection in the diagram, in both light and dark themes
+          ja: コードの強調は、図の選択と同じ色にする。明るいテーマでも暗いテーマでも同じ
+      - id: SPEC-VIEW-023
+        text:
+          en: Selecting never changes the code, the cursor or the undo history. The highlight follows changes to the code. If something is selected while the code has an error, nothing is highlighted, because the place may have shifted
+          ja: 選んでも、本文・カーソル・元に戻す履歴は変えない。本文を変えると、強調も一緒に動く。本文に誤りがある間に選んだものは、場所がずれているかもしれないので強調しない

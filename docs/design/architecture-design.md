@@ -506,6 +506,13 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - `Diagram` holds the search text and the current match, and highlights matches with a class name of the React Flow element. The selection is not used, so Delete cannot remove a match by mistake.
 - Ctrl+F opens the search only outside the code editor. The key is caught before VS Code gets it; otherwise the search of the code opens too and takes the cursor. In the browser version, the browser's own search still opens from the code.
 
+### 6.31 Highlighting the code of the selection
+
+- `application/code-ranges.ts` turns what is selected into ranges of the code, using the positions the parsers already keep. When a node is written in several places, the class or entity with a body, the participant statement or the mention with the name comes first, and otherwise the first mention. For a frame it is the heading only.
+- The ranges go to the code through `SourceDocument.highlight`, with the code they were worked out from. If it differs from the current code the positions have shifted, so a new selection clears the highlight and the same selection waits for the diagram to be rebuilt (`rangesFor`). Meanwhile the editor moves the marks with the text.
+- The browser version uses a CodeMirror decoration, and VS Code an editor decoration (`src/vscode/highlight.ts`). Neither moves the cursor or adds to the undo history. In VS Code a decoration is lost when the code is hidden, so it is added again when the code is shown.
+- The color is `--selected` in `app.css` and `COLOR` in `highlight.ts`. Change both together.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

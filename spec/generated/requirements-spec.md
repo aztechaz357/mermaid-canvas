@@ -13,13 +13,13 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
-| [VIEW Showing the diagram](#view) | 4 | 20 | Implemented |
+| [VIEW Showing the diagram](#view) | 5 | 23 | Implemented |
 | [EDIT Editing from the diagram](#edit) | 2 | 13 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 8 | Implemented |
-| [VSC VS Code extension](#vsc) | 4 | 17 | Implemented |
+| [VSC VS Code extension](#vsc) | 5 | 18 | Implemented |
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 14 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 11 | Implemented |
@@ -93,6 +93,16 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Specification | SPEC-VIEW-018 | Nodes and arrows whose text contains the search text are found, nodes first, each in the order of the code. Upper and lower case, full and half width, and line breaks are not distinguished |  |
 | Specification | SPEC-VIEW-019 | Every match is highlighted and the number of matches and the current one are shown. Next and Previous bring a match to the center at a readable size and go around at the ends. A message appears if there is no match |  |
 | Specification | SPEC-VIEW-020 | Closing the search removes the highlights. Searching never changes the code, the selection or the undo history |  |
+
+### REQ-VIEW-05 The code of what is selected in the diagram can be found at once
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-VIEW-05** | **The code of what is selected in the diagram can be found at once** | ✅ Implemented |
+| Reason |  | In a large diagram it takes time to look for the line that describes an element |  |
+| Specification | SPEC-VIEW-021 | Selecting a node, arrow, frame, note or class member highlights its code and scrolls to it. If a node is written in several places, the place with its contents or name is used, or else the first one. With several selected, all are highlighted and the last one is scrolled to. Deselecting removes the highlight |  |
+| Specification | SPEC-VIEW-022 | The highlight in the code has the same color as the selection in the diagram, in both light and dark themes |  |
+| Specification | SPEC-VIEW-023 | Selecting never changes the code, the cursor or the undo history. The highlight follows changes to the code. If something is selected while the code has an error, nothing is highlighted, because the place may have shifted |  |
 
 <a id="edit"></a>
 
@@ -285,6 +295,14 @@ Edit from both the code and the diagram inside VS Code.
 | Specification | SPEC-VSC-015 | Changing the diagram rewrites only the inside of that block, keeping its indentation. The text before and after and other blocks do not change |  |
 | Specification | SPEC-VSC-016 | The same block is followed when lines are added before it. If the block is gone, nothing is rewritten and the reason is shown |  |
 | Specification | SPEC-VSC-017 | Undo and save use those of the Markdown document |  |
+
+### REQ-VSC-05 In VS Code too, the code of what is selected in the diagram can be found at once
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-VSC-05** | **In VS Code too, the code of what is selected in the diagram can be found at once** | ✅ Implemented |
+| Reason |  | The code and the diagram are side by side, but it is hard to see which line is which element |  |
+| Specification | SPEC-VSC-018 | Selecting in the diagram highlights the code in the VS Code editor. In Markdown only the selected block is highlighted. The highlight disappears when the diagram is closed or rebuilt |  |
 
 <a id="state"></a>
 

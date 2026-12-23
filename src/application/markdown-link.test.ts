@@ -11,12 +11,15 @@ const at = (start: number, end: number, insert: string): TextEdit => ({
 });
 
 function outer(text: string) {
-  const log = { text, done: [] as string[], warned: [] as Text[] };
+  const log = { text, lit: [] as string[][], done: [] as string[], warned: [] as Text[] };
   const document: HostDocument = {
     getText: () => log.text,
     replace: async (edits) => {
       log.text = applyEdits(log.text, edits);
       return true;
+    },
+    highlight: (ranges) => {
+      log.lit.push(ranges.map((r) => log.text.slice(r.start, r.end)));
     },
     save: async () => {
       log.done.push('save');
@@ -77,6 +80,21 @@ describe('UT-MDLINK 図の画面を、Markdown の 1 つのブロックにつな
     expect(log.warned.map((r) => r.ja)).toEqual([
       'mermaid のブロックが見つからないので、書き換えませんでした',
     ]);
+  });
+
+  // @verifies SPEC-VSC-018
+  it('強調は、選んだブロックの中だけに付け、ブロックが消えたら付けない', () => {
+    const text = md('- 流れ', '  ```mermaid', '  graph LR', '    X[甲]', '  ```');
+    const { log, document } = outer(SOURCE + text);
+    const block = blockDocument(document, 11, () => {});
+    const inner = block.document.getText();
+    expect(inner).toBe('graph LR\n  X[甲]\n');
+    const start = inner.indexOf('X[甲]');
+    block.document.highlight([{ start, end: start + 4 }], true);
+    expect(log.lit).toEqual([['X[甲]']]);
+    log.text = '';
+    block.document.highlight([{ start, end: start + 4 }], true);
+    expect(log.lit.at(-1)).toEqual([]);
   });
 
   it('別のブロックに切り替えられる', () => {

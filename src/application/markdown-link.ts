@@ -1,6 +1,13 @@
 import { type Text, text } from '../domain/text.ts';
 import type { HostDocument } from './document-link.ts';
-import { blockAt, blockText, type LineChange, outerEdits, trackLine } from './markdown-block.ts';
+import {
+  blockAt,
+  blockText,
+  type LineChange,
+  outerEdits,
+  outerRanges,
+  trackLine,
+} from './markdown-block.ts';
 
 const GONE = text(
   'The mermaid block was not found, so nothing was changed',
@@ -37,6 +44,10 @@ export function blockDocument(outer: HostDocument, line: number, warn: (reason: 
         return false;
       }
       return outer.replace(outerEdits(outer.getText(), block, edits));
+    },
+    highlight(ranges, reveals) {
+      const block = current();
+      outer.highlight(block ? outerRanges(outer.getText(), block, ranges) : [], reveals);
     },
     save: () => outer.save(),
     saveImage: (image) => outer.saveImage(image),

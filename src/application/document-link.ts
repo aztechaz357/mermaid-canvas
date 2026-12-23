@@ -1,6 +1,7 @@
+import type { Range } from '../domain/graph.ts';
 import { applyEdits, type TextEdit } from '../domain/text-edit.ts';
 import type { ImageFile } from './image-file.ts';
-import type { SourceDocument } from './source-document.ts';
+import { type Highlight, rangesFor, type SourceDocument } from './source-document.ts';
 
 /** 図の画面から、文書を持つ側へ送るもの。 */
 export type ToHost =
@@ -8,6 +9,7 @@ export type ToHost =
   /** `base` は書き換える前の本文。今の本文と違えば、位置がずれているので書き換えない */
   | { readonly type: 'edit'; readonly base: string; readonly edits: readonly TextEdit[] }
   | { readonly type: 'image'; readonly image: ImageFile }
+  | { readonly type: 'highlight'; readonly highlight: Highlight }
   | { readonly type: 'save' | 'undo' | 'redo' };
 
 /** 文書を持つ側から、図の画面へ送るもの。 */
@@ -21,6 +23,8 @@ export interface HostDocument {
   getText(): string;
   /** 書き換えられなければ `false` */
   replace(edits: readonly TextEdit[]): Promise<boolean>;
+  /** 今の強調と入れ替える。`reveals` なら、先頭の範囲が見えるようにする */
+  highlight(ranges: readonly Range[], reveals: boolean): void;
   save(): Promise<void>;
   /** 保存先を利用者に選んでもらう。できなければ、そちらで理由を出す */
   saveImage(image: ImageFile): Promise<void>;
@@ -40,8 +44,14 @@ export function hostEnd(document: HostDocument, post: (message: ToView) => void)
     }
   };
   const handle = async (message: ToHost) => {
-    if (message.type === 'ready') sendText();
-    else if (message.type === 'image') {
+    if (message.type === 'ready') {
+      // 開き直した図の画面では、何も選んでいない
+      document.highlight([], false);
+      sendText();
+    } else if (message.type === 'highlight') {
+      const ranges = rangesFor(document.getText(), message.highlight);
+      if (ranges) document.highlight(ranges, message.highlight.isNew);
+    } else if (message.type === 'image') {
       // 保存先を選ぶ画面は開いたままになりうるので、ほかの操作を待たせない
       document.saveImage(message.image).catch((error: unknown) => console.error(error));
     } else if (message.type === 'edit') await edit(message.base, message.edits);
@@ -83,6 +93,7 @@ export function viewEnd(post: (message: ToHost) => void, { onText, onRefused }: 
       waiting++;
       post({ type: 'edit', base, edits });
     },
+    highlight: (highlight) => post({ type: 'highlight', highlight }),
   };
   return {
     ...document,

@@ -56,6 +56,34 @@ test('ST-VSCODE-21 図のタブは、図エディタだと分かる名前にな�
   ]);
 });
 
+// @verifies SPEC-VIEW-018 SPEC-VIEW-019 SPEC-VIEW-020
+test('ST-VSCODE-33 図の中の文字を Ctrl+F で探し、閉じてもファイルは変わらない', async ({
+  vscode,
+}) => {
+  const { diagram, page, saved } = vscode;
+  await vscode.waitForDiagram();
+  const before = saved();
+  const field = diagram.getByRole('searchbox', { name: 'Find in diagram' });
+  // 拡張機能が、図を開いた最後にカーソルをコードへ戻すことがある
+  await expect(async () => {
+    await node(vscode, 'A').click();
+    await page.keyboard.press('Control+F');
+    await expect(field).toBeFocused({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+  // VS Code にもキーが届くと、コードの検索欄が開いて、カーソルを奪う
+  await page.waitForTimeout(500);
+  await expect(page.locator('.find-widget.visible')).toHaveCount(0);
+  await expect(field).toBeFocused();
+  await field.fill('乙');
+  await expect(diagram.locator('.find-count')).toHaveText('1 / 1');
+  await expect(node(vscode, 'B')).toHaveClass(/found-current/);
+  await field.press('Escape');
+  await expect(diagram.locator('.found')).toHaveCount(0);
+  // 保存していない印が付かない
+  await expect(page.locator('.tab.dirty')).toHaveCount(0);
+  expect(saved()).toBe(before);
+});
+
 // @verifies SPEC-VSC-001
 test('ST-VSCODE-01 .mmd を開くと、コードの右に図が出て、入力の位置はコードに残る', async ({
   vscode,

@@ -12,9 +12,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 128 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 131 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 321 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 193 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 198 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -31,6 +31,7 @@
 | UT-EOL | **改行コードの維持**<br>・編集欄では \\n にそろえ、BOM を外す<br>・値を変えて繰り返す確認<br>・触っていなければ、元と完全に一致する<br>・何を書いても、本文は変わらない | [SPEC-FILE-002](traceability-matrix.ja.md#spec-file-002) | [line-endings.test.ts](../../src/application/line-endings.test.ts) |
 | UT-ERBOX | **エンティティの箱の中の並び**<br>・書かれている列だけを、型・名前・キー・説明の順に並べる<br>・名前の下に、属性を 1 行ずつ、列の幅をそろえて並べる<br>・属性がなければ、名前だけの箱にする | [SPEC-ER-001](traceability-matrix.ja.md#spec-er-001) | [entity-box.test.ts](../../src/application/entity-box.test.ts) |
 | UT-ERSVG | **ER 図の SVG**<br>・エンティティの名前と属性の表、線の両端の数の記号を書く | [SPEC-ER-001](traceability-matrix.ja.md#spec-er-001)<br>[SPEC-ER-002](traceability-matrix.ja.md#spec-er-002)<br>[SPEC-ER-008](traceability-matrix.ja.md#spec-er-008) | [diagram-svg.test.ts](../../src/application/diagram-svg.test.ts) |
+| UT-FIND | **図の中の文字を探す**<br>・ノードの名前と矢印の文字を、一部の文字で探す<br>・大文字と小文字、全角と半角、改行の違いを気にせずに探す<br>・何も入れていないか、空白だけなら、何も見つけない | [SPEC-VIEW-018](traceability-matrix.ja.md#spec-view-018) | [find-text.test.ts](../../src/application/find-text.test.ts) |
 | UT-FRAME | **動かしたときの枠**<br>・中身を動かすと、同じ余白で囲み直し、外の枠も広がる<br>・中身に関係のない移動では、変わらない<br>・中身を寄せても、題より狭くならない<br>・枠につないだ矢印も、動いた枠の縁に引き直す | [SPEC-VIEW-017](traceability-matrix.ja.md#spec-view-017) | [placement.test.ts](../../src/application/placement.test.ts) |
 | UT-IMAGE | **画像のファイル名**<br>・値を変えて繰り返す確認 | [SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001)<br>[SPEC-EXPORT-005](traceability-matrix.ja.md#spec-export-005)<br>[SPEC-VSC-009](traceability-matrix.ja.md#spec-vsc-009)<br>[SPEC-VSC-010](traceability-matrix.ja.md#spec-vsc-010) | [image-file.test.ts](../../src/application/image-file.test.ts) |
 | UT-LANG | **言語を選ぶ**<br>・表示言語 … なら …<br>・組から選び、Mermaid が返す文は、そのまま出す | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001) | [text.test.ts](../../src/domain/text.test.ts) |
@@ -220,6 +221,10 @@
 | ST-FILE-07 | UTF-8 でないファイルは、壊さないように断る | [SPEC-FILE-006](traceability-matrix.ja.md#spec-file-006) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
 | ST-FILE-08 | 誤りのあるファイルを開いても、前の図が残らず、Ctrl+Z で前の本文に戻らない | [SPEC-FILE-007](traceability-matrix.ja.md#spec-file-007) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
 | ST-FILE-09 | ファイルを直接扱えないブラウザでは、ダウンロードで保存する | [SPEC-FILE-003](traceability-matrix.ja.md#spec-file-003) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
+| ST-FIND-01 | 文字を探し、件数と今の位置を見ながら、次と前へ移動する | [SPEC-VIEW-018](traceability-matrix.ja.md#spec-view-018)<br>[SPEC-VIEW-019](traceability-matrix.ja.md#spec-view-019) | [find.spec.ts](../../tests/e2e/find.spec.ts) |
+| ST-FIND-02 | 見つからなければ知らせ、閉じると強調が消える | [SPEC-VIEW-019](traceability-matrix.ja.md#spec-view-019)<br>[SPEC-VIEW-020](traceability-matrix.ja.md#spec-view-020) | [find.spec.ts](../../tests/e2e/find.spec.ts) |
+| ST-FIND-03 | 検索しても、本文・選択・元に戻す履歴は変わらない | [SPEC-VIEW-020](traceability-matrix.ja.md#spec-view-020) | [find.spec.ts](../../tests/e2e/find.spec.ts) |
+| ST-FIND-04 | ほかの種類の図でも探せる | [SPEC-VIEW-018](traceability-matrix.ja.md#spec-view-018)<br>[SPEC-VIEW-019](traceability-matrix.ja.md#spec-view-019) | [find.spec.ts](../../tests/e2e/find.spec.ts) |
 | ST-FRAME-01 | 枠が中身を囲み、中身を動かすと付いてきて、枠の矢印も直せる | [SPEC-VIEW-016](traceability-matrix.ja.md#spec-view-016)<br>[SPEC-VIEW-017](traceability-matrix.ja.md#spec-view-017)<br>[SPEC-EDIT-001](traceability-matrix.ja.md#spec-edit-001) | [diagram.spec.ts](../../tests/e2e/diagram.spec.ts) |
 | ST-GANTT-01 | 日付に合わせて棒を並べ、区分と目盛りを出す | [SPEC-GANTT-001](traceability-matrix.ja.md#spec-gantt-001)<br>[SPEC-GANTT-002](traceability-matrix.ja.md#spec-gantt-002)<br>[SPEC-GANTT-007](traceability-matrix.ja.md#spec-gantt-007) | [gantt.spec.ts](../../tests/e2e/gantt.spec.ts) |
 | ST-GANTT-02 | 棒を引くと始まりの日が変わり、after のタスクもついてくる | [SPEC-GANTT-004](traceability-matrix.ja.md#spec-gantt-004)<br>[SPEC-GANTT-005](traceability-matrix.ja.md#spec-gantt-005) | [gantt.spec.ts](../../tests/e2e/gantt.spec.ts) |
@@ -343,6 +348,7 @@
 | ST-VSCODE-30 | ER 図の属性を変え、関係・コメント・改行を保って保存する | [SPEC-ER-006](traceability-matrix.ja.md#spec-er-006)<br>[SPEC-ER-009](traceability-matrix.ja.md#spec-er-009)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-31 | 人と箱を順に色分けし、活性の帯を箱と同じ色にする | [SPEC-SEQ-014](traceability-matrix.ja.md#spec-seq-014)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-32 | タイムラインの出来事を変え、他の出来事・コメント・改行を保って保存する | [SPEC-TIMELINE-001](traceability-matrix.ja.md#spec-timeline-001)<br>[SPEC-TIMELINE-004](traceability-matrix.ja.md#spec-timeline-004)<br>[SPEC-TIMELINE-006](traceability-matrix.ja.md#spec-timeline-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-33 | 図の中の文字を Ctrl+F で探し、閉じてもファイルは変わらない | [SPEC-VIEW-018](traceability-matrix.ja.md#spec-view-018)<br>[SPEC-VIEW-019](traceability-matrix.ja.md#spec-view-019)<br>[SPEC-VIEW-020](traceability-matrix.ja.md#spec-view-020) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

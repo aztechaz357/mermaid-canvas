@@ -33,6 +33,7 @@ import {
 import { c4Caption } from '../application/c4-caption.ts';
 import { CLASS_PADDING, classRows } from '../application/class-box.ts';
 import { entityCells } from '../application/entity-box.ts';
+import { findText } from '../application/find-text.ts';
 import { frameRects, NODE_FILL, NODE_STROKE, paletteColors } from '../application/frame-shape.ts';
 import { layoutGantt, moveTime, timeOf } from '../application/gantt-layout.ts';
 import { actorPath, centerOf, cylinderPath } from '../application/geometry.ts';
@@ -91,6 +92,7 @@ import { dividerAt, type WrapWord } from '../domain/sequence-frame.ts';
 import { type Text, text } from '../domain/text.ts';
 import type { TimelineOperation } from '../domain/timeline-edit.ts';
 import { isCovered, isTyping } from './diagram-keys.ts';
+import { FindBar } from './FindBar.tsx';
 import {
   type ChartNode,
   ChartView,
@@ -1080,7 +1082,7 @@ function Canvas({
   onPreview,
 }: Props) {
   const say = useSay();
-  const { fitView, getZoom } = useReactFlow();
+  const { fitView, getZoom, setCenter } = useReactFlow();
   const pane = useRef<HTMLDivElement>(null);
   const [paneWidth, setPaneWidth] = useState(0);
   useLayoutEffect(() => {
@@ -1134,6 +1136,68 @@ function Canvas({
     void fitView(fitOptions(toolbar.current?.offsetHeight ?? 0));
   }, [contents, fitView]);
 
+  /** 探している文字。欄を閉じていれば `null` */
+  const [query, setQuery] = useState<string | null>(null);
+  const [foundAt, setFoundAt] = useState(0);
+  // @trace SPEC-VIEW-018 SPEC-VIEW-019 SPEC-VIEW-020
+  /** 見つけたものと、その中央。描いていないものは除く */
+  const found = useMemo(() => {
+    if (query === null) return [];
+    const centers = {
+      node: new Map(
+        flow.nodes.map(({ id, position, width = 0, height = 0 }) => [
+          id,
+          { x: position.x + width / 2, y: position.y + height / 2 },
+        ]),
+      ),
+      edge: new Map(flow.edges.map(({ id, data }) => [id, data?.anchor])),
+    };
+    return findText(graph, query).flatMap((t) => {
+      const center = centers[t.kind].get(t.id);
+      return center ? [{ ...t, center }] : [];
+    });
+  }, [graph, flow, query]);
+  // コードを変えて、見つけたものが減ることがある
+  const foundIndex = Math.min(foundAt, found.length - 1);
+  const goTo = (point: Point | undefined) => {
+    if (point) void setCenter(point.x, point.y, { zoom: Math.max(1, getZoom()) });
+  };
+  const goToFirst = useRef(false);
+  useEffect(() => {
+    if (!goToFirst.current) return;
+    goToFirst.current = false;
+    goTo(found[0]?.center);
+  });
+  const search = (next: string) => {
+    setQuery(next);
+    setFoundAt(0);
+    goToFirst.current = true;
+  };
+  const stepFound = (by: -1 | 1) => {
+    if (found.length === 0) return;
+    const next = (foundIndex + by + found.length) % found.length;
+    setFoundAt(next);
+    goTo(found[next]?.center);
+  };
+  const findBar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+      if (event.key.toLowerCase() !== 'f' || isCovered()) return;
+      const input = findBar.current?.querySelector('input');
+      // コードの欄では、ブラウザの検索を使えるようにしておく
+      if (isTyping(event) && event.target !== input) return;
+      event.preventDefault();
+      // VS Code にも届くと、コードの検索欄が開いて、カーソルを奪う
+      event.stopPropagation();
+      if (!input) return setQuery('');
+      input.focus();
+      input.select();
+    };
+    window.addEventListener('keydown', onKeyDown, { capture: true });
+    return () => window.removeEventListener('keydown', onKeyDown, { capture: true });
+  }, []);
+
   const [target, setTarget] = useState<LabelTarget | null>(null);
   const editing = useMemo(
     () => ({
@@ -1178,8 +1242,15 @@ function Canvas({
   const shown = useMemo(() => {
     const isSelected = (kind: LabelTarget['kind'], id: string) =>
       selection.some((t) => t.kind === kind && t.id === id);
+    const marks = new Map(
+      found.map(({ kind, id }, i) => [
+        `${kind} ${id}`,
+        { className: i === foundIndex ? 'found found-current' : 'found' },
+      ]),
+    );
     return {
-      nodes: flow.nodes.map((n) => {
+      nodes: flow.nodes.map((node) => {
+        const n = { ...node, ...marks.get(`node ${node.id}`) };
         // `selected` を付けると、枠が前に出て中身を隠してしまう
         if (n.type === 'frame')
           return { ...n, data: { ...n.data, isSelected: isSelected('frame', n.id) } };
@@ -1189,9 +1260,12 @@ function Canvas({
             : isSelected(n.type === 'note' ? 'note' : 'node', n.id);
         return isChosen ? { ...n, selected: true } : n;
       }),
-      edges: flow.edges.map((e) => (isSelected('edge', e.id) ? { ...e, selected: true } : e)),
+      edges: flow.edges.map((edge) => {
+        const e = { ...edge, ...marks.get(`edge ${edge.id}`) };
+        return isSelected('edge', e.id) ? { ...e, selected: true } : e;
+      }),
     };
-  }, [flow, selection]);
+  }, [flow, selection, found, foundIndex]);
 
   /** 状態遷移図で、開始や終了とつなげる状態を 1 つだけ選んでいれば、その ID。 */
   const [first] = selection;
@@ -1918,6 +1992,26 @@ function Canvas({
           <button type="button" onClick={onPreview}>
             {say(text('Preview in Mermaid', 'Mermaid で確認'))}
           </button>
+          <button
+            type="button"
+            title="Ctrl+F"
+            aria-pressed={query !== null}
+            onClick={() => setQuery(query === null ? '' : null)}
+          >
+            {say(text('Find', '検索'))}
+          </button>
+          {query !== null && (
+            <div ref={findBar} className="find-row">
+              <FindBar
+                query={query}
+                count={found.length}
+                index={foundIndex}
+                onQuery={search}
+                onStep={stepFound}
+                onClose={() => setQuery(null)}
+              />
+            </div>
+          )}
         </Panel>
         <ArrowHead />
         <Background />

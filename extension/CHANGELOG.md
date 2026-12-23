@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.20.0
+
+- Find nodes and arrows by their text. Click **Find** or press Ctrl+F in the diagram, then use **Next** and **Previous** to go through the matches. Works in every supported diagram
+
 ## 0.19.1
 
 - Text in Gantt charts no longer becomes tiny in a narrow pane. The chart is laid out to the width of the pane, and axis labels no longer overlap

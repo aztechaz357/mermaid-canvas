@@ -12,9 +12,9 @@ Every test. Each name gives the condition and the expected result; the steps are
 
 | ID prefix | Level | What it checks | Tests |
 |---|---|---|---|
-| `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 128 |
+| `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 131 |
 | `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 321 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 193 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 198 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 20 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -31,6 +31,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | UT-EOL | **Keeping line endings**<br>• In the editor, uses \n everywhere and removes the BOM<br>• Checks repeated with different values<br>• Without changes, the result is exactly the original<br>• Whatever is written, the code does not change | [SPEC-FILE-002](traceability-matrix.md#spec-file-002) | [line-endings.test.ts](../../src/application/line-endings.test.ts) |
 | UT-ERBOX | **Layout inside entity boxes**<br>• Shows only the columns that are written, in the order type, name, keys, comment<br>• Lists attributes one per row below the name, with aligned columns<br>• Without attributes, the box has only the name | [SPEC-ER-001](traceability-matrix.md#spec-er-001) | [entity-box.test.ts](../../src/application/entity-box.test.ts) |
 | UT-ERSVG | **SVG of ER diagrams**<br>• Writes entity names, attribute tables and cardinality signs at both ends of lines | [SPEC-ER-001](traceability-matrix.md#spec-er-001)<br>[SPEC-ER-002](traceability-matrix.md#spec-er-002)<br>[SPEC-ER-008](traceability-matrix.md#spec-er-008) | [diagram-svg.test.ts](../../src/application/diagram-svg.test.ts) |
+| UT-FIND | **Finding text in the diagram**<br>• Finds node names and arrow labels by part of their text<br>• Ignores differences in case, width and line breaks when searching<br>• Finds nothing for an empty or blank search | [SPEC-VIEW-018](traceability-matrix.md#spec-view-018) | [find-text.test.ts](../../src/application/find-text.test.ts) |
 | UT-FRAME | **Frames after a move**<br>• Moving the contents refits the frame with the same padding, and the outer frame grows too<br>• Moves that do not affect the contents change nothing<br>• Never gets narrower than its title<br>• Arrows connected to a frame are redrawn to the edge of the moved frame | [SPEC-VIEW-017](traceability-matrix.md#spec-view-017) | [placement.test.ts](../../src/application/placement.test.ts) |
 | UT-IMAGE | **Image file names**<br>• Checks repeated with different values | [SPEC-EXPORT-001](traceability-matrix.md#spec-export-001)<br>[SPEC-EXPORT-005](traceability-matrix.md#spec-export-005)<br>[SPEC-VSC-009](traceability-matrix.md#spec-vsc-009)<br>[SPEC-VSC-010](traceability-matrix.md#spec-vsc-010) | [image-file.test.ts](../../src/application/image-file.test.ts) |
 | UT-LANG | **Choosing the language**<br>• Display language … gives …<br>• Picks from a pair, and shows text from Mermaid as it is | [SPEC-LANG-001](traceability-matrix.md#spec-lang-001) | [text.test.ts](../../src/domain/text.test.ts) |
@@ -220,6 +221,10 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-FILE-07 | A file that is not UTF-8 is refused so that it is not damaged | [SPEC-FILE-006](traceability-matrix.md#spec-file-006) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
 | ST-FILE-08 | Opening a file with an error leaves no previous diagram, and Ctrl+Z does not bring back the previous code | [SPEC-FILE-007](traceability-matrix.md#spec-file-007) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
 | ST-FILE-09 | Browsers that cannot access files directly save by downloading | [SPEC-FILE-003](traceability-matrix.md#spec-file-003) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
+| ST-FIND-01 | Finds text and goes to the next and previous match while showing the count and position | [SPEC-VIEW-018](traceability-matrix.md#spec-view-018)<br>[SPEC-VIEW-019](traceability-matrix.md#spec-view-019) | [find.spec.ts](../../tests/e2e/find.spec.ts) |
+| ST-FIND-02 | Reports no results and removes the highlights when closed | [SPEC-VIEW-019](traceability-matrix.md#spec-view-019)<br>[SPEC-VIEW-020](traceability-matrix.md#spec-view-020) | [find.spec.ts](../../tests/e2e/find.spec.ts) |
+| ST-FIND-03 | Searching does not change the code, the selection or the undo history | [SPEC-VIEW-020](traceability-matrix.md#spec-view-020) | [find.spec.ts](../../tests/e2e/find.spec.ts) |
+| ST-FIND-04 | Searches other kinds of diagrams too | [SPEC-VIEW-018](traceability-matrix.md#spec-view-018)<br>[SPEC-VIEW-019](traceability-matrix.md#spec-view-019) | [find.spec.ts](../../tests/e2e/find.spec.ts) |
 | ST-FRAME-01 | A frame surrounds its contents and follows them when moved, and its arrows can be edited | [SPEC-VIEW-016](traceability-matrix.md#spec-view-016)<br>[SPEC-VIEW-017](traceability-matrix.md#spec-view-017)<br>[SPEC-EDIT-001](traceability-matrix.md#spec-edit-001) | [diagram.spec.ts](../../tests/e2e/diagram.spec.ts) |
 | ST-GANTT-01 | Places bars by date and shows sections and the axis | [SPEC-GANTT-001](traceability-matrix.md#spec-gantt-001)<br>[SPEC-GANTT-002](traceability-matrix.md#spec-gantt-002)<br>[SPEC-GANTT-007](traceability-matrix.md#spec-gantt-007) | [gantt.spec.ts](../../tests/e2e/gantt.spec.ts) |
 | ST-GANTT-02 | Dragging a bar changes its start date and the task written with after follows | [SPEC-GANTT-004](traceability-matrix.md#spec-gantt-004)<br>[SPEC-GANTT-005](traceability-matrix.md#spec-gantt-005) | [gantt.spec.ts](../../tests/e2e/gantt.spec.ts) |
@@ -343,6 +348,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-VSCODE-30 | Edits and saves an ER attribute while preserving relationships, comments and line endings | [SPEC-ER-006](traceability-matrix.md#spec-er-006)<br>[SPEC-ER-009](traceability-matrix.md#spec-er-009)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-31 | Colors the actor and box in order and matches the activation bar to its box | [SPEC-SEQ-014](traceability-matrix.md#spec-seq-014)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-32 | Saves an edited timeline event while preserving other events, comments and line endings | [SPEC-TIMELINE-001](traceability-matrix.md#spec-timeline-001)<br>[SPEC-TIMELINE-004](traceability-matrix.md#spec-timeline-004)<br>[SPEC-TIMELINE-006](traceability-matrix.md#spec-timeline-006)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-33 | Finds text in the diagram with Ctrl+F and leaves the file unchanged after closing | [SPEC-VIEW-018](traceability-matrix.md#spec-view-018)<br>[SPEC-VIEW-019](traceability-matrix.md#spec-view-019)<br>[SPEC-VIEW-020](traceability-matrix.md#spec-view-020) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## Static checks (SA)
 

@@ -13,7 +13,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
-| [VIEW Showing the diagram](#view) | 3 | 17 | Implemented |
+| [VIEW Showing the diagram](#view) | 4 | 20 | Implemented |
 | [EDIT Editing from the diagram](#edit) | 2 | 13 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
@@ -83,6 +83,16 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Specification | SPEC-VIEW-012 | The place and reason of an error are shown at the bottom of the screen. In the browser the code is also underlined |  |
 | Specification | SPEC-VIEW-013 | A notice appears if the diagram has something that cannot be shown exactly yet (other shapes or lines) |  |
 | Specification | SPEC-VIEW-014 | Showing and operating the diagram causes no internal warnings or exceptions | Constraint |
+
+### REQ-VIEW-04 An element can be found by its text, even in a large diagram
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-VIEW-04** | **An element can be found by its text, even in a large diagram** | ✅ Implemented |
+| Reason |  | It is hard to find an element that is out of view, or to tell apart several with similar names |  |
+| Specification | SPEC-VIEW-018 | Nodes and arrows whose text contains the search text are found, nodes first, each in the order of the code. Upper and lower case, full and half width, and line breaks are not distinguished |  |
+| Specification | SPEC-VIEW-019 | Every match is highlighted and the number of matches and the current one are shown. Next and Previous bring a match to the center at a readable size and go around at the ends. A message appears if there is no match |  |
+| Specification | SPEC-VIEW-020 | Closing the search removes the highlights. Searching never changes the code, the selection or the undo history |  |
 
 <a id="edit"></a>
 

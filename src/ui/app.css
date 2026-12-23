@@ -680,3 +680,49 @@ main.embedded > section {
   border-radius: 3px;
   background: rgb(74 91 176 / 45%);
 }
+
+.find-row {
+  flex: 1 0 100%;
+}
+
+.find-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.find-bar input {
+  width: 180px;
+  padding: 5px 8px;
+  border: 1px solid #c3c8d4;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.find-count:not(:empty) {
+  padding: 4px;
+  background: #fff;
+}
+
+.react-flow__node.found {
+  outline: 3px solid #f2c230;
+  outline-offset: 3px;
+}
+
+.react-flow__node.found-current {
+  outline: 4px solid #d9480f;
+}
+
+.react-flow__edge.found .edge-label:not(.end-label) rect {
+  fill: #fff0b3;
+  stroke: #f2c230;
+  stroke-width: 2;
+}
+
+.react-flow__edge.found-current .edge-label:not(.end-label) rect {
+  stroke: #d9480f;
+  stroke-width: 3;
+}

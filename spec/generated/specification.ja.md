@@ -38,6 +38,9 @@
 | **SPEC-VIEW-012** | 誤りの場所と理由を、画面の下に出す。ブラウザ版では本文に波線も引く | [REQ-VIEW-03](requirements-spec.ja.md#view) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-VIEW-013** | まだ正確に表示できない要素（ほかの形や線）があれば、知らせる | [REQ-VIEW-03](requirements-spec.ja.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-VIEW-014** | 表示と操作の間に、画面の内部の警告や例外を出さない | [REQ-VIEW-03](requirements-spec.ja.md#view) | 制約 | ST 2 | ✅ 実装済 |
+| **SPEC-VIEW-018** | 入れた文字を含むノードと矢印を、ノードを先に、それぞれ本文の順で見つける。大文字と小文字、全角と半角、改行の違いは区別しない | [REQ-VIEW-04](requirements-spec.ja.md#view) | 機能 | UT 1、ST 3 | ✅ 実装済 |
+| **SPEC-VIEW-019** | 見つけたものをすべて強調し、件数と今の番号を出す。「次へ」「前へ」で、読める大きさにして中央に出し、端まで行くと反対の端へ回る。なければ知らせる | [REQ-VIEW-04](requirements-spec.ja.md#view) | 機能 | ST 4 | ✅ 実装済 |
+| **SPEC-VIEW-020** | 検索を閉じると、強調が消える。検索では、本文・選択・元に戻す履歴を変えない | [REQ-VIEW-04](requirements-spec.ja.md#view) | 機能 | ST 3 | ✅ 実装済 |
 
 ## EDIT — 図からの編集
 

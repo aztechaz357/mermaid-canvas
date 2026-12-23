@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.22.0
+
+- Put the cursor on the code of a node, an arrow, a frame or a class member and it is marked in the diagram in the same color, and moved into view. Works in Markdown too
+- Moving the cursor or typing in the code now deselects in the diagram
+
 ## 0.21.0
 
 - Select a node, an arrow or a frame in the diagram and its code is highlighted in the same color and scrolled into view. The cursor and the file do not change. Works in Markdown too

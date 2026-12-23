@@ -129,3 +129,7 @@ requirements:
         text:
           en: Selecting in the diagram highlights the code in the VS Code editor. In Markdown only the selected block is highlighted. The highlight disappears when the diagram is closed or rebuilt
           ja: 図で選ぶと、VS Code のエディタでコードを強調する。Markdown では、選んだブロックの中だけに付ける。図を閉じるか、開き直すと消す
+      - id: SPEC-VSC-019
+        text:
+          en: Moving the cursor in the VS Code editor marks the element in the diagram. In Markdown this happens only while the cursor is inside the open block. Edits made from the diagram do not count as moving the cursor
+          ja: VS Code のエディタでカーソルを動かすと、その所の要素を図で示す。Markdown では、開いているブロックの中にカーソルがあるときだけにする。図からの書き換えで動いたカーソルは、数えない

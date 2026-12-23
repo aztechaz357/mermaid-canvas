@@ -513,6 +513,14 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - The browser version uses a CodeMirror decoration, and VS Code an editor decoration (`src/vscode/highlight.ts`). Neither moves the cursor or adds to the undo history. In VS Code a decoration is lost when the code is hidden, so it is added again when the code is shown.
 - The color is `--selected` in `app.css` and `COLOR` in `highlight.ts`. Change both together.
 
+### 6.32 The element at the cursor
+
+- `application/code-target.ts` finds the element from the cursor position. The places come from `codeRanges` in 6.31 and from the places with only a name. The shorter one wins when they overlap, and otherwise the nearest one on the line.
+- The cursor arrives with the code of that moment. If it differs from the code of the diagram, the old mark stays until the diagram is rebuilt.
+- Whichever was used last wins. Moving the cursor clears the selection in the diagram, and selecting in the diagram forgets the cursor (`cursor` in `use-diagram.ts`). Highlighting the code never moves the cursor, so the two sides cannot keep notifying each other.
+- Edits from the diagram move the cursor too. The browser version reports it only while the code has the focus, and VS Code only while the diagram tab is not active.
+- In the diagram the element gets the `pointed` class. It is not a selection, so Delete and other actions do not apply to it.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

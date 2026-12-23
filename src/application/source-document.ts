@@ -14,7 +14,8 @@ export type Highlight = {
 // @trace SPEC-VIEW-023 SPEC-VSC-018
 /** 今の本文に付ける範囲。`null` なら、今の強調をそのままにする。 */
 export function rangesFor(current: string, { base, ranges, isNew }: Highlight) {
-  if (current === base) return ranges;
+  // 消すだけなら、位置がずれていてもよい
+  if (current === base || ranges.length === 0) return ranges;
   // 本文が変わった直後は、位置がずれている。図が作り直されると、もう一度届く
   return isNew ? [] : null;
 }

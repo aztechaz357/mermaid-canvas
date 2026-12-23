@@ -20,6 +20,7 @@ let isShown = false;
 const link = viewEnd((message) => vscode.postMessage(message), {
   onText: (source) => events?.onText(source),
   onRefused: () => events?.onRefused(),
+  onCursor: (base, offset) => events?.onCursor(base, offset),
 });
 
 const setEvents = (next: EmbeddedEvents | null) => {
@@ -30,7 +31,7 @@ const applyHistory = (action: 'undo' | 'redo') => link[action]();
 
 window.addEventListener('message', ({ data }: MessageEvent<ToView>) => {
   link.receive(data);
-  if (isShown) return;
+  if (isShown || data.type === 'cursor') return;
   // 最初の本文が届いてから描く。空の図を一瞬見せない
   isShown = true;
   createRoot(root).render(

@@ -771,3 +771,20 @@ ER 図の属性を変え、関係・コメント・改行を保って保存す�
 図で選ぶと、コードのその行まで動いて強調し、カーソルとファイルは変わらない: Selecting in the diagram scrolls to and highlights the line without changing the cursor or the file
 Markdown では、選んだブロックの中だけを強調する: Highlights only inside the chosen block in Markdown
 明るいテーマでも、図と同じ色でコードを強調する: Highlights the code in the same color as the diagram in a light theme too
+カーソルの位置に対応する要素: Element at the cursor
+1 行にいくつもあるときは、カーソルのある所で区別する: Tells several elements on one line apart by the cursor
+1 つの矢印の記述が何本も兼ねるなら、すべて返す: Returns every arrow when one piece of code stands for several
+コメント・空行・要素のない行では、何も返さない: Returns nothing for comments, blank lines and lines without an element
+枠の見出しでは枠、中の行ではその行の要素を返す: Returns the frame on its heading and the element of the line inside it
+状態遷移図とシーケンス図でも、名前と文を区別する: Tells names and statements apart in state and sequence diagrams
+クラス図と ER 図では、属性の行と箱を区別する: Tells member lines and boxes apart in class and ER diagrams
+ほかの図でも、項目を区別する: Tells items apart in other diagrams too
+カーソルの位置は、そのときの本文と一緒に届き、図の本文は変えない: The cursor arrives with the code of that moment and does not change the code of the diagram
+行と桁は、本文の先頭からの文字数に戻せる: A line and column can be turned back into an offset
+カーソルが選んだブロックの中にあるときだけ、中の位置にする: Gives a position in the block only when the cursor is inside the chosen block
+コードのカーソルの所にある要素を、図とコードの両方で同じ色で強調する: Marks the element at the cursor in the same color in both the diagram and the code
+コードと図の、後から操作したほうに合わせる: Follows whichever of the code and the diagram was used last
+打っている間も同じ要素を指し、誤りがある間と図からの書き換えの後は消す: Keeps the mark while typing and removes it during an error and after an edit from the diagram
+画面の外の要素なら見える所まで動かし、見えていれば動かさない: Moves the diagram to an element outside the view and does not move it otherwise
+コードのカーソルの所の要素を図で強調し、図を操作すると消える: Marks the element at the cursor in the diagram until the diagram is used
+Markdown では、開いているブロックの中にカーソルがあるときだけ、図で強調する: In Markdown, marks the diagram only while the cursor is inside the open block

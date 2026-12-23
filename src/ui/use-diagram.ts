@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { addedMemberId } from '../application/class-edit-check.ts';
 import { codeRanges } from '../application/code-ranges.ts';
+import { targetsAt } from '../application/code-target.ts';
 import { type DiagramParser, hasErrors } from '../application/diagram-parser.ts';
 import { nextView, unsupportedNotes } from '../application/diagram-view.ts';
 import { isExpectedEdit, isGroupEdit } from '../application/edit-check.ts';
@@ -86,6 +87,8 @@ function memberOf(nodes: FlowGraph['nodes'], id: string) {
   return undefined;
 }
 
+const NOTHING: Pointed['targets'] = [];
+
 /** 新しい枠と区切りの文字。 */
 const NEW_CONDITION = text('condition', '条件');
 
@@ -98,6 +101,8 @@ function newLabel({ state, sequence, classes, er, mindmap, gantt, journey }: Flo
   if (sequence) return text('New participant', '新しい参加者');
   return state ? text('New state', '新しい状態') : text('New node', '新しいノード');
 }
+
+type Pointed = NonNullable<ReturnType<typeof targetsAt>>;
 
 type Options = {
   readonly parser: DiagramParser;
@@ -356,19 +361,46 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
 
   const { source, drawn, view } = current;
   const { graph, problems, stale } = view;
-  // @trace SPEC-VIEW-021 SPEC-VIEW-023
-  const lastChosen = useRef('');
-  /** 図で選んだものを書いた所を、コードで強調する。 */
-  const onChoose = useCallback(
-    (targets: readonly LabelTarget[]) => {
-      const key = targets.length === 0 ? '' : JSON.stringify(targets);
-      const isNew = key !== lastChosen.current;
-      if (!isNew && key === '') return;
-      lastChosen.current = key;
-      document.highlight({ base: drawn, ranges: codeRanges(drawn, graph, targets), isNew });
-    },
-    [document, drawn, graph],
+  // @trace SPEC-VIEW-024 SPEC-VIEW-025
+  /** コードのカーソルと、そのときの本文。図の側を操作したら `null` */
+  const [cursor, setCursor] = useState<{ base: string; offset: number | null } | null>(null);
+  const onCursor = useCallback(
+    (base: string, offset: number | null) => setCursor({ base, offset }),
+    [],
   );
+  const lastPointed = useRef<{ drawn: string; pointed: Pointed | null }>({ drawn, pointed: null });
+  /** カーソルの所の要素。打った直後で図がまだ古い間は、前のものをそのままにする */
+  const pointed = useMemo(() => {
+    const last = lastPointed.current;
+    let next: Pointed | null = null;
+    if (cursor && !stale) {
+      if (cursor.base === drawn)
+        next = cursor.offset === null ? null : targetsAt(drawn, graph, cursor.offset);
+      else if (last.drawn === drawn) next = last.pointed;
+    }
+    lastPointed.current = { drawn, pointed: next };
+    return next;
+  }, [cursor, drawn, graph, stale]);
+
+  // @trace SPEC-VIEW-021 SPEC-VIEW-023
+  const [chosen, setChosen] = useState<readonly LabelTarget[]>([]);
+  const onChoose = useCallback((targets: readonly LabelTarget[]) => {
+    setChosen(targets);
+    if (targets.length > 0) setCursor(null);
+  }, []);
+  const onLeaveCode = useCallback(() => setCursor(null), []);
+  const lastLit = useRef('');
+  /** 図で選んだものか、カーソルの所の要素を書いた所を、コードで強調する。 */
+  useEffect(() => {
+    const isChosen = chosen.length > 0;
+    const ranges = isChosen ? codeRanges(drawn, graph, chosen) : pointed ? [pointed.range] : [];
+    const key = isChosen ? JSON.stringify(chosen) : pointed ? 'cursor' : '';
+    const isNew = key !== lastLit.current;
+    if (!isNew && key === '') return;
+    lastLit.current = key;
+    // 打っている所からコードを動かさないよう、見せに行くのは図で選んだときだけ
+    document.highlight({ base: drawn, ranges, isNew: isNew && isChosen });
+  }, [document, drawn, graph, chosen, pointed]);
   const sizes = useMemo(() => measureGraph(graph), [graph]);
   const autoLayout = useMemo(
     () => layoutDiagram(layoutEngine, graph, sizes),
@@ -383,6 +415,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     setNotice,
     update,
     updateSoon,
+    onCursor,
     reset,
     refuse,
     /** 本文の誤りと、まだ正確に出せない要素。利用者に見せる文 */
@@ -398,7 +431,10 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       graph,
       sizes,
       autoLayout,
+      cursor,
+      pointed: pointed?.targets ?? NOTHING,
       onChoose,
+      onLeaveCode,
       canEditLabel,
       onEditLabel,
       onAdd,

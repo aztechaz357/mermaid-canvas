@@ -12,9 +12,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 140 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 150 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 321 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 204 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 210 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -28,6 +28,7 @@
 | UT-CLSVG | **クラス図の SVG**<br>・箱の中の行・区切り・線の先・多重度を書く | [SPEC-CLASS-008](traceability-matrix.ja.md#spec-class-008) | [diagram-svg.test.ts](../../src/application/diagram-svg.test.ts) |
 | UT-CLVIS | **属性と操作の、公開範囲・抽象・静的の記号**<br>・… の記号を読む<br>・… の公開範囲を … にする<br>・… の抽象・静的を … にする | [SPEC-CLASS-010](traceability-matrix.ja.md#spec-class-010) | [class-member.test.ts](../../src/domain/class-member.test.ts) |
 | UT-CODERANGE | **選んだものに対応する本文の範囲**<br>・フローチャートでは、名前を書いた所、矢印、枠の見出しを返す<br>・同じ名前でも、ID と出現の順で区別する<br>・いくつも選んだら、最後に選んだものを先頭にして返す<br>・状態遷移図とシーケンス図では、文の全体か、枠の見出しを返す<br>・クラス図と ER 図では、中身を書いた文を返し、属性はその行だけを返す<br>・ほかの図でも、項目を書いた所を返す | [SPEC-VIEW-021](traceability-matrix.ja.md#spec-view-021)<br>[SPEC-VIEW-022](traceability-matrix.ja.md#spec-view-022) | [code-ranges.test.ts](../../src/adapters/code-ranges.test.ts) |
+| UT-CODETARGET | **カーソルの位置に対応する要素**<br>・1 行にいくつもあるときは、カーソルのある所で区別する<br>・1 つの矢印の記述が何本も兼ねるなら、すべて返す<br>・コメント・空行・要素のない行では、何も返さない<br>・枠の見出しでは枠、中の行ではその行の要素を返す<br>・状態遷移図とシーケンス図でも、名前と文を区別する<br>・クラス図と ER 図では、属性の行と箱を区別する<br>・ほかの図でも、項目を区別する | [SPEC-VIEW-024](traceability-matrix.ja.md#spec-view-024) | [code-target.test.ts](../../src/adapters/code-target.test.ts) |
 | UT-DOC | **仕様書とマトリクスの中身**<br>・仕様ごとに、上位の要求・定数・種別・検証の方法をまとめる<br>・仕様とモジュールの交わる所に、実装とテストの数を書く<br>・英語でも、同じ中身を書く | [SPEC-ARCH-002](traceability-matrix.ja.md#spec-arch-002) | [documents.test.ts](../../tests/trace/documents.test.ts) |
 | UT-EOL | **改行コードの維持**<br>・編集欄では \\n にそろえ、BOM を外す<br>・値を変えて繰り返す確認<br>・触っていなければ、元と完全に一致する<br>・何を書いても、本文は変わらない | [SPEC-FILE-002](traceability-matrix.ja.md#spec-file-002) | [line-endings.test.ts](../../src/application/line-endings.test.ts) |
 | UT-ERBOX | **エンティティの箱の中の並び**<br>・書かれている列だけを、型・名前・キー・説明の順に並べる<br>・名前の下に、属性を 1 行ずつ、列の幅をそろえて並べる<br>・属性がなければ、名前だけの箱にする | [SPEC-ER-001](traceability-matrix.ja.md#spec-er-001) | [entity-box.test.ts](../../src/application/entity-box.test.ts) |
@@ -36,10 +37,10 @@
 | UT-FRAME | **動かしたときの枠**<br>・中身を動かすと、同じ余白で囲み直し、外の枠も広がる<br>・中身に関係のない移動では、変わらない<br>・中身を寄せても、題より狭くならない<br>・枠につないだ矢印も、動いた枠の縁に引き直す | [SPEC-VIEW-017](traceability-matrix.ja.md#spec-view-017) | [placement.test.ts](../../src/application/placement.test.ts) |
 | UT-IMAGE | **画像のファイル名**<br>・値を変えて繰り返す確認 | [SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001)<br>[SPEC-EXPORT-005](traceability-matrix.ja.md#spec-export-005)<br>[SPEC-VSC-009](traceability-matrix.ja.md#spec-vsc-009)<br>[SPEC-VSC-010](traceability-matrix.ja.md#spec-vsc-010) | [image-file.test.ts](../../src/application/image-file.test.ts) |
 | UT-LANG | **言語を選ぶ**<br>・表示言語 … なら …<br>・組から選び、Mermaid が返す文は、そのまま出す | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001) | [text.test.ts](../../src/domain/text.test.ts) |
-| UT-LINK | **図の画面と、外にある文書をつなぐ**<br>・始めると本文が届き、文書が変わると届き直す<br>・図からの書き換えは、画面ではすぐに、文書には届いたときに反映される<br>・返事を待たずに続けて書き換えても、すべて順に入る<br>・強調は、もとの本文が今の本文と同じときだけ、文書に付ける<br>・図の画面が開き直されたら、前の強調を消す<br>・続けて届いた 2 つの書き換えを、1 つずつ順に行う<br>・先に本文が変わっていたら、古い位置で書き換えずに断る<br>・書き換えられない文書なら、断って元の本文に戻す<br>・書き換えた直後の保存は、書き換えの後に行う<br>・書き換えた直後に元に戻すと、書き換えの後に行う<br>・画像の保存先を選んでいる間も、書き換えは待たせない<br>・コードと図の編集がどう重なっても、最後は同じ本文になり、図の書き換えは狙った本文にだけ入る<br>・… 文字目を、行と桁にする | [SPEC-VSC-008](traceability-matrix.ja.md#spec-vsc-008) | [document-link.test.ts](../../src/application/document-link.test.ts) |
+| UT-LINK | **図の画面と、外にある文書をつなぐ**<br>・始めると本文が届き、文書が変わると届き直す<br>・図からの書き換えは、画面ではすぐに、文書には届いたときに反映される<br>・返事を待たずに続けて書き換えても、すべて順に入る<br>・強調は、もとの本文が今の本文と同じときだけ、文書に付ける<br>・カーソルの位置は、そのときの本文と一緒に届き、図の本文は変えない<br>・行と桁は、本文の先頭からの文字数に戻せる<br>・図の画面が開き直されたら、前の強調を消す<br>・続けて届いた 2 つの書き換えを、1 つずつ順に行う<br>・先に本文が変わっていたら、古い位置で書き換えずに断る<br>・書き換えられない文書なら、断って元の本文に戻す<br>・書き換えた直後の保存は、書き換えの後に行う<br>・書き換えた直後に元に戻すと、書き換えの後に行う<br>・画像の保存先を選んでいる間も、書き換えは待たせない<br>・コードと図の編集がどう重なっても、最後は同じ本文になり、図の書き換えは狙った本文にだけ入る<br>・… 文字目を、行と桁にする | [SPEC-VSC-008](traceability-matrix.ja.md#spec-vsc-008) | [document-link.test.ts](../../src/application/document-link.test.ts) |
 | UT-MDBLOCK | **Markdown の中の mermaid のブロックを探す**<br>・mermaid のブロックだけを、開く行と一緒に返す。ほかの言語や、コードの中の ``` は数えない<br>・字下げしたブロックと、箇条書きの中のブロックは、字下げを外して読む<br>・閉じていないブロックは、文書の終わりまで<br>・行を指すと、その行を含むブロックを返す。外なら null | [SPEC-VSC-014](traceability-matrix.ja.md#spec-vsc-014) | [markdown-block.test.ts](../../src/application/markdown-block.test.ts) |
 | UT-MDEDIT | **図からの書き換えを、Markdown のブロックの中に戻す**<br>・値を変えて繰り返す確認<br>・最後の改行まで消しても、閉じる行は別の行に残る<br>・どう書き換えても、ブロックの外は変わらず、中は書き換えたとおりになる | [SPEC-VSC-015](traceability-matrix.ja.md#spec-vsc-015) | [markdown-block.test.ts](../../src/application/markdown-block.test.ts) |
-| UT-MDLINK | **図の画面を、Markdown の 1 つのブロックにつなぐ**<br>・選んだブロックの中だけを見せ、書き換える。ほかは変わらない<br>・前に行が増えても、同じブロックを追いかける<br>・ブロックが消えたら、書き換えずに理由を出す。図は前のまま<br>・強調は、選んだブロックの中だけに付け、ブロックが消えたら付けない<br>・別のブロックに切り替えられる<br>・保存・元に戻す・やり直し・画像は、Markdown の文書のものを使う | [SPEC-VSC-015](traceability-matrix.ja.md#spec-vsc-015)<br>[SPEC-VSC-016](traceability-matrix.ja.md#spec-vsc-016)<br>[SPEC-VSC-017](traceability-matrix.ja.md#spec-vsc-017) | [markdown-link.test.ts](../../src/application/markdown-link.test.ts) |
+| UT-MDLINK | **図の画面を、Markdown の 1 つのブロックにつなぐ**<br>・選んだブロックの中だけを見せ、書き換える。ほかは変わらない<br>・前に行が増えても、同じブロックを追いかける<br>・ブロックが消えたら、書き換えずに理由を出す。図は前のまま<br>・強調は、選んだブロックの中だけに付け、ブロックが消えたら付けない<br>・カーソルが選んだブロックの中にあるときだけ、中の位置にする<br>・別のブロックに切り替えられる<br>・保存・元に戻す・やり直し・画像は、Markdown の文書のものを使う | [SPEC-VSC-015](traceability-matrix.ja.md#spec-vsc-015)<br>[SPEC-VSC-016](traceability-matrix.ja.md#spec-vsc-016)<br>[SPEC-VSC-017](traceability-matrix.ja.md#spec-vsc-017) | [markdown-link.test.ts](../../src/application/markdown-link.test.ts) |
 | UT-MDTRACK | **本文が変わっても、同じブロックを追いかける**<br>・値を変えて繰り返す確認 | [SPEC-VSC-016](traceability-matrix.ja.md#spec-vsc-016) | [markdown-block.test.ts](../../src/application/markdown-block.test.ts) |
 | UT-MIDDLE | **線の中ほど**<br>・長さの半分の点を返す<br>・長さがなくても失敗しない | [SPEC-VIEW-008](traceability-matrix.ja.md#spec-view-008) | [route-path.test.ts](../../src/application/route-path.test.ts) |
 | UT-NOTE | **まだ正確に表示できない要素**<br>・なければ空<br>・ほかの形・ほかの線を知らせる | [SPEC-VIEW-013](traceability-matrix.ja.md#spec-view-013) | [diagram-view.test.ts](../../src/application/diagram-view.test.ts) |
@@ -181,6 +182,10 @@
 | ST-CONTAINER-03 | 色の指定を知らせ、参照先の削除を断る | [SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006)<br>[SPEC-C4-007](traceability-matrix.ja.md#spec-c4-007) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
 | ST-CONTAINER-04 | SVG と PNG に書き出す | [SPEC-C4-008](traceability-matrix.ja.md#spec-c4-008) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
 | ST-CONTAINER-05 | 本物の Mermaid で描いて確かめる | [SPEC-C4-008](traceability-matrix.ja.md#spec-c4-008) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
+| ST-CURSOR-01 | コードのカーソルの所にある要素を、図とコードの両方で同じ色で強調する | [SPEC-VIEW-024](traceability-matrix.ja.md#spec-view-024)<br>[SPEC-VIEW-022](traceability-matrix.ja.md#spec-view-022) | [cursor.spec.ts](../../tests/e2e/cursor.spec.ts) |
+| ST-CURSOR-02 | コードと図の、後から操作したほうに合わせる | [SPEC-VIEW-025](traceability-matrix.ja.md#spec-view-025) | [cursor.spec.ts](../../tests/e2e/cursor.spec.ts) |
+| ST-CURSOR-03 | 打っている間も同じ要素を指し、誤りがある間と図からの書き換えの後は消す | [SPEC-VIEW-024](traceability-matrix.ja.md#spec-view-024)<br>[SPEC-VIEW-025](traceability-matrix.ja.md#spec-view-025) | [cursor.spec.ts](../../tests/e2e/cursor.spec.ts) |
+| ST-CURSOR-04 | 画面の外の要素なら見える所まで動かし、見えていれば動かさない | [SPEC-VIEW-024](traceability-matrix.ja.md#spec-view-024) | [cursor.spec.ts](../../tests/e2e/cursor.spec.ts) |
 | ST-DELETE-01 | ノードを選んで Delete を押すと、つながる矢印と style も消える | [SPEC-EDIT-009](traceability-matrix.ja.md#spec-edit-009)<br>[SPEC-EDIT-010](traceability-matrix.ja.md#spec-edit-010) | [delete.spec.ts](../../tests/e2e/delete.spec.ts) |
 | ST-DELETE-02 | 矢印を選んで Backspace を押すと、両端のノードは残る | [SPEC-EDIT-009](traceability-matrix.ja.md#spec-edit-009)<br>[SPEC-EDIT-010](traceability-matrix.ja.md#spec-edit-010) | [delete.spec.ts](../../tests/e2e/delete.spec.ts) |
 | ST-DELETE-03 | ボタンでも消せて、1 回の Ctrl+Z で戻る | [SPEC-EDIT-009](traceability-matrix.ja.md#spec-edit-009)<br>[SPEC-HIST-001](traceability-matrix.ja.md#spec-hist-001) | [delete.spec.ts](../../tests/e2e/delete.spec.ts) |
@@ -356,6 +361,8 @@
 | ST-VSCODE-34 | 図で選ぶと、コードのその行まで動いて強調し、カーソルとファイルは変わらない | [SPEC-VSC-018](traceability-matrix.ja.md#spec-vsc-018)<br>[SPEC-VIEW-021](traceability-matrix.ja.md#spec-view-021)<br>[SPEC-VIEW-022](traceability-matrix.ja.md#spec-view-022)<br>[SPEC-VIEW-023](traceability-matrix.ja.md#spec-view-023) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-35 | Markdown では、選んだブロックの中だけを強調する | [SPEC-VSC-018](traceability-matrix.ja.md#spec-vsc-018) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-36 | 明るいテーマでも、図と同じ色でコードを強調する | [SPEC-VIEW-022](traceability-matrix.ja.md#spec-view-022) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-37 | コードのカーソルの所の要素を図で強調し、図を操作すると消える | [SPEC-VSC-019](traceability-matrix.ja.md#spec-vsc-019)<br>[SPEC-VIEW-024](traceability-matrix.ja.md#spec-view-024)<br>[SPEC-VIEW-025](traceability-matrix.ja.md#spec-view-025) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-38 | Markdown では、開いているブロックの中にカーソルがあるときだけ、図で強調する | [SPEC-VSC-019](traceability-matrix.ja.md#spec-vsc-019) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

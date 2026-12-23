@@ -1,7 +1,14 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { applyEdits, type TextEdit } from '../domain/text-edit.ts';
-import { type HostDocument, hostEnd, positionOf, type ToHost, viewEnd } from './document-link.ts';
+import {
+  type HostDocument,
+  hostEnd,
+  offsetOf,
+  positionOf,
+  type ToHost,
+  viewEnd,
+} from './document-link.ts';
 import type { ImageFile } from './image-file.ts';
 
 const at = (start: number, end: number, insert: string): TextEdit => ({
@@ -19,6 +26,7 @@ function link(text: string) {
     saved: [] as string[],
     images: [] as ImageFile[],
     refused: 0,
+    cursors: [] as [string, number | null][],
     shown: [] as string[],
     /** 強調した文字と、そこまで動かすか */
     lit: [] as [string[], boolean][],
@@ -59,7 +67,11 @@ function link(text: string) {
     (message) => {
       toHost.push(message);
     },
-    { onText: (shown) => log.shown.push(shown), onRefused: () => log.refused++ },
+    {
+      onText: (shown) => log.shown.push(shown),
+      onRefused: () => log.refused++,
+      onCursor: (base, offset) => log.cursors.push([base, offset]),
+    },
   );
   const deliverToHost = async () => {
     const message = toHost.shift();
@@ -70,6 +82,7 @@ function link(text: string) {
   return {
     doc,
     log,
+    host,
     view,
     toHost,
     deliverToHost,
@@ -146,6 +159,28 @@ describe('UT-LINK 図の画面と、外にある文書をつなぐ', () => {
     l.view.highlight({ base: 'Xabc', ranges: [{ start: 0, end: 1 }], isNew: true });
     await l.deliverAll();
     expect(l.log.lit.at(-1)).toEqual([[], true]);
+  });
+
+  // @verifies SPEC-VSC-019
+  it('カーソルの位置は、そのときの本文と一緒に届き、図の本文は変えない', async () => {
+    const l = link('abc');
+    await l.start();
+    l.doc.text = 'abcd';
+    l.host.cursor(4);
+    l.host.cursor(null);
+    await l.deliverAll();
+    expect(l.log.cursors).toEqual([
+      ['abcd', 4],
+      ['abcd', null],
+    ]);
+    expect(l.view.getSource()).toBe('abc');
+  });
+
+  // @verifies SPEC-VSC-019
+  it('行と桁は、本文の先頭からの文字数に戻せる', () => {
+    const text = 'ab\n\nあいう\n';
+    for (let offset = 0; offset <= text.length; offset++)
+      expect(offsetOf(text, positionOf(text, offset))).toBe(offset);
   });
 
   // @verifies SPEC-VSC-018

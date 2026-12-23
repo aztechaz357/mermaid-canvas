@@ -15,6 +15,8 @@ export type ToHost =
 /** 文書を持つ側から、図の画面へ送るもの。 */
 export type ToView =
   | { readonly type: 'text'; readonly text: string }
+  /** コードのカーソルが動いた。`base` はそのときの本文。図にしていない所なら `offset` は `null` */
+  | { readonly type: 'cursor'; readonly base: string; readonly offset: number | null }
   /** `edit` への返事。1 つの `edit` に必ず 1 つ返す */
   | { readonly type: 'answer'; readonly accepted: boolean; readonly text: string };
 
@@ -65,6 +67,8 @@ export function hostEnd(document: HostDocument, post: (message: ToView) => void)
     },
     /** 文書が変わったら呼ぶ */
     changed: sendText,
+    /** 利用者がコードのカーソルを動かしたら呼ぶ */
+    cursor: (offset: number | null) => post({ type: 'cursor', base: document.getText(), offset }),
   };
 }
 
@@ -73,10 +77,14 @@ type ViewEvents = {
   readonly onText: (text: string) => void;
   /** 図からの書き換えが断られた。本文は、断られた後のものになっている */
   readonly onRefused: () => void;
+  readonly onCursor: (base: string, offset: number | null) => void;
 };
 
 // @trace SPEC-VSC-004 SPEC-VSC-008
-export function viewEnd(post: (message: ToHost) => void, { onText, onRefused }: ViewEvents) {
+export function viewEnd(
+  post: (message: ToHost) => void,
+  { onText, onRefused, onCursor }: ViewEvents,
+) {
   let text: string | null = null;
   let waiting = 0;
   let isRefused = false;
@@ -103,6 +111,10 @@ export function viewEnd(post: (message: ToHost) => void, { onText, onRefused }: 
     undo: () => post({ type: 'undo' }),
     redo: () => post({ type: 'redo' }),
     receive(message: ToView): void {
+      if (message.type === 'cursor') {
+        onCursor(message.base, message.offset);
+        return;
+      }
       if (message.type === 'answer') {
         waiting--;
         isRefused ||= !message.accepted;
@@ -121,4 +133,14 @@ export function viewEnd(post: (message: ToHost) => void, { onText, onRefused }: 
 export function positionOf(text: string, offset: number) {
   const lines = text.slice(0, offset).split('\n');
   return { line: lines.length - 1, character: lines.at(-1)?.length ?? 0 };
+}
+
+// @trace SPEC-VSC-019
+/** `positionOf` の逆。 */
+export function offsetOf(
+  text: string,
+  { line, character }: { readonly line: number; readonly character: number },
+): number {
+  const before = text.split('\n').slice(0, line);
+  return before.reduce((sum, l) => sum + l.length + 1, character);
 }

@@ -81,8 +81,19 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
     }),
     [first],
   );
-  const { source, problems, stale, notice, setNotice, update, updateSoon, reset, refuse, ...rest } =
-    useDiagram({ parser, layoutEngine, document, initialSource: first.text });
+  const {
+    source,
+    problems,
+    stale,
+    notice,
+    setNotice,
+    update,
+    updateSoon,
+    onCursor,
+    reset,
+    refuse,
+    ...rest
+  } = useDiagram({ parser, layoutEngine, document, initialSource: first.text });
 
   const images = useImages({
     parser,
@@ -240,6 +251,7 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
           initialSource={first.text}
           problems={problems}
           onChange={updateSoon}
+          onCursor={onCursor}
         />
       </section>
       <section aria-label={say(text('Diagram', '図'))} data-stale={stale}>

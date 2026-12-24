@@ -27,8 +27,8 @@ const HIDDEN: Readonly<Record<SequenceFeature, Text>> = {
     '終わりのない活性は、Mermaid と同じく帯が出ません',
   ),
   arrow: text(
-    'Arrows other than ->>, -->>, -> and --> are shown as a similar arrow',
-    '->>、-->>、->、--> 以外の矢印は、近い形の矢印で出ます',
+    'Two-way arrows, half arrows and circles on lifelines are shown as a similar arrow',
+    '両方向の矢印、片側だけの矢印、縦の線の上の丸は、近い形の矢印で出ます',
   ),
   box: text('Boxes around participants (box) are not shown', '参加者の囲み（box）は出ません'),
   lifetime: text(

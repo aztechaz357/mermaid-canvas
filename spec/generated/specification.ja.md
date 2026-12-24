@@ -170,7 +170,9 @@
 | **SPEC-SEQ-012** | alt や loop などの枠を、中のメッセージと関係する参加者を囲み、種類・条件・区切りを付けて表示する。入れ子の内側ほど小さくし、rect は背景の色で表示する | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-013** | 図で選んだメッセージを alt・opt・loop で囲める。区切りを足し、条件の文字を変え、中身を残して枠や区切りだけを外せる | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-014** | 参加者の箱・人・データベースに左から Mermaid 13 標準の塗りと線の色を割り当て、13 人目から 12 色を繰り返す。活性の帯は入れ子でも持ち主の色にする。並べ替えた後も画面・SVG・PNG で同じ順に色を付ける | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、ST 3 | ✅ 実装済 |
-| **SPEC-SEQ-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | IT 6、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-015** | 実線と破線、->>・-x・-) の先と、先のない線を、図と SVG・PNG で描き分ける。自分へのメッセージも同じ | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | ST 2 | ✅ 実装済 |
+| **SPEC-SEQ-016** | メッセージを 1 つ選ぶと、今の種類を示す欄が出て、->>、-->>、->、-->、-x、--x、-)、--) に変えられる。送り手と受け手、文字、順番、活性の + と -、番号、枠を保つ | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | ST 3 | ✅ 実装済 |
+| **SPEC-SEQ-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | IT 7、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-007** | 参加者の囲みなど、まだ表示できないものがあれば知らせる | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | ST 1 | ✅ 実装済 |
 
 ## CLASS — クラス図

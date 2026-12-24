@@ -21,7 +21,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 8 | Implemented |
 | [VSC VS Code extension](#vsc) | 5 | 19 | Implemented |
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
-| [SEQ Sequence diagrams](#seq) | 2 | 14 | Implemented |
+| [SEQ Sequence diagrams](#seq) | 2 | 16 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 11 | Implemented |
 | [ER ER diagrams](#er) | 2 | 10 | Implemented |
 | [MIND Mind maps](#mind) | 2 | 8 | Implemented |
@@ -377,6 +377,8 @@ Edits sequence diagrams (sequenceDiagram) as a series of participants and messag
 | Specification | SPEC-SEQ-012 | Frames such as alt and loop surround their messages and the participants involved, with the kind, the conditions and the dividers. Inner frames are smaller, and rect is shown as a background color |  |
 | Specification | SPEC-SEQ-013 | Selected messages can be wrapped in alt, opt or loop. Dividers can be added, conditions changed, and a frame or divider removed while keeping its messages |  |
 | Specification | SPEC-SEQ-014 | Assign the 12 default Mermaid 13 fill and stroke pairs to participant boxes, actors and databases from left to right, repeating from the 13th participant. Activation bars use their participant's colors even when nested. The canvas, SVG and PNG follow the same order after reordering |  |
+| Specification | SPEC-SEQ-015 | Solid and dotted lines, and the heads of ->>, -x and -) and no head, are drawn differently in the diagram and in SVG and PNG images, also for messages to self |  |
+| Specification | SPEC-SEQ-016 | Selecting one message shows a select box with its current kind, which changes it to ->>, -->>, ->, -->, -x, --x, -) or --). The sender, receiver, text, order, activation + and -, numbers and frames are kept |  |
 
 ### REQ-SEQ-02 Operating a sequence diagram never breaks the code either
 

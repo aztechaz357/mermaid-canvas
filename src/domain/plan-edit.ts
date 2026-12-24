@@ -18,6 +18,7 @@ import type {
 import { addInside, planGroupEdit } from './group-edit.ts';
 import { planJourneyEdit } from './journey-edit.ts';
 import { BRACKETS, encodeLabel, normalizeLabel } from './label.ts';
+import { type MessageArrowChange, planMessageArrow } from './message-arrow.ts';
 import { planMindmapEdit } from './mindmap-edit.ts';
 import { type NodeShapeChange, planNodeShape } from './node-shape.ts';
 import { NO_NOTES, type NoteOperation } from './note-edit.ts';
@@ -42,6 +43,7 @@ export type GraphOperation =
   | Reconnection
   | ArrowKindChange
   | NodeShapeChange
+  | MessageArrowChange
   | { readonly kind: 'setJourneyScore'; readonly nodeId: string; readonly score: number }
   | { readonly kind: 'setJourneyActors'; readonly nodeId: string; readonly actors: string }
   | FrameOperation
@@ -310,6 +312,15 @@ export const isFlowchart = (graph: FlowGraph): boolean =>
  * 安全に書き換えられないときは、推測せずに理由を返す。
  */
 export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): EditPlan {
+  if (op.kind === 'setMessageArrow')
+    return graph.sequence
+      ? planMessageArrow(source, graph, op)
+      : refuse(
+          text(
+            'Only messages in sequence diagrams can be changed here',
+            'この欄で種類を変えられるのは、シーケンス図のメッセージだけです',
+          ),
+        );
   if (op.kind === 'setNodeShape')
     return isFlowchart(graph)
       ? planNodeShape(source, graph, op)

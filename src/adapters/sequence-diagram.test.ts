@@ -2,11 +2,22 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { hasErrors } from '../application/diagram-parser.ts';
 import { isExpectedSequenceEdit } from '../application/sequence-edit-check.ts';
+import type { MessageArrow } from '../domain/message-arrow.ts';
 import { type GraphOperation, planEdit } from '../domain/plan-edit.ts';
 import { applyEdits } from '../domain/text-edit.ts';
 import { mermaidParser } from './mermaid-parser.ts';
 import { mermaidRenderer } from './mermaid-renderer.ts';
 
+const ARROWS: readonly (readonly [MessageArrow, string])[] = [
+  ['arrow', '->>'],
+  ['dotted', '-->>'],
+  ['line', '->'],
+  ['dottedLine', '-->'],
+  ['cross', '-x'],
+  ['dottedCross', '--x'],
+  ['open', '-)'],
+  ['dottedOpen', '--)'],
+];
 const chart = (...lines: string[]) =>
   ['sequenceDiagram', ...lines.map((l) => `  ${l}`), ''].join('\n');
 const graphOf = (source: string) => {
@@ -58,7 +69,7 @@ describe('IT-SQREAD シーケンス図を読む', () => {
 
   it('枠の中のメッセージも順に読み、まだ出せないものを挙げる', () => {
     const graph = graphOf(
-      chart('A->>+B: 1', 'loop x', '  B-xA: 2', 'end', 'Note over A,B: m', 'B-->>-A: 3'),
+      chart('A->>+B: 1', 'loop x', '  B<<->>A: 2', 'end', 'Note over A,B: m', 'B-->>-A: 3'),
     );
     expect(graph.edges.map((e) => e.label)).toEqual(['1', '2', '3']);
     expect(graph.sequence?.hidden).toEqual(['arrow']);
@@ -212,6 +223,63 @@ describe('IT-SQDELETE 参加者とメッセージを消す', () => {
 });
 
 // @verifies SPEC-SEQ-006
+describe('IT-SQARROW メッセージの矢印の種類', () => {
+  const setArrow = (source: string, index: number, arrow: MessageArrow) =>
+    attempt(source, { kind: 'setMessageArrow', edgeId: edgeId(source, index), arrow });
+
+  // @verifies SPEC-SEQ-015
+  it.each(ARROWS)('%s の矢印 %s を読む', (kind, sign) => {
+    const { edges, sequence } = graphOf(chart(`A${sign}+B: x`, `B ${sign}- B: y`));
+    expect(edges.map((e) => e.kind)).toEqual([kind, kind]);
+    expect(sequence?.hidden).toEqual([]);
+  });
+
+  // @verifies SPEC-SEQ-016
+  it('活性の + と -、文字、番号、枠、コメントを残して、記号だけを変える', () => {
+    const code = (first: string, last: string) =>
+      chart(
+        'autonumber',
+        'alt ある',
+        `  A${first}+B: ->> #35;1<br>x`,
+        '  %% メモ ->>',
+        'else ない',
+        `  B  ${last}-  A : `,
+        'end',
+        'A->>A: 自分',
+      ).replaceAll('\n', '\r\n');
+    for (const [kind, sign] of ARROWS) {
+      expect(setArrow(code('->>', '--)'), 0, kind)).toBe(code(sign, '--)'));
+      expect(setArrow(code('->>', '--)'), 1, kind)).toBe(code('->>', sign));
+      expect(setArrow(chart('A-xA: 自分'), 0, kind)).toBe(chart(`A${sign}A: 自分`));
+    }
+  });
+
+  // @verifies SPEC-SEQ-016
+  it('図から選べない種類からも変えられ、中央の丸は残す', () => {
+    expect(setArrow(chart('A<<-->>B: x'), 0, 'open')).toBe(chart('A-)B: x'));
+    expect(setArrow(chart('A-|\\B: x'), 0, 'dotted')).toBe(chart('A-->>B: x'));
+    expect(setArrow(chart('A()->>()B: x', 'A->>B: y'), 0, 'cross')).toBe(
+      chart('A()-x()B: x', 'A->>B: y'),
+    );
+    expect(graphOf(chart('A<<->>B: x', 'A->>B: y')).edges.map((e) => e.isOtherArrow)).toEqual([
+      true,
+      undefined,
+    ]);
+  });
+
+  // @verifies SPEC-SEQ-016
+  it('ないメッセージと、ほかの図種は断る', () => {
+    const code = chart('A->>B: x');
+    const op = { kind: 'setMessageArrow', edgeId: 'なし', arrow: 'cross' } as const;
+    expect(planEdit(code, graphOf(code), op).ok).toBe(false);
+    const flow = 'flowchart LR\n  A --> B';
+    const { graph } = mermaidParser.parse(flow);
+    const edgeIdOfFlow = graph.edges[0]?.id ?? '';
+    expect(planEdit(flow, graph, { ...op, edgeId: edgeIdOfFlow }).ok).toBe(false);
+  });
+});
+
+// @verifies SPEC-SEQ-006
 describe('IT-SQANY どんな図でも、操作したところだけが変わる', () => {
   const id = fc.constantFrom('A', 'B', 'C', 'D');
   const label = fc.oneof(
@@ -223,7 +291,7 @@ describe('IT-SQANY どんな図でも、操作したところだけが変わる'
     fc
       .tuple(id, fc.constantFrom(...arrows), id, fc.constantFrom('x', '待つ', ''))
       .map(([a, arrow, b, t]) => `${a}${arrow}${b}: ${t}`.trim());
-  const simple = message(['->>', '-->>', '->', '-x']);
+  const simple = message(['->>', '-->>', '->', '-x', '--)', '<<->>', '->>()']);
   const line = fc.oneof(
     { weight: 6, arbitrary: simple },
     fc.tuple(id, fc.constantFrom('', ' as 甲')).map(([a, t]) => `participant ${a}${t}`),
@@ -246,7 +314,7 @@ describe('IT-SQANY どんな図でも、操作したところだけが変わる'
     let accepted = 0;
     let refused = 0;
     await fc.assert(
-      fc.property(source, fc.nat(), fc.nat(), fc.nat(16), label, (text, n, m, kind, written) => {
+      fc.property(source, fc.nat(), fc.nat(), fc.nat(17), label, (text, n, m, kind, written) => {
         const before = mermaidParser.parse(text);
         fc.pre(!hasErrors(before));
         const { graph } = before;
@@ -282,6 +350,9 @@ describe('IT-SQANY どんな図でも、操作したところだけが変わる'
           ...(['start', 'end', null] as const).map((activation) =>
             edge ? ({ kind: 'setActivation', edgeId: edge.id, activation } as const) : null,
           ),
+          edge
+            ? { kind: 'setMessageArrow', edgeId: edge.id, arrow: ARROWS[m % 8]?.[0] ?? 'arrow' }
+            : null,
         ];
         const op = ops[kind];
         if (!op) return;
@@ -291,8 +362,9 @@ describe('IT-SQANY どんな図でも、操作したところだけが変わる'
         const after = mermaidParser.parse(result);
         if (hasErrors(after) || !isExpectedSequenceEdit(graph, after.graph, op)) {
           refused++;
-          // 活性の始まりと終わりの片方だけを動かす操作は、読み直した後で断る
-          if (/activate|[+]/.test(text) && kind >= 4) return;
+          // 活性の始まりと終わりの片方だけを動かす操作は、読み直した後で断る。`()` の後ろに活性は書けない
+          // 矢印の種類の変更（17）は、断ることがない
+          if (/activate|[+]|\(\)/.test(text) && kind >= 4 && kind < 17) return;
           throw new Error(`${JSON.stringify(op)}\n${text}\n=>\n${result}`);
         }
         accepted++;

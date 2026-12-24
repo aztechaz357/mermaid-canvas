@@ -1,6 +1,7 @@
 import { openTurns, withActivation } from '../domain/activation.ts';
 import type { FlowGraph, SequenceStatement } from '../domain/graph.ts';
 import { normalizeLabel } from '../domain/label.ts';
+import { withArrow } from '../domain/message-arrow.ts';
 import type { GraphOperation } from '../domain/plan-edit.ts';
 import {
   isRemoved,
@@ -98,6 +99,11 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts | null {
       const planned = planFrameEdit('', statements, op);
       return 'en' in planned ? null : factsOf(before, planned.statements);
     }
+    case 'setMessageArrow':
+      for (const s of facts.statements) {
+        if (s.edgeId === op.edgeId) s.rest = withArrow(s.rest, op.arrow);
+      }
+      break;
     case 'setActivation': {
       const now = before.edges.find((e) => e.id === op.edgeId)?.activation;
       for (const s of facts.statements) {
@@ -162,6 +168,17 @@ const lifetimesOf = ({ sequence, edges }: FlowGraph, gone: readonly string[]) =>
       .map(({ id, messages }) => [id, ...messages.map((i) => [edges[i]?.from, edges[i]?.to])]),
   );
 
+/** 種類を変えたメッセージだけが、選んだ種類になり、活性も番号も変わらないか。 */
+function hasOnlyNewArrow(before: FlowGraph, after: FlowGraph, op: GraphOperation): boolean {
+  if (op.kind !== 'setMessageArrow') return true;
+  const looks = ({ edges }: FlowGraph) =>
+    JSON.stringify(edges.map((e) => [e.kind, !!e.isOtherArrow, e.activation, e.number]));
+  const edges = before.edges.map((e) =>
+    e.id === op.edgeId ? { ...e, kind: op.arrow, isOtherArrow: undefined } : e,
+  );
+  return looks({ ...before, edges: edges as FlowGraph['edges'] }) === looks(after);
+}
+
 // @trace SPEC-SEQ-006
 /** 書き換えた本文の図が、操作で決まるとおりになったか。枠・メモ・活性が変わっていないことも見る。 */
 export function isExpectedSequenceEdit(
@@ -175,6 +192,7 @@ export function isExpectedSequenceEdit(
     openTurns(sequence?.statements ?? [], id);
   return (
     expected !== null &&
+    hasOnlyNewArrow(before, after, op) &&
     comparable(expected) === comparable(factsOf(after)) &&
     (op.kind === 'setActivation' ||
       after.nodes.every(({ id }) => turnsOf(before, id) === turnsOf(after, id))) &&

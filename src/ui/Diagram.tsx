@@ -60,7 +60,15 @@ import {
   noteLook,
 } from '../application/note-shape.ts';
 import { placeNodes, positionsOf } from '../application/placement.ts';
-import { ARROW_HEAD, endMarks, lineStyle, middleOf, routePath } from '../application/route-path.ts';
+import {
+  ARROW_HEAD,
+  endMarks,
+  HEAD_PATHS,
+  type HeadShape,
+  lineStyle,
+  middleOf,
+  routePath,
+} from '../application/route-path.ts';
 import { captionText, rectColor, tabPath } from '../application/sequence-frame-shape.ts';
 import { NUMBER_RADIUS, numberFont } from '../application/sequence-number.ts';
 import { LINE_HEIGHT, textLines } from '../application/text-lines.ts';
@@ -90,6 +98,7 @@ import {
   START_ID,
 } from '../domain/graph.ts';
 import type { BracketShape } from '../domain/label.ts';
+import type { MessageArrow } from '../domain/message-arrow.ts';
 import { type AddableShape, isFlowchart } from '../domain/plan-edit.ts';
 import { dividerAt, type WrapWord } from '../domain/sequence-frame.ts';
 import { laneOf } from '../domain/swimlane-edit.ts';
@@ -119,6 +128,7 @@ import {
 import { LabelField } from './LabelField.tsx';
 import { LabelEditingContext, type LabelTarget } from './label-editing.ts';
 import { useSay } from './language.ts';
+import { MessageTools } from './MessageTools.tsx';
 import { entityWidths, shownLabel } from './measure.ts';
 import { SwimlaneTools } from './SwimlaneTools.tsx';
 import {
@@ -801,24 +811,28 @@ const edgeTypes = { routed: RoutedEdgeView };
 const LIFELINES_ID = '\n';
 const captionId = (key: string) => `${LIFELINES_ID}${key}`;
 
-const ARROW_ID = 'arrow-head';
+const headId = (head: HeadShape) => `${head}-head`;
+const HEADS = ['arrow', 'cross', 'open'] as const;
 
 /** 矢印の先。選んで線を太くしても、大きさは変わらない。 */
-function ArrowHead() {
+function ArrowHeads() {
   const { length, width } = ARROW_HEAD;
   return (
     <svg aria-hidden="true" className="definitions">
-      <marker
-        id={ARROW_ID}
-        markerUnits="userSpaceOnUse"
-        markerWidth={length}
-        markerHeight={width}
-        refX={1}
-        refY={width / 2}
-        orient="auto"
-      >
-        <path d={`M0,0 L${length},${width / 2} L0,${width} Z`} />
-      </marker>
+      {HEADS.map((head) => (
+        <marker
+          key={head}
+          id={headId(head)}
+          markerUnits="userSpaceOnUse"
+          markerWidth={length}
+          markerHeight={width}
+          refX={1}
+          refY={width / 2}
+          orient="auto"
+        >
+          <path className={head === 'arrow' ? undefined : 'line-head'} d={HEAD_PATHS[head]} />
+        </marker>
+      ))}
     </svg>
   );
 }
@@ -975,7 +989,7 @@ function toFlow(
         source: e.from,
         target: e.to,
         data: {
-          path: routePath(route, head, relation),
+          path: routePath(route, head !== null, relation),
           marks: relation ? endMarks(route, relation) : [],
           ends,
           tips: relation
@@ -992,7 +1006,7 @@ function toFlow(
           anchor: route.labelCenter ?? middleOf(route.points),
           points: route.points,
         },
-        ...(head ? { markerEnd: ARROW_ID } : {}),
+        ...(head ? { markerEnd: headId(head) } : {}),
         style,
       },
     ];
@@ -1044,6 +1058,8 @@ type Props = {
   /** 動かした後のレーンの ID を返す。動かせなければ `null` */
   readonly onMoveLane: (frameId: string, by: -1 | 1) => string | null;
   readonly onConnect: (from: string, to: string) => void;
+  /** シーケンス図のメッセージの矢印の種類を変える */
+  readonly onSetMessageArrow: (edgeId: string, arrow: MessageArrow) => void;
   /** フローチャートのノードの形を変える */
   readonly onSetNodeShape: (nodeId: string, shape: BracketShape) => void;
   /** フローチャートの矢印の種類を変える */
@@ -1149,6 +1165,7 @@ function Canvas({
   onConnect,
   onReconnect,
   onSetArrowKind,
+  onSetMessageArrow,
   onSetNodeShape,
   onMove,
   onResetPositions,
@@ -2155,6 +2172,10 @@ function Canvas({
           )}
           {onlyMessage && (
             <>
+              <MessageTools
+                message={onlyMessage}
+                onChange={(arrow) => onSetMessageArrow(onlyMessage.id, arrow)}
+              />
               <button type="button" onClick={() => moveMessage(-1)}>
                 {say(text('Move up', '上へ'))}
               </button>
@@ -2242,7 +2263,7 @@ function Canvas({
             </div>
           )}
         </Panel>
-        <ArrowHead />
+        <ArrowHeads />
         <Background />
         <Controls showInteractive={false} />
       </ReactFlow>

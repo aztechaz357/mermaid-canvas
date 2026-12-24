@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.28.0
+
+- Sequence diagrams now draw `-x`, `--x`, `-)` and `--)` as they are written, also in SVG and PNG images
+- Select a message and choose its kind under **Arrow**. Its text, order, activation `+` and `-`, numbers and frames stay
+
 ## 0.27.0
 
 - Select a node in a flowchart or swimlane diagram and choose its shape under **Shape**: rectangle, rounded, diamond, circle or cylinder. Its ID, label, arrows, position and styles stay

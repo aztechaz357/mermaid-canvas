@@ -32,7 +32,15 @@ import {
   noteLines,
   noteLook,
 } from './note-shape.ts';
-import { ARROW_HEAD, endMarks, lineStyle, middleOf, routePath } from './route-path.ts';
+import {
+  ARROW_HEAD,
+  endMarks,
+  HEAD_PATHS,
+  type HeadShape,
+  lineStyle,
+  middleOf,
+  routePath,
+} from './route-path.ts';
 import { captionText, rectColor, tabPath } from './sequence-frame-shape.ts';
 import { NUMBER_RADIUS, numberFont } from './sequence-number.ts';
 import { textLines } from './text-lines.ts';
@@ -284,6 +292,13 @@ function writeNumber(number: string, { x, y }: Point): string {
   return `<circle cx="${x}" cy="${y}" r="${NUMBER_RADIUS}" fill="${LINE}"/><text ${at} fill="#fff">${number}</text>`;
 }
 
+function writeHead(head: HeadShape): string {
+  const { length, width } = ARROW_HEAD;
+  const paint =
+    head === 'arrow' ? `fill="${LINE}"` : `fill="none" stroke="${LINE}" stroke-width="2"`;
+  return `<marker id="${head}" markerUnits="userSpaceOnUse" markerWidth="${length}" markerHeight="${width}" refX="1" refY="${width / 2}" orient="auto"><path d="${HEAD_PATHS[head]}" ${paint}/></marker>`;
+}
+
 function writeEdge(
   edge: FlowEdge,
   route: EdgeRoute,
@@ -292,9 +307,9 @@ function writeEdge(
 ): string {
   const style = lineStyle(edge.kind);
   const dash = style.dash ? ' stroke-dasharray="4 4"' : '';
-  const head = style.head ? ' marker-end="url(#arrow)"' : '';
+  const head = style.head ? ` marker-end="url(#${style.head})"` : '';
   const { relation } = edge;
-  const path = routePath(route, style.head, relation);
+  const path = routePath(route, style.head !== null, relation);
   const marks = (relation ? endMarks(route, relation) : []).map(
     (m) =>
       `<path d="${m.path}" fill="${m.hollow ? '#fff' : LINE}" stroke="${LINE}" stroke-width="${m.hollow ? 2 : 1}"/>`,
@@ -436,11 +451,11 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
   const width = Math.ceil(edgeOf((b) => b.x + b.width, max)) + MARGIN - x;
   const height = Math.ceil(edgeOf((b) => b.y + b.height, max)) + MARGIN - y;
   const font = escapeXml(style.fontFamily).replaceAll('"', '&quot;');
-  const { length, width: breadth } = ARROW_HEAD;
+  const used = new Set(graph.edges.map((e) => lineStyle(e.kind).head));
+  const heads = (['arrow', 'cross', 'open'] as const).filter((h) => h === 'arrow' || used.has(h));
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${x} ${y} ${width} ${height}">`,
-    `<defs><marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="${length}" markerHeight="${breadth}" refX="1" refY="${breadth / 2}" orient="auto">`,
-    `<path d="M0,0 L${length},${breadth / 2} L0,${breadth} Z" fill="${LINE}"/></marker></defs>`,
+    `<defs>${heads.map(writeHead).join('')}</defs>`,
     // 暗い背景に貼っても読めるように、白で塗る
     `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#fff"/>`,
     `<g font-family="${font}" fill="${INK}" text-anchor="middle">`,

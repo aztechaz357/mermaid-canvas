@@ -1003,3 +1003,20 @@ test.describe('ノードの形', () => {
     await expectSaved(vscode, content.replace(/B\[(.*)\]/, 'B{$1}'));
   });
 });
+
+test.describe('メッセージの矢印の種類', () => {
+  const content = 'sequenceDiagram\r\n  A->>+B: 頼む\r\n  %% メモ\r\n  B-->>-A: 返す\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-SEQ-016
+  test('ST-VSCODE-45 メッセージの矢印を変え、活性・コメント・改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Add a participant');
+    await vscode.diagram.locator('.edge-label', { hasText: '頼む' }).click();
+    const kind = vscode.diagram.getByRole('combobox', { name: 'Arrow', exact: true });
+    await kind.selectOption('open');
+    await expect(kind).toHaveValue('open');
+    await expectSaved(vscode, content.replace('->>+', '-)+'));
+  });
+});

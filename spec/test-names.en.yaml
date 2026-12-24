@@ -904,3 +904,13 @@ ID を付けた矢印も、1 本だけなら変える: Changes a single arrow th
 変えた形が、PNG に出る: Shows the new shape in PNG images
 図から選べない形は名前を出し、断るときは本文を変えない: Names shapes that cannot be chosen, and leaves the code alone when refusing
 記号と改行のあるノードをひし形にし、コメントと改行を保って保存する: Makes a node with symbols and a line break a diamond and saves with comments and line endings kept
+メッセージの矢印の種類: Kinds of message arrows
+… の矢印 … を読む: Reads … arrows written …
+活性の + と -、文字、番号、枠、コメントを残して、記号だけを変える: Changes only the marks and keeps activation + and -, text, numbers, frames and comments
+図から選べない種類からも変えられ、中央の丸は残す: Changes arrows that cannot be chosen too, and keeps circles on lifelines
+ないメッセージと、ほかの図種は断る: Refuses missing messages and other kinds of diagrams
+… のメッセージの先を描き分ける: Draws the head of … messages differently
+実線・破線と矢印の先を、図と SVG で描き分ける: Draws solid and dotted lines and arrowheads differently in the diagram and SVG
+自分へのメッセージも種類を続けて変え、元に戻してやり直す: Changes the kind of messages, including one to self, undoes and redoes
+図から選べない矢印は名前を出して知らせ、選べる種類に変えられる: Names arrows that cannot be chosen and lets them be changed
+メッセージの矢印を変え、活性・コメント・改行を保って保存する: Changes the arrow of a message and saves with activation, comments and line endings kept

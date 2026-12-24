@@ -197,8 +197,20 @@ export type FlowNode = {
 /**
  * `dotted` は点線の矢印、`line` と `dottedLine` は先のない線。
  * `thick` と `thickLine` は、それぞれの太い線。`other` は、`--x` や `<-->` などの、ほかの線。
+ * `cross` と `open` は、シーケンス図の `-x` と `-)`。
  */
-export type EdgeKind = 'arrow' | 'dotted' | 'thick' | 'line' | 'dottedLine' | 'thickLine' | 'other';
+export type EdgeKind =
+  | 'arrow'
+  | 'dotted'
+  | 'thick'
+  | 'line'
+  | 'dottedLine'
+  | 'thickLine'
+  | 'cross'
+  | 'dottedCross'
+  | 'open'
+  | 'dottedOpen'
+  | 'other';
 
 /** ER 図の線の端の数。1、0 か 1、0 以上、1 以上 */
 export type Cardinality = 'onlyOne' | 'zeroOrOne' | 'zeroOrMore' | 'oneOrMore';
@@ -236,6 +248,8 @@ export type FlowEdge = {
   readonly to: string;
   readonly label: string;
   readonly kind: EdgeKind;
+  /** シーケンス図で、図から選べない矢印。`kind` は近い形にしてある */
+  readonly isOtherArrow?: true;
   readonly labelPlace: LabelPlace;
   /** 矢印の部分。矢印のラベルを含み、前後の空白を含まない */
   readonly arrowRange: Range;

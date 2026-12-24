@@ -13,9 +13,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 220 | 220 |
-| 実装済みの仕様 → 実装（制約を除く） | 213 | 213 |
-| テスト → 仕様 | 381 | 381 |
+| 実装済みの仕様 → テスト | 222 | 222 |
+| 実装済みの仕様 → 実装（制約を除く） | 215 | 215 |
+| テスト → 仕様 | 386 | 386 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -68,7 +68,7 @@
 | [REQ-EDIT-01-04](requirements-spec.ja.md#edit) | <a id="spec-edit-014"></a>**SPEC-EDIT-014** フローチャートとスイムレーン図で矢印を 1 本選ぶと、両端に丸が出る。丸を別のノードへ引いて離すと、その端のつなぎ先が変わり、矢印は選ばれたままになる | [planReconnect](../../src/domain/reconnect.ts)<br>[EdgeEnds](../../src/ui/EdgeEnds.tsx) | [IT-RECONNECT](../../src/adapters/reconnect.test.ts)<br>[ST-RECONNECT-01](../../tests/e2e/reconnect.spec.ts)<br>[ST-RECONNECT-03](../../tests/e2e/reconnect.spec.ts)<br>[ST-VSCODE-42](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-EDIT-01-04](requirements-spec.ja.md#edit) | <a id="spec-edit-015"></a>**SPEC-EDIT-015** 矢印の種類と文字、ほかの矢印、ノードの定義と入っている枠、矢印の順番と linkStyle の対象を保つ | [isOnlyChange](../../src/application/one-change-check.ts)<br>[planReconnect](../../src/domain/reconnect.ts) | [IT-RECONNECT](../../src/adapters/reconnect.test.ts)<br>[IT-RECONNECTALL](../../src/adapters/reconnect.test.ts)<br>[IT-RECONNECTFRAME](../../src/adapters/reconnect.test.ts)<br>[ST-RECONNECT-01](../../tests/e2e/reconnect.spec.ts)<br>[ST-VSCODE-42](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-EDIT-01-04](requirements-spec.ja.md#edit) | <a id="spec-edit-016"></a>**SPEC-EDIT-016** 何もない所か同じノードの上で離すか、Escape を押すと、何も変えない。安全に付け替えられないときは、理由を出して断る | [planReconnect](../../src/domain/reconnect.ts)<br>[EdgeEnds](../../src/ui/EdgeEnds.tsx) | [IT-RECONNECTALL](../../src/adapters/reconnect.test.ts)<br>[IT-RECONNECTREFUSE](../../src/adapters/reconnect.test.ts)<br>[ST-RECONNECT-02](../../tests/e2e/reconnect.spec.ts) | ✅ |
-| [REQ-EDIT-01-05](requirements-spec.ja.md#edit) | <a id="spec-edit-017"></a>**SPEC-EDIT-017** 実線の矢印（-->）、点線の矢印（-.->）、太線の矢印（==>）、矢印なしの線（---、-.-、===）を、図と SVG・PNG で描き分ける | [EDGE_KINDS](../../src/adapters/mermaid-parser.ts)<br>[lineStyle](../../src/application/route-path.ts) | [ST-ARROW-01](../../tests/e2e/arrow-kind.spec.ts) | ✅ |
+| [REQ-EDIT-01-05](requirements-spec.ja.md#edit) | <a id="spec-edit-017"></a>**SPEC-EDIT-017** 実線の矢印（-->）、点線の矢印（-.->）、太線の矢印（==>）、矢印なしの線（---、-.-、===）を、図と SVG・PNG で描き分ける | [EDGE_KINDS](../../src/adapters/mermaid-parser.ts)<br>[](../../src/application/route-path.ts) | [ST-ARROW-01](../../tests/e2e/arrow-kind.spec.ts) | ✅ |
 | [REQ-EDIT-01-05](requirements-spec.ja.md#edit) | <a id="spec-edit-018"></a>**SPEC-EDIT-018** フローチャートとスイムレーン図で矢印を 1 本選ぶと、実線・点線・太線の矢印と、矢印なしの線を選べる欄が出る。両端、文字とその書き方、長さ、矢印の順番、linkStyle の対象を保つ | [isOnlyChange](../../src/application/one-change-check.ts)<br>[planArrowKind](../../src/domain/arrow-kind.ts)<br>[ArrowTools](../../src/ui/ArrowTools.tsx) | [IT-ARROWKIND](../../src/adapters/arrow-kind.test.ts)<br>[ST-ARROW-02](../../tests/e2e/arrow-kind.spec.ts)<br>[ST-ARROW-03](../../tests/e2e/arrow-kind.spec.ts)<br>[ST-VSCODE-43](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-EDIT-01-05](requirements-spec.ja.md#edit) | <a id="spec-edit-019"></a>**SPEC-EDIT-019** 同じ 2 点間の複数の矢印、つながった書き方、& でまとめた書き方でも、選んだ 1 本だけを変える。安全に変えられないときは、理由を出して断る | [isOnlyChange](../../src/application/one-change-check.ts)<br>[planArrowKind](../../src/domain/arrow-kind.ts) | [IT-ARROWKINDONE](../../src/adapters/arrow-kind.test.ts)<br>[ST-ARROW-02](../../tests/e2e/arrow-kind.spec.ts)<br>[ST-ARROW-03](../../tests/e2e/arrow-kind.spec.ts)<br>[ST-VSCODE-43](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-EDIT-01-06](requirements-spec.ja.md#edit) | <a id="spec-edit-020"></a>**SPEC-EDIT-020** フローチャートとスイムレーン図でノードを 1 つ選ぶと、四角・角丸・ひし形・丸・円柱を選べる欄が出る。ID・ラベル・矢印・位置・スタイルを保ち、矢印は新しい形の輪郭につなぎ直す | [isOnlyChange](../../src/application/one-change-check.ts)<br>[planNodeShape](../../src/domain/node-shape.ts) | [IT-SHAPE](../../src/adapters/node-shape.test.ts)<br>[ST-SHAPE-01](../../tests/e2e/node-shape.spec.ts)<br>[ST-SHAPE-02](../../tests/e2e/node-shape.spec.ts)<br>[ST-SHAPE-03](../../tests/e2e/node-shape.spec.ts)<br>[ST-SHAPE-04](../../tests/e2e/node-shape.spec.ts)<br>[ST-VSCODE-44](../../tests/vscode/extension.spec.ts) | ✅ |
@@ -173,7 +173,9 @@
 | [REQ-SEQ-01](requirements-spec.ja.md#seq) | <a id="spec-seq-012"></a>**SPEC-SEQ-012** alt や loop などの枠を、中のメッセージと関係する参加者を囲み、種類・条件・区切りを付けて表示する。入れ子の内側ほど小さくし、rect は背景の色で表示する | [CUT](../../src/application/sequence-frame-shape.ts)<br>[layoutSequence](../../src/application/sequence-layout.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-SQFRAME](../../src/adapters/sequence-diagram.test.ts)<br>[ST-SEQ-09](../../tests/e2e/sequence.spec.ts)<br>[UT-SQFRAME](../../src/application/sequence-layout.test.ts) | ✅ |
 | [REQ-SEQ-01](requirements-spec.ja.md#seq) | <a id="spec-seq-013"></a>**SPEC-SEQ-013** 図で選んだメッセージを alt・opt・loop で囲める。区切りを足し、条件の文字を変え、中身を残して枠や区切りだけを外せる | [planFrameEdit](../../src/domain/sequence-frame.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-SQWRAP](../../src/adapters/sequence-diagram.test.ts)<br>[ST-SEQ-09](../../tests/e2e/sequence.spec.ts) | ✅ |
 | [REQ-SEQ-01](requirements-spec.ja.md#seq) | <a id="spec-seq-014"></a>**SPEC-SEQ-014** 参加者の箱・人・データベースに左から Mermaid 13 標準の塗りと線の色を割り当て、13 人目から 12 色を繰り返す。活性の帯は入れ子でも持ち主の色にする。並べ替えた後も画面・SVG・PNG で同じ順に色を付ける | [toSvg](../../src/application/diagram-svg.ts)<br>[paletteColors](../../src/application/frame-shape.ts)<br>[layoutSequence](../../src/application/sequence-layout.ts)<br>[ShapeNodeView](../../src/ui/Diagram.tsx)<br>[LifelinesView](../../src/ui/Diagram.tsx) | [ST-EXPORT-08](../../tests/e2e/export.spec.ts)<br>[ST-SEQ-10](../../tests/e2e/sequence.spec.ts)<br>[ST-VSCODE-31](../../tests/vscode/extension.spec.ts)<br>[UT-SQCOLOR](../../src/application/sequence-layout.test.ts) | ✅ |
-| [REQ-SEQ-02](requirements-spec.ja.md#seq) | <a id="spec-seq-006"></a>**SPEC-SEQ-006** 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [isExpectedSequenceEdit](../../src/application/sequence-edit-check.ts)<br>[planSequenceEdit](../../src/domain/sequence-edit.ts)<br>[planFrameEdit](../../src/domain/sequence-frame.ts)<br>[useDiagram](../../src/ui/use-diagram.ts) | [IT-SQACT](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQANY](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQDELETE](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQEDIT](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQMOVE](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQWRAP](../../src/adapters/sequence-diagram.test.ts)<br>[ST-SEQ-05](../../tests/e2e/sequence.spec.ts) | ✅ |
+| [REQ-SEQ-01](requirements-spec.ja.md#seq) | <a id="spec-seq-015"></a>**SPEC-SEQ-015** 実線と破線、->>・-x・-) の先と、先のない線を、図と SVG・PNG で描き分ける。自分へのメッセージも同じ | [](../../src/application/route-path.ts) | [ST-SEQ-13](../../tests/e2e/sequence.spec.ts)<br>[ST-SEQ-15](../../tests/e2e/sequence.spec.ts) | ✅ |
+| [REQ-SEQ-01](requirements-spec.ja.md#seq) | <a id="spec-seq-016"></a>**SPEC-SEQ-016** メッセージを 1 つ選ぶと、今の種類を示す欄が出て、->>、-->>、->、-->、-x、--x、-)、--) に変えられる。送り手と受け手、文字、順番、活性の + と -、番号、枠を保つ | [planMessageArrow](../../src/domain/message-arrow.ts)<br>[MessageTools](../../src/ui/MessageTools.tsx) | [ST-SEQ-14](../../tests/e2e/sequence.spec.ts)<br>[ST-SEQ-15](../../tests/e2e/sequence.spec.ts)<br>[ST-VSCODE-45](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-SEQ-02](requirements-spec.ja.md#seq) | <a id="spec-seq-006"></a>**SPEC-SEQ-006** 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [isExpectedSequenceEdit](../../src/application/sequence-edit-check.ts)<br>[planSequenceEdit](../../src/domain/sequence-edit.ts)<br>[planFrameEdit](../../src/domain/sequence-frame.ts)<br>[useDiagram](../../src/ui/use-diagram.ts) | [IT-SQACT](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQANY](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQARROW](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQDELETE](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQEDIT](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQMOVE](../../src/adapters/sequence-diagram.test.ts)<br>[IT-SQWRAP](../../src/adapters/sequence-diagram.test.ts)<br>[ST-SEQ-05](../../tests/e2e/sequence.spec.ts) | ✅ |
 | [REQ-SEQ-02](requirements-spec.ja.md#seq) | <a id="spec-seq-007"></a>**SPEC-SEQ-007** 参加者の囲みなど、まだ表示できないものがあれば知らせる | [unsupportedNotes](../../src/application/diagram-view.ts) | [ST-SEQ-05](../../tests/e2e/sequence.spec.ts) | ✅ |
 
 ### CLASS — クラス図
@@ -470,7 +472,9 @@
 | [SPEC-SEQ-012](#spec-seq-012) |  | ●2 |  | ●1 |  |  | ○1 | ○1 | ○1 |  |
 | [SPEC-SEQ-013](#spec-seq-013) | ●1 |  |  | ●1 |  |  |  | ○1 | ○1 |  |
 | [SPEC-SEQ-014](#spec-seq-014) |  | ●3 |  | ●2 |  |  | ○1 |  | ○3 |  |
-| [SPEC-SEQ-006](#spec-seq-006) | ●2 | ●1 |  | ●1 |  |  |  | ○6 | ○1 |  |
+| [SPEC-SEQ-015](#spec-seq-015) |  | ●1 |  |  |  |  |  |  | ○2 |  |
+| [SPEC-SEQ-016](#spec-seq-016) | ●1 |  |  | ●1 |  |  |  |  | ○3 |  |
+| [SPEC-SEQ-006](#spec-seq-006) | ●2 | ●1 |  | ●1 |  |  |  | ○7 | ○1 |  |
 | [SPEC-SEQ-007](#spec-seq-007) |  | ●1 |  |  |  |  |  |  | ○1 |  |
 | [SPEC-CLASS-001](#spec-class-001) |  | ●2 | ●1 | ●1 |  |  | ○1 | ○1 | ○1 |  |
 | [SPEC-CLASS-002](#spec-class-002) |  | ●1 | ●2 | ●1 |  |  | ○1 | ○2 | ○1 |  |
@@ -640,7 +644,7 @@
 | [src/application/one-change-check.ts](../../src/application/one-change-check.ts) | [SPEC-EDIT-015](#spec-edit-015)、[SPEC-EDIT-018](#spec-edit-018)、[SPEC-EDIT-019](#spec-edit-019)、[SPEC-EDIT-020](#spec-edit-020) |
 | [src/application/placement.ts](../../src/application/placement.ts) | [SPEC-MOVE-002](#spec-move-002)、[SPEC-MOVE-003](#spec-move-003)、[SPEC-VIEW-017](#spec-view-017) |
 | [src/application/removal-check.ts](../../src/application/removal-check.ts) | [SPEC-EDIT-013](#spec-edit-013) |
-| [src/application/route-path.ts](../../src/application/route-path.ts) | [SPEC-CLASS-002](#spec-class-002)、[SPEC-EDIT-017](#spec-edit-017)、[SPEC-ER-002](#spec-er-002)、[SPEC-USECASE-002](#spec-usecase-002)、[SPEC-VIEW-008](#spec-view-008) |
+| [src/application/route-path.ts](../../src/application/route-path.ts) | [SPEC-CLASS-002](#spec-class-002)、[SPEC-EDIT-017](#spec-edit-017)、[SPEC-ER-002](#spec-er-002)、[SPEC-SEQ-015](#spec-seq-015)、[SPEC-USECASE-002](#spec-usecase-002)、[SPEC-VIEW-008](#spec-view-008) |
 | [src/application/sequence-edit-check.ts](../../src/application/sequence-edit-check.ts) | [SPEC-SEQ-006](#spec-seq-006) |
 | [src/application/sequence-frame-shape.ts](../../src/application/sequence-frame-shape.ts) | [SPEC-SEQ-012](#spec-seq-012) |
 | [src/application/sequence-layout.ts](../../src/application/sequence-layout.ts) | [SPEC-NOTE-001](#spec-note-001)、[SPEC-SEQ-002](#spec-seq-002)、[SPEC-SEQ-009](#spec-seq-009)、[SPEC-SEQ-010](#spec-seq-010)、[SPEC-SEQ-012](#spec-seq-012)、[SPEC-SEQ-014](#spec-seq-014) |
@@ -662,6 +666,7 @@
 | [src/domain/group-edit.ts](../../src/domain/group-edit.ts) | [SPEC-GROUP-001](#spec-group-001)、[SPEC-GROUP-002](#spec-group-002)、[SPEC-GROUP-003](#spec-group-003)、[SPEC-GROUP-004](#spec-group-004)、[SPEC-GROUP-005](#spec-group-005) |
 | [src/domain/journey-edit.ts](../../src/domain/journey-edit.ts) | [SPEC-JOURNEY-003](#spec-journey-003)、[SPEC-JOURNEY-004](#spec-journey-004)、[SPEC-JOURNEY-005](#spec-journey-005)、[SPEC-JOURNEY-006](#spec-journey-006) |
 | [src/domain/label.ts](../../src/domain/label.ts) | [SPEC-CLASS-004](#spec-class-004)、[SPEC-EDIT-001](#spec-edit-001)、[SPEC-NOTE-003](#spec-note-003)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-STATE-003](#spec-state-003) |
+| [src/domain/message-arrow.ts](../../src/domain/message-arrow.ts) | [SPEC-SEQ-016](#spec-seq-016) |
 | [src/domain/mindmap-edit.ts](../../src/domain/mindmap-edit.ts) | [SPEC-MIND-002](#spec-mind-002)、[SPEC-MIND-003](#spec-mind-003)、[SPEC-MIND-004](#spec-mind-004)、[SPEC-MIND-005](#spec-mind-005)、[SPEC-MIND-006](#spec-mind-006) |
 | [src/domain/node-shape.ts](../../src/domain/node-shape.ts) | [SPEC-EDIT-020](#spec-edit-020)、[SPEC-EDIT-021](#spec-edit-021) |
 | [src/domain/note-edit.ts](../../src/domain/note-edit.ts) | [SPEC-NOTE-003](#spec-note-003)、[SPEC-NOTE-005](#spec-note-005) |
@@ -685,6 +690,7 @@
 | [src/ui/GanttViews.tsx](../../src/ui/GanttViews.tsx) | [SPEC-GANTT-001](#spec-gantt-001)、[SPEC-GANTT-002](#spec-gantt-002)、[SPEC-GANTT-004](#spec-gantt-004) |
 | [src/ui/JourneyViews.tsx](../../src/ui/JourneyViews.tsx) | [SPEC-JOURNEY-001](#spec-journey-001)、[SPEC-JOURNEY-002](#spec-journey-002)、[SPEC-JOURNEY-003](#spec-journey-003)、[SPEC-JOURNEY-005](#spec-journey-005) |
 | [src/ui/LabelField.tsx](../../src/ui/LabelField.tsx) | [SPEC-EDIT-002](#spec-edit-002)、[SPEC-EDIT-003](#spec-edit-003) |
+| [src/ui/MessageTools.tsx](../../src/ui/MessageTools.tsx) | [SPEC-SEQ-016](#spec-seq-016) |
 | [src/ui/Preview.tsx](../../src/ui/Preview.tsx) | [SPEC-EXPORT-004](#spec-export-004)、[SPEC-EXPORT-005](#spec-export-005)、[SPEC-EXPORT-006](#spec-export-006) |
 | [src/ui/SwimlaneTools.tsx](../../src/ui/SwimlaneTools.tsx) | [SPEC-SWIMLANE-003](#spec-swimlane-003)、[SPEC-SWIMLANE-004](#spec-swimlane-004)、[SPEC-SWIMLANE-005](#spec-swimlane-005) |
 | [src/ui/TimelineViews.tsx](../../src/ui/TimelineViews.tsx) | [SPEC-TIMELINE-001](#spec-timeline-001)、[SPEC-TIMELINE-002](#spec-timeline-002)、[SPEC-TIMELINE-003](#spec-timeline-003)、[SPEC-TIMELINE-004](#spec-timeline-004)、[SPEC-TIMELINE-005](#spec-timeline-005) |

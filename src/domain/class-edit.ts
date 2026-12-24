@@ -583,6 +583,7 @@ export function planClassEdit(
     case 'reconnect':
     case 'setArrowKind':
     case 'setNodeShape':
+    case 'setMessageArrow':
     case 'setUsecaseArrow':
     case 'placeInBoundary':
     case 'addC4':

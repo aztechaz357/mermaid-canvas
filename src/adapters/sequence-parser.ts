@@ -35,6 +35,10 @@ const LINES: Readonly<Record<string, EdgeKind>> = {
   dotted: 'dotted',
   solid_open: 'line',
   dotted_open: 'dottedLine',
+  solid_cross: 'cross',
+  dotted_cross: 'dottedCross',
+  solid_point: 'open',
+  dotted_point: 'dottedOpen',
 };
 
 /** 折り返しの指定を除いた、文字だけの範囲。 */
@@ -143,7 +147,7 @@ function readStatements(source: string, { model, ast }: Result) {
           if (!to) return [];
           const sign = source.slice(s.arrowRange.start, s.arrowRange.end);
           const { activation, central, arrow = '' } = sent.get(s.id) ?? {};
-          const line = central ? undefined : LINES[arrow];
+          const line = LINES[arrow];
           const starts = [
             ...(activation === 'activate' ? [s.to] : []),
             ...(central === 'to' || central === 'both' ? [s.to] : []),
@@ -153,7 +157,7 @@ function readStatements(source: string, { model, ast }: Result) {
             ...starts.map((id) => ({ id, by: 1 })),
             ...(activation === 'deactivate' ? [{ id: s.from, by: -1 }] : []),
           ];
-          if (!line) features.add('arrow');
+          if (!line || central) features.add('arrow');
           const start = source.indexOf(':', to.range.end) + 1;
           messages.set(s.id, {
             id: s.id,
@@ -161,6 +165,7 @@ function readStatements(source: string, { model, ast }: Result) {
             to: s.to,
             label: toPlainLabel(s.text),
             kind: line ?? (sign.includes('--') ? 'dotted' : 'arrow'),
+            ...(line ? {} : { isOtherArrow: true as const }),
             labelPlace:
               s.text === ''
                 ? { kind: 'absent', insertAt: range.end }

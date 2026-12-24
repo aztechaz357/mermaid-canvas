@@ -143,6 +143,21 @@ describe('UT-SVG 見たままの SVG', () => {
     expect(line.includes('marker-end')).toBe(head);
   });
 
+  // @verifies SPEC-SEQ-015
+  it.each([
+    ['arrow', false, 'arrow'],
+    ['cross', false, 'cross'],
+    ['dottedCross', true, 'cross'],
+    ['open', false, 'open'],
+    ['dottedOpen', true, 'open'],
+  ] as const)('%s のメッセージの先を描き分ける', (kind, dash, head) => {
+    const { svg } = draw([node('A'), node('B')], [edge('', kind)]);
+    const line = /<path d="M550,540[^>]*>/.exec(svg)?.[0] ?? '';
+    expect(line.includes('stroke-dasharray')).toBe(dash);
+    expect(line).toContain(`marker-end="url(#${head})"`);
+    expect(svg).toContain(`<marker id="${head}"`);
+  });
+
   it('枠と題を、ノードより後ろに描き、はみ出さないようにする', () => {
     const frame = (id: string, kind: Frame['kind'], title: string): Frame => ({
       id,

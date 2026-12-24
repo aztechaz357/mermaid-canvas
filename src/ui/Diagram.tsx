@@ -90,6 +90,7 @@ import {
 } from '../domain/graph.ts';
 import type { AddableShape } from '../domain/plan-edit.ts';
 import { dividerAt, type WrapWord } from '../domain/sequence-frame.ts';
+import { laneOf } from '../domain/swimlane-edit.ts';
 import { type Text, text } from '../domain/text.ts';
 import type { TimelineOperation } from '../domain/timeline-edit.ts';
 import type { UsecaseOperation } from '../domain/usecase-edit.ts';
@@ -114,6 +115,7 @@ import { LabelField } from './LabelField.tsx';
 import { LabelEditingContext, type LabelTarget } from './label-editing.ts';
 import { useSay } from './language.ts';
 import { entityWidths, shownLabel } from './measure.ts';
+import { SwimlaneTools } from './SwimlaneTools.tsx';
 import {
   type TimelineItemNode,
   TimelineItemView,
@@ -538,18 +540,20 @@ function FrameView({ data }: NodeProps<FrameNode>) {
   const { frame, index, box, direction, isSelected } = data;
   const within = <T extends Box>(b: T): T => ({ ...b, x: b.x - box.x, y: b.y - box.y });
   const [inSide, outSide] = SIDES[direction];
+  const title = box.title && centerOf(within(box.title));
   return (
     <>
       <svg
         className={isSelected ? 'frame selected' : 'frame'}
         role="img"
         aria-label={frame.title || frame.id}
+        aria-hidden={frame.id === LOOSE_LANE.id}
       >
         {frameRects(frame.kind, index, box).map((r) => {
           const { x, y, width, height } = within(r);
           return (
             <rect
-              key={r.y}
+              key={`${r.y} ${r.width} ${r.height}`}
               {...{ x, y, width, height }}
               rx={r.radius}
               fill={r.fill}
@@ -559,7 +563,11 @@ function FrameView({ data }: NodeProps<FrameNode>) {
             />
           );
         })}
-        {box.title && <Lines label={frame.title} center={centerOf(within(box.title))} size={14} />}
+        {title && (
+          <g {...(box.turned ? { transform: `rotate(-90 ${title.x} ${title.y})` } : {})}>
+            <Lines label={frame.title} center={title} size={14} />
+          </g>
+        )}
       </svg>
       {/* 枠につないだ矢印を出すために要る。枠からは引けない */}
       <Handle type="target" position={inSide} isConnectable={false} />
@@ -754,10 +762,20 @@ function RoutedEdgeView({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
 
 /** 上に重なる道具の並びを避けて、全体を収める。幅が狭いと、並びは 2 段以上になる。 */
 const SIDE_PADDING = 24;
-const fitOptions = (toolbarHeight: number): FitViewOptions => ({
-  maxZoom: 1,
-  padding: { top: `${toolbarHeight + 28}px`, x: `${SIDE_PADDING}px`, bottom: '24px' },
-});
+/** 左下の拡大のボタンに、横に伸びるレーンの題が隠れない幅 */
+const BUTTONS_WIDTH = 56;
+const fitOptions = (toolbarHeight: number, graph?: FlowGraph): FitViewOptions => {
+  const isRows = graph?.swimlane && (graph.direction === 'LR' || graph.direction === 'RL');
+  return {
+    maxZoom: 1,
+    padding: {
+      top: `${toolbarHeight + 28}px`,
+      right: `${SIDE_PADDING}px`,
+      bottom: '24px',
+      left: `${isRows ? BUTTONS_WIDTH : SIDE_PADDING}px`,
+    },
+  };
+};
 const nodeTypes = {
   shape: ShapeNodeView,
   lifelines: LifelinesView,
@@ -808,14 +826,25 @@ const BEHIND = {
   style: { pointerEvents: 'none' },
 } as const;
 
+/** スイムレーン図で、レーンの外のノードを置く、題のないレーン。本文にはない */
+const LOOSE_LANE: Frame = {
+  id: ' loose-lane',
+  kind: 'lane',
+  title: '',
+  parent: null,
+  nodeIds: [],
+  direction: null,
+};
+
 function toFlow(
   graph: FlowGraph,
   layout: GraphLayout,
   sizes: GraphSizes,
   held: HeldTask | null = null,
 ) {
-  const frames = graph.frames.flatMap((frame, index): FrameNode[] => {
-    const box = layout.frames.get(frame.id);
+  const drawn = layout.looseLane ? [...graph.frames, LOOSE_LANE] : graph.frames;
+  const frames = drawn.flatMap((frame, index): FrameNode[] => {
+    const box = frame === LOOSE_LANE ? layout.looseLane : layout.frames.get(frame.id);
     if (!box) return [];
     const { x, y, width, height } = box;
     const size = { width, height };
@@ -998,6 +1027,10 @@ type Props = {
   readonly onGroup: (nodeIds: readonly string[]) => string | null;
   readonly onBlock: (op: BlockOperation) => void;
   readonly onUsecase: (op: UsecaseOperation) => void;
+  /** ノードを別のレーンへ移す。`lane` が `null` なら、レーンの外へ出す */
+  readonly onPlaceInLane: (nodeIds: readonly string[], lane: string | null) => void;
+  /** 動かした後のレーンの ID を返す。動かせなければ `null` */
+  readonly onMoveLane: (frameId: string, by: -1 | 1) => string | null;
   readonly onConnect: (from: string, to: string) => void;
   readonly onMove: (nodeId: string, to: Point) => void;
   readonly onResetPositions: () => void;
@@ -1093,6 +1126,8 @@ function Canvas({
   onGroup,
   onBlock,
   onUsecase,
+  onPlaceInLane,
+  onMoveLane,
   onConnect,
   onMove,
   onResetPositions,
@@ -1143,6 +1178,12 @@ function Canvas({
       const nodes = new Map(autoLayout.nodes).set(dragging.id, { ...held, x: dragging.to.x });
       return toFlow(graph, { ...autoLayout, nodes }, sizes);
     }
+    const lifted = dragging && graph.swimlane && autoLayout.nodes.get(dragging.id);
+    if (lifted) {
+      // レーンの形は変えずに、つかんだノードだけを動かす
+      const nodes = new Map(autoLayout.nodes).set(dragging.id, { ...lifted, ...dragging.to });
+      return toFlow(graph, { ...autoLayout, nodes }, sizes);
+    }
     const shown = dragging ? new Map(positions).set(dragging.id, dragging.to) : positions;
     return toFlow(graph, placeNodes(graph, autoLayout, shown), sizes);
   }, [graph, sizes, autoLayout, positions, dragging, heldTask]);
@@ -1152,16 +1193,18 @@ function Canvas({
     () =>
       JSON.stringify([
         [...autoLayout.nodes],
+        // 空のレーンを足すと、枠だけが増える
+        graph.swimlane && [...autoLayout.frames],
         autoLayout.timeline?.size,
         autoLayout.journey?.size,
         [...autoLayout.edges.keys()],
         [...(autoLayout.notes ?? [])].map(([id, { box }]) => [id, box]),
       ]),
-    [autoLayout],
+    [autoLayout, graph],
   );
   const toolbar = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    void fitView(fitOptions(toolbar.current?.offsetHeight ?? 0));
+    void fitView(fitOptions(toolbar.current?.offsetHeight ?? 0, graph));
   }, [contents, fitView]);
 
   /** 探している文字。欄を閉じていれば `null` */
@@ -1473,6 +1516,25 @@ function Canvas({
     setChosen([{ kind: 'node', id }]);
     setTarget({ kind: 'node', id });
   };
+  // @trace SPEC-SWIMLANE-005
+  /** 離した所のレーンの ID。題のないレーンなら `null`、どのレーンでもなければ `undefined` */
+  const laneAt = (id: string, to: Point) => {
+    const box = autoLayout.nodes.get(id);
+    if (!box) return undefined;
+    const center = centerOf({ ...box, ...to });
+    const holds = (lane: FrameBox | undefined) =>
+      !!lane &&
+      center.x >= lane.x &&
+      center.x <= lane.x + lane.width &&
+      center.y >= lane.y &&
+      center.y <= lane.y + lane.height;
+    if (holds(autoLayout.looseLane)) return null;
+    return graph.frames.find((f) => f.parent === null && holds(autoLayout.frames.get(f.id)))?.id;
+  };
+  const moveLane = (frameId: string, by: -1 | 1) => {
+    const moved = onMoveLane(frameId, by);
+    if (moved) setChosen([{ kind: 'frame', id: moved }]);
+  };
   /** 離した所にある、ほかの枝。なければ `undefined` */
   const branchAt = (id: string, to: Point) => {
     const box = autoLayout.nodes.get(id);
@@ -1599,6 +1661,8 @@ function Canvas({
             if (next && next.start !== taskOf(id)?.start) onShiftTask(id, next.start);
             return;
           }
+          const lane = graph.swimlane && laneAt(id, position);
+          if (lane !== undefined && lane !== laneOf(graph, id)) return onPlaceInLane([id], lane);
           const onto = graph.mindmap && branchAt(id, position);
           if (graph.sequence) dropParticipant(id, position);
           else if (onto) onMoveBranch(id, onto.id);
@@ -1622,7 +1686,7 @@ function Canvas({
         onEdgeDoubleClick={(_event, { id }) => startEditing({ kind: 'edge', id })}
         minZoom={0.05}
         fitView
-        fitViewOptions={fitOptions(28)}
+        fitViewOptions={fitOptions(28, graph)}
       >
         <Panel ref={toolbar} position="top-left" className="toolbar">
           {graph.c4 &&
@@ -1668,6 +1732,15 @@ function Canvas({
             <button type="button" onClick={() => group([])}>
               {say(text('+ Boundary', '+ 境界'))}
             </button>
+          )}
+          {graph.swimlane && (
+            <SwimlaneTools
+              graph={graph}
+              selection={selection}
+              onAdd={() => group([])}
+              onPlace={onPlaceInLane}
+              onMove={moveLane}
+            />
           )}
           {graph.usecase && <UsecaseTools graph={graph} selection={selection} run={onUsecase} />}
           {grid && (

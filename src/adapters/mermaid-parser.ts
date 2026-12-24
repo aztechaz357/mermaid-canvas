@@ -31,7 +31,7 @@ import type {
   Range,
 } from '../domain/graph.ts';
 import { newNodeId } from '../domain/plan-edit.ts';
-import { text } from '../domain/text.ts';
+import { type Text, text } from '../domain/text.ts';
 import { parseBlockDiagram } from './block-parser.ts';
 import { detectContainer, parseContainer } from './c4-parser.ts';
 import { parseClassDiagram } from './class-parser.ts';
@@ -219,7 +219,9 @@ function toStatements(
     const range = copyRange(s.range);
     if (s.type === 'Style' || s.type === 'Class' || s.type === 'Click') {
       const targets = toTargets(source, range, REFERENCE);
-      return targets ? [{ kind: 'reference', range, targets }] : [];
+      if (!targets) return [];
+      const ids = source.slice(targets.start, targets.end).split(/\s*,\s*/);
+      return [{ kind: 'reference', range, targets, ids }];
     }
     if (s.type === 'LinkStyle') {
       const targets = toTargets(source, range, LINK_STYLE);
@@ -256,7 +258,10 @@ function toPlace(source: string, { name, title, range, children }: Subgraph): Fr
 }
 
 /** 同じものが 2 つの枠に書かれていたら、Mermaid と同じく、先に閉じた枠に入れる。 */
-function toFrames(source: string, { model: { subgraphs }, ast }: FlowParseResult): Frame[] {
+function toFrames(
+  source: string,
+  { model: { subgraphs, swimlane }, ast }: FlowParseResult,
+): Frame[] {
   const written = Map.groupBy(subgraphsIn(ast.children), (s) => s.name);
   const ids = new Set(subgraphs.map((s) => s.id));
   const parents = new Map<string, string>();
@@ -275,7 +280,7 @@ function toFrames(source: string, { model: { subgraphs }, ast }: FlowParseResult
       const place = block && others.length === 0 && toPlace(source, block);
       return {
         id,
-        kind: 'subgraph',
+        kind: swimlane && !parents.has(id) ? 'lane' : 'subgraph',
         title: toPlainLabel(title),
         parent: parents.get(id) ?? null,
         nodeIds: [...new Set(nodes)].filter((n) => !ids.has(n) && parents.get(n) === id),
@@ -284,6 +289,49 @@ function toFrames(source: string, { model: { subgraphs }, ast }: FlowParseResult
       };
     }),
   );
+}
+
+// @trace SPEC-SWIMLANE-006
+/** スイムレーン図で、書いてあっても図に使われないもの。 */
+function hiddenInLanes(
+  { subgraphs }: FlowParseResult['model'],
+  nodes: readonly FlowNode[],
+  frames: readonly Frame[],
+): Text[] {
+  const around = (id: string | undefined): string | undefined => {
+    const parent = frames.find((f) => f.id === id)?.parent;
+    return typeof parent === 'string' ? around(parent) : id;
+  };
+  const shared = nodes.flatMap(({ id, label }) => {
+    const kept = around(frames.find((f) => f.nodeIds.includes(id))?.id);
+    const isShared = subgraphs.some((s) => s.listed?.includes(id) && around(s.id) !== kept);
+    const lane = frames.find((f) => f.id === kept);
+    return isShared && lane ? [{ label, title: lane.title || lane.id }] : [];
+  });
+  return [
+    ...shared.map(({ label, title }) =>
+      text(
+        `"${label}" is written in two or more lanes, so it is shown in the first one, "${title}"`,
+        `「${label}」は 2 つ以上のレーンに書かれているので、先に書いた「${title}」に出ます`,
+      ),
+    ),
+    ...(frames.some((f) => f.direction)
+      ? [
+          text(
+            'Swimlane diagrams do not use a direction inside a subgraph',
+            'スイムレーン図では、subgraph の中の direction は使われません',
+          ),
+        ]
+      : []),
+    ...(nodes.some((n) => n.position.blocks.length > 0 || n.position.mixed)
+      ? [
+          text(
+            'Swimlane diagrams do not use node positions',
+            'スイムレーン図では、ノードの位置の指定は使われません',
+          ),
+        ]
+      : []),
+  ];
 }
 
 function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
@@ -319,7 +367,8 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
         label: toPlainLabel(v.text),
         shape: v.type === undefined ? 'rectangle' : (SHAPES[v.type] ?? 'other'),
         labelPlace: toLabelPlace(source, written, v.text),
-        position: toPosition(source, v.pin, written, ownStatements),
+        // スイムレーン図では、位置の指定は使われない
+        position: toPosition(source, model.swimlane ? undefined : v.pin, written, ownStatements),
         mentions: written.map(
           (m): NodeMention => ({ range: copyRange(m.range), idRange: copyRange(m.nameRange) }),
         ),
@@ -347,11 +396,13 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
 
   const header = ast.children.find((s) => s.type === 'Header');
   const lastStatement = ast.children.findLast((s) => s.type !== 'Header');
+  const frames = toFrames(source, { model, ast } as FlowParseResult);
   return {
+    ...(model.swimlane ? { swimlane: { hidden: hiddenInLanes(model, nodes, frames) } } : {}),
     direction: toDirection(model.direction),
     nodes,
     edges,
-    frames: toFrames(source, { model, ast } as FlowParseResult),
+    frames,
     statements: toStatements(source, ast.children, null),
     lastStatement: lastStatement ? copyRange(lastStatement.range) : null,
     header: header ? copyRange(header.range) : null,

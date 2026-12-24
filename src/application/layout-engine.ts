@@ -48,7 +48,13 @@ export type EdgeRoute = {
 };
 
 /** 枠の場所と、題の場所。 */
-export type FrameBox = Box & { readonly title: Box | null };
+export type FrameBox = Box & {
+  readonly title: Box | null;
+  /** レーンの、題を書く帯 */
+  readonly band?: Box;
+  /** 題を左に倒して、下から上へ書く。`title` は倒した後の場所 */
+  readonly turned?: boolean;
+};
 
 /** シーケンス図で、参加者から下に伸びる縦の線。 */
 export type Lifeline = { readonly x: number; readonly top: number; readonly bottom: number };
@@ -106,6 +112,8 @@ export type GraphLayout = {
   readonly nodes: ReadonlyMap<string, Box>;
   readonly edges: ReadonlyMap<string, EdgeRoute>;
   readonly frames: ReadonlyMap<string, FrameBox>;
+  /** スイムレーン図で、どのレーンにも入っていないノードを置く、題のないレーン */
+  readonly looseLane?: FrameBox;
   readonly notes?: ReadonlyMap<string, NoteBox>;
   readonly gantt?: GanttLayout;
   readonly journey?: JourneyLayout;

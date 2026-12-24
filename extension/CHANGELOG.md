@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.24.0
+
+- Added swimlane diagrams (`swimlane`, `swimlane-beta`). Add, rename and reorder lanes, and move nodes to another lane by dragging or with a select box. Export SVG and PNG images or preview the source in Mermaid with its lanes
+
 ## 0.23.1
 
 - Editing in the diagram no longer sometimes brings back the mark for the cursor in the code

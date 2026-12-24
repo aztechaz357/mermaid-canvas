@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.24.0
+
+- スイムレーン図（`swimlane`、`swimlane-beta`）に対応。レーンを足し、名前を変え、並べ替え、ノードをドラッグか選択欄で別のレーンへ移せる。SVG・PNG の書き出しと、レーンで描く「Mermaid で確認」にも対応
+
 ## 0.23.1
 
 - 図で編集した直後に、コードのカーソルの所の印が戻ることがあったのを直した

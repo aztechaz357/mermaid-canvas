@@ -23,6 +23,7 @@ import { planRemoval } from './remove.ts';
 import { planSequenceEdit } from './sequence-edit.ts';
 import type { FrameOperation } from './sequence-frame.ts';
 import { planStateEdit } from './state-edit.ts';
+import { ONLY_LANES, planSwimlaneEdit, type SwimlaneOperation } from './swimlane-edit.ts';
 import { type Text, text } from './text.ts';
 import { type TextEdit, wholeLine } from './text-edit.ts';
 import { planTimelineEdit, type TimelineOperation } from './timeline-edit.ts';
@@ -34,6 +35,7 @@ export type GraphOperation =
   | BlockOperation
   | C4Operation
   | UsecaseOperation
+  | SwimlaneOperation
   | { readonly kind: 'setJourneyScore'; readonly nodeId: string; readonly score: number }
   | { readonly kind: 'setJourneyActors'; readonly nodeId: string; readonly actors: string }
   | FrameOperation
@@ -299,6 +301,8 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
   if (graph.er) return planErEdit(source, graph, graph.er, op);
   if (graph.mindmap) return planMindmapEdit(source, graph, graph.mindmap, op);
   if (graph.gantt) return planGanttEdit(source, graph, graph.gantt, op);
+  const lanes = graph.swimlane && planSwimlaneEdit(source, graph, op);
+  if (lanes) return lanes;
   switch (op.kind) {
     case 'renameLabel': {
       const node = graph.nodes.find((n) => n.id === op.nodeId);
@@ -342,6 +346,9 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
     case 'addNote':
     case 'relabelNote':
       return refuse(NO_NOTES);
+    case 'placeInLane':
+    case 'moveLane':
+      return refuse(ONLY_LANES);
     case 'setUsecaseArrow':
     case 'placeInBoundary':
       return refuse(

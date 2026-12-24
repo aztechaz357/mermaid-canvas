@@ -284,7 +284,15 @@ export type FramePlace = {
 /** ノードを囲む枠。`region` は、入れ子の状態の中を `--` で区切った部分 */
 export type Frame = {
   readonly id: string;
-  readonly kind: 'subgraph' | 'state' | 'region' | 'namespace' | 'block' | 'c4' | 'boundary';
+  readonly kind:
+    | 'subgraph'
+    | 'lane'
+    | 'state'
+    | 'region'
+    | 'namespace'
+    | 'block'
+    | 'c4'
+    | 'boundary';
   /** 図に出る文字。なければ空 */
   readonly title: string;
   /** 直接入っている枠。いちばん外側なら `null` */
@@ -320,8 +328,13 @@ export type FlowStatement =
       readonly groups: readonly (readonly ChainMention[])[];
       readonly links: readonly ChainLink[];
     }
-  /** `style`・`class`・`click`。`targets` はノードの ID の並び */
-  | { readonly kind: 'reference'; readonly range: Range; readonly targets: Range }
+  /** `style`・`class`・`click`。`targets` はノードの ID の並びの範囲で、`ids` はその中身 */
+  | {
+      readonly kind: 'reference';
+      readonly range: Range;
+      readonly targets: Range;
+      readonly ids: readonly string[];
+    }
   /** `linkStyle 0,1 …`。`targets` は矢印の番号の並び */
   | { readonly kind: 'linkStyle'; readonly range: Range; readonly targets: Range };
 
@@ -701,6 +714,8 @@ export type FlowGraph = {
   readonly timeline?: TimelineDetails;
   readonly block?: BlockDetails;
   readonly c4?: C4Details;
+  /** スイムレーン図のときだけある。図に使われない指定の説明を持つ。ほかはフローチャートと同じ */
+  readonly swimlane?: { readonly hidden: readonly Text[] };
   /** ユースケース図のときだけある。`statements` の代わりに使う */
   readonly usecase?: UsecaseDetails;
   /** シーケンス図のときだけある。`statements` の代わりに使う */

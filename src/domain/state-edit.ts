@@ -235,6 +235,8 @@ export function planStateEdit(
     case 'moveTimelineItem':
     case 'setJourneyScore':
     case 'setJourneyActors':
+    case 'placeInLane':
+    case 'moveLane':
     case 'setUsecaseArrow':
     case 'placeInBoundary':
     case 'addC4':

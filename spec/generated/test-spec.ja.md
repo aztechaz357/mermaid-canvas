@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 151 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 341 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 217 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 364 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 223 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -145,6 +145,12 @@
 | IT-STEDIT | **状態の文字を変え、足し、つなぐ**<br>・値を変えて繰り返す確認<br>・入れ子の中の状態でも、同じ枠の中に書く<br>・… は、理由を付けて断る<br>・状態を、最後に足す<br>・状態どうしと、開始・終了をつなぐ<br>・矢印の文字を… | [SPEC-STATE-003](traceability-matrix.ja.md#spec-state-003)<br>[SPEC-STATE-006](traceability-matrix.ja.md#spec-state-006) | [state-diagram.test.ts](../../src/adapters/state-diagram.test.ts) |
 | IT-STREAD | **状態遷移図を読む**<br>・状態・開始・終了と、矢印とその文字を読む<br>・… を、文字のない … にする<br>・入れ子の状態は、枠にする<br>・-- で区切った部分も、題のない枠にする<br>・… で始まる本文を、状態遷移図として読む<br>・誤りは、場所と理由を返す | [SPEC-STATE-001](traceability-matrix.ja.md#spec-state-001)<br>[SPEC-STATE-002](traceability-matrix.ja.md#spec-state-002) | [state-diagram.test.ts](../../src/adapters/state-diagram.test.ts) |
 | IT-SUBGRAPH | **サブグラフの枠**<br>・入れ子は、外側から書かれた順に並べ、題と向きを読む<br>・2 つの枠に書かれたノードは、片方だけに入る | [SPEC-VIEW-016](traceability-matrix.ja.md#spec-view-016) | [mermaid-parser.test.ts](../../src/adapters/mermaid-parser.test.ts) |
+| IT-SWIMALL | **スイムレーン図に、できる操作をすべてかける**<br>・正しく書き換えるか理由を示して断り、コメントと改行を保つ | [SPEC-SWIMLANE-004](traceability-matrix.ja.md#spec-swimlane-004)<br>[SPEC-SWIMLANE-005](traceability-matrix.ja.md#spec-swimlane-005)<br>[SPEC-SWIMLANE-007](traceability-matrix.ja.md#spec-swimlane-007) | [swimlane.test.ts](../../src/adapters/swimlane.test.ts) |
+| IT-SWIMLANE | **レーンを足し、改名し、外し、並べ替える**<br>・空のレーンを、いちばん後ろに足す<br>・レーンの外のノードを囲むと、新しいレーンになる<br>・題を変え、中にノードを足す<br>・レーンを外しても、中のノードと矢印は残る<br>・となりのレーンと入れ替え、間のコメントは動かさない<br>・題に空白があって ID のないレーンも、入れ替えられる<br>・端のレーン・中の枠・2 か所に書いたノード・linkStyle があるときは、理由を示して断る | [SPEC-SWIMLANE-003](traceability-matrix.ja.md#spec-swimlane-003)<br>[SPEC-SWIMLANE-007](traceability-matrix.ja.md#spec-swimlane-007) | [swimlane.test.ts](../../src/adapters/swimlane.test.ts) |
+| IT-SWIMLAYOUT | **スイムレーン図の配置**<br>・… では、レーンを書いた順にすき間なく並べ、中身を入れる<br>・レーンの外にノードがなければ、題のないレーンを作らない<br>・レーンが 1 つもなくても、ノードを配置する | [SPEC-SWIMLANE-001](traceability-matrix.ja.md#spec-swimlane-001)<br>[SPEC-SWIMLANE-002](traceability-matrix.ja.md#spec-swimlane-002) | [swimlane.test.ts](../../src/adapters/swimlane.test.ts) |
+| IT-SWIMPLACE | **ノードを別のレーンへ移す**<br>・単独の行は、書いたまま移す<br>・矢印の文に書かれていれば、文をレーンの外に出し、ほかのノードの所属を残す<br>・両端を一緒に移し、入れ子の枠からも出す<br>・レーンの外のノードを中へ、中のノードを外へ移す<br>・同じレーンへ移すときは、何も変えない<br>・2 つのレーンに書かれていれば、移す先だけに残す<br>・安全に書き換えられないときは、理由を示して断る | [SPEC-SWIMLANE-005](traceability-matrix.ja.md#spec-swimlane-005)<br>[SPEC-SWIMLANE-007](traceability-matrix.ja.md#spec-swimlane-007) | [swimlane.test.ts](../../src/adapters/swimlane.test.ts) |
+| IT-SWIMREAD | **スイムレーン図を読む**<br>・… のいちばん外側の枠だけをレーンにする<br>・フローチャートの枠は、レーンにしない<br>・2 つのレーンに書かれたノードは先のレーンに入れ、図に使われない指定と一緒に知らせる | [SPEC-SWIMLANE-001](traceability-matrix.ja.md#spec-swimlane-001)<br>[SPEC-SWIMLANE-006](traceability-matrix.ja.md#spec-swimlane-006) | [swimlane.test.ts](../../src/adapters/swimlane.test.ts) |
+| IT-SWIMRENDER | **スイムレーン図を描く**<br>・本物の Mermaid で、レーンを帯として描く<br>・画像には、題のないレーンと、横に倒した題も描く | [SPEC-SWIMLANE-008](traceability-matrix.ja.md#spec-swimlane-008) | [swimlane.test.ts](../../src/adapters/swimlane.test.ts) |
 | IT-TIMEEDIT | **時期と出来事の編集**<br>・空の図や選んだ時期の直後に時期を足し、出来事も足せる<br>・余白・区切り・コメント・改行を保ち、選んだ文字だけを変える<br>・時期は出来事ごと動かし、出来事は時期の中で入れ替える<br>・続きの行の出来事を複数選んで消しても、残す文字の区切りを壊さない<br>・末尾に足す時期は、最後の出来事が別の行でも前の時期と字下げをそろえる<br>・選んだ出来事だけ、または時期とその出来事をまとめて消す | [SPEC-TIMELINE-003](traceability-matrix.ja.md#spec-timeline-003)<br>[SPEC-TIMELINE-004](traceability-matrix.ja.md#spec-timeline-004)<br>[SPEC-TIMELINE-005](traceability-matrix.ja.md#spec-timeline-005)<br>[SPEC-TIMELINE-006](traceability-matrix.ja.md#spec-timeline-006) | [timeline.test.ts](../../src/adapters/timeline.test.ts) |
 | IT-TIMEREAD | **タイムラインの表示と書き出し**<br>・題・同名の区分・時期・同じ行と次の行の出来事を読み、横と縦に並べる<br>・編集したタイムラインを本物の Mermaid でも描ける | [SPEC-TIMELINE-001](traceability-matrix.ja.md#spec-timeline-001)<br>[SPEC-TIMELINE-002](traceability-matrix.ja.md#spec-timeline-002)<br>[SPEC-TIMELINE-008](traceability-matrix.ja.md#spec-timeline-008) | [timeline.test.ts](../../src/adapters/timeline.test.ts) |
 | IT-TIMESAFE | **タイムラインの安全な編集**<br>・描画設定と重複する題を知らせ、設定を残して名前を変える<br>・表示しない説明や曖昧な行を知らせ、空欄や危険な変更を理由付きで断る<br>・同名の時期でも、別の出来事や区分や向きの変化を見逃さない | [SPEC-TIMELINE-006](traceability-matrix.ja.md#spec-timeline-006)<br>[SPEC-TIMELINE-007](traceability-matrix.ja.md#spec-timeline-007) | [timeline.test.ts](../../src/adapters/timeline.test.ts) |
@@ -312,6 +318,11 @@
 | ST-STATE-04 | 文字を変え、消して、元に戻せる | [SPEC-STATE-003](traceability-matrix.ja.md#spec-state-003)<br>[SPEC-STATE-005](traceability-matrix.ja.md#spec-state-005) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
 | ST-STATE-05 | できない操作と、表示できない書き方は、理由を出す | [SPEC-STATE-006](traceability-matrix.ja.md#spec-state-006)<br>[SPEC-STATE-007](traceability-matrix.ja.md#spec-state-007) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
 | ST-STATE-06 | 画像に書き出し、本物の Mermaid で確かめる | [SPEC-STATE-002](traceability-matrix.ja.md#spec-state-002)<br>[SPEC-STATE-008](traceability-matrix.ja.md#spec-state-008) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
+| ST-SWIMLANE-01 | レーンを書いた順に帯で並べ、向きを変えると縦横が入れ替わる | [SPEC-SWIMLANE-001](traceability-matrix.ja.md#spec-swimlane-001)<br>[SPEC-SWIMLANE-002](traceability-matrix.ja.md#spec-swimlane-002) | [swimlane.spec.ts](../../tests/e2e/swimlane.spec.ts) |
+| ST-SWIMLANE-02 | レーンを足して名前を付け、中にノードを足し、並べ替えて元に戻す | [SPEC-SWIMLANE-003](traceability-matrix.ja.md#spec-swimlane-003)<br>[SPEC-SWIMLANE-004](traceability-matrix.ja.md#spec-swimlane-004) | [swimlane.spec.ts](../../tests/e2e/swimlane.spec.ts) |
+| ST-SWIMLANE-03 | 選択欄とドラッグで、ノードを別のレーンへ移す | [SPEC-SWIMLANE-005](traceability-matrix.ja.md#spec-swimlane-005) | [swimlane.spec.ts](../../tests/e2e/swimlane.spec.ts) |
+| ST-SWIMLANE-04 | 2 つのレーンに書いたノードを知らせ、レーンを外しても中身を残す | [SPEC-SWIMLANE-003](traceability-matrix.ja.md#spec-swimlane-003)<br>[SPEC-SWIMLANE-006](traceability-matrix.ja.md#spec-swimlane-006) | [swimlane.spec.ts](../../tests/e2e/swimlane.spec.ts) |
+| ST-SWIMLANE-05 | SVG と PNG に書き出し、Mermaid で確認する | [SPEC-SWIMLANE-008](traceability-matrix.ja.md#spec-swimlane-008) | [swimlane.spec.ts](../../tests/e2e/swimlane.spec.ts) |
 | ST-TIMELINE-01 | 題と区分を表示し、縦向きでは時期を上下、出来事を左右に動かす | [SPEC-TIMELINE-001](traceability-matrix.ja.md#spec-timeline-001)<br>[SPEC-TIMELINE-002](traceability-matrix.ja.md#spec-timeline-002)<br>[SPEC-TIMELINE-005](traceability-matrix.ja.md#spec-timeline-005) | [timeline.spec.ts](../../tests/e2e/timeline.spec.ts) |
 | ST-TIMELINE-02 | 時期と出来事を足し、編集・移動・削除して元に戻す | [SPEC-TIMELINE-003](traceability-matrix.ja.md#spec-timeline-003)<br>[SPEC-TIMELINE-004](traceability-matrix.ja.md#spec-timeline-004)<br>[SPEC-TIMELINE-005](traceability-matrix.ja.md#spec-timeline-005)<br>[SPEC-TIMELINE-006](traceability-matrix.ja.md#spec-timeline-006) | [timeline.spec.ts](../../tests/e2e/timeline.spec.ts) |
 | ST-TIMELINE-03 | 曖昧な出来事を知らせ、削除を断って本文を保つ | [SPEC-TIMELINE-006](traceability-matrix.ja.md#spec-timeline-006)<br>[SPEC-TIMELINE-007](traceability-matrix.ja.md#spec-timeline-007) | [timeline.spec.ts](../../tests/e2e/timeline.spec.ts) |
@@ -376,6 +387,7 @@
 | ST-VSCODE-38 | Markdown では、開いているブロックの中にカーソルがあるときだけ、図で強調する | [SPEC-VSC-019](traceability-matrix.ja.md#spec-vsc-019) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-39 | ユースケースを改名して境界に入れ、線の種類を変え、コメントと改行を保って保存する | [SPEC-USECASE-001](traceability-matrix.ja.md#spec-usecase-001)<br>[SPEC-USECASE-003](traceability-matrix.ja.md#spec-usecase-003)<br>[SPEC-USECASE-004](traceability-matrix.ja.md#spec-usecase-004)<br>[SPEC-USECASE-005](traceability-matrix.ja.md#spec-usecase-005)<br>[SPEC-USECASE-006](traceability-matrix.ja.md#spec-usecase-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-40 | 図が選ばれたと VS Code が伝える前に図で書き換えても、動いたカーソルを数えない | [SPEC-VSC-019](traceability-matrix.ja.md#spec-vsc-019)<br>[SPEC-VIEW-025](traceability-matrix.ja.md#spec-view-025) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-41 | ノードを別のレーンへ移してレーンを並べ替え、コメントと改行を保って保存する | [SPEC-SWIMLANE-004](traceability-matrix.ja.md#spec-swimlane-004)<br>[SPEC-SWIMLANE-005](traceability-matrix.ja.md#spec-swimlane-005)<br>[SPEC-SWIMLANE-007](traceability-matrix.ja.md#spec-swimlane-007) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

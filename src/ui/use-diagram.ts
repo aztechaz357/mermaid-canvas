@@ -20,6 +20,7 @@ import {
   planEdit,
 } from '../domain/plan-edit.ts';
 import type { WrapWord } from '../domain/sequence-frame.ts';
+import { laneOf, lanesOf } from '../domain/swimlane-edit.ts';
 import { type Text, text } from '../domain/text.ts';
 import { applyEdits } from '../domain/text-edit.ts';
 import { type TimelineOperation, timelinePosition } from '../domain/timeline-edit.ts';
@@ -263,13 +264,24 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     },
     [run],
   );
+  /** 動かした後のレーンの ID を返す。動かせなければ `null`。ID を書いていないレーンの ID は、順番で変わる */
+  const onMoveLane = (frameId: string, by: -1 | 1): string | null => {
+    const lanes = () => lanesOf(parser.parse(document.getSource()).graph);
+    const at = lanes().findIndex((f) => f.id === frameId);
+    if (!run({ kind: 'moveLane', frameId, by })) return null;
+    return lanes()[at + by]?.id ?? null;
+  };
   /** 新しい枠の ID を返す。囲めなければ `null` */
   const onGroup = (nodeIds: readonly string[]): string | null => {
     const frameId = newNodeId(document.getSource());
+    const { graph } = current.view;
+    const isLane = graph.swimlane && nodeIds.every((id) => laneOf(graph, id) === null);
     const title = say(
-      current.view.graph.usecase
+      graph.usecase
         ? text('New boundary', '新しい境界')
-        : text('New group', '新しい枠'),
+        : isLane
+          ? text('New lane', '新しいレーン')
+          : text('New group', '新しい枠'),
     );
     return run({ kind: 'wrapNodes', nodeIds, frameId, title }) ? frameId : null;
   };
@@ -459,6 +471,10 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onAddNote,
       onBlock: run,
       onUsecase: run,
+      onPlaceInLane: (nodeIds: readonly string[], lane: string | null) => {
+        run({ kind: 'placeInLane', nodeIds, lane });
+      },
+      onMoveLane,
       onAddBranch,
       onTimeline,
       onAddTask,

@@ -1,4 +1,10 @@
-import { type LayoutModelNode, type LayoutNode, layered } from '@mermaid-js/core/layout';
+import {
+  type LayoutModelGroup,
+  type LayoutModelNode,
+  type LayoutNode,
+  layered,
+} from '@mermaid-js/core/layout';
+import { swimlane } from '@mermaid-js/core/layout/swimlane';
 import { tree } from '@mermaid-js/core/layout/tree';
 import { layoutBlocks } from '../application/block-layout.ts';
 import { centerOf, edgeInset } from '../application/geometry.ts';
@@ -31,6 +37,11 @@ const FRAME_PADDING = 20;
 const TITLE_PADDING = 16;
 /** 入れ子の状態の、枠の上の端から題までの間。 */
 const STATE_TITLE_TOP = 8;
+
+/** レーンの外のノードのために、配置の計算が作るレーンの ID。 */
+const LOOSE_LANE = '__swimlane_default__';
+/** 斜めの辺につなぐ線を、頂点に寄せる形の、Mermaid での名前。 */
+const LANE_SHAPES: Partial<Record<NodeShape, string>> = { diamond: 'diam' };
 
 /** 枠の上の余白。題の高さは、配置の計算が足す。 */
 function topPadding({ kind, title }: Frame): number {
@@ -114,6 +125,7 @@ export const mermaidLayout: LayoutEngine = {
         ...{ id, width, height },
         ...(parent === undefined ? {} : { parent }),
         ...(span === undefined ? {} : { span }),
+        ...(graph.swimlane && LANE_SHAPES[shape] ? { shape: LANE_SHAPES[shape] } : {}),
       };
     };
     // 並べる順番で配置が変わるので、Mermaid と同じ順番にする
@@ -121,7 +133,7 @@ export const mermaidLayout: LayoutEngine = {
     const others = graph.nodes.filter((n) => !interfaces.includes(n));
     // @trace SPEC-MIND-001
     // マインドマップは、本物と同じく根を真ん中に置いて左右に枝を広げる
-    const engine = graph.mindmap ? tree : layered;
+    const engine = graph.mindmap ? tree : graph.swimlane ? swimlane : layered;
     const model = engine({
       direction: graph.direction,
       spacing: graph.mindmap ? MINDMAP_SPACING : SPACING,
@@ -177,12 +189,31 @@ export const mermaidLayout: LayoutEngine = {
       if (placed) nodes.set(id, toBox(placed));
     }
 
+    // @trace SPEC-SWIMLANE-001 SPEC-SWIMLANE-002
+    /** レーン。題の中心は、帯の真ん中にある */
+    const toLane = (placed: LayoutModelGroup, size: Size | undefined): FrameBox => {
+      const box = toBox(placed);
+      const center = shifted(placed.title);
+      const band = sideways
+        ? { ...box, width: Math.min(box.width, 2 * (center.x - box.x)) }
+        : { ...box, height: Math.min(box.height, 2 * (center.y - box.y)) };
+      if (!size) return { ...box, band, title: null };
+      const { width, height } = sideways ? { width: size.height, height: size.width } : size;
+      const title = { x: center.x - width / 2, y: center.y - height / 2, width, height };
+      return { ...box, band, title, ...(sideways ? { turned: true } : {}) };
+    };
+    const loose = graph.swimlane && model.groups.get(LOOSE_LANE);
+
     const frames = new Map<string, FrameBox>();
     for (const { id, kind } of graph.frames) {
       const placed = model.groups.get(id);
       if (!placed) continue;
-      const box = toBox(placed);
       const size = sizes.frameTitles.get(id);
+      if (kind === 'lane') {
+        frames.set(id, toLane(placed, size));
+        continue;
+      }
+      const box = toBox(placed);
       if (!size) {
         frames.set(id, { ...box, title: null });
         continue;
@@ -227,6 +258,10 @@ export const mermaidLayout: LayoutEngine = {
         line: points ? { points, labelCenter: null } : null,
       });
     }
-    return { nodes, edges, frames, ...(graph.notes ? { notes: noteBoxes } : {}) };
+    return {
+      ...{ nodes, edges, frames },
+      ...(loose ? { looseLane: toLane(loose, undefined) } : {}),
+      ...(graph.notes ? { notes: noteBoxes } : {}),
+    };
   },
 };

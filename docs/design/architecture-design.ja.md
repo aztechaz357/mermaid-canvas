@@ -530,6 +530,14 @@ flowchart LR
 - `usecase-edit-check.ts` は、読み直した要素・所属・線・境界と、図に出ない指定（`traits`・`settings`）を、操作から決まる結果と比べる。書いた場所で要素の順番が変わるため、要素は ID の順にそろえる。線の順番は変わらない。
 - 線の種類と所属の境界は選択肢が多いので、ボタンではなく選択欄にした（`UsecaseTools.tsx`）。
 
+### 6.34 スイムレーン図
+
+- 解析はフローチャートと同じ `mermaid-parser.ts` で、`FlowGraph.swimlane` があるかどうかだけで区別する。いちばん外側の枠の種類を `lane` にする。足す・つなぐ・改名・消す操作は、フローチャートのものをそのまま使う。
+- 配置は `@mermaid-js/core/layout/swimlane` に任せる。レーンの外のノードのためにできるレーンは本文にないので、`frames` ではなく `looseLane` として返す。
+- ノードの所属は、枠の中の文に現れるかどうかで決まる。`swimlane-edit.ts` は、移すノードだけの文なら移す先へ動かし、矢印の文ならレーンのすぐ後に出して、所属を ID の行で書き直す。残るノードの所属も同じように保つ。
+- 書く場所が変わると、矢印の順番（`linkStyle` の番号）、先に書いたレーンに入る規則、前に書いたノードにしか効かない `click` などが変わりうる。`swimlane-edit-check.ts` は、読み直した図でこれらも比べる。
+- 本物の描画では、帯を描く部品（`flowchartLanes`）を渡す必要がある。公開の `createMermaid` では渡せないので、`mermaid` 本体と同じく `@mermaid-js/mermaid-base/internal` の `createBase` を使う。公開の口ではないため、Mermaid の版を上げるときは IT-SWIMRENDER で確かめる。
+
 ## 7. テストの方針
 
 くわしくは[テスト設計書](test-design.ja.md)に書く。

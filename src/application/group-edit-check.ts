@@ -35,7 +35,8 @@ function factsOf({ nodes, edges, frames, state }: FlowGraph): Facts {
       look: JSON.stringify([label, kind]),
     })),
     frames: frames.map(({ id, kind, title, parent, direction }: Frame) => ({
-      ...{ id, kind, title, parent, direction },
+      // どの枠がレーンになるかは、入れ子の形で決まる
+      ...{ id, kind: kind === 'lane' ? 'subgraph' : kind, title, parent, direction },
       look: JSON.stringify(traitOf(id)),
     })),
   };

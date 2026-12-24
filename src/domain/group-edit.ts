@@ -55,7 +55,8 @@ function wrap(
   const title = normalizeLabel(written);
   if (title === '') return refuse(EMPTY_TITLE);
   const nodes = nodeIds.map((id) => graph.nodes.find((n) => n.id === id));
-  if (nodes.length === 0 || nodes.includes(undefined))
+  // 空の枠が図に出るのは、レーンだけ
+  if ((nodes.length === 0 && !graph.swimlane) || nodes.includes(undefined))
     return refuse(text('What you are wrapping is not in the code', '囲むものが本文にありません'));
   if (nodes.some((n) => n?.shape === 'start' || n?.shape === 'end'))
     return refuse(

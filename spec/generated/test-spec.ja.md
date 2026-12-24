@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 157 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 425 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 249 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 449 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 255 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -139,6 +139,12 @@
 | IT-RECONNECTREFUSE | **付け替えられないときは、本文を変えない**<br>・同じノードへ離すと、何も変えない<br>・安全に付け替えられないときは、理由を示して断る | [SPEC-EDIT-016](traceability-matrix.ja.md#spec-edit-016) | [reconnect.test.ts](../../src/adapters/reconnect.test.ts) |
 | IT-RENAME | **ラベルの書き換え**<br>・ほかの本文を変えずに、ラベルだけを書き換える<br>・値を変えて繰り返す確認<br>・何度も書かれたラベルは、図に出ている最後のものを書き換える<br>・… は、理由を出して断る<br>・どんな文字を入れても、その文字として読み戻せて、ほかは変わらない | [SPEC-EDIT-001](traceability-matrix.ja.md#spec-edit-001)<br>[SPEC-EDIT-013](traceability-matrix.ja.md#spec-edit-013) | [rename-label.test.ts](../../src/adapters/rename-label.test.ts) |
 | IT-RENDER | **本物の Mermaid で描く**<br>・単独で開ける大きさの SVG を返す<br>・動かした位置が反映されないことを知らせる<br>・危険なリンクや HTML を入れない<br>・続けて描いても、同じ結果になる<br>・誤りのある本文では失敗する | [SPEC-EXPORT-004](traceability-matrix.ja.md#spec-export-004)<br>[SPEC-EXPORT-006](traceability-matrix.ja.md#spec-export-006) | [mermaid-renderer.test.ts](../../src/adapters/mermaid-renderer.test.ts) |
+| IT-REQALL | **要求図に、できる操作をすべてかける**<br>・要求図を正しく書き換えるか理由を示して断り、コメントと改行を保つ | [SPEC-REQUIREMENT-006](traceability-matrix.ja.md#spec-requirement-006) | [requirement.test.ts](../../src/adapters/requirement.test.ts) |
+| IT-REQFIELD | **要求の種類と項目を変える**<br>・種類の言葉だけを変える<br>・書いてある項目の値だけを変える<br>・書いていない項目は、決まった順の所に足す<br>・空にすると、その行を消す<br>・Markdown の本文は、コードで変えるように断る | [SPEC-REQUIREMENT-004](traceability-matrix.ja.md#spec-requirement-004)<br>[SPEC-REQUIREMENT-006](traceability-matrix.ja.md#spec-requirement-006) | [requirement.test.ts](../../src/adapters/requirement.test.ts) |
+| IT-REQLINE | **関係を足し、変え、消す**<br>・要素から要求へは satisfies、ほかは traces でつなぐ<br>・… の種類と向きを、矢印の所だけで変える<br>・同じ両端の関係が何本もあっても、選んだものだけを消す<br>・同じ名前の要素には、要求につながってしまうので、つながない<br>・関係に別の文字は付けられない | [SPEC-REQUIREMENT-005](traceability-matrix.ja.md#spec-requirement-005)<br>[SPEC-REQUIREMENT-006](traceability-matrix.ja.md#spec-requirement-006) | [requirement.test.ts](../../src/adapters/requirement.test.ts) |
+| IT-REQNAME | **要求と要素を足し、名前を変え、消す**<br>・要求と要素を最後に足す<br>・名前を変えると、関係と色の指定の名前も変わる<br>・使われている名前と、空の名前は断る<br>・同じ名前の要素だけを改名しても、要求への関係は変わらない<br>・消すと、つながる関係も消える<br>・色の指定・図に出ない関係・別の定義が残るときは、行を示して断る | [SPEC-REQUIREMENT-003](traceability-matrix.ja.md#spec-requirement-003)<br>[SPEC-REQUIREMENT-006](traceability-matrix.ja.md#spec-requirement-006) | [requirement.test.ts](../../src/adapters/requirement.test.ts) |
+| IT-REQREAD | **要求図を読む**<br>・要求と要素を区別し、種類と項目を読む<br>・満たす設計と検証するテストを、書く向きによらずに読む<br>・要求の種類 … を読む<br>・関係 … を読む<br>・要求と要素が同じ名前なら両方を出し、関係は要求につなぐ<br>・図に出ない色・Markdown・説明を知らせる | [SPEC-REQUIREMENT-001](traceability-matrix.ja.md#spec-requirement-001)<br>[SPEC-REQUIREMENT-002](traceability-matrix.ja.md#spec-requirement-002)<br>[SPEC-REQUIREMENT-007](traceability-matrix.ja.md#spec-requirement-007) | [requirement.test.ts](../../src/adapters/requirement.test.ts) |
+| IT-REQRENDER | **要求図を本物の Mermaid で描く**<br>・設計が満たし、テストが検証する同じ要求を、図から作って描く | [SPEC-REQUIREMENT-005](traceability-matrix.ja.md#spec-requirement-005)<br>[SPEC-REQUIREMENT-008](traceability-matrix.ja.md#spec-requirement-008) | [requirement.test.ts](../../src/adapters/requirement.test.ts) |
 | IT-RESET | **自動の配置に戻す**<br>・位置だけの行は行ごと、ほかと一緒なら位置だけを消す<br>・ほかに現れないノードは、位置を消しても残す<br>・形の指定と混ざった位置があれば断る | [SPEC-MOVE-005](traceability-matrix.ja.md#spec-move-005) | [move-node.test.ts](../../src/adapters/move-node.test.ts) |
 | IT-SAME | **本物の Mermaid と同じ配置**<br>・大きさが同じなら、… のノードと枠と文字が同じ場所に並ぶ | [SPEC-VIEW-006](traceability-matrix.ja.md#spec-view-006)<br>[SPEC-VIEW-016](traceability-matrix.ja.md#spec-view-016) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
 | IT-SHAPE | **ノードの形を変える**<br>・… の括弧だけを変える<br>・… のラベルを、そのまま残す<br>・位置の指定を残す | [SPEC-EDIT-020](traceability-matrix.ja.md#spec-edit-020) | [node-shape.test.ts](../../src/adapters/node-shape.test.ts) |
@@ -328,6 +334,11 @@
 | ST-RENAME-06 | 本文に誤りがある間は、編集できず理由が出る | [SPEC-EDIT-012](traceability-matrix.ja.md#spec-edit-012) | [rename.spec.ts](../../tests/e2e/rename.spec.ts) |
 | ST-RENAME-07 | 安全に書き換えられないラベルは、理由が出る | [SPEC-EDIT-013](traceability-matrix.ja.md#spec-edit-013) | [rename.spec.ts](../../tests/e2e/rename.spec.ts) |
 | ST-RENAME-08 | 1 回の Ctrl+Z で、書き換える前に戻る | [SPEC-HIST-001](traceability-matrix.ja.md#spec-hist-001) | [rename.spec.ts](../../tests/e2e/rename.spec.ts) |
+| ST-REQ-01 | 要求と要素の中身と、関係の種類と向きを表示する | [SPEC-REQUIREMENT-001](traceability-matrix.ja.md#spec-requirement-001)<br>[SPEC-REQUIREMENT-002](traceability-matrix.ja.md#spec-requirement-002) | [requirement.spec.ts](../../tests/e2e/requirement.spec.ts) |
+| ST-REQ-02 | 要求と要素を足して名前を付け、つなぎ、種類と向きを変え、消して元に戻す | [SPEC-REQUIREMENT-003](traceability-matrix.ja.md#spec-requirement-003)<br>[SPEC-REQUIREMENT-005](traceability-matrix.ja.md#spec-requirement-005)<br>[SPEC-REQUIREMENT-006](traceability-matrix.ja.md#spec-requirement-006) | [requirement.spec.ts](../../tests/e2e/requirement.spec.ts) |
+| ST-REQ-03 | 項目を書き換え、足し、消す | [SPEC-REQUIREMENT-004](traceability-matrix.ja.md#spec-requirement-004)<br>[SPEC-REQUIREMENT-006](traceability-matrix.ja.md#spec-requirement-006) | [requirement.spec.ts](../../tests/e2e/requirement.spec.ts) |
+| ST-REQ-04 | ぶつかる名前と、使われているものの削除を、行を示して断る | [SPEC-REQUIREMENT-003](traceability-matrix.ja.md#spec-requirement-003)<br>[SPEC-REQUIREMENT-006](traceability-matrix.ja.md#spec-requirement-006)<br>[SPEC-REQUIREMENT-007](traceability-matrix.ja.md#spec-requirement-007) | [requirement.spec.ts](../../tests/e2e/requirement.spec.ts) |
+| ST-REQ-05 | 要求図を SVG と PNG に書き出し、Mermaid で確認する | [SPEC-REQUIREMENT-008](traceability-matrix.ja.md#spec-requirement-008) | [requirement.spec.ts](../../tests/e2e/requirement.spec.ts) |
 | ST-SEQ-01 | 参加者を横に、メッセージを上から順に表示する | [SPEC-SEQ-001](traceability-matrix.ja.md#spec-seq-001)<br>[SPEC-SEQ-002](traceability-matrix.ja.md#spec-seq-002) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-SEQ-02 | 参加者を足し、引いてメッセージを送り、文字を変える | [SPEC-SEQ-003](traceability-matrix.ja.md#spec-seq-003) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-SEQ-03 | メッセージと参加者の順番を変える | [SPEC-SEQ-004](traceability-matrix.ja.md#spec-seq-004) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
@@ -431,6 +442,7 @@
 | ST-VSCODE-45 | メッセージの矢印を変え、活性・コメント・改行を保って保存する | [SPEC-SEQ-016](traceability-matrix.ja.md#spec-seq-016) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-46 | 宣言のない参加者を box で囲んで題を付け、コメントと改行を保って保存する | [SPEC-SEQ-018](traceability-matrix.ja.md#spec-seq-018)<br>[SPEC-SEQ-019](traceability-matrix.ja.md#spec-seq-019) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-47 | クラスを namespace で囲み、移し、コメントと改行を保って保存する | [SPEC-CLASS-012](traceability-matrix.ja.md#spec-class-012)<br>[SPEC-CLASS-013](traceability-matrix.ja.md#spec-class-013) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-48 | 要求の名前と本文、関係の種類を変え、コメントと改行を保って保存する | [SPEC-REQUIREMENT-003](traceability-matrix.ja.md#spec-requirement-003)<br>[SPEC-REQUIREMENT-004](traceability-matrix.ja.md#spec-requirement-004)<br>[SPEC-REQUIREMENT-005](traceability-matrix.ja.md#spec-requirement-005)<br>[SPEC-REQUIREMENT-006](traceability-matrix.ja.md#spec-requirement-006) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

@@ -17,6 +17,7 @@ async function load() {
     { journey },
     { c4 },
     { usecase },
+    { requirement },
   ] = await Promise.all([
     import('@mermaid-js/mermaid-base/internal'),
     import('@mermaid-js/diagram-flowchart'),
@@ -31,6 +32,7 @@ async function load() {
     import('@mermaid-js/diagram-journey'),
     import('@mermaid-js/diagram-c4'),
     import('@mermaid-js/diagram-usecase'),
+    import('@mermaid-js/diagram-requirement'),
   ]);
   // 公開の `createMermaid` では、レーンを帯として描く部品を渡せない。`mermaid` と同じ組み立て方をする
   const mermaid = createBase(undefined, {
@@ -50,6 +52,7 @@ async function load() {
     journey,
     c4,
     usecase,
+    requirement,
   ]);
   return mermaid;
 }
@@ -65,7 +68,7 @@ function getMermaid() {
   return loading;
 }
 
-// @trace SPEC-EXPORT-004 SPEC-EXPORT-006 SPEC-STATE-008 SPEC-SEQ-008 SPEC-CLASS-008 SPEC-ER-008 SPEC-MIND-008 SPEC-GANTT-008 SPEC-BLOCK-008 SPEC-JOURNEY-008 SPEC-TIMELINE-008 SPEC-C4-008 SPEC-USECASE-008 SPEC-SWIMLANE-008
+// @trace SPEC-EXPORT-004 SPEC-EXPORT-006 SPEC-STATE-008 SPEC-SEQ-008 SPEC-CLASS-008 SPEC-ER-008 SPEC-MIND-008 SPEC-GANTT-008 SPEC-BLOCK-008 SPEC-JOURNEY-008 SPEC-TIMELINE-008 SPEC-C4-008 SPEC-USECASE-008 SPEC-SWIMLANE-008 SPEC-REQUIREMENT-008
 export const mermaidRenderer: DiagramRenderer = {
   async render(source) {
     const mermaid = await getMermaid();

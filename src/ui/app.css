@@ -101,6 +101,8 @@ footer p {
 .shape-rectangle,
 .shape-class,
 .shape-entity,
+.shape-requirement,
+.shape-element,
 .shape-rounded,
 .shape-circle,
 .shape-other {
@@ -141,7 +143,9 @@ footer p {
 }
 
 .shape-class,
-.shape-entity {
+.shape-entity,
+.shape-requirement,
+.shape-element {
   align-items: start;
 }
 

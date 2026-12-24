@@ -30,6 +30,7 @@ Mermaid の図を、コードと図の両方から編集できるエディタで
 | C4 コンテナ図（`C4Container`） | ✅ 対応（[くわしく](#c4-コンテナ図の書き方)） |
 | タイムライン（`timeline`） | ✅ 対応（[くわしく](#タイムラインの書き方)） |
 | ユースケース図（`usecase`） | ✅ 対応（[くわしく](#ユースケース図の書き方)） |
+| 要求図（`requirementDiagram`） | ✅ 対応（[くわしく](#要求図の書き方)） |
 | スイムレーン図（`swimlane`、`swimlane-beta`） | ✅ 対応（[くわしく](#スイムレーン図の書き方)） |
 | 円グラフ、Git グラフ、ほかの C4 図、サンキー図など、ほかのすべて | ❌ 未対応 |
 
@@ -203,6 +204,39 @@ usecase
 | `@{ type: … }`、`@{ business: true }`、`<<名前>>`、`note for`、`json`、色 | ❌ 出ないことを知らせる | ❌ コードには残る |
 
 メモ・色・JSON ノードなどが指している要素は、先にコードでその行を直すまで消せません。どの行かは知らせに出ます。位置は、いつも自動で決まります。
+
+### 要求図の書き方
+
+```text
+requirementDiagram
+  functionalRequirement "ログイン" {
+    id: "1.1"
+    text: "パスワードで入れる"
+    risk: high
+    verifymethod: test
+  }
+  element auth {
+    type: "設計"
+    docref: "src/auth"
+  }
+  element loginTest {
+    type: "テスト"
+  }
+  auth - satisfies -> "ログイン"
+  loginTest - verifies -> "ログイン"
+```
+
+| 書き方 | 図での表示 | 図からの編集 |
+|---|---|---|
+| `requirement 名前 { … }` と、`functionalRequirement` などほかの 5 種類 | ✅ 種類・名前・項目を並べた箱 | ✅ 「+ 要求」で足す。選んで「要求の種類」を変える。名前はダブルクリックで変える |
+| `element 名前 { … }` | ✅ 要求と違う色の箱 | ✅ 「+ 要素」で足す |
+| `id`、`text`、`type`、`docref` | ✅ | ✅ 選んで「ID」「本文」「要素の種類」「参照先」を押すか、箱の中の行をダブルクリックする。空にすると消える |
+| `risk`、`verifymethod` | ✅ | ✅ 選んで「リスク」「検証方法」を変える |
+| `a - satisfies -> b`、`b <- satisfies - a` と、`contains`・`copies`・`derives`・`verifies`・`refines`・`traces` | ✅ `contains` は丸と十字の付いた実線、ほかは点線の矢印 | ✅ 引いてつなぎ、選んで「関係」を変える。「向きを逆にする」もある。要素から要求へは `satisfies`、ほかは `traces` で始まる |
+| Markdown の文字 | ⚠️ ただの文字で出る | ❌ コードで変える |
+| 色（`style`、`classDef`、`class`、`:::`）、題、読み上げ用の説明 | ❌ 出ないことを知らせる | ❌ コードには残る |
+
+要求図では、名前がそのまま識別子です。名前を変えると、関係や色の指定に書いた名前も一緒に変わります。使われている名前には変えられません。要求や要素を消すと、つながる関係も消えます。色の指定や、図に出ていない関係が残るときは、その行を知らせて断ります。位置は、いつも自動で決まります。対象は `requirementDiagram` だけで、SysML v2 の `.sysml` ファイルは開けません。
 
 ### スイムレーン図の書き方
 

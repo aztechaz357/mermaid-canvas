@@ -61,6 +61,7 @@ import {
   noteLook,
 } from '../application/note-shape.ts';
 import { placeNodes, positionsOf } from '../application/placement.ts';
+import { requirementColors } from '../application/requirement-box.ts';
 import {
   ARROW_HEAD,
   endMarks,
@@ -102,11 +103,13 @@ import {
   type Frame,
   type NodeShape,
   type Relation,
+  type RequirementBox,
   START_ID,
 } from '../domain/graph.ts';
 import type { BracketShape } from '../domain/label.ts';
 import type { MessageArrow } from '../domain/message-arrow.ts';
 import { type AddableShape, isFlowchart } from '../domain/plan-edit.ts';
+import type { RequirementOperation } from '../domain/requirement-edit.ts';
 import { isTitle } from '../domain/sequence-box.ts';
 import { dividerAt, type WrapWord } from '../domain/sequence-frame.ts';
 import { laneOf } from '../domain/swimlane-edit.ts';
@@ -139,6 +142,8 @@ import { LabelEditingContext, type LabelTarget } from './label-editing.ts';
 import { useSay } from './language.ts';
 import { MessageTools } from './MessageTools.tsx';
 import { entityWidths, shownLabel } from './measure.ts';
+import { RequirementRows } from './RequirementRows.tsx';
+import { RequirementTools } from './RequirementTools.tsx';
 import { SwimlaneTools } from './SwimlaneTools.tsx';
 import {
   type TimelineItemNode,
@@ -160,6 +165,7 @@ type ShapeNode = Node<
     sequence: boolean;
     direction: Direction;
     classBox: ClassBox | undefined;
+    requirement: RequirementBox | undefined;
     attributes: readonly EntityAttribute[] | undefined;
     attributeRows: readonly AttributeRow[] | undefined;
     index: number;
@@ -235,6 +241,10 @@ const USECASES: Addable = [
     text('Rectangular use case', '四角のユースケース'),
     text('Add a rectangular use case', '四角のユースケースを足す'),
   ],
+];
+const REQUIREMENTS: Addable = [
+  ['requirement', text('Requirement', '要求'), text('Add a requirement', '要求を足す')],
+  ['element', text('Element', '要素'), text('Add an element', '要素を足す')],
 ];
 const SHAPES: readonly (readonly [BracketShape, name: Text, title: Text])[] = [
   ['rectangle', text('Rectangle', '四角'), text('Add a rectangle node', '四角のノードを足す')],
@@ -480,8 +490,9 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
   // つなぐ先を選んでいる間は、ノードのどこで離してもつながるように、受け口を全体に広げる
   const canReceive = useConnection((c) => c.inProgress && c.fromNode.id !== id);
   const { target, commit, cancel } = useContext(LabelEditingContext);
-  const colors =
-    data.sequence || data.classBox || data.shape === 'entity'
+  const colors = data.requirement
+    ? requirementColors(data.requirement)
+    : data.sequence || data.classBox || data.shape === 'entity'
       ? paletteColors(data.index)
       : undefined;
   const path = data.shape === 'actor' || data.shape === 'cylinder';
@@ -492,11 +503,12 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
       style={
         colors && !path
           ? {
-              paddingTop: data.classBox?.annotation
-                ? 27
-                : data.classBox || data.shape === 'entity'
-                  ? 7
-                  : undefined,
+              paddingTop:
+                data.classBox?.annotation || data.requirement
+                  ? 27
+                  : data.classBox || data.shape === 'entity'
+                    ? 7
+                    : undefined,
               background: colors.fill,
               borderColor: colors.stroke,
             }
@@ -522,6 +534,9 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
         </svg>
       )}
       {data.classBox && <ClassRowsView id={id} data={data} box={data.classBox} width={width} />}
+      {data.requirement && (
+        <RequirementRows id={id} label={data.label} box={data.requirement} width={width} />
+      )}
       {data.shape === 'entity' && <EntityRowsView data={data} width={width} />}
       {data.classBox &&
         target?.id === id &&
@@ -550,7 +565,7 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
           onCancel={cancel}
         />
       ) : (
-        !data.classBox && data.shape !== 'entity' && <span>{data.shown}</span>
+        !data.classBox && !data.requirement && data.shape !== 'entity' && <span>{data.shown}</span>
       )}
       <Handle
         type="source"
@@ -875,6 +890,8 @@ const LOOSE_LANE: Frame = {
   direction: null,
 };
 
+const isSame = (a: LabelTarget, b: LabelTarget) => a.kind === b.kind && a.id === b.id;
+
 function toFlow(
   graph: FlowGraph,
   layout: GraphLayout,
@@ -896,7 +913,7 @@ function toFlow(
     const box = graph.gantt || graph.journey || graph.timeline ? undefined : layout.nodes.get(n.id);
     if (!box) return [];
     const { x, y, width, height } = box;
-    const { label, shape, classBox, attributes } = n;
+    const { label, shape, classBox, requirement, attributes } = n;
     const shown = shownLabel(graph, n);
     const data = {
       label,
@@ -906,6 +923,7 @@ function toFlow(
       attributeRows: n.attributeRows,
       shape,
       classBox,
+      requirement,
       attributes,
       index,
       direction: graph.direction,
@@ -1055,7 +1073,8 @@ type Props = {
   readonly onLeaveCode: () => void;
   /** ラベルの編集を始めてよければ `true` を返す */
   readonly canEditLabel: (target: LabelTarget) => boolean;
-  readonly onEditLabel: (target: LabelTarget, label: string) => void;
+  /** 名前が ID の図で、名前が変わったら、新しい ID を返す */
+  readonly onEditLabel: (target: LabelTarget, label: string) => string | null;
   /** 足したノードの ID を返す。足せなければ `null`。`parent` は、中に足す枠 */
   readonly onAddC4: (macro: C4Macro, label: string, parent?: string) => string | null;
   readonly onAdd: (shape: AddableShape, parent?: string) => string | null;
@@ -1077,6 +1096,8 @@ type Props = {
   readonly onGroup: (nodeIds: readonly string[]) => string | null;
   readonly onBlock: (op: BlockOperation) => void;
   readonly onUsecase: (op: UsecaseOperation) => void;
+  readonly onRequirement: (op: RequirementOperation) => void;
+  readonly onReverse: (edgeId: string) => string | null;
   /** ノードを別のレーンへ移す。`lane` が `null` なら、レーンの外へ出す */
   readonly onPlaceInNamespace: (nodeIds: readonly string[], namespace: string | null) => void;
   readonly onPlaceInLane: (nodeIds: readonly string[], lane: string | null) => void;
@@ -1189,6 +1210,8 @@ function Canvas({
   onGroup,
   onBlock,
   onUsecase,
+  onRequirement,
+  onReverse,
   onPlaceInNamespace,
   onPlaceInLane,
   onMoveLane,
@@ -1343,19 +1366,20 @@ function Canvas({
   }, []);
 
   const [target, setTarget] = useState<LabelTarget | null>(null);
+  const [chosen, setChosen] = useState<readonly LabelTarget[]>([]);
   const editing = useMemo(
     () => ({
       target,
       commit: (edited: LabelTarget, label: string) => {
         setTarget(null);
-        onEditLabel(edited, label);
+        const id = onEditLabel(edited, label);
+        if (id !== null) setChosen((now) => now.map((t) => (isSame(t, edited) ? { ...t, id } : t)));
       },
       cancel: () => setTarget(null),
     }),
     [target, onEditLabel],
   );
 
-  const [chosen, setChosen] = useState<readonly LabelTarget[]>([]);
   const members = useMemo(
     () =>
       graph.nodes.flatMap<{ id: string; written: string }>((n) =>
@@ -1523,6 +1547,7 @@ function Canvas({
   const groupable =
     !graph.sequence &&
     !graph.er &&
+    !graph.requirement &&
     !graph.mindmap &&
     !graph.timeline &&
     !graph.journey &&
@@ -1707,7 +1732,9 @@ function Canvas({
               ? ENTITIES
               : graph.usecase
                 ? USECASES
-                : SHAPES;
+                : graph.requirement
+                  ? REQUIREMENTS
+                  : SHAPES;
   const targetOf = (node: (typeof shown.nodes)[number]): LabelTarget =>
     node.type === 'caption'
       ? { kind: 'frame', id: node.data.caption.id }
@@ -1739,7 +1766,7 @@ function Canvas({
         nodeDragThreshold={0}
         onNodeDrag={(_event, { id, position }) => {
           // 状態遷移図とクラス図には位置を書けない。動かさずにおき、離したときに理由を出す
-          if (graph.state || graph.classes || graph.er) return;
+          if (graph.state || graph.classes || graph.er || graph.requirement) return;
           if (gantt) {
             // after で決めた始まりは動かさずにおき、離したときに理由を出す
             const next = taskOf(id)?.startBy === 'after' ? null : shiftedTo(id, position.x);
@@ -1864,6 +1891,18 @@ function Canvas({
             <ArrowTools
               kind={graph.edges.find((e) => e.id === onlyArrow.id)?.kind ?? 'other'}
               onChange={(arrow) => onSetArrowKind(onlyArrow.id, arrow)}
+            />
+          )}
+          {graph.requirement && (
+            <RequirementTools
+              graph={graph}
+              only={only}
+              run={onRequirement}
+              onReverse={(edgeId) => {
+                const id = onReverse(edgeId);
+                if (id !== null) setChosen([{ kind: 'edge', id }]);
+              }}
+              onEdit={startEditing}
             />
           )}
           {graph.usecase && <UsecaseTools graph={graph} selection={selection} run={onUsecase} />}

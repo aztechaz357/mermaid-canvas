@@ -310,6 +310,19 @@
 | **SPEC-NOTE-006** | 書き出す画像にも、メモを出す | [REQ-NOTE-01](requirements-spec.ja.md#note) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-NOTE-005** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-NOTE-02](requirements-spec.ja.md#note) | 機能 | IT 2、ST 1 | ✅ 実装済 |
 
+## REQUIREMENT — 要求図
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-REQUIREMENT-001** | 6 種類の要求と要素を区別し、ID・本文・リスク・検証方法・要素の種類・参照先を表示する | [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-REQUIREMENT-002** | 7 種類の関係を、名前と向きを付けて表示する。contains は始まりに丸と十字の付いた実線、ほかは点線の矢印にする | [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-REQUIREMENT-003** | 要求と要素を足し、名前を変え、消せる。名前を変えると、関係や色の指定の名前も変える。使われている名前は断る | [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-REQUIREMENT-004** | 要求の種類を変え、それぞれの項目を書き、消せる | [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-REQUIREMENT-005** | 要求や要素をつなぎ、関係の種類を変え、向きを逆にし、消せる | [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | 機能 | IT 2、ST 2 | ✅ 実装済 |
+| **SPEC-REQUIREMENT-006** | ほかの本文・コメント・改行を保つ。色の指定や、図に出ていない関係、別の定義が残るものを消すときは、対象と行を示して断る | [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | 機能 | IT 4、ST 4 | ✅ 実装済 |
+| **SPEC-REQUIREMENT-007** | 色、Markdown の飾り、読み上げ用の説明など、図に出ない指定を知らせ、本文に残す | [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-REQUIREMENT-008** | SVG・PNG に書き出し、元の本文を Mermaid で確認できる | [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+
 ## SWIMLANE — スイムレーン図
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |

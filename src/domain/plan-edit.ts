@@ -25,6 +25,7 @@ import { type NodeShapeChange, planNodeShape } from './node-shape.ts';
 import { NO_NOTES, type NoteOperation } from './note-edit.ts';
 import { planReconnect, type Reconnection } from './reconnect.ts';
 import { planRemoval } from './remove.ts';
+import { planRequirementEdit, type RequirementOperation } from './requirement-edit.ts';
 import type { BoxOperation } from './sequence-box.ts';
 import { planSequenceEdit } from './sequence-edit.ts';
 import type { FrameOperation } from './sequence-frame.ts';
@@ -41,6 +42,7 @@ export type GraphOperation =
   | BlockOperation
   | C4Operation
   | UsecaseOperation
+  | RequirementOperation
   | SwimlaneOperation
   | Reconnection
   | ArrowKindChange
@@ -147,10 +149,21 @@ export type GraphOperation =
 /** GUI から足せる形。 */
 export type WritableShape = Exclude<
   NodeShape,
-  'start' | 'end' | 'bar' | 'actor' | 'class' | 'entity' | 'task' | 'milestone' | 'vert' | 'other'
+  | 'start'
+  | 'end'
+  | 'bar'
+  | 'actor'
+  | 'class'
+  | 'entity'
+  | 'task'
+  | 'milestone'
+  | 'vert'
+  | 'requirement'
+  | 'element'
+  | 'other'
 >;
 /** 図の種類ごとに、このうちのいくつかを足せる。 */
-export type AddableShape = WritableShape | 'actor' | 'class' | 'entity';
+export type AddableShape = WritableShape | 'actor' | 'class' | 'entity' | 'requirement' | 'element';
 
 // @trace SPEC-EDIT-006
 /** 本文のどこにも現れない、新しいノードの ID。 */
@@ -241,7 +254,13 @@ function addNode(
   }
   const label = normalizeLabel(written);
   if (label === '') return refuse(EMPTY_LABEL);
-  if (shape === 'actor' || shape === 'class' || shape === 'entity')
+  if (
+    shape === 'actor' ||
+    shape === 'class' ||
+    shape === 'entity' ||
+    shape === 'requirement' ||
+    shape === 'element'
+  )
     return refuse(
       text('This shape cannot be added to a flowchart', 'フローチャートには、この形を足せません'),
     );
@@ -305,6 +324,7 @@ export const isFlowchart = (graph: FlowGraph): boolean =>
   !graph.mindmap &&
   !graph.c4 &&
   !graph.usecase &&
+  !graph.requirement &&
   !graph.timeline &&
   !graph.journey &&
   !graph.block &&
@@ -355,6 +375,7 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
   if (graph.timeline) return planTimelineEdit(source, graph, graph.timeline, op);
   if (graph.journey) return planJourneyEdit(source, graph, graph.journey, op);
   if (graph.usecase) return planUsecaseEdit(source, graph, graph.usecase, op);
+  if (graph.requirement) return planRequirementEdit(source, graph, graph.requirement, op);
   if (graph.c4) return planC4Edit(source, graph, graph.c4, op);
   if (graph.block) return planBlockEdit(source, graph, graph.block, op);
   if (graph.sequence) return planSequenceEdit(source, graph, graph.sequence, op);
@@ -412,6 +433,10 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
     case 'moveLane':
       return refuse(ONLY_LANES);
     case 'setUsecaseArrow':
+    case 'setRequirementKind':
+    case 'setRequirementField':
+    case 'setRequirementRelation':
+    case 'reverseRequirementRelation':
     case 'placeInBoundary':
       return refuse(
         text('This operation is for use case diagrams', 'ユースケース図で使う操作です'),

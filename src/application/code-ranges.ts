@@ -11,7 +11,8 @@ const contains = (outer: Range, inner: Range) =>
  * 現れた所を選ぶ。
  */
 function nodeRange(graph: FlowGraph, id: string): Range | undefined {
-  const { classes, er, sequence, gantt, journey, timeline, mindmap, block, usecase } = graph;
+  const { classes, er, sequence, gantt, journey, timeline, mindmap, block, usecase, requirement } =
+    graph;
   const node = graph.nodes.find((n) => n.id === id);
   if (!node) return undefined;
   if (node.c4) return node.c4.range;
@@ -19,6 +20,8 @@ function nodeRange(graph: FlowGraph, id: string): Range | undefined {
     const own = usecase.statements.flatMap((s) => s.mentions).filter((m) => m.id === id);
     return (own.find((m) => m.label) ?? own.find((m) => m.declares) ?? own[0])?.range;
   }
+  if (requirement)
+    return requirement.statements.find((s) => s.kind === 'box' && s.nodeId === id)?.range;
   if (mindmap) return mindmap.places[id]?.statement;
   if (gantt) return gantt.tasks.find((t) => t.id === id)?.statement;
   if (journey) return journey.tasks.find((t) => t.id === id)?.range;
@@ -50,12 +53,14 @@ function nodeRange(graph: FlowGraph, id: string): Range | undefined {
   return (named || first)?.range;
 }
 
-function edgeRange({ edges, state, classes, er, sequence }: FlowGraph, id: string) {
+function edgeRange(graph: FlowGraph, id: string) {
+  const { edges, state, classes, er, sequence, requirement } = graph;
   const statements = [
     ...(state?.statements ?? []),
     ...(classes?.statements ?? []),
     ...(er?.statements ?? []),
     ...(sequence?.statements ?? []),
+    ...(requirement?.statements ?? []),
   ];
   const own = statements.find((s) => 'edgeId' in s && s.edgeId === id);
   const edge = edges.find((e) => e.id === id);

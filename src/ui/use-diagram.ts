@@ -23,13 +23,14 @@ import {
   newNodeId,
   planEdit,
 } from '../domain/plan-edit.ts';
+import { newRequirementName, type RequirementOperation } from '../domain/requirement-edit.ts';
 import { TITLE_KEY } from '../domain/sequence-box.ts';
 import type { WrapWord } from '../domain/sequence-frame.ts';
 import { laneOf, lanesOf } from '../domain/swimlane-edit.ts';
 import { type Text, text } from '../domain/text.ts';
 import { applyEdits } from '../domain/text-edit.ts';
 import { type TimelineOperation, timelinePosition } from '../domain/timeline-edit.ts';
-import type { ChosenKind, LabelTarget } from './label-editing.ts';
+import { type ChosenKind, FIELD_OF, type LabelTarget } from './label-editing.ts';
 import { useSay } from './language.ts';
 import { measureGraph } from './measure.ts';
 
@@ -37,6 +38,8 @@ import { measureGraph } from './measure.ts';
 const UPDATE_DELAY_MS = 150;
 
 function labelOperation({ kind, id }: LabelTarget, label: string): GraphOperation {
+  const field = FIELD_OF[kind];
+  if (field) return { kind: 'setRequirementField', nodeId: id, field, value: label };
   if (kind === 'techn' || kind === 'descr')
     return { kind: 'setC4Field', nodeId: id, field: kind, value: label };
   if (kind === 'actors') return { kind: 'setJourneyActors', nodeId: id, actors: label };
@@ -62,6 +65,8 @@ function shownLabel(
   { nodes, edges, frames, notes = [], sequence, journey }: FlowGraph,
   { kind, id }: LabelTarget,
 ): string {
+  const field = FIELD_OF[kind];
+  if (field) return nodes.find((n) => n.id === id)?.requirement?.fields[field] ?? '';
   if (kind === 'techn' || kind === 'descr') return nodes.find((n) => n.id === id)?.c4?.[kind] ?? '';
   if (kind === 'actors') return journey?.tasks.find((t) => t.id === id)?.actors.join(', ') ?? '';
   if (kind === 'frame') {
@@ -77,8 +82,9 @@ function shownLabel(
   const relation = edges.find((e) => e.id === id)?.relation;
   if (kind === 'startText') return relation?.startText ?? '';
   if (kind === 'endText') return relation?.endText ?? '';
-  const items = { node: nodes, edge: edges, note: notes }[kind];
-  return [...items].find((e) => e.id === id)?.label ?? '';
+  const items: readonly { readonly id: string; readonly label: string }[] =
+    kind === 'node' ? nodes : kind === 'edge' ? edges : notes;
+  return items.find((e) => e.id === id)?.label ?? '';
 }
 
 /** 属性か操作と、同じ種類の並び。 */
@@ -99,9 +105,13 @@ const NOTHING: Pointed['targets'] = [];
 const NEW_CONDITION = text('condition', '条件');
 
 function newLabel(
-  { state, sequence, classes, er, mindmap, gantt, journey, usecase }: FlowGraph,
+  { state, sequence, classes, er, mindmap, gantt, journey, usecase, requirement }: FlowGraph,
   shape?: AddableShape,
 ): Text {
+  if (requirement)
+    return shape === 'element'
+      ? text('New element', '新しい要素')
+      : text('New requirement', '新しい要求');
   if (usecase)
     return shape === 'actor'
       ? text('New actor', '新しいアクター')
@@ -242,10 +252,15 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     [plan, refuse, update, document],
   );
   const onEditLabel = useCallback(
-    (target: LabelTarget, label: string) => {
-      run(labelOperation(target, label));
+    (target: LabelTarget, label: string): string | null => {
+      const { nodes, requirement } = parser.parse(document.getSource()).graph;
+      if (!run(labelOperation(target, label)) || !requirement || target.kind !== 'node')
+        return null;
+      // 要求図では名前が ID なので、同じ順番のものを、改名した後のものとみなす
+      const at = nodes.findIndex((n) => n.id === target.id);
+      return parser.parse(document.getSource()).graph.nodes[at]?.id ?? null;
     },
-    [run],
+    [run, parser, document],
   );
   const onRemove = useCallback(
     (targets: readonly LabelTarget[]) => {
@@ -269,6 +284,12 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     if (!run({ kind: 'moveLane', frameId, by })) return null;
     return lanes()[at + by]?.id ?? null;
   };
+  /** 関係の ID は両端の名前で決まるので、逆にした後の ID を返す。できなければ `null` */
+  const onReverse = (edgeId: string): string | null => {
+    const edges = () => parser.parse(document.getSource()).graph.edges;
+    const at = edges().findIndex((e) => e.id === edgeId);
+    return run({ kind: 'reverseRequirementRelation', edgeId }) ? (edges()[at]?.id ?? null) : null;
+  };
   /** 新しい枠の ID を返す。囲めなければ `null` */
   const onGroup = (nodeIds: readonly string[]): string | null => {
     const frameId = newNodeId(document.getSource());
@@ -290,8 +311,10 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     return frames.find((f) => f.nodeIds.includes(nodeIds[0] ?? ''))?.id ?? null;
   };
   const onAdd = (shape: AddableShape, parent?: string): string | null => {
-    const nodeId = newNodeId(document.getSource());
-    const label = say(newLabel(current.view.graph, shape));
+    const { graph } = parser.parse(document.getSource());
+    const newName = say(newLabel(current.view.graph, shape));
+    const label = graph.requirement ? newRequirementName(graph.requirement, newName) : newName;
+    const nodeId = graph.requirement ? label : newNodeId(document.getSource());
     const place = parent === undefined ? {} : { parent };
     return run({ kind: 'addNode', nodeId, label, shape, ...place }) ? nodeId : null;
   };
@@ -493,6 +516,10 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onAddNote,
       onBlock: run,
       onUsecase: run,
+      onRequirement: (op: RequirementOperation) => {
+        run(op);
+      },
+      onReverse,
       onPlaceInNamespace: (nodeIds: readonly string[], namespace: string | null) => {
         run({ kind: 'placeInNamespace', nodeIds, namespace });
       },

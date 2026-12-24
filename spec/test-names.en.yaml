@@ -961,3 +961,39 @@ namespace の表示名を変え、枠だけを外す: Changing the label of a na
 囲んだ namespace が、SVG と PNG に出る: Shows the new namespace in SVG and PNG images
 レーンの中の枠にあるノードも、入っているレーンが選択欄に出る: Shows the lane of a node in a frame inside the lane
 クラスを namespace で囲み、移し、コメントと改行を保って保存する: Wraps a class in a namespace, moves another in and saves with comments and line endings kept
+要求図に、できる操作をすべてかける: Trying every operation on requirement diagrams
+要求図を正しく書き換えるか理由を示して断り、コメントと改行を保つ: Edits the requirement diagram as expected or refuses with a reason, and keeps comments and line endings
+要求の種類と項目を変える: Changing the kind and fields of a requirement
+種類の言葉だけを変える: Changes only the word of the kind
+書いてある項目の値だけを変える: Changes only the value of a field that is written
+書いていない項目は、決まった順の所に足す: Adds a missing field at its place in the fixed order
+空にすると、その行を消す: Removes the line when the value is empty
+Markdown の本文は、コードで変えるように断る: Refuses to change Markdown text outside the code
+関係を足し、変え、消す: Adding, changing and deleting relations
+要素から要求へは satisfies、ほかは traces でつなぐ: Connects an element to a requirement with satisfies and others with traces
+… の種類と向きを、矢印の所だけで変える: Changes the kind and direction of … only at the arrow
+同じ両端の関係が何本もあっても、選んだものだけを消す: Deletes only the selected relation when several have the same ends
+同じ名前の要素には、要求につながってしまうので、つながない: Does not connect to an element that shares its name with a requirement, because the line would reach the requirement
+関係に別の文字は付けられない: Relations cannot have text of their own
+要求と要素を足し、名前を変え、消す: Adding, renaming and deleting requirements and elements
+要求と要素を最後に足す: Adds a requirement and an element at the end
+名前を変えると、関係と色の指定の名前も変わる: Renaming also changes the name in relations and styles
+使われている名前と、空の名前は断る: Refuses a name that is used and an empty name
+同じ名前の要素だけを改名しても、要求への関係は変わらない: Renaming only the element of a shared name keeps the relations of the requirement
+消すと、つながる関係も消える: Deleting also deletes the relations
+色の指定・図に出ない関係・別の定義が残るときは、行を示して断る: Refuses with the line when a style, a hidden relation or another definition would remain
+要求図を読む: Reading requirement diagrams
+要求と要素を区別し、種類と項目を読む: Tells requirements from elements and reads their kinds and fields
+満たす設計と検証するテストを、書く向きによらずに読む: Reads the satisfying design and the verifying test whichever way they are written
+要求の種類 … を読む: Reads the requirement kind …
+関係 … を読む: Reads the relation …
+要求と要素が同じ名前なら両方を出し、関係は要求につなぐ: Shows both a requirement and an element of the same name and connects relations to the requirement
+図に出ない色・Markdown・説明を知らせる: Tells about hidden colors, Markdown and descriptions
+要求図を本物の Mermaid で描く: Drawing requirement diagrams with Mermaid itself
+設計が満たし、テストが検証する同じ要求を、図から作って描く: Builds and draws one requirement that a design satisfies and a test verifies
+要求と要素の中身と、関係の種類と向きを表示する: Shows the contents of requirements and elements, and the kind and direction of relations
+要求と要素を足して名前を付け、つなぎ、種類と向きを変え、消して元に戻す: Adds and names requirements and elements, connects them, changes kind and direction, deletes and undoes
+項目を書き換え、足し、消す: Changes, adds and removes fields
+ぶつかる名前と、使われているものの削除を、行を示して断る: Refuses a clashing name and deleting something in use, with the line
+要求図を SVG と PNG に書き出し、Mermaid で確認する: Exports a requirement diagram to SVG and PNG and previews it in Mermaid
+要求の名前と本文、関係の種類を変え、コメントと改行を保って保存する: Changes the name and text of a requirement and the kind of a relation, and saves with comments and line endings kept

@@ -30,6 +30,7 @@ An editor for Mermaid diagrams that lets you work in the code and in the diagram
 | C4 container diagram (`C4Container`) | ✅ Supported ([details](#c4-container-syntax)) |
 | Timeline (`timeline`) | ✅ Supported ([details](#timeline-syntax)) |
 | Use case diagram (`usecase`) | ✅ Supported ([details](#use-case-syntax)) |
+| Requirement diagram (`requirementDiagram`) | ✅ Supported ([details](#requirement-diagram-syntax)) |
 | Swimlane diagram (`swimlane`, `swimlane-beta`) | ✅ Supported ([details](#swimlane-syntax)) |
 | Pie, Git graph, other C4 diagrams, Sankey and all other diagrams | ❌ Not supported |
 
@@ -203,6 +204,39 @@ usecase
 | `@{ type: … }`, `@{ business: true }`, `<<name>>`, `note for`, `json`, colors | ❌ The editor tells you what is not shown | ❌ Stays in the code |
 
 Elements that a note, a style, a JSON node or another statement refers to cannot be deleted until you change that line in the code. The message names the line. Positions are always automatic.
+
+### Requirement diagram syntax
+
+```text
+requirementDiagram
+  functionalRequirement Login {
+    id: "1.1"
+    text: "Sign in with a password"
+    risk: high
+    verifymethod: test
+  }
+  element auth {
+    type: "design"
+    docref: "src/auth"
+  }
+  element loginTest {
+    type: "test case"
+  }
+  auth - satisfies -> Login
+  loginTest - verifies -> Login
+```
+
+| Syntax | On the canvas | Editing on the canvas |
+|---|---|---|
+| `requirement name { … }` and the other five kinds such as `functionalRequirement` | ✅ A box with the kind, name and fields | ✅ Add with **+ Requirement**. Select it and choose its **Kind**. Double-click to rename |
+| `element name { … }` | ✅ A box in a different color | ✅ Add with **+ Element** |
+| `id`, `text`, `type`, `docref` | ✅ | ✅ Select the box and click **ID**, **Text**, **Type** or **Document reference**, or double-click the line in the box. Empty text removes the field |
+| `risk`, `verifymethod` | ✅ | ✅ Select the box and choose **Risk** or **Verification** |
+| `a - satisfies -> b`, `b <- satisfies - a`, and `contains`, `copies`, `derives`, `verifies`, `refines`, `traces` | ✅ `contains` is a solid line with a circled plus, the others are dotted arrows | ✅ Drag to connect, then choose the **Relation** or click **Reverse**. A line from an element to a requirement starts as `satisfies`, others as `traces` |
+| Markdown text | ⚠️ Shown as plain text | ❌ Change it in the code |
+| Colors (`style`, `classDef`, `class`, `:::`), titles and accessibility descriptions | ❌ A notice tells you | ❌ Kept in the code |
+
+In requirement diagrams the name is also the identifier. Renaming changes the name in every relation and style too, and a name that is already used is refused. Deleting a requirement or an element also deletes its relations. If a style or a relation that is not on the canvas still uses it, the deletion is refused and the line is shown. Positions are always automatic. Only `requirementDiagram` is supported, not `.sysml` files of SysML v2.
 
 ### Swimlane syntax
 

@@ -244,6 +244,10 @@ export function planStateEdit(
     case 'boxParticipants':
     case 'addTitle':
     case 'setUsecaseArrow':
+    case 'setRequirementKind':
+    case 'setRequirementField':
+    case 'setRequirementRelation':
+    case 'reverseRequirementRelation':
     case 'placeInBoundary':
     case 'placeInNamespace':
     case 'addC4':

@@ -11,6 +11,7 @@ import { isExpectedMindmapEdit } from './mindmap-edit-check.ts';
 import { isExpectedNotes } from './note-check.ts';
 import { isOnlyChange } from './one-change-check.ts';
 import { isCleanRemoval } from './removal-check.ts';
+import { isExpectedRequirementEdit } from './requirement-edit-check.ts';
 import { isExpectedSequenceEdit } from './sequence-edit-check.ts';
 import { isExpectedStateEdit } from './state-edit-check.ts';
 import { isExpectedSwimlaneEdit } from './swimlane-edit-check.ts';
@@ -19,7 +20,19 @@ import { isExpectedUsecaseEdit } from './usecase-edit-check.ts';
 
 /** サブグラフかレーン、入れ子の状態についての操作か。 */
 export function isGroupEdit(
-  { sequence, classes, er, mindmap, gantt, block, journey, timeline, c4, usecase }: FlowGraph,
+  {
+    sequence,
+    classes,
+    er,
+    mindmap,
+    gantt,
+    block,
+    journey,
+    timeline,
+    c4,
+    usecase,
+    requirement,
+  }: FlowGraph,
   op: GraphOperation,
 ): boolean {
   if (
@@ -32,7 +45,8 @@ export function isGroupEdit(
     journey ||
     timeline ||
     c4 ||
-    usecase
+    usecase ||
+    requirement
   )
     return false;
   if (op.kind === 'addNode') return op.parent !== undefined;
@@ -45,6 +59,7 @@ export function isExpectedEdit(before: FlowGraph, after: FlowGraph, op: GraphOpe
   if (op.kind === 'reconnect' || op.kind === 'setArrowKind' || op.kind === 'setNodeShape')
     return isOnlyChange(before, after, op);
   if (before.usecase) return isExpectedUsecaseEdit(before, after, op);
+  if (before.requirement) return isExpectedRequirementEdit(before, after, op);
   if (before.c4) return isExpectedC4Edit(before, after, op);
   if (before.timeline) return isExpectedTimelineEdit(before.timeline, after.timeline, op);
   if (before.journey) return isExpectedJourneyEdit(before.journey, after.journey, op);

@@ -73,7 +73,7 @@ export function relationOf(type: RelationType, now: Relation | undefined): Relat
   return now && (isTip(now.start) || isWhole(now.end)) ? reversed(relation) : relation;
 }
 
-type ClassMark = Exclude<EndMark, Cardinality | 'dot' | 'cross'>;
+type ClassMark = Exclude<EndMark, Cardinality | 'dot' | 'cross' | 'containment'>;
 const isClassMark = (mark: EndMark): mark is ClassMark => mark in START_SIGNS;
 
 const START_SIGNS: Readonly<Record<ClassMark, string>> = {
@@ -596,6 +596,10 @@ export function planClassEdit(
     case 'boxParticipants':
     case 'addTitle':
     case 'setUsecaseArrow':
+    case 'setRequirementKind':
+    case 'setRequirementField':
+    case 'setRequirementRelation':
+    case 'reverseRequirementRelation':
     case 'placeInBoundary':
     case 'addC4':
     case 'setC4Field':

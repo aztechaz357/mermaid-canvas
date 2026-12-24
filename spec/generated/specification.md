@@ -310,6 +310,19 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-NOTE-006** | Notes also appear in exported images | [REQ-NOTE-01](requirements-spec.md#note) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-NOTE-005** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-NOTE-02](requirements-spec.md#note) | Functional | IT 2, ST 1 | ✅ Implemented |
 
+## REQUIREMENT — Requirement diagrams
+
+| Specification | Content | Requirement | Kind | Verified by | Status |
+|---|---|---|---|---|---|
+| **SPEC-REQUIREMENT-001** | Requirements of the six kinds and elements look different, and show their ID, text, risk, verification method, type and document reference | [REQ-REQUIREMENT-01](requirements-spec.md#requirement) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-REQUIREMENT-002** | The seven kinds of relations are drawn with their name and direction. Contains is a solid line with a circled plus at the start, and the others are dotted arrows | [REQ-REQUIREMENT-01](requirements-spec.md#requirement) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-REQUIREMENT-003** | Users can add, rename and delete requirements and elements. Renaming changes the name in every relation and style. A name that is already used is refused | [REQ-REQUIREMENT-01](requirements-spec.md#requirement) | Functional | IT 1, ST 3 | ✅ Implemented |
+| **SPEC-REQUIREMENT-004** | Users can change the kind of a requirement and set or clear each field | [REQ-REQUIREMENT-01](requirements-spec.md#requirement) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-REQUIREMENT-005** | Users can connect items, change the kind of a relation, reverse it and delete it | [REQ-REQUIREMENT-01](requirements-spec.md#requirement) | Functional | IT 2, ST 2 | ✅ Implemented |
+| **SPEC-REQUIREMENT-006** | Edits preserve all other code, comments and line endings. Deleting something that a style, a relation not on the canvas or another definition uses is refused with the name and the line | [REQ-REQUIREMENT-01](requirements-spec.md#requirement) | Functional | IT 4, ST 4 | ✅ Implemented |
+| **SPEC-REQUIREMENT-007** | The editor reports styles, Markdown and descriptions that it does not show, and keeps them in the code | [REQ-REQUIREMENT-01](requirements-spec.md#requirement) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-REQUIREMENT-008** | Users can export SVG and PNG images and preview the source in Mermaid | [REQ-REQUIREMENT-01](requirements-spec.md#requirement) | Functional | IT 1, ST 1 | ✅ Implemented |
+
 ## SWIMLANE — Swimlane diagrams
 
 | Specification | Content | Requirement | Kind | Verified by | Status |

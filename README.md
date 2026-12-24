@@ -39,8 +39,8 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 
 | Syntax | Shown in the diagram | Edited from the diagram |
 |---|---|---|
-| Rectangle `[ ]`, rounded `( )`, diamond `{ }`, circle `(( ))`, cylinder `[( )]` | ✅ | ✅ |
-| Other shapes, such as `([ ])` and `{{ }}` | ⚠️ As a dashed rectangle | ✅ Except adding one |
+| Rectangle `[ ]`, rounded `( )`, diamond `{ }`, circle `(( ))`, cylinder `[( )]` | ✅ | ✅ Select one and choose its shape under **Shape** |
+| Other shapes, such as `([ ])` and `{{ }}` | ⚠️ As a dashed rectangle | ✅ Can be changed to one of the five above under **Shape**, but not added |
 | Arrows `-->`, `-.->`, `==>`, `---` and their text | ✅ | ✅ Select one and choose its kind under **Line**, or drag the dot at either end to move that end to another node. New arrows are `-->` |
 | `-.-`, `===` | ✅ | ✅ Can be changed to one of the four above under **Line** |
 | Other lines, such as `--o`, `--x` and `<-->` | ⚠️ As a dashed arrow | ✅ Can be changed to one of the four above under **Line** |

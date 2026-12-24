@@ -126,6 +126,22 @@ requirements:
             text:
               en: Only the selected arrow changes among several between the same two nodes, in a chain, or grouped with &. If it cannot be changed safely, the edit is refused with a reason
               ja: 同じ 2 点間の複数の矢印、つながった書き方、& でまとめた書き方でも、選んだ 1 本だけを変える。安全に変えられないときは、理由を出して断る
+      - id: REQ-EDIT-01-06
+        text:
+          en: The shape of an existing node in a flowchart can be changed
+          ja: フローチャートの、作成済みのノードの形を変えられること
+        reason:
+          en: A step often turns out to be a decision or a database while the diagram is being drawn
+          ja: 図を描き進めるうちに、処理が判断やデータベースだと分かることがあるため
+        specs:
+          - id: SPEC-EDIT-020
+            text:
+              en: Selecting one node in a flowchart or swimlane diagram shows a select box that changes it to a rectangle, rounded rectangle, diamond, circle or cylinder. Its ID, label, arrows, position and styles are kept, and its arrows are drawn to the new outline
+              ja: フローチャートとスイムレーン図でノードを 1 つ選ぶと、四角・角丸・ひし形・丸・円柱を選べる欄が出る。ID・ラベル・矢印・位置・スタイルを保ち、矢印は新しい形の輪郭につなぎ直す
+          - id: SPEC-EDIT-021
+            text:
+              en: If a node is written in several places, only the place that decides its shape changes. Labels that the new brackets would break are put in quotes. A node whose shape or label is written with @{ } is refused with a reason
+              ja: 同じノードを何か所に書いてあっても、形を決めている 1 か所だけを変える。新しい括弧の中で読めなくなるラベルは、引用符で囲む。形やラベルを @{ } で書いたノードは、理由を出して断る
   - id: REQ-EDIT-02
     text:
       en: Operating the diagram never breaks the code

@@ -1,17 +1,18 @@
 import type { ArrowKindChange } from '../domain/arrow-kind.ts';
 import type { FlowGraph } from '../domain/graph.ts';
+import type { NodeShapeChange } from '../domain/node-shape.ts';
 import type { Reconnection } from '../domain/reconnect.ts';
 
 /** `at` より前に、そのノードが書かれているか。 */
 const isWritten = (nodes: FlowGraph['nodes'], id: string, at: number) =>
   nodes.some((n) => n.id === id && n.mentions.some((m) => m.range.start < at));
 
-// @trace SPEC-EDIT-015 SPEC-EDIT-018 SPEC-EDIT-019
-/** 1 本の矢印の端か種類だけが変わり、ほかの矢印・ノード・枠が、順番も含めてもとのままか。 */
-export function isExpectedArrowEdit(
+// @trace SPEC-EDIT-015 SPEC-EDIT-018 SPEC-EDIT-019 SPEC-EDIT-020
+/** 1 本の矢印の端か種類、または 1 つのノードの形だけが変わり、ほかの矢印・ノード・枠が、順番も含めてもとのままか。 */
+export function isOnlyChange(
   before: FlowGraph,
   after: FlowGraph,
-  op: Reconnection | ArrowKindChange,
+  op: Reconnection | ArrowKindChange | NodeShapeChange,
 ): boolean {
   const contents = ({ direction, nodes, edges, frames, statements }: FlowGraph) =>
     JSON.stringify([
@@ -28,6 +29,10 @@ export function isExpectedArrowEdit(
           : [],
       ),
     ]);
+  if (op.kind === 'setNodeShape') {
+    const nodes = before.nodes.map((n) => (n.id === op.nodeId ? { ...n, shape: op.shape } : n));
+    return contents({ ...before, nodes }) === contents(after);
+  }
   const change = op.kind === 'reconnect' ? { [op.side]: op.nodeId } : { kind: op.arrow };
   const edges = before.edges.map((e) => (e.id === op.edgeId ? { ...e, ...change } : e));
   return contents({ ...before, edges }) === contents(after);

@@ -891,3 +891,16 @@ ID を付けた矢印も、1 本だけなら変える: Changes a single arrow th
 図から選べない種類は名前を出し、断るときは本文を変えない: Names kinds that cannot be chosen, and leaves the code alone when refusing
 つながった矢印の 1 本を太線にし、コメントと改行を保って保存する: Makes one arrow of a chain thick and saves with comments and line endings kept
 … の線を、太さ・点線・先で描き分ける: Draws … lines with their own width, dashes and arrowhead
+ノードの形を変える: Change the shape of a node
+… の括弧だけを変える: Changes only the brackets of …
+… のラベルを、そのまま残す: Keeps the label of … as it is
+位置の指定を残す: Keeps the position
+形を決めている所だけを、安全に変える: Change only the place that decides the shape, safely
+何か所に書いてあっても、形を決めている最後の括弧だけを変える: Changes only the last brackets, which decide the shape, however many places the node is written in
+新しい括弧の記号と読み違える文字は、引用符で囲む: Puts text in quotes when it would be read as part of the new brackets
+でたらめな本文でも、選んだノードの形のほかは、色や枠も含めて変わらない: Changes nothing but the shape of the selected node in random code, including colors and frames
+選んだノードの形を続けて変え、矢印をつなぎ直し、元に戻してやり直す: Changes the shape of a node several times, reconnects its arrows, undoes and redoes
+変えた形が、SVG に出る: Shows the new shape in SVG images
+変えた形が、PNG に出る: Shows the new shape in PNG images
+図から選べない形は名前を出し、断るときは本文を変えない: Names shapes that cannot be chosen, and leaves the code alone when refusing
+記号と改行のあるノードをひし形にし、コメントと改行を保って保存する: Makes a node with symbols and a line break a diamond and saves with comments and line endings kept

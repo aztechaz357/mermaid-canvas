@@ -14,7 +14,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
 | [VIEW Showing the diagram](#view) | 5 | 25 | Implemented |
-| [EDIT Editing from the diagram](#edit) | 2 | 19 | Implemented |
+| [EDIT Editing from the diagram](#edit) | 2 | 21 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
@@ -148,6 +148,10 @@ Turns operations in the diagram into changes to the code. Common to the browser 
 | 　　Specification | SPEC-EDIT-017 | Solid arrows (-->), dotted arrows (-.->), thick arrows (==>) and lines without an arrowhead (---, -.-, ===) are drawn differently in the diagram and in SVG and PNG images |  |
 | 　　Specification | SPEC-EDIT-018 | Selecting one arrow in a flowchart or swimlane diagram shows a select box that changes it to a solid, dotted or thick arrow or a line without an arrowhead. Both ends, the text and how it is written, the length, the order of the arrows and what linkStyle refers to are kept |  |
 | 　　Specification | SPEC-EDIT-019 | Only the selected arrow changes among several between the same two nodes, in a chain, or grouped with &. If it cannot be changed safely, the edit is refused with a reason |  |
+| 　**Sub-requirement** | **REQ-EDIT-01-06** | **The shape of an existing node in a flowchart can be changed** |  |
+| 　Reason |  | A step often turns out to be a decision or a database while the diagram is being drawn |  |
+| 　　Specification | SPEC-EDIT-020 | Selecting one node in a flowchart or swimlane diagram shows a select box that changes it to a rectangle, rounded rectangle, diamond, circle or cylinder. Its ID, label, arrows, position and styles are kept, and its arrows are drawn to the new outline |  |
+| 　　Specification | SPEC-EDIT-021 | If a node is written in several places, only the place that decides its shape changes. Labels that the new brackets would break are put in quotes. A node whose shape or label is written with @{ } is refused with a reason |  |
 
 ### REQ-EDIT-02 Operating the diagram never breaks the code
 

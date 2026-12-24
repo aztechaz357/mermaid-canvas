@@ -89,6 +89,7 @@ import {
   type Relation,
   START_ID,
 } from '../domain/graph.ts';
+import type { BracketShape } from '../domain/label.ts';
 import { type AddableShape, isFlowchart } from '../domain/plan-edit.ts';
 import { dividerAt, type WrapWord } from '../domain/sequence-frame.ts';
 import { laneOf } from '../domain/swimlane-edit.ts';
@@ -96,6 +97,7 @@ import { type Text, text } from '../domain/text.ts';
 import type { TimelineOperation } from '../domain/timeline-edit.ts';
 import type { UsecaseOperation } from '../domain/usecase-edit.ts';
 import { ArrowTools } from './ArrowTools.tsx';
+import { Choice } from './Choice.tsx';
 import { isCovered, isTyping } from './diagram-keys.ts';
 import { EdgeEnds, type EdgeSide } from './EdgeEnds.tsx';
 import { FindBar } from './FindBar.tsx';
@@ -214,7 +216,7 @@ const USECASES: Addable = [
     text('Add a rectangular use case', '四角のユースケースを足す'),
   ],
 ];
-const SHAPES: Addable = [
+const SHAPES: readonly (readonly [BracketShape, name: Text, title: Text])[] = [
   ['rectangle', text('Rectangle', '四角'), text('Add a rectangle node', '四角のノードを足す')],
   ['rounded', text('Rounded', '角丸'), text('Add a rounded node', '角丸のノードを足す')],
   ['diamond', text('Diamond', 'ひし形'), text('Add a diamond node', 'ひし形のノードを足す')],
@@ -1042,6 +1044,8 @@ type Props = {
   /** 動かした後のレーンの ID を返す。動かせなければ `null` */
   readonly onMoveLane: (frameId: string, by: -1 | 1) => string | null;
   readonly onConnect: (from: string, to: string) => void;
+  /** フローチャートのノードの形を変える */
+  readonly onSetNodeShape: (nodeId: string, shape: BracketShape) => void;
   /** フローチャートの矢印の種類を変える */
   readonly onSetArrowKind: (edgeId: string, arrow: ArrowKind) => void;
   /** 付け替えた後の矢印の ID を返す。付け替えられなければ `null` */
@@ -1145,6 +1149,7 @@ function Canvas({
   onConnect,
   onReconnect,
   onSetArrowKind,
+  onSetNodeShape,
   onMove,
   onResetPositions,
   onMoveMessage,
@@ -1568,6 +1573,9 @@ function Canvas({
     });
   };
 
+  /** フローチャートで、1 つだけ選んでいるノード。 */
+  const onlyNode =
+    isFlowchart(graph) && only?.kind === 'node' ? graph.nodes.find((n) => n.id === only.id) : null;
   /** フローチャートで、1 本だけ選んでいる矢印。 */
   const onlyArrow =
     isFlowchart(graph) && only?.kind === 'edge' ? flow.edges.find((e) => e.id === only.id) : null;
@@ -1781,6 +1789,19 @@ function Canvas({
               onAdd={() => group([])}
               onPlace={onPlaceInLane}
               onMove={moveLane}
+            />
+          )}
+          {onlyNode && (
+            <Choice
+              name={text('Shape', '形')}
+              value={onlyNode.shape}
+              options={SHAPES}
+              other={
+                SHAPES.some(([shape]) => shape === onlyNode.shape)
+                  ? undefined
+                  : text('Other', 'ほかの形')
+              }
+              onChange={(shape) => onSetNodeShape(onlyNode.id, shape)}
             />
           )}
           {onlyArrow && (

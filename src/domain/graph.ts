@@ -53,6 +53,15 @@ export type LabelPlace =
   /** 安全に書き換えられない */
   | { readonly kind: 'locked'; readonly reason: Text };
 
+/** ノードの形を書き換えるときに、本文のどこに書くか。 */
+export type ShapePlace =
+  /** すでに書いてある。`range` は括弧の全体、`label` はその中で、引用符を含む */
+  | { readonly kind: 'written'; readonly range: Range; readonly label: Range }
+  /** 書かれていない。この位置に、かっこごと足せる */
+  | { readonly kind: 'absent'; readonly insertAt: number }
+  /** 安全に書き換えられない */
+  | { readonly kind: 'locked'; readonly reason: Text };
+
 /** 位置だけを書いた `@{ x: 1, y: 2 }`。 */
 export type PositionBlock = {
   /** `@{` から `}` まで */
@@ -172,6 +181,8 @@ export type FlowNode = {
   /** 図に出る文字。文字参照は戻し、`<br>` は改行にしてある */
   readonly label: string;
   readonly shape: NodeShape;
+  /** フローチャートのノードだけにある */
+  readonly shapePlace?: ShapePlace;
   readonly labelPlace: LabelPlace;
   readonly position: NodePosition;
   /** 本文に現れた順 */

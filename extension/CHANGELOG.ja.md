@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.27.0
+
+- フローチャートとスイムレーン図でノードを選び、「形」で四角・角丸・ひし形・丸・円柱に変えられる。ID・ラベル・矢印・位置・スタイルは残る
+
 ## 0.26.0
 
 - フローチャートとスイムレーン図で、点線・太線・矢印なしの線を、書いたとおりに描き分ける。SVG と PNG も同じ

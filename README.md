@@ -68,9 +68,8 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Syntax | Shown in the diagram | Edited from the diagram |
 |---|---|---|
 | `participant`, `actor`, and `as` names | ✅ | ✅ Including the left-to-right order |
-| Messages `->>` | ✅ | ✅ Including the top-to-bottom order |
-| Messages `-->>`, `->`, `-->` | ✅ | ✅ Except adding one or changing the arrow |
-| Other arrows, such as `-x` and `-)` | ⚠️ As a similar arrow | ✅ Except adding one or changing the arrow |
+| Messages `->>`, `-->>`, `->`, `-->`, `-x`, `--x`, `-)`, `--)` | ✅ | ✅ Select one and choose its kind under **Arrow**. The top-to-bottom order can be changed too. New messages are `->>` |
+| Other arrows, such as `<<->>` and `-\|\`, and circles `()` on lifelines | ⚠️ As a similar arrow | ✅ Can be changed to one of the eight above under **Arrow**. Circles stay |
 | `loop`, `alt`, `opt`, `par`, `critical`, `break` | ✅ With conditions and dividers (`else`, `and`, `option`) | ✅ Wrapping messages in `alt`, `opt` or `loop`, adding dividers, changing conditions and removing only the frame. Other kinds of frames are added in the code |
 | `rect` | ✅ | ⚠️ The messages inside. The color and the `rect` itself only in the code |
 | Activation (`activate`, `+`, `-`) | ✅ Activations with no end are not shown, as in Mermaid | ✅ Starts and ends can be added to and removed from messages. Edits that would break a pair are refused |

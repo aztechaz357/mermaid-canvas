@@ -128,7 +128,7 @@ test('ST-SEQ-04 名前を変え、消して、元に戻せる', async ({ page })
 // @verifies SPEC-SEQ-006 SPEC-SEQ-007
 test('ST-SEQ-05 できない操作と、表示できない書き方は、理由を出す', async ({ page }) => {
   const text =
-    'sequenceDiagram\n  A->>+B: 始め\n  loop 毎日\n    B->>B: 続き\n  end\n  B-xA: 失敗\n  B-->>-A: 終わり';
+    'sequenceDiagram\n  A->>+B: 始め\n  loop 毎日\n    B->>B: 続き\n  end\n  B<<->>A: 失敗\n  B-->>-A: 終わり';
   await write(page, text);
   await expect(edges(page)).toHaveCount(4);
   const status = page.getByRole('status');
@@ -221,4 +221,78 @@ test('ST-SEQ-09 メッセージを枠で囲み、区切り、文字を変えて�
   await button(page, '枠だけ外す').click();
   await expect.poll(() => source(page)).toBe(text);
   await expect(page.locator('.sequence-frame')).toHaveCount(0);
+});
+
+const arrow = (page: Page) => page.getByRole('combobox', { name: '矢印の種類', exact: true });
+
+// @verifies SPEC-SEQ-015
+test('ST-SEQ-13 実線・破線と矢印の先を、図と SVG で描き分ける', async ({ page }) => {
+  const signs = ['->>', '-->>', '->', '-->', '-x', '--x', '-)', '--)'];
+  await write(page, `sequenceDiagram\n${signs.map((s, i) => `  A${s}B: 文${i}`).join('\n')}`);
+  await expect(label(page, '文7')).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('');
+  const looks = await page.locator('.react-flow__edge-path').evaluateAll((paths) =>
+    paths.map((p) => {
+      const isDotted = getComputedStyle(p).strokeDasharray !== 'none';
+      return `${isDotted} ${/#([\w-]+)/.exec(p.getAttribute('marker-end') ?? '')?.[1] ?? 'なし'}`;
+    }),
+  );
+  const heads = ['arrow-head', 'なし', 'cross-head', 'open-head'];
+  expect(looks).toEqual(heads.flatMap((h) => [`false ${h}`, `true ${h}`]));
+  // 使う先の形は、すべて描いてある
+  await expect(page.locator('marker')).toHaveCount(3);
+
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'SVG で書き出す', exact: true }).click();
+  const svg = (await readFile(await (await download).path())).toString();
+  const ends = svg.match(/<path [^>]*fill="none"[^>]*marker-end="url\(#\w+\)"/g) ?? [];
+  expect(ends.map((l) => /#(\w+)/.exec(l.slice(l.indexOf('marker-end')))?.[1])).toEqual([
+    ...['arrow', 'arrow', 'cross', 'cross', 'open', 'open'],
+  ]);
+});
+
+// @verifies SPEC-SEQ-016
+test('ST-SEQ-14 自分へのメッセージも種類を続けて変え、元に戻してやり直す', async ({ page }) => {
+  const text = `sequenceDiagram
+  autonumber
+  A->>+B: 頼む
+  %% 残すコメント
+  loop 毎日
+    B->>B: 調べる
+  end
+  B-->>-A: 返す`;
+  await write(page, text);
+  await label(page, '頼む').click();
+  await expect(arrow(page)).toHaveValue('arrow');
+  await arrow(page).selectOption('open');
+  const first = text.replace('->>+', '-)+');
+  await expect.poll(() => source(page)).toBe(first);
+  await expect(arrow(page)).toHaveValue('open');
+  await label(page, '調べる').click();
+  await arrow(page).selectOption('dottedCross');
+  const second = first.replace('B->>B', 'B--xB');
+  await expect.poll(() => source(page)).toBe(second);
+  await expect(arrow(page)).toHaveValue('dottedCross');
+  await expect(page.locator('.sequence-number')).toHaveCount(3);
+  await expect(page.locator('.lifelines > rect')).toHaveCount(1);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => source(page)).toBe(first);
+  await page.keyboard.press('ControlOrMeta+y');
+  await expect.poll(() => source(page)).toBe(second);
+});
+
+// @verifies SPEC-SEQ-015 SPEC-SEQ-016
+test('ST-SEQ-15 図から選べない矢印は名前を出して知らせ、選べる種類に変えられる', async ({
+  page,
+}) => {
+  await write(page, 'sequenceDiagram\n  A<<->>B: 双方向\n  B->>A: 別');
+  await label(page, '双方向').click();
+  await expect(arrow(page).locator('option:checked')).toHaveText('ほかの矢印');
+  await expect(page.getByRole('status')).toContainText('近い形の矢印');
+  await arrow(page).selectOption('dotted');
+  await expect.poll(() => source(page)).toBe('sequenceDiagram\n  A-->>B: 双方向\n  B->>A: 別');
+  await expect(page.getByRole('status')).toHaveText('');
+  // 2 つ選ぶと、欄は出ない
+  await label(page, '別').click({ modifiers: ['Shift'] });
+  await expect(arrow(page)).toHaveCount(0);
 });

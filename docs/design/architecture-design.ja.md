@@ -558,6 +558,12 @@ flowchart LR
 - 引用符のないラベルに記号があれば、引用符で囲む。`(/x/)` を `[/x/]` にすると、別の形と読まれるため。
 - `@{ }` で形やラベルを書いたノードと、`style` などにしか出てこないノードは断る。結果は `application/one-change-check.ts` で、形のほかが変わっていないかを確かめる。
 
+### 6.38 メッセージの矢印の種類
+
+- シーケンス図の `-x` と `-)` は、`EdgeKind` の `cross` と `open`（破線は `dottedCross` と `dottedOpen`）にする。先の形は `route-path.ts` の `HEAD_PATHS` にだけ書き、画面と SVG・PNG で共有する。
+- `<<->>` などは近い `kind` で描き、`isOtherArrow` を付けて、選択欄では「ほかの矢印」と示す。
+- `domain/message-arrow.ts` は、前後の `()` と活性の `+`・`-` を残し、その間の記号だけを替える。結果は `sequence-edit-check.ts` で、ほかのメッセージの種類と、活性・番号・枠も含めて確かめる。
+
 ## 7. テストの方針
 
 くわしくは[テスト設計書](test-design.ja.md)に書く。

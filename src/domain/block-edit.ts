@@ -129,15 +129,14 @@ export function planBlockEdit(
       const label = normalizeLabel(op.label);
       if (edge.label === label) return accept();
       if (label && place.kind === 'written') return replace(place.range, encodeLabel(label, true));
-      if (edge.kind === 'other' || edge.kind === 'thick' || edge.kind === 'thickLine')
-        return refuse();
       const links = {
         arrow: ['--', '-->', '-->'],
         line: ['--', '---', '---'],
         dotted: ['-.', '.->', '-.->'],
         dottedLine: ['-.', '.-', '-.-'],
       } as const;
-      const [prefix, tail, plain] = links[edge.kind];
+      if (!(edge.kind in links)) return refuse();
+      const [prefix, tail, plain] = links[edge.kind as keyof typeof links];
       return replace(
         edge.arrowRange,
         label ? `${prefix} ${encodeLabel(label, true)} ${tail}` : plain,

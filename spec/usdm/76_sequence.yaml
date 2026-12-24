@@ -66,6 +66,14 @@ requirements:
         text:
           en: Assign the 12 default Mermaid 13 fill and stroke pairs to participant boxes, actors and databases from left to right, repeating from the 13th participant. Activation bars use their participant's colors even when nested. The canvas, SVG and PNG follow the same order after reordering
           ja: 参加者の箱・人・データベースに左から Mermaid 13 標準の塗りと線の色を割り当て、13 人目から 12 色を繰り返す。活性の帯は入れ子でも持ち主の色にする。並べ替えた後も画面・SVG・PNG で同じ順に色を付ける
+      - id: SPEC-SEQ-015
+        text:
+          en: Solid and dotted lines, and the heads of ->>, -x and -) and no head, are drawn differently in the diagram and in SVG and PNG images, also for messages to self
+          ja: 実線と破線、->>・-x・-) の先と、先のない線を、図と SVG・PNG で描き分ける。自分へのメッセージも同じ
+      - id: SPEC-SEQ-016
+        text:
+          en: Selecting one message shows a select box with its current kind, which changes it to ->>, -->>, ->, -->, -x, --x, -) or --). The sender, receiver, text, order, activation + and -, numbers and frames are kept
+          ja: メッセージを 1 つ選ぶと、今の種類を示す欄が出て、->>、-->>、->、-->、-x、--x、-)、--) に変えられる。送り手と受け手、文字、順番、活性の + と -、番号、枠を保つ
   - id: REQ-SEQ-02
     text:
       en: Operating a sequence diagram never breaks the code either

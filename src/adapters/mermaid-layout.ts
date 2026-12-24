@@ -167,7 +167,7 @@ export const mermaidLayout: LayoutEngine = {
             const [startMarker, endMarker] = [markRoom(start), markRoom(end)];
             const heads = e.relation
               ? { source: start !== 'none', target: end !== 'none' }
-              : { source: false, target: lineStyle(e.kind).head };
+              : { source: false, target: lineStyle(e.kind).head !== null };
             return {
               ...{ id: e.id, source: e.from, target: e.to, minLen: e.length ?? 1 },
               ...(label ? { label: { width: label.width, height: label.height } } : {}),

@@ -6,6 +6,15 @@ const write = (p: Point) => `${p.x},${p.y}`;
 const RADIUS = 5;
 /** 矢印の先の三角。`gap` は、つなぐ相手との間 */
 export const ARROW_HEAD = { length: 10, width: 12, gap: 4 };
+/**
+ * `ARROW_HEAD` の大きさの枠に描く、線の先。`arrow` は塗り、ほかは線で描く。
+ * 塗らない先は、線をつなぐ軸も含む。
+ */
+export const HEAD_PATHS = {
+  arrow: 'M0,0 L10,6 L0,12 Z',
+  cross: 'M0,6 L5,6 M1,2 L9,10 M9,2 L1,10',
+  open: 'M0,6 L9,6 M2,1 L9,6 L2,11',
+} as const;
 
 /** `from` から `to` へ、`length` だけ進んだ点。半分より先へは進まない。 */
 function toward(from: Point, to: Point, length: number): Point {
@@ -140,17 +149,34 @@ export function routePath(
   return parts.join(' ');
 }
 
-// @trace SPEC-EDIT-017
-/** 線の太さと、点線にするか、先に矢印を付けるか。 */
+// @trace SPEC-EDIT-017 SPEC-SEQ-015
+/** 線の先の形。なければ `null` */
+export type HeadShape = 'arrow' | 'cross' | 'open';
+const HEADS: Readonly<Record<EdgeKind, HeadShape | null>> = {
+  arrow: 'arrow',
+  dotted: 'arrow',
+  thick: 'arrow',
+  other: 'arrow',
+  line: null,
+  dottedLine: null,
+  thickLine: null,
+  cross: 'cross',
+  dottedCross: 'cross',
+  open: 'open',
+  dottedOpen: 'open',
+};
+const DASHED: readonly EdgeKind[] = ['dotted', 'dottedLine', 'dottedCross', 'dottedOpen', 'other'];
+
+/** 線の太さと、点線にするかと、先の形。 */
 export function lineStyle(kind: EdgeKind): {
   readonly width: number;
   readonly dash: boolean;
-  readonly head: boolean;
+  readonly head: HeadShape | null;
 } {
   return {
     width: kind === 'thick' || kind === 'thickLine' ? 4 : 2,
-    dash: kind === 'dotted' || kind === 'dottedLine' || kind === 'other',
-    head: kind !== 'line' && kind !== 'dottedLine' && kind !== 'thickLine',
+    dash: DASHED.includes(kind),
+    head: HEADS[kind],
   };
 }
 

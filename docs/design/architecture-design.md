@@ -558,6 +558,12 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - A label with symbols and no quotes is put in quotes, because `(/x/)` turned into `[/x/]` would be read as another shape.
 - A node whose shape or label is written with `@{ }`, or that only appears in `style` and the like, is refused. `application/one-change-check.ts` checks that nothing but the shape changed.
 
+### 6.38 Kinds of message arrows
+
+- `-x` and `-)` in sequence diagrams are the `EdgeKind` values `cross` and `open` (`dottedCross` and `dottedOpen` for dotted lines). The heads are written only in `HEAD_PATHS` in `route-path.ts`, shared by the screen and SVG and PNG images.
+- Arrows such as `<<->>` are drawn with a similar `kind` and marked with `isOtherArrow`, so the select box shows "Other".
+- `domain/message-arrow.ts` keeps `()` and the activation `+` and `-` around the arrow and replaces only the marks between them. `sequence-edit-check.ts` checks the result, including the kinds of the other messages, activations, numbers and frames.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

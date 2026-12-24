@@ -14,6 +14,7 @@ import type { ArrowKind } from '../domain/arrow-kind.ts';
 import type { C4Macro } from '../domain/c4-edit.ts';
 import type { Activation, FlowGraph, Relation } from '../domain/graph.ts';
 import type { BracketShape } from '../domain/label.ts';
+import type { MessageArrow } from '../domain/message-arrow.ts';
 import {
   type AddableShape,
   type EditPlan,
@@ -501,6 +502,9 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onReconnect,
       onSetArrowKind: (edgeId: string, arrow: ArrowKind) => {
         run({ kind: 'setArrowKind', edgeId, arrow });
+      },
+      onSetMessageArrow: (edgeId: string, arrow: MessageArrow) => {
+        run({ kind: 'setMessageArrow', edgeId, arrow });
       },
       onSetNodeShape: (nodeId: string, shape: BracketShape) => {
         run({ kind: 'setNodeShape', nodeId, shape });

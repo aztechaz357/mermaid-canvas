@@ -1,3 +1,5 @@
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -58,13 +60,43 @@ function addLanguagePack(userDir: string, language: string) {
   writeFileSync(join(userDir, 'languagepacks.json'), JSON.stringify({ [language]: pack }));
 }
 
+/**
+ * CI では、同時に動くテストの組ごとに、別の仮の画面を使う。同じ画面に 2 つの VS Code を開くと、後から開いた方が
+ * カーソルを奪い、もう片方で開いている編集欄が、入力の途中で確定して閉じる
+ */
+async function openDisplay() {
+  // 空いている番号を Xvfb に選ばせ、使えるようになったら 3 番の口から受け取る
+  const xvfb = spawn('Xvfb', ['-displayfd', '3', '-screen', '0', '1280x1024x24'], {
+    stdio: ['ignore', 'ignore', 'inherit', 'pipe'],
+  });
+  const ready = xvfb.stdio[3];
+  if (!ready) throw new Error('仮の画面の番号を受け取れない');
+  // 起動できないときは、once が error を受けて失敗する
+  const [number] = await Promise.race([once(ready, 'data'), once(xvfb, 'exit').then(() => [])]);
+  if (number === undefined) throw new Error('仮の画面を開けない');
+  return { name: `:${String(number).trim()}`, close: () => xvfb.kill() };
+}
+
 /** ほかの設定や拡張機能の影響を受けない VS Code を、テストごとに開く。 */
-export const test = base.extend<Options & { vscode: Workbench }>({
+export const test = base.extend<Options & { vscode: Workbench }, { display: string | undefined }>({
+  display: [
+    // biome-ignore lint/correctness/noEmptyPattern: Playwright は、使う値の一覧を分割代入で受け取る
+    async ({}, use) => {
+      if (process.platform !== 'linux' || !process.env.CI || process.env.ZZ_SHARED) {
+        await use(process.env.DISPLAY);
+        return;
+      }
+      const display = await openDisplay();
+      await use(display.name);
+      display.close();
+    },
+    { scope: 'worker' },
+  ],
   content: ['flowchart TD\n  %% メモ\n  A[甲] --> B[乙]\n', { option: true }],
   fileName: ['sample.mmd', { option: true }],
   settings: [{}, { option: true }],
   displayLanguage: ['en', { option: true }],
-  vscode: async ({ content, fileName, settings, displayLanguage }, use) => {
+  vscode: async ({ content, fileName, settings, displayLanguage, display }, use) => {
     const root = mkdtempSync(join(tmpdir(), 'mc-'));
     const file = join(root, 'work', fileName);
     mkdirSync(join(root, 'work'));
@@ -80,7 +112,7 @@ export const test = base.extend<Options & { vscode: Workbench }>({
     const { ELECTRON_RUN_AS_NODE: _, ...env } = process.env;
     const app = await electron.launch({
       executablePath: process.env.VSCODE_PATH ?? '',
-      env: env as Record<string, string>,
+      env: { ...env, ...(display && { DISPLAY: display }) } as Record<string, string>,
       args: [
         `--extensionDevelopmentPath=${resolve('extension')}`,
         `--user-data-dir=${join(root, 'user')}`,

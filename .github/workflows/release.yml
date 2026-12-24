@@ -33,7 +33,7 @@ jobs:
       - run: pipx install rust-just==1.59.0
       - run: just check typecheck trace-check
       - run: just test
-      - run: xvfb-run -a just e2e-vscode
+      - run: just e2e-vscode
       - run: just package
       - uses: actions/upload-artifact@v4
         with:

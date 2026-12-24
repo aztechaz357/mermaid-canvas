@@ -1,7 +1,7 @@
 import type { ArrowKind } from '../domain/arrow-kind.ts';
 import type { EdgeKind } from '../domain/graph.ts';
 import { type Text, text } from '../domain/text.ts';
-import { useSay } from './language.ts';
+import { Choice } from './Choice.tsx';
 
 const KINDS: readonly (readonly [ArrowKind, Text])[] = [
   ['arrow', text('Solid arrow', '実線の矢印')],
@@ -25,29 +25,13 @@ export function ArrowTools({
   readonly kind: EdgeKind;
   readonly onChange: (kind: ArrowKind) => void;
 }) {
-  const say = useSay();
-  const other = OTHERS[kind];
   return (
-    <label className="choice">
-      {say(text('Line', '線の種類'))}
-      <select
-        value={kind}
-        onChange={({ target }) => {
-          const next = KINDS.find(([k]) => k === target.value)?.[0];
-          if (next) onChange(next);
-        }}
-      >
-        {other && (
-          <option value={kind} disabled>
-            {say(other)}
-          </option>
-        )}
-        {KINDS.map(([k, name]) => (
-          <option key={k} value={k}>
-            {say(name)}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Choice
+      name={text('Line', '線の種類')}
+      value={kind}
+      options={KINDS}
+      other={OTHERS[kind]}
+      onChange={onChange}
+    />
   );
 }

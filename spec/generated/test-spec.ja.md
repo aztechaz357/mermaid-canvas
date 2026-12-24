@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 152 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 386 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 231 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 394 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 236 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -137,6 +137,8 @@
 | IT-RENDER | **本物の Mermaid で描く**<br>・単独で開ける大きさの SVG を返す<br>・動かした位置が反映されないことを知らせる<br>・危険なリンクや HTML を入れない<br>・続けて描いても、同じ結果になる<br>・誤りのある本文では失敗する | [SPEC-EXPORT-004](traceability-matrix.ja.md#spec-export-004)<br>[SPEC-EXPORT-006](traceability-matrix.ja.md#spec-export-006) | [mermaid-renderer.test.ts](../../src/adapters/mermaid-renderer.test.ts) |
 | IT-RESET | **自動の配置に戻す**<br>・位置だけの行は行ごと、ほかと一緒なら位置だけを消す<br>・ほかに現れないノードは、位置を消しても残す<br>・形の指定と混ざった位置があれば断る | [SPEC-MOVE-005](traceability-matrix.ja.md#spec-move-005) | [move-node.test.ts](../../src/adapters/move-node.test.ts) |
 | IT-SAME | **本物の Mermaid と同じ配置**<br>・大きさが同じなら、… のノードと枠と文字が同じ場所に並ぶ | [SPEC-VIEW-006](traceability-matrix.ja.md#spec-view-006)<br>[SPEC-VIEW-016](traceability-matrix.ja.md#spec-view-016) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
+| IT-SHAPE | **ノードの形を変える**<br>・… の括弧だけを変える<br>・… のラベルを、そのまま残す<br>・位置の指定を残す | [SPEC-EDIT-020](traceability-matrix.ja.md#spec-edit-020) | [node-shape.test.ts](../../src/adapters/node-shape.test.ts) |
+| IT-SHAPESAFE | **形を決めている所だけを、安全に変える**<br>・何か所に書いてあっても、形を決めている最後の括弧だけを変える<br>・新しい括弧の記号と読み違える文字は、引用符で囲む<br>・スイムレーン図と枠の中でも変える<br>・安全に変えられないときは、理由を示して断る<br>・でたらめな本文でも、選んだノードの形のほかは、色や枠も含めて変わらない | [SPEC-EDIT-021](traceability-matrix.ja.md#spec-edit-021) | [node-shape.test.ts](../../src/adapters/node-shape.test.ts) |
 | IT-SQACT | **活性の始まりと終わり**<br>・値を変えて繰り返す確認<br>・…操作は、活性のことだと分かる理由で断る<br>・始まりと終わりの間を動かしても、活性は変わらない<br>・終わりのない活性だけを、出せないものとして知らせる | [SPEC-SEQ-010](traceability-matrix.ja.md#spec-seq-010)<br>[SPEC-SEQ-011](traceability-matrix.ja.md#spec-seq-011)<br>[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | IT-SQANY | **どんな図でも、操作したところだけが変わる**<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | IT-SQDELETE | **参加者とメッセージを消す**<br>・参加者を消す: …<br>・メッセージを消しても、参加者とその並びは残る<br>・活性の始まりだけを消すことはできず、終わりと一緒なら消せる | [SPEC-SEQ-005](traceability-matrix.ja.md#spec-seq-005)<br>[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
@@ -324,6 +326,10 @@
 | ST-SEQ-08 | 活性の帯を出し、図から始まりと終わりを付け外しする | [SPEC-SEQ-010](traceability-matrix.ja.md#spec-seq-010)<br>[SPEC-SEQ-011](traceability-matrix.ja.md#spec-seq-011) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-SEQ-09 | メッセージを枠で囲み、区切り、文字を変えて、枠だけを外す | [SPEC-SEQ-012](traceability-matrix.ja.md#spec-seq-012)<br>[SPEC-SEQ-013](traceability-matrix.ja.md#spec-seq-013) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-SEQ-10 | 参加者を並べ替えると、絵・箱と活性の帯の色も変わる | [SPEC-SEQ-014](traceability-matrix.ja.md#spec-seq-014) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
+| ST-SHAPE-01 | 選んだノードの形を続けて変え、矢印をつなぎ直し、元に戻してやり直す | [SPEC-EDIT-020](traceability-matrix.ja.md#spec-edit-020)<br>[SPEC-EDIT-021](traceability-matrix.ja.md#spec-edit-021) | [node-shape.spec.ts](../../tests/e2e/node-shape.spec.ts) |
+| ST-SHAPE-02 | 変えた形が、SVG に出る | [SPEC-EDIT-020](traceability-matrix.ja.md#spec-edit-020) | [node-shape.spec.ts](../../tests/e2e/node-shape.spec.ts) |
+| ST-SHAPE-03 | 図から選べない形は名前を出し、断るときは本文を変えない | [SPEC-EDIT-020](traceability-matrix.ja.md#spec-edit-020)<br>[SPEC-EDIT-021](traceability-matrix.ja.md#spec-edit-021) | [node-shape.spec.ts](../../tests/e2e/node-shape.spec.ts) |
+| ST-SHAPE-04 | 変えた形が、PNG に出る | [SPEC-EDIT-020](traceability-matrix.ja.md#spec-edit-020) | [node-shape.spec.ts](../../tests/e2e/node-shape.spec.ts) |
 | ST-STATE-01 | 状態・開始・終了と、矢印の文字を表示する | [SPEC-STATE-001](traceability-matrix.ja.md#spec-state-001)<br>[SPEC-STATE-002](traceability-matrix.ja.md#spec-state-002) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
 | ST-STATE-02 | 状態を足して文字を入れ、つなぎ、矢印に文字を付ける | [SPEC-STATE-003](traceability-matrix.ja.md#spec-state-003) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
 | ST-STATE-03 | 選んだ状態を、開始と終了につなぐ | [SPEC-STATE-004](traceability-matrix.ja.md#spec-state-004) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
@@ -402,6 +408,7 @@
 | ST-VSCODE-41 | ノードを別のレーンへ移してレーンを並べ替え、コメントと改行を保って保存する | [SPEC-SWIMLANE-004](traceability-matrix.ja.md#spec-swimlane-004)<br>[SPEC-SWIMLANE-005](traceability-matrix.ja.md#spec-swimlane-005)<br>[SPEC-SWIMLANE-007](traceability-matrix.ja.md#spec-swimlane-007) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-42 | 矢印の先を引いて付け替え、コメントと改行を保って保存する | [SPEC-EDIT-014](traceability-matrix.ja.md#spec-edit-014)<br>[SPEC-EDIT-015](traceability-matrix.ja.md#spec-edit-015) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-43 | つながった矢印の 1 本を太線にし、コメントと改行を保って保存する | [SPEC-EDIT-018](traceability-matrix.ja.md#spec-edit-018)<br>[SPEC-EDIT-019](traceability-matrix.ja.md#spec-edit-019) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-44 | 記号と改行のあるノードをひし形にし、コメントと改行を保って保存する | [SPEC-EDIT-020](traceability-matrix.ja.md#spec-edit-020)<br>[SPEC-EDIT-021](traceability-matrix.ja.md#spec-edit-021) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

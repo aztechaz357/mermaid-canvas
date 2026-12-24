@@ -3,7 +3,7 @@ import * as fc from 'fast-check';
 
 const name = fc.constantFrom('A', 'B', 'C', 'D', 'E');
 const mention = fc
-  .tuple(name, fc.constantFrom('', '', '', '[x]', '{y}', ':::hot'))
+  .tuple(name, fc.constantFrom('', '', '', '[x]', '{y}', '([z/])', '(("`m`"))', ':::hot'))
   .map(([id, rest]) => id + rest);
 const group = fc.array(mention, { minLength: 1, maxLength: 3 }).map((m) => m.join(' & '));
 const link = fc.constantFrom(' --> ', ' -->|字| ', ' -- 字 --> ', '-.->', ' ==> ');

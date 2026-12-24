@@ -68,6 +68,8 @@
 | **SPEC-EDIT-017** | 実線の矢印（-->）、点線の矢印（-.->）、太線の矢印（==>）、矢印なしの線（---、-.-、===）を、図と SVG・PNG で描き分ける | [REQ-EDIT-01-05](requirements-spec.ja.md#edit) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-018** | フローチャートとスイムレーン図で矢印を 1 本選ぶと、実線・点線・太線の矢印と、矢印なしの線を選べる欄が出る。両端、文字とその書き方、長さ、矢印の順番、linkStyle の対象を保つ | [REQ-EDIT-01-05](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | **SPEC-EDIT-019** | 同じ 2 点間の複数の矢印、つながった書き方、& でまとめた書き方でも、選んだ 1 本だけを変える。安全に変えられないときは、理由を出して断る | [REQ-EDIT-01-05](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-EDIT-020** | フローチャートとスイムレーン図でノードを 1 つ選ぶと、四角・角丸・ひし形・丸・円柱を選べる欄が出る。ID・ラベル・矢印・位置・スタイルを保ち、矢印は新しい形の輪郭につなぎ直す | [REQ-EDIT-01-06](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 5 | ✅ 実装済 |
+| **SPEC-EDIT-021** | 同じノードを何か所に書いてあっても、形を決めている 1 か所だけを変える。新しい括弧の中で読めなくなるラベルは、引用符で囲む。形やラベルを @{ } で書いたノードは、理由を出して断る | [REQ-EDIT-01-06](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | **SPEC-EDIT-012** | 本文に誤りがある間は、図からの編集を断り、理由を出す | [REQ-EDIT-02](requirements-spec.ja.md#edit) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-EDIT-013** | 安全に書き換えられない書き方なら、断って理由を出す | [REQ-EDIT-02](requirements-spec.ja.md#edit) | 機能 | IT 2、ST 3 | ✅ 実装済 |
 

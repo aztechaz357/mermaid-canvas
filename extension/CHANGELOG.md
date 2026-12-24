@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.27.0
+
+- Select a node in a flowchart or swimlane diagram and choose its shape under **Shape**: rectangle, rounded, diamond, circle or cylinder. Its ID, label, arrows, position and styles stay
+
 ## 0.26.0
 
 - Flowcharts and swimlane diagrams now draw dotted arrows, thick arrows and lines without an arrowhead as they are written, also in SVG and PNG images

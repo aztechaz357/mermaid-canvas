@@ -61,6 +61,7 @@ Examples alone cannot cover every way of writing the code. fast-check generates 
 | Deleting | Everything except what was deleted stays the same, including colors and frames | 2000 | IT-DELETE |
 | Moving an end of an arrow | Nothing but that end changes, including colors and frames. The check rarely refuses | 2000 | IT-RECONNECTALL |
 | Changing the kind of an arrow | Nothing but the kind of that arrow changes, including colors and frames | 2000 | IT-ARROWKINDONE |
+| Changing the shape of a node | Nothing but the shape of that node changes, including colors and frames | 2000 | IT-SHAPESAFE |
 | Operating state diagrams | The diagram read back matches the one the operation should produce. Mismatches are rare | 2000 | IT-STANY |
 | Operating sequence diagrams | The diagram read back matches the one the operation should produce. Mismatches happen only when one side of an activation is moved or deleted alone | 2000 | IT-SQANY |
 | Operating frames | The diagram read back matches the one the operation should produce. Mismatches happen only when a frame is removed whose states are also written elsewhere | 2000 | IT-GROUPNO |

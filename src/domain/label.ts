@@ -5,6 +5,8 @@ export const BRACKETS = {
   circle: ['((', '))'],
   cylinder: ['[(', ')]'],
 } as const;
+/** 括弧で書き分ける、フローチャートの形 */
+export type BracketShape = keyof typeof BRACKETS;
 
 /** 引用符なしで書いても、意味が変わらない文字だけでできたラベル。 */
 const PLAIN = /^[\p{L}\p{N} _、。・！？]+$/u;
@@ -19,6 +21,9 @@ const REFERENCES: Readonly<Record<string, string>> = {
   ';': '#59;',
   ':': '#58;',
 };
+
+/** 引用符なしで、どの括弧の中にも書けるか。 */
+export const isPlain = (label: string) => PLAIN.test(label);
 
 /** 入力された文字をラベルとしてそろえる。前後と改行の周りの空白は、Mermaid が無視するので除く。 */
 export function normalizeLabel(text: string): string {

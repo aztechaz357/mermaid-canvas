@@ -30,6 +30,7 @@ import type {
   Point,
   PositionBlock,
   Range,
+  ShapePlace,
 } from '../domain/graph.ts';
 import { newNodeId } from '../domain/plan-edit.ts';
 import { type Text, text } from '../domain/text.ts';
@@ -130,16 +131,18 @@ function toEdgeLabelPlace(link: Link, label: string, arrow: Range, shared: boole
   );
 }
 
+/** `style A …` だけで図に出たノード */
+const NOWHERE = {
+  kind: 'locked',
+  reason: text(
+    'Could not find where this node is written',
+    'このノードの書かれた場所が分かりません',
+  ),
+} as const;
+
 function toLabelPlace(source: string, written: readonly Mention[], vertexText: string): LabelPlace {
   const [first] = written;
-  if (!first)
-    return {
-      kind: 'locked',
-      reason: text(
-        'Could not find where this node is written',
-        'このノードの書かれた場所が分かりません',
-      ),
-    };
+  if (!first) return NOWHERE;
   if (written.some((m) => m.dataRange && !isPositionOnly(source, m.dataRange))) {
     return {
       kind: 'locked',
@@ -157,6 +160,30 @@ function toLabelPlace(source: string, written: readonly Mention[], vertexText: s
       range: copyRange(label.range),
     }
   );
+}
+
+// @trace SPEC-EDIT-021
+/** 形を決めている括弧。何か所にも書いてあれば、最後のものが効く。 */
+function toShapePlace(source: string, written: readonly Mention[]): ShapePlace {
+  const [first] = written;
+  if (!first) return NOWHERE;
+  if (written.some((m) => m.dataRange && !isPositionOnly(source, m.dataRange)))
+    return {
+      kind: 'locked',
+      reason: text(
+        'Change the shape of a node whose shape or label is written with @{ } in the code',
+        '形やラベルを @{ } で書いたノードの形は、コードで変えてください',
+      ),
+    };
+  const last = written.findLast((m) => m.label);
+  if (!last?.label) return { kind: 'absent', insertAt: first.nameRange.end };
+  const label = copyRange(last.label.range);
+  const close = /^\s*[\])}/\\]+/.exec(source.slice(label.end, last.range.end))?.[0] ?? '';
+  return {
+    kind: 'written',
+    range: { start: last.nameRange.end, end: label.end + close.length },
+    label,
+  };
 }
 
 type ChainStatement = Extract<Statement, { type: 'Chain' }>;
@@ -380,6 +407,7 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
         id: v.id,
         label: toPlainLabel(v.text),
         shape: v.type === undefined ? 'rectangle' : (SHAPES[v.type] ?? 'other'),
+        shapePlace: toShapePlace(source, written),
         labelPlace: toLabelPlace(source, written, v.text),
         // スイムレーン図では、位置の指定は使われない
         position: toPosition(source, model.swimlane ? undefined : v.pin, written, ownStatements),

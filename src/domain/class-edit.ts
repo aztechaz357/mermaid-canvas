@@ -582,6 +582,7 @@ export function planClassEdit(
     case 'moveLane':
     case 'reconnect':
     case 'setArrowKind':
+    case 'setNodeShape':
     case 'setUsecaseArrow':
     case 'placeInBoundary':
     case 'addC4':

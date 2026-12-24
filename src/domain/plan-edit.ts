@@ -19,6 +19,7 @@ import { addInside, planGroupEdit } from './group-edit.ts';
 import { planJourneyEdit } from './journey-edit.ts';
 import { BRACKETS, encodeLabel, normalizeLabel } from './label.ts';
 import { planMindmapEdit } from './mindmap-edit.ts';
+import { type NodeShapeChange, planNodeShape } from './node-shape.ts';
 import { NO_NOTES, type NoteOperation } from './note-edit.ts';
 import { planReconnect, type Reconnection } from './reconnect.ts';
 import { planRemoval } from './remove.ts';
@@ -40,6 +41,7 @@ export type GraphOperation =
   | SwimlaneOperation
   | Reconnection
   | ArrowKindChange
+  | NodeShapeChange
   | { readonly kind: 'setJourneyScore'; readonly nodeId: string; readonly score: number }
   | { readonly kind: 'setJourneyActors'; readonly nodeId: string; readonly actors: string }
   | FrameOperation
@@ -308,6 +310,15 @@ export const isFlowchart = (graph: FlowGraph): boolean =>
  * 安全に書き換えられないときは、推測せずに理由を返す。
  */
 export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): EditPlan {
+  if (op.kind === 'setNodeShape')
+    return isFlowchart(graph)
+      ? planNodeShape(source, graph, op)
+      : refuse(
+          text(
+            'Only nodes in flowcharts and swimlane diagrams can be changed here',
+            'この欄で形を変えられるのは、フローチャートとスイムレーン図のノードだけです',
+          ),
+        );
   if (op.kind === 'setArrowKind')
     return isFlowchart(graph)
       ? planArrowKind(source, graph, op)

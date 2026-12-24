@@ -54,6 +54,18 @@ requirements:
         text:
           en: The annotation (<<interface>>) and type parameter (A~T~) of a class, and the multiplicities at both ends of a line, can be added, changed and removed from the diagram
           ja: クラスの種類（<<interface>>）と型引数（A~T~）、線の両端の多重度を、図から付け、変え、外せる
+      - id: SPEC-CLASS-012
+        text:
+          en: Selected classes can be put in a new namespace, moved into an existing namespace or out of it, and a class can be added inside a namespace. Lines, notes and members stay
+          ja: 選んだクラスを新しい namespace で囲め、今ある namespace へ入れ、外へ出せる。namespace の中にクラスを足せる。線・メモ・属性と操作は残る
+      - id: SPEC-CLASS-013
+        text:
+          en: The label of a namespace can be changed, and the frame can be removed while keeping the classes, lines and notes
+          ja: namespace の表示名を変えられ、クラス・線・メモを残して枠だけを外せる
+      - id: SPEC-CLASS-014
+        text:
+          en: Removing a namespace is refused with a reason if a namespace inside it would get a name already in use, or if a class in it is also written in another namespace
+          ja: 中の namespace がほかと同じ名前になるときと、中のクラスがほかの namespace にも書いてあるときは、枠を外さずに理由を出す
   - id: REQ-CLASS-02
     text:
       en: Operating a class diagram never breaks the code either

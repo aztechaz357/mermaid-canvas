@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 157 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 410 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 244 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 425 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 249 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -77,6 +77,9 @@
 | IT-CLHIDE | **クラス図の、まだ出せないもの**<br>・丸で書くインターフェースを知らせる | [SPEC-CLASS-007](traceability-matrix.ja.md#spec-class-007) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CLLAYOUT | **クラス図の配置**<br>・先の形と多重度の場所を空け、多重度を端の近くに置く<br>・namespace の枠は、中のクラスを囲む | [SPEC-CLASS-002](traceability-matrix.ja.md#spec-class-002) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
 | IT-CLMEMBER | **属性と操作を、図から足し、変え、消す**<br>・属性と操作に、書いた行と ID がある<br>・… のクラスに属性を足す<br>・書いてある場所で、属性と操作を変える<br>・書いてある場所から、属性と操作を消す<br>・クラスと一緒に選んだ属性も、クラスごと消す<br>・同じ種類の中で、並び順を変える | [SPEC-CLASS-009](traceability-matrix.ja.md#spec-class-009) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
+| IT-CLNS | **クラスを namespace に入れ、出す**<br>・続けて宣言したクラスは、その場で囲む<br>・離れたクラスと、宣言のないクラスは、最後に足した namespace に名前を書く<br>・同じ namespace の中のクラスは、その中で囲む<br>・今ある namespace に、宣言ごと移す<br>・中が空になる namespace は、コメントを残して外す<br>・namespace の中に、クラスを足す<br>・() で書いたインターフェースは囲めない | [SPEC-CLASS-012](traceability-matrix.ja.md#spec-class-012) | [class-namespace.test.ts](../../src/adapters/class-namespace.test.ts) |
+| IT-CLNSFRAME | **namespace の表示名を変え、枠だけを外す**<br>・表示名だけを変え、名前は残す<br>・枠を外しても、クラス・線・メモ・コメントが残る<br>・囲んで外すと、もとに戻る<br>・入れ子と、点でつないだ名前では、外す枠の名前だけを除く | [SPEC-CLASS-013](traceability-matrix.ja.md#spec-class-013) | [class-namespace.test.ts](../../src/adapters/class-namespace.test.ts) |
+| IT-CLNSNAME | **名前がぶつかる変更は、枠を外さない**<br>・中の namespace がほかと同じ名前になるときは断る<br>・クラスがほかの namespace にも書いてあれば断る<br>・クラスと同じ名前の namespace は、クラスと別に扱う<br>・でたらめな本文でも、囲む・移す・外すで、ほかの所は変わらない | [SPEC-CLASS-014](traceability-matrix.ja.md#spec-class-014) | [class-namespace.test.ts](../../src/adapters/class-namespace.test.ts) |
 | IT-CLREAD | **クラス図を読む**<br>・名前・種類・属性・操作を読む<br>・… の線と、両端の形を読む<br>・多重度と、線の文字を読む<br>・namespace を、同じ名前のクラスと区別して枠にする | [SPEC-CLASS-001](traceability-matrix.ja.md#spec-class-001)<br>[SPEC-CLASS-002](traceability-matrix.ja.md#spec-class-002) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CLREFUSE | **クラス図で、できないこと**<br>・… は、理由を返す<br>・操作したところ以外も変わった図は、見分ける<br>・属性の行に書くと、ほかの意味になる文字は、断る<br>・誤りのある本文を、誤りと判断する | [SPEC-CLASS-006](traceability-matrix.ja.md#spec-class-006) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CLREMOVE | **クラス図から消す**<br>・クラスを消すと、線・属性・種類・メモ・色の指定も消し、つながっていたクラスは残す<br>・線を消しても、両端のクラスは残す<br>・中のクラスがなくなった namespace は、一緒に消す<br>・丸で書いたインターフェースを消しても、相手のクラスは残す | [SPEC-CLASS-005](traceability-matrix.ja.md#spec-class-005) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
@@ -202,6 +205,9 @@
 | ST-CLASS-10 | 種類・型引数・多重度を、図から付け、変え、外す | [SPEC-CLASS-011](traceability-matrix.ja.md#spec-class-011) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
 | ST-CLASS-11 | «» の行をダブルクリックすると種類を、名前の行なら名前を書き換える | [SPEC-CLASS-011](traceability-matrix.ja.md#spec-class-011) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
 | ST-CLASS-12 | 空白を含む本体の中の種類も、ダブルクリックで書き換えられる | [SPEC-CLASS-011](traceability-matrix.ja.md#spec-class-011) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
+| ST-CLASS-13 | クラスを namespace で囲み、中に足し、名前を変え、枠だけを外す | [SPEC-CLASS-012](traceability-matrix.ja.md#spec-class-012)<br>[SPEC-CLASS-013](traceability-matrix.ja.md#spec-class-013) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
+| ST-CLASS-14 | クラスを今ある namespace へ移し、外へ出す。名前がぶつかるときは外さない | [SPEC-CLASS-012](traceability-matrix.ja.md#spec-class-012)<br>[SPEC-CLASS-014](traceability-matrix.ja.md#spec-class-014) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
+| ST-CLASS-15 | 囲んだ namespace が、SVG と PNG に出る | [SPEC-CLASS-008](traceability-matrix.ja.md#spec-class-008)<br>[SPEC-CLASS-012](traceability-matrix.ja.md#spec-class-012) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
 | ST-CONNECT-01 | ノードの端から引いて、別のノードの上で離すとつながる | [SPEC-EDIT-007](traceability-matrix.ja.md#spec-edit-007) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | ST-CONNECT-02 | LR では、右端から引く | [SPEC-EDIT-007](traceability-matrix.ja.md#spec-edit-007) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | ST-CONNECT-03 | 何もない場所や自分の上で離すと、何も起きない | [SPEC-EDIT-008](traceability-matrix.ja.md#spec-edit-008) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
@@ -353,6 +359,7 @@
 | ST-SWIMLANE-03 | 選択欄とドラッグで、ノードを別のレーンへ移す | [SPEC-SWIMLANE-005](traceability-matrix.ja.md#spec-swimlane-005) | [swimlane.spec.ts](../../tests/e2e/swimlane.spec.ts) |
 | ST-SWIMLANE-04 | 2 つのレーンに書いたノードを知らせ、レーンを外しても中身を残す | [SPEC-SWIMLANE-003](traceability-matrix.ja.md#spec-swimlane-003)<br>[SPEC-SWIMLANE-006](traceability-matrix.ja.md#spec-swimlane-006) | [swimlane.spec.ts](../../tests/e2e/swimlane.spec.ts) |
 | ST-SWIMLANE-05 | SVG と PNG に書き出し、Mermaid で確認する | [SPEC-SWIMLANE-008](traceability-matrix.ja.md#spec-swimlane-008) | [swimlane.spec.ts](../../tests/e2e/swimlane.spec.ts) |
+| ST-SWIMLANE-06 | レーンの中の枠にあるノードも、入っているレーンが選択欄に出る | [SPEC-SWIMLANE-004](traceability-matrix.ja.md#spec-swimlane-004) | [swimlane.spec.ts](../../tests/e2e/swimlane.spec.ts) |
 | ST-TIMELINE-01 | 題と区分を表示し、縦向きでは時期を上下、出来事を左右に動かす | [SPEC-TIMELINE-001](traceability-matrix.ja.md#spec-timeline-001)<br>[SPEC-TIMELINE-002](traceability-matrix.ja.md#spec-timeline-002)<br>[SPEC-TIMELINE-005](traceability-matrix.ja.md#spec-timeline-005) | [timeline.spec.ts](../../tests/e2e/timeline.spec.ts) |
 | ST-TIMELINE-02 | 時期と出来事を足し、編集・移動・削除して元に戻す | [SPEC-TIMELINE-003](traceability-matrix.ja.md#spec-timeline-003)<br>[SPEC-TIMELINE-004](traceability-matrix.ja.md#spec-timeline-004)<br>[SPEC-TIMELINE-005](traceability-matrix.ja.md#spec-timeline-005)<br>[SPEC-TIMELINE-006](traceability-matrix.ja.md#spec-timeline-006) | [timeline.spec.ts](../../tests/e2e/timeline.spec.ts) |
 | ST-TIMELINE-03 | 曖昧な出来事を知らせ、削除を断って本文を保つ | [SPEC-TIMELINE-006](traceability-matrix.ja.md#spec-timeline-006)<br>[SPEC-TIMELINE-007](traceability-matrix.ja.md#spec-timeline-007) | [timeline.spec.ts](../../tests/e2e/timeline.spec.ts) |
@@ -423,6 +430,7 @@
 | ST-VSCODE-44 | 記号と改行のあるノードをひし形にし、コメントと改行を保って保存する | [SPEC-EDIT-020](traceability-matrix.ja.md#spec-edit-020)<br>[SPEC-EDIT-021](traceability-matrix.ja.md#spec-edit-021) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-45 | メッセージの矢印を変え、活性・コメント・改行を保って保存する | [SPEC-SEQ-016](traceability-matrix.ja.md#spec-seq-016) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-46 | 宣言のない参加者を box で囲んで題を付け、コメントと改行を保って保存する | [SPEC-SEQ-018](traceability-matrix.ja.md#spec-seq-018)<br>[SPEC-SEQ-019](traceability-matrix.ja.md#spec-seq-019) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-47 | クラスを namespace で囲み、移し、コメントと改行を保って保存する | [SPEC-CLASS-012](traceability-matrix.ja.md#spec-class-012)<br>[SPEC-CLASS-013](traceability-matrix.ja.md#spec-class-013) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

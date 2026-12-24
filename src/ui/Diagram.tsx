@@ -118,6 +118,7 @@ import { Choice } from './Choice.tsx';
 import { isCovered, isTyping } from './diagram-keys.ts';
 import { EdgeEnds, type EdgeSide } from './EdgeEnds.tsx';
 import { FindBar } from './FindBar.tsx';
+import { FrameChoice } from './FrameChoice.tsx';
 import {
   type ChartNode,
   ChartView,
@@ -1077,6 +1078,7 @@ type Props = {
   readonly onBlock: (op: BlockOperation) => void;
   readonly onUsecase: (op: UsecaseOperation) => void;
   /** ノードを別のレーンへ移す。`lane` が `null` なら、レーンの外へ出す */
+  readonly onPlaceInNamespace: (nodeIds: readonly string[], namespace: string | null) => void;
   readonly onPlaceInLane: (nodeIds: readonly string[], lane: string | null) => void;
   /** 動かした後のレーンの ID を返す。動かせなければ `null` */
   readonly onMoveLane: (frameId: string, by: -1 | 1) => string | null;
@@ -1187,6 +1189,7 @@ function Canvas({
   onGroup,
   onBlock,
   onUsecase,
+  onPlaceInNamespace,
   onPlaceInLane,
   onMoveLane,
   onConnect,
@@ -1519,7 +1522,6 @@ function Canvas({
   /** 枠で囲めるノード。ほかのものも選んでいれば空 */
   const groupable =
     !graph.sequence &&
-    !graph.classes &&
     !graph.er &&
     !graph.mindmap &&
     !graph.timeline &&
@@ -1529,7 +1531,12 @@ function Canvas({
     !graph.gantt &&
     // ユースケース図の境界は 1 段だけ
     !(graph.usecase && selection.some((t) => graph.frames.some((f) => f.nodeIds.includes(t.id)))) &&
-    selection.every((t) => t.kind === 'node')
+    selection.every((t) => t.kind === 'node') &&
+    // () で書いたインターフェースは、namespace に入れられない
+    !(
+      graph.classes &&
+      selection.some((t) => graph.nodes.some((n) => n.id === t.id && n.shape !== 'class'))
+    )
       ? selection.map((t) => t.id)
       : [];
   /** 足した枠を選び、題を書けるようにする */
@@ -1860,6 +1867,16 @@ function Canvas({
             />
           )}
           {graph.usecase && <UsecaseTools graph={graph} selection={selection} run={onUsecase} />}
+          {graph.classes && groupable.length > 0 && (
+            <FrameChoice
+              name={text('Namespace', '名前空間')}
+              none={text('None', 'なし')}
+              graph={graph}
+              frames={graph.frames}
+              selection={selection}
+              onPlace={onPlaceInNamespace}
+            />
+          )}
           {grid && (
             <>
               <button

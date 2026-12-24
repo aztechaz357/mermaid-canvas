@@ -235,3 +235,100 @@ test('ST-CLASS-12 空白を含む本体の中の種類も、ダブルクリッ�
   await expect(page.getByRole('status')).toHaveText('');
   expect(await source(page)).toContain('<<struct / 02_app>>');
 });
+
+const field = (page: Page) => page.getByRole('textbox', { name: 'ラベル', exact: true });
+const space = (page: Page) => page.getByRole('combobox', { name: '名前空間', exact: true });
+
+// @verifies SPEC-CLASS-012 SPEC-CLASS-013
+test('ST-CLASS-13 クラスを namespace で囲み、中に足し、名前を変え、枠だけを外す', async ({
+  page,
+}) => {
+  const code =
+    'classDiagram\n  class A {\n    +x int\n  }\n  %% メモ\n  class B\n  A --> B : 使う\n  B --> C';
+  await write(page, code);
+  // 真ん中は属性の行なので、名前の所を押す
+  await node(page, 'A').click({ position: { x: 5, y: 8 } });
+  await node(page, 'B').click({ modifiers: ['Shift'] });
+  await button(page, '枠で囲む').click();
+  await field(page).fill('社内');
+  await field(page).press('Enter');
+  const id = /namespace (\w+)\["社内"\]/;
+  await expect.poll(() => source(page)).toMatch(id);
+  const name = id.exec(await source(page))?.[1];
+  const wrapped = code.replace(
+    / {2}class A[\s\S]*class B\n/,
+    `  namespace ${name}["社内"] {\n    class A {\n      +x int\n    }\n    %% メモ\n    class B\n  }\n`,
+  );
+  expect(await source(page)).toBe(wrapped);
+  const frame = page.locator('.react-flow__node-frame');
+  await expect(frame).toHaveCount(1);
+  const outer = await frame.boundingBox();
+  const inner = await node(page, 'A').boundingBox();
+  expect(inner?.x).toBeGreaterThan(outer?.x ?? 0);
+  expect(inner?.y).toBeGreaterThan(outer?.y ?? 0);
+
+  // 枠を選んで足すと、中に入る
+  await page.locator('.react-flow__node-caption').click();
+  await button(page, 'クラスを足す').click();
+  await field(page).press('Escape');
+  await expect(node(page, 'C')).toBeVisible();
+  await expect.poll(() => source(page)).toMatch(/class B\n {4}class \w+\[".*"\]\n {2}\}/);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => source(page)).toBe(wrapped);
+
+  await page.locator('.react-flow__node-caption').dblclick();
+  await field(page).fill('社外');
+  await field(page).press('Enter');
+  await expect.poll(() => source(page)).toBe(wrapped.replace('社内', '社外'));
+  await page.locator('.react-flow__node-caption').click();
+  await button(page, '枠だけ外す').click();
+  await expect.poll(() => source(page)).toBe(code);
+  await expect(edges(page)).toHaveCount(2);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => source(page)).toBe(wrapped.replace('社内', '社外'));
+  await page.keyboard.press('ControlOrMeta+y');
+  await expect.poll(() => source(page)).toBe(code);
+});
+
+// @verifies SPEC-CLASS-012 SPEC-CLASS-014
+test('ST-CLASS-14 クラスを今ある namespace へ移し、外へ出す。名前がぶつかるときは外さない', async ({
+  page,
+}) => {
+  const code =
+    'classDiagram\n  namespace P {\n    class A\n    class B\n    namespace Q {\n      class D\n    }\n  }\n  namespace Q {\n    class C\n  }\n  A --> C';
+  await write(page, code);
+  await node(page, 'A').click();
+  await expect(space(page).locator('option')).toHaveText(['なし', 'P', 'P / Q', 'Q']);
+  await space(page).selectOption({ label: 'Q' });
+  const moved = code.replace('    class A\n', '').replace('class C\n', 'class C\n    class A\n');
+  await expect.poll(() => source(page)).toBe(moved);
+  await expect(space(page).locator('option:checked')).toHaveText('Q');
+  await space(page).selectOption({ label: 'なし' });
+  await expect
+    .poll(() => source(page))
+    .toBe(code.replace('    class A\n', '').replace('  A --> C', '  class A\n  A --> C'));
+  const before = await source(page);
+  await page.locator('.react-flow__node-caption').first().click();
+  await button(page, '枠だけ外す').click();
+  await expect(page.getByRole('status')).toContainText('Q という namespace が、ほかにもあります');
+  expect(await source(page)).toBe(before);
+});
+
+// @verifies SPEC-CLASS-008 SPEC-CLASS-012
+test('ST-CLASS-15 囲んだ namespace が、SVG と PNG に出る', async ({ page }) => {
+  await write(page, 'classDiagram\n  class A\n  A --> B');
+  await node(page, 'A').click();
+  await button(page, '枠で囲む').click();
+  await field(page).fill('社内');
+  await field(page).press('Enter');
+  await expect(page.locator('.react-flow__node-frame')).toHaveCount(1);
+  const save = async (name: string) => {
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      button(page, `${name} で書き出す`).click(),
+    ]);
+    return readFile(await download.path());
+  };
+  expect((await save('SVG')).toString('utf8')).toContain('社内');
+  expect((await save('PNG')).subarray(1, 4).toString()).toBe('PNG');
+});

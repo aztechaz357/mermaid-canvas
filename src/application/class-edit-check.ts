@@ -1,6 +1,7 @@
 import { normalizeMember } from '../domain/class-member.ts';
 import type { ClassMember, FlowGraph } from '../domain/graph.ts';
 import { normalizeLabel } from '../domain/label.ts';
+import { idWithout, namespaceId } from '../domain/namespace-edit.ts';
 import type { GraphOperation } from '../domain/plan-edit.ts';
 
 type Line = { readonly id: string; readonly written: string };
@@ -10,6 +11,8 @@ type Facts = {
     readonly id: string;
     label: string;
     readonly trait: string;
+    /** 直接入っている namespace */
+    parent: string | null;
     /** 種類。図に出るのは、はじめの 1 つ */
     annotations: readonly string[];
     type: string;
@@ -26,15 +29,19 @@ type Facts = {
     /** 両端の形・点線・多重度 */
     relation: readonly unknown[];
   }[];
+  frames: { id: string; title: string; parent: string | null }[];
 };
 
 const linesOf = (members: readonly ClassMember[] = []): Line[] =>
   members.map(({ id, written }) => ({ id, written }));
 
-function factsOf({ nodes, edges, classes }: FlowGraph): Facts {
+function factsOf({ nodes, edges, classes, frames }: FlowGraph): Facts {
+  const parents = new Map(frames.flatMap((f) => f.nodeIds.map((id) => [id, f.id] as const)));
   return {
+    frames: frames.map(({ id, title, parent }) => ({ id, title, parent })),
     nodes: nodes.map(({ id, label, classBox }) => ({
       ...{ id, label, trait: classes?.traits[id] ?? '' },
+      parent: parents.get(id) ?? null,
       ...{ annotations: classes?.annotationNames[id] ?? [], type: classBox?.type ?? '' },
       members: [linesOf(classBox?.attributes), linesOf(classBox?.methods)],
     })),
@@ -58,10 +65,32 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
         id: op.nodeId,
         label: normalizeLabel(op.label),
         trait,
+        parent: op.parent ?? null,
         annotations: [],
         type: '',
         members: [[], []],
       });
+      break;
+    }
+    case 'placeInNamespace':
+      for (const n of facts.nodes) if (op.nodeIds.includes(n.id)) n.parent = op.namespace;
+      break;
+    case 'wrapNodes': {
+      const parent = facts.nodes.find((n) => n.id === op.nodeIds[0])?.parent ?? null;
+      const id = parent === null ? namespaceId(op.frameId) : `${parent}.${op.frameId}`;
+      facts.frames.push({ id, title: normalizeLabel(op.title), parent });
+      for (const n of facts.nodes) if (op.nodeIds.includes(n.id)) n.parent = id;
+      break;
+    }
+    case 'relabelFrame':
+      for (const f of facts.frames) if (f.id === op.frameId) f.title = normalizeLabel(op.label);
+      break;
+    case 'removeFrame': {
+      const move = (id: string | null) => id && idWithout(id, op.frameId);
+      facts.frames = facts.frames.flatMap((f) =>
+        f.id === op.frameId ? [] : [{ ...f, id: move(f.id) ?? '', parent: move(f.parent) }],
+      );
+      for (const n of facts.nodes) n.parent = move(n.parent);
       break;
     }
     case 'setAnnotation': {
@@ -161,6 +190,7 @@ const comparable = ({ nodes, edges }: Facts) =>
           plainId(n.id),
           n.label,
           n.trait,
+          n.parent,
           n.annotations,
           n.type,
           writtenOf(n.members),
@@ -170,7 +200,8 @@ const comparable = ({ nodes, edges }: Facts) =>
     edges.map((e) => JSON.stringify([plainId(e.from), plainId(e.to), e.label, e.relation])).sort(),
   ]);
 
-const framesOf = ({ frames }: FlowGraph) => frames.map((f) => JSON.stringify([f.id, f.title]));
+const framesOf = ({ frames }: Facts) =>
+  frames.map((f) => JSON.stringify([f.id, f.title, f.parent]));
 
 // @trace SPEC-CLASS-006 SPEC-CLASS-009 SPEC-CLASS-010 SPEC-CLASS-011
 /** 書き換えた本文の図が、操作で決まるとおりになったか。属性・種類・色・メモが変わっていないことも見る。 */
@@ -179,13 +210,12 @@ export function isExpectedClassEdit(
   after: FlowGraph,
   op: GraphOperation,
 ): boolean {
-  const [had, has] = [framesOf(before), framesOf(after)];
-  // 空になった namespace は消える。クラスの入った namespace が消えれば、クラスの性質も変わる
-  const isSameFrames =
-    has.every((f) => had.includes(f)) && (op.kind === 'remove' || has.length === had.length);
-  if (!isSameFrames) return false;
   const expected = expectedAfter(before, op);
   const actual = factsOf(after);
+  const [had, has] = [framesOf(expected), framesOf(actual)];
+  // 空になった namespace は消える。クラスの入った namespace が消えれば、クラスの入る所も変わる
+  const canVanish = op.kind === 'remove' || op.kind === 'placeInNamespace';
+  if (!has.every((f) => had.includes(f)) || (!canVanish && has.length !== had.length)) return false;
   for (const n of expected.nodes) {
     if (n.added === undefined) continue;
     const found = actual.nodes.find((a) => a.id === n.id);

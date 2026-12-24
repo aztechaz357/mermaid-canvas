@@ -279,9 +279,15 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
         ? text('New boundary', '新しい境界')
         : isLane
           ? text('New lane', '新しいレーン')
-          : text('New group', '新しい枠'),
+          : graph.classes
+            ? text('New namespace', '新しい名前空間')
+            : text('New group', '新しい枠'),
     );
-    return run({ kind: 'wrapNodes', nodeIds, frameId, title }) ? frameId : null;
+    if (!run({ kind: 'wrapNodes', nodeIds, frameId, title })) return null;
+    if (!graph.classes) return frameId;
+    // namespace の ID は、入っている枠の名前も含む
+    const { frames } = parser.parse(document.getSource()).graph;
+    return frames.find((f) => f.nodeIds.includes(nodeIds[0] ?? ''))?.id ?? null;
   };
   const onAdd = (shape: AddableShape, parent?: string): string | null => {
     const nodeId = newNodeId(document.getSource());
@@ -487,6 +493,9 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onAddNote,
       onBlock: run,
       onUsecase: run,
+      onPlaceInNamespace: (nodeIds: readonly string[], namespace: string | null) => {
+        run({ kind: 'placeInNamespace', nodeIds, namespace });
+      },
       onPlaceInLane: (nodeIds: readonly string[], lane: string | null) => {
         run({ kind: 'placeInLane', nodeIds, lane });
       },

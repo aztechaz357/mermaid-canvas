@@ -1,11 +1,9 @@
 import type { FlowGraph } from '../domain/graph.ts';
 import { laneOf, lanesOf } from '../domain/swimlane-edit.ts';
 import { text } from '../domain/text.ts';
+import { FrameChoice } from './FrameChoice.tsx';
 import type { LabelTarget } from './label-editing.ts';
 import { useSay } from './language.ts';
-
-/** 選んだものが別々のレーンに入っているときの値。ID には使えない文字にする */
-const MIXED = '*';
 
 // @trace SPEC-SWIMLANE-003 SPEC-SWIMLANE-004 SPEC-SWIMLANE-005
 /** レーンを足し、並べ替え、選んだノードの入るレーンを選ぶ。 */
@@ -47,29 +45,15 @@ export function SwimlaneTools({
         </button>
       </>
     );
-  if (lanes.length === 0 || selection.some((t) => t.kind !== 'node')) return null;
-  const nodeIds = selection.map((t) => t.id);
-  const places = new Set(nodeIds.map((id) => laneOf(graph, id) ?? ''));
-  const [place = ''] = places;
   return (
-    <label className="choice">
-      {say(text('Lane', 'レーン'))}
-      <select
-        value={places.size > 1 ? MIXED : place}
-        onChange={({ target }) => onPlace(nodeIds, target.value || null)}
-      >
-        {places.size > 1 && (
-          <option value={MIXED} disabled>
-            {say(text('(several)', '（別々）'))}
-          </option>
-        )}
-        <option value="">{say(text('None', 'なし'))}</option>
-        {lanes.map((f) => (
-          <option key={f.id} value={f.id}>
-            {f.title.replaceAll('\n', ' ') || f.id}
-          </option>
-        ))}
-      </select>
-    </label>
+    <FrameChoice
+      name={text('Lane', 'レーン')}
+      none={text('None', 'なし')}
+      graph={graph}
+      frames={lanes}
+      selection={selection}
+      placeOf={(id) => laneOf(graph, id)}
+      onPlace={onPlace}
+    />
   );
 }

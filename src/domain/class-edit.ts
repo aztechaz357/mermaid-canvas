@@ -11,7 +11,9 @@ import type {
   FlowGraph,
   Relation,
 } from './graph.ts';
+import { insertInside } from './group-edit.ts';
 import { encodeLabel, encodeRelationLabel, normalizeLabel } from './label.ts';
+import { planNamespaceEdit } from './namespace-edit.ts';
 import { EMPTY_NOTE, hasNotes, MISSING_NOTE, planNoteLabel } from './note-edit.ts';
 import type { EditPlan, GraphOperation } from './plan-edit.ts';
 import { rewriteTargets } from './remove.ts';
@@ -493,7 +495,7 @@ function remove(
 function addClass(
   source: string,
   graph: FlowGraph,
-  { nodeId, label: written, shape }: Extract<GraphOperation, { kind: 'addNode' }>,
+  { nodeId, label: written, shape, parent }: Extract<GraphOperation, { kind: 'addNode' }>,
 ): EditPlan {
   if (shape !== 'class')
     return refuse(
@@ -503,7 +505,12 @@ function addClass(
   if (label === '') return refuse(EMPTY_LABEL);
   if (graph.nodes.some((n) => n.id === nodeId))
     return refuse(text(`The ID ${nodeId} is already used`, `ID ${nodeId} は、もう使われています`));
-  return append(source, graph, `class ${nodeId}[${encodeLabel(label, true)}]`);
+  const line = `class ${nodeId}[${encodeLabel(label, true)}]`;
+  if (parent === undefined) return append(source, graph, line);
+  const place = graph.frames.find((f) => f.id === parent)?.place;
+  return place
+    ? accept(insertInside(source, place, [line]))
+    : refuse(text('The namespace is not in the code', 'namespace が本文にありません'));
 }
 
 // @trace SPEC-CLASS-003 SPEC-CLASS-004 SPEC-CLASS-005 SPEC-CLASS-006 SPEC-CLASS-009 SPEC-CLASS-010
@@ -566,10 +573,12 @@ export function planClassEdit(
     case 'resetPositions':
       return accept();
     case 'wrapNodes':
-    case 'wrapMessages':
-    case 'splitFrame':
     case 'removeFrame':
     case 'relabelFrame':
+    case 'placeInNamespace':
+      return planNamespaceEdit(source, graph, details, op);
+    case 'wrapMessages':
+    case 'splitFrame':
     case 'addTask':
     case 'moveTask':
     case 'shiftTask':

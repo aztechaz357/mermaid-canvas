@@ -384,6 +384,45 @@ main .react-flow {
   opacity: 1;
 }
 
+/* 選んだ矢印の端。枠の中の矢印（z-index 1000）より前に出す */
+.edge-end {
+  position: absolute;
+  box-sizing: content-box;
+  padding: 0;
+  z-index: 1002;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--selected);
+  border-radius: 50%;
+  background: #fff;
+  cursor: grab;
+  pointer-events: all;
+  touch-action: none;
+}
+
+.edge-end:hover,
+.edge-end:active {
+  background: var(--selected);
+}
+
+.edge-end:active {
+  cursor: grabbing;
+}
+
+.reconnecting {
+  position: absolute;
+  z-index: 1001;
+  overflow: visible;
+  fill: none;
+  stroke: var(--selected);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.reconnecting path {
+  stroke-dasharray: 6 4;
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;

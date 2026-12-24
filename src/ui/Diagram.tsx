@@ -88,13 +88,14 @@ import {
   type Relation,
   START_ID,
 } from '../domain/graph.ts';
-import type { AddableShape } from '../domain/plan-edit.ts';
+import { type AddableShape, isFlowchart } from '../domain/plan-edit.ts';
 import { dividerAt, type WrapWord } from '../domain/sequence-frame.ts';
 import { laneOf } from '../domain/swimlane-edit.ts';
 import { type Text, text } from '../domain/text.ts';
 import type { TimelineOperation } from '../domain/timeline-edit.ts';
 import type { UsecaseOperation } from '../domain/usecase-edit.ts';
 import { isCovered, isTyping } from './diagram-keys.ts';
+import { EdgeEnds, type EdgeSide } from './EdgeEnds.tsx';
 import { FindBar } from './FindBar.tsx';
 import {
   type ChartNode,
@@ -168,6 +169,7 @@ type RoutedEdge = Edge<
     path: string;
     label: string;
     anchor: Point;
+    points: readonly Point[];
     caption: string;
     labelSize: Size | undefined;
     hasBorder: boolean;
@@ -979,6 +981,7 @@ function toFlow(
           labelSize: sizes.edgeLabels.get(e.id),
           hasBorder: !graph.sequence,
           anchor: route.labelCenter ?? middleOf(route.points),
+          points: route.points,
         },
         ...(head ? { markerEnd: ARROW_ID } : {}),
         ...(dash ? { style: { strokeDasharray: '4 4' } } : {}),
@@ -1032,6 +1035,8 @@ type Props = {
   /** 動かした後のレーンの ID を返す。動かせなければ `null` */
   readonly onMoveLane: (frameId: string, by: -1 | 1) => string | null;
   readonly onConnect: (from: string, to: string) => void;
+  /** 付け替えた後の矢印の ID を返す。付け替えられなければ `null` */
+  readonly onReconnect: (edgeId: string, side: EdgeSide, nodeId: string) => string | null;
   readonly onMove: (nodeId: string, to: Point) => void;
   readonly onResetPositions: () => void;
   /** 動かした後のメッセージの ID を返す。動かせなければ `null` */
@@ -1129,6 +1134,7 @@ function Canvas({
   onPlaceInLane,
   onMoveLane,
   onConnect,
+  onReconnect,
   onMove,
   onResetPositions,
   onMoveMessage,
@@ -1552,6 +1558,22 @@ function Canvas({
     });
   };
 
+  /** フローチャートで、1 本だけ選んでいる矢印。 */
+  const onlyArrow =
+    isFlowchart(graph) && only?.kind === 'edge' ? flow.edges.find((e) => e.id === only.id) : null;
+  const nodeBoxAt = (at: Point) =>
+    flow.nodes.flatMap((n) => {
+      if (n.type !== 'shape') return [];
+      const { id, position, width = 0, height = 0 } = n;
+      const { x, y } = position;
+      const isInside = at.x >= x && at.x <= x + width && at.y >= y && at.y <= y + height;
+      return isInside ? [{ id, x, y, width, height }] : [];
+    })[0];
+  const reconnect = (side: EdgeSide, nodeId: string) => {
+    const id = onlyArrow && onReconnect(onlyArrow.id, side, nodeId);
+    if (id) setChosen([{ kind: 'edge', id }]);
+  };
+
   const { gantt, journey } = graph;
   const chart = autoLayout.gantt;
   const taskOf = (id: string) => gantt?.tasks.find((t) => t.id === id);
@@ -1688,6 +1710,15 @@ function Canvas({
         fitView
         fitViewOptions={fitOptions(28, graph)}
       >
+        {onlyArrow?.data && !dragging && !editing.target && (
+          <EdgeEnds
+            key={onlyArrow.id}
+            points={onlyArrow.data.points}
+            boxAt={nodeBoxAt}
+            onDrop={reconnect}
+            onEdit={() => startEditing({ kind: 'edge', id: onlyArrow.id })}
+          />
+        )}
         <Panel ref={toolbar} position="top-left" className="toolbar">
           {graph.c4 &&
             C4_ELEMENTS.map(([macro, name, title]) => (

@@ -62,6 +62,9 @@
 | **SPEC-EDIT-009** | 選んだノードと矢印を、Delete・Backspace・ボタンで消す。Ctrl か Shift を押しながら選ぶと、まとめて消せる | [REQ-EDIT-01-03](requirements-spec.ja.md#edit) | 機能 | ST 5 | ✅ 実装済 |
 | **SPEC-EDIT-010** | ノードを消すと、つながる矢印と、それを指す書式なども消す。矢印を消しても、両端のノードは残す | [REQ-EDIT-01-03](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | **SPEC-EDIT-011** | 文字を入力している間の Delete と Backspace では、図から消さない | [REQ-EDIT-01-03](requirements-spec.ja.md#edit) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-014** | フローチャートとスイムレーン図で矢印を 1 本選ぶと、両端に丸が出る。丸を別のノードへ引いて離すと、その端のつなぎ先が変わり、矢印は選ばれたままになる | [REQ-EDIT-01-04](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-EDIT-015** | 矢印の種類と文字、ほかの矢印、ノードの定義と入っている枠、矢印の順番と linkStyle の対象を保つ | [REQ-EDIT-01-04](requirements-spec.ja.md#edit) | 機能 | IT 3、ST 2 | ✅ 実装済 |
+| **SPEC-EDIT-016** | 何もない所か同じノードの上で離すか、Escape を押すと、何も変えない。安全に付け替えられないときは、理由を出して断る | [REQ-EDIT-01-04](requirements-spec.ja.md#edit) | 機能 | IT 2、ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-012** | 本文に誤りがある間は、図からの編集を断り、理由を出す | [REQ-EDIT-02](requirements-spec.ja.md#edit) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-EDIT-013** | 安全に書き換えられない書き方なら、断って理由を出す | [REQ-EDIT-02](requirements-spec.ja.md#edit) | 機能 | IT 2、ST 3 | ✅ 実装済 |
 

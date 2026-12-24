@@ -59,6 +59,7 @@ Examples alone cannot cover every way of writing the code. fast-check generates 
 | Adding and connecting | The original diagram is unchanged and only the added part appears | 1000 | IT-APPEND |
 | Moving | Only the position of the moved node changes | 1000 | IT-MOVE |
 | Deleting | Everything except what was deleted stays the same, including colors and frames | 2000 | IT-DELETE |
+| Moving an end of an arrow | Nothing but that end changes, including colors and frames. The check rarely refuses | 2000 | IT-RECONNECTALL |
 | Operating state diagrams | The diagram read back matches the one the operation should produce. Mismatches are rare | 2000 | IT-STANY |
 | Operating sequence diagrams | The diagram read back matches the one the operation should produce. Mismatches happen only when one side of an activation is moved or deleted alone | 2000 | IT-SQANY |
 | Operating frames | The diagram read back matches the one the operation should produce. Mismatches happen only when a frame is removed whose states are also written elsewhere | 2000 | IT-GROUPNO |

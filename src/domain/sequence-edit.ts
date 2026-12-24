@@ -390,6 +390,7 @@ export function planSequenceEdit(
     case 'setJourneyActors':
     case 'placeInLane':
     case 'moveLane':
+    case 'reconnect':
     case 'setUsecaseArrow':
     case 'placeInBoundary':
     case 'addC4':

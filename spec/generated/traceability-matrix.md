@@ -13,9 +13,9 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 
 | Item | Total | Linked |
 |---|---|---|
-| Implemented specifications → tests | 212 | 212 |
-| Implemented specifications → code (constraints excluded) | 205 | 205 |
-| Tests → specifications | 360 | 360 |
+| Implemented specifications → tests | 215 | 215 |
+| Implemented specifications → code (constraints excluded) | 208 | 208 |
+| Tests → specifications | 368 | 368 |
 | Planned specifications | 0 | — |
 
 ## 2. Requirement → specification → code → test
@@ -65,6 +65,9 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-EDIT-01-03](requirements-spec.md#edit) | <a id="spec-edit-009"></a>**SPEC-EDIT-009** Delete, Backspace or the button deletes the selected nodes and arrows. Selecting with Ctrl or Shift held deletes several at once | [Diagram](../../src/ui/Diagram.tsx) | [ST-DELETE-01](../../tests/e2e/delete.spec.ts)<br>[ST-DELETE-02](../../tests/e2e/delete.spec.ts)<br>[ST-DELETE-03](../../tests/e2e/delete.spec.ts)<br>[ST-DELETE-04](../../tests/e2e/delete.spec.ts)<br>[ST-DELETE-05](../../tests/e2e/delete.spec.ts) | ✅ |
 | [REQ-EDIT-01-03](requirements-spec.md#edit) | <a id="spec-edit-010"></a>**SPEC-EDIT-010** Deleting a node also deletes its arrows and the styles that refer to it. Deleting an arrow keeps the nodes at both ends | [planRemoval](../../src/domain/remove.ts) | [IT-DELETE](../../src/adapters/remove.test.ts)<br>[ST-DELETE-01](../../tests/e2e/delete.spec.ts)<br>[ST-DELETE-02](../../tests/e2e/delete.spec.ts)<br>[ST-VSCODE-05](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-EDIT-01-03](requirements-spec.md#edit) | <a id="spec-edit-011"></a>**SPEC-EDIT-011** Delete and Backspace while typing text do not delete anything from the diagram | [isTyping](../../src/ui/diagram-keys.ts) | [ST-DELETE-06](../../tests/e2e/delete.spec.ts) | ✅ |
+| [REQ-EDIT-01-04](requirements-spec.md#edit) | <a id="spec-edit-014"></a>**SPEC-EDIT-014** Selecting one arrow in a flowchart or swimlane diagram shows a dot at each end. Dragging a dot onto another node changes that end of the arrow, and the arrow stays selected | [planReconnect](../../src/domain/reconnect.ts)<br>[EdgeEnds](../../src/ui/EdgeEnds.tsx) | [IT-RECONNECT](../../src/adapters/reconnect.test.ts)<br>[ST-RECONNECT-01](../../tests/e2e/reconnect.spec.ts)<br>[ST-RECONNECT-03](../../tests/e2e/reconnect.spec.ts)<br>[ST-VSCODE-42](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-EDIT-01-04](requirements-spec.md#edit) | <a id="spec-edit-015"></a>**SPEC-EDIT-015** The kind and text of the arrow, the other arrows, the definitions and frames of the nodes, the order of the arrows and what linkStyle refers to are kept | [isExpectedReconnect](../../src/application/reconnect-check.ts)<br>[planReconnect](../../src/domain/reconnect.ts) | [IT-RECONNECT](../../src/adapters/reconnect.test.ts)<br>[IT-RECONNECTALL](../../src/adapters/reconnect.test.ts)<br>[IT-RECONNECTFRAME](../../src/adapters/reconnect.test.ts)<br>[ST-RECONNECT-01](../../tests/e2e/reconnect.spec.ts)<br>[ST-VSCODE-42](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-EDIT-01-04](requirements-spec.md#edit) | <a id="spec-edit-016"></a>**SPEC-EDIT-016** Dropping the dot on empty space or on the same node, or pressing Escape, changes nothing. An end that cannot be moved safely is refused with a reason | [planReconnect](../../src/domain/reconnect.ts)<br>[EdgeEnds](../../src/ui/EdgeEnds.tsx) | [IT-RECONNECTALL](../../src/adapters/reconnect.test.ts)<br>[IT-RECONNECTREFUSE](../../src/adapters/reconnect.test.ts)<br>[ST-RECONNECT-02](../../tests/e2e/reconnect.spec.ts) | ✅ |
 | [REQ-EDIT-02](requirements-spec.md#edit) | <a id="spec-edit-012"></a>**SPEC-EDIT-012** While the code has an error, edits from the diagram are refused and the reason is shown | [useDiagram](../../src/ui/use-diagram.ts) | [ST-ADD-03](../../tests/e2e/add-connect.spec.ts)<br>[ST-MOVE-09](../../tests/e2e/move.spec.ts)<br>[ST-RENAME-06](../../tests/e2e/rename.spec.ts) | ✅ |
 | [REQ-EDIT-02](requirements-spec.md#edit) | <a id="spec-edit-013"></a>**SPEC-EDIT-013** Code written in a way that cannot be rewritten safely is left alone and the reason is shown | [isCleanRemoval](../../src/application/removal-check.ts)<br>[planEdit](../../src/domain/plan-edit.ts)<br>[useDiagram](../../src/ui/use-diagram.ts) | [IT-EDGE](../../src/adapters/relabel-edge.test.ts)<br>[IT-RENAME](../../src/adapters/rename-label.test.ts)<br>[ST-DELETE-07](../../tests/e2e/delete.spec.ts)<br>[ST-EDGE-05](../../tests/e2e/edge-label.spec.ts)<br>[ST-RENAME-07](../../tests/e2e/rename.spec.ts) | ✅ |
 
@@ -389,6 +392,9 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-EDIT-009](#spec-edit-009) |  |  |  | ●1 |  |  |  |  | ○5 |  |
 | [SPEC-EDIT-010](#spec-edit-010) | ●1 |  |  |  |  |  |  | ○1 | ○3 |  |
 | [SPEC-EDIT-011](#spec-edit-011) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-EDIT-014](#spec-edit-014) | ●1 |  |  | ●1 |  |  |  | ○1 | ○3 |  |
+| [SPEC-EDIT-015](#spec-edit-015) | ●1 | ●1 |  |  |  |  |  | ○3 | ○2 |  |
+| [SPEC-EDIT-016](#spec-edit-016) | ●1 |  |  | ●1 |  |  |  | ○2 | ○1 |  |
 | [SPEC-EDIT-012](#spec-edit-012) |  |  |  | ●1 |  |  |  |  | ○3 |  |
 | [SPEC-EDIT-013](#spec-edit-013) | ●1 | ●1 |  | ●1 |  |  |  | ○2 | ○3 |  |
 | [SPEC-MOVE-001](#spec-move-001) | ●1 |  |  | ●1 |  |  |  | ○1 | ○3 |  |
@@ -622,6 +628,7 @@ Look up which specifications a file affects before changing it.
 | [src/application/mindmap-edit-check.ts](../../src/application/mindmap-edit-check.ts) | [SPEC-MIND-006](#spec-mind-006) |
 | [src/application/note-check.ts](../../src/application/note-check.ts) | [SPEC-NOTE-005](#spec-note-005) |
 | [src/application/placement.ts](../../src/application/placement.ts) | [SPEC-MOVE-002](#spec-move-002), [SPEC-MOVE-003](#spec-move-003), [SPEC-VIEW-017](#spec-view-017) |
+| [src/application/reconnect-check.ts](../../src/application/reconnect-check.ts) | [SPEC-EDIT-015](#spec-edit-015) |
 | [src/application/removal-check.ts](../../src/application/removal-check.ts) | [SPEC-EDIT-013](#spec-edit-013) |
 | [src/application/route-path.ts](../../src/application/route-path.ts) | [SPEC-CLASS-002](#spec-class-002), [SPEC-ER-002](#spec-er-002), [SPEC-USECASE-002](#spec-usecase-002), [SPEC-VIEW-008](#spec-view-008) |
 | [src/application/sequence-edit-check.ts](../../src/application/sequence-edit-check.ts) | [SPEC-SEQ-006](#spec-seq-006) |
@@ -647,6 +654,7 @@ Look up which specifications a file affects before changing it.
 | [src/domain/mindmap-edit.ts](../../src/domain/mindmap-edit.ts) | [SPEC-MIND-002](#spec-mind-002), [SPEC-MIND-003](#spec-mind-003), [SPEC-MIND-004](#spec-mind-004), [SPEC-MIND-005](#spec-mind-005), [SPEC-MIND-006](#spec-mind-006) |
 | [src/domain/note-edit.ts](../../src/domain/note-edit.ts) | [SPEC-NOTE-003](#spec-note-003), [SPEC-NOTE-005](#spec-note-005) |
 | [src/domain/plan-edit.ts](../../src/domain/plan-edit.ts) | [SPEC-EDIT-001](#spec-edit-001), [SPEC-EDIT-004](#spec-edit-004), [SPEC-EDIT-005](#spec-edit-005), [SPEC-EDIT-006](#spec-edit-006), [SPEC-EDIT-007](#spec-edit-007), [SPEC-EDIT-013](#spec-edit-013), [SPEC-MOVE-001](#spec-move-001), [SPEC-MOVE-005](#spec-move-005) |
+| [src/domain/reconnect.ts](../../src/domain/reconnect.ts) | [SPEC-EDIT-014](#spec-edit-014), [SPEC-EDIT-015](#spec-edit-015), [SPEC-EDIT-016](#spec-edit-016) |
 | [src/domain/remove.ts](../../src/domain/remove.ts) | [SPEC-EDIT-010](#spec-edit-010), [SPEC-MOVE-006](#spec-move-006) |
 | [src/domain/sequence-edit.ts](../../src/domain/sequence-edit.ts) | [SPEC-SEQ-003](#spec-seq-003), [SPEC-SEQ-004](#spec-seq-004), [SPEC-SEQ-005](#spec-seq-005), [SPEC-SEQ-006](#spec-seq-006), [SPEC-SEQ-011](#spec-seq-011) |
 | [src/domain/sequence-frame.ts](../../src/domain/sequence-frame.ts) | [SPEC-SEQ-006](#spec-seq-006), [SPEC-SEQ-013](#spec-seq-013) |
@@ -658,6 +666,7 @@ Look up which specifications a file affects before changing it.
 | [src/ui/App.tsx](../../src/ui/App.tsx) | [SPEC-FILE-001](#spec-file-001), [SPEC-FILE-004](#spec-file-004), [SPEC-FILE-005](#spec-file-005), [SPEC-FILE-007](#spec-file-007), [SPEC-FILE-008](#spec-file-008), [SPEC-HIST-001](#spec-hist-001), [SPEC-VIEW-001](#spec-view-001) |
 | [src/ui/CodeEditor.tsx](../../src/ui/CodeEditor.tsx) | [SPEC-HIST-001](#spec-hist-001), [SPEC-VIEW-005](#spec-view-005), [SPEC-VIEW-012](#spec-view-012), [SPEC-VIEW-021](#spec-view-021), [SPEC-VIEW-023](#spec-view-023) |
 | [src/ui/Diagram.tsx](../../src/ui/Diagram.tsx) | [SPEC-BLOCK-004](#spec-block-004), [SPEC-BLOCK-005](#spec-block-005), [SPEC-CLASS-001](#spec-class-001), [SPEC-CLASS-002](#spec-class-002), [SPEC-CLASS-003](#spec-class-003), [SPEC-CLASS-004](#spec-class-004), [SPEC-CLASS-009](#spec-class-009), [SPEC-CLASS-010](#spec-class-010), [SPEC-CLASS-011](#spec-class-011), [SPEC-EDIT-001](#spec-edit-001), [SPEC-EDIT-004](#spec-edit-004), [SPEC-EDIT-005](#spec-edit-005), [SPEC-EDIT-007](#spec-edit-007), [SPEC-EDIT-008](#spec-edit-008), [SPEC-EDIT-009](#spec-edit-009), [SPEC-ER-009](#spec-er-009), [SPEC-ER-010](#spec-er-010), [SPEC-GANTT-003](#spec-gantt-003), [SPEC-GANTT-004](#spec-gantt-004), [SPEC-GROUP-001](#spec-group-001), [SPEC-GROUP-002](#spec-group-002), [SPEC-GROUP-003](#spec-group-003), [SPEC-GROUP-004](#spec-group-004), [SPEC-MIND-002](#spec-mind-002), [SPEC-MIND-004](#spec-mind-004), [SPEC-MOVE-001](#spec-move-001), [SPEC-MOVE-003](#spec-move-003), [SPEC-MOVE-004](#spec-move-004), [SPEC-MOVE-005](#spec-move-005), [SPEC-NOTE-001](#spec-note-001), [SPEC-NOTE-002](#spec-note-002), [SPEC-NOTE-003](#spec-note-003), [SPEC-NOTE-004](#spec-note-004), [SPEC-SEQ-002](#spec-seq-002), [SPEC-SEQ-003](#spec-seq-003), [SPEC-SEQ-004](#spec-seq-004), [SPEC-SEQ-010](#spec-seq-010), [SPEC-SEQ-011](#spec-seq-011), [SPEC-SEQ-012](#spec-seq-012), [SPEC-SEQ-013](#spec-seq-013), [SPEC-SEQ-014](#spec-seq-014), [SPEC-STATE-002](#spec-state-002), [SPEC-STATE-003](#spec-state-003), [SPEC-STATE-004](#spec-state-004), [SPEC-SWIMLANE-005](#spec-swimlane-005), [SPEC-VIEW-008](#spec-view-008), [SPEC-VIEW-009](#spec-view-009), [SPEC-VIEW-015](#spec-view-015), [SPEC-VIEW-016](#spec-view-016), [SPEC-VIEW-017](#spec-view-017), [SPEC-VIEW-018](#spec-view-018), [SPEC-VIEW-019](#spec-view-019), [SPEC-VIEW-020](#spec-view-020), [SPEC-VIEW-024](#spec-view-024), [SPEC-VIEW-025](#spec-view-025) |
+| [src/ui/EdgeEnds.tsx](../../src/ui/EdgeEnds.tsx) | [SPEC-EDIT-014](#spec-edit-014), [SPEC-EDIT-016](#spec-edit-016) |
 | [src/ui/EmbeddedApp.tsx](../../src/ui/EmbeddedApp.tsx) | [SPEC-VSC-004](#spec-vsc-004), [SPEC-VSC-005](#spec-vsc-005), [SPEC-VSC-006](#spec-vsc-006), [SPEC-VSC-007](#spec-vsc-007) |
 | [src/ui/FindBar.tsx](../../src/ui/FindBar.tsx) | [SPEC-VIEW-019](#spec-view-019), [SPEC-VIEW-020](#spec-view-020) |
 | [src/ui/GanttViews.tsx](../../src/ui/GanttViews.tsx) | [SPEC-GANTT-001](#spec-gantt-001), [SPEC-GANTT-002](#spec-gantt-002), [SPEC-GANTT-004](#spec-gantt-004) |

@@ -68,6 +68,7 @@ Examples alone cannot cover every way of writing the code. fast-check generates 
 | Operating frames | The diagram read back matches the one the operation should produce. Mismatches happen only when a frame is removed whose states are also written elsewhere | 2000 | IT-GROUPNO |
 | Operating notes | The diagram read back matches the one the operation should produce. Mismatches happen only when a note is deleted that alone puts its state in a frame | 2000 | IT-NOTEPBT |
 | Operating class diagrams (including adding, rewriting, deleting and reordering attributes and methods, and changing annotations, type parameters and multiplicities) | The diagram read back matches the one the operation should produce. Mismatches are rare | 2000 | IT-CLANY |
+| Namespaces in class diagrams | Wrapping, moving, removing and relabeling change nothing else. At most 5% are refused only after reading back, such as when a `style` written before the class would work differently | 2000 | IT-CLNSNAME |
 | Line endings | Without changes, the result is exactly the original | 1000 | UT-EOL |
 | Crossed messages with VS Code | However they overlap, both sides end with the same code and changes go only where intended | 200 | UT-LINK |
 

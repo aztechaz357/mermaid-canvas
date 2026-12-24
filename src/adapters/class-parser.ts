@@ -11,11 +11,13 @@ import type {
   FlowGraph,
   FlowNode,
   Frame,
+  FramePlace,
   LabelPlace,
   NodePosition,
   Note,
   Range,
 } from '../domain/graph.ts';
+import { namespaceId } from '../domain/namespace-edit.ts';
 import { text } from '../domain/text.ts';
 import { copyRange, lockedLabel, lockedNote, toNoteLabel, toPlainLabel } from './mermaid-text.ts';
 
@@ -100,8 +102,7 @@ function linesIn(source: string, statements: readonly Statement[]): Lines {
 const NOWHERE: NodePosition = { value: null, blocks: [], mixed: false };
 const LOOKS = { '': 'normal', '*': 'italic', $: 'underline' } as const;
 
-/** クラスと同じ名前の namespace や、丸で書いたインターフェースと区別できる ID にする。 */
-const namespaceId = (id: string) => `namespace ${id}`;
+/** 丸で書いたインターフェースを、クラスと区別できる ID にする。 */
 const interfaceId = (ast: string) => ast.replace(/^i:/, '()');
 
 /** `List~int~` を `List<int>` にする。組にならない `~` は、そのまま残す。 */
@@ -195,7 +196,11 @@ function readStatements(
     const id = end.type === 'ClassRef' ? end.classId : interfaceId(end.id);
     return { id, range, idRange: range };
   };
-  const read = (statements: readonly Statement[], parent: string | null): ClassStatement[] =>
+  const read = (
+    statements: readonly Statement[],
+    parent: string | null,
+    outer = '',
+  ): ClassStatement[] =>
     statements.flatMap((s): ClassStatement[] => {
       const base = { range: copyRange(s.range), parent };
       switch (s.type) {
@@ -223,8 +228,26 @@ function readStatements(
           return [{ ...base, kind: 'about', target: s.children[0]?.classId ?? null }];
         case 'ClassRef':
           return [{ ...base, kind: 'about', target: s.classId }];
-        case 'Namespace':
-          return [{ ...base, kind: 'namespace', key: s.id }, ...read(s.children, s.id)];
+        case 'Namespace': {
+          const { start, end } = base.range;
+          const [head = '', written = ''] =
+            /^namespace\s+((?:`[^`]*`|[^\s{[`])+)/i.exec(source.slice(start, end)) ?? [];
+          const path = outer + written.replaceAll('`', '');
+          const label = s.label ? copyRange(s.label.range) : null;
+          const nameEnd = start + head.length;
+          const last = s.children.at(-1);
+          return [
+            {
+              ...base,
+              ...{ kind: 'namespace', key: s.id, frameId: namespaceId(path), label },
+              name: { start: nameEnd - written.length, end: nameEnd },
+              header: { start, end: source.indexOf('{', label?.end ?? nameEnd) + 1 },
+              close: { start: end - 1, end },
+              last: last ? copyRange(last.range) : null,
+            },
+            ...read(s.children, s.id, `${path}.`),
+          ];
+        }
         case 'Style':
         case 'CssClass':
         case 'Click': {
@@ -239,6 +262,34 @@ function readStatements(
       }
     });
   return read(ast.children, null);
+}
+
+/** 図から変えられる枠の場所。ほかの名前の一部としてだけ書いた namespace では `null` */
+function toFramePlace(
+  statements: readonly ClassStatement[],
+  frameId: string,
+  written: string,
+): FramePlace | null {
+  const own = statements.flatMap((s) =>
+    s.kind === 'namespace' && s.frameId === frameId ? [s] : [],
+  );
+  const block = own.at(-1);
+  if (!block) return null;
+  // 表示名を何か所にも書くと、最後のものが使われる
+  const labeled = own.findLast((s) => s.label) ?? block;
+  const range = labeled.label ?? { start: labeled.name.end, end: labeled.name.end };
+  return {
+    header: block.header,
+    close: block.close,
+    directions: [],
+    last: block.last,
+    title: (labeled.label && lockedNote(/^`[\s\S]*`$/.test(written), written)) ?? {
+      kind: 'place',
+      range,
+      before: '',
+      after: '',
+    },
+  };
 }
 
 function toLabelPlace(node: ClassNode, statements: readonly ClassStatement[]): LabelPlace {
@@ -293,7 +344,6 @@ function toEdges({ model, ast }: Result): FlowEdge[] {
 /** 書き換えても変わらないはずの、クラスの性質。属性・操作・種類・型引数は、操作によって変わるので別に見る */
 function toTrait(c: Partial<ClassNode>): string {
   return JSON.stringify([
-    c.parent ?? '',
     (c.classes ?? []).filter((name) => name !== 'default'),
     c.styles ?? [],
     [c.link ?? '', c.linkTarget ?? '', c.tooltip ?? ''],
@@ -307,6 +357,11 @@ function toGraph(source: string, result: Result): FlowGraph {
   const mentions = statements.flatMap(mentionsIn);
   const mentionsOf = (id: string) => mentions.filter((m) => m.id === id);
   const lines = linesIn(source, ast.children);
+  const parents = new Map(model.classes.map((c) => [c.id, c.parent]));
+  const placeOf = (frameId: string, written: string) => {
+    const place = toFramePlace(statements, frameId, written);
+    return place ? { place } : {};
+  };
   const frames = outerFirst(
     model.namespaces.map(
       (n): Frame => ({
@@ -314,8 +369,10 @@ function toGraph(source: string, result: Result): FlowGraph {
         kind: 'namespace',
         title: toPlainLabel(n.label),
         parent: n.parent === undefined ? null : namespaceId(n.parent),
-        nodeIds: n.classes,
+        // 何か所にも書いたクラスは、最後の namespace に入る
+        nodeIds: n.classes.filter((id) => parents.get(id) === n.id),
         direction: null,
+        ...placeOf(namespaceId(n.id), n.label),
       }),
     ),
   );

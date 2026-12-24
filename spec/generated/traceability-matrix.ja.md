@@ -13,9 +13,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 226 | 226 |
-| 実装済みの仕様 → 実装（制約を除く） | 219 | 219 |
-| テスト → 仕様 | 395 | 395 |
+| 実装済みの仕様 → テスト | 229 | 229 |
+| 実装済みの仕様 → 実装（制約を除く） | 222 | 222 |
+| テスト → 仕様 | 403 | 403 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -191,10 +191,13 @@
 | [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-003"></a>**SPEC-CLASS-003** 図からクラスを足し、つなぎ、表示名を変えられる | [planClassEdit](../../src/domain/class-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-CLEDIT](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-02](../../tests/e2e/class.spec.ts)<br>[ST-CLASS-07](../../tests/e2e/class.spec.ts) | ✅ |
 | [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-004"></a>**SPEC-CLASS-004** 線の文字・種類・向きを変えられる | [relationOf](../../src/domain/class-edit.ts)<br>[planClassEdit](../../src/domain/class-edit.ts)<br>[encodeRelationLabel](../../src/domain/label.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-CLEDIT](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-03](../../tests/e2e/class.spec.ts) | ✅ |
 | [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-005"></a>**SPEC-CLASS-005** クラスを消すと、つながる線とメモ、空になった namespace も消す。線を消しても、両端のクラスは残す | [planClassEdit](../../src/domain/class-edit.ts) | [IT-CLREMOVE](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-04](../../tests/e2e/class.spec.ts) | ✅ |
-| [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-008"></a>**SPEC-CLASS-008** 画像に書き出せ、本物の Mermaid で描いて確かめられる | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[toSvg](../../src/application/diagram-svg.ts) | [ST-CLASS-06](../../tests/e2e/class.spec.ts)<br>[UT-CLSVG](../../src/application/diagram-svg.test.ts) | ✅ |
+| [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-008"></a>**SPEC-CLASS-008** 画像に書き出せ、本物の Mermaid で描いて確かめられる | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[toSvg](../../src/application/diagram-svg.ts) | [ST-CLASS-06](../../tests/e2e/class.spec.ts)<br>[ST-CLASS-15](../../tests/e2e/class.spec.ts)<br>[UT-CLSVG](../../src/application/diagram-svg.test.ts) | ✅ |
 | [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-009"></a>**SPEC-CLASS-009** 属性と操作を、図から足し、変え、消せる。書いてある場所（class A { … } の中か A : …）で直す | [linesIn](../../src/adapters/class-parser.ts)<br>[isExpectedClassEdit](../../src/application/class-edit-check.ts)<br>[planClassEdit](../../src/domain/class-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-CLMEMBER](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-08](../../tests/e2e/class.spec.ts) | ✅ |
 | [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-010"></a>**SPEC-CLASS-010** 属性と操作の公開範囲（+・-・#・~）、抽象（*）、静的（$）と、同じ種類の中の並び順を変えられる | [isExpectedClassEdit](../../src/application/class-edit-check.ts)<br>[planClassEdit](../../src/domain/class-edit.ts)<br>[memberMarks](../../src/domain/class-member.ts)<br>[withVisibility](../../src/domain/class-member.ts)<br>[withClassifier](../../src/domain/class-member.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [ST-CLASS-09](../../tests/e2e/class.spec.ts)<br>[UT-CLVIS](../../src/domain/class-member.test.ts) | ✅ |
 | [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-011"></a>**SPEC-CLASS-011** クラスの種類（<<interface>>）と型引数（A~T~）、線の両端の多重度を、図から付け、変え、外せる | [annotationsIn](../../src/adapters/class-parser.ts)<br>[isExpectedClassEdit](../../src/application/class-edit-check.ts)<br>[ClassRowsView](../../src/ui/Diagram.tsx) | [IT-CLDECOR](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-10](../../tests/e2e/class.spec.ts)<br>[ST-CLASS-11](../../tests/e2e/class.spec.ts)<br>[ST-CLASS-12](../../tests/e2e/class.spec.ts) | ✅ |
+| [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-012"></a>**SPEC-CLASS-012** 選んだクラスを新しい namespace で囲め、今ある namespace へ入れ、外へ出せる。namespace の中にクラスを足せる。線・メモ・属性と操作は残る | [planNamespaceEdit](../../src/domain/namespace-edit.ts)<br>[FrameChoice](../../src/ui/FrameChoice.tsx) | [IT-CLNS](../../src/adapters/class-namespace.test.ts)<br>[ST-CLASS-13](../../tests/e2e/class.spec.ts)<br>[ST-CLASS-14](../../tests/e2e/class.spec.ts)<br>[ST-CLASS-15](../../tests/e2e/class.spec.ts)<br>[ST-VSCODE-47](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-013"></a>**SPEC-CLASS-013** namespace の表示名を変えられ、クラス・線・メモを残して枠だけを外せる | [planNamespaceEdit](../../src/domain/namespace-edit.ts) | [IT-CLNSFRAME](../../src/adapters/class-namespace.test.ts)<br>[ST-CLASS-13](../../tests/e2e/class.spec.ts)<br>[ST-VSCODE-47](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-CLASS-01](requirements-spec.ja.md#class) | <a id="spec-class-014"></a>**SPEC-CLASS-014** 中の namespace がほかと同じ名前になるときと、中のクラスがほかの namespace にも書いてあるときは、枠を外さずに理由を出す | [planNamespaceEdit](../../src/domain/namespace-edit.ts) | [IT-CLNSNAME](../../src/adapters/class-namespace.test.ts)<br>[ST-CLASS-14](../../tests/e2e/class.spec.ts) | ✅ |
 | [REQ-CLASS-02](requirements-spec.ja.md#class) | <a id="spec-class-006"></a>**SPEC-CLASS-006** 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [isExpectedClassEdit](../../src/application/class-edit-check.ts)<br>[planClassEdit](../../src/domain/class-edit.ts)<br>[useDiagram](../../src/ui/use-diagram.ts) | [IT-CLANY](../../src/adapters/class-diagram.test.ts)<br>[IT-CLREFUSE](../../src/adapters/class-diagram.test.ts)<br>[ST-CLASS-05](../../tests/e2e/class.spec.ts) | ✅ |
 | [REQ-CLASS-02](requirements-spec.ja.md#class) | <a id="spec-class-007"></a>**SPEC-CLASS-007** () で書いたインターフェースなど、まだ表示できないものがあれば知らせる | [unsupportedNotes](../../src/application/diagram-view.ts) | [IT-CLHIDE](../../src/adapters/class-diagram.test.ts) | ✅ |
 
@@ -317,7 +320,7 @@
 | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | <a id="spec-swimlane-001"></a>**SPEC-SWIMLANE-001** swimlane と swimlane-beta のいちばん外側の subgraph を、空のものも含めて、書いた順に帯状のレーンで並べる。中の subgraph は普通の枠にし、レーンの外のノードは題のないレーンにまとめる | [toLane](../../src/adapters/mermaid-layout.ts)<br>[](../../src/application/frame-shape.ts) | [IT-SWIMLAYOUT](../../src/adapters/swimlane.test.ts)<br>[IT-SWIMREAD](../../src/adapters/swimlane.test.ts)<br>[ST-SWIMLANE-01](../../tests/e2e/swimlane.spec.ts) | ✅ |
 | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | <a id="spec-swimlane-002"></a>**SPEC-SWIMLANE-002** LR・RL ではレーンを横に、TB・TD・BT では縦に伸ばす。どの向きでも、レーンをまたぐ矢印とその文字を編集できる | [toLane](../../src/adapters/mermaid-layout.ts) | [IT-SWIMLAYOUT](../../src/adapters/swimlane.test.ts)<br>[ST-SWIMLANE-01](../../tests/e2e/swimlane.spec.ts) | ✅ |
 | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | <a id="spec-swimlane-003"></a>**SPEC-SWIMLANE-003** レーンを足し、題を変え、中にノードを足せる。レーンを外しても、中のノードと矢印は残す | [SwimlaneTools](../../src/ui/SwimlaneTools.tsx) | [IT-SWIMLANE](../../src/adapters/swimlane.test.ts)<br>[ST-SWIMLANE-02](../../tests/e2e/swimlane.spec.ts)<br>[ST-SWIMLANE-04](../../tests/e2e/swimlane.spec.ts) | ✅ |
-| [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | <a id="spec-swimlane-004"></a>**SPEC-SWIMLANE-004** レーンを 1 つ前か後ろへ動かせる。ノードの入るレーンや linkStyle の番号が指す矢印が変わるときは、理由を示して断る | [planSwimlaneEdit](../../src/domain/swimlane-edit.ts)<br>[SwimlaneTools](../../src/ui/SwimlaneTools.tsx) | [IT-SWIMALL](../../src/adapters/swimlane.test.ts)<br>[ST-SWIMLANE-02](../../tests/e2e/swimlane.spec.ts)<br>[ST-VSCODE-41](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | <a id="spec-swimlane-004"></a>**SPEC-SWIMLANE-004** レーンを 1 つ前か後ろへ動かせる。ノードの入るレーンや linkStyle の番号が指す矢印が変わるときは、理由を示して断る | [planSwimlaneEdit](../../src/domain/swimlane-edit.ts)<br>[FrameChoice](../../src/ui/FrameChoice.tsx)<br>[SwimlaneTools](../../src/ui/SwimlaneTools.tsx) | [IT-SWIMALL](../../src/adapters/swimlane.test.ts)<br>[ST-SWIMLANE-02](../../tests/e2e/swimlane.spec.ts)<br>[ST-SWIMLANE-06](../../tests/e2e/swimlane.spec.ts)<br>[ST-VSCODE-41](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | <a id="spec-swimlane-005"></a>**SPEC-SWIMLANE-005** ノードをドラッグか選択欄で別のレーンへ移し、レーンの外にも出せる。矢印・文字・ほかのノードのレーンは変えない | [planSwimlaneEdit](../../src/domain/swimlane-edit.ts)<br>[laneAt](../../src/ui/Diagram.tsx)<br>[SwimlaneTools](../../src/ui/SwimlaneTools.tsx) | [IT-SWIMALL](../../src/adapters/swimlane.test.ts)<br>[IT-SWIMPLACE](../../src/adapters/swimlane.test.ts)<br>[ST-SWIMLANE-03](../../tests/e2e/swimlane.spec.ts)<br>[ST-VSCODE-41](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | <a id="spec-swimlane-006"></a>**SPEC-SWIMLANE-006** 2 つのレーンに書かれたノードは、Mermaid と同じく先のレーンに入れ、そのことを知らせる。位置の指定と subgraph の中の direction は使われないことも知らせる | [hiddenInLanes](../../src/adapters/mermaid-parser.ts) | [IT-SWIMREAD](../../src/adapters/swimlane.test.ts)<br>[ST-SWIMLANE-04](../../tests/e2e/swimlane.spec.ts) | ✅ |
 | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | <a id="spec-swimlane-007"></a>**SPEC-SWIMLANE-007** ほかの本文・コメント・改行を保つ。結果を確かめられない書き換えは、理由を示して断る | [isExpectedSwimlaneEdit](../../src/application/swimlane-edit-check.ts) | [IT-SWIMALL](../../src/adapters/swimlane.test.ts)<br>[IT-SWIMLANE](../../src/adapters/swimlane.test.ts)<br>[IT-SWIMPLACE](../../src/adapters/swimlane.test.ts)<br>[ST-VSCODE-41](../../tests/vscode/extension.spec.ts) | ✅ |
@@ -344,7 +347,7 @@
 | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | <a id="spec-usecase-002"></a>**SPEC-USECASE-002** 関連・包含（include）・拡張（extend）・汎化を、線と先の形と文字で区別して表示する | [parseUsecaseDiagram](../../src/adapters/usecase-parser.ts)<br>[endMarks](../../src/application/route-path.ts) | [IT-USECASEREAD](../../src/adapters/usecase.test.ts)<br>[ST-USECASE-01](../../tests/e2e/usecase.spec.ts) | ✅ |
 | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | <a id="spec-usecase-003"></a>**SPEC-USECASE-003** アクターとユースケースを境界の内外に足し、ID を変えずに名前を変え、つながる線と一緒に消せる | [planUsecaseEdit](../../src/domain/usecase-edit.ts) | [IT-USECASEEDIT](../../src/adapters/usecase.test.ts)<br>[ST-USECASE-02](../../tests/e2e/usecase.spec.ts)<br>[ST-VSCODE-39](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | <a id="spec-usecase-004"></a>**SPEC-USECASE-004** 要素をつなぎ、線の種類と文字を変え、消せる。両端の組み合わせで使えない種類は、理由を示して断る | [planUsecaseEdit](../../src/domain/usecase-edit.ts)<br>[UsecaseTools](../../src/ui/UsecaseTools.tsx) | [IT-USECASELINE](../../src/adapters/usecase.test.ts)<br>[ST-USECASE-02](../../tests/e2e/usecase.spec.ts)<br>[ST-VSCODE-39](../../tests/vscode/extension.spec.ts) | ✅ |
-| [REQ-USECASE-01](requirements-spec.ja.md#usecase) | <a id="spec-usecase-005"></a>**SPEC-USECASE-005** 境界を足し、題を変え、要素を出し入れし、枠だけを外せる。境界は 1 段だけにし、中に線を書かない | [planUsecaseEdit](../../src/domain/usecase-edit.ts)<br>[UsecaseTools](../../src/ui/UsecaseTools.tsx) | [IT-USECASEBOUNDARY](../../src/adapters/usecase.test.ts)<br>[ST-USECASE-03](../../tests/e2e/usecase.spec.ts)<br>[ST-VSCODE-39](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-USECASE-01](requirements-spec.ja.md#usecase) | <a id="spec-usecase-005"></a>**SPEC-USECASE-005** 境界を足し、題を変え、要素を出し入れし、枠だけを外せる。境界は 1 段だけにし、中に線を書かない | [planUsecaseEdit](../../src/domain/usecase-edit.ts)<br>[FrameChoice](../../src/ui/FrameChoice.tsx)<br>[UsecaseTools](../../src/ui/UsecaseTools.tsx) | [IT-USECASEBOUNDARY](../../src/adapters/usecase.test.ts)<br>[ST-USECASE-03](../../tests/e2e/usecase.spec.ts)<br>[ST-VSCODE-39](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | <a id="spec-usecase-006"></a>**SPEC-USECASE-006** ほかの本文・コメント・改行を保つ。メモや色などが指しているものを消すときは、対象と行を示して断る | [isExpectedUsecaseEdit](../../src/application/usecase-edit-check.ts)<br>[planUsecaseEdit](../../src/domain/usecase-edit.ts) | [IT-USECASEALL](../../src/adapters/usecase.test.ts)<br>[IT-USECASEBOUNDARY](../../src/adapters/usecase.test.ts)<br>[IT-USECASEEDIT](../../src/adapters/usecase.test.ts)<br>[IT-USECASELINE](../../src/adapters/usecase.test.ts)<br>[ST-USECASE-04](../../tests/e2e/usecase.spec.ts)<br>[ST-VSCODE-39](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | <a id="spec-usecase-007"></a>**SPEC-USECASE-007** アクターの種類、<<...>>、メモ、JSON ノード、色など、図に出ない指定を知らせ、本文に残す | [parseUsecaseDiagram](../../src/adapters/usecase-parser.ts) | [IT-USECASEREAD](../../src/adapters/usecase.test.ts)<br>[ST-USECASE-04](../../tests/e2e/usecase.spec.ts) | ✅ |
 | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | <a id="spec-usecase-008"></a>**SPEC-USECASE-008** SVG・PNG に書き出し、元の本文を Mermaid で確認できる | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts) | [IT-USECASERENDER](../../src/adapters/usecase.test.ts)<br>[ST-USECASE-05](../../tests/e2e/usecase.spec.ts) | ✅ |
@@ -489,10 +492,13 @@
 | [SPEC-CLASS-003](#spec-class-003) | ●1 |  |  | ●1 |  |  |  | ○1 | ○2 |  |
 | [SPEC-CLASS-004](#spec-class-004) | ●3 |  |  | ●1 |  |  |  | ○1 | ○1 |  |
 | [SPEC-CLASS-005](#spec-class-005) | ●1 |  |  |  |  |  |  | ○1 | ○1 |  |
-| [SPEC-CLASS-008](#spec-class-008) |  | ●1 | ●1 |  |  |  | ○1 |  | ○1 |  |
+| [SPEC-CLASS-008](#spec-class-008) |  | ●1 | ●1 |  |  |  | ○1 |  | ○2 |  |
 | [SPEC-CLASS-009](#spec-class-009) | ●1 | ●1 | ●1 | ●1 |  |  |  | ○1 | ○1 |  |
 | [SPEC-CLASS-010](#spec-class-010) | ●4 | ●1 |  | ●1 |  |  | ○1 |  | ○1 |  |
 | [SPEC-CLASS-011](#spec-class-011) |  | ●1 | ●1 | ●1 |  |  |  | ○1 | ○3 |  |
+| [SPEC-CLASS-012](#spec-class-012) | ●1 |  |  | ●1 |  |  |  | ○1 | ○4 |  |
+| [SPEC-CLASS-013](#spec-class-013) | ●1 |  |  |  |  |  |  | ○1 | ○2 |  |
+| [SPEC-CLASS-014](#spec-class-014) | ●1 |  |  |  |  |  |  | ○1 | ○1 |  |
 | [SPEC-CLASS-006](#spec-class-006) | ●1 | ●1 |  | ●1 |  |  |  | ○2 | ○1 |  |
 | [SPEC-CLASS-007](#spec-class-007) |  | ●1 |  |  |  |  |  | ○1 |  |  |
 | [SPEC-ER-001](#spec-er-001) |  | ●1 | ●1 |  |  |  | ○2 | ○1 | ○1 |  |
@@ -565,7 +571,7 @@
 | [SPEC-SWIMLANE-001](#spec-swimlane-001) |  | ●1 | ●1 |  |  |  |  | ○2 | ○1 |  |
 | [SPEC-SWIMLANE-002](#spec-swimlane-002) |  |  | ●1 |  |  |  |  | ○1 | ○1 |  |
 | [SPEC-SWIMLANE-003](#spec-swimlane-003) |  |  |  | ●1 |  |  |  | ○1 | ○2 |  |
-| [SPEC-SWIMLANE-004](#spec-swimlane-004) | ●1 |  |  | ●1 |  |  |  | ○1 | ○2 |  |
+| [SPEC-SWIMLANE-004](#spec-swimlane-004) | ●1 |  |  | ●2 |  |  |  | ○1 | ○3 |  |
 | [SPEC-SWIMLANE-005](#spec-swimlane-005) | ●1 |  |  | ●2 |  |  |  | ○2 | ○2 |  |
 | [SPEC-SWIMLANE-006](#spec-swimlane-006) |  |  | ●1 |  |  |  |  | ○1 | ○1 |  |
 | [SPEC-SWIMLANE-007](#spec-swimlane-007) |  | ●1 |  |  |  |  |  | ○3 | ○1 |  |
@@ -582,7 +588,7 @@
 | [SPEC-USECASE-002](#spec-usecase-002) |  | ●1 | ●1 |  |  |  |  | ○1 | ○1 |  |
 | [SPEC-USECASE-003](#spec-usecase-003) | ●1 |  |  |  |  |  |  | ○1 | ○2 |  |
 | [SPEC-USECASE-004](#spec-usecase-004) | ●1 |  |  | ●1 |  |  |  | ○1 | ○2 |  |
-| [SPEC-USECASE-005](#spec-usecase-005) | ●1 |  |  | ●1 |  |  |  | ○1 | ○2 |  |
+| [SPEC-USECASE-005](#spec-usecase-005) | ●1 |  |  | ●2 |  |  |  | ○1 | ○2 |  |
 | [SPEC-USECASE-006](#spec-usecase-006) | ●1 | ●1 |  |  |  |  |  | ○4 | ○2 |  |
 | [SPEC-USECASE-007](#spec-usecase-007) |  |  | ●1 |  |  |  |  | ○1 | ○1 |  |
 | [SPEC-USECASE-008](#spec-usecase-008) |  |  | ●1 |  |  |  |  | ○1 | ○1 |  |
@@ -676,6 +682,7 @@
 | [src/domain/label.ts](../../src/domain/label.ts) | [SPEC-CLASS-004](#spec-class-004)、[SPEC-EDIT-001](#spec-edit-001)、[SPEC-NOTE-003](#spec-note-003)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-STATE-003](#spec-state-003) |
 | [src/domain/message-arrow.ts](../../src/domain/message-arrow.ts) | [SPEC-SEQ-016](#spec-seq-016) |
 | [src/domain/mindmap-edit.ts](../../src/domain/mindmap-edit.ts) | [SPEC-MIND-002](#spec-mind-002)、[SPEC-MIND-003](#spec-mind-003)、[SPEC-MIND-004](#spec-mind-004)、[SPEC-MIND-005](#spec-mind-005)、[SPEC-MIND-006](#spec-mind-006) |
+| [src/domain/namespace-edit.ts](../../src/domain/namespace-edit.ts) | [SPEC-CLASS-012](#spec-class-012)、[SPEC-CLASS-013](#spec-class-013)、[SPEC-CLASS-014](#spec-class-014) |
 | [src/domain/node-shape.ts](../../src/domain/node-shape.ts) | [SPEC-EDIT-020](#spec-edit-020)、[SPEC-EDIT-021](#spec-edit-021) |
 | [src/domain/note-edit.ts](../../src/domain/note-edit.ts) | [SPEC-NOTE-003](#spec-note-003)、[SPEC-NOTE-005](#spec-note-005) |
 | [src/domain/plan-edit.ts](../../src/domain/plan-edit.ts) | [SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-004](#spec-edit-004)、[SPEC-EDIT-005](#spec-edit-005)、[SPEC-EDIT-006](#spec-edit-006)、[SPEC-EDIT-007](#spec-edit-007)、[SPEC-EDIT-013](#spec-edit-013)、[SPEC-MOVE-001](#spec-move-001)、[SPEC-MOVE-005](#spec-move-005) |
@@ -696,6 +703,7 @@
 | [src/ui/EdgeEnds.tsx](../../src/ui/EdgeEnds.tsx) | [SPEC-EDIT-014](#spec-edit-014)、[SPEC-EDIT-016](#spec-edit-016) |
 | [src/ui/EmbeddedApp.tsx](../../src/ui/EmbeddedApp.tsx) | [SPEC-VSC-004](#spec-vsc-004)、[SPEC-VSC-005](#spec-vsc-005)、[SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-007](#spec-vsc-007) |
 | [src/ui/FindBar.tsx](../../src/ui/FindBar.tsx) | [SPEC-VIEW-019](#spec-view-019)、[SPEC-VIEW-020](#spec-view-020) |
+| [src/ui/FrameChoice.tsx](../../src/ui/FrameChoice.tsx) | [SPEC-CLASS-012](#spec-class-012)、[SPEC-SWIMLANE-004](#spec-swimlane-004)、[SPEC-USECASE-005](#spec-usecase-005) |
 | [src/ui/GanttViews.tsx](../../src/ui/GanttViews.tsx) | [SPEC-GANTT-001](#spec-gantt-001)、[SPEC-GANTT-002](#spec-gantt-002)、[SPEC-GANTT-004](#spec-gantt-004) |
 | [src/ui/JourneyViews.tsx](../../src/ui/JourneyViews.tsx) | [SPEC-JOURNEY-001](#spec-journey-001)、[SPEC-JOURNEY-002](#spec-journey-002)、[SPEC-JOURNEY-003](#spec-journey-003)、[SPEC-JOURNEY-005](#spec-journey-005) |
 | [src/ui/LabelField.tsx](../../src/ui/LabelField.tsx) | [SPEC-EDIT-002](#spec-edit-002)、[SPEC-EDIT-003](#spec-edit-003) |

@@ -938,3 +938,26 @@ SVG にも、囲みの色と見出しと題が出る: SVG images have the colors
 参加者を box で囲み、見出しを変え、囲みだけを外す: Wraps participants in a box, changes the label and removes only the box
 囲みの境目をまたぐ並べ替えは、理由を出して断る: Refuses reordering across the edge of a box, with a reason
 宣言のない参加者を box で囲んで題を付け、コメントと改行を保って保存する: Wraps undeclared participants in a box, adds a title and saves with comments and line endings kept
+クラスを namespace に入れ、出す: Moving classes into and out of namespaces
+続けて宣言したクラスは、その場で囲む: Wraps classes declared in a row where they are
+離れたクラスと、宣言のないクラスは、最後に足した namespace に名前を書く: Writes the names of separated and undeclared classes in a namespace added at the end
+同じ namespace の中のクラスは、その中で囲む: Wraps classes in the same namespace inside it
+今ある namespace に、宣言ごと移す: Moves classes with their declarations into an existing namespace
+中が空になる namespace は、コメントを残して外す: Removes a namespace left empty and keeps its comments
+namespace の中に、クラスを足す: Adds a class inside a namespace
+() で書いたインターフェースは囲めない: Refuses to wrap interfaces written with ()
+namespace の表示名を変え、枠だけを外す: Changing the label of a namespace and removing only the frame
+表示名だけを変え、名前は残す: Changes only the label and keeps the name
+枠を外しても、クラス・線・メモ・コメントが残る: Keeps classes, lines, notes and comments when removing the frame
+囲んで外すと、もとに戻る: Wrapping and removing the frame gives the original code
+入れ子と、点でつないだ名前では、外す枠の名前だけを除く: Drops only the name of the removed frame from nested and dotted names
+名前がぶつかる変更は、枠を外さない: Keeping the frame when names would clash
+中の namespace がほかと同じ名前になるときは断る: Refuses when an inner namespace would get the name of another
+クラスがほかの namespace にも書いてあれば断る: Refuses when a class is also written in another namespace
+クラスと同じ名前の namespace は、クラスと別に扱う: Treats a namespace apart from a class with the same name
+でたらめな本文でも、囲む・移す・外すで、ほかの所は変わらない: Wrapping, moving and removing change nothing else in random code
+クラスを namespace で囲み、中に足し、名前を変え、枠だけを外す: Wraps classes in a namespace, adds inside, renames and removes only the frame
+クラスを今ある namespace へ移し、外へ出す。名前がぶつかるときは外さない: Moves a class into an existing namespace and out, and keeps a frame whose removal would clash
+囲んだ namespace が、SVG と PNG に出る: Shows the new namespace in SVG and PNG images
+レーンの中の枠にあるノードも、入っているレーンが選択欄に出る: Shows the lane of a node in a frame inside the lane
+クラスを namespace で囲み、移し、コメントと改行を保って保存する: Wraps a class in a namespace, moves another in and saves with comments and line endings kept

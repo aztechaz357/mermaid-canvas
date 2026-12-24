@@ -1048,3 +1048,39 @@ test.describe('参加者の囲みと題', () => {
     await expectSaved(vscode, content.replace('  A->>', `${head}  A->>`));
   });
 });
+
+test.describe('クラス図の namespace', () => {
+  const content =
+    'classDiagram\r\n  namespace P {\r\n    class A {\r\n      +x int\r\n    }\r\n    class B\r\n  }\r\n  %% メモ\r\n  class C\r\n  A --> C\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-CLASS-012 SPEC-CLASS-013
+  test('ST-VSCODE-47 クラスを namespace で囲み、移し、コメントと改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Add a class');
+    const { diagram } = vscode;
+    await node(vscode, 'C').click();
+    await diagram.getByRole('button', { name: 'Wrap in a frame', exact: true }).click();
+    const field = diagram.getByRole('textbox', { name: 'Label', exact: true });
+    await field.fill('倉庫');
+    await field.press('Enter');
+    await node(vscode, 'B').click();
+    const space = diagram.getByRole('combobox', { name: 'Namespace', exact: true });
+    await space.selectOption({ label: '倉庫' });
+    await expect(space.locator('option:checked')).toHaveText('倉庫');
+    // 名前は自動で付くので、保存した本文から読む
+    await vscode.page.keyboard.press('Control+S');
+    await expect.poll(vscode.saved).toMatch(/namespace \w+\["倉庫"\]/);
+    const name = /namespace (\w+)\["倉庫"\]/.exec(vscode.saved())?.[1];
+    await expectSaved(
+      vscode,
+      content
+        .replace('    class B\r\n', '')
+        .replace(
+          '  class C\r\n',
+          `  namespace ${name}["倉庫"] {\r\n    class C\r\n    class B\r\n  }\r\n`,
+        ),
+    );
+  });
+});

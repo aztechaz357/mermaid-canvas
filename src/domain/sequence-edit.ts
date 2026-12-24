@@ -449,6 +449,7 @@ export function planSequenceEdit(
     case 'setMessageArrow':
     case 'setUsecaseArrow':
     case 'placeInBoundary':
+    case 'placeInNamespace':
     case 'addC4':
     case 'setC4Field':
     case 'setColumns':

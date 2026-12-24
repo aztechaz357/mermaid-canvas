@@ -22,7 +22,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [VSC VS Code extension](#vsc) | 5 | 19 | Implemented |
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 20 | Implemented |
-| [CLASS Class diagrams](#class) | 2 | 11 | Implemented |
+| [CLASS Class diagrams](#class) | 2 | 14 | Implemented |
 | [ER ER diagrams](#er) | 2 | 10 | Implemented |
 | [MIND Mind maps](#mind) | 2 | 8 | Implemented |
 | [BLOCK Block diagrams](#block) | 2 | 8 | Implemented |
@@ -415,6 +415,9 @@ Edits class diagrams (classDiagram) on the same screen as flowcharts. Common to 
 | Specification | SPEC-CLASS-009 | Attributes and methods can be added, changed and deleted from the diagram, where they are written (inside class A { … } or in A : …) |  |
 | Specification | SPEC-CLASS-010 | The visibility (+, -, |  |
 | Specification | SPEC-CLASS-011 | The annotation (<<interface>>) and type parameter (A~T~) of a class, and the multiplicities at both ends of a line, can be added, changed and removed from the diagram |  |
+| Specification | SPEC-CLASS-012 | Selected classes can be put in a new namespace, moved into an existing namespace or out of it, and a class can be added inside a namespace. Lines, notes and members stay |  |
+| Specification | SPEC-CLASS-013 | The label of a namespace can be changed, and the frame can be removed while keeping the classes, lines and notes |  |
+| Specification | SPEC-CLASS-014 | Removing a namespace is refused with a reason if a namespace inside it would get a name already in use, or if a class in it is also written in another namespace |  |
 
 ### REQ-CLASS-02 Operating a class diagram never breaks the code either
 

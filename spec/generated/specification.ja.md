@@ -188,10 +188,13 @@
 | **SPEC-CLASS-003** | 図からクラスを足し、つなぎ、表示名を変えられる | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | **SPEC-CLASS-004** | 線の文字・種類・向きを変えられる | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-CLASS-005** | クラスを消すと、つながる線とメモ、空になった namespace も消す。線を消しても、両端のクラスは残す | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | IT 1、ST 1 | ✅ 実装済 |
-| **SPEC-CLASS-008** | 画像に書き出せ、本物の Mermaid で描いて確かめられる | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-CLASS-008** | 画像に書き出せ、本物の Mermaid で描いて確かめられる | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | UT 1、ST 2 | ✅ 実装済 |
 | **SPEC-CLASS-009** | 属性と操作を、図から足し、変え、消せる。書いてある場所（class A { … } の中か A : …）で直す | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-CLASS-010** | 属性と操作の公開範囲（+・-・#・~）、抽象（*）、静的（$）と、同じ種類の中の並び順を変えられる | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-CLASS-011** | クラスの種類（<<interface>>）と型引数（A~T~）、線の両端の多重度を、図から付け、変え、外せる | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-CLASS-012** | 選んだクラスを新しい namespace で囲め、今ある namespace へ入れ、外へ出せる。namespace の中にクラスを足せる。線・メモ・属性と操作は残る | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | IT 1、ST 4 | ✅ 実装済 |
+| **SPEC-CLASS-013** | namespace の表示名を変えられ、クラス・線・メモを残して枠だけを外せる | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-CLASS-014** | 中の namespace がほかと同じ名前になるときと、中のクラスがほかの namespace にも書いてあるときは、枠を外さずに理由を出す | [REQ-CLASS-01](requirements-spec.ja.md#class) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-CLASS-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-CLASS-02](requirements-spec.ja.md#class) | 機能 | IT 2、ST 1 | ✅ 実装済 |
 | **SPEC-CLASS-007** | () で書いたインターフェースなど、まだ表示できないものがあれば知らせる | [REQ-CLASS-02](requirements-spec.ja.md#class) | 機能 | IT 1 | ✅ 実装済 |
 
@@ -314,7 +317,7 @@
 | **SPEC-SWIMLANE-001** | swimlane と swimlane-beta のいちばん外側の subgraph を、空のものも含めて、書いた順に帯状のレーンで並べる。中の subgraph は普通の枠にし、レーンの外のノードは題のないレーンにまとめる | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | 機能 | IT 2、ST 1 | ✅ 実装済 |
 | **SPEC-SWIMLANE-002** | LR・RL ではレーンを横に、TB・TD・BT では縦に伸ばす。どの向きでも、レーンをまたぐ矢印とその文字を編集できる | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-SWIMLANE-003** | レーンを足し、題を変え、中にノードを足せる。レーンを外しても、中のノードと矢印は残す | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | 機能 | IT 1、ST 2 | ✅ 実装済 |
-| **SPEC-SWIMLANE-004** | レーンを 1 つ前か後ろへ動かせる。ノードの入るレーンや linkStyle の番号が指す矢印が変わるときは、理由を示して断る | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-SWIMLANE-004** | レーンを 1 つ前か後ろへ動かせる。ノードの入るレーンや linkStyle の番号が指す矢印が変わるときは、理由を示して断る | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | **SPEC-SWIMLANE-005** | ノードをドラッグか選択欄で別のレーンへ移し、レーンの外にも出せる。矢印・文字・ほかのノードのレーンは変えない | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | 機能 | IT 2、ST 2 | ✅ 実装済 |
 | **SPEC-SWIMLANE-006** | 2 つのレーンに書かれたノードは、Mermaid と同じく先のレーンに入れ、そのことを知らせる。位置の指定と subgraph の中の direction は使われないことも知らせる | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-SWIMLANE-007** | ほかの本文・コメント・改行を保つ。結果を確かめられない書き換えは、理由を示して断る | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | 機能 | IT 3、ST 1 | ✅ 実装済 |

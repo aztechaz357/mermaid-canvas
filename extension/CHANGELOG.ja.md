@@ -2,6 +2,12 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.30.0
+
+- クラス図でクラスを選び、「枠で囲む」で新しい `namespace` に入れられる。「名前空間」の欄で、今ある枠へ入れ、外へ出せる
+- namespace の名前を選んで中にクラスを足し、ダブルクリックで表示名を変え、枠だけを外せる。クラス・線・メモは残る
+- 外すと名前がぶつかるときは、理由を出して断る
+
 ## 0.29.0
 
 - シーケンス図の `box` を見出しと色付きで、`title` を図の上に表示する。SVG と PNG も同じ

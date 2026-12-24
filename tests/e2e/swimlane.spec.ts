@@ -146,3 +146,17 @@ test('ST-SWIMLANE-05 SVG と PNG に書き出し、Mermaid で確認する', asy
   await button(page, 'Mermaid で確認').click();
   await expect(page.getByRole('dialog').locator('img')).toBeVisible();
 });
+
+// @verifies SPEC-SWIMLANE-004
+test('ST-SWIMLANE-06 レーンの中の枠にあるノードも、入っているレーンが選択欄に出る', async ({
+  page,
+}) => {
+  await write(
+    page,
+    'swimlane-beta\n  subgraph L1[受付]\n    subgraph S[中]\n      A\n    end\n  end\n  subgraph L2[倉庫]\n    B\n  end\n  A --> B',
+  );
+  await node(page, 'A').click();
+  await expect(
+    page.getByRole('combobox', { name: 'レーン', exact: true }).locator('option:checked'),
+  ).toHaveText('受付');
+});

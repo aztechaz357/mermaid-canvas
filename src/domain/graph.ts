@@ -423,7 +423,22 @@ export type ClassStatement = { readonly range: Range; readonly parent: string | 
   | { readonly kind: 'member'; readonly mention: ChainMention }
   /** `<<interface>> A` や `note for A`。`target` がなければ、図全体へのメモ */
   | { readonly kind: 'about'; readonly target: string | null; readonly note?: Note }
-  | { readonly kind: 'namespace'; readonly key: string }
+  | {
+      readonly kind: 'namespace';
+      readonly key: string;
+      /** 入っている枠の名前も含めて決まる、枠の ID */
+      readonly frameId: string;
+      /** 書いてある名前。`P.Q` のように、外側の名前を含むことがある */
+      readonly name: Range;
+      /** `["文字"]` の全体 */
+      readonly label: Range | null;
+      /** 名前から `{` まで */
+      readonly header: Range;
+      /** `}` */
+      readonly close: Range;
+      /** 中の最後の文 */
+      readonly last: Range | null;
+    }
   /** `style`・`cssClass`・`click` など。`targets` はクラスの ID の並び */
   | { readonly kind: 'reference'; readonly targets: Range }
 );

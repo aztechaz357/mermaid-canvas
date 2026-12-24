@@ -20,6 +20,7 @@ import { planJourneyEdit } from './journey-edit.ts';
 import { BRACKETS, encodeLabel, normalizeLabel } from './label.ts';
 import { type MessageArrowChange, planMessageArrow } from './message-arrow.ts';
 import { planMindmapEdit } from './mindmap-edit.ts';
+import type { NamespaceMove } from './namespace-edit.ts';
 import { type NodeShapeChange, planNodeShape } from './node-shape.ts';
 import { NO_NOTES, type NoteOperation } from './note-edit.ts';
 import { planReconnect, type Reconnection } from './reconnect.ts';
@@ -46,6 +47,7 @@ export type GraphOperation =
   | NodeShapeChange
   | MessageArrowChange
   | BoxOperation
+  | NamespaceMove
   | { readonly kind: 'setJourneyScore'; readonly nodeId: string; readonly score: number }
   | { readonly kind: 'setJourneyActors'; readonly nodeId: string; readonly actors: string }
   | FrameOperation
@@ -414,6 +416,8 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
       return refuse(
         text('This operation is for use case diagrams', 'ユースケース図で使う操作です'),
       );
+    case 'placeInNamespace':
+      return refuse(text('This operation is for class diagrams', 'クラス図で使う操作です'));
     case 'boxParticipants':
     case 'addTitle':
       return refuse(text('This operation is for sequence diagrams', 'シーケンス図で使う操作です'));

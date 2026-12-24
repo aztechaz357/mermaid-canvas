@@ -1,5 +1,6 @@
 import type { FlowGraph, Note } from '../domain/graph.ts';
 import { normalizeLabel } from '../domain/label.ts';
+import { idWithout } from '../domain/namespace-edit.ts';
 import type { AddNote } from '../domain/note-edit.ts';
 import type { GraphOperation } from '../domain/plan-edit.ts';
 
@@ -31,6 +32,10 @@ function expectedAfter(graph: FlowGraph, op: GraphOperation): Fact[] {
       return notes.filter(
         (n) => !op.noteIds?.includes(n.id) && !n.targets.some((t) => op.nodeIds.includes(t)),
       );
+    case 'removeFrame':
+      return graph.classes
+        ? notes.map((n) => ({ ...n, parent: n.parent && idWithout(n.parent, op.frameId) }))
+        : [...notes];
     default:
       return [...notes];
   }

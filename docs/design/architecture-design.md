@@ -572,6 +572,15 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - With a box in the diagram, moving a participant declares it next to its new place rather than at the top, which would bring it before the box. Moves across the edge of a box are refused.
 - `sequence-edit-check.ts` also compares the participants of every box and the title.
 
+### 6.40 Editing namespaces of class diagrams
+
+- `domain/namespace-edit.ts` handles namespaces, because their rules differ from subgraphs. An empty namespace is an error, blocks with the same name are merged, and `P.Q` or nesting decides the full name. `frameId` of each block keeps that full name.
+- Classes declared one after another are wrapped where they are. Otherwise a namespace with their names is added at the end, or inside the namespace they are in. Classes already in a namespace move with their declarations.
+- Moving the last class out also removes the lines of the namespace, and keeps the comments in it.
+- Removing a frame drops only its part from names such as `P.Q.R`. It is refused if a name would clash with another namespace, or if a class in it is also written in another namespace.
+- The label `["text"]` is edited, not the name, so nothing that uses the name breaks.
+- `FrameChoice.tsx` is the select box for the frame a node is in, shared by use case diagrams, swimlanes and class diagrams.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

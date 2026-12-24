@@ -78,8 +78,14 @@ export function dividerAt(statements: Statements, edgeId: string): string | null
   return (block?.kind === 'block' && DIVIDERS[block.frame?.word ?? '']) || null;
 }
 
-/** 文の始まりから終わりまでを、`head` と `end` の行で囲み、字下げする。 */
-export function wrapLines(source: string, from: Range, to: Range, head: string): TextEdit[] {
+/** 文の始まりから終わりまでを、`head` と `close` の行で囲み、字下げする。 */
+export function wrapLines(
+  source: string,
+  from: Range,
+  to: Range,
+  head: string,
+  close = 'end',
+): TextEdit[] {
   const line = eolOf(source) + indentAt(source, from.start);
   const breaks = [...source.slice(from.start, to.end).matchAll(/\n(?=[ \t]*[^\s])/g)];
   return [
@@ -88,7 +94,7 @@ export function wrapLines(source: string, from: Range, to: Range, head: string):
       const start = from.start + index + 1;
       return { range: { start, end: start }, insert: '  ' };
     }),
-    { range: { start: to.end, end: to.end }, insert: `${line}end` },
+    { range: { start: to.end, end: to.end }, insert: line + close },
   ];
 }
 

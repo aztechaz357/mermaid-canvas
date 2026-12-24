@@ -2,6 +2,12 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.30.0
+
+- In class diagrams, select classes and click **Wrap in a frame** to put them in a new `namespace`, or choose one under **Namespace** to move them in or out
+- Select the name of a namespace to add a class inside, double-click it to change its label, or remove only the frame. Classes, lines and notes stay
+- Removing a frame is refused with a reason when names would clash
+
 ## 0.29.0
 
 - Sequence diagrams now show `box` with its label and color, and the `title`, also in SVG and PNG images

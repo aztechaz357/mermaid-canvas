@@ -88,7 +88,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Annotations `<<interface>>` and type parameters `A~T~` | ✅ | ✅ Select a class and click **Annotation** or **Type parameter**, or double-click the «…» row. Leave it empty to remove it. Spaces can be used only inside `class A { … }` |
 | Lines `<\|--`, `..\|>`, `*--`, `o--`, `-->`, `..>`, `--` and their text | ✅ | ✅ Select a line and use the buttons to change its kind and direction |
 | Multiplicities `"1" --> "*"` | ✅ | ✅ Select a line and click **Start multiplicity** or **End multiplicity**. Leave it empty to remove it |
-| `namespace` | ✅ | ⚠️ The classes inside can be edited. The frame itself only in the code |
+| `namespace` | ✅ | ✅ Select classes and click **Wrap in a frame**, or choose a frame under **Namespace** to move them. Select the name of a frame to add a class inside. Double-click it to change the label. **Remove frame only** keeps what is inside, and is refused if names would clash. The name itself, such as `P.Q`, only in the code |
 | Interfaces written with `()--` | ⚠️ As a dashed rectangle | ⚠️ Can only be deleted |
 | Notes `note for`, `note` | ✅ | ✅ Adding to the selected class or the whole diagram, changing the text and deleting |
 | Node positions | — | ❌ Mermaid has no syntax for them in class diagrams |

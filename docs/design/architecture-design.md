@@ -543,8 +543,14 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - This works in flowcharts and swimlane diagrams. `domain/reconnect.ts` rebuilds only the statement that holds the arrow. The order of the arrows is kept even when the statement is split, so the numbers in `linkStyle` do not change.
 - A definition such as `A[Start]` that leaves the end of the arrow is written once in one of the remaining statements, or on a line of its own. `dropNeedless`, shared with deletion (6.12), decides what is needed.
 - Writing a node inside a frame puts it in that frame, unless a frame that closes earlier already holds it. When that would happen, only the arrow is written just after or just before the frame. If it is neither the last nor the first arrow in the frame, the order would change, so the edit is refused with a reason.
-- `application/reconnect-check.ts` compares the diagram after parsing it again. Whether `click` and similar statements refer to a node written before them does not change either.
+- `application/arrow-check.ts` compares the diagram after parsing it again. Whether `click` and similar statements refer to a node written before them does not change either.
 - `EdgeEnds.tsx` draws the dots instead of the reconnection feature of React Flow. React Flow takes fixed points on the nodes as the ends of a line, while these lines follow the calculated layout. The dots sit slightly back from the tips so that they do not cover the points on the nodes for drawing new lines.
+
+### 6.36 Kinds of arrows
+
+- The `EdgeKind` values `arrow`, `dotted`, `thick`, `line`, `dottedLine` and `thickLine` are drawn differently. Only `lineStyle` decides the width, the dashes and the arrowhead, for both the screen and SVG and PNG images. Others such as `--o` and `<-->` stay `other`, drawn as a dashed arrow with a notice.
+- The first four can be chosen in the diagram. `domain/arrow-kind.ts` rewrites only the marks and keeps the length and whether the text is written as `-->|text|` or `-- text -->`. Text that would be read as part of the arrow, as in `-. 1.5 .->`, is put in quotes.
+- Arrows grouped with `&` are split without changing the order by `domain/split-chain.ts`, shared with 6.35, and `application/arrow-check.ts` checks the result in the same way.
 
 ## 7. Testing
 

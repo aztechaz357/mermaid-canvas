@@ -10,6 +10,7 @@ import { addedNoteId } from '../application/note-check.ts';
 import { movedMessageId } from '../application/sequence-edit-check.ts';
 import { layoutDiagram } from '../application/sequence-layout.ts';
 import type { SourceDocument } from '../application/source-document.ts';
+import type { ArrowKind } from '../domain/arrow-kind.ts';
 import type { C4Macro } from '../domain/c4-edit.ts';
 import type { Activation, FlowGraph, Relation } from '../domain/graph.ts';
 import {
@@ -185,9 +186,10 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
         isFlowchart(graph) &&
         op.kind !== 'remove' &&
         op.kind !== 'reconnect' &&
+        op.kind !== 'setArrowKind' &&
         !isGroupEdit(graph, op);
       if (!result.ok || isSimple) return result;
-      // 消す操作と、端の付け替えと、枠の操作と、フローチャート以外の操作は、ほかに影響することがあるので、書き換えた本文を読み直して確かめる
+      // 消す操作と、端の付け替えと、種類の変更と、枠の操作と、フローチャート以外の操作は、ほかに影響することがあるので、書き換えた本文を読み直して確かめる
       const after = parser.parse(applyEdits(source, result.edits));
       if (!hasErrors(after) && isExpectedEdit(graph, after.graph, op)) return result;
       return {
@@ -495,6 +497,9 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
         run({ kind: 'moveNode', nodeId, to });
       },
       onReconnect,
+      onSetArrowKind: (edgeId: string, arrow: ArrowKind) => {
+        run({ kind: 'setArrowKind', edgeId, arrow });
+      },
       onMoveMessage,
       onSetRelation: (edgeId: string, relation: Relation) => {
         run({ kind: 'setRelation', edgeId, relation });

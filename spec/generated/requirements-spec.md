@@ -14,7 +14,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
 | [VIEW Showing the diagram](#view) | 5 | 25 | Implemented |
-| [EDIT Editing from the diagram](#edit) | 2 | 16 | Implemented |
+| [EDIT Editing from the diagram](#edit) | 2 | 19 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
@@ -143,6 +143,11 @@ Turns operations in the diagram into changes to the code. Common to the browser 
 | 　　Specification | SPEC-EDIT-014 | Selecting one arrow in a flowchart or swimlane diagram shows a dot at each end. Dragging a dot onto another node changes that end of the arrow, and the arrow stays selected |  |
 | 　　Specification | SPEC-EDIT-015 | The kind and text of the arrow, the other arrows, the definitions and frames of the nodes, the order of the arrows and what linkStyle refers to are kept |  |
 | 　　Specification | SPEC-EDIT-016 | Dropping the dot on empty space or on the same node, or pressing Escape, changes nothing. An end that cannot be moved safely is refused with a reason |  |
+| 　**Sub-requirement** | **REQ-EDIT-01-05** | **The kind of an arrow in a flowchart can be seen and changed** |  |
+| 　Reason |  | Solid, dotted and thick lines are used to tell the roles of arrows apart |  |
+| 　　Specification | SPEC-EDIT-017 | Solid arrows (-->), dotted arrows (-.->), thick arrows (==>) and lines without an arrowhead (---, -.-, ===) are drawn differently in the diagram and in SVG and PNG images |  |
+| 　　Specification | SPEC-EDIT-018 | Selecting one arrow in a flowchart or swimlane diagram shows a select box that changes it to a solid, dotted or thick arrow or a line without an arrowhead. Both ends, the text and how it is written, the length, the order of the arrows and what linkStyle refers to are kept |  |
+| 　　Specification | SPEC-EDIT-019 | Only the selected arrow changes among several between the same two nodes, in a chain, or grouped with &. If it cannot be changed safely, the edit is refused with a reason |  |
 
 ### REQ-EDIT-02 Operating the diagram never breaks the code
 

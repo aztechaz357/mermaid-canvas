@@ -129,7 +129,8 @@ export function planBlockEdit(
       const label = normalizeLabel(op.label);
       if (edge.label === label) return accept();
       if (label && place.kind === 'written') return replace(place.range, encodeLabel(label, true));
-      if (edge.kind === 'other') return refuse();
+      if (edge.kind === 'other' || edge.kind === 'thick' || edge.kind === 'thickLine')
+        return refuse();
       const links = {
         arrow: ['--', '-->', '-->'],
         line: ['--', '---', '---'],

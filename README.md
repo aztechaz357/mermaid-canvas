@@ -41,8 +41,9 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 |---|---|---|
 | Rectangle `[ ]`, rounded `( )`, diamond `{ }`, circle `(( ))`, cylinder `[( )]` | ✅ | ✅ |
 | Other shapes, such as `([ ])` and `{{ }}` | ⚠️ As a dashed rectangle | ✅ Except adding one |
-| Arrow `-->` and its text | ✅ | ✅ Select it and drag the dot at either end to move that end to another node |
-| Other lines, such as `---`, `-.->` and `==>` | ⚠️ As a dashed arrow | ✅ Except adding one |
+| Arrows `-->`, `-.->`, `==>`, `---` and their text | ✅ | ✅ Select one and choose its kind under **Line**, or drag the dot at either end to move that end to another node. New arrows are `-->` |
+| `-.-`, `===` | ✅ | ✅ Can be changed to one of the four above under **Line** |
+| Other lines, such as `--o`, `--x` and `<-->` | ⚠️ As a dashed arrow | ✅ Can be changed to one of the four above under **Line** |
 | Direction (`TB`, `TD`, `BT`, `LR`, `RL`) | ✅ | ❌ Change it in the code |
 | Subgraphs | ✅ | ✅ Wrapping nodes, adding nodes inside, changing the title and removing only the frame. Arrows to the frame are added in the code |
 | Colors (`style`, `classDef`, `linkStyle`) | ❌ | ❌ Kept in the code |

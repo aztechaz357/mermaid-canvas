@@ -120,9 +120,20 @@ describe('IT-PARSE 矢印', () => {
     expect(new Set(graph.edges.map((e) => e.id)).size).toBe(3);
   });
 
-  it.each(['---', '-.->', '==>', '--x'])('%s は、ほかの種類として読む', (arrow) => {
+  // @verifies SPEC-EDIT-017
+  it.each([
+    ['---->', 'arrow'],
+    ['-- 字 ---', 'line'],
+    ['-.->', 'dotted'],
+    ['-.-', 'dottedLine'],
+    ['==>|字|', 'thick'],
+    ['===', 'thickLine'],
+    ['--x', 'other'],
+    ['<-->', 'other'],
+    ['~~~', 'other'],
+  ])('%s の種類を読む', (arrow, kind) => {
     const { graph } = read(`flowchart TD\n  A ${arrow} B\n`);
-    expect(graph.edges).toMatchObject([{ from: 'A', to: 'B', kind: 'other' }]);
+    expect(graph.edges).toMatchObject([{ from: 'A', to: 'B', kind }]);
   });
 });
 

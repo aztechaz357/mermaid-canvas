@@ -79,7 +79,7 @@ describe('IT-EDGE 矢印のラベルの書き換え', () => {
           expect(problems).toEqual([]);
           return [graph.edges.map((e) => [e.id, e.kind, e.label]), graph.nodes.map((n) => n.label)];
         };
-        const kind = written.startsWith('=') ? 'other' : 'arrow';
+        const kind = written.startsWith('=') ? 'thick' : 'arrow';
         const want = (first: string) => [
           [
             ['e:A>B', kind, first],

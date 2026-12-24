@@ -967,3 +967,21 @@ test.describe('矢印の端の付け替え', () => {
     await expectSaved(vscode, content.replace('B[乙]', 'C\r\n  B[乙]'));
   });
 });
+
+test.describe('矢印の種類', () => {
+  const content =
+    'flowchart LR\r\n  A[甲] --> B[乙] -- はい --> C[丙]\r\n  %% メモ\r\n  linkStyle 1 stroke:red\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-EDIT-018 SPEC-EDIT-019
+  test('ST-VSCODE-43 つながった矢印の 1 本を太線にし、コメントと改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram();
+    await vscode.diagram.locator('.edge-label').click();
+    const kind = vscode.diagram.getByRole('combobox', { name: 'Line', exact: true });
+    await kind.selectOption({ label: 'Thick arrow' });
+    await expect(kind).toHaveValue('thick');
+    await expectSaved(vscode, content.replace('-- はい -->', '== はい ==>'));
+  });
+});

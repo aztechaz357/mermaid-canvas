@@ -127,6 +127,22 @@ describe('UT-SVG 見たままの SVG', () => {
     expect(svg).toMatch(/<path d="M550,540 L550,587"[^>]*stroke-dasharray="4 4"[^>]*marker-end=/);
   });
 
+  // @verifies SPEC-EDIT-017
+  it.each([
+    ['arrow', 2, false, true],
+    ['dotted', 2, true, true],
+    ['thick', 4, false, true],
+    ['line', 2, false, false],
+    ['dottedLine', 2, true, false],
+    ['thickLine', 4, false, false],
+  ] as const)('%s の線を、太さ・点線・先で描き分ける', (kind, width, dash, head) => {
+    const { svg } = draw([node('A'), node('B')], [edge('', kind)]);
+    const line = /<path d="M550,540[^>]*>/.exec(svg)?.[0] ?? '';
+    expect(line).toContain(`stroke-width="${width}"`);
+    expect(line.includes('stroke-dasharray')).toBe(dash);
+    expect(line.includes('marker-end')).toBe(head);
+  });
+
   it('枠と題を、ノードより後ろに描き、はみ出さないようにする', () => {
     const frame = (id: string, kind: Frame['kind'], title: string): Frame => ({
       id,

@@ -106,6 +106,26 @@ requirements:
             text:
               en: Dropping the dot on empty space or on the same node, or pressing Escape, changes nothing. An end that cannot be moved safely is refused with a reason
               ja: 何もない所か同じノードの上で離すか、Escape を押すと、何も変えない。安全に付け替えられないときは、理由を出して断る
+      - id: REQ-EDIT-01-05
+        text:
+          en: The kind of an arrow in a flowchart can be seen and changed
+          ja: フローチャートの矢印の種類を、見分けて変えられること
+        reason:
+          en: Solid, dotted and thick lines are used to tell the roles of arrows apart
+          ja: 線の役割を、実線・点線・太線などで描き分けるため
+        specs:
+          - id: SPEC-EDIT-017
+            text:
+              en: Solid arrows (-->), dotted arrows (-.->), thick arrows (==>) and lines without an arrowhead (---, -.-, ===) are drawn differently in the diagram and in SVG and PNG images
+              ja: 実線の矢印（-->）、点線の矢印（-.->）、太線の矢印（==>）、矢印なしの線（---、-.-、===）を、図と SVG・PNG で描き分ける
+          - id: SPEC-EDIT-018
+            text:
+              en: Selecting one arrow in a flowchart or swimlane diagram shows a select box that changes it to a solid, dotted or thick arrow or a line without an arrowhead. Both ends, the text and how it is written, the length, the order of the arrows and what linkStyle refers to are kept
+              ja: フローチャートとスイムレーン図で矢印を 1 本選ぶと、実線・点線・太線の矢印と、矢印なしの線を選べる欄が出る。両端、文字とその書き方、長さ、矢印の順番、linkStyle の対象を保つ
+          - id: SPEC-EDIT-019
+            text:
+              en: Only the selected arrow changes among several between the same two nodes, in a chain, or grouped with &. If it cannot be changed safely, the edit is refused with a reason
+              ja: 同じ 2 点間の複数の矢印、つながった書き方、& でまとめた書き方でも、選んだ 1 本だけを変える。安全に変えられないときは、理由を出して断る
   - id: REQ-EDIT-02
     text:
       en: Operating the diagram never breaks the code

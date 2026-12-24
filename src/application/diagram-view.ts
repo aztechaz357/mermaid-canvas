@@ -124,7 +124,10 @@ export function unsupportedNotes(graph: FlowGraph): Text[] {
   }
   if (graph.edges.some((e) => e.kind === 'other'))
     notes.push(
-      text('Links other than --> are shown as dashed arrows', '--> 以外の線は、点線で出ます'),
+      text(
+        'Lines such as --x, --o and <--> are shown as dashed arrows',
+        '--x、--o、<--> などの線は、点線で出ます',
+      ),
     );
   return notes;
 }

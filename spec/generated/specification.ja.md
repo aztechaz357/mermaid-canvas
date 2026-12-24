@@ -65,6 +65,9 @@
 | **SPEC-EDIT-014** | フローチャートとスイムレーン図で矢印を 1 本選ぶと、両端に丸が出る。丸を別のノードへ引いて離すと、その端のつなぎ先が変わり、矢印は選ばれたままになる | [REQ-EDIT-01-04](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | **SPEC-EDIT-015** | 矢印の種類と文字、ほかの矢印、ノードの定義と入っている枠、矢印の順番と linkStyle の対象を保つ | [REQ-EDIT-01-04](requirements-spec.ja.md#edit) | 機能 | IT 3、ST 2 | ✅ 実装済 |
 | **SPEC-EDIT-016** | 何もない所か同じノードの上で離すか、Escape を押すと、何も変えない。安全に付け替えられないときは、理由を出して断る | [REQ-EDIT-01-04](requirements-spec.ja.md#edit) | 機能 | IT 2、ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-017** | 実線の矢印（-->）、点線の矢印（-.->）、太線の矢印（==>）、矢印なしの線（---、-.-、===）を、図と SVG・PNG で描き分ける | [REQ-EDIT-01-05](requirements-spec.ja.md#edit) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-018** | フローチャートとスイムレーン図で矢印を 1 本選ぶと、実線・点線・太線の矢印と、矢印なしの線を選べる欄が出る。両端、文字とその書き方、長さ、矢印の順番、linkStyle の対象を保つ | [REQ-EDIT-01-05](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-EDIT-019** | 同じ 2 点間の複数の矢印、つながった書き方、& でまとめた書き方でも、選んだ 1 本だけを変える。安全に変えられないときは、理由を出して断る | [REQ-EDIT-01-05](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | **SPEC-EDIT-012** | 本文に誤りがある間は、図からの編集を断り、理由を出す | [REQ-EDIT-02](requirements-spec.ja.md#edit) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-EDIT-013** | 安全に書き換えられない書き方なら、断って理由を出す | [REQ-EDIT-02](requirements-spec.ja.md#edit) | 機能 | IT 2、ST 3 | ✅ 実装済 |
 

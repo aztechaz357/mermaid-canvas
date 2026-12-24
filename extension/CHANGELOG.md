@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.26.0
+
+- Flowcharts and swimlane diagrams now draw dotted arrows, thick arrows and lines without an arrowhead as they are written, also in SVG and PNG images
+- Select an arrow and choose its kind under **Line**: solid, dotted or thick arrow, or no arrowhead. Its text, length, order and `linkStyle` stay
+
 ## 0.25.0
 
 - In flowcharts and swimlane diagrams, select an arrow and drag the dot at either end to move it to another node. Its text, line, order and `linkStyle` stay

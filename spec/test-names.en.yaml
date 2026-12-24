@@ -52,7 +52,6 @@
 "矢印": "Arrows"
 "つなぐ先・ラベルと、前後の空白を除いた位置を読む": "Reads both ends, the label, and the position without surrounding spaces"
 "& で書いた矢印と、同じ組の重複した矢印を、別の ID で区別する": "Gives separate IDs to arrows written with & and to repeated arrows between the same pair"
-"… は、ほかの種類として読む": "Reads … as another kind of line"
 "図の全体": "The whole diagram"
 "… の向きは …": "The direction of … is …"
 "未対応の構文があっても、誤りにせずノードと矢印を読む": "Reads nodes and arrows without an error even if there is unsupported syntax"
@@ -876,3 +875,19 @@ ID を付けた矢印も、1 本だけなら変える: Changes a single arrow th
 何もない所や同じノードで離すか、Escape を押すと、何も変えない: Changes nothing when dropped on empty space or the same node, or when Escape is pressed
 端の丸は、フローチャートの矢印を 1 本だけ選んだときに出る: Shows the dots only when one arrow of a flowchart is selected
 矢印の先を引いて付け替え、コメントと改行を保って保存する: Drags the end of an arrow to another node and saves with comments and line endings kept
+矢印の種類を変える: Change the kind of an arrow
+… の、文字の書き方と長さを保つ: Keeps how the text is written and the length of …
+そのままでは記号と読み違える文字は、引用符で囲む: Puts text in quotes when it would be read as part of the arrow
+選んだ 1 本だけを変える: Change only the selected arrow
+同じ 2 点間の複数の矢印から、1 本だけを変える: Changes one of several arrows between the same two nodes
+つながった書き方の途中だけを変える: Changes only the middle of a chain
+"& でまとめた矢印は、並び順を変えずに文を分ける": Splits arrows grouped with & without changing the order
+スイムレーン図と枠の中でも変える: Works in swimlane diagrams and inside frames
+安全に変えられないときは、理由を示して断る: Refuses with a reason when the kind cannot be changed safely
+でたらめな本文でも、選んだ矢印の種類のほかは、色や枠も含めて変わらない: Changes nothing but the kind of the selected arrow in random code, including colors and frames
+… の種類を読む: Reads the kind of …
+実線・点線・太線・矢印なしを、図と画像で描き分ける: Draws solid, dotted and thick lines and lines without an arrowhead differently in the diagram and images
+選んだ 1 本の種類だけを変え、続けて変えて、元に戻してやり直す: Changes the kind of one arrow, changes it again, undoes and redoes
+図から選べない種類は名前を出し、断るときは本文を変えない: Names kinds that cannot be chosen, and leaves the code alone when refusing
+つながった矢印の 1 本を太線にし、コメントと改行を保って保存する: Makes one arrow of a chain thick and saves with comments and line endings kept
+… の線を、太さ・点線・先で描き分ける: Draws … lines with their own width, dashes and arrowhead

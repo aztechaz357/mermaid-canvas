@@ -391,6 +391,7 @@ export function planSequenceEdit(
     case 'placeInLane':
     case 'moveLane':
     case 'reconnect':
+    case 'setArrowKind':
     case 'setUsecaseArrow':
     case 'placeInBoundary':
     case 'addC4':

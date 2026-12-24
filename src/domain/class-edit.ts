@@ -603,6 +603,7 @@ export function planClassEdit(
     case 'placeInBoundary':
     case 'addC4':
     case 'setC4Field':
+    case 'setC4Boundary':
     case 'setColumns':
     case 'resizeBlock':
     case 'moveBlock':

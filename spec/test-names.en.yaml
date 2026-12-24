@@ -997,3 +997,26 @@ Markdown の本文は、コードで変えるように断る: Refuses to change 
 ぶつかる名前と、使われているものの削除を、行を示して断る: Refuses a clashing name and deleting something in use, with the line
 要求図を SVG と PNG に書き出し、Mermaid で確認する: Exports a requirement diagram to SVG and PNG and previews it in Mermaid
 要求の名前と本文、関係の種類を変え、コメントと改行を保って保存する: Changes the name and text of a requirement and the kind of a relation, and saves with comments and line endings kept
+C4 の要素を境界で囲む: Wrapping C4 elements in a boundary
+続けて書いた要素を、間のコメントごとその場で囲む: Wraps elements written one after another where they are, with the comments between them
+離れた要素は、行末のコメントごとはじめの要素の所に集める: Gathers separate elements at the first one, with their trailing comments
+境界の中の要素を囲むと、入れ子になる: Wrapping an element inside a boundary nests the new one
+別の境界にある要素は、一緒に囲めない: Elements of different boundaries cannot be wrapped together
+使われている別名と空の名前、重複した定義の要素は断る: Refuses a used alias, an empty name and an element with a duplicate definition
+C4 の境界の名前と種類を変える: Changing the name and kind of a C4 boundary
+名前の所だけを変え、別名とほかの引数を残す: Changes only the name and keeps the alias and other arguments
+名前のない境界には、名前を足す: Adds a name to a boundary without one
+種類の言葉だけを … に変える: Changes only the word of the kind to …
+配置ノードの種類は変えないが、名前は変えられる: Keeps the kind of a deployment node but can rename it
+Markdown の名前と、2 か所に書いた境界は断る: Refuses Markdown names and boundaries defined in two places
+C4 の境界だけを外す: Removing only a C4 boundary
+入れ子の外側を外すと、内側の境界と関係が残る: Removing the outer boundary keeps the inner one and the relations
+別の行に書いた開きかっこも、一緒に消す: Also removes an opening brace on its own line
+境界を指す関係や色の指定があれば、行を示して断る: Refuses with the line when a relation or style refers to the boundary
+同じ別名の要素への関係は、境界への参照とみなさない: A relation to an element of the same alias is not a reference to the boundary
+C4 の境界に、できる操作をすべてかける: Trying every operation on C4 boundaries
+境界を正しく書き換えるか理由を示して断り、コメントと改行を保つ: Edits boundaries as expected or refuses with a reason, and keeps comments and line endings
+図から作った境界を、本物の Mermaid で描く: Draws boundaries made on the canvas with Mermaid itself
+要素を境界で囲み、名前と種類を変え、境界だけを外して元に戻す: Wraps elements in a boundary, changes its name and kind, removes only the boundary and undoes
+入れ子の境界を作り、指されている境界と別々の境界では断る: Makes a nested boundary, and refuses for a boundary in use and for elements of different boundaries
+C4 の境界の中を囲み、外側の名前と種類を変え、コメントと改行を保って保存する: Wraps inside a C4 boundary, changes the name and kind of the outer one, and saves with comments and line endings kept

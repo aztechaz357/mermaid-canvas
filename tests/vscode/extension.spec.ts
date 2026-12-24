@@ -516,6 +516,33 @@ test.describe('C4 コンテナ図', () => {
     }).toPass({ timeout: 30000 });
     await expectSaved(vscode, content.replace('TS', 'Go'));
   });
+
+  // @verifies SPEC-C4-006 SPEC-C4-009 SPEC-VSC-005
+  test('ST-VSCODE-49 C4 の境界の中を囲み、外側の名前と種類を変え、コメントと改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Add container');
+    const { diagram } = vscode;
+    const field = diagram.getByRole('textbox', { name: 'Label', exact: true });
+    await node(vscode, 'web').click();
+    await diagram.getByRole('button', { name: 'Wrap in a frame', exact: true }).click();
+    await field.fill('中');
+    await field.press('Enter');
+    const outer = diagram.locator('.caption').first();
+    await outer.dblclick();
+    await field.fill('店');
+    await field.press('Enter');
+    await outer.click();
+    const kind = diagram.getByRole('combobox', { name: 'Boundary kind', exact: true });
+    await kind.selectOption('Enterprise_Boundary');
+    await expect(kind).toHaveValue('Enterprise_Boundary');
+    await expectSaved(
+      vscode,
+      content
+        .replace('System_Boundary(s, "Shop")', 'Enterprise_Boundary(s, "店")')
+        .replace(/ {4}(Container.*)/, '    System_Boundary(N1, "中") {\r\n      $1\r\n    }'),
+    );
+  });
 });
 
 test.describe('ユーザージャーニー', () => {

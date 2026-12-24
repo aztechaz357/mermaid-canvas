@@ -104,6 +104,7 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 - IT-CONTAINERREAD and IT-CONTAINEREDIT cover five element types, nested boundaries, parallel relations, positional and named arguments, quotes and line endings. They verify that hidden references prevent deletion and endpoint colors alone do not prevent removing a relation.
 - ST-CONTAINER-01 through 05 cover individual field edits, adding and connecting inside a boundary, deletion and undo, style notices, SVG and PNG export and Mermaid preview.
 - ST-VSCODE-29 changes only the technology, saves the file and compares its full contents including named arguments, comments and CRLF.
+- IT-CONTAINERWRAP, IT-CONTAINERNAME and IT-CONTAINERUNWRAP compare the full code after wrapping, renaming, changing the kind and removing boundaries, and the reasons for refusals. IT-CONTAINERALL tries every boundary operation on four differently written sources, each with LF and CRLF. ST-CONTAINER-06 and 07 and ST-VSCODE-49 cover the canvas and saving.
 
 ### 4.7 ER attributes
 

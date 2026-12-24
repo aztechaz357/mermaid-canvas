@@ -28,7 +28,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [BLOCK Block diagrams](#block) | 2 | 8 | Implemented |
 | [GANTT Gantt charts](#gantt) | 2 | 9 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
-| [C4 C4 container diagrams](#c4) | 1 | 8 | Implemented |
+| [C4 C4 container diagrams](#c4) | 1 | 10 | Implemented |
 | [GROUP Frames of flowcharts and state diagrams](#group) | 2 | 5 | Implemented |
 | [JOURNEY User journeys](#journey) | 1 | 8 | Implemented |
 | [NOTE Notes](#note) | 2 | 6 | Implemented |
@@ -594,6 +594,8 @@ Edit C4Container diagrams in the browser and in VS Code.
 | Specification | SPEC-C4-006 | Edits preserve other arguments, whitespace, comments and line endings. Unsafe edits leave the source intact and explain why |  |
 | Specification | SPEC-C4-007 | The editor reports omitted styles, layout settings, extra fields and relationships that cannot be drawn faithfully |  |
 | Specification | SPEC-C4-008 | Users can export SVG and PNG images and preview the source in Mermaid |  |
+| Specification | SPEC-C4-009 | Users can wrap selected elements of the same boundary in a new boundary, name it, rename it and choose its kind (Boundary, Enterprise_Boundary, System_Boundary or Container_Boundary) |  |
+| Specification | SPEC-C4-010 | Users can remove only a boundary and keep its elements, relations and comments. A clashing alias, or a relation or style that refers to the boundary, is refused with the line |  |
 
 <a id="group"></a>
 

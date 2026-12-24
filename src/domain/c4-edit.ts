@@ -1,4 +1,5 @@
 import { appendLine } from './append-line.ts';
+import { type C4BoundaryOperation, planC4Boundary } from './c4-boundary-edit.ts';
 import type { C4Details, C4Field, C4Item, FlowGraph } from './graph.ts';
 import { encodeLabel, normalizeLabel } from './label.ts';
 import type { EditPlan, GraphOperation } from './plan-edit.ts';
@@ -7,6 +8,7 @@ import { eolOf, indentAt, type TextEdit, wholeLine } from './text-edit.ts';
 
 export type C4Macro = 'Person' | 'System' | 'Container' | 'ContainerDb' | 'ContainerQueue';
 export type C4Operation =
+  | C4BoundaryOperation
   | {
       readonly kind: 'addC4';
       readonly macro: C4Macro;
@@ -132,9 +134,14 @@ export function planC4Edit(
       }
       return edges.size ? refuse() : accept(...edits);
     }
+    case 'wrapNodes':
+    case 'relabelFrame':
+    case 'removeFrame':
+    case 'setC4Boundary':
+      return planC4Boundary(source, graph, details, op);
     default:
       return refuse(
-        text('Change the boundary or layout in the code', '境界や配置はコードで変更してください'),
+        text('Change this in the code', 'この操作は使えません。コードで変更してください'),
       );
   }
 }

@@ -126,7 +126,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-VSC-002** | When another file or tab is selected, its code is on the left and its diagram on the right | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-003** | There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-004** | Changes to the code appear in the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
-| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 10 | ✅ Implemented |
+| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 11 | ✅ Implemented |
 | **SPEC-VSC-006** | Diagram operations can also be undone and redone one at a time from the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-007** | Ctrl+S while typing text in the diagram saves that text too | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-008** | When a diagram operation crosses with a change to the code, it is refused instead of being written at an outdated position, and the diagram returns to the current code | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | UT 1 | ✅ Implemented |
@@ -272,9 +272,11 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-C4-003** | Users can add elements inside or outside a boundary, connect them and delete elements or relations | [REQ-C4-01](requirements-spec.md#c4) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-C4-004** | Users can change an element name, technology and description, including omitted fields | [REQ-C4-01](requirements-spec.md#c4) | Functional | IT 1, ST 2 | ✅ Implemented |
 | **SPEC-C4-005** | Users can edit the selected relation label without changing the technology | [REQ-C4-01](requirements-spec.md#c4) | Functional | IT 1, ST 1 | ✅ Implemented |
-| **SPEC-C4-006** | Edits preserve other arguments, whitespace, comments and line endings. Unsafe edits leave the source intact and explain why | [REQ-C4-01](requirements-spec.md#c4) | Functional | IT 1, ST 3 | ✅ Implemented |
+| **SPEC-C4-006** | Edits preserve other arguments, whitespace, comments and line endings. Unsafe edits leave the source intact and explain why | [REQ-C4-01](requirements-spec.md#c4) | Functional | IT 5, ST 5 | ✅ Implemented |
 | **SPEC-C4-007** | The editor reports omitted styles, layout settings, extra fields and relationships that cannot be drawn faithfully | [REQ-C4-01](requirements-spec.md#c4) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-C4-008** | Users can export SVG and PNG images and preview the source in Mermaid | [REQ-C4-01](requirements-spec.md#c4) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-C4-009** | Users can wrap selected elements of the same boundary in a new boundary, name it, rename it and choose its kind (Boundary, Enterprise_Boundary, System_Boundary or Container_Boundary) | [REQ-C4-01](requirements-spec.md#c4) | Functional | IT 3, ST 3 | ✅ Implemented |
+| **SPEC-C4-010** | Users can remove only a boundary and keep its elements, relations and comments. A clashing alias, or a relation or style that refers to the boundary, is refused with the line | [REQ-C4-01](requirements-spec.md#c4) | Functional | IT 3, ST 2 | ✅ Implemented |
 
 ## GROUP — Frames of flowcharts and state diagrams
 

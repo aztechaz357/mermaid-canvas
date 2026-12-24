@@ -82,6 +82,7 @@ import { NUMBER_RADIUS, numberFont } from '../application/sequence-number.ts';
 import { LINE_HEIGHT, textLines } from '../application/text-lines.ts';
 import type { ArrowKind } from '../domain/arrow-kind.ts';
 import type { BlockOperation } from '../domain/block-edit.ts';
+import type { C4BoundaryOperation } from '../domain/c4-boundary-edit.ts';
 import type { C4Macro } from '../domain/c4-edit.ts';
 import { type RelationType, relationOf, reversed } from '../domain/class-edit.ts';
 import {
@@ -117,6 +118,7 @@ import { type Text, text } from '../domain/text.ts';
 import type { TimelineOperation } from '../domain/timeline-edit.ts';
 import type { UsecaseOperation } from '../domain/usecase-edit.ts';
 import { ArrowTools } from './ArrowTools.tsx';
+import { C4BoundaryTools } from './C4BoundaryTools.tsx';
 import { Choice } from './Choice.tsx';
 import { isCovered, isTyping } from './diagram-keys.ts';
 import { EdgeEnds, type EdgeSide } from './EdgeEnds.tsx';
@@ -1076,6 +1078,7 @@ type Props = {
   /** 名前が ID の図で、名前が変わったら、新しい ID を返す */
   readonly onEditLabel: (target: LabelTarget, label: string) => string | null;
   /** 足したノードの ID を返す。足せなければ `null`。`parent` は、中に足す枠 */
+  readonly onC4Boundary: (op: C4BoundaryOperation) => void;
   readonly onAddC4: (macro: C4Macro, label: string, parent?: string) => string | null;
   readonly onAdd: (shape: AddableShape, parent?: string) => string | null;
   /** 足したメモの ID を返す。足せなければ `null`。`after` は、すぐ下に足すメッセージ */
@@ -1198,6 +1201,7 @@ function Canvas({
   onEditLabel,
   onAdd,
   onAddC4,
+  onC4Boundary,
   onAddNote,
   onAddBranch,
   onMoveBranch,
@@ -1551,7 +1555,6 @@ function Canvas({
     !graph.mindmap &&
     !graph.timeline &&
     !graph.journey &&
-    !graph.c4 &&
     !graph.block &&
     !graph.gantt &&
     // ユースケース図の境界は 1 段だけ
@@ -1836,6 +1839,9 @@ function Canvas({
                 {onlyGroup && say(text(' (inside)', '（枠の中）'))}
               </button>
             ))}
+          {graph.c4 && onlyGroup && (
+            <C4BoundaryTools graph={graph} frameId={onlyGroup.id} run={onC4Boundary} />
+          )}
           {graph.c4 && only?.kind === 'node' && (
             <>
               <button type="button" onClick={() => startEditing({ id: only.id, kind: 'techn' })}>
@@ -2316,7 +2322,7 @@ function Canvas({
               {say(text('Reset layout', '自動配置に戻す'))}
             </button>
           )}
-          {selection.length > 0 && !(onlyGroup && (graph.block || graph.c4)) && (
+          {selection.length > 0 && !(onlyGroup && graph.block) && (
             <button type="button" onClick={removeSelection} title="Delete">
               {say(
                 (!onlyFrame && !onlyGroup) || (onlyFrame && isTitle(onlyFrame))

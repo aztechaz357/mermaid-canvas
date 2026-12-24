@@ -11,6 +11,7 @@ import { movedMessageId } from '../application/sequence-edit-check.ts';
 import { layoutDiagram } from '../application/sequence-layout.ts';
 import type { SourceDocument } from '../application/source-document.ts';
 import type { ArrowKind } from '../domain/arrow-kind.ts';
+import type { C4BoundaryOperation } from '../domain/c4-boundary-edit.ts';
 import type { C4Macro } from '../domain/c4-edit.ts';
 import type { Activation, FlowGraph, Relation } from '../domain/graph.ts';
 import type { BracketShape } from '../domain/label.ts';
@@ -296,7 +297,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     const { graph } = current.view;
     const isLane = graph.swimlane && nodeIds.every((id) => laneOf(graph, id) === null);
     const title = say(
-      graph.usecase
+      graph.usecase || graph.c4
         ? text('New boundary', '新しい境界')
         : isLane
           ? text('New lane', '新しいレーン')
@@ -507,6 +508,9 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       canEditLabel,
       onEditLabel,
       onAdd,
+      onC4Boundary: (op: C4BoundaryOperation) => {
+        run(op);
+      },
       onAddC4: (macro: C4Macro, label: string, parent?: string) => {
         const nodeId = newNodeId(document.getSource());
         return run({ kind: 'addC4', macro, label, nodeId, ...(parent ? { parent } : {}) })

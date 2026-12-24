@@ -2,6 +2,12 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.32.0
+
+- In C4 container diagrams, select elements and click **Wrap in a frame** to put them in a new boundary. Elements inside a boundary get a nested one
+- Double-click the name of a boundary to rename it, or select it to choose its **Boundary kind** or remove only the frame. Elements, relations and comments stay
+- Removing a boundary that a relation or a style refers to is refused with the line to look at
+
 ## 0.31.0
 
 - Requirement diagrams (`requirementDiagram`) are supported: requirements of six kinds, elements and the seven kinds of relations

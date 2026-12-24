@@ -126,9 +126,29 @@ export type C4Item = {
   readonly places: Partial<Record<C4Field, Range>>;
   readonly locked: boolean;
 };
+export type C4Boundary = {
+  /** 枠の ID。同じ別名の要素があるときだけ、別名と違う */
+  readonly id: string;
+  readonly alias: string;
+  readonly macro: string;
+  readonly range: Range;
+  /** 種類から `{` まで。安全に消せなければ `null` */
+  readonly header: Range | null;
+  readonly label: LabelPlace;
+  /** 名前のほかの引数。書き換えても変わらないことを確かめるために使う */
+  readonly rest: string;
+  /** この境界を指す、はじめの関係か色の指定 */
+  readonly usedAt: Range | null;
+  /** 2 か所で定義している */
+  readonly locked: boolean;
+};
 export type C4Details = {
+  /** 2 か所以上で定義した別名 */
+  readonly duplicates: readonly string[];
+  /** 入れ子の中も含む、すべての文 */
+  readonly statements: readonly Range[];
   readonly styledRelations: readonly { from: string; to: string }[];
-  readonly boundaries: readonly { id: string; range: Range; locked: boolean }[];
+  readonly boundaries: readonly C4Boundary[];
   readonly settings: readonly string[];
   readonly references: readonly string[];
   readonly hidden: readonly Text[];

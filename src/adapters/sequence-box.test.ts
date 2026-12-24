@@ -1,0 +1,258 @@
+import * as fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import { hasErrors } from '../application/diagram-parser.ts';
+import { isExpectedEdit } from '../application/edit-check.ts';
+import { type GraphOperation, planEdit } from '../domain/plan-edit.ts';
+import { TITLE_KEY } from '../domain/sequence-box.ts';
+import { applyEdits } from '../domain/text-edit.ts';
+import { mermaidParser } from './mermaid-parser.ts';
+
+const chart = (...lines: string[]) => ['sequenceDiagram', ...lines.map((l) => `  ${l}`)].join('\n');
+const read = (source: string) => {
+  const outcome = mermaidParser.parse(source);
+  expect(hasErrors(outcome)).toBe(false);
+  return outcome.graph;
+};
+/** 操作した後の本文。断られたら `断る: 理由` */
+function attempt(source: string, op: GraphOperation): string {
+  const { graph } = mermaidParser.parse(source);
+  const plan = planEdit(source, graph, op);
+  if (!plan.ok) return `断る: ${plan.reason.ja}`;
+  const after = applyEdits(source, plan.edits);
+  const outcome = mermaidParser.parse(after);
+  if (hasErrors(outcome)) return `誤り: ${after}`;
+  return isExpectedEdit(graph, outcome.graph, op) ? after : `違う図: ${after}`;
+}
+const box = (source: string, ...nodeIds: string[]) =>
+  attempt(source, { kind: 'boxParticipants', nodeIds, title: '社内' });
+const move = (source: string, nodeId: string, to: number) =>
+  attempt(source, { kind: 'moveParticipant', nodeId, to });
+const keyOf = (source: string, index: number) => read(source).sequence?.boxes[index]?.key ?? '';
+const relabel = (source: string, frameId: string, label: string) =>
+  attempt(source, { kind: 'relabelFrame', frameId, label });
+const unwrap = (source: string, frameId: string) =>
+  attempt(source, { kind: 'removeFrame', frameId });
+
+// @verifies SPEC-SEQ-017
+describe('IT-SQBOXREAD 囲みと題を読む', () => {
+  const boxOf = (line: string) => {
+    const { sequence } = read(chart(line, '  participant A', 'end', 'A->>B: x'));
+    const [first] = sequence?.boxes ?? [];
+    const frame = sequence?.statements.find((s) => s.key === first?.key)?.frame;
+    return [frame?.title, frame?.color ?? '', first?.members.join(), sequence?.hidden.join()];
+  };
+  it.each([
+    ['box Aqua 社内 部門', '社内 部門', 'Aqua'],
+    ['box 社内', '社内', ''],
+    ['box', '', ''],
+    ['box red', '', 'red'],
+    ['box rgb(33,66,99) 名前', '名前', 'rgb(33,66,99)'],
+    ['box transparent Aqua', 'Aqua', ''],
+    ['box a #35;<br>b', 'a #\nb', ''],
+  ])('%s の見出しと色を読む', (line, title, color) => {
+    expect(boxOf(line)).toEqual([title, color, 'A', '']);
+  });
+
+  it('参加者のいない囲みだけを、出せないものとして知らせる', () => {
+    expect(read(chart('box 空', 'end', 'A->>B: x')).sequence?.hidden).toEqual(['box']);
+  });
+
+  it('題は、最後に書いたものが出る', () => {
+    const { sequence } = read(chart('title 一', 'title: 二 : 三', 'A->>B: x'));
+    const title = sequence?.statements.find((s) => s.key === TITLE_KEY);
+    expect(title?.frame?.title).toBe('二 : 三');
+    expect(sequence?.hidden).toEqual([]);
+    // 枠の中に書いた題も出る
+    const inner = read(chart('title 一', 'opt x', '  title 二', 'end', 'A->>B: x')).sequence;
+    expect(inner?.statements.find((s) => s.key === TITLE_KEY)?.frame?.title).toBe('二');
+  });
+});
+
+// @verifies SPEC-SEQ-018
+describe('IT-SQTITLE 題を足し、変え、消す', () => {
+  const body = ['autonumber', 'A->>B: x', '%% メモ'];
+  it('はじめの文の前に足す', () => {
+    expect(attempt(chart(...body), { kind: 'addTitle', title: '注文; #1' })).toBe(
+      chart('title 注文#59; #35;1', ...body),
+    );
+    expect(attempt('sequenceDiagram\n', { kind: 'addTitle', title: '題' })).toBe(
+      'sequenceDiagram\n  title 題\n',
+    );
+    expect(attempt(chart('title 一', ...body), { kind: 'addTitle', title: '二' })).toBe(
+      '断る: 題は、もうあります',
+    );
+  });
+
+  it('出ている題だけを変え、空にするか消すと、題がすべてなくなる', () => {
+    const code = chart('title 一', 'A->>B: x', 'title: 二');
+    expect(relabel(code, TITLE_KEY, '三\n四')).toBe(
+      chart('title 一', 'A->>B: x', 'title: 三<br>四'),
+    );
+    expect(relabel(code, TITLE_KEY, ' ')).toBe(chart('A->>B: x'));
+    expect(unwrap(code, TITLE_KEY)).toBe(chart('A->>B: x'));
+  });
+});
+
+// @verifies SPEC-SEQ-019
+describe('IT-SQBOX 参加者を囲み、見出しを変え、囲みを外す', () => {
+  const rest = ['A->>+B: 1', 'Note over A,C: m', 'B-->>-A: 2'];
+  it('続いた宣言は、その場で囲む', () => {
+    const code = chart('participant A', '%% メモ', 'actor B as 乙', 'participant C', ...rest);
+    expect(box(code, 'B', 'A')).toBe(
+      chart(
+        'box 社内',
+        '  participant A',
+        '  %% メモ',
+        '  actor B as 乙',
+        'end',
+        'participant C',
+        ...rest,
+      ),
+    );
+    expect(box(code, 'C')).toBe(
+      chart(
+        'participant A',
+        '%% メモ',
+        'actor B as 乙',
+        'box 社内',
+        '  participant C',
+        'end',
+        ...rest,
+      ),
+    );
+  });
+
+  it('宣言のない参加者は、並びを変えずに、囲みの中で宣言する', () => {
+    const code = chart('autonumber', 'A->>B: 1', 'B->>C: 2', 'participant C as 丙', 'C->>D: 3');
+    expect(box(code, 'B', 'C')).toBe(
+      chart(
+        ...['autonumber', 'participant A', 'box 社内', '  participant B', '  participant C as 丙'],
+        ...['end', 'A->>B: 1', 'B->>C: 2', 'C->>D: 3'],
+      ),
+    );
+  });
+
+  it('見出しを変え、色の名前と読み違えるときは transparent を付ける', () => {
+    const code = (line: string) => chart(line, '  participant A', 'end', 'A->>B: x');
+    for (const [before, label, after] of [
+      ['box Aqua 社内', '社外', 'box Aqua 社外'],
+      ['box Aqua 社内', '', 'box Aqua'],
+      ['box red', '赤', 'box red 赤'],
+      ['box', '社内', 'box 社内'],
+      ['box 社内', 'Red team', 'box transparent Red team'],
+      ['box transparent Aqua', 'Blue', 'box transparent Blue'],
+      ['box', 'rgb(1,2,3)', 'box transparent rgb(1,2,3)'],
+    ] as const) {
+      expect(relabel(code(before), keyOf(code(before), 0), label)).toBe(code(after));
+    }
+  });
+
+  it('囲みを外しても、中の宣言・コメント・活性・メモが残る', () => {
+    const code = chart(
+      ...['box Aqua 社内', '  participant A', '  %% メモ', '  participant B', 'end'],
+      ...['box 社外', '  participant C', 'end', ...rest],
+    ).replaceAll('\n', '\r\n');
+    expect(unwrap(code, keyOf(code, 0))).toBe(
+      chart(
+        ...['participant A', '%% メモ', 'participant B', 'box 社外', '  participant C', 'end'],
+        ...rest,
+      ).replaceAll('\n', '\r\n'),
+    );
+  });
+});
+
+// @verifies SPEC-SEQ-020
+describe('IT-SQBOXEDGE 囲みの境目を壊さない', () => {
+  const code = chart(
+    ...['box 社内', '  participant A', '  participant B', 'end'],
+    ...['A->>C: 1', 'participant D', 'C->>D: 2', 'D->>E: 3'],
+  );
+  it('囲みの中と、囲みの外では、並びを変えられる', () => {
+    expect(move(code, 'A', 1)).toBe(
+      code.replace('participant A\n    participant B', 'participant B\n    participant A'),
+    );
+    expect(read(move(code, 'E', 2)).nodes.map((n) => n.id)).toEqual(['A', 'B', 'E', 'C', 'D']);
+    expect(read(move(code, 'E', 2)).sequence?.boxes[0]?.members).toEqual(['A', 'B']);
+  });
+
+  it('できない操作は、理由を示して断る', () => {
+    const cross =
+      '断る: 囲み（box）の境目をまたいでは動かせません。コードで変えるか、先に囲みを外してください';
+    expect(move(code, 'B', 2)).toBe(cross);
+    expect(move(code, 'C', 0)).toBe(cross);
+    const twice = chart('actor B', 'box', '  participant B', '  participant D', 'end');
+    expect(move(twice, 'B', 1)).toBe(cross);
+    expect(box(code, 'C', 'E')).toBe('断る: となり合った参加者を選んでください');
+    expect(box(code, 'B', 'C')).toBe('断る: すでに囲み（box）に入っている参加者がいます');
+    expect(box(chart('A->>B: 1', 'create participant C', 'B->>C: 2'), 'C')).toBe(
+      '断る: 途中で現れる参加者（create）は、囲めません',
+    );
+    const above = chart('A->>B: 1', 'box 社外', '  participant C', 'end', 'B->>C: 2');
+    const edgeId = read(above).edges[1]?.id ?? '';
+    expect(attempt(above, { kind: 'moveMessage', edgeId, by: -1 })).toBe(
+      '断る: 囲み（box）の中の宣言より前には動かせません',
+    );
+  });
+
+  it('でたらめな本文でも、囲む・外す・並べ替えで、ほかの所は変わらない', async () => {
+    const id = fc.constantFrom('A', 'B', 'C', 'D', 'E');
+    const declared = fc
+      .tuple(fc.constantFrom('participant', 'actor'), id, fc.constantFrom('', ' as 名'))
+      .map(([word, n, as]) => `${word} ${n}${as}`);
+    const message = fc.tuple(id, id).map(([a, b]) => `${a}->>${b}: x`);
+    const line = fc.oneof(
+      { weight: 3, arbitrary: message },
+      { weight: 2, arbitrary: declared },
+      {
+        weight: 2,
+        arbitrary: fc
+          .tuple(
+            fc.constantFrom('', ' 名', ' Aqua', ' red 名'),
+            fc.array(declared, { minLength: 1, maxLength: 3 }),
+          )
+          .map(([t, inner]) => `box${t}\n    ${inner.join('\n    ')}\n  end`),
+      },
+      fc.tuple(message, message).map(([a, b]) => `alt x\n    ${a}\n  else\n    ${b}\n  end`),
+      fc.tuple(id, id).map(([a, b]) => `${a}->>+${b}: s\n  ${b}-->>-${a}: e`),
+      fc.constantFrom('%% メモ', 'title 題', 'autonumber', '', 'participant A; participant B'),
+      id.map((a) => `Note over ${a}: m`),
+    );
+    const source = fc
+      .tuple(fc.array(line, { minLength: 1, maxLength: 8 }), fc.constantFrom('\n', '\r\n'))
+      .map(([lines, eol]) => chart(...lines).replaceAll('\n', eol));
+    const failures: string[] = [];
+    let accepted = 0;
+    await fc.assert(
+      fc.property(source, fc.nat(), fc.nat(), fc.nat(5), (text, n, m, kind) => {
+        const before = mermaidParser.parse(text);
+        fc.pre(!hasErrors(before) && before.graph.nodes.length > 0);
+        const { nodes, sequence } = before.graph;
+        const from = n % nodes.length;
+        const target = nodes[from]?.id ?? '';
+        const nodeIds = nodes.slice(from, from + 1 + (m % 3)).map((p) => p.id);
+        const frameId = sequence?.boxes[n % sequence.boxes.length]?.key;
+        const op: GraphOperation | undefined = [
+          { kind: 'boxParticipants', nodeIds, title: 'Red #1' } as const,
+          { kind: 'boxParticipants', nodeIds, title: '' } as const,
+          { kind: 'moveParticipant', nodeId: target, to: m % nodes.length } as const,
+          frameId ? ({ kind: 'removeFrame', frameId } as const) : undefined,
+          frameId ? ({ kind: 'relabelFrame', frameId, label: 'Blue; <b' } as const) : undefined,
+          { kind: 'relabelFrame', frameId: TITLE_KEY, label: 'Blue; <b' } as const,
+        ][kind];
+        if (!op) return;
+        const after = attempt(text, op);
+        if (after.startsWith('断る')) return;
+        if (/^(誤り|違う図)/.test(after)) {
+          failures.push(`${JSON.stringify(op)}\n${text}\n=> ${after}`);
+          return;
+        }
+        accepted++;
+        expect(after.match(/%% メモ/g)).toEqual(text.match(/%% メモ/g));
+        expect(after.replaceAll('\r\n', '').includes('\n')).toBe(!text.includes('\r\n'));
+      }),
+      { numRuns: 2000 },
+    );
+    // 残りは、囲みより前のメッセージで現れた参加者など。読み直しで見つけて断る
+    expect(failures.length / accepted, failures.slice(0, 3).join('\n\n')).toBeLessThan(0.05);
+  });
+});

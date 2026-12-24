@@ -64,6 +64,7 @@ Examples alone cannot cover every way of writing the code. fast-check generates 
 | Changing the shape of a node | Nothing but the shape of that node changes, including colors and frames | 2000 | IT-SHAPESAFE |
 | Operating state diagrams | The diagram read back matches the one the operation should produce. Mismatches are rare | 2000 | IT-STANY |
 | Operating sequence diagrams | The diagram read back matches the one the operation should produce. Mismatches happen only when one side of an activation is moved or deleted alone | 2000 | IT-SQANY |
+| Boxes in sequence diagrams | Wrapping, removing, moving and relabeling change nothing else. At most 5% are refused only after reading back, such as participants declared after they are used | 2000 | IT-SQBOXEDGE |
 | Operating frames | The diagram read back matches the one the operation should produce. Mismatches happen only when a frame is removed whose states are also written elsewhere | 2000 | IT-GROUPNO |
 | Operating notes | The diagram read back matches the one the operation should produce. Mismatches happen only when a note is deleted that alone puts its state in a frame | 2000 | IT-NOTEPBT |
 | Operating class diagrams (including adding, rewriting, deleting and reordering attributes and methods, and changing annotations, type parameters and multiplicities) | The diagram read back matches the one the operation should produce. Mismatches are rare | 2000 | IT-CLANY |

@@ -41,7 +41,7 @@ import {
   middleOf,
   routePath,
 } from './route-path.ts';
-import { captionText, rectColor, tabPath } from './sequence-frame-shape.ts';
+import { BOX_STROKE, boxFill, captionText, rectColor, tabPath } from './sequence-frame-shape.ts';
 import { NUMBER_RADIUS, numberFont } from './sequence-number.ts';
 import { textLines } from './text-lines.ts';
 import { drawTimeline, drawTimelineCard } from './timeline-layout.ts';
@@ -342,7 +342,7 @@ function writeNote(note: NoteBox, look: NoteLook): string {
   return `${line}${box}<text ${style}>${spans.join('')}</text>`;
 }
 
-// @trace SPEC-EXPORT-001 SPEC-SEQ-014 SPEC-CLASS-008 SPEC-NOTE-006 SPEC-ER-008 SPEC-MIND-008 SPEC-GANTT-008 SPEC-JOURNEY-008 SPEC-TIMELINE-008
+// @trace SPEC-EXPORT-001 SPEC-SEQ-014 SPEC-SEQ-017 SPEC-CLASS-008 SPEC-NOTE-006 SPEC-ER-008 SPEC-MIND-008 SPEC-GANTT-008 SPEC-JOURNEY-008 SPEC-TIMELINE-008
 /** 画面と同じ配置と見た目の、単独で開ける SVG を作る。 */
 export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): SvgImage {
   const covered: Box[] = [];
@@ -363,6 +363,17 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     parts.push(writeChart(layout.gantt));
   }
   const tagsOf = new Map(graph.gantt?.tasks.map((t) => [t.id, t.tags]));
+  for (const { box, color, caption } of layout.sequence?.boxes ?? []) {
+    covered.push(box);
+    const place = `x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}"`;
+    parts.push(`<rect ${place} fill="${boxFill(color)}" stroke="${BOX_STROKE}"/>`);
+    if (caption.title) parts.push(writeText(caption.text, centerOf(caption.title), NODE_FONT));
+  }
+  const heading = layout.sequence?.title;
+  if (heading?.title) {
+    covered.push(heading.title);
+    parts.push(writeText(heading.text, centerOf(heading.title), NODE_FONT));
+  }
   const frames = layout.sequence?.frames ?? [];
   for (const { box, word, color } of frames) {
     covered.push(box);

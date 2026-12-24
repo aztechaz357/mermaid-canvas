@@ -48,6 +48,7 @@ import type {
   Lifeline,
   NoteBox,
   Point,
+  SequenceBoxPlace,
   SequenceCaption,
   SequenceFrameBox,
   Size,
@@ -69,7 +70,13 @@ import {
   middleOf,
   routePath,
 } from '../application/route-path.ts';
-import { captionText, rectColor, tabPath } from '../application/sequence-frame-shape.ts';
+import {
+  BOX_STROKE,
+  boxFill,
+  rectColor,
+  shownTitle,
+  tabPath,
+} from '../application/sequence-frame-shape.ts';
 import { NUMBER_RADIUS, numberFont } from '../application/sequence-number.ts';
 import { LINE_HEIGHT, textLines } from '../application/text-lines.ts';
 import type { ArrowKind } from '../domain/arrow-kind.ts';
@@ -100,6 +107,7 @@ import {
 import type { BracketShape } from '../domain/label.ts';
 import type { MessageArrow } from '../domain/message-arrow.ts';
 import { type AddableShape, isFlowchart } from '../domain/plan-edit.ts';
+import { isTitle } from '../domain/sequence-box.ts';
 import { dividerAt, type WrapWord } from '../domain/sequence-frame.ts';
 import { laneOf } from '../domain/swimlane-edit.ts';
 import { type Text, text } from '../domain/text.ts';
@@ -163,6 +171,7 @@ type LifelinesNode = Node<
     lifelines: readonly Lifeline[];
     bars: readonly ActivationBar[];
     frames: readonly SequenceFrameBox[];
+    boxes: readonly SequenceBoxPlace[];
   },
   'lifelines'
 >;
@@ -604,10 +613,19 @@ function Lines({ label, center, size }: { label: string; center: Point; size: nu
   );
 }
 
-// @trace SPEC-SEQ-014
+// @trace SPEC-SEQ-014 SPEC-SEQ-017
 function LifelinesView({ data }: NodeProps<LifelinesNode>) {
   return (
     <svg aria-hidden="true" className="lifelines">
+      {data.boxes.map(({ box, color, caption }) => (
+        <rect
+          key={caption.id}
+          className="sequence-box"
+          {...box}
+          fill={boxFill(color)}
+          stroke={BOX_STROKE}
+        />
+      ))}
       {data.frames
         .filter((f) => f.word === 'rect')
         .map(({ box, color }) => (
@@ -946,22 +964,27 @@ function toFlow(
     });
   }
   if (layout.sequence) {
-    const { lifelines, bars, frames, size } = layout.sequence;
+    const { lifelines, bars, frames, boxes, title, size } = layout.sequence;
     nodes.unshift({
       id: LIFELINES_ID,
       type: 'lifelines',
       position: { x: 0, y: 0 },
       ...size,
       measured: size,
-      data: { lifelines, bars, frames },
+      data: { lifelines, bars, frames, boxes },
       ...BEHIND,
     });
-    for (const { word, captions } of frames) {
+    const rows = [
+      ...frames,
+      ...boxes.map(({ caption }) => ({ word: 'box', captions: [caption] })),
+      ...(title ? [{ word: 'title', captions: [title] }] : []),
+    ];
+    for (const { word, captions } of rows) {
       for (const caption of captions) {
         const { x, y, width, height } = caption;
         const size = { width, height };
-        const shown = caption.title ? captionText(caption.text) : null;
-        const data = { name: `${word} ${caption.text}`, shown, caption };
+        const shown = caption.title ? shownTitle({ word, title: caption.text }) : null;
+        const data = { name: `${word} ${caption.text}`.trim(), shown, caption };
         const place = { position: { x, y }, ...size, measured: size };
         const id = captionId(caption.id);
         nodes.push({ id, type: 'caption', ...place, data, draggable: false, connectable: false });
@@ -1073,6 +1096,10 @@ type Props = {
   readonly onSetRelation: (edgeId: string, relation: Relation) => void;
   readonly onSetActivation: (edgeId: string, activation: Activation | null) => void;
   /** 続いたメッセージを、新しい枠で囲む */
+  /** 新しい囲みの ID を返す。囲めなければ `null` */
+  readonly onBox: (nodeIds: readonly string[]) => string | null;
+  /** 足した題の ID を返す。足せなければ `null` */
+  readonly onAddTitle: () => string | null;
   readonly onWrap: (edgeIds: readonly string[], word: WrapWord) => void;
   /** メッセージの前に、枠の区切りを入れる */
   readonly onSplit: (edgeId: string) => void;
@@ -1172,6 +1199,8 @@ function Canvas({
   onMoveMessage,
   onSetRelation,
   onSetActivation,
+  onBox,
+  onAddTitle,
   onWrap,
   onSplit,
   onMoveParticipant,
@@ -1448,6 +1477,9 @@ function Canvas({
   /** シーケンス図で、選んでいるメッセージ。ほかのものも選んでいれば空 */
   const messages =
     graph.sequence && selection.every((t) => t.kind === 'edge') ? selection.map((t) => t.id) : [];
+  /** シーケンス図で、選んでいる参加者。ほかのものも選んでいれば空 */
+  const people =
+    graph.sequence && selection.every((t) => t.kind === 'node') ? selection.map((t) => t.id) : [];
   const divider = onlyMessage && dividerAt(graph.sequence?.statements ?? [], onlyMessage.id);
   /** 選んでいる、シーケンス図の枠か区切り。 */
   const onlyFrame =
@@ -1500,8 +1532,8 @@ function Canvas({
     selection.every((t) => t.kind === 'node')
       ? selection.map((t) => t.id)
       : [];
-  const group = (nodeIds: readonly string[]) => {
-    const id = onGroup(nodeIds);
+  /** 足した枠を選び、題を書けるようにする */
+  const nameFrame = (id: string | null) => {
     if (id === null) return;
     setChosen([{ kind: 'frame', id }]);
     setTarget({ kind: 'frame', id });
@@ -1795,7 +1827,7 @@ function Canvas({
             </button>
           ))}
           {graph.usecase && selection.length === 0 && (
-            <button type="button" onClick={() => group([])}>
+            <button type="button" onClick={() => nameFrame(onGroup([]))}>
               {say(text('+ Boundary', '+ 境界'))}
             </button>
           )}
@@ -1803,7 +1835,7 @@ function Canvas({
             <SwimlaneTools
               graph={graph}
               selection={selection}
-              onAdd={() => group([])}
+              onAdd={() => nameFrame(onGroup([]))}
               onPlace={onPlaceInLane}
               onMove={moveLane}
             />
@@ -2198,8 +2230,18 @@ function Canvas({
             </>
           )}
           {groupable.length > 0 && (
-            <button type="button" onClick={() => group(groupable)}>
+            <button type="button" onClick={() => nameFrame(onGroup(groupable))}>
               {say(text('Wrap in a frame', '枠で囲む'))}
+            </button>
+          )}
+          {people.length > 0 && (
+            <button type="button" onClick={() => nameFrame(onBox(people))}>
+              {say(text('Wrap in box', 'box で囲む'))}
+            </button>
+          )}
+          {graph.sequence && !graph.sequence.statements.some(isTitle) && selection.length === 0 && (
+            <button type="button" onClick={() => nameFrame(onAddTitle())}>
+              {say(text('Add a title', '題を足す'))}
             </button>
           )}
           {messages.length > 0 &&
@@ -2221,7 +2263,7 @@ function Canvas({
           {selection.length > 0 && !(onlyGroup && (graph.block || graph.c4)) && (
             <button type="button" onClick={removeSelection} title="Delete">
               {say(
-                !onlyFrame && !onlyGroup
+                (!onlyFrame && !onlyGroup) || (onlyFrame && isTitle(onlyFrame))
                   ? text('Delete', '削除')
                   : onlyFrame?.kind === 'section'
                     ? text('Remove divider only', '区切りだけ外す')

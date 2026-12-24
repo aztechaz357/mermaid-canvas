@@ -13,6 +13,16 @@ export function tabPath({ x, y, width, height }: Box): string {
 /** 枠の題と区切りの文字は、Mermaid と同じく角かっこで囲む。 */
 export const captionText = (text: string) => `[${text}]`;
 
+/** 図に出す、枠の題。囲みの見出しと図の題は、書いたまま出す。 */
+export const shownTitle = ({ word, title }: { readonly word: string; readonly title: string }) =>
+  word === 'box' || word === 'title' ? title : captionText(title);
+
+/** 参加者の囲みの線の色。 */
+export const BOX_STROKE = '#8a90a0';
+
+/** 参加者の囲みの塗り。色を書いていなければ塗らない。 */
+export const boxFill = (color: string) => (color === '' ? 'none' : rectColor(color));
+
 /** 図に出せる色だけを通す。ほかは、うすい灰色にする。 */
 export function rectColor(written: string): string {
   return /^(?:#[\da-f]{3,8}|[a-z]+|(?:rgb|hsl)a?\([\d\s.,%/]+\))$/i.test(written)

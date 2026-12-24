@@ -3,6 +3,7 @@ import type { FlowGraph, SequenceStatement } from '../domain/graph.ts';
 import { normalizeLabel } from '../domain/label.ts';
 import { withArrow } from '../domain/message-arrow.ts';
 import type { GraphOperation } from '../domain/plan-edit.ts';
+import { isBox, isTitle, planBox, TITLE_KEY } from '../domain/sequence-box.ts';
 import {
   isRemoved,
   type MoveMessage,
@@ -21,13 +22,19 @@ type Fact = Pick<SequenceStatement, 'kind' | 'key' | 'parent' | 'edgeId'> & {
 };
 type Person = { readonly id: string; label: string; readonly traits: string };
 /** どちらも、並んでいる順番も比べる */
-type Facts = { people: Person[]; statements: Fact[] };
+type Facts = {
+  people: Person[];
+  statements: Fact[];
+  /** 囲みごとの、中にいる参加者。並びは本文の順 */
+  boxes: (readonly string[])[];
+  title: string;
+};
 
 const TRAITS = { rectangle: 'participant', actor: 'actor' } as const;
 
 /** 枠の `key` は本文での位置で決まるので、現れた順の番号に直して比べる。 */
 function placesOf(statements: readonly SequenceStatement[]): Map<string, string> {
-  const keys = statements.flatMap((s) => s.key ?? []);
+  const keys = statements.flatMap((s) => (isTitle(s) ? [] : (s.key ?? [])));
   return new Map([['', ''], ...keys.map((key, i): [string, string] => [key, String(i)])]);
 }
 
@@ -35,17 +42,22 @@ function placesOf(statements: readonly SequenceStatement[]): Map<string, string>
 function factsOf(
   graph: FlowGraph,
   statements: readonly SequenceStatement[] = graph.sequence?.statements ?? [],
+  /** 足した囲みに入る参加者 */
+  added: readonly string[] = [],
 ): Facts {
   const labels = new Map(graph.edges.map((e) => [e.id, e.label]));
   const places = placesOf(statements);
+  const members = new Map(graph.sequence?.boxes.map((b) => [b.key, b.members]));
   return {
+    boxes: statements.filter(isBox).map((s) => members.get(s.key ?? '') ?? added),
+    title: statements.find((s) => s.key === TITLE_KEY)?.frame?.title ?? '',
     people: graph.nodes.map(({ id, label }) => ({
       id,
       label,
       traits: graph.sequence?.traits[id] ?? '',
     })),
     statements: statements
-      .filter((s) => s.kind !== 'participant')
+      .filter((s) => s.kind !== 'participant' && !isTitle(s))
       .map(({ kind, key, parent, rest, refs, edgeId, frame, note }) => ({
         kind,
         key,
@@ -72,7 +84,11 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts | null {
         if (s.edgeId === op.edgeId) s.label = normalizeLabel(op.label);
       }
       break;
+    case 'addTitle':
+      facts.title = normalizeLabel(op.title);
+      break;
     case 'relabelFrame':
+      if (op.frameId === TITLE_KEY) facts.title = normalizeLabel(op.label);
       for (const s of facts.statements) {
         if (s.key === op.frameId) s.label = normalizeLabel(op.label);
       }
@@ -96,8 +112,21 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts | null {
     case 'wrapMessages':
     case 'splitFrame':
     case 'removeFrame': {
+      if (op.kind === 'removeFrame' && op.frameId === TITLE_KEY) {
+        facts.title = '';
+        break;
+      }
       const planned = planFrameEdit('', statements, op);
       return 'en' in planned ? null : factsOf(before, planned.statements);
+    }
+    case 'boxParticipants': {
+      const planned = planBox(
+        '',
+        statements,
+        before.nodes.map((n) => n.id),
+        op,
+      );
+      return 'en' in planned ? null : factsOf(before, planned.statements, op.nodeIds);
     }
     case 'setMessageArrow':
       for (const s of facts.statements) {
@@ -115,7 +144,7 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts | null {
     }
     case 'addNode': {
       const kind = op.shape === 'actor' ? TRAITS.actor : TRAITS.rectangle;
-      const traits = JSON.stringify([kind, null, null, null, null]);
+      const traits = JSON.stringify([kind, null, null, null]);
       facts.people.push({ id: op.nodeId, label: normalizeLabel(op.label), traits });
       break;
     }
@@ -137,6 +166,7 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts | null {
       const kept = statements.filter((s) => !isRemoved(s, op));
       facts.people = facts.people.filter((p) => isLeft(p.id));
       facts.statements = factsOf(before, kept).statements;
+      facts.boxes = facts.boxes.map((ids) => ids.filter(isLeft));
       for (const s of facts.statements) s.ids = s.ids.filter(isLeft);
       break;
     }
@@ -154,9 +184,11 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts | null {
   return facts;
 }
 
-const comparable = ({ people, statements }: Facts) =>
+const comparable = ({ people, statements, boxes, title }: Facts) =>
   JSON.stringify([
     people,
+    title,
+    boxes.map((ids) => ids.toSorted()),
     statements.map(({ kind, parent, rest, ids, label }) => [kind, parent, rest, ids, label]),
   ]);
 

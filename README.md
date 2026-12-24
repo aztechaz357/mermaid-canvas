@@ -76,7 +76,8 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Participant colors | ✅ | Boxes, actors and databases use Mermaid 13's 12 default colors from left to right, starting over at participant 13. Activation bars follow their participant's color, including in SVG and PNG exports. |
 | Numbers (`autonumber`, `autonumber 10 5`, `autonumber off`) | ✅ | ⚠️ Renumbered when messages move. How they are numbered is changed in the code |
 | Notes `Note over`, `Note left of`, `Note right of` | ✅ | ✅ Adding below the selected message or to a participant, changing the text and deleting. Changing the place only in the code |
-| `box`, `title` | ❌ | ❌ Kept in the code |
+| `box` | ✅ With its label and color. Boxes with no participants, or only ones that appear earlier, are not shown, as in Mermaid | ✅ Select participants next to each other and click **Wrap in box**. Double-click the label to change it. **Remove frame only** keeps what is inside. The color and moving participants into or out of a box only in the code |
+| `title` | ✅ | ✅ Adding with **Add a title**, changing and deleting |
 
 ### Class diagram syntax
 

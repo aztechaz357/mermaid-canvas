@@ -21,7 +21,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 8 | Implemented |
 | [VSC VS Code extension](#vsc) | 5 | 19 | Implemented |
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
-| [SEQ Sequence diagrams](#seq) | 2 | 16 | Implemented |
+| [SEQ Sequence diagrams](#seq) | 2 | 20 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 11 | Implemented |
 | [ER ER diagrams](#er) | 2 | 10 | Implemented |
 | [MIND Mind maps](#mind) | 2 | 8 | Implemented |
@@ -379,6 +379,10 @@ Edits sequence diagrams (sequenceDiagram) as a series of participants and messag
 | Specification | SPEC-SEQ-014 | Assign the 12 default Mermaid 13 fill and stroke pairs to participant boxes, actors and databases from left to right, repeating from the 13th participant. Activation bars use their participant's colors even when nested. The canvas, SVG and PNG follow the same order after reordering |  |
 | Specification | SPEC-SEQ-015 | Solid and dotted lines, and the heads of ->>, -x and -) and no head, are drawn differently in the diagram and in SVG and PNG images, also for messages to self |  |
 | Specification | SPEC-SEQ-016 | Selecting one message shows a select box with its current kind, which changes it to ->>, -->>, ->, -->, -x, --x, -) or --). The sender, receiver, text, order, activation + and -, numbers and frames are kept |  |
+| Specification | SPEC-SEQ-017 | The title is shown above the diagram. A box is drawn around its participants from the first to the last, with its label and color, also in SVG and PNG images |  |
+| Specification | SPEC-SEQ-018 | The title can be added, changed by double-clicking it, and deleted |  |
+| Specification | SPEC-SEQ-019 | Selected participants next to each other can be put in a box. Its label can be changed, and the box can be removed while keeping the participants, messages, activations and notes |  |
+| Specification | SPEC-SEQ-020 | An edit that would break the edge of a box is refused with a reason, such as moving a participant into or out of a box, or putting separated or already boxed participants in a box |  |
 
 ### REQ-SEQ-02 Operating a sequence diagram never breaks the code either
 
@@ -387,7 +391,7 @@ Edits sequence diagrams (sequenceDiagram) as a series of participants and messag
 | **Requirement** | **REQ-SEQ-02** | **Operating a sequence diagram never breaks the code either** | ✅ Implemented |
 | Reason |  | Moving one line can change the meaning of the diagram: for example, participants are ordered by where they first appear |  |
 | Specification | SPEC-SEQ-006 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
-| Specification | SPEC-SEQ-007 | A notice appears if there is something that cannot be shown yet, such as boxes around participants |  |
+| Specification | SPEC-SEQ-007 | A notice appears if there is something that cannot be shown as it is, such as participants that appear partway |  |
 
 <a id="class"></a>
 

@@ -1,5 +1,6 @@
 import { barsIn } from '../domain/activation.ts';
 import type { FlowEdge, FlowGraph, Note, SequenceStatement } from '../domain/graph.ts';
+import { isBox, TITLE_KEY } from '../domain/sequence-box.ts';
 import { layoutGantt } from './gantt-layout.ts';
 import { layoutJourney } from './journey-layout.ts';
 import type {
@@ -9,6 +10,8 @@ import type {
   GraphSizes,
   LayoutEngine,
   NoteBox,
+  SequenceBoxPlace,
+  SequenceCaption,
   SequenceFrameBox,
   Size,
 } from './layout-engine.ts';
@@ -37,6 +40,11 @@ const FRAME_GAP = 10;
 const TAB = { width: 50, height: 22 };
 const CAPTION_GAP = 10;
 
+/** 参加者の囲みと、中の参加者の間隔。 */
+const BOX_PAD = 12;
+/** となりの囲みや参加者との、囲みの外側の間隔。 */
+const BOX_GAP = 16;
+
 /** 番号の丸どうしの、縦の間隔。 */
 const NUMBER_STEP = NUMBER_RADIUS * 2 + 2;
 
@@ -50,15 +58,38 @@ const NOTE_MARGIN = 10;
 export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout {
   const columns = new Map(graph.nodes.map((n, i) => [n.id, i]));
   const sizeOf = (id: string) => sizes.nodes.get(id) ?? { width: 0, height: 0 };
-  const top = Math.max(0, ...graph.nodes.map((n) => sizeOf(n.id).height));
-
   const statements = graph.sequence?.statements ?? [];
+  const captionSize = (id: string) => sizes.frameTitles.get(id);
+  const rowHeight = (id: string) => Math.max(TAB.height, (captionSize(id)?.height ?? 0) + 6);
+
+  /** 参加者のいる囲みと、その左右の端の列 */
+  const boxes = (graph.sequence?.boxes ?? []).flatMap(({ key, members, isDrawn }) => {
+    const at = members.map((id) => columns.get(id) ?? 0);
+    if (!isDrawn || at.length === 0) return [];
+    const [first, last] = [Math.min(...at), Math.max(...at)];
+    const inside = graph.nodes.slice(first, last + 1).map((n) => sizeOf(n.id).width);
+    const least = inside.reduce((sum, w) => sum + w, COLUMN_GAP * (last - first) + BOX_PAD * 2);
+    const needs = (captionSize(key)?.width ?? 0) + BOX_PAD * 2;
+    // 見出しのほうが広ければ、左右に同じだけ広げる
+    return [{ key, first, last, needs, spare: Math.max(0, (needs - least) / 2) }];
+  });
+  const title = statements.find((s) => s.key === TITLE_KEY)?.frame?.title;
+  const titleHeight = title ? rowHeight(TITLE_KEY) + CAPTION_GAP : 0;
+  const headHeight = Math.max(0, ...boxes.map((b) => rowHeight(b.key)));
+  const top =
+    titleHeight +
+    (boxes.length > 0 ? headHeight + BOX_PAD : 0) +
+    Math.max(0, ...graph.nodes.map((n) => sizeOf(n.id).height));
+
   const parents = new Map(statements.flatMap((s) => (s.key === null ? [] : [[s.key, s]])));
   /** 文が入っている枠を、内側から。区切りは除く */
   const framesAround = (s: SequenceStatement): SequenceStatement[] => {
     const parent = parents.get(s.parent);
     if (!parent) return [];
-    return [...(parent.kind === 'block' && parent.frame ? [parent] : []), ...framesAround(parent)];
+    return [
+      ...(parent.kind === 'block' && parent.frame && !isBox(parent) ? [parent] : []),
+      ...framesAround(parent),
+    ];
   };
   const deepest = Math.max(0, ...statements.map((s) => framesAround(s).length));
 
@@ -79,6 +110,12 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
   const reaches = (graph.notes ?? []).map(noteReach);
 
   const centers: number[] = [];
+  /** 囲みの左右の端。右端の参加者の場所が決まってから使う */
+  const spanOf = ({ first, last, needs, spare }: (typeof boxes)[number]) => {
+    const half = (column: number) => sizeOf(graph.nodes[column]?.id ?? '').width / 2;
+    const left = (centers[first] ?? 0) - half(first) - BOX_PAD - spare;
+    return { left, right: Math.max((centers[last] ?? 0) + half(last) + BOX_PAD, left + needs) };
+  };
   graph.nodes.forEach(({ id }, column) => {
     const previous = graph.nodes[column - 1];
     let x = sizeOf(id).width / 2;
@@ -94,6 +131,11 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
       x = Math.max(x, (centers[left] ?? 0) + label + (isLoop ? LOOP.width : 0));
     }
     const before = centers[column - 1] ?? 0;
+    const opening = boxes.filter((b) => b.first === column);
+    const reach = sizeOf(id).width / 2 + Math.max(0, ...opening.map((b) => BOX_PAD + b.spare));
+    if (opening.length > 0)
+      x = Math.max(x, reach + (previous ? before + sizeOf(previous.id).width / 2 + BOX_GAP : 0));
+    for (const b of boxes) if (b.last < column) x = Math.max(x, spanOf(b).right + BOX_GAP + reach);
     for (const note of reaches) {
       if (note.left === column) {
         const room = previous ? before + NOTE_MARGIN : FRAME_GAP * deepest;
@@ -116,7 +158,11 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
   );
 
   let y = top + ROW_GAP;
-  let width = Math.max(0, ...[...nodes.values()].map((b) => b.x + b.width));
+  let width = Math.max(
+    0,
+    ...[...nodes.values()].map((b) => b.x + b.width),
+    ...boxes.map((b) => spanOf(b).right),
+  );
   const edges = new Map<string, EdgeRoute>();
   let lastNumber = Number.NEGATIVE_INFINITY;
   /** 番号の丸が前の丸と重ならないように、線を下げる量。`line` は線の始まりの高さ */
@@ -175,7 +221,7 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
     const inside = open.at(-1);
     if (frame && kind === 'section' && inside) {
       addCaption(inside, statement);
-    } else if (frame && kind === 'block') {
+    } else if (frame && kind === 'block' && !isBox(statement)) {
       const tabWidth = Math.max(TAB.width, frame.word.length * 8 + 12);
       const draft: FrameDraft = {
         ...{ word: frame.word, color: '', tabWidth, captions: [] },
@@ -266,13 +312,42 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
     return { ...place, y: start, height: end - start };
   });
   const height = y + ROW_GAP;
+  /** 題や見出しを、その行の真ん中に置く */
+  const captionOf = (id: string, row: Box): SequenceCaption => {
+    const size = captionSize(id);
+    const text = statements.find((s) => s.key === id)?.frame?.title ?? '';
+    if (!size) return { id, text, ...row, title: null };
+    const x = row.x + (row.width - size.width) / 2;
+    return { id, text, ...row, title: { x, y: row.y + (row.height - size.height) / 2, ...size } };
+  };
+  const places = boxes.map((b): SequenceBoxPlace => {
+    const { left: x, right } = spanOf(b);
+    const row = { x, y: titleHeight, width: right - x };
+    return {
+      box: { ...row, height: height + BOX_PAD - titleHeight },
+      color: statements.find((s) => s.key === b.key)?.frame?.color ?? '',
+      caption: captionOf(b.key, { ...row, height: headHeight }),
+    };
+  });
+  // 題が図より広ければ、左右に同じだけはみ出す
+  const titleWidth = Math.max(width, captionSize(TITLE_KEY)?.width ?? 0);
+  const titleRow = { x: (width - titleWidth) / 2, y: 0, width: titleWidth };
   const lifelines = centers.map((x) => ({ x, top, bottom: height }));
   return {
     nodes,
     edges,
     frames: new Map(),
     notes,
-    sequence: { lifelines, bars, frames: frames.map(toFrameBox), size: { width, height } },
+    sequence: {
+      lifelines,
+      bars,
+      frames: frames.map(toFrameBox),
+      boxes: places,
+      ...(title
+        ? { title: captionOf(TITLE_KEY, { ...titleRow, height: rowHeight(TITLE_KEY) }) }
+        : {}),
+      size: { width, height: height + (boxes.length > 0 ? BOX_PAD : 0) },
+    },
   };
 }
 

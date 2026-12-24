@@ -172,8 +172,12 @@
 | **SPEC-SEQ-014** | 参加者の箱・人・データベースに左から Mermaid 13 標準の塗りと線の色を割り当て、13 人目から 12 色を繰り返す。活性の帯は入れ子でも持ち主の色にする。並べ替えた後も画面・SVG・PNG で同じ順に色を付ける | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、ST 3 | ✅ 実装済 |
 | **SPEC-SEQ-015** | 実線と破線、->>・-x・-) の先と、先のない線を、図と SVG・PNG で描き分ける。自分へのメッセージも同じ | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | ST 2 | ✅ 実装済 |
 | **SPEC-SEQ-016** | メッセージを 1 つ選ぶと、今の種類を示す欄が出て、->>、-->>、->、-->、-x、--x、-)、--) に変えられる。送り手と受け手、文字、順番、活性の + と -、番号、枠を保つ | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | ST 3 | ✅ 実装済 |
+| **SPEC-SEQ-017** | 題を図の上に表示する。box は、はじめの参加者から終わりの参加者までを囲み、見出しと色を付けて表示する。SVG・PNG も同じ | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-SEQ-018** | 題を足し、ダブルクリックで変え、消せる | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-SEQ-019** | となり合った参加者を選んで box で囲める。見出しを変えられ、参加者・メッセージ・活性・メモを残して、囲みだけを外せる | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-SEQ-020** | 参加者を囲みの内と外の間で動かす、離れた参加者やすでに囲まれた参加者を囲むなど、囲みの境目を壊す編集は、理由を出して断る | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | IT 7、ST 1 | ✅ 実装済 |
-| **SPEC-SEQ-007** | 参加者の囲みなど、まだ表示できないものがあれば知らせる | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-007** | 途中で現れる参加者など、そのまま表示できないものがあれば知らせる | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | ST 1 | ✅ 実装済 |
 
 ## CLASS — クラス図
 

@@ -86,6 +86,13 @@ export type SequenceFrameBox = {
   readonly captions: readonly SequenceCaption[];
 };
 
+/** シーケンス図の、参加者の囲み（`box`）。`color` は、書かれていなければ空 */
+export type SequenceBoxPlace = {
+  readonly box: Box;
+  readonly color: string;
+  readonly caption: SequenceCaption;
+};
+
 /** ガントチャートの、棒の後ろに描くものと、時刻と横の位置の対応。 */
 export type GanttLayout = {
   readonly size: Size;
@@ -124,6 +131,10 @@ export type GraphLayout = {
     /** 活性の帯。始まった順で、後のものを上に重ねる */
     readonly bars: readonly ActivationBar[];
     readonly frames: readonly SequenceFrameBox[];
+    /** 参加者の囲み。いちばん後ろに描く */
+    readonly boxes: readonly SequenceBoxPlace[];
+    /** 図の題。なければ持たない */
+    readonly title?: SequenceCaption;
     readonly size: Size;
   };
 };

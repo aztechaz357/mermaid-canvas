@@ -24,6 +24,7 @@ import { type NodeShapeChange, planNodeShape } from './node-shape.ts';
 import { NO_NOTES, type NoteOperation } from './note-edit.ts';
 import { planReconnect, type Reconnection } from './reconnect.ts';
 import { planRemoval } from './remove.ts';
+import type { BoxOperation } from './sequence-box.ts';
 import { planSequenceEdit } from './sequence-edit.ts';
 import type { FrameOperation } from './sequence-frame.ts';
 import { planStateEdit } from './state-edit.ts';
@@ -44,6 +45,7 @@ export type GraphOperation =
   | ArrowKindChange
   | NodeShapeChange
   | MessageArrowChange
+  | BoxOperation
   | { readonly kind: 'setJourneyScore'; readonly nodeId: string; readonly score: number }
   | { readonly kind: 'setJourneyActors'; readonly nodeId: string; readonly actors: string }
   | FrameOperation
@@ -412,6 +414,9 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
       return refuse(
         text('This operation is for use case diagrams', 'ユースケース図で使う操作です'),
       );
+    case 'boxParticipants':
+    case 'addTitle':
+      return refuse(text('This operation is for sequence diagrams', 'シーケンス図で使う操作です'));
     case 'setC4Field':
     case 'addC4':
       return refuse(text('This operation is for C4 containers', 'C4 コンテナ図で使う操作です'));

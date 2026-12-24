@@ -564,6 +564,14 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - Arrows such as `<<->>` are drawn with a similar `kind` and marked with `isOtherArrow`, so the select box shows "Other".
 - `domain/message-arrow.ts` keeps `()` and the activation `+` and `-` around the arrow and replaces only the marks between them. `sequence-edit-check.ts` checks the result, including the kinds of the other messages, activations, numbers and frames.
 
+### 6.39 Boxes and the title of sequence diagrams
+
+- A `box` and the title are statements with a `frame`, like `alt`, so selecting them, changing the text and finding them in the code work in the same way. Their participants are kept in `sequence.boxes`. The title drawn has the key `TITLE_KEY`; Mermaid draws the last one written, so deleting it deletes every `title`.
+- Participants declared one after another are wrapped where they are. Otherwise `domain/sequence-box.ts` writes the box with its declarations before the first statement that shows them, which keeps the order.
+- Mermaid reads a label that begins with a color name as a color, so `transparent` is written before such a label. The names are in `css-colors.ts`.
+- With a box in the diagram, moving a participant declares it next to its new place rather than at the top, which would bring it before the box. Moves across the edge of a box are refused.
+- `sequence-edit-check.ts` also compares the participants of every box and the title.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

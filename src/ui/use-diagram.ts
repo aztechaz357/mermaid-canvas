@@ -23,6 +23,7 @@ import {
   newNodeId,
   planEdit,
 } from '../domain/plan-edit.ts';
+import { TITLE_KEY } from '../domain/sequence-box.ts';
 import type { WrapWord } from '../domain/sequence-frame.ts';
 import { laneOf, lanesOf } from '../domain/swimlane-edit.ts';
 import { type Text, text } from '../domain/text.ts';
@@ -350,6 +351,16 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     return run(op) ? addedNoteId(before, parser.parse(document.getSource()).graph, op) : null;
   };
 
+  /** 新しい囲みの ID を返す。囲めなければ `null` */
+  const onBox = (nodeIds: readonly string[]): string | null => {
+    if (!run({ kind: 'boxParticipants', nodeIds, title: say(text('New box', '新しい囲み')) }))
+      return null;
+    const { sequence } = parser.parse(document.getSource()).graph;
+    return sequence?.boxes.find((b) => b.members.includes(nodeIds[0] ?? ''))?.key ?? null;
+  };
+  const onAddTitle = (): string | null =>
+    run({ kind: 'addTitle', title: say(text('New title', '新しい題')) }) ? TITLE_KEY : null;
+
   /** 付け替えた後の矢印の ID を返す。付け替えられなければ `null`。両端のノードで ID が決まるので、変わる */
   const onReconnect = (edgeId: string, side: 'from' | 'to', nodeId: string): string | null => {
     const edges = () => parser.parse(document.getSource()).graph.edges;
@@ -516,6 +527,8 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onSetActivation: (edgeId: string, activation: Activation | null) => {
         run({ kind: 'setActivation', edgeId, activation });
       },
+      onBox,
+      onAddTitle,
       onWrap: (edgeIds: readonly string[], word: WrapWord) => {
         run({ kind: 'wrapMessages', edgeIds, word, title: say(NEW_CONDITION) });
       },

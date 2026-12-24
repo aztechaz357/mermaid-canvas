@@ -914,3 +914,27 @@ ID を付けた矢印も、1 本だけなら変える: Changes a single arrow th
 自分へのメッセージも種類を続けて変え、元に戻してやり直す: Changes the kind of messages, including one to self, undoes and redoes
 図から選べない矢印は名前を出して知らせ、選べる種類に変えられる: Names arrows that cannot be chosen and lets them be changed
 メッセージの矢印を変え、活性・コメント・改行を保って保存する: Changes the arrow of a message and saves with activation, comments and line endings kept
+囲みと題を読む: Reading boxes and the title
+… の見出しと色を読む: Reads the label and color of …
+参加者のいない囲みだけを、出せないものとして知らせる: Tells about boxes without participants only
+題は、最後に書いたものが出る: Shows the title written last
+題を足し、変え、消す: Adding, changing and deleting the title
+はじめの文の前に足す: Adds it before the first statement
+出ている題だけを変え、空にするか消すと、題がすべてなくなる: Changes only the title shown, and clearing or deleting it removes every title
+参加者を囲み、見出しを変え、囲みを外す: Wrapping participants in a box, changing the label and removing the box
+続いた宣言は、その場で囲む: Wraps declarations in a row where they are
+宣言のない参加者は、並びを変えずに、囲みの中で宣言する: Declares undeclared participants in the box and keeps the order
+見出しを変え、色の名前と読み違えるときは transparent を付ける: Changes the label and adds transparent when it would be read as a color
+囲みを外しても、中の宣言・コメント・活性・メモが残る: Keeps declarations, comments, activations and notes when removing a box
+囲みの境目を壊さない: Keeping the edges of boxes
+囲みの中と、囲みの外では、並びを変えられる: Reorders inside a box and outside boxes
+できない操作は、理由を示して断る: Refuses edits that cannot be made, with a reason
+でたらめな本文でも、囲む・外す・並べ替えで、ほかの所は変わらない: Wrapping, removing and reordering change nothing else in random code
+参加者の囲みと題の配置: Layout of boxes and the title
+囲みは、中の参加者と見出しだけを囲み、となりと重ならない: Boxes hold only their participants and label, and do not overlap neighbors
+題は、いちばん上に出る: The title is at the top
+SVG にも、囲みの色と見出しと題が出る: SVG images have the colors and labels of boxes and the title
+囲みも題もなければ、上に空きを作らない: Leaves no space at the top without boxes and a title
+参加者を box で囲み、見出しを変え、囲みだけを外す: Wraps participants in a box, changes the label and removes only the box
+囲みの境目をまたぐ並べ替えは、理由を出して断る: Refuses reordering across the edge of a box, with a reason
+宣言のない参加者を box で囲んで題を付け、コメントと改行を保って保存する: Wraps undeclared participants in a box, adds a title and saves with comments and line endings kept

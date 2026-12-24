@@ -581,6 +581,14 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - The label `["text"]` is edited, not the name, so nothing that uses the name breaks.
 - `FrameChoice.tsx` is the select box for the frame a node is in, shared by use case diagrams, swimlanes and class diagrams.
 
+### 6.41 Requirement diagrams
+
+- Mermaid has no separate label, so the name is the identifier and also the node ID. An element with the same name as a requirement gets another ID, and relations and styles go to the requirement, as in Mermaid.
+- `graph.requirement.statements` keeps every definition, relation and reference with the range of each name, including those that are not drawn. `domain/requirement-edit.ts` uses it to rename everywhere, to find clashes, and to refuse a deletion that would leave a reference.
+- Names and values are quoted unless they are one ASCII word that is not a keyword. Changing a field replaces only its value, and changing a relation replaces only the arrow.
+- `application/requirement-edit-check.ts` compares by kind of box and name, because IDs change when renaming.
+- After renaming or reversing, the item at the same place in the list stays selected.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

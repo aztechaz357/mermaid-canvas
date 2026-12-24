@@ -13,9 +13,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 229 | 229 |
-| 実装済みの仕様 → 実装（制約を除く） | 222 | 222 |
-| テスト → 仕様 | 403 | 403 |
+| 実装済みの仕様 → テスト | 237 | 237 |
+| 実装済みの仕様 → 実装（制約を除く） | 230 | 230 |
+| テスト → 仕様 | 415 | 415 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -313,6 +313,19 @@
 | [REQ-NOTE-01](requirements-spec.ja.md#note) | <a id="spec-note-006"></a>**SPEC-NOTE-006** 書き出す画像にも、メモを出す | [toSvg](../../src/application/diagram-svg.ts) | [IT-NOTEVIEW](../../src/adapters/note.test.ts)<br>[ST-NOTE-03](../../tests/e2e/note.spec.ts) | ✅ |
 | [REQ-NOTE-02](requirements-spec.ja.md#note) | <a id="spec-note-005"></a>**SPEC-NOTE-005** 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [isExpectedNotes](../../src/application/note-check.ts)<br>[planNoteLabel](../../src/domain/note-edit.ts) | [IT-NOTENO](../../src/adapters/note.test.ts)<br>[IT-NOTEPBT](../../src/adapters/note.test.ts)<br>[ST-NOTE-04](../../tests/e2e/note.spec.ts) | ✅ |
 
+### REQUIREMENT — 要求図
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | <a id="spec-requirement-001"></a>**SPEC-REQUIREMENT-001** 6 種類の要求と要素を区別し、ID・本文・リスク・検証方法・要素の種類・参照先を表示する | [parseRequirementDiagram](../../src/adapters/requirement-parser.ts)<br>[requirementRows](../../src/application/requirement-box.ts)<br>[RequirementRows](../../src/ui/RequirementRows.tsx) | [IT-REQREAD](../../src/adapters/requirement.test.ts)<br>[ST-REQ-01](../../tests/e2e/requirement.spec.ts) | ✅ |
+| [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | <a id="spec-requirement-002"></a>**SPEC-REQUIREMENT-002** 7 種類の関係を、名前と向きを付けて表示する。contains は始まりに丸と十字の付いた実線、ほかは点線の矢印にする | [parseRequirementDiagram](../../src/adapters/requirement-parser.ts)<br>[endMarks](../../src/application/route-path.ts) | [IT-REQREAD](../../src/adapters/requirement.test.ts)<br>[ST-REQ-01](../../tests/e2e/requirement.spec.ts) | ✅ |
+| [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | <a id="spec-requirement-003"></a>**SPEC-REQUIREMENT-003** 要求と要素を足し、名前を変え、消せる。名前を変えると、関係や色の指定の名前も変える。使われている名前は断る | [planRequirementEdit](../../src/domain/requirement-edit.ts) | [IT-REQNAME](../../src/adapters/requirement.test.ts)<br>[ST-REQ-02](../../tests/e2e/requirement.spec.ts)<br>[ST-REQ-04](../../tests/e2e/requirement.spec.ts)<br>[ST-VSCODE-48](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | <a id="spec-requirement-004"></a>**SPEC-REQUIREMENT-004** 要求の種類を変え、それぞれの項目を書き、消せる | [planRequirementEdit](../../src/domain/requirement-edit.ts)<br>[RequirementRows](../../src/ui/RequirementRows.tsx)<br>[RequirementTools](../../src/ui/RequirementTools.tsx) | [IT-REQFIELD](../../src/adapters/requirement.test.ts)<br>[ST-REQ-03](../../tests/e2e/requirement.spec.ts)<br>[ST-VSCODE-48](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | <a id="spec-requirement-005"></a>**SPEC-REQUIREMENT-005** 要求や要素をつなぎ、関係の種類を変え、向きを逆にし、消せる | [planRequirementEdit](../../src/domain/requirement-edit.ts)<br>[RequirementTools](../../src/ui/RequirementTools.tsx) | [IT-REQLINE](../../src/adapters/requirement.test.ts)<br>[IT-REQRENDER](../../src/adapters/requirement.test.ts)<br>[ST-REQ-02](../../tests/e2e/requirement.spec.ts)<br>[ST-VSCODE-48](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | <a id="spec-requirement-006"></a>**SPEC-REQUIREMENT-006** ほかの本文・コメント・改行を保つ。色の指定や、図に出ていない関係、別の定義が残るものを消すときは、対象と行を示して断る | [isExpectedRequirementEdit](../../src/application/requirement-edit-check.ts)<br>[planRequirementEdit](../../src/domain/requirement-edit.ts) | [IT-REQALL](../../src/adapters/requirement.test.ts)<br>[IT-REQFIELD](../../src/adapters/requirement.test.ts)<br>[IT-REQLINE](../../src/adapters/requirement.test.ts)<br>[IT-REQNAME](../../src/adapters/requirement.test.ts)<br>[ST-REQ-02](../../tests/e2e/requirement.spec.ts)<br>[ST-REQ-03](../../tests/e2e/requirement.spec.ts)<br>[ST-REQ-04](../../tests/e2e/requirement.spec.ts)<br>[ST-VSCODE-48](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | <a id="spec-requirement-007"></a>**SPEC-REQUIREMENT-007** 色、Markdown の飾り、読み上げ用の説明など、図に出ない指定を知らせ、本文に残す | [parseRequirementDiagram](../../src/adapters/requirement-parser.ts) | [IT-REQREAD](../../src/adapters/requirement.test.ts)<br>[ST-REQ-04](../../tests/e2e/requirement.spec.ts) | ✅ |
+| [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | <a id="spec-requirement-008"></a>**SPEC-REQUIREMENT-008** SVG・PNG に書き出し、元の本文を Mermaid で確認できる | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts) | [IT-REQRENDER](../../src/adapters/requirement.test.ts)<br>[ST-REQ-05](../../tests/e2e/requirement.spec.ts) | ✅ |
+
 ### SWIMLANE — スイムレーン図
 
 | 要求 | 仕様 | 実装 | テスト | 状態 |
@@ -568,6 +581,14 @@
 | [SPEC-NOTE-004](#spec-note-004) |  |  |  | ●1 |  |  |  | ○2 | ○1 |  |
 | [SPEC-NOTE-006](#spec-note-006) |  | ●1 |  |  |  |  |  | ○1 | ○1 |  |
 | [SPEC-NOTE-005](#spec-note-005) | ●1 | ●1 |  |  |  |  |  | ○2 | ○1 |  |
+| [SPEC-REQUIREMENT-001](#spec-requirement-001) |  | ●1 | ●1 | ●1 |  |  |  | ○1 | ○1 |  |
+| [SPEC-REQUIREMENT-002](#spec-requirement-002) |  | ●1 | ●1 |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-REQUIREMENT-003](#spec-requirement-003) | ●1 |  |  |  |  |  |  | ○1 | ○3 |  |
+| [SPEC-REQUIREMENT-004](#spec-requirement-004) | ●1 |  |  | ●2 |  |  |  | ○1 | ○2 |  |
+| [SPEC-REQUIREMENT-005](#spec-requirement-005) | ●1 |  |  | ●1 |  |  |  | ○2 | ○2 |  |
+| [SPEC-REQUIREMENT-006](#spec-requirement-006) | ●1 | ●1 |  |  |  |  |  | ○4 | ○4 |  |
+| [SPEC-REQUIREMENT-007](#spec-requirement-007) |  |  | ●1 |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-REQUIREMENT-008](#spec-requirement-008) |  |  | ●1 |  |  |  |  | ○1 | ○1 |  |
 | [SPEC-SWIMLANE-001](#spec-swimlane-001) |  | ●1 | ●1 |  |  |  |  | ○2 | ○1 |  |
 | [SPEC-SWIMLANE-002](#spec-swimlane-002) |  |  | ●1 |  |  |  |  | ○1 | ○1 |  |
 | [SPEC-SWIMLANE-003](#spec-swimlane-003) |  |  |  | ●1 |  |  |  | ○1 | ○2 |  |
@@ -620,8 +641,9 @@
 | [src/adapters/local-drafts.ts](../../src/adapters/local-drafts.ts) | [SPEC-FILE-008](#spec-file-008) |
 | [src/adapters/mermaid-layout.ts](../../src/adapters/mermaid-layout.ts) | [SPEC-CLASS-002](#spec-class-002)、[SPEC-MIND-001](#spec-mind-001)、[SPEC-NOTE-001](#spec-note-001)、[SPEC-SWIMLANE-001](#spec-swimlane-001)、[SPEC-SWIMLANE-002](#spec-swimlane-002)、[SPEC-VIEW-006](#spec-view-006)、[SPEC-VIEW-007](#spec-view-007)、[SPEC-VIEW-016](#spec-view-016) |
 | [src/adapters/mermaid-parser.ts](../../src/adapters/mermaid-parser.ts) | [SPEC-EDIT-017](#spec-edit-017)、[SPEC-EDIT-021](#spec-edit-021)、[SPEC-MOVE-002](#spec-move-002)、[SPEC-SWIMLANE-006](#spec-swimlane-006)、[SPEC-VIEW-002](#spec-view-002)、[SPEC-VIEW-003](#spec-view-003)、[SPEC-VIEW-006](#spec-view-006)、[SPEC-VIEW-012](#spec-view-012) |
-| [src/adapters/mermaid-renderer.ts](../../src/adapters/mermaid-renderer.ts) | [SPEC-BLOCK-008](#spec-block-008)、[SPEC-C4-008](#spec-c4-008)、[SPEC-CLASS-008](#spec-class-008)、[SPEC-ER-008](#spec-er-008)、[SPEC-EXPORT-004](#spec-export-004)、[SPEC-EXPORT-006](#spec-export-006)、[SPEC-GANTT-008](#spec-gantt-008)、[SPEC-JOURNEY-008](#spec-journey-008)、[SPEC-MIND-008](#spec-mind-008)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-STATE-008](#spec-state-008)、[SPEC-SWIMLANE-008](#spec-swimlane-008)、[SPEC-TIMELINE-008](#spec-timeline-008)、[SPEC-USECASE-008](#spec-usecase-008) |
+| [src/adapters/mermaid-renderer.ts](../../src/adapters/mermaid-renderer.ts) | [SPEC-BLOCK-008](#spec-block-008)、[SPEC-C4-008](#spec-c4-008)、[SPEC-CLASS-008](#spec-class-008)、[SPEC-ER-008](#spec-er-008)、[SPEC-EXPORT-004](#spec-export-004)、[SPEC-EXPORT-006](#spec-export-006)、[SPEC-GANTT-008](#spec-gantt-008)、[SPEC-JOURNEY-008](#spec-journey-008)、[SPEC-MIND-008](#spec-mind-008)、[SPEC-REQUIREMENT-008](#spec-requirement-008)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-STATE-008](#spec-state-008)、[SPEC-SWIMLANE-008](#spec-swimlane-008)、[SPEC-TIMELINE-008](#spec-timeline-008)、[SPEC-USECASE-008](#spec-usecase-008) |
 | [src/adapters/mindmap-parser.ts](../../src/adapters/mindmap-parser.ts) | [SPEC-MIND-001](#spec-mind-001) |
+| [src/adapters/requirement-parser.ts](../../src/adapters/requirement-parser.ts) | [SPEC-REQUIREMENT-001](#spec-requirement-001)、[SPEC-REQUIREMENT-002](#spec-requirement-002)、[SPEC-REQUIREMENT-007](#spec-requirement-007) |
 | [src/adapters/sequence-parser.ts](../../src/adapters/sequence-parser.ts) | [SPEC-SEQ-001](#spec-seq-001)、[SPEC-SEQ-009](#spec-seq-009) |
 | [src/adapters/state-parser.ts](../../src/adapters/state-parser.ts) | [SPEC-NOTE-001](#spec-note-001)、[SPEC-STATE-001](#spec-state-001)、[SPEC-STATE-002](#spec-state-002) |
 | [src/adapters/timeline-parser.ts](../../src/adapters/timeline-parser.ts) | [SPEC-TIMELINE-001](#spec-timeline-001)、[SPEC-TIMELINE-007](#spec-timeline-007) |
@@ -658,7 +680,9 @@
 | [src/application/one-change-check.ts](../../src/application/one-change-check.ts) | [SPEC-EDIT-015](#spec-edit-015)、[SPEC-EDIT-018](#spec-edit-018)、[SPEC-EDIT-019](#spec-edit-019)、[SPEC-EDIT-020](#spec-edit-020) |
 | [src/application/placement.ts](../../src/application/placement.ts) | [SPEC-MOVE-002](#spec-move-002)、[SPEC-MOVE-003](#spec-move-003)、[SPEC-VIEW-017](#spec-view-017) |
 | [src/application/removal-check.ts](../../src/application/removal-check.ts) | [SPEC-EDIT-013](#spec-edit-013) |
-| [src/application/route-path.ts](../../src/application/route-path.ts) | [SPEC-CLASS-002](#spec-class-002)、[SPEC-EDIT-017](#spec-edit-017)、[SPEC-ER-002](#spec-er-002)、[SPEC-SEQ-015](#spec-seq-015)、[SPEC-USECASE-002](#spec-usecase-002)、[SPEC-VIEW-008](#spec-view-008) |
+| [src/application/requirement-box.ts](../../src/application/requirement-box.ts) | [SPEC-REQUIREMENT-001](#spec-requirement-001) |
+| [src/application/requirement-edit-check.ts](../../src/application/requirement-edit-check.ts) | [SPEC-REQUIREMENT-006](#spec-requirement-006) |
+| [src/application/route-path.ts](../../src/application/route-path.ts) | [SPEC-CLASS-002](#spec-class-002)、[SPEC-EDIT-017](#spec-edit-017)、[SPEC-ER-002](#spec-er-002)、[SPEC-REQUIREMENT-002](#spec-requirement-002)、[SPEC-SEQ-015](#spec-seq-015)、[SPEC-USECASE-002](#spec-usecase-002)、[SPEC-VIEW-008](#spec-view-008) |
 | [src/application/sequence-edit-check.ts](../../src/application/sequence-edit-check.ts) | [SPEC-SEQ-006](#spec-seq-006) |
 | [src/application/sequence-frame-shape.ts](../../src/application/sequence-frame-shape.ts) | [SPEC-SEQ-012](#spec-seq-012) |
 | [src/application/sequence-layout.ts](../../src/application/sequence-layout.ts) | [SPEC-NOTE-001](#spec-note-001)、[SPEC-SEQ-002](#spec-seq-002)、[SPEC-SEQ-009](#spec-seq-009)、[SPEC-SEQ-010](#spec-seq-010)、[SPEC-SEQ-012](#spec-seq-012)、[SPEC-SEQ-014](#spec-seq-014) |
@@ -688,6 +712,7 @@
 | [src/domain/plan-edit.ts](../../src/domain/plan-edit.ts) | [SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-004](#spec-edit-004)、[SPEC-EDIT-005](#spec-edit-005)、[SPEC-EDIT-006](#spec-edit-006)、[SPEC-EDIT-007](#spec-edit-007)、[SPEC-EDIT-013](#spec-edit-013)、[SPEC-MOVE-001](#spec-move-001)、[SPEC-MOVE-005](#spec-move-005) |
 | [src/domain/reconnect.ts](../../src/domain/reconnect.ts) | [SPEC-EDIT-014](#spec-edit-014)、[SPEC-EDIT-015](#spec-edit-015)、[SPEC-EDIT-016](#spec-edit-016) |
 | [src/domain/remove.ts](../../src/domain/remove.ts) | [SPEC-EDIT-010](#spec-edit-010)、[SPEC-MOVE-006](#spec-move-006) |
+| [src/domain/requirement-edit.ts](../../src/domain/requirement-edit.ts) | [SPEC-REQUIREMENT-003](#spec-requirement-003)、[SPEC-REQUIREMENT-004](#spec-requirement-004)、[SPEC-REQUIREMENT-005](#spec-requirement-005)、[SPEC-REQUIREMENT-006](#spec-requirement-006) |
 | [src/domain/sequence-box.ts](../../src/domain/sequence-box.ts) | [SPEC-SEQ-018](#spec-seq-018)、[SPEC-SEQ-019](#spec-seq-019)、[SPEC-SEQ-020](#spec-seq-020) |
 | [src/domain/sequence-edit.ts](../../src/domain/sequence-edit.ts) | [SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-SEQ-005](#spec-seq-005)、[SPEC-SEQ-006](#spec-seq-006)、[SPEC-SEQ-011](#spec-seq-011) |
 | [src/domain/sequence-frame.ts](../../src/domain/sequence-frame.ts) | [SPEC-SEQ-006](#spec-seq-006)、[SPEC-SEQ-013](#spec-seq-013) |
@@ -709,6 +734,8 @@
 | [src/ui/LabelField.tsx](../../src/ui/LabelField.tsx) | [SPEC-EDIT-002](#spec-edit-002)、[SPEC-EDIT-003](#spec-edit-003) |
 | [src/ui/MessageTools.tsx](../../src/ui/MessageTools.tsx) | [SPEC-SEQ-016](#spec-seq-016) |
 | [src/ui/Preview.tsx](../../src/ui/Preview.tsx) | [SPEC-EXPORT-004](#spec-export-004)、[SPEC-EXPORT-005](#spec-export-005)、[SPEC-EXPORT-006](#spec-export-006) |
+| [src/ui/RequirementRows.tsx](../../src/ui/RequirementRows.tsx) | [SPEC-REQUIREMENT-001](#spec-requirement-001)、[SPEC-REQUIREMENT-004](#spec-requirement-004) |
+| [src/ui/RequirementTools.tsx](../../src/ui/RequirementTools.tsx) | [SPEC-REQUIREMENT-004](#spec-requirement-004)、[SPEC-REQUIREMENT-005](#spec-requirement-005) |
 | [src/ui/SwimlaneTools.tsx](../../src/ui/SwimlaneTools.tsx) | [SPEC-SWIMLANE-003](#spec-swimlane-003)、[SPEC-SWIMLANE-004](#spec-swimlane-004)、[SPEC-SWIMLANE-005](#spec-swimlane-005) |
 | [src/ui/TimelineViews.tsx](../../src/ui/TimelineViews.tsx) | [SPEC-TIMELINE-001](#spec-timeline-001)、[SPEC-TIMELINE-002](#spec-timeline-002)、[SPEC-TIMELINE-003](#spec-timeline-003)、[SPEC-TIMELINE-004](#spec-timeline-004)、[SPEC-TIMELINE-005](#spec-timeline-005) |
 | [src/ui/UsecaseTools.tsx](../../src/ui/UsecaseTools.tsx) | [SPEC-USECASE-004](#spec-usecase-004)、[SPEC-USECASE-005](#spec-usecase-005) |

@@ -136,6 +136,12 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 - IT-SWIMRENDER checks that Mermaid itself draws lanes. The renderer uses an internal entry, so this also guards version updates.
 - ST-SWIMLANE-01 through 05 cover directions, adding and reordering lanes, moving with the select box and by dragging, notices and refusals, and export. ST-VSCODE-41 compares the whole saved file.
 
+### 4.12 Requirement diagrams
+
+- IT-REQREAD covers kinds, fields, relations, duplicate names and notices. IT-REQNAME, IT-REQFIELD and IT-REQLINE compare the full code after each operation, and the reasons for refusals.
+- IT-REQALL tries every operation on five differently written sources, each with LF and CRLF. IT-REQRENDER checks that Mermaid itself draws a design that satisfies a requirement and a test that verifies it.
+- ST-REQ-01 through 05 cover display, adding, connecting, changing and undo, fields, refusals and notices, and SVG and PNG export and Mermaid preview. ST-VSCODE-48 compares the whole saved file.
+
 ## 5. Pass criteria
 
 - `just all` and `just e2e-vscode` pass in full. CI runs the same commands.

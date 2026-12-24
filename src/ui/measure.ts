@@ -5,6 +5,7 @@ import { TICK_FONT } from '../application/gantt-shape.ts';
 import { ACTOR_HEIGHT, CYLINDER_RIM } from '../application/geometry.ts';
 import type { GraphSizes, Size } from '../application/layout-engine.ts';
 import { STATE_NOTE_WIDTH, WRAP_WIDTH, wrapLines } from '../application/note-shape.ts';
+import { requirementRows } from '../application/requirement-box.ts';
 import { shownTitle } from '../application/sequence-frame-shape.ts';
 import { LINE_HEIGHT } from '../application/text-lines.ts';
 import type { EntityAttribute, FlowGraph, FlowNode, Note } from '../domain/graph.ts';
@@ -54,11 +55,18 @@ function nodeSize(graph: FlowGraph, node: FlowNode): Size {
   const { direction, sequence } = graph;
   if (graph.mindmap) return branchSize(graph, node);
   if (graph.gantt) return textSize(shownLabel(graph, node));
-  const { label, shape, classBox, attributes = [] } = node;
+  const { label, shape, classBox, requirement, attributes = [] } = node;
   if (shape === 'entity') {
     const widths = entityWidths(attributes);
     const { height } = entityCells(label, attributes, widths);
     return { width: entityWidth(textSize(label, 'bold 14px').width, widths), height };
+  }
+  if (requirement) {
+    const { rows, height } = requirementRows(node, requirement);
+    const widths = rows.map(
+      (r) => textSize(r.text, r.look === 'bold' ? 'bold 14px' : '14px').width,
+    );
+    return { width: Math.max(MIN_WIDTH, ...widths) + CLASS_PADDING * 2, height };
   }
   if (classBox) {
     const { rows, height } = classRows(label, classBox);

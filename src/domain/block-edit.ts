@@ -92,6 +92,8 @@ export function planBlockEdit(
         shape === 'entity' ||
         shape === 'class' ||
         shape === 'actor' ||
+        shape === 'requirement' ||
+        shape === 'element' ||
         known(nodeId) ||
         graph.frames.some((f) => f.id === nodeId)
       )

@@ -2,7 +2,7 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/README.ja.md)
 
-Edit Mermaid flowcharts, state diagrams, sequence diagrams, class diagrams, ER diagrams, mind maps, Gantt charts, block diagrams, user journeys, timelines, C4 container diagrams, use case diagrams and swimlane diagrams in the code and in the diagram at the same time.
+Edit Mermaid flowcharts, state diagrams, sequence diagrams, class diagrams, ER diagrams, mind maps, Gantt charts, block diagrams, user journeys, timelines, C4 container diagrams, use case diagrams, requirement diagrams and swimlane diagrams in the code and in the diagram at the same time.
 
 ![Typing a line of code adds a box to the diagram. Renaming a box and drawing a line in the diagram update the code](https://raw.githubusercontent.com/aztechaz357/mermaid-canvas/main/docs/images/guide.gif)
 
@@ -35,6 +35,7 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 | Edit a timeline | Click **+ Period**, then select a period and click **+ Event**. Double-click a label to edit it. Use the direction buttons to reorder. Moving or deleting a period includes all its events. |
 | Edit a C4 container diagram | Select a boundary title to add an element inside. Drag from its right edge to connect. Select **Technology** or **Description** to edit a field. Double-click a name or relation label to change it |
 | Edit a use case diagram | Click **+ Actor**, **+ Use case** or **+ Boundary**. Select a line to choose its kind under **Line**. Select an element to choose where it belongs under **Boundary** |
+| Edit a requirement diagram | Click **+ Requirement** or **+ Element**, and drag to connect them. Select a box to change its kind, ID, text, risk and verification method. Select a line to choose its **Relation** or reverse it |
 | Edit a swimlane diagram | Click **+ Lane**. Drag a node to another lane, or choose it under **Lane**. Select the title of a lane to move it with **Move lane earlier** and **Move lane later** |
 | Connect nodes | Drag from the dot on the edge of a node and drop on another node |
 | Move an arrow to another node | In a flowchart or swimlane diagram, select the arrow and drag the dot at either end onto another node. Its text and line stay. Escape cancels |
@@ -55,7 +56,7 @@ Errors are underlined in the code and listed in **Problems**, even when the diag
 
 Buttons and messages follow the display language of VS Code: Japanese when it is Japanese, English otherwise.
 
-Flowcharts, state diagrams, sequence diagrams, class diagrams, ER diagrams, mind maps, Gantt charts, block diagrams, user journeys, timelines, C4 container diagrams, use case diagrams and swimlane diagrams are supported, and data flow diagrams can be drawn as flowcharts. See the [full list](https://github.com/aztechaz357/mermaid-canvas/blob/main/README.md#supported-diagrams).
+Flowcharts, state diagrams, sequence diagrams, class diagrams, ER diagrams, mind maps, Gantt charts, block diagrams, user journeys, timelines, C4 container diagrams, use case diagrams, requirement diagrams and swimlane diagrams are supported, and data flow diagrams can be drawn as flowcharts. See the [full list](https://github.com/aztechaz357/mermaid-canvas/blob/main/README.md#supported-diagrams).
 
 ## Privacy and licenses
 

@@ -37,6 +37,7 @@
     "@mermaid-js/diagram-gantt": "13.0.0",
     "@mermaid-js/diagram-journey": "13.0.0",
     "@mermaid-js/diagram-mindmap": "13.0.0",
+    "@mermaid-js/diagram-requirement": "13.0.0",
     "@mermaid-js/diagram-sequence": "13.0.0",
     "@mermaid-js/diagram-state": "13.0.0",
     "@mermaid-js/diagram-timeline": "13.0.0",

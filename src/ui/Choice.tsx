@@ -23,7 +23,7 @@ export function Choice<T extends string>({
         value={value}
         onChange={({ target }) => {
           const next = options.find(([v]) => v === target.value)?.[0];
-          if (next) onChange(next);
+          if (next !== undefined) onChange(next);
         }}
       >
         {other && (

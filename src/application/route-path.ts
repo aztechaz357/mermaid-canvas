@@ -36,6 +36,7 @@ const MARKS: Readonly<Record<EndMark, { readonly length: number; readonly line: 
   dot: { length: 12, line: 11 },
   // 線の上に重ねて描く
   cross: { length: 12, line: 0 },
+  containment: { length: 17, line: 17 },
   // ER 図の数の記号は、線の上に重ねて描く
   onlyOne: { length: 12, line: 0 },
   zeroOrOne: { length: 18, line: 0 },
@@ -92,6 +93,12 @@ function markPath(mark: EndMark, tip: Point, from: Point): string {
     }
     case 'cross':
       return `M${at(2, half)} L${at(length, -half)} M${at(2, -half)} L${at(length, half)}`;
+    case 'containment': {
+      const [half, middle] = [(length - MARK_GAP) / 2, (length + MARK_GAP) / 2];
+      const arc = `A${half},${half} 0 1 1`;
+      const circle = `M${at(MARK_GAP)} ${arc} ${at(length)} ${arc} ${at(MARK_GAP)} Z`;
+      return `${circle} M${at(MARK_GAP)} L${at(length)} M${at(middle, half)} L${at(middle, -half)}`;
+    }
     case 'onlyOne':
       return bar(at, 6) + bar(at, 10);
     case 'zeroOrOne':
@@ -103,8 +110,8 @@ function markPath(mark: EndMark, tip: Point, from: Point): string {
   }
 }
 
-// @trace SPEC-CLASS-002 SPEC-ER-002 SPEC-USECASE-002
-/** クラス図・ER 図・ユースケース図の線の、両端に描く形。`hollow` なら中を白く塗る。 */
+// @trace SPEC-CLASS-002 SPEC-ER-002 SPEC-USECASE-002 SPEC-REQUIREMENT-002
+/** クラス図・ER 図・ユースケース図・要求図の線の、両端に描く形。`hollow` なら中を白く塗る。 */
 export function endMarks(
   { points }: EdgeRoute,
   { start, end }: Ends,

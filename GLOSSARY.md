@@ -14,6 +14,7 @@ The terms used in the documents of this repository. When you start using a new t
 | Node | A box in a diagram |
 | Subgraph | A group that encloses several nodes |
 | Lane | A band in a swimlane diagram for one person or team. Written as an outermost subgraph |
+| Requirement and element | In a requirement diagram, a requirement is something the system must meet. An element is a design or a test that is related to it |
 | Graph model | The data for nodes and arrows made by parsing the code. It also holds their positions in the code |
 | Parser | A program that reads the code and turns it into the data behind the graph model |
 | Front matter | Settings written between `---` lines at the top of the code |

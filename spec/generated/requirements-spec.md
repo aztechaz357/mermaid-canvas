@@ -32,6 +32,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [GROUP Frames of flowcharts and state diagrams](#group) | 2 | 5 | Implemented |
 | [JOURNEY User journeys](#journey) | 1 | 8 | Implemented |
 | [NOTE Notes](#note) | 2 | 6 | Implemented |
+| [REQUIREMENT Requirement diagrams](#requirement) | 1 | 8 | Implemented |
 | [SWIMLANE Swimlane diagrams](#swimlane) | 1 | 8 | Implemented |
 | [TIMELINE Timelines](#timeline) | 1 | 8 | Implemented |
 | [USECASE Use case diagrams](#usecase) | 1 | 8 | Implemented |
@@ -665,6 +666,27 @@ Shows and edits the notes of state, sequence and class diagrams. Common to the b
 | **Requirement** | **REQ-NOTE-02** | **Operating notes never breaks the code** | ✅ Implemented |
 | Reason |  | A symbol in a note can be read as the end of the statement, so one character can change the diagram |  |
 | Specification | SPEC-NOTE-005 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
+
+<a id="requirement"></a>
+
+## REQUIREMENT — Requirement diagrams
+
+Edit requirement diagrams (requirementDiagram) in the browser and in VS Code.
+
+### REQ-REQUIREMENT-01 Users can edit a requirement diagram in the code and on the canvas
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-REQUIREMENT-01** | **Users can edit a requirement diagram in the code and on the canvas** | ✅ Implemented |
+| Reason |  | Users need to see which design satisfies a requirement and which test verifies it while they work on them |  |
+| Specification | SPEC-REQUIREMENT-001 | Requirements of the six kinds and elements look different, and show their ID, text, risk, verification method, type and document reference |  |
+| Specification | SPEC-REQUIREMENT-002 | The seven kinds of relations are drawn with their name and direction. Contains is a solid line with a circled plus at the start, and the others are dotted arrows |  |
+| Specification | SPEC-REQUIREMENT-003 | Users can add, rename and delete requirements and elements. Renaming changes the name in every relation and style. A name that is already used is refused |  |
+| Specification | SPEC-REQUIREMENT-004 | Users can change the kind of a requirement and set or clear each field |  |
+| Specification | SPEC-REQUIREMENT-005 | Users can connect items, change the kind of a relation, reverse it and delete it |  |
+| Specification | SPEC-REQUIREMENT-006 | Edits preserve all other code, comments and line endings. Deleting something that a style, a relation not on the canvas or another definition uses is refused with the name and the line |  |
+| Specification | SPEC-REQUIREMENT-007 | The editor reports styles, Markdown and descriptions that it does not show, and keeps them in the code |  |
+| Specification | SPEC-REQUIREMENT-008 | Users can export SVG and PNG images and preview the source in Mermaid |  |
 
 <a id="swimlane"></a>
 

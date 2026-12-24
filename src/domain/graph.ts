@@ -29,6 +29,9 @@ export type NodeShape =
   | 'task'
   | 'milestone'
   | 'vert'
+  /** 要求図の、種類と項目を並べる箱 */
+  | 'requirement'
+  | 'element'
   /** 読めるが、GUI ではまだ扱わない形 */
   | 'other';
 
@@ -175,7 +178,77 @@ export type UsecaseDetails = {
   readonly settings: readonly string[];
   readonly hidden: readonly Text[];
 };
+
+/** 要求図の要求の種類。本文に書く言葉 */
+export type RequirementKind =
+  | 'requirement'
+  | 'functionalRequirement'
+  | 'interfaceRequirement'
+  | 'performanceRequirement'
+  | 'physicalRequirement'
+  | 'designConstraint';
+/** `type` と `docRef` は要素の、ほかは要求の項目 */
+export type RequirementField = 'id' | 'text' | 'risk' | 'verifyMethod' | 'type' | 'docRef';
+/** 要求図の関係の種類 */
+export type RelationWord =
+  'contains' | 'copies' | 'derives' | 'satisfies' | 'verifies' | 'refines' | 'traces';
+export type RequirementBox = {
+  readonly kind: RequirementKind | 'element';
+  /** 書いてある項目だけを持つ */
+  readonly fields: Partial<Readonly<Record<RequirementField, string>>>;
+};
+
+/** 本文に書かれた名前。`label` は図に出る文字で、`range` は引用符を含む */
+export type RequirementName = { readonly label: string; readonly range: Range };
+
+export type RequirementStatement = { readonly range: Range } & (
+  | {
+      readonly kind: 'box';
+      /** 同じ名前の 2 つ目からの定義は、図に出ないので `null` */
+      readonly nodeId: string | null;
+      readonly type: RequirementKind | 'element';
+      readonly keyword: Range;
+      readonly name: RequirementName;
+      /** `{` のすぐ後ろ */
+      readonly open: number;
+      /** 書いた順。`range` は項目の名前から値まで */
+      readonly fields: readonly {
+        readonly key: RequirementField;
+        readonly range: Range;
+        readonly value: Range;
+        /** 安全に書き換えられない理由 */
+        readonly locked: Text | null;
+      }[];
+    }
+  | {
+      readonly kind: 'relation';
+      /** 相手がなく、図に出ない関係では `null` */
+      readonly edgeId: string | null;
+      readonly word: RelationWord;
+      readonly from: RequirementName;
+      readonly to: RequirementName;
+    }
+  /** `style`・`class`・`:::` */
+  | {
+      readonly kind: 'reference';
+      readonly word: string;
+      readonly targets: readonly RequirementName[];
+    }
+);
+
+/** 要求図だけにあるもの。 */
+export type RequirementDetails = {
+  /** 本文に現れた順 */
+  readonly statements: readonly RequirementStatement[];
+  /** 要求と要素ごとの色。書き換えても変わらないことを確かめるために使う */
+  readonly traits: Readonly<Record<string, string>>;
+  readonly settings: readonly string[];
+  readonly hidden: readonly Text[];
+};
+
 export type FlowNode = {
+  /** 要求図のときだけある */
+  readonly requirement?: RequirementBox;
   readonly c4?: C4Item;
   readonly id: string;
   /** 図に出る文字。文字参照は戻し、`<br>` は改行にしてある */
@@ -229,6 +302,8 @@ export type EndMark =
   /** ユースケース図の、塗りつぶした丸とばつ印 */
   | 'dot'
   | 'cross'
+  /** 要求図の contains の、中に十字のある丸 */
+  | 'containment'
   | Cardinality;
 
 /** クラス図と ER 図の線。 */
@@ -239,6 +314,8 @@ export type Relation = {
 };
 
 export type FlowEdge = {
+  /** 要求図のときだけある、関係の種類 */
+  readonly requirement?: RelationWord;
   /** ユースケース図のときだけある。`name` は `e1@-->` の `e1` で、なければ `null` */
   readonly usecase?: { readonly arrow: UsecaseArrow; readonly name: string | null };
   readonly c4?: C4Item;
@@ -770,6 +847,8 @@ export type FlowGraph = {
   readonly swimlane?: { readonly hidden: readonly Text[] };
   /** ユースケース図のときだけある。`statements` の代わりに使う */
   readonly usecase?: UsecaseDetails;
+  /** 要求図のときだけある。`statements` の代わりに使う */
+  readonly requirement?: RequirementDetails;
   /** シーケンス図のときだけある。`statements` の代わりに使う */
   readonly sequence?: SequenceDetails;
   /** 見出し（`flowchart TD`）を除く、いちばん外側の最後の文。なければ `null` */

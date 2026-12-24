@@ -2,6 +2,12 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.31.0
+
+- Requirement diagrams (`requirementDiagram`) are supported: requirements of six kinds, elements and the seven kinds of relations
+- Add, rename, connect and delete on the canvas, and change the kind, ID, text, risk, verification method, type and document reference. Renaming also changes the name in relations and styles
+- A name that is already used, and a deletion that would leave a reference, are refused with the line to look at
+
 ## 0.30.0
 
 - In class diagrams, select classes and click **Wrap in a frame** to put them in a new `namespace`, or choose one under **Namespace** to move them in or out

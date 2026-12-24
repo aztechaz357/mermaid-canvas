@@ -1084,3 +1084,37 @@ test.describe('クラス図の namespace', () => {
     );
   });
 });
+
+test.describe('要求図', () => {
+  const content =
+    'requirementDiagram\r\n  requirement login {\r\n    id: 1\r\n  }\r\n  %% メモ\r\n  element auth {\r\n    type: design\r\n  }\r\n  element check {\r\n  }\r\n  auth - satisfies -> login\r\n  check - traces -> login\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-REQUIREMENT-003 SPEC-REQUIREMENT-004 SPEC-REQUIREMENT-005 SPEC-REQUIREMENT-006
+  test('ST-VSCODE-48 要求の名前と本文、関係の種類を変え、コメントと改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Add a requirement');
+    const { diagram } = vscode;
+    const field = diagram.getByRole('textbox', { name: 'Label', exact: true });
+    await node(vscode, 'login').dblclick({ position: { x: 6, y: 6 } });
+    await field.fill('ログイン');
+    await field.press('Enter');
+    await node(vscode, 'ログイン').click({ position: { x: 6, y: 6 } });
+    await diagram.getByRole('button', { name: 'Text', exact: true }).click();
+    await field.fill('入れる');
+    await field.press('Enter');
+    await expect(node(vscode, 'ログイン')).toContainText('Text: 入れる');
+    await diagram.locator('.edge-label').last().click();
+    const relation = diagram.getByRole('combobox', { name: 'Relation', exact: true });
+    await relation.selectOption('verifies');
+    await expect(diagram.locator('.edge-label')).toHaveText(['«satisfies»', '«verifies»']);
+    await expectSaved(
+      vscode,
+      content
+        .replaceAll('login', '"ログイン"')
+        .replace('id: 1\r\n', 'id: 1\r\n    text: "入れる"\r\n')
+        .replace('traces', 'verifies'),
+    );
+  });
+});

@@ -1,4 +1,4 @@
-import type { ClassBox, FlowEdge, FlowGraph, FlowNode, Frame, Point } from '../domain/graph.ts';
+import type { FlowEdge, FlowGraph, FlowNode, Frame, Point } from '../domain/graph.ts';
 import { c4Caption } from './c4-caption.ts';
 import { CLASS_PADDING, type ClassRow, classRows } from './class-box.ts';
 import { entityCells } from './entity-box.ts';
@@ -32,6 +32,7 @@ import {
   noteLines,
   noteLook,
 } from './note-shape.ts';
+import { requirementColors, requirementRows } from './requirement-box.ts';
 import {
   ARROW_HEAD,
   endMarks,
@@ -133,6 +134,8 @@ function writeShape(
     rounded: ' rx="11"',
     class: '',
     entity: '',
+    requirement: '',
+    element: '',
     other: ' stroke-dasharray="4 3"',
     // ガントチャートの棒は `writeTask` で描く
     task: '',
@@ -149,9 +152,17 @@ const LOOKS: Readonly<Record<ClassRow['look'], string>> = {
   underline: ' text-decoration="underline"',
 };
 
-function writeClass(box: Box, label: string, classBox: ClassBox, index: number): string {
-  const { fill, stroke } = paletteColors(index);
-  const { rows, dividers } = classRows(label, classBox);
+type Rows = {
+  readonly rows: readonly Omit<ClassRow, 'member'>[];
+  readonly dividers: readonly number[];
+};
+
+/** 行と区切りの線のある箱。 */
+function writeRows(
+  box: Box,
+  { rows, dividers }: Rows,
+  { fill, stroke }: { readonly fill: string; readonly stroke: string },
+): string {
   const lines = dividers.map((y) => {
     const at = `y1="${box.y + y}" y2="${box.y + y}"`;
     return `<line x1="${box.x}" x2="${box.x + box.width}" ${at} stroke="${stroke}"/>`;
@@ -419,7 +430,7 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
   }
   for (const [i, node] of graph.nodes.entries()) {
     if (layout.journey || layout.timeline) continue;
-    const { id, label, shape, classBox } = node;
+    const { id, label, shape, classBox, requirement } = node;
     const box = layout.nodes.get(id);
     if (!box) continue;
     covered.push(box);
@@ -433,8 +444,13 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
       parts.push(writeEntity(box, node, style.entityWidths?.get(id) ?? [], i));
       continue;
     }
+    if (requirement) {
+      const colors = requirementColors(requirement);
+      parts.push(writeRows(box, requirementRows(node, requirement), colors));
+      continue;
+    }
     if (classBox) {
-      parts.push(writeClass(box, label, classBox, i));
+      parts.push(writeRows(box, classRows(label, classBox), paletteColors(i)));
       continue;
     }
     // 人の名前は、絵の下に書く

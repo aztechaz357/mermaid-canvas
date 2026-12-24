@@ -30,12 +30,14 @@ const HIDDEN: Readonly<Record<SequenceFeature, Text>> = {
     'Two-way arrows, half arrows and circles on lifelines are shown as a similar arrow',
     '両方向の矢印、片側だけの矢印、縦の線の上の丸は、近い形の矢印で出ます',
   ),
-  box: text('Boxes around participants (box) are not shown', '参加者の囲み（box）は出ません'),
+  box: text(
+    'Boxes with no participants, or only ones that appear earlier, are not shown, as in Mermaid',
+    '参加者のいない囲み（box）と、先に現れた参加者だけの囲みは、Mermaid と同じく出ません',
+  ),
   lifetime: text(
     'Participants that appear or leave partway (create, destroy) are shown from top to bottom',
     '途中で現れる参加者（create）も、はじめから終わりまで出ます',
   ),
-  title: text('The title is not shown', '題（title）は出ません'),
 };
 
 // @trace SPEC-VIEW-013 SPEC-STATE-007 SPEC-SEQ-007 SPEC-CLASS-007 SPEC-ER-007 SPEC-MIND-007 SPEC-GANTT-007

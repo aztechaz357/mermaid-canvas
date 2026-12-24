@@ -580,8 +580,18 @@ export type SequenceFrame = {
   /** 条件などの文字。`rect` では、書かれたとおりの色 */
   readonly title: string;
   readonly labelPlace: LabelPlace;
+  /** `box` の色。書かれていなければ持たない */
+  readonly color?: string;
   /** 始まりの行の、種類と文字の範囲 */
   readonly header: Range;
+};
+
+/** 参加者の囲み。`key` は、その文の `key` */
+export type SequenceBox = {
+  readonly key: string;
+  readonly members: readonly string[];
+  /** Mermaid が描くか。先に現れた参加者を書き直しただけの囲みは、描かれない */
+  readonly isDrawn: boolean;
 };
 
 /** シーケンス図の文。枠は、中の文より先に並ぶ */
@@ -599,13 +609,13 @@ export type SequenceStatement = {
   readonly range: Range;
   /** 直接入っている枠の `key`。いちばん外側なら空 */
   readonly parent: string;
-  /** 枠でなければ `null` */
+  /** 枠か、図に出ている題でなければ `null` */
   readonly key: string | null;
   /** 文に書かれた参加者 */
   readonly refs: readonly ChainMention[];
   /** メッセージの ID */
   readonly edgeId: string | null;
-  /** `box` を除く枠と、区切りのときだけある */
+  /** 枠と区切りと題のときだけある */
   readonly frame?: SequenceFrame;
   /** `kind` が `note` のときだけある */
   readonly note?: Note;
@@ -615,14 +625,16 @@ export type SequenceStatement = {
   readonly turns: readonly { readonly id: string; readonly by: number }[];
 };
 
-/** シーケンス図の、まだ図にそのまま出せないもの。`activation` は、終わりのない活性 */
-export type SequenceFeature = 'activation' | 'arrow' | 'box' | 'lifetime' | 'title';
+/** シーケンス図の、図にそのまま出せないもの。`activation` は終わりのない活性、`box` は Mermaid が描かない囲み */
+export type SequenceFeature = 'activation' | 'arrow' | 'box' | 'lifetime';
 
 /** シーケンス図だけにあるもの。参加者はノード、メッセージは矢印として持つ。 */
 export type SequenceDetails = {
   /** 枠の中も含め、本文に現れた順 */
   readonly statements: readonly SequenceStatement[];
-  /** 参加者ごとの、種類・囲み・リンク。書き換えても変わらないことを確かめるために使う */
+  /** 本文に現れた順。描かれないものも含む */
+  readonly boxes: readonly SequenceBox[];
+  /** 参加者ごとの、種類とリンク。書き換えても変わらないことを確かめるために使う */
   readonly traits: Readonly<Record<string, string>>;
   /** 途中で現れるか、いなくなる参加者と、そのときのメッセージの番号。なければ -1 */
   readonly lifetimes: readonly { readonly id: string; readonly messages: readonly number[] }[];

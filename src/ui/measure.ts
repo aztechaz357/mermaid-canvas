@@ -5,7 +5,7 @@ import { TICK_FONT } from '../application/gantt-shape.ts';
 import { ACTOR_HEIGHT, CYLINDER_RIM } from '../application/geometry.ts';
 import type { GraphSizes, Size } from '../application/layout-engine.ts';
 import { STATE_NOTE_WIDTH, WRAP_WIDTH, wrapLines } from '../application/note-shape.ts';
-import { captionText } from '../application/sequence-frame-shape.ts';
+import { shownTitle } from '../application/sequence-frame-shape.ts';
 import { LINE_HEIGHT } from '../application/text-lines.ts';
 import type { EntityAttribute, FlowGraph, FlowNode, Note } from '../domain/graph.ts';
 
@@ -171,7 +171,7 @@ export function measureGraph(graph: FlowGraph): GraphSizes {
     frameTitles: new Map([
       ...graph.frames.filter((f) => f.title !== '').map((f) => [f.id, textSize(f.title)] as const),
       ...(graph.sequence?.statements ?? []).flatMap(({ key, frame }) =>
-        key !== null && frame?.title ? [[key, textSize(captionText(frame.title))] as const] : [],
+        key !== null && frame?.title ? [[key, textSize(shownTitle(frame))] as const] : [],
       ),
     ]),
   };

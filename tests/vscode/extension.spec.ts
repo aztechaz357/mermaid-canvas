@@ -1020,3 +1020,31 @@ test.describe('メッセージの矢印の種類', () => {
     await expectSaved(vscode, content.replace('->>+', '-)+'));
   });
 });
+
+test.describe('参加者の囲みと題', () => {
+  const content =
+    'sequenceDiagram\r\n  A->>+B: 頼む\r\n  %% メモ\r\n  B->>C: 調べる\r\n  B-->>-A: 返す\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-SEQ-018 SPEC-SEQ-019
+  test('ST-VSCODE-46 宣言のない参加者を box で囲んで題を付け、コメントと改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Add a participant');
+    const { diagram } = vscode;
+    const field = diagram.getByRole('textbox', { name: 'Label', exact: true });
+    await node(vscode, 'B').click();
+    await node(vscode, 'C').click({ modifiers: ['Shift'] });
+    await diagram.getByRole('button', { name: 'Wrap in box', exact: true }).click();
+    await field.fill('社内');
+    await field.press('Enter');
+    await expect(diagram.locator('.sequence-box')).toHaveCount(1);
+    await diagram.locator('.react-flow__pane').click({ position: { x: 5, y: 200 } });
+    await diagram.getByRole('button', { name: 'Add a title', exact: true }).click();
+    await field.fill('注文');
+    await field.press('Enter');
+    const head =
+      '  title 注文\r\n  participant A\r\n  box 社内\r\n    participant B\r\n    participant C\r\n  end\r\n';
+    await expectSaved(vscode, content.replace('  A->>', `${head}  A->>`));
+  });
+});

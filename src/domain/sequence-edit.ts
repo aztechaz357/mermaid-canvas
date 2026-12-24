@@ -5,6 +5,20 @@ import type { FlowEdge, FlowGraph, FlowNode, SequenceDetails, SequenceStatement 
 import { encodeSequenceLabel, normalizeLabel } from './label.ts';
 import { type AddNote, EMPTY_NOTE, hasNotes, MISSING_NOTE, planNoteLabel } from './note-edit.ts';
 import type { EditPlan, GraphOperation } from './plan-edit.ts';
+import {
+  ABOVE_BOX,
+  boxAround,
+  CROSSES_BOX,
+  declareAt,
+  encodeBoxLabel,
+  firstOf,
+  introduces,
+  isBox,
+  isTitle,
+  planBox,
+  removeTitles,
+  TITLE_KEY,
+} from './sequence-box.ts';
 import { planFrameEdit } from './sequence-frame.ts';
 import { type Text, text } from './text.ts';
 import { deleteStatement, eolOf, indentAt, type TextEdit } from './text-edit.ts';
@@ -25,10 +39,6 @@ const write = (source: string, { range }: SequenceStatement) =>
 const declare = (id: string) => `participant ${id}`;
 const isSame = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((id, i) => id === b[i]);
-
-/** その文で参加者がはじめて現れたら、参加者の列ができるか。 */
-export const introduces = (s: SequenceStatement) =>
-  s.kind !== 'activation' && (s.kind !== 'moment' || /^create/i.test(s.rest));
 
 /** 参加者の並び。本文にはじめて現れた順になる。 */
 function orderOf(statements: Statements): string[] {
@@ -91,7 +101,7 @@ export function reorderMessage(
   const moved = statements.find((s) => s.edgeId === edgeId);
   if (!moved) return text('The message is not in the code', 'メッセージが本文にありません');
   const siblings = statements.filter(
-    (s) => s.parent === moved.parent && (s.kind === 'message' || s.kind === 'block'),
+    (s) => s.parent === moved.parent && (s.kind === 'message' || (s.kind === 'block' && !isBox(s))),
   );
   const neighbor = siblings[siblings.indexOf(moved) + by];
   if (!neighbor) {
@@ -142,11 +152,10 @@ function relabel(
   source: string,
   { labelPlace: place, label: current }: Pick<FlowEdge, 'labelPlace' | 'label'>,
   to: string,
+  encoded = encodeSequenceLabel(normalizeLabel(to)),
 ): EditPlan {
   if (place.kind === 'locked') return refuse(place.reason);
-  const label = normalizeLabel(to);
-  if (label === current) return accept();
-  const encoded = encodeSequenceLabel(label);
+  if (normalizeLabel(to) === current) return accept();
   if (place.kind === 'absent') return accept(insertAt(place.insertAt, ` ${encoded}`));
   // 文字を消すときは、`:` の後ろの空白も残さない
   const space =
@@ -236,9 +245,11 @@ function moveMessage(source: string, statements: Statements, op: MoveMessage): E
       Math.max(moved.range.end, neighbor.range.end),
     ];
     const known = orderOf(statements.filter((s) => s.range.start < start));
-    declarations = orderOf(statements.filter((s) => s.range.start < end))
-      .filter((id) => !known.includes(id))
-      .map(declare);
+    const added = orderOf(statements.filter((s) => s.range.start < end)).filter(
+      (id) => !known.includes(id),
+    );
+    if (added.some((id) => boxAround(statements, id) !== null)) return refuse(ABOVE_BOX);
+    declarations = added.map(declare);
   }
   if (op.by < 0) {
     const lines = [...declarations, message].map((line) => line + separator).join('');
@@ -268,18 +279,32 @@ function moveParticipant(
   const next = reorderParticipant(current, nodeId, to);
   if (isSame(current, next)) return accept();
 
-  const firstOf = (id: string) =>
-    statements.find((s) => introduces(s) && s.refs.some((r) => r.id === id));
-  const slots = current.map(firstOf);
-  if (slots.every((s) => s?.kind === 'participant')) {
+  const boxes = new Map(current.map((id) => [id, boxAround(statements, id)]));
+  const isMoved = (i: number) => current[i] !== next[i];
+  if (next.some((id, i) => boxes.get(id) !== boxes.get(current[i] ?? '')))
+    return refuse(CROSSES_BOX);
+  const hasBox = statements.some(isBox);
+  const slots = current.map((id) => firstOf(statements, id));
+  // 囲みの外でも宣言した参加者は、囲みの中にいても、外の宣言の順に並ぶ
+  const boxKeys = statements.filter(isBox).map((s) => s.key);
+  const holders = slots.filter((_, i) => isMoved(i)).map((s) => boxKeys.indexOf(s?.parent ?? null));
+  if (new Set(holders).size > 1) return refuse(CROSSES_BOX);
+  if (slots.every((s, i) => s?.kind === 'participant' || (hasBox && !isMoved(i)))) {
     // 宣言どうしを入れ替える。間のコメントは動かさない
     return accept(
       ...slots.flatMap((slot, i): TextEdit[] => {
-        const put = firstOf(next[i] ?? '');
+        const put = firstOf(statements, next[i] ?? '');
         if (!slot || !put || slot === put) return [];
         return [{ range: slot.range, insert: write(source, put) }];
       }),
     );
+  }
+  if (hasBox) {
+    // いちばん上で宣言すると、囲みの中の参加者が先に現れてしまうので、動かす所の前で宣言する
+    const at = next.findIndex((_, i) => isMoved(i));
+    const ids = next.slice(at, next.findLastIndex((_, i) => isMoved(i)) + 1);
+    const declared = declareAt(source, statements, current, at, ids);
+    if (declared) return accept(...declared.edits);
   }
   // 宣言していない参加者があるので、いちばん上にまとめて宣言する
   const declared = next.map((id) =>
@@ -366,13 +391,41 @@ export function planSequenceEdit(
     case 'relabelFrame': {
       const frame = statements.find((s) => s.key === op.frameId)?.frame;
       if (!frame) return refuse(text('The frame is not in the code', '枠が本文にありません'));
+      const label = normalizeLabel(op.label);
+      if (op.frameId === TITLE_KEY && label === '')
+        return accept(...removeTitles(source, statements));
+      if (frame.word === 'box' && label !== frame.title && frame.labelPlace.kind !== 'locked')
+        return relabel(
+          source,
+          { labelPlace: frame.labelPlace, label: frame.title },
+          op.label,
+          encodeBoxLabel(source, frame, label),
+        );
       return relabel(source, { labelPlace: frame.labelPlace, label: frame.title }, op.label);
     }
     case 'wrapMessages':
     case 'splitFrame':
     case 'removeFrame': {
+      if (op.kind === 'removeFrame' && op.frameId === TITLE_KEY)
+        return accept(...removeTitles(source, statements));
       const planned = planFrameEdit(source, statements, op);
       return 'en' in planned ? refuse(planned) : accept(...planned.edits);
+    }
+    case 'boxParticipants': {
+      const order = graph.nodes.map((n) => n.id);
+      const planned = planBox(source, statements, order, op);
+      return 'en' in planned ? refuse(planned) : accept(...planned.edits);
+    }
+    case 'addTitle': {
+      if (statements.some(isTitle))
+        return refuse(text('There is already a title', '題は、もうあります'));
+      const label = normalizeLabel(op.title);
+      if (label === '') return refuse(text('A title cannot be empty', '題を空にはできません'));
+      const line = `title ${encodeSequenceLabel(label)}`;
+      const [top] = statements;
+      if (!top) return append(line);
+      const { start } = top.range;
+      return accept(insertAt(start, line + eolOf(source) + indentAt(source, start)));
     }
     case 'setActivation':
       return setActivation(source, graph, statements, op);

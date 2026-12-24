@@ -296,3 +296,74 @@ test('ST-SEQ-15 図から選べない矢印は名前を出して知らせ、選�
   await label(page, '別').click({ modifiers: ['Shift'] });
   await expect(arrow(page)).toHaveCount(0);
 });
+
+const caption = (page: Page, name: string) =>
+  page.locator('.react-flow__node-caption').filter({ has: page.getByRole('img', { name }) });
+const field = (page: Page) => page.getByRole('textbox', { name: 'ラベル', exact: true });
+
+// @verifies SPEC-SEQ-017 SPEC-SEQ-018
+test('ST-SEQ-16 題を足し、変え、消す', async ({ page }) => {
+  await button(page, '題を足す').click();
+  await field(page).fill('画面の表示');
+  await field(page).press('Enter');
+  const titled = SOURCE.replace('  actor', '  title 画面の表示\n  actor');
+  await expect.poll(() => source(page)).toBe(titled);
+  await expect(button(page, '題を足す')).toHaveCount(0);
+  const title = caption(page, 'title 画面の表示');
+  const [top, person] = [await title.boundingBox(), await node(page, 'U').boundingBox()];
+  expect((top?.y ?? 0) + (top?.height ?? 0)).toBeLessThan(person?.y ?? 0);
+  await title.dblclick();
+  await field(page).fill('表示');
+  await field(page).press('Enter');
+  await expect.poll(() => source(page)).toBe(titled.replace('画面の表示', '表示'));
+  await caption(page, 'title 表示').click();
+  await button(page, '削除').click();
+  await expect.poll(() => source(page)).toBe(SOURCE);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => source(page)).toBe(titled.replace('画面の表示', '表示'));
+});
+
+// @verifies SPEC-SEQ-017 SPEC-SEQ-019
+test('ST-SEQ-17 参加者を box で囲み、見出しを変え、囲みだけを外す', async ({ page }) => {
+  await node(page, 'U').click();
+  await node(page, 'S').click({ modifiers: ['Shift'] });
+  await button(page, 'box で囲む').click();
+  await field(page).fill('Red team');
+  await field(page).press('Enter');
+  const boxed =
+    'sequenceDiagram\n  box transparent Red team\n    actor U as 利用者\n    participant S as サーバー\n  end\n  U->>S: 開く\n  S-->>U: 画面を返す';
+  await expect.poll(() => source(page)).toBe(boxed);
+  const outer = await page.locator('.sequence-box').boundingBox();
+  for (const id of ['U', 'S']) {
+    const inner = await node(page, id).boundingBox();
+    expect(inner?.x).toBeGreaterThan(outer?.x ?? 0);
+    expect((inner?.x ?? 0) + (inner?.width ?? 0)).toBeLessThan(
+      (outer?.x ?? 0) + (outer?.width ?? 0),
+    );
+  }
+  await expect(page.getByRole('status')).toHaveText('');
+  await caption(page, 'box Red team').click();
+  await button(page, '枠だけ外す').click();
+  await expect.poll(() => source(page)).toBe(SOURCE);
+  await expect(page.locator('.sequence-box')).toHaveCount(0);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => source(page)).toBe(boxed);
+  await page.keyboard.press('ControlOrMeta+y');
+  await expect.poll(() => source(page)).toBe(SOURCE);
+});
+
+// @verifies SPEC-SEQ-020
+test('ST-SEQ-18 囲みの境目をまたぐ並べ替えは、理由を出して断る', async ({ page }) => {
+  const boxed =
+    'sequenceDiagram\n  box Aqua 社内\n    participant A\n    participant B\n  end\n  participant C\n  A->>C: 頼む';
+  await write(page, boxed);
+  await expect(page.locator('.sequence-box')).toHaveCSS('fill', 'rgb(0, 255, 255)');
+  await node(page, 'B').click();
+  await button(page, '右へ').click();
+  await expect(page.getByRole('status')).toContainText('囲み（box）の境目をまたいでは動かせません');
+  expect(await source(page)).toBe(boxed);
+  await button(page, '左へ').click();
+  await expect
+    .poll(() => source(page))
+    .toBe(boxed.replace('A\n    participant B', 'B\n    participant A'));
+});

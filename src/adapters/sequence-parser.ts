@@ -14,7 +14,7 @@ import type {
   SequenceFrame,
   SequenceStatement,
 } from '../domain/graph.ts';
-import { introduces } from '../domain/sequence-edit.ts';
+import { introduces, TITLE_KEY } from '../domain/sequence-box.ts';
 import { text } from '../domain/text.ts';
 import { copyRange, lockedLabel, lockedNote, toNoteLabel, toPlainLabel } from './mermaid-text.ts';
 
@@ -77,6 +77,44 @@ function toFrame(source: string, { start }: Range, label: string): SequenceFrame
         ? { kind: 'absent', insertAt: at }
         : (lockedLabel(false, label) ?? { kind: 'written', range }),
     header: { start, end: label === '' ? at : end },
+  };
+}
+
+/** 囲みの始まりの行を読む。色と見出しの間は空白だけ。`transparent` は、色がないのと同じ */
+function toBoxFrame(source: string, { start }: Range, label: string, color?: string) {
+  const frame = toFrame(source, { start, end: start }, label);
+  const line = /^\w+((?:#\w+;|[^;\r\n])*)/.exec(source.slice(start))?.[1] ?? '';
+  const wrap = '(?:(?:no)?wrap:\\s*)?';
+  const written = color ? color.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : 'transparent(?![\\w-])';
+  const [prefix = ''] = new RegExp(`^\\s*${wrap}(?:${written}\\s*)?${wrap}`, 'i').exec(line) ?? [];
+  const from = start + 'box'.length;
+  const range = { start: from + prefix.length, end: from + line.trimEnd().length };
+  const end = from + (label === '' ? prefix.trimEnd().length : line.trimEnd().length);
+  return {
+    ...frame,
+    ...(color ? { color } : {}),
+    labelPlace:
+      label === ''
+        ? ({ kind: 'absent', insertAt: end } as const)
+        : (lockedLabel(false, label) ?? ({ kind: 'written', range } as const)),
+    header: { start, end },
+  };
+}
+
+/** 題の文。`title: 文字` とも書ける */
+function toTitleFrame(source: string, { start, end }: Range, label: string): SequenceFrame {
+  const prefix = /^title\s*:?\s*/i.exec(source.slice(start, end))?.[0] ?? '';
+  return {
+    word: 'title',
+    title: toPlainLabel(label).trim(),
+    labelPlace:
+      label.trim() === ''
+        ? { kind: 'absent', insertAt: end }
+        : (lockedLabel(false, label) ?? {
+            kind: 'written',
+            range: { start: start + prefix.length, end },
+          }),
+    header: { start, end },
   };
 }
 
@@ -221,8 +259,13 @@ function readStatements(source: string, { model, ast }: Result) {
             },
           });
         case 'Box':
-          features.add('box');
-          return readBlock(s, 'block', parent, `box ${s.color} ${s.label}`);
+          return readBlock(
+            s,
+            'block',
+            parent,
+            `box ${s.color ?? ''}`.trim(),
+            toBoxFrame(source, range, s.label, s.color),
+          );
         case 'Links':
         case 'Link':
         case 'Properties':
@@ -234,16 +277,32 @@ function readStatements(source: string, { model, ast }: Result) {
           counter.set(s);
           return [{ ...base, kind: 'other' }];
         case 'Title':
-          features.add('title');
-          return [{ ...base, kind: 'other' }];
+          return [
+            {
+              ...base,
+              kind: 'other',
+              frame: toTitleFrame(source, range, s.text),
+            },
+          ];
         default:
           return [{ ...base, kind: 'other' }];
       }
     });
-  const statements = read(ast.children, '');
+  const written = read(ast.children, '');
+  // 題を何度も書いてあれば、最後のものが出る
+  const shown = written.findLastIndex((s) => s.frame?.word === 'title');
+  const statements = written.map((s, i) => (i === shown ? { ...s, key: TITLE_KEY } : s));
+  const boxes = statements
+    .filter((s) => s.frame?.word === 'box')
+    .map((s, i) => ({
+      key: s.key ?? '',
+      members: model.participants.filter((p) => p.box === i).map((p) => p.id),
+      isDrawn: (model.boxes[i]?.participants.length ?? 0) > 0,
+    }));
+  if (boxes.some((b) => !b.isDrawn)) features.add('box');
   if (barsIn(statements).some((b) => b.end === null)) features.add('activation');
   const edges = statements.flatMap((s) => messages.get(s.edgeId ?? '') ?? []);
-  return { statements, edges, aliases, hidden: [...features] };
+  return { statements, edges, aliases, boxes, hidden: [...features] };
 }
 
 function toLabelPlace(
@@ -282,7 +341,7 @@ function toLabelPlace(
 function toGraph(source: string, result: Result): FlowGraph {
   const { model, ast } = result;
   const read = readStatements(source, result);
-  const { statements, edges, hidden } = read;
+  const { statements, edges, boxes, hidden } = read;
   const nodes = model.participants.map(
     (p): FlowNode => ({
       id: p.id,
@@ -304,11 +363,12 @@ function toGraph(source: string, result: Result): FlowGraph {
     notes: statements.flatMap((s) => s.note ?? []),
     sequence: {
       statements,
+      boxes,
       hidden,
       traits: Object.fromEntries(
         model.participants.map((p) => [
           p.id,
-          JSON.stringify([p.kind, p.box, p.wrap, p.links, p.properties]),
+          JSON.stringify([p.kind, p.wrap, p.links, p.properties]),
         ]),
       ),
       lifetimes: model.participants.flatMap((p) => {

@@ -305,6 +305,11 @@ describe('IT-SQANY どんな図でも、操作したところだけが変わる'
     simple.map((a) => `loop x\n    ${a}\n  end`),
     simple.map((a) => `par a\n    opt b; ${a}\n    end\n  and c\n  end`),
     simple.map((a) => `rect rgb(1, 2, 3)\n ${a}\n  end`),
+    fc
+      .constantFrom('', ' 組', ' Aqua', ' red 組')
+      .chain((t) =>
+        id.map((a) => `box${t}\n    participant ${a}\n    %% コメント\n    participant D\n  end`),
+      ),
   );
   const source = fc
     .tuple(fc.array(line, { minLength: 1, maxLength: 8 }), fc.constantFrom('\n', '\r\n'))

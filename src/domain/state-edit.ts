@@ -241,6 +241,8 @@ export function planStateEdit(
     case 'setArrowKind':
     case 'setNodeShape':
     case 'setMessageArrow':
+    case 'boxParticipants':
+    case 'addTitle':
     case 'setUsecaseArrow':
     case 'placeInBoundary':
     case 'addC4':

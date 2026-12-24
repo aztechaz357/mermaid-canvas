@@ -2,6 +2,12 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.29.0
+
+- Sequence diagrams now show `box` with its label and color, and the `title`, also in SVG and PNG images
+- Select participants next to each other and click **Wrap in box**. Double-click the label to change it, or remove only the box. Participants, messages, activations and notes stay
+- Click **Add a title** to add a title. Double-click it to change it
+
 ## 0.28.0
 
 - Sequence diagrams now draw `-x`, `--x`, `-)` and `--)` as they are written, also in SVG and PNG images

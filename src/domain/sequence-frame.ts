@@ -1,4 +1,4 @@
-import type { LabelPlace, SequenceStatement } from './graph.ts';
+import type { LabelPlace, Range, SequenceStatement } from './graph.ts';
 import { encodeSequenceLabel, normalizeLabel } from './label.ts';
 import { type Text, text } from './text.ts';
 import {
@@ -32,7 +32,7 @@ export type FrameOperation =
   | { readonly kind: 'relabelFrame'; readonly frameId: string; readonly label: string };
 
 /** 操作の後の文の並びと、そのための書き換え。 */
-type Planned = { readonly statements: Statements; readonly edits: readonly TextEdit[] };
+export type Planned = { readonly statements: Statements; readonly edits: readonly TextEdit[] };
 
 /** 区切りを入れられる枠と、区切りの言葉。 */
 const DIVIDERS: Readonly<Record<string, string>> = {
@@ -78,6 +78,20 @@ export function dividerAt(statements: Statements, edgeId: string): string | null
   return (block?.kind === 'block' && DIVIDERS[block.frame?.word ?? '']) || null;
 }
 
+/** 文の始まりから終わりまでを、`head` と `end` の行で囲み、字下げする。 */
+export function wrapLines(source: string, from: Range, to: Range, head: string): TextEdit[] {
+  const line = eolOf(source) + indentAt(source, from.start);
+  const breaks = [...source.slice(from.start, to.end).matchAll(/\n(?=[ \t]*[^\s])/g)];
+  return [
+    { range: { start: from.start, end: from.start }, insert: `${head}${line}  ` },
+    ...breaks.map(({ index }) => {
+      const start = from.start + index + 1;
+      return { range: { start, end: start }, insert: '  ' };
+    }),
+    { range: { start: to.end, end: to.end }, insert: `${line}end` },
+  ];
+}
+
 function wrap(
   source: string,
   statements: Statements,
@@ -118,22 +132,9 @@ function wrap(
   const at = statements.indexOf(from);
   const moved = statements.map((s) => (inner.includes(s) ? { ...s, parent: NEW_KEY } : s));
   const label = encodeSequenceLabel(normalizeLabel(title));
-  const line = eolOf(source) + indentAt(source, from.range.start);
-  const body = source.slice(from.range.start, to.range.end);
-  const breaks = [...body.matchAll(/\n(?=[ \t]*[^\s])/g)];
   return {
     statements: moved.toSpliced(at, 0, newFrame('block', parent, word, title)),
-    edits: [
-      {
-        range: { start: from.range.start, end: from.range.start },
-        insert: `${`${word} ${label}`.trimEnd()}${line}  `,
-      },
-      ...breaks.map(({ index }) => {
-        const start = from.range.start + index + 1;
-        return { range: { start, end: start }, insert: '  ' };
-      }),
-      { range: { start: to.range.end, end: to.range.end }, insert: `${line}end` },
-    ],
+    edits: wrapLines(source, from.range, to.range, `${word} ${label}`.trimEnd()),
   };
 }
 

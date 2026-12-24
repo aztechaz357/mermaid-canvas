@@ -333,3 +333,56 @@ describe('UT-SQFRAME シーケンス図の枠', () => {
     expect(rectColor('rgba(0, 0, 255, .1)')).toBe('rgba(0, 0, 255, .1)');
   });
 });
+
+// @verifies SPEC-SEQ-017
+describe('UT-SQBOX 参加者の囲みと題の配置', () => {
+  const inside = (outer: { x: number; width: number }, inner: { x: number; width: number }) =>
+    outer.x < inner.x && inner.x + inner.width < outer.x + outer.width;
+  const drawn = layoutOf(
+    ...['title 注文の流れ', 'box Aqua 社内', 'participant A', 'participant B', 'end'],
+    ...['box とても長い見出しの付いた、ひとりだけの囲み', 'participant C', 'end'],
+    ...['participant D', 'A->>B: 1', 'C->>D: 2'],
+  );
+  const { nodes, sequence } = drawn.layout;
+  const [first, second] = sequence?.boxes ?? [];
+  const box = (id: string) => nodes.get(id) ?? { x: 0, y: 0, width: 0, height: 0 };
+
+  it('囲みは、中の参加者と見出しだけを囲み、となりと重ならない', () => {
+    if (!first || !second) throw new Error('囲みがない');
+    expect(first.color).toBe('Aqua');
+    expect(second.color).toBe('');
+    for (const id of ['A', 'B']) expect(inside(first.box, box(id))).toBe(true);
+    expect(inside(second.box, box('C'))).toBe(true);
+    for (const { box: outer, caption } of [first, second]) {
+      if (!caption.title) throw new Error('見出しがない');
+      expect(inside(outer, caption.title)).toBe(true);
+      expect(caption.title.y + caption.title.height).toBeLessThan(box('A').y);
+      expect(outer.y + outer.height).toBeGreaterThan(sequence?.lifelines[0]?.bottom ?? 0);
+    }
+    expect(first.box.x).toBeGreaterThanOrEqual(0);
+    expect(first.box.x + first.box.width).toBeLessThan(second.box.x);
+    expect(second.box.x + second.box.width).toBeLessThan(box('D').x);
+    // ひとりだけなら、参加者は見出しの真ん中の下に来る
+    expect(box('C').x + box('C').width / 2).toBeCloseTo(second.box.x + second.box.width / 2);
+  });
+
+  it('題は、いちばん上に出る', () => {
+    const { title } = sequence ?? {};
+    expect(title?.text).toBe('注文の流れ');
+    expect((title?.y ?? 0) + (title?.height ?? 0)).toBeLessThanOrEqual(first?.box.y ?? 0);
+  });
+
+  it('SVG にも、囲みの色と見出しと題が出る', () => {
+    const { svg } = toSvg(drawn.graph, drawn.layout, {
+      fontFamily: 'x',
+      edgeLabels: drawn.sizes.edgeLabels,
+    });
+    expect(svg).toContain('fill="Aqua"');
+    for (const text of ['社内', '注文の流れ']) expect(svg).toContain(text);
+    expect(svg.indexOf('fill="Aqua"')).toBeLessThan(svg.indexOf('<line'));
+  });
+
+  it('囲みも題もなければ、上に空きを作らない', () => {
+    expect(layoutOf('A->>B: 1').layout.nodes.get('A')?.y).toBe(0);
+  });
+});

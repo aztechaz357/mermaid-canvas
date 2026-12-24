@@ -172,8 +172,12 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-SEQ-014** | Assign the 12 default Mermaid 13 fill and stroke pairs to participant boxes, actors and databases from left to right, repeating from the 13th participant. Activation bars use their participant's colors even when nested. The canvas, SVG and PNG follow the same order after reordering | [REQ-SEQ-01](requirements-spec.md#seq) | Functional | UT 1, ST 3 | ✅ Implemented |
 | **SPEC-SEQ-015** | Solid and dotted lines, and the heads of ->>, -x and -) and no head, are drawn differently in the diagram and in SVG and PNG images, also for messages to self | [REQ-SEQ-01](requirements-spec.md#seq) | Functional | ST 2 | ✅ Implemented |
 | **SPEC-SEQ-016** | Selecting one message shows a select box with its current kind, which changes it to ->>, -->>, ->, -->, -x, --x, -) or --). The sender, receiver, text, order, activation + and -, numbers and frames are kept | [REQ-SEQ-01](requirements-spec.md#seq) | Functional | ST 3 | ✅ Implemented |
+| **SPEC-SEQ-017** | The title is shown above the diagram. A box is drawn around its participants from the first to the last, with its label and color, also in SVG and PNG images | [REQ-SEQ-01](requirements-spec.md#seq) | Functional | UT 1, IT 1, ST 2 | ✅ Implemented |
+| **SPEC-SEQ-018** | The title can be added, changed by double-clicking it, and deleted | [REQ-SEQ-01](requirements-spec.md#seq) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-SEQ-019** | Selected participants next to each other can be put in a box. Its label can be changed, and the box can be removed while keeping the participants, messages, activations and notes | [REQ-SEQ-01](requirements-spec.md#seq) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-SEQ-020** | An edit that would break the edge of a box is refused with a reason, such as moving a participant into or out of a box, or putting separated or already boxed participants in a box | [REQ-SEQ-01](requirements-spec.md#seq) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-SEQ-006** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-SEQ-02](requirements-spec.md#seq) | Functional | IT 7, ST 1 | ✅ Implemented |
-| **SPEC-SEQ-007** | A notice appears if there is something that cannot be shown yet, such as boxes around participants | [REQ-SEQ-02](requirements-spec.md#seq) | Functional | ST 1 | ✅ Implemented |
+| **SPEC-SEQ-007** | A notice appears if there is something that cannot be shown as it is, such as participants that appear partway | [REQ-SEQ-02](requirements-spec.md#seq) | Functional | ST 1 | ✅ Implemented |
 
 ## CLASS — Class diagrams
 

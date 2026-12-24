@@ -64,6 +64,7 @@ import { ARROW_HEAD, endMarks, lineStyle, middleOf, routePath } from '../applica
 import { captionText, rectColor, tabPath } from '../application/sequence-frame-shape.ts';
 import { NUMBER_RADIUS, numberFont } from '../application/sequence-number.ts';
 import { LINE_HEIGHT, textLines } from '../application/text-lines.ts';
+import type { ArrowKind } from '../domain/arrow-kind.ts';
 import type { BlockOperation } from '../domain/block-edit.ts';
 import type { C4Macro } from '../domain/c4-edit.ts';
 import { type RelationType, relationOf, reversed } from '../domain/class-edit.ts';
@@ -94,6 +95,7 @@ import { laneOf } from '../domain/swimlane-edit.ts';
 import { type Text, text } from '../domain/text.ts';
 import type { TimelineOperation } from '../domain/timeline-edit.ts';
 import type { UsecaseOperation } from '../domain/usecase-edit.ts';
+import { ArrowTools } from './ArrowTools.tsx';
 import { isCovered, isTyping } from './diagram-keys.ts';
 import { EdgeEnds, type EdgeSide } from './EdgeEnds.tsx';
 import { FindBar } from './FindBar.tsx';
@@ -953,7 +955,12 @@ function toFlow(
   const edges = graph.edges.flatMap((e): RoutedEdge[] => {
     const route = layout.edges.get(e.id);
     if (!route) return [];
-    const { dash, head } = lineStyle(e.kind);
+    const { width, dash, head } = lineStyle(e.kind);
+    const style = {
+      ...(dash ? { strokeDasharray: '4 4' } : {}),
+      // ふつうの太さは、選んだときなどに変わるので、スタイルシートに任せる
+      ...(width > 2 ? { strokeWidth: width } : {}),
+    };
     const { relation } = e;
     const ends = [
       { side: 'start', text: relation?.startText, at: route.startLabel },
@@ -984,7 +991,7 @@ function toFlow(
           points: route.points,
         },
         ...(head ? { markerEnd: ARROW_ID } : {}),
-        ...(dash ? { style: { strokeDasharray: '4 4' } } : {}),
+        style,
       },
     ];
   });
@@ -1035,6 +1042,8 @@ type Props = {
   /** 動かした後のレーンの ID を返す。動かせなければ `null` */
   readonly onMoveLane: (frameId: string, by: -1 | 1) => string | null;
   readonly onConnect: (from: string, to: string) => void;
+  /** フローチャートの矢印の種類を変える */
+  readonly onSetArrowKind: (edgeId: string, arrow: ArrowKind) => void;
   /** 付け替えた後の矢印の ID を返す。付け替えられなければ `null` */
   readonly onReconnect: (edgeId: string, side: EdgeSide, nodeId: string) => string | null;
   readonly onMove: (nodeId: string, to: Point) => void;
@@ -1135,6 +1144,7 @@ function Canvas({
   onMoveLane,
   onConnect,
   onReconnect,
+  onSetArrowKind,
   onMove,
   onResetPositions,
   onMoveMessage,
@@ -1771,6 +1781,12 @@ function Canvas({
               onAdd={() => group([])}
               onPlace={onPlaceInLane}
               onMove={moveLane}
+            />
+          )}
+          {onlyArrow && (
+            <ArrowTools
+              kind={graph.edges.find((e) => e.id === onlyArrow.id)?.kind ?? 'other'}
+              onChange={(arrow) => onSetArrowKind(onlyArrow.id, arrow)}
             />
           )}
           {graph.usecase && <UsecaseTools graph={graph} selection={selection} run={onUsecase} />}

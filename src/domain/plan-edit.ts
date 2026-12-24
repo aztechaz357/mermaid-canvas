@@ -1,4 +1,5 @@
 import { appendLine } from './append-line.ts';
+import { type ArrowKindChange, planArrowKind } from './arrow-kind.ts';
 import { type BlockOperation, planBlockEdit } from './block-edit.ts';
 import { type C4Operation, planC4Edit } from './c4-edit.ts';
 import { ONLY_MEMBERS, ONLY_RELATIONS, planClassEdit } from './class-edit.ts';
@@ -38,6 +39,7 @@ export type GraphOperation =
   | UsecaseOperation
   | SwimlaneOperation
   | Reconnection
+  | ArrowKindChange
   | { readonly kind: 'setJourneyScore'; readonly nodeId: string; readonly score: number }
   | { readonly kind: 'setJourneyActors'; readonly nodeId: string; readonly actors: string }
   | FrameOperation
@@ -306,6 +308,15 @@ export const isFlowchart = (graph: FlowGraph): boolean =>
  * 安全に書き換えられないときは、推測せずに理由を返す。
  */
 export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): EditPlan {
+  if (op.kind === 'setArrowKind')
+    return isFlowchart(graph)
+      ? planArrowKind(source, graph, op)
+      : refuse(
+          text(
+            'Only arrows in flowcharts and swimlane diagrams can be changed here',
+            'この欄で種類を変えられるのは、フローチャートとスイムレーン図の矢印だけです',
+          ),
+        );
   if (op.kind === 'reconnect')
     return isFlowchart(graph)
       ? planReconnect(source, graph, op)

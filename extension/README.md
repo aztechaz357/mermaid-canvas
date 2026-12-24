@@ -34,6 +34,7 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 | Edit a swimlane diagram | Click **+ Lane**. Drag a node to another lane, or choose it under **Lane**. Select the title of a lane to move it with **Move lane earlier** and **Move lane later** |
 | Connect nodes | Drag from the dot on the edge of a node and drop on another node |
 | Move an arrow to another node | In a flowchart or swimlane diagram, select the arrow and drag the dot at either end onto another node. Its text and line stay. Escape cancels |
+| Change the kind of an arrow | In a flowchart or swimlane diagram, select the arrow and choose a solid, dotted or thick arrow, or no arrowhead, under **Line** |
 | Change the text | Double-click a node or an arrow |
 | Move a node | Drag it. The position is saved in the code. In state, class and ER diagrams nodes cannot be moved |
 | Go back to automatic layout | Click **Reset layout** |

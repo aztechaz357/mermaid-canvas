@@ -89,6 +89,8 @@ test('ST-RECONNECT-03 端の丸は、フローチャートの矢印を 1 本だ�
   await node(page, 'D').click({ modifiers: ['Control'] });
   await expect(end(page, 'to')).toHaveCount(0);
   await write(page, 'stateDiagram-v2\n  s1 --> s2: 進む');
+  // 前の図の矢印を押さないように、変わるのを待つ
+  await expect(page.locator('.edge-label')).toHaveText('進む');
   await page.locator('.edge-label').click();
   await expect(selected(page)).toHaveCount(1);
   await expect(end(page, 'to')).toHaveCount(0);

@@ -140,11 +140,17 @@ export function routePath(
   return parts.join(' ');
 }
 
-/** 線を点線にするか、先に矢印を付けるか。 */
-export function lineStyle(kind: EdgeKind): { readonly dash: boolean; readonly head: boolean } {
+// @trace SPEC-EDIT-017
+/** 線の太さと、点線にするか、先に矢印を付けるか。 */
+export function lineStyle(kind: EdgeKind): {
+  readonly width: number;
+  readonly dash: boolean;
+  readonly head: boolean;
+} {
   return {
-    dash: kind !== 'arrow' && kind !== 'line',
-    head: kind !== 'line' && kind !== 'dottedLine',
+    width: kind === 'thick' || kind === 'thickLine' ? 4 : 2,
+    dash: kind === 'dotted' || kind === 'dottedLine' || kind === 'other',
+    head: kind !== 'line' && kind !== 'dottedLine' && kind !== 'thickLine',
   };
 }
 

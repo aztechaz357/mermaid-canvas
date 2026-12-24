@@ -185,9 +185,9 @@ export type FlowNode = {
 
 /**
  * `dotted` は点線の矢印、`line` と `dottedLine` は先のない線。
- * `other` は、フローチャートの `-->` 以外の線。
+ * `thick` と `thickLine` は、それぞれの太い線。`other` は、`--x` や `<-->` などの、ほかの線。
  */
-export type EdgeKind = 'arrow' | 'dotted' | 'line' | 'dottedLine' | 'other';
+export type EdgeKind = 'arrow' | 'dotted' | 'thick' | 'line' | 'dottedLine' | 'thickLine' | 'other';
 
 /** ER 図の線の端の数。1、0 か 1、0 以上、1 以上 */
 export type Cardinality = 'onlyOne' | 'zeroOrOne' | 'zeroOrMore' | 'oneOrMore';

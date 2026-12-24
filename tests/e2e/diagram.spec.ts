@@ -68,7 +68,7 @@ test('ST-VIEW-04 誤りがある間は図が薄く残り、波線が出て、直
 
 // @verifies SPEC-VIEW-013
 test('ST-VIEW-05 まだ正確に出せない要素を知らせる', async ({ page }) => {
-  await write(page, 'flowchart TD\n  X --> Y\n  Y -.-> Z\n');
+  await write(page, 'flowchart TD\n  X --> Y\n  Y --x Z\n');
   await expect(page.getByRole('status')).toContainText('点線で出ます');
 });
 

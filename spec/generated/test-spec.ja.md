@@ -12,9 +12,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 151 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 378 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 227 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 152 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 386 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 231 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -55,7 +55,7 @@
 | UT-SQFRAME | **シーケンス図の枠**<br>・… の枠の種類・題・区切りが、本物の Mermaid と同じになる<br>・枠は中のメッセージだけを囲み、内側の枠は外側より小さい<br>・題の行は、メッセージの文字と重ならない<br>・長い題と、深い入れ子でも、枠が図からはみ出さない<br>・SVG に、枠・区切り・題と、rect の色を描く<br>・色として読めない文字は、SVG に入れない | [SPEC-SEQ-012](traceability-matrix.ja.md#spec-seq-012) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | UT-SQLAYOUT | **シーケンス図の配置**<br>・参加者を左から順に、重ねずに並べる<br>・メッセージを上から順に、文字が重ならないように並べる<br>・長い文字は、両端の線の間に収まる<br>・SVG に、縦の線と、線の種類を描く | [SPEC-SEQ-002](traceability-matrix.ja.md#spec-seq-002) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | UT-SQNUM | **番号の丸**<br>・続けて送っても、丸どうしと、参加者の箱に重ならない<br>・SVG に、丸と番号を描き、画像の中に収める<br>・桁が多いほど、文字を小さくする | [SPEC-SEQ-009](traceability-matrix.ja.md#spec-seq-009) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
-| UT-SVG | **見たままの SVG**<br>・図がちょうど収まる大きさに、余白を付ける<br>・はみ出した線と文字も収める<br>・端数のある位置でも、欠けない整数の大きさにする<br>・形ごとに描き分ける<br>・記号を、壊れない形で書く<br>・XML に書けない文字を除く<br>・改行を、行に分けて書く<br>・矢印の先と、点線を付ける<br>・枠と題を、ノードより後ろに描き、はみ出さないようにする<br>・ノードがなければ、大きさのない図にしない | [SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001) | [diagram-svg.test.ts](../../src/application/diagram-svg.test.ts) |
+| UT-SVG | **見たままの SVG**<br>・図がちょうど収まる大きさに、余白を付ける<br>・はみ出した線と文字も収める<br>・端数のある位置でも、欠けない整数の大きさにする<br>・形ごとに描き分ける<br>・記号を、壊れない形で書く<br>・XML に書けない文字を除く<br>・改行を、行に分けて書く<br>・矢印の先と、点線を付ける<br>・… の線を、太さ・点線・先で描き分ける<br>・枠と題を、ノードより後ろに描き、はみ出さないようにする<br>・ノードがなければ、大きさのない図にしない | [SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001) | [diagram-svg.test.ts](../../src/application/diagram-svg.test.ts) |
 | UT-TRACE | **要求・仕様・テストのつながりの検査**<br>・そろっていれば、何も言わない<br>・…を見つける<br>・ブラウザのテストの番号が重なっていれば見つける<br>・まだ作っていない仕様には、実装もテストも求めない<br>・制約には、実装の印を求めない<br>・印を、すぐ後ろの宣言と結び付ける | [SPEC-ARCH-002](traceability-matrix.ja.md#spec-arch-002) | [trace.test.ts](../../tests/trace/trace.test.ts) |
 | UT-VIEW | **本文の変化と図の状態**<br>・正しい本文なら、その図を出す<br>・誤りがある間は、直近の正しい図を残し、誤りも返す<br>・誤りを直すと、新しい図に替わる<br>・警告だけなら、図を替える<br>・最初から誤りがあるときは、読めた部分を出す | [SPEC-VIEW-011](traceability-matrix.ja.md#spec-view-011) | [diagram-view.test.ts](../../src/application/diagram-view.test.ts) |
 | UT-WORDS | **文書の英語と日本語**<br>・組になった文から、片方の言語を選ぶ<br>・…を見つける<br>・そろっていれば、何も言わない<br>・テストの名前を英語にし、訳のないものと、使わない訳を見つける<br>・値の入る場所の記号を、名前から除く<br>・英語版と日本語版で、見出し・表・箇条書き・図の並びが違う場所を見つける<br>・切り替えの「日本語」は、英語版に残っていてよい | [SPEC-LANG-005](traceability-matrix.ja.md#spec-lang-005) | [languages.test.ts](../../tests/trace/languages.test.ts) |
@@ -66,6 +66,8 @@
 |---|---|---|---|
 | IT-ADD | **ノードを足す**<br>・… は … と書く<br>・値を変えて繰り返す確認<br>・記号を含むラベルは、引用符で囲む<br>・… は断る | [SPEC-EDIT-005](traceability-matrix.ja.md#spec-edit-005) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
 | IT-APPEND | **足した後の本文の性質**<br>・もとの図はそのままで、足したものだけが最後に増える | [SPEC-EDIT-005](traceability-matrix.ja.md#spec-edit-005)<br>[SPEC-EDIT-007](traceability-matrix.ja.md#spec-edit-007) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
+| IT-ARROWKIND | **矢印の種類を変える**<br>・… の、文字の書き方と長さを保つ<br>・そのままでは記号と読み違える文字は、引用符で囲む | [SPEC-EDIT-018](traceability-matrix.ja.md#spec-edit-018) | [arrow-kind.test.ts](../../src/adapters/arrow-kind.test.ts) |
+| IT-ARROWKINDONE | **選んだ 1 本だけを変える**<br>・同じ 2 点間の複数の矢印から、1 本だけを変える<br>・つながった書き方の途中だけを変える<br>・& でまとめた矢印は、並び順を変えずに文を分ける<br>・スイムレーン図と枠の中でも変える<br>・安全に変えられないときは、理由を示して断る<br>・でたらめな本文でも、選んだ矢印の種類のほかは、色や枠も含めて変わらない | [SPEC-EDIT-019](traceability-matrix.ja.md#spec-edit-019) | [arrow-kind.test.ts](../../src/adapters/arrow-kind.test.ts) |
 | IT-BLOCKEDIT | **ブロック図を書き換える**<br>・引用符と改行のある文字を読み戻し、ほかの行には触れない<br>・点線の文字を付け外ししても、矢印の有無が変わらない<br>・枠の題を変えても、幅・中の文字・コメントを保つ<br>・箱を消しても、別の箱の色の指定は残る<br>・箱を内外に足し、つなぎ、線の文字を付け外しする<br>・削除した箱につながる線だけを消し、線だけの削除もできる<br>・空きとの入れ替え、列数と幅の追加で、改行とコメントを保つ<br>・危険な書き換えは理由を返し、読み直して意図しない変更を検出する<br>・文字・幅・順番・列数の指定だけを変える | [SPEC-BLOCK-003](traceability-matrix.ja.md#spec-block-003)<br>[SPEC-BLOCK-004](traceability-matrix.ja.md#spec-block-004)<br>[SPEC-BLOCK-005](traceability-matrix.ja.md#spec-block-005)<br>[SPEC-BLOCK-006](traceability-matrix.ja.md#spec-block-006) | [block.test.ts](../../src/adapters/block.test.ts) |
 | IT-BLOCKREAD | **ブロック図を読む**<br>・自分への線と隣の箱を飛び越す線の文字を箱の外に置く<br>・線の種類と文字を読み、色や未対応の形を知らせる<br>・列数・幅・空きに合わせて、入れ子の箱と線を並べる | [SPEC-BLOCK-001](traceability-matrix.ja.md#spec-block-001)<br>[SPEC-BLOCK-002](traceability-matrix.ja.md#spec-block-002)<br>[SPEC-BLOCK-007](traceability-matrix.ja.md#spec-block-007) | [block.test.ts](../../src/adapters/block.test.ts) |
 | IT-CLANY | **どんなクラス図でも、操作したところだけが変わる**<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-CLASS-006](traceability-matrix.ja.md#spec-class-006) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
@@ -122,7 +124,7 @@
 | IT-NOTEVIEW | **メモの置き場所と、書き出し**<br>・状態のメモを、書いた側に応じて流れの前か後に置き、点線でつなぐ<br>・全体へのメモは、線でつながない<br>・シーケンス図のメモを、メッセージの間に、参加者に合わせて置く<br>・枠の中のメモも、枠に収める | [SPEC-NOTE-001](traceability-matrix.ja.md#spec-note-001)<br>[SPEC-NOTE-006](traceability-matrix.ja.md#spec-note-006) | [note.test.ts](../../src/adapters/note.test.ts) |
 | IT-PARSE | **ノード**<br>・… の形とラベルを読む<br>・ID・全体・ラベルの、本文中の位置が分かる<br>・引用符つきのラベルは、範囲に引用符を含み、文字には含まない<br>・何度も現れるノードは 1 つにまとめ、後に書いたラベルを使う<br>・@{ } の中に書いたラベルは、読めるが書き換えられない | [SPEC-VIEW-002](traceability-matrix.ja.md#spec-view-002) | [mermaid-parser.test.ts](../../src/adapters/mermaid-parser.test.ts) |
 | IT-PARSE | **ラベルの文字**<br>・… は、図に出る文字 … として読む<br>・矢印のラベルも、図に出る文字として読む<br>・… のラベルは、理由をつけて書き換えを止める | [SPEC-VIEW-003](traceability-matrix.ja.md#spec-view-003) | [mermaid-parser.test.ts](../../src/adapters/mermaid-parser.test.ts) |
-| IT-PARSE | **矢印**<br>・つなぐ先・ラベルと、前後の空白を除いた位置を読む<br>・& で書いた矢印と、同じ組の重複した矢印を、別の ID で区別する<br>・… は、ほかの種類として読む | [SPEC-VIEW-002](traceability-matrix.ja.md#spec-view-002) | [mermaid-parser.test.ts](../../src/adapters/mermaid-parser.test.ts) |
+| IT-PARSE | **矢印**<br>・つなぐ先・ラベルと、前後の空白を除いた位置を読む<br>・& で書いた矢印と、同じ組の重複した矢印を、別の ID で区別する<br>・… の種類を読む | [SPEC-VIEW-002](traceability-matrix.ja.md#spec-view-002) | [mermaid-parser.test.ts](../../src/adapters/mermaid-parser.test.ts) |
 | IT-PARSE | **図の全体**<br>・… の向きは …<br>・未対応の構文があっても、誤りにせずノードと矢印を読む | [SPEC-VIEW-002](traceability-matrix.ja.md#spec-view-002)<br>[SPEC-VIEW-006](traceability-matrix.ja.md#spec-view-006) | [mermaid-parser.test.ts](../../src/adapters/mermaid-parser.test.ts) |
 | IT-PARSE | **誤り**<br>・位置と理由を返し、読めた部分の図も返す<br>・フローチャートでない本文 … は誤りになる<br>・正しい本文には誤りがない | [SPEC-VIEW-012](traceability-matrix.ja.md#spec-view-012) | [mermaid-parser.test.ts](../../src/adapters/mermaid-parser.test.ts) |
 | IT-PARSE | **位置の性質（Mermaid の更新で意味が変わったら失敗する）**<br>・どの範囲も、書いたとおりの文字を指す | [SPEC-VIEW-002](traceability-matrix.ja.md#spec-view-002) | [mermaid-parser.test.ts](../../src/adapters/mermaid-parser.test.ts) |
@@ -172,6 +174,9 @@
 | ST-ADD-01 | 四角のノードを足し、続けてラベルを書ける | [SPEC-EDIT-005](traceability-matrix.ja.md#spec-edit-005) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | ST-ADD-02 | 続けて足しても、ID が重ならない | [SPEC-EDIT-006](traceability-matrix.ja.md#spec-edit-006) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | ST-ADD-03 | 本文に誤りがある間は足せず、理由が出る | [SPEC-EDIT-012](traceability-matrix.ja.md#spec-edit-012) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
+| ST-ARROW-01 | 実線・点線・太線・矢印なしを、図と画像で描き分ける | [SPEC-EDIT-017](traceability-matrix.ja.md#spec-edit-017) | [arrow-kind.spec.ts](../../tests/e2e/arrow-kind.spec.ts) |
+| ST-ARROW-02 | 選んだ 1 本の種類だけを変え、続けて変えて、元に戻してやり直す | [SPEC-EDIT-018](traceability-matrix.ja.md#spec-edit-018)<br>[SPEC-EDIT-019](traceability-matrix.ja.md#spec-edit-019) | [arrow-kind.spec.ts](../../tests/e2e/arrow-kind.spec.ts) |
+| ST-ARROW-03 | 図から選べない種類は名前を出し、断るときは本文を変えない | [SPEC-EDIT-018](traceability-matrix.ja.md#spec-edit-018)<br>[SPEC-EDIT-019](traceability-matrix.ja.md#spec-edit-019) | [arrow-kind.spec.ts](../../tests/e2e/arrow-kind.spec.ts) |
 | ST-BLOCK-01 | 箱の順番と幅、外側と内側の列数を変える | [SPEC-BLOCK-001](traceability-matrix.ja.md#spec-block-001)<br>[SPEC-BLOCK-002](traceability-matrix.ja.md#spec-block-002)<br>[SPEC-BLOCK-004](traceability-matrix.ja.md#spec-block-004)<br>[SPEC-BLOCK-005](traceability-matrix.ja.md#spec-block-005) | [block.spec.ts](../../tests/e2e/block.spec.ts) |
 | ST-BLOCK-02 | 線の文字を変え、箱を足してつなぎ、消す | [SPEC-BLOCK-003](traceability-matrix.ja.md#spec-block-003)<br>[SPEC-BLOCK-006](traceability-matrix.ja.md#spec-block-006)<br>[SPEC-BLOCK-007](traceability-matrix.ja.md#spec-block-007) | [block.spec.ts](../../tests/e2e/block.spec.ts) |
 | ST-BLOCK-03 | SVG と PNG に書き出す | [SPEC-BLOCK-008](traceability-matrix.ja.md#spec-block-008) | [block.spec.ts](../../tests/e2e/block.spec.ts) |
@@ -396,6 +401,7 @@
 | ST-VSCODE-40 | 図が選ばれたと VS Code が伝える前に図で書き換えても、動いたカーソルを数えない | [SPEC-VSC-019](traceability-matrix.ja.md#spec-vsc-019)<br>[SPEC-VIEW-025](traceability-matrix.ja.md#spec-view-025) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-41 | ノードを別のレーンへ移してレーンを並べ替え、コメントと改行を保って保存する | [SPEC-SWIMLANE-004](traceability-matrix.ja.md#spec-swimlane-004)<br>[SPEC-SWIMLANE-005](traceability-matrix.ja.md#spec-swimlane-005)<br>[SPEC-SWIMLANE-007](traceability-matrix.ja.md#spec-swimlane-007) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-42 | 矢印の先を引いて付け替え、コメントと改行を保って保存する | [SPEC-EDIT-014](traceability-matrix.ja.md#spec-edit-014)<br>[SPEC-EDIT-015](traceability-matrix.ja.md#spec-edit-015) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-43 | つながった矢印の 1 本を太線にし、コメントと改行を保って保存する | [SPEC-EDIT-018](traceability-matrix.ja.md#spec-edit-018)<br>[SPEC-EDIT-019](traceability-matrix.ja.md#spec-edit-019) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

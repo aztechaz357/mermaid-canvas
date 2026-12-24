@@ -51,6 +51,7 @@ export function facts(source: string) {
   const { model } = parseFlowchart(source);
   return {
     edges: model.edges.map((e) => [e.start, e.end, e.text, e.stroke, e.style]),
+    types: model.edges.map((e) => e.type),
     vertices: model.vertices.map((v) => [v.id, v.text, v.type, v.classes, v.styles, v.pin]),
     members: model.subgraphs.map((s) => [s.id, [...s.nodes].sort()] as const),
   };

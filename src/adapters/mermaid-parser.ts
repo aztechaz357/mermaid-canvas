@@ -16,6 +16,7 @@ import type { DiagramParser, Problem } from '../application/diagram-parser.ts';
 import { outerFirst } from '../domain/frames.ts';
 import type {
   Direction,
+  EdgeKind,
   FlowEdge,
   FlowGraph,
   FlowNode,
@@ -336,6 +337,17 @@ function hiddenInLanes(
   ];
 }
 
+// @trace SPEC-EDIT-017
+/** 描き分けられる線。ほかは `other` にする */
+const EDGE_KINDS: Readonly<Record<string, EdgeKind>> = {
+  'arrow_point normal': 'arrow',
+  'arrow_point dotted': 'dotted',
+  'arrow_point thick': 'thick',
+  'arrow_open normal': 'line',
+  'arrow_open dotted': 'dottedLine',
+  'arrow_open thick': 'thickLine',
+};
+
 function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
   const mentions = new Map<string, Mention[]>();
   const links = new Map<string, Link>();
@@ -388,7 +400,7 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
         from: e.start,
         to: e.end,
         label: toPlainLabel(e.text),
-        kind: e.type === 'arrow_point' && e.stroke === 'normal' ? 'arrow' : 'other',
+        kind: EDGE_KINDS[`${e.type} ${e.stroke}`] ?? 'other',
         labelPlace: toEdgeLabelPlace(link, e.text, arrowRange, shared),
         arrowRange,
         ...(e.length === undefined ? {} : { length: e.length }),

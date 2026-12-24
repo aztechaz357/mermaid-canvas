@@ -304,7 +304,7 @@ function writeEdge(
     [relation?.endText, route.endLabel] as const,
   ].map(([text, at]) => (text && at ? writeText(text, at, END_FONT) : ''));
   const badge = edge.number && route.badge ? writeNumber(edge.number, route.badge) : '';
-  const line = `<path d="${path}" fill="none" stroke="${LINE}" stroke-width="2"${dash}${head}/>${marks.join('')}${ends.join('')}${badge}`;
+  const line = `<path d="${path}" fill="none" stroke="${LINE}" stroke-width="${style.width}"${dash}${head}/>${marks.join('')}${ends.join('')}${badge}`;
   if (!label) return line;
   const { x, y, width, height } = label;
   const border = hasBorder ? ` rx="6" stroke="${LINE}"` : '';

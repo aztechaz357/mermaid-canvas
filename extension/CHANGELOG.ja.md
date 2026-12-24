@@ -2,6 +2,11 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.25.0
+
+- フローチャートとスイムレーン図で、矢印を選んで端の丸を引くと、別のノードに付け替えられる。文字・線の種類・順番・`linkStyle` は残る
+- 同じ行の前のほうに ID の付いた矢印があると、後ろの矢印を消せなかったのを直した
+
 ## 0.24.0
 
 - スイムレーン図（`swimlane`、`swimlane-beta`）に対応。レーンを足し、名前を変え、並べ替え、ノードをドラッグか選択欄で別のレーンへ移せる。SVG・PNG の書き出しと、レーンで描く「Mermaid で確認」にも対応

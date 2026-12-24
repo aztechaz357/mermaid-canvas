@@ -854,3 +854,25 @@ SVG と PNG に書き出し、Mermaid で確認する: Exports SVG and PNG and p
 2 つのレーンに書いたノードを知らせ、レーンを外しても中身を残す: Reports a node written in two lanes and keeps the contents when a lane is removed
 ノードを別のレーンへ移してレーンを並べ替え、コメントと改行を保って保存する: Moves a node to another lane, reorders the lanes and saves with comments and line endings kept
 安全に書き換えられないときは、理由を示して断る: Refuses with a reason when the code cannot be changed safely
+矢印の端を、別のノードへ付け替える: Move an end of an arrow to another node
+文字と種類を保ち、端の ID だけを変える: Keeps the text and kind and changes only the ID at the end
+矢印の文にしかないノードの定義は、単独の行に残す: Keeps a definition written only with the arrow on a line of its own
+つながった書き方は、前後の矢印を保って分ける: Splits a chain and keeps the arrows before and after
+"& でまとめた矢印は、並び順を変えずに 1 本だけを変える": Changes one arrow in a group written with & without changing the order
+click が前のノードを指していれば、その記述を残す: Keeps the node before a click statement that refers to it
+ID を付けた矢印も、1 本だけなら変える: Changes a single arrow that has an ID
+枠の中の矢印を、枠を変えずに付け替える: Move arrows in frames without changing the frames
+枠の外のノードへつなぐと、矢印を枠のすぐ外に書き、中のノードは残す: Writes an arrow to an outside node just outside the frame and keeps the nodes inside
+同じ枠か、先に閉じた枠のノードへは、その場で変える: Changes the arrow in place for nodes in the same frame or one that closes earlier
+スイムレーン図でも、レーンを変えずに付け替える: Works in swimlane diagrams without changing the lanes
+付け替えられないときは、本文を変えない: Leave the code alone when the end cannot be moved
+同じノードへ離すと、何も変えない: Changes nothing when dropped on the same node
+安全に付け替えられないときは、理由を示して断る: Refuses with a reason when the end cannot be moved safely
+すべての矢印の両端を、すべてのノードへ付け替える: Move both ends of every arrow to every node
+正しく付け替えるか理由を示して断り、コメントと改行を保つ: Moves the end correctly or refuses with a reason, and keeps comments and line endings
+でたらめな本文でも、付け替えた端のほかは、色や枠も含めて変わらない: Changes nothing but the moved end in random code, including colors and frames
+矢印の順番・文字・枠が変わった図を、検査で見つける: The check finds changes to the order, text and frames
+矢印の先と始まりを別のノードへ引いて付け替え、元に戻してやり直す: Drags both ends of an arrow to other nodes, undoes and redoes
+何もない所や同じノードで離すか、Escape を押すと、何も変えない: Changes nothing when dropped on empty space or the same node, or when Escape is pressed
+端の丸は、フローチャートの矢印を 1 本だけ選んだときに出る: Shows the dots only when one arrow of a flowchart is selected
+矢印の先を引いて付け替え、コメントと改行を保って保存する: Drags the end of an arrow to another node and saves with comments and line endings kept

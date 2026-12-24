@@ -538,6 +538,14 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - Moving statements can change the order of the arrows (the numbers in `linkStyle`), which lane comes first for a node written twice, and `click` and similar statements, which only work on nodes written before them. `swimlane-edit-check.ts` compares these too after parsing the result.
 - Mermaid draws lanes only when it is given the part `flowchartLanes`. The public `createMermaid` does not take it, so the renderer uses `createBase` from `@mermaid-js/mermaid-base/internal`, as `mermaid` itself does. It is not a public entry, so check IT-SWIMRENDER when updating Mermaid.
 
+### 6.35 Moving an end of an arrow
+
+- This works in flowcharts and swimlane diagrams. `domain/reconnect.ts` rebuilds only the statement that holds the arrow. The order of the arrows is kept even when the statement is split, so the numbers in `linkStyle` do not change.
+- A definition such as `A[Start]` that leaves the end of the arrow is written once in one of the remaining statements, or on a line of its own. `dropNeedless`, shared with deletion (6.12), decides what is needed.
+- Writing a node inside a frame puts it in that frame, unless a frame that closes earlier already holds it. When that would happen, only the arrow is written just after or just before the frame. If it is neither the last nor the first arrow in the frame, the order would change, so the edit is refused with a reason.
+- `application/reconnect-check.ts` compares the diagram after parsing it again. Whether `click` and similar statements refer to a node written before them does not change either.
+- `EdgeEnds.tsx` draws the dots instead of the reconnection feature of React Flow. React Flow takes fixed points on the nodes as the ends of a line, while these lines follow the calculated layout. The dots sit slightly back from the tips so that they do not cover the points on the nodes for drawing new lines.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

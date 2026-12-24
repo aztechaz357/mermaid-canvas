@@ -1,6 +1,6 @@
-import { parseFlowchart } from '@mermaid-js/diagram-flowchart/language';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { facts, flowcharts, sorted } from '../../tests/support/flowcharts.ts';
 import { hasErrors } from '../application/diagram-parser.ts';
 import { isCleanRemoval } from '../application/removal-check.ts';
 import { planEdit } from '../domain/plan-edit.ts';
@@ -36,6 +36,7 @@ describe('IT-DELETE 矢印を消す', () => {
       ['A[a]', 'B[b]'],
     ],
     ['つながりの途中で切る', ['A --> B -->|x| C --> D'], [['B', 'C']], ['A --> B', 'C --> D']],
+    ['ID の付いた矢印が前にあっても切る', ['A e1@--> B --> C'], [['B', 'C']], ['A e1@--> B', 'C']],
     ['つながりの端で切る', ['A[a] --> B --> C'], [['A', 'B']], ['A[a]', 'B --> C']],
     [
       '& の一部だけを消す（右）',
@@ -134,99 +135,49 @@ describe('IT-DELETE ノードを消す', () => {
 
 // @verifies SPEC-EDIT-010
 describe('IT-DELETE 消したときの性質', () => {
-  const name = fc.constantFrom('A', 'B', 'C', 'D', 'E');
-  const mention = fc
-    .tuple(name, fc.constantFrom('', '', '', '[x]', '{y}', ':::hot'))
-    .map(([id, rest]) => id + rest);
-  const group = fc.array(mention, { minLength: 1, maxLength: 3 }).map((m) => m.join(' & '));
-  const link = fc.constantFrom(' --> ', ' -->|字| ', ' -- 字 --> ', '-.->', ' ==> ');
-  const chain = fc
-    .tuple(group, fc.array(fc.tuple(link, group), { maxLength: 3 }))
-    .map(([first, rest]) => first + rest.flat().join(''));
-  const statement = fc.oneof(
-    { weight: 5, arbitrary: chain },
-    { weight: 1, arbitrary: fc.tuple(chain, chain).map((c) => c.join('; ')) },
-    { weight: 1, arbitrary: name.map((n) => `${n}@{ x: 5, y: 6 }`) },
-    { weight: 1, arbitrary: fc.tuple(name, name).map(([a, b]) => `class ${a},${b} hot`) },
-    { weight: 1, arbitrary: name.map((n) => `style ${n} fill:#f9f`) },
-    { weight: 1, arbitrary: name.map((n) => `click ${n} "https://example.com"`) },
-    {
-      weight: 1,
-      arbitrary: fc.tuple(chain, chain).map(([a, b]) => `subgraph S\n    ${a}\n    ${b}\n  end`),
-    },
-    { weight: 1, arbitrary: fc.constant('%% A --> B') },
-  );
-  const document = fc
-    .record({
-      body: fc.array(statement, { minLength: 1, maxLength: 5 }),
-      eol: fc.constantFrom('\n', '\r\n'),
-      styled: fc.array(fc.nat(), { maxLength: 3 }),
-    })
-    .map(({ body, eol, styled }) => {
-      // サブグラフは 1 つまで
-      let seen = false;
-      const lines = body.filter((s) => {
-        if (!s.startsWith('subgraph')) return true;
-        if (seen) return false;
-        seen = true;
-        return true;
-      });
-      const source = ['flowchart TD', ...lines.map((s) => `  ${s}`), ''].join('\n');
-      const count = parseFlowchart(source).model.edges.length;
-      const styles = count
-        ? styled.map((n) => `  linkStyle ${n % count} stroke:#00${n % 10}\n`)
-        : [];
-      return (source + styles.join('')).replaceAll('\n', eol);
-    });
-
-  /** 図のモデルに入っていないものも含めた、Mermaid から見た中身。 */
-  function facts(source: string) {
-    const { model } = parseFlowchart(source);
-    return {
-      edges: model.edges.map((e) => [e.start, e.end, e.text, e.stroke, e.style]),
-      vertices: model.vertices.map((v) => [v.id, v.text, v.type, v.classes, v.styles, v.pin]),
-      members: model.subgraphs.map((s) => [s.id, [...s.nodes].sort()] as const),
-    };
-  }
-  const sorted = (rows: readonly unknown[]) => rows.map((r) => JSON.stringify(r)).sort();
-
   it('消したもの以外は、色や枠も含めて変わらない', async () => {
     await fc.assert(
-      fc.property(document, fc.array(fc.nat(), { minLength: 1, maxLength: 3 }), (source, picks) => {
-        const outcome = mermaidParser.parse(source);
-        fc.pre(!hasErrors(outcome));
-        const { graph } = outcome;
-        const targets = [...graph.nodes, ...graph.edges];
-        const ids = new Set(picks.map((p) => targets[p % targets.length]?.id ?? ''));
-        const nodeIds = graph.nodes.map((n) => n.id).filter((id) => ids.has(id));
-        const edgeIds = graph.edges.map((e) => e.id).filter((id) => ids.has(id));
-        const op = { kind: 'remove', nodeIds, edgeIds } as const;
-        const plan = planEdit(source, graph, op);
-        if (!plan.ok) throw new Error(plan.reason.en);
-        const result = applyEdits(source, plan.edits);
+      fc.property(
+        flowcharts(1),
+        fc.array(fc.nat(), { minLength: 1, maxLength: 3 }),
+        (source, picks) => {
+          const outcome = mermaidParser.parse(source);
+          fc.pre(!hasErrors(outcome));
+          const { graph } = outcome;
+          const targets = [...graph.nodes, ...graph.edges];
+          const ids = new Set(picks.map((p) => targets[p % targets.length]?.id ?? ''));
+          const nodeIds = graph.nodes.map((n) => n.id).filter((id) => ids.has(id));
+          const edgeIds = graph.edges.map((e) => e.id).filter((id) => ids.has(id));
+          const op = { kind: 'remove', nodeIds, edgeIds } as const;
+          const plan = planEdit(source, graph, op);
+          if (!plan.ok) throw new Error(plan.reason.en);
+          const result = applyEdits(source, plan.edits);
 
-        const after = mermaidParser.parse(result);
-        expect(hasErrors(after)).toBe(false);
-        expect(isCleanRemoval(graph, after.graph, op)).toBe(true);
+          const after = mermaidParser.parse(result);
+          expect(hasErrors(after)).toBe(false);
+          expect(isCleanRemoval(graph, after.graph, op)).toBe(true);
 
-        const gone = new Set<unknown>(nodeIds);
-        const was = facts(source);
-        const now = facts(result);
-        expect(now.edges).toEqual(
-          was.edges.filter((e, i) => {
-            const id = graph.edges[i]?.id;
-            return !gone.has(e[0]) && !gone.has(e[1]) && !edgeIds.includes(id ?? '');
-          }),
-        );
-        expect(sorted(now.vertices)).toEqual(sorted(was.vertices.filter(([id]) => !gone.has(id))));
-        expect(now.members).toEqual(
-          was.members.map(([id, nodes]) => [id, nodes.filter((n) => !gone.has(n))]),
-        );
-        expect(result.match(/%%/g)).toEqual(source.match(/%%/g));
-        expect(result.replaceAll('\r\n', '').includes('\n')).toBe(
-          source.replaceAll('\r\n', '').includes('\n'),
-        );
-      }),
+          const gone = new Set<unknown>(nodeIds);
+          const was = facts(source);
+          const now = facts(result);
+          expect(now.edges).toEqual(
+            was.edges.filter((e, i) => {
+              const id = graph.edges[i]?.id;
+              return !gone.has(e[0]) && !gone.has(e[1]) && !edgeIds.includes(id ?? '');
+            }),
+          );
+          expect(sorted(now.vertices)).toEqual(
+            sorted(was.vertices.filter(([id]) => !gone.has(id))),
+          );
+          expect(now.members).toEqual(
+            was.members.map(([id, nodes]) => [id, nodes.filter((n) => !gone.has(n))]),
+          );
+          expect(result.match(/%%/g)).toEqual(source.match(/%%/g));
+          expect(result.replaceAll('\r\n', '').includes('\n')).toBe(
+            source.replaceAll('\r\n', '').includes('\n'),
+          );
+        },
+      ),
       { numRuns: 2000 },
     );
   });

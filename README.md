@@ -7,7 +7,7 @@ An editor for Mermaid diagrams that lets you work in the code and in the diagram
 **This is a work in progress.** Buttons and messages appear in Japanese when your browser or VS Code is set to Japanese, and in English otherwise. See the [issues](https://github.com/aztechaz357/mermaid-canvas/issues) for what is next.
 
 - Change the code and the diagram follows. Change the diagram and only the matching part of the code is rewritten, so comments and `style` lines stay
-- Add, connect, move, rename and delete nodes in the diagram
+- Add, connect, move, rename and delete nodes, and move either end of an arrow to another node, in the diagram
 - Export what you see to SVG or PNG, or check how Mermaid itself draws it
 - Your diagrams are never sent anywhere
 
@@ -41,7 +41,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 |---|---|---|
 | Rectangle `[ ]`, rounded `( )`, diamond `{ }`, circle `(( ))`, cylinder `[( )]` | ✅ | ✅ |
 | Other shapes, such as `([ ])` and `{{ }}` | ⚠️ As a dashed rectangle | ✅ Except adding one |
-| Arrow `-->` and its text | ✅ | ✅ |
+| Arrow `-->` and its text | ✅ | ✅ Select it and drag the dot at either end to move that end to another node |
 | Other lines, such as `---`, `-.->` and `==>` | ⚠️ As a dashed arrow | ✅ Except adding one |
 | Direction (`TB`, `TD`, `BT`, `LR`, `RL`) | ✅ | ❌ Change it in the code |
 | Subgraphs | ✅ | ✅ Wrapping nodes, adding nodes inside, changing the title and removing only the frame. Arrows to the frame are added in the code |

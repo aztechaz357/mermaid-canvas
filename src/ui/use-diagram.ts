@@ -16,6 +16,7 @@ import {
   type AddableShape,
   type EditPlan,
   type GraphOperation,
+  isFlowchart,
   newNodeId,
   planEdit,
 } from '../domain/plan-edit.ts';
@@ -180,22 +181,13 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       }
       const result = planEdit(source, outcome.graph, op);
       const { graph } = outcome;
-      const isFlowchart =
-        !graph.state &&
-        !graph.sequence &&
-        !graph.classes &&
-        !graph.er &&
-        !graph.mindmap &&
-        !graph.c4 &&
-        !graph.usecase &&
-        !graph.timeline &&
-        !graph.journey &&
-        !graph.block &&
-        !graph.gantt;
-      if (!result.ok || (op.kind !== 'remove' && isFlowchart && !isGroupEdit(graph, op))) {
-        return result;
-      }
-      // 消す操作と、枠の操作と、フローチャート以外の操作は、ほかに影響することがあるので、書き換えた本文を読み直して確かめる
+      const isSimple =
+        isFlowchart(graph) &&
+        op.kind !== 'remove' &&
+        op.kind !== 'reconnect' &&
+        !isGroupEdit(graph, op);
+      if (!result.ok || isSimple) return result;
+      // 消す操作と、端の付け替えと、枠の操作と、フローチャート以外の操作は、ほかに影響することがあるので、書き換えた本文を読み直して確かめる
       const after = parser.parse(applyEdits(source, result.edits));
       if (!hasErrors(after) && isExpectedEdit(graph, after.graph, op)) return result;
       return {
@@ -353,6 +345,14 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     return run(op) ? addedNoteId(before, parser.parse(document.getSource()).graph, op) : null;
   };
 
+  /** 付け替えた後の矢印の ID を返す。付け替えられなければ `null`。両端のノードで ID が決まるので、変わる */
+  const onReconnect = (edgeId: string, side: 'from' | 'to', nodeId: string): string | null => {
+    const edges = () => parser.parse(document.getSource()).graph.edges;
+    const at = edges().findIndex((e) => e.id === edgeId);
+    if (!run({ kind: 'reconnect', edgeId, side, nodeId })) return null;
+    return edges()[at]?.id ?? null;
+  };
+
   /** 動かした後のメッセージの ID を返す。動かせなければ `null` */
   const onMoveMessage = (edgeId: string, by: -1 | 1): string | null => {
     const op = { kind: 'moveMessage', edgeId, by } as const;
@@ -494,6 +494,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onMove: (nodeId: string, to: { readonly x: number; readonly y: number }) => {
         run({ kind: 'moveNode', nodeId, to });
       },
+      onReconnect,
       onMoveMessage,
       onSetRelation: (edgeId: string, relation: Relation) => {
         run({ kind: 'setRelation', edgeId, relation });

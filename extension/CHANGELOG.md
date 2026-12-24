@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.25.0
+
+- In flowcharts and swimlane diagrams, select an arrow and drag the dot at either end to move it to another node. Its text, line, order and `linkStyle` stay
+- Fixed: deleting an arrow was refused when an arrow with an ID came before it in the same line
+
 ## 0.24.0
 
 - Added swimlane diagrams (`swimlane`, `swimlane-beta`). Add, rename and reorder lanes, and move nodes to another lane by dragging or with a select box. Export SVG and PNG images or preview the source in Mermaid with its lanes

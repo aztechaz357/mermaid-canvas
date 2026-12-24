@@ -4,9 +4,9 @@ import { deleteStatement, eolOf, indentAt, type TextEdit } from './text-edit.ts'
 
 type Chain = Extract<FlowStatement, { kind: 'chain' }>;
 /** 書き直した文に現れるノード。`text` は \`A[開始]\` のような書き方の全体 */
-type Written = { readonly id: string; text: string };
+export type Written = { readonly id: string; text: string };
 /** 書き直した 1 つの文。`between` は、前の組との間の矢印 */
-type Piece = { readonly groups: Written[][]; readonly between: string[] };
+export type Piece = { readonly groups: Written[][]; readonly between: string[] };
 
 type Removal = { readonly nodes: ReadonlySet<string>; readonly edges: ReadonlySet<string> };
 export type RemovalPlan =
@@ -14,9 +14,9 @@ export type RemovalPlan =
   | { readonly ok: false; readonly reason: Text };
 
 const slice = (source: string, { start, end }: Range) => source.slice(start, end);
-const isLoose = (piece: Piece | undefined) => piece?.groups.length === 1;
+export const isLoose = (piece: Piece | undefined) => piece?.groups.length === 1;
 const isBare = ({ id, text }: Written) => id === text;
-const write = ({ groups, between }: Piece) =>
+export const write = ({ groups, between }: Piece) =>
   groups.map((g, i) => (between[i - 1] ?? '') + g.map((w) => w.text).join(' & ')).join('');
 
 /**
@@ -128,7 +128,7 @@ function rewriteChain(source: string, chain: Chain, removal: Removal): Piece[] |
  * ほかの文に現れるノードは、ID だけの文を残さなくてよい。サブグラフの中では、同じ枠の中で見る。
  * `click` などは前に書かれたノードにしか効かないので、`pointed` のノードは、前にあるときだけ省く。
  */
-function dropNeedless(
+export function dropNeedless(
   chains: readonly { chain: Chain; pieces: Piece[] }[],
   untouched: readonly Chain[],
   pointed: ReadonlySet<string>,
@@ -168,6 +168,14 @@ function dropNeedless(
   }));
 }
 
+/** `click` などが指しているノード。 */
+export const pointedIds = (source: string, graph: FlowGraph): ReadonlySet<string> =>
+  new Set(
+    graph.statements.flatMap((s) =>
+      s.kind === 'reference' ? slice(source, s.targets).split(/\s*,\s*/) : [],
+    ),
+  );
+
 /** `style A,B` や `linkStyle 0,1` の並びから、消したものを除く。 */
 export function rewriteTargets(
   source: string,
@@ -201,11 +209,7 @@ export function planRemoval(
     else untouched.push(s);
   }
 
-  const pointed = new Set(
-    graph.statements.flatMap((s) =>
-      s.kind === 'reference' ? slice(source, s.targets).split(/\s*,\s*/) : [],
-    ),
-  );
+  const pointed = pointedIds(source, graph);
   const edits = dropNeedless(rewritten, untouched, pointed).map(({ chain, pieces }): TextEdit => {
     if (pieces.length === 0) return deleteStatement(source, chain.range);
     const separator = eolOf(source) + indentAt(source, chain.range.start);

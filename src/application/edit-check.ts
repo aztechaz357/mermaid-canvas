@@ -9,6 +9,7 @@ import { isExpectedGroupEdit } from './group-edit-check.ts';
 import { isExpectedJourneyEdit } from './journey-edit-check.ts';
 import { isExpectedMindmapEdit } from './mindmap-edit-check.ts';
 import { isExpectedNotes } from './note-check.ts';
+import { isExpectedReconnect } from './reconnect-check.ts';
 import { isCleanRemoval } from './removal-check.ts';
 import { isExpectedSequenceEdit } from './sequence-edit-check.ts';
 import { isExpectedStateEdit } from './state-edit-check.ts';
@@ -41,6 +42,7 @@ export function isGroupEdit(
 
 /** 書き換えた本文の図が、操作で決まるとおりになったか。 */
 export function isExpectedEdit(before: FlowGraph, after: FlowGraph, op: GraphOperation): boolean {
+  if (op.kind === 'reconnect') return isExpectedReconnect(before, after, op);
   if (before.usecase) return isExpectedUsecaseEdit(before, after, op);
   if (before.c4) return isExpectedC4Edit(before, after, op);
   if (before.timeline) return isExpectedTimelineEdit(before.timeline, after.timeline, op);

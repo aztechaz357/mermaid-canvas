@@ -944,3 +944,26 @@ test.describe('スイムレーン図', () => {
     );
   });
 });
+
+test.describe('矢印の端の付け替え', () => {
+  const content =
+    'flowchart LR\r\n  A[甲] -->|はい| B[乙]\r\n  %% メモ\r\n  C[丙]\r\n  linkStyle 0 stroke:red\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-EDIT-014 SPEC-EDIT-015
+  test('ST-VSCODE-42 矢印の先を引いて付け替え、コメントと改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram();
+    await vscode.diagram.locator('.edge-label').click();
+    await vscode.diagram.locator('.edge-end[data-side="to"]').hover();
+    const target = await node(vscode, 'C').boundingBox();
+    if (!target) throw new Error('C が見えない');
+    const { mouse } = vscode.page;
+    await mouse.down();
+    await mouse.move(target.x + target.width / 2 - 8, target.y + target.height / 2, { steps: 6 });
+    await mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 3 });
+    await mouse.up();
+    await expectSaved(vscode, content.replace('B[乙]', 'C\r\n  B[乙]'));
+  });
+});

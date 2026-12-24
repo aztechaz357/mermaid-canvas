@@ -19,6 +19,7 @@ import { planJourneyEdit } from './journey-edit.ts';
 import { BRACKETS, encodeLabel, normalizeLabel } from './label.ts';
 import { planMindmapEdit } from './mindmap-edit.ts';
 import { NO_NOTES, type NoteOperation } from './note-edit.ts';
+import { planReconnect, type Reconnection } from './reconnect.ts';
 import { planRemoval } from './remove.ts';
 import { planSequenceEdit } from './sequence-edit.ts';
 import type { FrameOperation } from './sequence-frame.ts';
@@ -36,6 +37,7 @@ export type GraphOperation =
   | C4Operation
   | UsecaseOperation
   | SwimlaneOperation
+  | Reconnection
   | { readonly kind: 'setJourneyScore'; readonly nodeId: string; readonly score: number }
   | { readonly kind: 'setJourneyActors'; readonly nodeId: string; readonly actors: string }
   | FrameOperation
@@ -284,12 +286,35 @@ function resetPositions(source: string, graph: FlowGraph): EditPlan {
   return accept(...edits);
 }
 
+/** フローチャートか、同じ書き方のスイムレーン図か。 */
+export const isFlowchart = (graph: FlowGraph): boolean =>
+  !graph.state &&
+  !graph.sequence &&
+  !graph.classes &&
+  !graph.er &&
+  !graph.mindmap &&
+  !graph.c4 &&
+  !graph.usecase &&
+  !graph.timeline &&
+  !graph.journey &&
+  !graph.block &&
+  !graph.gantt;
+
 // @trace SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-013 SPEC-MOVE-001 SPEC-MOVE-005
 /**
  * GUI の操作を、本文の書き換えに変える。`graph` は `source` を解析した結果であること。
  * 安全に書き換えられないときは、推測せずに理由を返す。
  */
 export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): EditPlan {
+  if (op.kind === 'reconnect')
+    return isFlowchart(graph)
+      ? planReconnect(source, graph, op)
+      : refuse(
+          text(
+            'Only arrows in flowcharts and swimlane diagrams can be moved to another node',
+            '端を付け替えられるのは、フローチャートとスイムレーン図の矢印だけです',
+          ),
+        );
   if (graph.timeline) return planTimelineEdit(source, graph, graph.timeline, op);
   if (graph.journey) return planJourneyEdit(source, graph, graph.journey, op);
   if (graph.usecase) return planUsecaseEdit(source, graph, graph.usecase, op);

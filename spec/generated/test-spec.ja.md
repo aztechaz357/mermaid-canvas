@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 151 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 364 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 223 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 378 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 227 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -127,6 +127,10 @@
 | IT-PARSE | **誤り**<br>・位置と理由を返し、読めた部分の図も返す<br>・フローチャートでない本文 … は誤りになる<br>・正しい本文には誤りがない | [SPEC-VIEW-012](traceability-matrix.ja.md#spec-view-012) | [mermaid-parser.test.ts](../../src/adapters/mermaid-parser.test.ts) |
 | IT-PARSE | **位置の性質（Mermaid の更新で意味が変わったら失敗する）**<br>・どの範囲も、書いたとおりの文字を指す | [SPEC-VIEW-002](traceability-matrix.ja.md#spec-view-002) | [mermaid-parser.test.ts](../../src/adapters/mermaid-parser.test.ts) |
 | IT-POS | **位置を読む**<br>・書かれた位置を読み、なければ null にする<br>・何度も書かれていれば、後のものを使う<br>・位置だけの指定なら、ラベルは書き換えられる | [SPEC-MOVE-002](traceability-matrix.ja.md#spec-move-002) | [move-node.test.ts](../../src/adapters/move-node.test.ts) |
+| IT-RECONNECT | **矢印の端を、別のノードへ付け替える**<br>・文字と種類を保ち、端の ID だけを変える<br>・矢印の文にしかないノードの定義は、単独の行に残す<br>・つながった書き方は、前後の矢印を保って分ける<br>・& でまとめた矢印は、並び順を変えずに 1 本だけを変える<br>・click が前のノードを指していれば、その記述を残す<br>・ID を付けた矢印も、1 本だけなら変える | [SPEC-EDIT-014](traceability-matrix.ja.md#spec-edit-014)<br>[SPEC-EDIT-015](traceability-matrix.ja.md#spec-edit-015) | [reconnect.test.ts](../../src/adapters/reconnect.test.ts) |
+| IT-RECONNECTALL | **すべての矢印の両端を、すべてのノードへ付け替える**<br>・正しく付け替えるか理由を示して断り、コメントと改行を保つ<br>・でたらめな本文でも、付け替えた端のほかは、色や枠も含めて変わらない<br>・矢印の順番・文字・枠が変わった図を、検査で見つける | [SPEC-EDIT-015](traceability-matrix.ja.md#spec-edit-015)<br>[SPEC-EDIT-016](traceability-matrix.ja.md#spec-edit-016) | [reconnect.test.ts](../../src/adapters/reconnect.test.ts) |
+| IT-RECONNECTFRAME | **枠の中の矢印を、枠を変えずに付け替える**<br>・枠の外のノードへつなぐと、矢印を枠のすぐ外に書き、中のノードは残す<br>・同じ枠か、先に閉じた枠のノードへは、その場で変える<br>・スイムレーン図でも、レーンを変えずに付け替える | [SPEC-EDIT-015](traceability-matrix.ja.md#spec-edit-015) | [reconnect.test.ts](../../src/adapters/reconnect.test.ts) |
+| IT-RECONNECTREFUSE | **付け替えられないときは、本文を変えない**<br>・同じノードへ離すと、何も変えない<br>・安全に付け替えられないときは、理由を示して断る | [SPEC-EDIT-016](traceability-matrix.ja.md#spec-edit-016) | [reconnect.test.ts](../../src/adapters/reconnect.test.ts) |
 | IT-RENAME | **ラベルの書き換え**<br>・ほかの本文を変えずに、ラベルだけを書き換える<br>・値を変えて繰り返す確認<br>・何度も書かれたラベルは、図に出ている最後のものを書き換える<br>・… は、理由を出して断る<br>・どんな文字を入れても、その文字として読み戻せて、ほかは変わらない | [SPEC-EDIT-001](traceability-matrix.ja.md#spec-edit-001)<br>[SPEC-EDIT-013](traceability-matrix.ja.md#spec-edit-013) | [rename-label.test.ts](../../src/adapters/rename-label.test.ts) |
 | IT-RENDER | **本物の Mermaid で描く**<br>・単独で開ける大きさの SVG を返す<br>・動かした位置が反映されないことを知らせる<br>・危険なリンクや HTML を入れない<br>・続けて描いても、同じ結果になる<br>・誤りのある本文では失敗する | [SPEC-EXPORT-004](traceability-matrix.ja.md#spec-export-004)<br>[SPEC-EXPORT-006](traceability-matrix.ja.md#spec-export-006) | [mermaid-renderer.test.ts](../../src/adapters/mermaid-renderer.test.ts) |
 | IT-RESET | **自動の配置に戻す**<br>・位置だけの行は行ごと、ほかと一緒なら位置だけを消す<br>・ほかに現れないノードは、位置を消しても残す<br>・形の指定と混ざった位置があれば断る | [SPEC-MOVE-005](traceability-matrix.ja.md#spec-move-005) | [move-node.test.ts](../../src/adapters/move-node.test.ts) |
@@ -294,6 +298,9 @@
 | ST-PREVIEW-03 | 動かした位置が反映されないことを知らせる | [SPEC-EXPORT-006](traceability-matrix.ja.md#spec-export-006) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | ST-PREVIEW-04 | 本文に誤りがあれば、理由が出て開かない | [SPEC-EXPORT-007](traceability-matrix.ja.md#spec-export-007) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | ST-PREVIEW-05 | 開いている間のキーは、後ろの図に効かない | [SPEC-EXPORT-008](traceability-matrix.ja.md#spec-export-008) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
+| ST-RECONNECT-01 | 矢印の先と始まりを別のノードへ引いて付け替え、元に戻してやり直す | [SPEC-EDIT-014](traceability-matrix.ja.md#spec-edit-014)<br>[SPEC-EDIT-015](traceability-matrix.ja.md#spec-edit-015) | [reconnect.spec.ts](../../tests/e2e/reconnect.spec.ts) |
+| ST-RECONNECT-02 | 何もない所や同じノードで離すか、Escape を押すと、何も変えない | [SPEC-EDIT-016](traceability-matrix.ja.md#spec-edit-016) | [reconnect.spec.ts](../../tests/e2e/reconnect.spec.ts) |
+| ST-RECONNECT-03 | 端の丸は、フローチャートの矢印を 1 本だけ選んだときに出る | [SPEC-EDIT-014](traceability-matrix.ja.md#spec-edit-014) | [reconnect.spec.ts](../../tests/e2e/reconnect.spec.ts) |
 | ST-RENAME-01 | ダブルクリックして書き換えると、コードのラベルだけが変わる | [SPEC-EDIT-001](traceability-matrix.ja.md#spec-edit-001) | [rename.spec.ts](../../tests/e2e/rename.spec.ts) |
 | ST-RENAME-02 | Shift+Enter で改行できる | [SPEC-EDIT-002](traceability-matrix.ja.md#spec-edit-002) | [rename.spec.ts](../../tests/e2e/rename.spec.ts) |
 | ST-RENAME-03 | Escape でやめると、何も変わらない | [SPEC-EDIT-002](traceability-matrix.ja.md#spec-edit-002) | [rename.spec.ts](../../tests/e2e/rename.spec.ts) |
@@ -388,6 +395,7 @@
 | ST-VSCODE-39 | ユースケースを改名して境界に入れ、線の種類を変え、コメントと改行を保って保存する | [SPEC-USECASE-001](traceability-matrix.ja.md#spec-usecase-001)<br>[SPEC-USECASE-003](traceability-matrix.ja.md#spec-usecase-003)<br>[SPEC-USECASE-004](traceability-matrix.ja.md#spec-usecase-004)<br>[SPEC-USECASE-005](traceability-matrix.ja.md#spec-usecase-005)<br>[SPEC-USECASE-006](traceability-matrix.ja.md#spec-usecase-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-40 | 図が選ばれたと VS Code が伝える前に図で書き換えても、動いたカーソルを数えない | [SPEC-VSC-019](traceability-matrix.ja.md#spec-vsc-019)<br>[SPEC-VIEW-025](traceability-matrix.ja.md#spec-view-025) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-41 | ノードを別のレーンへ移してレーンを並べ替え、コメントと改行を保って保存する | [SPEC-SWIMLANE-004](traceability-matrix.ja.md#spec-swimlane-004)<br>[SPEC-SWIMLANE-005](traceability-matrix.ja.md#spec-swimlane-005)<br>[SPEC-SWIMLANE-007](traceability-matrix.ja.md#spec-swimlane-007) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-42 | 矢印の先を引いて付け替え、コメントと改行を保って保存する | [SPEC-EDIT-014](traceability-matrix.ja.md#spec-edit-014)<br>[SPEC-EDIT-015](traceability-matrix.ja.md#spec-edit-015) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

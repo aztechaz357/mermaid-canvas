@@ -62,6 +62,9 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-EDIT-009** | Delete, Backspace or the button deletes the selected nodes and arrows. Selecting with Ctrl or Shift held deletes several at once | [REQ-EDIT-01-03](requirements-spec.md#edit) | Functional | ST 5 | ✅ Implemented |
 | **SPEC-EDIT-010** | Deleting a node also deletes its arrows and the styles that refer to it. Deleting an arrow keeps the nodes at both ends | [REQ-EDIT-01-03](requirements-spec.md#edit) | Functional | IT 1, ST 3 | ✅ Implemented |
 | **SPEC-EDIT-011** | Delete and Backspace while typing text do not delete anything from the diagram | [REQ-EDIT-01-03](requirements-spec.md#edit) | Functional | ST 1 | ✅ Implemented |
+| **SPEC-EDIT-014** | Selecting one arrow in a flowchart or swimlane diagram shows a dot at each end. Dragging a dot onto another node changes that end of the arrow, and the arrow stays selected | [REQ-EDIT-01-04](requirements-spec.md#edit) | Functional | IT 1, ST 3 | ✅ Implemented |
+| **SPEC-EDIT-015** | The kind and text of the arrow, the other arrows, the definitions and frames of the nodes, the order of the arrows and what linkStyle refers to are kept | [REQ-EDIT-01-04](requirements-spec.md#edit) | Functional | IT 3, ST 2 | ✅ Implemented |
+| **SPEC-EDIT-016** | Dropping the dot on empty space or on the same node, or pressing Escape, changes nothing. An end that cannot be moved safely is refused with a reason | [REQ-EDIT-01-04](requirements-spec.md#edit) | Functional | IT 2, ST 1 | ✅ Implemented |
 | **SPEC-EDIT-012** | While the code has an error, edits from the diagram are refused and the reason is shown | [REQ-EDIT-02](requirements-spec.md#edit) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-EDIT-013** | Code written in a way that cannot be rewritten safely is left alone and the reason is shown | [REQ-EDIT-02](requirements-spec.md#edit) | Functional | IT 2, ST 3 | ✅ Implemented |
 

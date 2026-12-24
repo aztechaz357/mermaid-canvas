@@ -182,14 +182,16 @@ function toChain(source: string, chain: ChainStatement, parent: string | null): 
         idRange: copyRange(m.nameRange),
       }));
   });
-  const links = starts.flatMap((start) => {
+  const links = starts.flatMap((start, i) => {
     const edges = edgesAt.get(start) ?? [];
     const [first] = edges;
     if (!first) return [];
     const { start: from, end } = trimRange(source, first.linkRange);
+    // `A e1@-->` では、矢印の範囲が ID の手前の空白を含まない
+    const before = groups[i]?.at(-1)?.range.end ?? first.linkRange.start;
     return [
       {
-        range: copyRange(first.linkRange),
+        range: { start: Math.min(before, first.linkRange.start), end: first.linkRange.end },
         edgeIds: edges.map((e) => e.id),
         isNamed: /^[^\s|"<>=.-][^\s|"]*@/.test(source.slice(from, end)),
       },

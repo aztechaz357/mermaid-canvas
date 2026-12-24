@@ -86,6 +86,26 @@ requirements:
             text:
               en: Delete and Backspace while typing text do not delete anything from the diagram
               ja: 文字を入力している間の Delete と Backspace では、図から消さない
+      - id: REQ-EDIT-01-04
+        text:
+          en: Either end of an arrow can be moved to another node
+          ja: 矢印のどちらの端も、別のノードへ付け替えられること
+        reason:
+          en: Deleting the arrow and drawing it again loses its text, kind and style
+          ja: 消して引き直すと、文字・種類・書式が失われるため
+        specs:
+          - id: SPEC-EDIT-014
+            text:
+              en: Selecting one arrow in a flowchart or swimlane diagram shows a dot at each end. Dragging a dot onto another node changes that end of the arrow, and the arrow stays selected
+              ja: フローチャートとスイムレーン図で矢印を 1 本選ぶと、両端に丸が出る。丸を別のノードへ引いて離すと、その端のつなぎ先が変わり、矢印は選ばれたままになる
+          - id: SPEC-EDIT-015
+            text:
+              en: The kind and text of the arrow, the other arrows, the definitions and frames of the nodes, the order of the arrows and what linkStyle refers to are kept
+              ja: 矢印の種類と文字、ほかの矢印、ノードの定義と入っている枠、矢印の順番と linkStyle の対象を保つ
+          - id: SPEC-EDIT-016
+            text:
+              en: Dropping the dot on empty space or on the same node, or pressing Escape, changes nothing. An end that cannot be moved safely is refused with a reason
+              ja: 何もない所か同じノードの上で離すか、Escape を押すと、何も変えない。安全に付け替えられないときは、理由を出して断る
   - id: REQ-EDIT-02
     text:
       en: Operating the diagram never breaks the code

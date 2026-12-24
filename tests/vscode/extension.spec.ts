@@ -478,16 +478,17 @@ test.describe('ER 図', () => {
     await vscode.waitForDiagram('Add an entity');
     const customer = node(vscode, 'CUSTOMER');
     const value = 'string name UK "unique"';
+    const changed = customer.getByRole('button', { name: value, exact: true });
     await expect(async () => {
+      // 遅れて変わったときは、前の名前がもうないので、やり直さない
+      if (await changed.isVisible()) return;
       await customer
         .getByRole('button', { name: 'string name', exact: true })
         .dblclick({ timeout: 2000 });
       const field = customer.locator('textarea');
       await field.fill(value, { timeout: 2000 });
       await field.press('Enter', { timeout: 2000 });
-      await expect(customer.getByRole('button', { name: value, exact: true })).toBeVisible({
-        timeout: 2000,
-      });
+      await expect(changed).toBeVisible({ timeout: 2000 });
     }).toPass({ timeout: 30000 });
     await expectSaved(vscode, content.replace('string name', value));
   });

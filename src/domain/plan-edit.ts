@@ -447,6 +447,7 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
     case 'addTitle':
       return refuse(text('This operation is for sequence diagrams', 'シーケンス図で使う操作です'));
     case 'setC4Field':
+    case 'setC4Boundary':
     case 'addC4':
       return refuse(text('This operation is for C4 containers', 'C4 コンテナ図で使う操作です'));
     case 'addTimelineItem':

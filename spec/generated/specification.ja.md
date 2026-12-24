@@ -126,7 +126,7 @@
 | **SPEC-VSC-002** | 別のファイルやタブを選んだときも、コードは左、図は右の列に出す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-003** | 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-004** | コードを変えると、図に反映する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 10 | ✅ 実装済 |
+| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 11 | ✅ 実装済 |
 | **SPEC-VSC-006** | 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-007** | 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-008** | 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | UT 1 | ✅ 実装済 |
@@ -272,9 +272,11 @@
 | **SPEC-C4-003** | 境界の内外に要素を足し、つなぎ、要素や関係を消せる | [REQ-C4-01](requirements-spec.ja.md#c4) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-C4-004** | 要素の名前・技術・説明を変え、省かれた技術や説明も足せる | [REQ-C4-01](requirements-spec.ja.md#c4) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | **SPEC-C4-005** | 関係の技術を保ったまま選んだ線の文字を変えられる | [REQ-C4-01](requirements-spec.ja.md#c4) | 機能 | IT 1、ST 1 | ✅ 実装済 |
-| **SPEC-C4-006** | ほかの引数・空白・コメント・改行を保ち、安全に書き換えられないときは本文を変えず理由を示す | [REQ-C4-01](requirements-spec.ja.md#c4) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-C4-006** | ほかの引数・空白・コメント・改行を保ち、安全に書き換えられないときは本文を変えず理由を示す | [REQ-C4-01](requirements-spec.ja.md#c4) | 機能 | IT 5、ST 5 | ✅ 実装済 |
 | **SPEC-C4-007** | 図に反映しない色・配置の指定や追加の欄、正確に表示できない関係を知らせる | [REQ-C4-01](requirements-spec.ja.md#c4) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-C4-008** | SVG・PNG に書き出し、元の本文を Mermaid で確認できる | [REQ-C4-01](requirements-spec.ja.md#c4) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-C4-009** | 同じ境界にある要素を選び、新しい境界で囲んで名前を付けられる。境界の名前と種類（Boundary・Enterprise_Boundary・System_Boundary・Container_Boundary）を変えられる | [REQ-C4-01](requirements-spec.ja.md#c4) | 機能 | IT 3、ST 3 | ✅ 実装済 |
+| **SPEC-C4-010** | 境界だけを外し、中の要素・関係・コメントを残せる。別名がぶつかるときと、境界を指す関係や色の指定があるときは、行を示して断る | [REQ-C4-01](requirements-spec.ja.md#c4) | 機能 | IT 3、ST 2 | ✅ 実装済 |
 
 ## GROUP — フローチャートと状態遷移図の枠
 

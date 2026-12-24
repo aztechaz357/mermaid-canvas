@@ -47,3 +47,11 @@ requirements:
         text:
           en: Users can export SVG and PNG images and preview the source in Mermaid
           ja: SVG・PNG に書き出し、元の本文を Mermaid で確認できる
+      - id: SPEC-C4-009
+        text:
+          en: Users can wrap selected elements of the same boundary in a new boundary, name it, rename it and choose its kind (Boundary, Enterprise_Boundary, System_Boundary or Container_Boundary)
+          ja: 同じ境界にある要素を選び、新しい境界で囲んで名前を付けられる。境界の名前と種類（Boundary・Enterprise_Boundary・System_Boundary・Container_Boundary）を変えられる
+      - id: SPEC-C4-010
+        text:
+          en: Users can remove only a boundary and keep its elements, relations and comments. A clashing alias, or a relation or style that refers to the boundary, is refused with the line
+          ja: 境界だけを外し、中の要素・関係・コメントを残せる。別名がぶつかるときと、境界を指す関係や色の指定があるときは、行を示して断る

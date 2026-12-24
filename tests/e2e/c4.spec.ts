@@ -92,3 +92,64 @@ test('ST-CONTAINER-05 本物の Mermaid で描いて確かめる', async ({ page
   await button(page, 'Mermaid で確認').click();
   await expect(page.getByRole('dialog').getByRole('img')).toBeVisible();
 });
+// @verifies SPEC-C4-009 SPEC-C4-010 SPEC-C4-006
+test('ST-CONTAINER-06 要素を境界で囲み、名前と種類を変え、境界だけを外して元に戻す', async ({
+  page,
+}) => {
+  const wide = code.replace(
+    '  Rel(',
+    '  Container(api, "窓口")\n  System_Ext(pay, "決済")\n  Rel(',
+  );
+  await write(page, wide);
+  await node(page, 'api').click();
+  await node(page, 'pay').click({ modifiers: ['Shift'] });
+  await button(page, '枠で囲む').click();
+  await enter(page, '外の窓口');
+  const wrapped = (macro: string) =>
+    wide.replace(
+      '  Container(api, "窓口")\n  System_Ext(pay, "決済")\n',
+      `  ${macro}(N1, "外の窓口") {\n    Container(api, "窓口")\n    System_Ext(pay, "決済")\n  }\n`,
+    );
+  await expect.poll(() => source(page)).toBe(wrapped('System_Boundary'));
+  const caption = page.locator('.caption').last();
+  await caption.click();
+  const kind = page.getByRole('combobox', { name: '境界の種類', exact: true });
+  await kind.selectOption('Container_Boundary');
+  await expect.poll(() => source(page)).toBe(wrapped('Container_Boundary'));
+  const download = page.waitForEvent('download');
+  await button(page, 'SVG で書き出す').click();
+  expect((await readFile(await (await download).path())).toString()).toContain('外の窓口');
+  await caption.dblclick();
+  await enter(page, '窓');
+  const renamed = wrapped('Container_Boundary').replace('外の窓口', '窓');
+  await expect.poll(() => source(page)).toBe(renamed);
+  await button(page, '枠だけ外す').click();
+  await expect.poll(() => source(page)).toBe(wide);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => source(page)).toBe(renamed);
+  await page.keyboard.press('ControlOrMeta+y');
+  await expect.poll(() => source(page)).toBe(wide);
+});
+// @verifies SPEC-C4-009 SPEC-C4-010
+test('ST-CONTAINER-07 入れ子の境界を作り、指されている境界と別々の境界では断る', async ({
+  page,
+}) => {
+  const used = `${code}\n  UpdateElementStyle(shop, $bgColor="red")`;
+  await write(page, used);
+  const status = page.getByRole('status');
+  await page.locator('.caption').click();
+  await button(page, '枠だけ外す').click();
+  await expect(status).toContainText('境界「販売」は、7 行目で使われています');
+  await node(page, 'u').click();
+  await node(page, 'web').click({ modifiers: ['Shift'] });
+  await button(page, '枠で囲む').click();
+  await expect(status).toContainText('同じ境界にある要素だけ');
+  expect(await source(page)).toBe(used);
+  await node(page, 'web').click();
+  await button(page, '枠で囲む').click();
+  await enter(page, '中');
+  await expect
+    .poll(() => source(page))
+    .toContain('    System_Boundary(N1, "中") {\n      Container(web,');
+  await expect(page.locator('.caption')).toHaveCount(2);
+});

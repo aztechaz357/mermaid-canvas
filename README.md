@@ -170,7 +170,9 @@ C4Container
 - Use **+ Person**, **+ System**, **+ Container**, **+ Database** or **+ Queue**. Select a boundary title first to add an element inside it.
 - Double-click an element name or relation label to edit it. Select an element and choose **Technology** or **Description** to edit just that field. Missing fields are added as named arguments.
 - Drag from the right edge of an element to another element to create a `Rel`. Press Delete on a relation to remove it, or on an element to remove it and its relations.
-- Edit boundary definitions and relation technologies in the code. If duplicate definitions, references or comments make an edit unsafe, the editor explains why and keeps the source intact.
+- Select elements and click **Wrap in a frame** to put them in a new boundary (`System_Boundary`). Only elements of the same boundary can be wrapped together. Double-click a boundary title to rename it, or select it to choose its **Boundary kind** (`Boundary`, `Enterprise_Boundary`, `System_Boundary` or `Container_Boundary`). Deployment nodes such as `Deployment_Node` and `Node` can only be renamed.
+- Select a boundary title and click **Remove frame only** to keep its elements, relations and comments. If a relation or `UpdateElementStyle` refers to the boundary, the change is refused and the line is shown.
+- Edit relation technologies, and move elements to another boundary, in the code. If duplicate definitions, references or comments make an edit unsafe, the editor explains why and keeps the source intact.
 - The canvas uses automatic layout and omits custom styles, layout settings, the diagram title and relations to boundaries. Directional and bidirectional relations appear as ordinary arrows. Preview the source in Mermaid or export the canvas to SVG or PNG.
 
 ### Use case syntax

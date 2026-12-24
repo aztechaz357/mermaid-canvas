@@ -493,6 +493,7 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - `c4-parser.ts` handles only the `C4Container` header. It reads boundary membership from the Mermaid model and positional and named argument ranges from the syntax tree. The statement list reveals incomplete relations missing from the tree.
 - Nested dashed frames use the existing automatic layout. `c4-caption.ts` builds the text for the canvas and SVG export. The edit field receives only the selected value.
 - `c4-edit.ts` replaces a value or appends a missing field by name. It checks references from relations and styles before deletion. `c4-edit-check.ts` compares the reparsed elements, memberships, boundaries, relations and settings with the expected result.
+- `c4-boundary-edit.ts` handles boundaries. Elements written one after another are wrapped where they are, with the comments between them. Others are gathered, line by line, at the first one. Each boundary keeps the range from its kind to `{` and the range of the first statement that refers to it, so removing a boundary that is still used is refused. As in Mermaid, a relation goes to the element if one has the same alias.
 
 ### 6.29 Timelines
 

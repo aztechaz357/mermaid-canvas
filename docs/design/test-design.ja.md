@@ -104,6 +104,7 @@ flowchart LR
 - IT-CONTAINERREAD・IT-CONTAINEREDIT で、5 種類の要素、境界の入れ子、同じ端点を持つ関係、位置引数と名前付き引数、引用符と改行を検証する。隠れた参照が残る削除を断り、両端の色指定だけなら関係を消せることを確認する。
 - ST-CONTAINER-01〜05 で、欄ごとの編集、境界内への追加・接続・削除・取り消し、色指定の通知、SVG・PNG と Mermaid の表示を確認する。
 - ST-VSCODE-29 で、技術だけを変えて保存し、名前付き引数・コメント・CRLF を含む全文を比較する。
+- IT-CONTAINERWRAP・IT-CONTAINERNAME・IT-CONTAINERUNWRAP で、境界で囲む・名前と種類を変える・外した後の全文と、断る理由を照合する。IT-CONTAINERALL は、書き方の違う 4 つの本文（それぞれ LF と CRLF）に、境界の操作をすべてかける。ST-CONTAINER-06・07 と ST-VSCODE-49 で、画面からの操作と保存を確かめる。
 
 ### 4.7 ER 図の属性
 

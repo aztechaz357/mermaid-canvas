@@ -478,16 +478,17 @@ test.describe('ER 図', () => {
     await vscode.waitForDiagram('Add an entity');
     const customer = node(vscode, 'CUSTOMER');
     const value = 'string name UK "unique"';
+    const changed = customer.getByRole('button', { name: value, exact: true });
     await expect(async () => {
+      // 遅れて変わったときは、前の名前がもうないので、やり直さない
+      if (await changed.isVisible()) return;
       await customer
         .getByRole('button', { name: 'string name', exact: true })
         .dblclick({ timeout: 2000 });
       const field = customer.locator('textarea');
       await field.fill(value, { timeout: 2000 });
       await field.press('Enter', { timeout: 2000 });
-      await expect(customer.getByRole('button', { name: value, exact: true })).toBeVisible({
-        timeout: 2000,
-      });
+      await expect(changed).toBeVisible({ timeout: 2000 });
     }).toPass({ timeout: 30000 });
     await expectSaved(vscode, content.replace('string name', value));
   });
@@ -891,6 +892,55 @@ test.describe('ユースケース図', () => {
       content
         .replace('買う")', '買う")\r\n    Login("入る")')
         .replace(': include Login', ': extend Login("入る")'),
+    );
+  });
+});
+
+test.describe('スイムレーン図', () => {
+  const content = [
+    'swimlane LR',
+    '  subgraph sales[営業]',
+    '    A[受注] --> B[確認]',
+    '  end',
+    '  %% 倉庫のメモ',
+    '  subgraph store[倉庫]',
+    '    C[出荷]',
+    '  end',
+    '  B -->|あり| C',
+    '',
+  ].join('\r\n');
+  test.use({ content });
+
+  // @verifies SPEC-SWIMLANE-004 SPEC-SWIMLANE-005 SPEC-SWIMLANE-007
+  test('ST-VSCODE-41 ノードを別のレーンへ移してレーンを並べ替え、コメントと改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram();
+    const button = (name: string) => vscode.diagram.getByRole('button', { name, exact: true });
+    const lane = vscode.diagram.getByRole('combobox', { name: 'Lane', exact: true });
+    await rename(vscode, 'C', '発送');
+    await node(vscode, 'B').click();
+    await lane.selectOption({ label: '倉庫' });
+    await expect(lane).toHaveValue('store');
+    await vscode.diagram.locator('.react-flow__node[data-id$="store"] .caption').click();
+    await button('Move lane earlier').click();
+    await expect(button('Move lane earlier')).toBeDisabled();
+    await expectSaved(
+      vscode,
+      [
+        'swimlane LR',
+        '  subgraph store[倉庫]',
+        '    C[発送]',
+        '    B',
+        '  end',
+        '  A[受注] --> B[確認]',
+        '  %% 倉庫のメモ',
+        '  subgraph sales[営業]',
+        '    A',
+        '  end',
+        '  B -->|あり| C',
+        '',
+      ].join('\r\n'),
     );
   });
 });

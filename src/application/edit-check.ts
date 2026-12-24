@@ -12,10 +12,11 @@ import { isExpectedNotes } from './note-check.ts';
 import { isCleanRemoval } from './removal-check.ts';
 import { isExpectedSequenceEdit } from './sequence-edit-check.ts';
 import { isExpectedStateEdit } from './state-edit-check.ts';
+import { isExpectedSwimlaneEdit } from './swimlane-edit-check.ts';
 import { isExpectedTimelineEdit } from './timeline-edit-check.ts';
 import { isExpectedUsecaseEdit } from './usecase-edit-check.ts';
 
-/** サブグラフか入れ子の状態についての操作か。 */
+/** サブグラフかレーン、入れ子の状態についての操作か。 */
 export function isGroupEdit(
   { sequence, classes, er, mindmap, gantt, block, journey, timeline, c4, usecase }: FlowGraph,
   op: GraphOperation,
@@ -34,6 +35,7 @@ export function isGroupEdit(
   )
     return false;
   if (op.kind === 'addNode') return op.parent !== undefined;
+  if (op.kind === 'placeInLane' || op.kind === 'moveLane') return true;
   return op.kind === 'wrapNodes' || op.kind === 'removeFrame' || op.kind === 'relabelFrame';
 }
 
@@ -45,6 +47,8 @@ export function isExpectedEdit(before: FlowGraph, after: FlowGraph, op: GraphOpe
   if (before.journey) return isExpectedJourneyEdit(before.journey, after.journey, op);
   if (before.block) return isExpectedBlockEdit(before, after, op);
   if (before.sequence) return isExpectedSequenceEdit(before, after, op);
+  if (op.kind === 'placeInLane' || op.kind === 'moveLane')
+    return isExpectedSwimlaneEdit(before, after, op);
   if (isGroupEdit(before, op))
     return isExpectedGroupEdit(before, after, op) && isExpectedNotes(before, after, op, false);
   if (before.classes)

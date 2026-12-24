@@ -32,6 +32,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [GROUP Frames of flowcharts and state diagrams](#group) | 2 | 5 | Implemented |
 | [JOURNEY User journeys](#journey) | 1 | 8 | Implemented |
 | [NOTE Notes](#note) | 2 | 6 | Implemented |
+| [SWIMLANE Swimlane diagrams](#swimlane) | 1 | 8 | Implemented |
 | [TIMELINE Timelines](#timeline) | 1 | 8 | Implemented |
 | [USECASE Use case diagrams](#usecase) | 1 | 8 | Implemented |
 | [ARCH Structure and development](#arch) | 4 | 7 | Implemented |
@@ -641,6 +642,27 @@ Shows and edits the notes of state, sequence and class diagrams. Common to the b
 | **Requirement** | **REQ-NOTE-02** | **Operating notes never breaks the code** | ✅ Implemented |
 | Reason |  | A symbol in a note can be read as the end of the statement, so one character can change the diagram |  |
 | Specification | SPEC-NOTE-005 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
+
+<a id="swimlane"></a>
+
+## SWIMLANE — Swimlane diagrams
+
+Edit swimlane diagrams (swimlane) in the browser and in VS Code.
+
+### REQ-SWIMLANE-01 Users can edit a swimlane diagram in the code and on the canvas
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-SWIMLANE-01** | **Users can edit a swimlane diagram in the code and on the canvas** | ✅ Implemented |
+| Reason |  | Users need to work out who does which step while arranging the flow of work |  |
+| Specification | SPEC-SWIMLANE-001 | The outermost subgraphs of swimlane and swimlane-beta are drawn as lanes in the order they are written, empty ones included. Subgraphs inside them are ordinary frames, and nodes outside every lane share a lane with no title |  |
+| Specification | SPEC-SWIMLANE-002 | Lanes are rows for LR and RL and columns for TB, TD and BT. The text of an arrow between lanes can be edited in every direction |  |
+| Specification | SPEC-SWIMLANE-003 | Users can add and rename lanes and add nodes inside them. Removing a lane keeps its nodes and arrows |  |
+| Specification | SPEC-SWIMLANE-004 | Users can move a lane one place earlier or later. It is refused with a reason when that would change which lane a node belongs to or which arrow a linkStyle number means |  |
+| Specification | SPEC-SWIMLANE-005 | Users can move nodes to another lane, or out of every lane, by dragging or with a select box. Arrows, labels and the lanes of all other nodes stay the same |  |
+| Specification | SPEC-SWIMLANE-006 | A node written in two lanes belongs to the first one, as in Mermaid, and the editor says so. It also reports positions and directions inside a subgraph, which are not used |  |
+| Specification | SPEC-SWIMLANE-007 | Edits preserve all other code, comments and line endings. An edit whose result cannot be confirmed is refused with a reason |  |
+| Specification | SPEC-SWIMLANE-008 | Users can export SVG and PNG images and preview the source in Mermaid with its lanes |  |
 
 <a id="timeline"></a>
 

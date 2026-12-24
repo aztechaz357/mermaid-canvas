@@ -194,13 +194,23 @@ function labelBox(center: Point, { width, height }: Size): Box {
   return { x: center.x - width / 2, y: center.y - height / 2, width, height };
 }
 
-function writeFrame({ kind, title }: Frame, index: number, frame: FrameBox): string {
+function writeFrame(
+  { kind, title }: Pick<Frame, 'kind' | 'title'>,
+  index: number,
+  frame: FrameBox,
+): string {
   const rects = frameRects(kind, index, frame).map((r) => {
     const place = `x="${r.x}" y="${r.y}" width="${r.width}" height="${r.height}" rx="${r.radius}"`;
     const dash = r.dash ? ' stroke-dasharray="4 4"' : '';
     return `<rect ${place} fill="${r.fill}" stroke="${r.stroke}" stroke-width="${r.strokeWidth}"${dash}/>`;
   });
-  return rects.join('') + (frame.title ? writeText(title, centerOf(frame.title), NODE_FONT) : '');
+  if (!frame.title) return rects.join('');
+  const center = centerOf(frame.title);
+  const written = writeText(title, center, NODE_FONT);
+  return (
+    rects.join('') +
+    (frame.turned ? `<g transform="rotate(-90 ${center.x} ${center.y})">${written}</g>` : written)
+  );
 }
 
 /** シーケンス図の枠。`rect` は、ほかの枠と違って色の付いた四角だけ。 */
@@ -359,6 +369,10 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     );
   }
   parts.push(...frames.map(writeSequenceFrame));
+  if (layout.looseLane) {
+    covered.push(layout.looseLane);
+    parts.push(writeFrame({ kind: 'lane', title: '' }, graph.frames.length, layout.looseLane));
+  }
   graph.frames.forEach((frame, i) => {
     const box = layout.frames.get(frame.id);
     if (!box) return;

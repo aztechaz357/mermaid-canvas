@@ -293,6 +293,19 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-NOTE-006** | Notes also appear in exported images | [REQ-NOTE-01](requirements-spec.md#note) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-NOTE-005** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-NOTE-02](requirements-spec.md#note) | Functional | IT 2, ST 1 | ✅ Implemented |
 
+## SWIMLANE — Swimlane diagrams
+
+| Specification | Content | Requirement | Kind | Verified by | Status |
+|---|---|---|---|---|---|
+| **SPEC-SWIMLANE-001** | The outermost subgraphs of swimlane and swimlane-beta are drawn as lanes in the order they are written, empty ones included. Subgraphs inside them are ordinary frames, and nodes outside every lane share a lane with no title | [REQ-SWIMLANE-01](requirements-spec.md#swimlane) | Functional | IT 2, ST 1 | ✅ Implemented |
+| **SPEC-SWIMLANE-002** | Lanes are rows for LR and RL and columns for TB, TD and BT. The text of an arrow between lanes can be edited in every direction | [REQ-SWIMLANE-01](requirements-spec.md#swimlane) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-SWIMLANE-003** | Users can add and rename lanes and add nodes inside them. Removing a lane keeps its nodes and arrows | [REQ-SWIMLANE-01](requirements-spec.md#swimlane) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-SWIMLANE-004** | Users can move a lane one place earlier or later. It is refused with a reason when that would change which lane a node belongs to or which arrow a linkStyle number means | [REQ-SWIMLANE-01](requirements-spec.md#swimlane) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-SWIMLANE-005** | Users can move nodes to another lane, or out of every lane, by dragging or with a select box. Arrows, labels and the lanes of all other nodes stay the same | [REQ-SWIMLANE-01](requirements-spec.md#swimlane) | Functional | IT 2, ST 2 | ✅ Implemented |
+| **SPEC-SWIMLANE-006** | A node written in two lanes belongs to the first one, as in Mermaid, and the editor says so. It also reports positions and directions inside a subgraph, which are not used | [REQ-SWIMLANE-01](requirements-spec.md#swimlane) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-SWIMLANE-007** | Edits preserve all other code, comments and line endings. An edit whose result cannot be confirmed is refused with a reason | [REQ-SWIMLANE-01](requirements-spec.md#swimlane) | Functional | IT 3, ST 1 | ✅ Implemented |
+| **SPEC-SWIMLANE-008** | Users can export SVG and PNG images and preview the source in Mermaid with its lanes | [REQ-SWIMLANE-01](requirements-spec.md#swimlane) | Functional | IT 1, ST 1 | ✅ Implemented |
+
 ## TIMELINE — Timelines
 
 | Specification | Content | Requirement | Kind | Verified by | Status |

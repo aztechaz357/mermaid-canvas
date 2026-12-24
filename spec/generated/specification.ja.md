@@ -293,6 +293,19 @@
 | **SPEC-NOTE-006** | 書き出す画像にも、メモを出す | [REQ-NOTE-01](requirements-spec.ja.md#note) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-NOTE-005** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-NOTE-02](requirements-spec.ja.md#note) | 機能 | IT 2、ST 1 | ✅ 実装済 |
 
+## SWIMLANE — スイムレーン図
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-SWIMLANE-001** | swimlane と swimlane-beta のいちばん外側の subgraph を、空のものも含めて、書いた順に帯状のレーンで並べる。中の subgraph は普通の枠にし、レーンの外のノードは題のないレーンにまとめる | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | 機能 | IT 2、ST 1 | ✅ 実装済 |
+| **SPEC-SWIMLANE-002** | LR・RL ではレーンを横に、TB・TD・BT では縦に伸ばす。どの向きでも、レーンをまたぐ矢印とその文字を編集できる | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-SWIMLANE-003** | レーンを足し、題を変え、中にノードを足せる。レーンを外しても、中のノードと矢印は残す | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-SWIMLANE-004** | レーンを 1 つ前か後ろへ動かせる。ノードの入るレーンや linkStyle の番号が指す矢印が変わるときは、理由を示して断る | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-SWIMLANE-005** | ノードをドラッグか選択欄で別のレーンへ移し、レーンの外にも出せる。矢印・文字・ほかのノードのレーンは変えない | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | 機能 | IT 2、ST 2 | ✅ 実装済 |
+| **SPEC-SWIMLANE-006** | 2 つのレーンに書かれたノードは、Mermaid と同じく先のレーンに入れ、そのことを知らせる。位置の指定と subgraph の中の direction は使われないことも知らせる | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-SWIMLANE-007** | ほかの本文・コメント・改行を保つ。結果を確かめられない書き換えは、理由を示して断る | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | 機能 | IT 3、ST 1 | ✅ 実装済 |
+| **SPEC-SWIMLANE-008** | SVG・PNG に書き出し、元の本文を Mermaid のレーンで確認できる | [REQ-SWIMLANE-01](requirements-spec.ja.md#swimlane) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+
 ## TIMELINE — タイムライン
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |

@@ -55,5 +55,7 @@ export function frameRects(kind: Frame['kind'], index: number, frame: FrameBox):
     ];
   }
   const { fill, stroke } = PALETTE[index % PALETTE.length] ?? { fill: '#fff', stroke: '#000' };
-  return [{ ...box, fill, stroke, strokeWidth: 1, radius: 0, dash: false }];
+  const look = { fill, stroke, strokeWidth: 1, radius: 0, dash: false };
+  // @trace SPEC-SWIMLANE-001
+  return [{ ...box, ...look }, ...(frame.band ? [{ ...frame.band, ...look }] : [])];
 }

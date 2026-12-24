@@ -530,6 +530,14 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - `usecase-edit-check.ts` compares the reparsed elements, memberships, lines, boundaries and hidden settings (`traits` and `settings`) with the expected result. The place of a declaration changes the order of elements, so elements are compared by ID. The order of lines must not change.
 - The kind of line and the boundary have many choices, so they are select boxes rather than buttons (`UsecaseTools.tsx`).
 
+### 6.34 Swimlane diagrams
+
+- `mermaid-parser.ts` parses them exactly like flowcharts, and only the presence of `FlowGraph.swimlane` tells them apart. The outermost frames get the kind `lane`. Adding, connecting, renaming and deleting reuse the flowchart operations.
+- `@mermaid-js/core/layout/swimlane` does the layout. The lane it makes for nodes outside every lane is not in the code, so it is returned as `looseLane` rather than in `frames`.
+- A node belongs to a frame when a statement inside the frame mentions it. `swimlane-edit.ts` moves a statement that holds only the moved node, and lifts a statement with an arrow to just after its lane and rewrites the membership as a line with the ID. The membership of the nodes left behind is kept in the same way.
+- Moving statements can change the order of the arrows (the numbers in `linkStyle`), which lane comes first for a node written twice, and `click` and similar statements, which only work on nodes written before them. `swimlane-edit-check.ts` compares these too after parsing the result.
+- Mermaid draws lanes only when it is given the part `flowchartLanes`. The public `createMermaid` does not take it, so the renderer uses `createBase` from `@mermaid-js/mermaid-base/internal`, as `mermaid` itself does. It is not a public entry, so check IT-SWIMRENDER when updating Mermaid.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

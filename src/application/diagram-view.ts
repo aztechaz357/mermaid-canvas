@@ -47,7 +47,7 @@ export function unsupportedNotes(graph: FlowGraph): Text[] {
   if (graph.c4) return [...graph.c4.hidden];
   if (graph.timeline) return [...graph.timeline.hidden];
   if (graph.journey) return [...graph.journey.hidden];
-  const notes: Text[] = [];
+  const notes: Text[] = [...(graph.swimlane?.hidden ?? [])];
   if (graph.sequence) {
     notes.push(...graph.sequence.hidden.map((feature) => HIDDEN[feature]));
     if (graph.nodes.some((n) => n.shape === 'other')) {

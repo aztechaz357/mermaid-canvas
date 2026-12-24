@@ -821,3 +821,36 @@ CRLF とコメントを保つ: Keeps CRLF and comments
 図に出ない指定を知らせ、使われている要素は理由を示して残す: Reports settings that are not shown and keeps an element in use with a reason
 SVG と PNG に書き出し、Mermaid で確認する: Exports SVG and PNG and previews in Mermaid
 ユースケースを改名して境界に入れ、線の種類を変え、コメントと改行を保って保存する: Renames a use case, moves it into a boundary, changes a line and saves with comments and line endings kept
+スイムレーン図を読む: Read a swimlane diagram
+"… のいちばん外側の枠だけをレーンにする": Turns only the outermost frames of … into lanes
+フローチャートの枠は、レーンにしない: Does not turn flowchart frames into lanes
+2 つのレーンに書かれたノードは先のレーンに入れ、図に使われない指定と一緒に知らせる: Puts a node written in two lanes in the first one, and reports it with the settings that are not used
+スイムレーン図の配置: Swimlane layout
+"… では、レーンを書いた順にすき間なく並べ、中身を入れる": Stands the lanes in source order without gaps around their contents for …
+レーンの外にノードがなければ、題のないレーンを作らない: Makes no untitled lane when every node is in a lane
+レーンが 1 つもなくても、ノードを配置する: Places nodes even without any lane
+レーンを足し、改名し、外し、並べ替える: Add, rename, remove and reorder lanes
+空のレーンを、いちばん後ろに足す: Adds an empty lane at the end
+レーンの外のノードを囲むと、新しいレーンになる: Wrapping nodes outside every lane makes a new lane
+題を変え、中にノードを足す: Changes the title and adds a node inside
+レーンを外しても、中のノードと矢印は残る: Keeps the nodes and arrows when a lane is removed
+となりのレーンと入れ替え、間のコメントは動かさない: Swaps with the next lane and leaves the comment between them in place
+題に空白があって ID のないレーンも、入れ替えられる: Swaps lanes that have spaces in the title and no ID
+端のレーン・中の枠・2 か所に書いたノード・linkStyle があるときは、理由を示して断る: Refuses with a reason for the last lane, inner frames, nodes written twice and linkStyle
+ノードを別のレーンへ移す: Move nodes to another lane
+単独の行は、書いたまま移す: Moves a line of its own as written
+矢印の文に書かれていれば、文をレーンの外に出し、ほかのノードの所属を残す: Lifts a statement with an arrow out of the lane and keeps the lanes of the other nodes
+両端を一緒に移し、入れ子の枠からも出す: Moves both ends together, out of inner frames too
+レーンの外のノードを中へ、中のノードを外へ移す: Moves nodes into and out of the lanes
+同じレーンへ移すときは、何も変えない: Changes nothing when the node is already in the lane
+2 つのレーンに書かれていれば、移す先だけに残す: Leaves a node written in two lanes only in the new one
+スイムレーン図に、できる操作をすべてかける: Try every operation on swimlane diagrams
+スイムレーン図を描く: Draw a swimlane diagram
+本物の Mermaid で、レーンを帯として描く: Draws the lanes as bands with Mermaid itself
+画像には、題のないレーンと、横に倒した題も描く: Draws the untitled lane and turned titles in the image
+レーンを書いた順に帯で並べ、向きを変えると縦横が入れ替わる: Shows lanes in source order and turns them with the direction
+レーンを足して名前を付け、中にノードを足し、並べ替えて元に戻す: Adds and names a lane, adds a node inside, reorders and undoes
+選択欄とドラッグで、ノードを別のレーンへ移す: Moves nodes to another lane with the select box and by dragging
+2 つのレーンに書いたノードを知らせ、レーンを外しても中身を残す: Reports a node written in two lanes and keeps the contents when a lane is removed
+ノードを別のレーンへ移してレーンを並べ替え、コメントと改行を保って保存する: Moves a node to another lane, reorders the lanes and saves with comments and line endings kept
+安全に書き換えられないときは、理由を示して断る: Refuses with a reason when the code cannot be changed safely

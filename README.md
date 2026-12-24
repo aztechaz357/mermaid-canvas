@@ -30,6 +30,7 @@ An editor for Mermaid diagrams that lets you work in the code and in the diagram
 | C4 container diagram (`C4Container`) | ✅ Supported ([details](#c4-container-syntax)) |
 | Timeline (`timeline`) | ✅ Supported ([details](#timeline-syntax)) |
 | Use case diagram (`usecase`) | ✅ Supported ([details](#use-case-syntax)) |
+| Swimlane diagram (`swimlane`, `swimlane-beta`) | ✅ Supported ([details](#swimlane-syntax)) |
 | Pie, Git graph, other C4 diagrams, Sankey and all other diagrams | ❌ Not supported |
 
 Opening an unsupported diagram shows an error and leaves the file unchanged.
@@ -201,6 +202,38 @@ usecase
 | `@{ type: … }`, `@{ business: true }`, `<<name>>`, `note for`, `json`, colors | ❌ The editor tells you what is not shown | ❌ Stays in the code |
 
 Elements that a note, a style, a JSON node or another statement refers to cannot be deleted until you change that line in the code. The message names the line. Positions are always automatic.
+
+### Swimlane syntax
+
+The syntax is the same as for flowcharts, and each outermost `subgraph` becomes a lane. `swimlane` needs Mermaid 13. Places that use an older version, which may include GitHub, cannot draw it.
+
+```text
+swimlane LR
+  subgraph sales["Sales"]
+    order["Take order"] --> stock{"In stock?"}
+  end
+  subgraph store["Warehouse"]
+    ship["Ship"]
+  end
+  subgraph account["Accounting"]
+    bill["Send invoice"]
+  end
+  customer["Customer"] --> order
+  stock -->|Yes| ship
+  ship --> bill
+```
+
+| Syntax | Shown in the diagram | Editing from the diagram |
+|---|---|---|
+| Outermost `subgraph s["title"]` … `end` | ✅ A lane: a row for `LR` and `RL`, a column for `TB`, `TD` and `BT`. Empty lanes are shown too | ✅ Add with **+ Lane**. Select the title and use **Move lane earlier** and **Move lane later**, or double-click it to rename. **Remove frame only** keeps the contents |
+| `subgraph` inside a lane | ✅ An ordinary frame | ✅ Same as in flowcharts |
+| Node in a lane | ✅ | ✅ Drag it to another lane, or select it and choose the lane under **Lane**. Its arrows stay |
+| Node outside every lane | ✅ In a lane with no title | ✅ Move it in and out in the same way |
+| Node written in two lanes | ✅ In the first lane, with a message | ✅ After a move it is written only in the new lane |
+| Arrows and their text | ✅ Same as in flowcharts | ✅ Same as in flowcharts |
+| `@{ x: …, y: … }`, `direction` inside a `subgraph` | ❌ A message says that it is not used | ❌ Kept in the code |
+
+When you move a node that is written in a line with an arrow, that line is moved to just after the lane and only the membership is rewritten. The move is refused with a reason when it would change the order of the arrows and shift the numbers in `linkStyle`. A `flowchart` with `layout: swimlane` is shown with ordinary frames.
 
 ### User journey syntax
 

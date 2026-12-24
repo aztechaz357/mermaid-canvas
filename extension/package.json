@@ -2,7 +2,7 @@
   "name": "mermaid-canvas",
   "displayName": "Mermaid Canvas",
   "description": "%description%",
-  "version": "0.23.1",
+  "version": "0.24.0",
   "publisher": "aztechaz357",
   "license": "MIT",
   "preview": true,
@@ -41,6 +41,7 @@
     "timeline",
     "C4Container",
     "use case diagram",
+    "swimlane",
     "visual editor",
     "DFD"
   ],

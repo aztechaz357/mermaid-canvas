@@ -50,8 +50,7 @@ jobs:
           key: vscode-${{ runner.os }}-${{ hashFiles('tests/vscode/get-vscode.ts') }}
       - run: npm ci
       - run: pipx install rust-just==1.59.0
-      # VS Code には画面が必要なので、仮の画面を用意する
-      - run: xvfb-run -a just e2e-vscode
+      - run: just e2e-vscode
       - run: just package
       - uses: actions/upload-artifact@v4
         with:

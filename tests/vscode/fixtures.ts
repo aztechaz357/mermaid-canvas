@@ -82,7 +82,7 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
   display: [
     // biome-ignore lint/correctness/noEmptyPattern: Playwright は、使う値の一覧を分割代入で受け取る
     async ({}, use) => {
-      if (process.platform !== 'linux' || !process.env.CI || process.env.ZZ_SHARED) {
+      if (process.platform !== 'linux' || !process.env.CI) {
         await use(process.env.DISPLAY);
         return;
       }

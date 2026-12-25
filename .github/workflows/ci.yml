@@ -50,13 +50,6 @@ jobs:
           key: vscode-${{ runner.os }}-${{ hashFiles('tests/vscode/get-vscode.ts') }}
       - run: npm ci
       - run: pipx install rust-just==1.59.0
-      - run: npm run build:extension
-      - name: zz shared
-        run: ZZ_SHARED=1 xvfb-run -a npx playwright test -c playwright.vscode.config.ts zz.spec
-        continue-on-error: true
-      - name: zz own
-        run: npx playwright test -c playwright.vscode.config.ts zz.spec
-      - run: rm tests/vscode/zz.spec.ts
       - run: just e2e-vscode
       - run: just package
       - uses: actions/upload-artifact@v4

@@ -664,7 +664,7 @@ main.embedded > section {
   stroke-width: 3;
 }
 
-.journey-score {
+.button-set {
   display: flex;
   align-items: center;
   gap: 2px;

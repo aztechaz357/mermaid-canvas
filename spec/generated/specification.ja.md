@@ -126,7 +126,7 @@
 | **SPEC-VSC-002** | 別のファイルやタブを選んだときも、コードは左、図は右の列に出す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-003** | 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-004** | コードを変えると、図に反映する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 11 | ✅ 実装済 |
+| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 12 | ✅ 実装済 |
 | **SPEC-VSC-006** | 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-007** | 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-008** | 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | UT 1 | ✅ 実装済 |
@@ -244,13 +244,14 @@
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
 | **SPEC-GANTT-001** | 日付の目盛り・区分・タスクの棒・区切りの点を、本物の Mermaid と同じ日付で表示する | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | IT 2、ST 1 | ✅ 実装済 |
-| **SPEC-GANTT-002** | done・active・crit を付けたタスクを見分けられる | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-GANTT-002** | done・active・crit を付けたタスクを見分けられる | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-GANTT-010** | タスクを選ぶと done・active・crit が付いているかが分かり、状態ごとに付け外しできる。ほかの印・ID・日付・長さ・依存関係を保ち、同じ印を重ねて書かない | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | **SPEC-GANTT-003** | タスクを足し、名前を変え、消し、上下に動かせる。ほかのタスクや click が指しているタスクは消せない | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | **SPEC-GANTT-004** | 棒を引くと始まりが、右の端を引くと長さが変わる。after で決めた始まりと、until で決めた終わりは引けない | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | **SPEC-GANTT-005** | after で始まりを決めたタスクは、前のタスクに合わせて動く | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-GANTT-009** | 欄の幅に合わせて並べ、狭い欄でも文字の大きさを保つ。目盛りの文字は重ならず、書き出す画像は欄の幅によらない | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-GANTT-008** | 画像に書き出せ、本物の Mermaid で描いて確かめられる | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 2 | ✅ 実装済 |
-| **SPEC-GANTT-006** | 書いてある日付の書式と長さの単位を保つ。書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-GANTT-02](requirements-spec.ja.md#gantt) | 機能 | IT 2、ST 1 | ✅ 実装済 |
+| **SPEC-GANTT-008** | 画像に書き出せ、本物の Mermaid で描いて確かめられる | [REQ-GANTT-01](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-GANTT-006** | 書いてある日付の書式と長さの単位を保つ。書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-GANTT-02](requirements-spec.ja.md#gantt) | 機能 | IT 3、ST 1 | ✅ 実装済 |
 | **SPEC-GANTT-007** | リンクや詰めた表示など、まだ表示できないものがあれば知らせる | [REQ-GANTT-02](requirements-spec.ja.md#gantt) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 
 ## LANG — 表示する言語

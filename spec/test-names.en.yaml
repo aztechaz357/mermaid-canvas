@@ -1020,3 +1020,16 @@ C4 の境界に、できる操作をすべてかける: Trying every operation o
 要素を境界で囲み、名前と種類を変え、境界だけを外して元に戻す: Wraps elements in a boundary, changes its name and kind, removes only the boundary and undoes
 入れ子の境界を作り、指されている境界と別々の境界では断る: Makes a nested boundary, and refuses for a boundary in use and for elements of different boundaries
 C4 の境界の中を囲み、外側の名前と種類を変え、コメントと改行を保って保存する: Wraps inside a C4 boundary, changes the name and kind of the outer one, and saves with comments and line endings kept
+done と active を両方付けたタスクは、Mermaid と同じく active の色にする: Shows a task that is both done and active in the color of active, as in Mermaid
+タスクの状態を変える: Changing the state of a task
+印のないタスクに、ID や日付の前へ状態を書き足す: Adds a state before the ID or date of a task without tags
+ほかの状態と区切りの点の印を残し、選んだ状態だけを足す: Adds only the chosen state and keeps the other states and the milestone tag
+選んだ状態だけを消し、ほかの状態・after・長さを残す: Removes only the chosen state and keeps the other states, after and the length
+付いている状態は重ねて足さず、付いていない状態は消しても変わらない: Does not add a state twice, and removing a state that is not there changes nothing
+重ねて書いてある状態は、まとめて消す: Removes a state that is written more than once in one go
+1 行に 2 つ書いたタスクでも、選んだ方だけを変える: Changes only the chosen task even when two share a line
+ほかの状態まで変わった書き換えは、見つけて断る: Detects and refuses a rewrite that also changes another state
+ガントチャートでない図では、理由を出す: Shows a reason in a diagram that is not a Gantt chart
+選んだタスクの状態を見て、付け外しし、読み直しても色が残る: Shows the states of the selected task, adds and removes them, and keeps the color after a reload
+状態の変更を、元に戻してやり直す: Undoes and redoes a change of state
+タスクの状態を付け外しし、ID・日付・コメント・改行を保って保存する: Adds and removes task states and saves with the ID, dates, comments and line endings kept

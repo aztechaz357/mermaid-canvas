@@ -16,12 +16,16 @@ export type BarLook = {
 };
 
 // @trace SPEC-GANTT-002
-/** 印に合わせた色。`crit` は枠で表し、`done`・`active` と一緒に付いても見分けられる */
+/**
+ * 印に合わせた色。`crit` は枠で表し、`done`・`active` と一緒に付いても見分けられる。
+ * `done` と `active` の両方があれば、Mermaid と同じく `active` の色にする
+ */
 export function barLook(tags: readonly string[]): BarLook {
   const isCrit = tags.includes('crit');
   const plain = isCrit ? '#ffe1de' : NODE_FILL;
-  const isDone = tags.includes('done');
-  const fill = isDone ? '#d3d5db' : tags.includes('active') ? '#aeb8f8' : plain;
+  const isActive = tags.includes('active');
+  const isDone = !isActive && tags.includes('done');
+  const fill = isActive ? '#aeb8f8' : isDone ? '#d3d5db' : plain;
   const stroke = isCrit ? CRIT : isDone ? '#80838d' : NODE_STROKE;
   return { fill, stroke, strokeWidth: isCrit ? 3 : 2 };
 }

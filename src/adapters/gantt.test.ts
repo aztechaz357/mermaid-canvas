@@ -6,6 +6,7 @@ import { unsupportedNotes } from '../application/diagram-view.ts';
 import { isExpectedGanttEdit } from '../application/gantt-edit-check.ts';
 import { layoutGantt, moveTime, timeOf, xAt } from '../application/gantt-layout.ts';
 import { barLook } from '../application/gantt-shape.ts';
+import { TASK_STATES, type TaskState } from '../domain/gantt-edit.ts';
 import type { FlowGraph, GanttDetails } from '../domain/graph.ts';
 import { type GraphOperation, planEdit } from '../domain/plan-edit.ts';
 import { applyEdits } from '../domain/text-edit.ts';
@@ -49,6 +50,8 @@ const add = (after: string | null, label: string) =>
 const move = (nodeId: string, by: -1 | 1) => ({ kind: 'moveTask', nodeId, by }) as const;
 const shift = (nodeId: string, start: number) => ({ kind: 'shiftTask', nodeId, start }) as const;
 const resize = (nodeId: string, end: number) => ({ kind: 'resizeTask', nodeId, end }) as const;
+const mark = (nodeId: string, state: TaskState, on: boolean) =>
+  ({ kind: 'setTaskState', nodeId, state, on }) as const;
 const remove = (...nodeIds: string[]) => ({ kind: 'remove', nodeIds, edgeIds: [] }) as const;
 
 const A = '調べる :done, a1, 2024-01-01, 3d';
@@ -97,6 +100,11 @@ describe('IT-GAREAD ガントチャートを読む', () => {
   it('done・active・crit の見た目は、どれも違う', () => {
     const looks = [[], ['done'], ['active'], ['crit'], ['done', 'crit'], ['active', 'crit']];
     expect(new Set(looks.map((tags) => JSON.stringify(barLook(tags)))).size).toBe(looks.length);
+  });
+
+  it('done と active を両方付けたタスクは、Mermaid と同じく active の色にする', () => {
+    expect(barLook(['done', 'active'])).toEqual(barLook(['active']));
+    expect(barLook(['done', 'active', 'crit'])).toEqual(barLook(['active', 'crit']));
   });
 });
 
@@ -336,13 +344,65 @@ describe('IT-GADATE タスクの始まりと長さを変える', () => {
   });
 });
 
+// @verifies SPEC-GANTT-010 SPEC-GANTT-006
+describe('IT-GASTATE タスクの状態を変える', () => {
+  it('印のないタスクに、ID や日付の前へ状態を書き足す', () => {
+    expect(run(SOURCE, mark('t:task2', 'done', true))).toBe(
+      SOURCE.replace(': 2024-01-10', ': done, 2024-01-10'),
+    );
+    const source = chart('A :a1, 2024-01-01, 3d', 'B :2d');
+    expect(run(source, mark('t:a1', 'active', true))).toBe(source.replace(':a1', ':active, a1'));
+    expect(run(source, mark('t:task1', 'crit', true))).toBe(source.replace(':2d', ':crit, 2d'));
+  });
+
+  it('ほかの状態と区切りの点の印を残し、選んだ状態だけを足す', () => {
+    expect(run(SOURCE, mark('t:a1', 'crit', true))).toBe(SOURCE.replace('a1, 2', 'crit, a1, 2'));
+    const source = chart('出す :crit , milestone,2024-01-02, 0d');
+    expect(run(source, mark('t:task1', 'done', true))).toBe(source.replace(',2024', ',done, 2024'));
+  });
+
+  it('選んだ状態だけを消し、ほかの状態・after・長さを残す', () => {
+    expect(run(SOURCE, mark('t:a1', 'done', false))).toBe(SOURCE.replace(':done, a1', ':a1'));
+    expect(run(SOURCE, mark('t:task1', 'active', false))).toBe(SOURCE.replace(':active, ', ':'));
+    expect(run(SOURCE, mark('t:task1', 'crit', false))).toBe(SOURCE.replace('crit, ', ''));
+  });
+
+  it('付いている状態は重ねて足さず、付いていない状態は消しても変わらない', () => {
+    expect(run(SOURCE, mark('t:a1', 'done', true))).toBe(SOURCE);
+    expect(run(SOURCE, mark('t:a1', 'crit', false))).toBe(SOURCE);
+  });
+
+  it('重ねて書いてある状態は、まとめて消す', () => {
+    const source = chart('A :done, crit,done , a1, 2024-01-01, 3d');
+    expect(run(source, mark('t:a1', 'done', false))).toBe(
+      source.replace(':done, crit,done , a1', ':crit,a1'),
+    );
+  });
+
+  it('1 行に 2 つ書いたタスクでも、選んだ方だけを変える', () => {
+    const source = chart('A :done, 2024-01-01, 1d; B :done, 2d');
+    expect(run(source, mark('t:task2', 'done', false))).toBe(source.replace('B :done, ', 'B :'));
+  });
+
+  it('ほかの状態まで変わった書き換えは、見つけて断る', () => {
+    const op = mark('t:task1', 'crit', false);
+    const both = graphOf(SOURCE.replace('active, crit, ', ''));
+    expect(isExpectedGanttEdit(graphOf(SOURCE), both, op)).toBe(false);
+  });
+
+  it('ガントチャートでない図では、理由を出す', () => {
+    const { graph } = mermaidParser.parse('flowchart TD\n  A\n');
+    expect(planEdit('flowchart TD\n  A\n', graph, mark('A', 'done', true))).toEqual(refused);
+  });
+});
+
 // @verifies SPEC-GANTT-006
 describe('IT-GAPROP どんなガントチャートでも、操作したところだけが変わる', () => {
   const date = fc.integer({ min: 1, max: 28 }).map((d) => `2024-02-${String(d).padStart(2, '0')}`);
   const length = fc.integer({ min: 1, max: 9 }).chain((n) => fc.constantFrom(`${n}d`, `${n}w`));
   const task = fc
     .record({
-      tags: fc.subarray(['done', 'crit', 'milestone']),
+      tags: fc.subarray(['done', 'active', 'crit', 'milestone']),
       id: fc.boolean(),
       start: fc.oneof(date, fc.constant('after t0'), fc.constant('after task1')),
       end: length,
@@ -379,7 +439,7 @@ describe('IT-GAPROP どんなガントチャートでも、操作したところ
       fc.property(
         source,
         fc.nat(),
-        fc.nat(5),
+        fc.nat(6),
         fc.integer({ min: -9, max: 9 }),
         (text, n, kind, by) => {
           const outcome = mermaidParser.parse(text);
@@ -396,6 +456,7 @@ describe('IT-GAPROP どんなガントチャートでも、操作したところ
             shift(self.id, later(self.start)),
             resize(self.id, later(self.end)),
             remove(self.id),
+            mark(self.id, TASK_STATES[n % 3] ?? 'done', by < 0),
           ][kind] as GraphOperation;
           const plan = planEdit(text, graph, op);
           if (!plan.ok) return;

@@ -5,6 +5,10 @@ import type { EditPlan, GraphOperation } from './plan-edit.ts';
 import { type Text, text } from './text.ts';
 import { eolOf, indentAt, type TextEdit, wholeLine } from './text-edit.ts';
 
+/** 図から付け外しできる、タスクの状態。書くときの言葉と同じ */
+export const TASK_STATES = ['done', 'active', 'crit'] as const;
+export type TaskState = (typeof TASK_STATES)[number];
+
 const refuse = (reason: Text): EditPlan => ({ ok: false, reason });
 const accept = (...edits: TextEdit[]): EditPlan => ({ ok: true, edits });
 
@@ -114,6 +118,26 @@ function resize(details: GanttDetails, task: GanttTask, end: number): EditPlan {
   return accept({ range: fields.at(-1) as Range, insert: written });
 }
 
+/** 選んだ状態だけを付けるか外す。ほかの印と欄の書き方は、そのまま残す。 */
+function setState(
+  { tags, marks, fields }: GanttTask,
+  { state, on }: Extract<GraphOperation, { kind: 'setTaskState' }>,
+): EditPlan {
+  if (tags.includes(state) === on) return accept();
+  const [first] = fields ?? [];
+  if (!first)
+    return refuse(
+      text(
+        'Change the state of this task in the code',
+        'このタスクの状態は、コードで変えてください',
+      ),
+    );
+  if (on) return accept({ range: { start: first.start, end: first.start }, insert: `${state}, ` });
+  return accept(
+    ...marks.filter((m) => m.tag === state).map(({ range }) => ({ range, insert: '' })),
+  );
+}
+
 function addTask(
   source: string,
   graph: FlowGraph,
@@ -213,7 +237,7 @@ function rename(graph: FlowGraph, id: string, written: string): EditPlan {
   return accept({ range: node.labelPlace.range, insert: encodeRelationLabel(label) });
 }
 
-// @trace SPEC-GANTT-003 SPEC-GANTT-004 SPEC-GANTT-006
+// @trace SPEC-GANTT-003 SPEC-GANTT-004 SPEC-GANTT-006 SPEC-GANTT-010
 /** ガントチャートでの操作を、本文の書き換えに変える。 */
 export function planGanttEdit(
   source: string,
@@ -230,10 +254,12 @@ export function planGanttEdit(
       return moveTask(source, details, op.nodeId, op.by);
     case 'remove':
       return remove(source, details, op);
+    case 'setTaskState':
     case 'shiftTask':
     case 'resizeTask': {
       const task = details.tasks.find((t) => t.id === op.nodeId);
       if (!task) return refuse(MISSING);
+      if (op.kind === 'setTaskState') return setState(task, op);
       return op.kind === 'shiftTask'
         ? shift(details, task, op.start)
         : resize(details, task, op.end);

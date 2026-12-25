@@ -13,6 +13,7 @@ import type { SourceDocument } from '../application/source-document.ts';
 import type { ArrowKind } from '../domain/arrow-kind.ts';
 import type { C4BoundaryOperation } from '../domain/c4-boundary-edit.ts';
 import type { C4Macro } from '../domain/c4-edit.ts';
+import type { TaskState } from '../domain/gantt-edit.ts';
 import type { Activation, FlowGraph, Relation } from '../domain/graph.ts';
 import type { BracketShape } from '../domain/label.ts';
 import type { MessageArrow } from '../domain/message-arrow.ts';
@@ -541,6 +542,9 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       },
       onResizeTask: (nodeId: string, end: number) => {
         run({ kind: 'resizeTask', nodeId, end });
+      },
+      onSetTaskState: (nodeId: string, state: TaskState, on: boolean) => {
+        run({ kind: 'setTaskState', nodeId, state, on });
       },
       onMoveBranch: (nodeId: string, parent: string) => {
         run({ kind: 'moveBranch', nodeId, parent });

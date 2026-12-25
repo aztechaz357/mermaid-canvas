@@ -634,6 +634,8 @@ export type GanttTask = {
   readonly statement: Range;
   /** `done`・`crit` など。書いた順 */
   readonly tags: readonly string[];
+  /** 本文に書いてある印。同じ印を重ねて書いてあれば、その数だけある。範囲は次の印か欄の手前まで */
+  readonly marks: readonly { readonly tag: string; readonly range: Range }[];
   /** 印の後ろの、`,` で区切った欄。読み取れなければ `null` */
   readonly fields: readonly Range[] | null;
   /** 欄の文字。`fields` と同じ順 */

@@ -61,7 +61,14 @@ function isExpectedSpan(
   );
 }
 
-// @trace SPEC-GANTT-006
+/** 操作の後に付いているはずの印。付けた状態は、最後の印になる */
+function expectedTags({ id, tags }: GanttTask, op: GraphOperation): readonly string[] {
+  if (op.kind !== 'setTaskState' || op.nodeId !== id || tags.includes(op.state) === op.on)
+    return tags;
+  return op.on ? [...tags, op.state] : tags.filter((t) => t !== op.state);
+}
+
+// @trace SPEC-GANTT-006 SPEC-GANTT-010
 /** 書き換えた本文の図が、操作で決まるとおりになったか。日付の書き方と、指しているタスクも見る。 */
 export function isExpectedGanttEdit(
   { gantt: before }: FlowGraph,
@@ -87,7 +94,8 @@ export function isExpectedGanttEdit(
       if (op.kind === 'remove' && op.nodeIds.includes(task.id)) continue;
       return false;
     }
-    if (!isEqual(task.tags, next.tags) || !isEqual(now(task.refers), next.refers)) return false;
+    if (!isEqual(expectedTags(task, op), next.tags) || !isEqual(now(task.refers), next.refers))
+      return false;
     if ((op.kind === 'shiftTask' || op.kind === 'resizeTask') && op.nodeId === task.id) {
       if (!isExpectedSpan(before, task, next, op)) return false;
     } else if (!isEqual(task.written, next.written)) return false;

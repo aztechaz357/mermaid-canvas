@@ -299,7 +299,7 @@ journey
 | `after` | ✅ | ✅ The task follows the task before it. Its own start is changed in the code |
 | Length such as `3d`, or an end date | ✅ | ✅ Drag the right edge. The way it is written is kept |
 | `until` | ✅ | ❌ Change it in the code |
-| `done`, `active`, `crit` | ✅ By color and border | ❌ Change them in the code |
+| `done`, `active`, `crit` | ✅ By color and border. With both `done` and `active`, the color is that of `active`, as in Mermaid | ✅ Select the task and click **Done**, **Active** or **Critical** to add or remove each one |
 | `milestone`, `vert` | ✅ | ✅ Can be moved |
 | `dateFormat` | ✅ | ✅ Dates are written in the same format. Formats with ordinals, weekdays or week numbers, such as `Do`, can only be changed in the code |
 | `excludes`, `includes`, `weekend`, `inclusiveEndDates` | ✅ Days off are shaded | ✅ Days off are not counted in the length |

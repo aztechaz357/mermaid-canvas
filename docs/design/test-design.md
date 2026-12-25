@@ -148,6 +148,12 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 - IT-GASTATE compares the full code after adding or removing `done`, `active` and `crit`, with other tags, repeated tags, no ID, `after` and two tasks on one line. It also checks that a rewrite changing another state is detected. IT-GAPROP includes these operations among its generated charts.
 - ST-GANTT-11 and 12 cover the buttons, the color on the canvas, in the SVG and after a reload, and undo and redo. ST-VSCODE-50 saves the file and compares its full contents.
 
+### 4.14 Arrows of subgraph frames
+
+- IT-FRAMECONNECT, IT-FRAMELINE and IT-FRAMEREFUSE compare the full code after connecting, changing the text and deleting only the line, and the reasons for refusals. They include equal titles, nesting, titles without an ID and an ID written twice.
+- IT-FRAMEALL connects every pair of frames and nodes in four differently written files, with LF and CRLF, and checks that the original lines stay.
+- ST-GROUP-04 to 06 cover dragging on the canvas, lines reaching the borders, the SVG, undo and the reasons. ST-VSCODE-51 saves the file and compares its full contents.
+
 ## 5. Pass criteria
 
 - `just all` and `just e2e-vscode` pass in full. CI runs the same commands.

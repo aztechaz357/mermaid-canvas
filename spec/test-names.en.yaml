@@ -1033,3 +1033,25 @@ done と active を両方付けたタスクは、Mermaid と同じく active の
 選んだタスクの状態を見て、付け外しし、読み直しても色が残る: Shows the states of the selected task, adds and removes them, and keeps the color after a reload
 状態の変更を、元に戻してやり直す: Undoes and redoes a change of state
 タスクの状態を付け外しし、ID・日付・コメント・改行を保って保存する: Adds and removes task states and saves with the ID, dates, comments and line endings kept
+サブグラフの枠を矢印でつなぐ: Connecting subgraph frames with arrows
+"… へ、ID を使った 1 行を最後に足す": "Adds one line with the IDs at the end: …"
+題が同じ枠でも、ID で区別する: Tells frames with the same title apart by ID
+入れ子の内側と外側を区別し、内側の枠はほかの枠に入ったままになる: Tells inner and outer frames apart and keeps the inner frame nested
+ID のない枠には、題を変えずに ID を書き足す: Writes an ID for a frame without one and keeps the title
+1 語だけの題は、そのまま ID として使う: Uses a one-word title as the ID
+図から作った矢印を、本物の Mermaid で描く: Draws an arrow made in the diagram with the real Mermaid
+つなげない枠では、理由を出す: Shows a reason for frames that cannot be connected
+レーンはつながない: Does not connect lanes
+別の枠が指された書き換えは、見つけて断る: Detects and refuses a rewrite that points to another frame
+順番で決まる ID をほかの文が指していれば、ID を書き足した結果を断る: Refuses to write an ID when another statement refers to the numbered ID
+枠につないだ矢印を直し、消す: Changing and deleting arrows attached to frames
+文字を足し、変え、消す: Adds, changes and removes the text
+線だけを消し、枠の ID だけの行を残さない: Deletes only the line and leaves no line with only the ID of a frame
+枠の中に書いた線を消しても、枠の入れ子は変わらない: Keeps the nesting of frames when a line written inside a frame is deleted
+SVG でも、線が枠の縁から縁へつながる: Draws the line from border to border in the SVG too
+枠とノードを、すべての組でつなぐ: Connecting every pair of frames and nodes
+"… の本文で、つなぐか理由を出し、もとの行を保つ": "Connects or shows a reason and keeps the original lines: …"
+枠から枠へ引いてつなぎ、文字を書き、線だけを消して元に戻す: Drags from frame to frame, writes the text, deletes only the line and undoes it
+入れ子の内側と外側を分けてつなぎ、つなげない所では本文を変えない: Connects inner and outer frames separately and leaves the code alone where it cannot connect
+ID のない枠には ID を足し、同じ ID の枠では理由を出す: Adds an ID to a frame without one and shows a reason for frames with the same ID
+サブグラフの枠を引いてつなぎ、コメントと改行を保って保存する: Connects subgraph frames by dragging and saves with the comments and line endings kept

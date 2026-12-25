@@ -1171,3 +1171,26 @@ test.describe('ガントチャート', () => {
     );
   });
 });
+
+test.describe('サブグラフ同士の矢印', () => {
+  const content =
+    'flowchart LR\r\n  subgraph S[受付]\r\n    A\r\n  end\r\n  %% メモ\r\n  subgraph 倉庫 東\r\n    B\r\n  end\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-GROUP-006 SPEC-VSC-005
+  test('ST-VSCODE-51 サブグラフの枠を引いてつなぎ、コメントと改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram();
+    const { page } = vscode;
+    const from = await centerOf(node(vscode, 'S').locator('.react-flow__handle.source'));
+    const to = await node(vscode, 'subGraph1').boundingBox();
+    if (!to) throw new Error('見えない');
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(to.x + 5, to.y + to.height - 5, { steps: 8 });
+    await page.mouse.up();
+    await expect(vscode.diagram.locator('.react-flow__edge')).toHaveCount(1);
+    await expectSaved(vscode, `${content.replace('倉庫 東', 'N1[倉庫 東]')}  S --> N1\r\n`);
+  });
+});

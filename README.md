@@ -46,7 +46,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | `-.-`, `===` | ✅ | ✅ Can be changed to one of the four above under **Line** |
 | Other lines, such as `--o`, `--x` and `<-->` | ⚠️ As a dashed arrow | ✅ Can be changed to one of the four above under **Line** |
 | Direction (`TB`, `TD`, `BT`, `LR`, `RL`) | ✅ | ❌ Change it in the code |
-| Subgraphs | ✅ | ✅ Wrapping nodes, adding nodes inside, changing the title and removing only the frame. Arrows to the frame are added in the code |
+| Subgraphs | ✅ | ✅ Wrapping nodes, adding nodes inside, changing the title and removing only the frame. Select the title of a frame and drag the dot on its edge to connect it to another frame or node |
 | Colors (`style`, `classDef`, `linkStyle`) | ❌ | ❌ Kept in the code |
 | Markdown and HTML labels | ⚠️ As plain text | ❌ Change them in the code |
 | Comments (`%%`) | — | Kept in the code |

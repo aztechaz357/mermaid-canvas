@@ -4,6 +4,7 @@ import { type BlockOperation, planBlockEdit } from './block-edit.ts';
 import { type C4Operation, planC4Edit } from './c4-edit.ts';
 import { ONLY_MEMBERS, ONLY_RELATIONS, planClassEdit } from './class-edit.ts';
 import { planErEdit } from './er-edit.ts';
+import { nameEnds } from './frame-connect.ts';
 import { planGanttEdit, type TaskState } from './gantt-edit.ts';
 import type {
   Activation,
@@ -281,9 +282,14 @@ function addNode(
 function connect(source: string, graph: FlowGraph, from: string, to: string): EditPlan {
   if (from === to)
     return refuse(text('A node cannot be connected to itself', '自分自身にはつなげません'));
-  const missing = [from, to].find((id) => !graph.nodes.some((n) => n.id === id));
+  const missing = [from, to].find(
+    (id) => ![...graph.nodes, ...graph.frames].some((x) => x.id === id),
+  );
   if (missing !== undefined) return refuse(missingNode(missing));
-  return append(source, graph, `${from} --> ${to}`);
+  const ends = nameEnds(source, graph, from, to);
+  if ('en' in ends) return refuse(ends);
+  const line = append(source, graph, ends.ids.join(' --> '));
+  return line.ok ? accept(...ends.edits, ...line.edits) : line;
 }
 
 const mixedPosition = (id: string) =>

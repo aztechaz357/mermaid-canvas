@@ -1,9 +1,7 @@
+import { AUTO_FRAME_ID } from '../domain/frame-connect.ts';
 import type { FlowGraph, Frame } from '../domain/graph.ts';
 import { normalizeLabel } from '../domain/label.ts';
 import type { GraphOperation } from '../domain/plan-edit.ts';
-
-/** 題に空白があって ID を書いていないサブグラフに、Mermaid が順番で付ける ID。 */
-const AUTO_ID = /^subGraph\d+$/;
 
 type Fact = {
   id: string;
@@ -99,7 +97,7 @@ function comparable({ nodes, edges, frames }: Facts, known: ReadonlySet<string>)
     frames
       .filter((f) => f.parent === parent)
       .map(({ id, kind, title, direction, look }) => {
-        const name = known.has(id) && !AUTO_ID.test(id) ? id : '';
+        const name = known.has(id) && !AUTO_FRAME_ID.test(id) ? id : '';
         return JSON.stringify([name, kind, title, direction, look, inside(id)]);
       })
       .sort(),

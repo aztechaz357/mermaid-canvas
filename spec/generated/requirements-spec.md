@@ -29,7 +29,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [GANTT Gantt charts](#gantt) | 2 | 10 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
 | [C4 C4 container diagrams](#c4) | 1 | 10 | Implemented |
-| [GROUP Frames of flowcharts and state diagrams](#group) | 2 | 5 | Implemented |
+| [GROUP Frames of flowcharts and state diagrams](#group) | 3 | 8 | Implemented |
 | [JOURNEY User journeys](#journey) | 1 | 8 | Implemented |
 | [NOTE Notes](#note) | 2 | 6 | Implemented |
 | [REQUIREMENT Requirement diagrams](#requirement) | 1 | 8 | Implemented |
@@ -622,6 +622,16 @@ Makes, changes and removes subgraphs and nested states from the diagram. Common 
 | **Requirement** | **REQ-GROUP-02** | **Operating frames never breaks the code** | ✅ Implemented |
 | Reason |  | A node written in two frames belongs to only one of them, so one line can change the meaning of the diagram |  |
 | Specification | SPEC-GROUP-005 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
+
+### REQ-GROUP-03 Subgraphs can be connected with arrows from the diagram
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-GROUP-03** | **Subgraphs can be connected with arrows from the diagram** | ✅ Implemented |
+| Reason |  | Frames are often used to show the relation between groups, and it is hard to tell which ID to write in the code |  |
+| Specification | SPEC-GROUP-006 | In a flowchart, dragging from the edge of a frame to another frame or a node, or from a node to a frame, connects them with an arrow using the ID of the frame. A frame without an ID gets one, and its title stays the same |  |
+| Specification | SPEC-GROUP-007 | The text of an arrow attached to a frame can be changed, and only the line can be deleted. The frame and what is inside stay, and no line with only the ID of the frame is left |  |
+| Specification | SPEC-GROUP-008 | When it is not clear which frame is meant, or a frame would be connected to something inside it, the code is left alone and the reason is shown |  |
 
 <a id="journey"></a>
 

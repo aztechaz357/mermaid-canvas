@@ -2,6 +2,12 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.34.0
+
+- In flowcharts, subgraphs can be connected from the diagram. Select the title of a frame and drag the dot on its edge onto another frame or node. You can also drag from a node onto a frame
+- A frame without an ID gets one, and its title stays the same. A frame whose ID is written in two places, and a frame and something inside it, are refused with the reason
+- Deleting an arrow attached to a frame no longer leaves a line with only the ID of the frame
+
 ## 0.33.0
 
 - In Gantt charts, select a task to see whether it is **Done**, **Active** or **Critical**, and click to add or remove each state. The ID, dates, length and dependencies stay as written

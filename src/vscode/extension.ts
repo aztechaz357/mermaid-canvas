@@ -84,9 +84,33 @@ async function saveImage({ uri, isUntitled }: vscode.TextDocument, image: ImageF
   }
 }
 
+/** 使用中の列が替わるのを待つ長さ。替わらないときに、後の操作まで止めないため */
+const ACTIVATE_TIMEOUT_MS = 1000;
+
+/**
+ * 図の列を使用中にする。入力先がコードと図の間をすばやく行き来すると、キーは図に届くのに、
+ * コードの列が使用中のまま残ることがある。
+ */
+async function activatePanel(panel: vscode.WebviewPanel): Promise<void> {
+  if (panel.active) return;
+  await new Promise<void>((resolve) => {
+    const finish = () => {
+      clearTimeout(timer);
+      listener.dispose();
+      resolve();
+    };
+    const timer = setTimeout(finish, ACTIVATE_TIMEOUT_MS);
+    const listener = panel.onDidChangeViewState(() => {
+      if (panel.active) finish();
+    });
+    panel.reveal(panel.viewColumn);
+  });
+}
+
 /** VS Code の文書。1 つの文書の改行は 1 種類なので、`\n` にそろえても行と桁は変わらない。 */
 function hostDocument(
   document: vscode.TextDocument,
+  panel: vscode.WebviewPanel,
   highlighter: ReturnType<typeof codeHighlighter>,
 ): HostDocument & { readonly isWriting: () => boolean } {
   const getText = () => document.getText().replaceAll('\r\n', '\n');
@@ -128,11 +152,14 @@ function hostDocument(
       await document.save();
     },
     saveImage: (image) => saveImage(document, image),
-    // 図の画面にフォーカスがあるので、その文書の履歴に効く
+    // @trace SPEC-VSC-006
+    // 図の列が使用中のときだけ、文書の履歴に効く。ほかの列なら、画面の中の文字の履歴に使われてしまう
     async undo() {
+      await activatePanel(panel);
       await write(() => vscode.commands.executeCommand('undo'));
     },
     async redo() {
+      await activatePanel(panel);
       await write(() => vscode.commands.executeCommand('redo'));
     },
   };
@@ -299,7 +326,7 @@ export function activate(context: vscode.ExtensionContext): void {
         panel.title = say(text(`Diagram Editor: ${name}`, `図エディタ: ${name}`), language);
         webview.options = { enableScripts: true, localResourceRoots: [dist] };
         const key = document.uri.toString();
-        const whole = hostDocument(document, highlighter);
+        const whole = hostDocument(document, panel, highlighter);
         // Markdown なら、選んだ 1 つのブロックだけを図にする
         const block = isMarkdown(document)
           ? blockDocument(whole, chosen.get(key) ?? firstBlock(document), (reason) => {

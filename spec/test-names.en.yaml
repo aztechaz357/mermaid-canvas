@@ -1055,3 +1055,4 @@ SVG でも、線が枠の縁から縁へつながる: Draws the line from border
 入れ子の内側と外側を分けてつなぎ、つなげない所では本文を変えない: Connects inner and outer frames separately and leaves the code alone where it cannot connect
 ID のない枠には ID を足し、同じ ID の枠では理由を出す: Adds an ID to a frame without one and shows a reason for frames with the same ID
 サブグラフの枠を引いてつなぎ、コメントと改行を保って保存する: Connects subgraph frames by dragging and saves with the comments and line endings kept
+キーが図に届いていれば、コードの列が使用中のままでも元に戻してやり直せる: Undoes and redoes when the keys reach the diagram, even if the code column is still active

@@ -154,6 +154,10 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 - IT-FRAMEALL connects every pair of frames and nodes in four differently written files, with LF and CRLF, and checks that the original lines stay.
 - ST-GROUP-04 to 06 cover dragging on the canvas, lines reaching the borders, the SVG, undo and the reasons. ST-VSCODE-51 saves the file and compares its full contents.
 
+### 4.15 Undo in VS Code
+
+- ST-VSCODE-52 puts VS Code in the state where the keys reach the diagram while the code column is active, and checks that undo and redo work.
+
 ## 5. Pass criteria
 
 - `just all` and `just e2e-vscode` pass in full. CI runs the same commands.

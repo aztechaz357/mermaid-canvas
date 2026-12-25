@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 157 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 490 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 265 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 266 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -462,6 +462,7 @@
 | ST-VSCODE-49 | C4 の境界の中を囲み、外側の名前と種類を変え、コメントと改行を保って保存する | [SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006)<br>[SPEC-C4-009](traceability-matrix.ja.md#spec-c4-009)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-50 | タスクの状態を付け外しし、ID・日付・コメント・改行を保って保存する | [SPEC-GANTT-010](traceability-matrix.ja.md#spec-gantt-010)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-51 | サブグラフの枠を引いてつなぎ、コメントと改行を保って保存する | [SPEC-GROUP-006](traceability-matrix.ja.md#spec-group-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-52 | キーが図に届いていれば、コードの列が使用中のままでも元に戻してやり直せる | [SPEC-VSC-006](traceability-matrix.ja.md#spec-vsc-006) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

@@ -164,6 +164,44 @@ test('ST-VSCODE-04 図の操作を、図からも 1 回ずつ元に戻して、�
   await expect(node(vscode, 'B')).toHaveText('乙');
 });
 
+// @verifies SPEC-VSC-006
+test('ST-VSCODE-52 キーが図に届いていれば、コードの列が使用中のままでも元に戻してやり直せる', async ({
+  vscode,
+}) => {
+  const { page } = vscode;
+  await vscode.waitForDiagram();
+  const original = vscode.saved();
+  await rename(vscode, 'A', '一');
+  const groups = page.locator('.editor-group-container');
+  /** まれに起きる、キーは図に届くのに、コードの列が使用中になっている状態にする */
+  const activateCode = () =>
+    expect(async () => {
+      await node(vscode, 'A').click();
+      await expect(groups.nth(1)).toHaveClass(/(^| )active( |$)/, { timeout: 1_000 });
+      // 入力先がコードに移ってすぐ図に戻ると、VS Code は図に戻ったことに気付かない
+      await page.evaluate(async () => {
+        const wait = () => new Promise((resolve) => setTimeout(resolve, 1));
+        const bar = document.querySelector('.editor-group-container > .title');
+        bar?.dispatchEvent(new MouseEvent('mousedown', { button: 0 }));
+        for (let n = 0; n < 100 && document.activeElement?.tagName === 'IFRAME'; n++) await wait();
+        document.querySelector<HTMLIFrameElement>('iframe.webview')?.focus();
+      });
+      await page.waitForTimeout(500);
+      await expect(groups.first()).toHaveClass(/(^| )active( |$)/, { timeout: 100 });
+      expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('IFRAME');
+    }).toPass({ timeout: 15_000 });
+  await activateCode();
+  await page.keyboard.press('Control+Z');
+  await expect(node(vscode, 'A')).toHaveText('甲');
+  await activateCode();
+  await page.keyboard.press('Control+Y');
+  await expect(node(vscode, 'A')).toHaveText('一');
+  await activateCode();
+  await page.keyboard.press('Control+Z');
+  await expect(node(vscode, 'A')).toHaveText('甲');
+  await expectSaved(vscode, original);
+});
+
 // @verifies SPEC-VSC-005 SPEC-MOVE-001 SPEC-EDIT-010
 test('ST-VSCODE-05 足す・つなぐ・動かす・消す操作が、コードに反映される', async ({ vscode }) => {
   const { page, diagram } = vscode;

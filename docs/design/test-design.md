@@ -158,6 +158,12 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 
 - ST-VSCODE-52 puts VS Code in the state where the keys reach the diagram while the code column is active, and checks that undo and redo work.
 
+### 4.16 Colors of nodes and frames
+
+- IT-COLOR and IT-COLORNOTE compare the colors for each way of writing, the priority, the values that are not used and the messages.
+- IT-COLORSAME compares with the colors in the SVG drawn by the real Mermaid, for 300 random mixes of kinds, orders and overlaps of settings.
+- IT-COLORSVG and ST-COLOR-01 to 04 cover the colors of every shape and frame, the mark for the selection, SVG and PNG, and that nothing is loaded from outside. ST-VSCODE-53 saves the file and compares its full contents.
+
 ## 5. Pass criteria
 
 - `just all` and `just e2e-vscode` pass in full. CI runs the same commands.

@@ -167,3 +167,20 @@ requirements:
         text:
           en: Whichever of the code and the diagram was used last decides the highlight. Moving the cursor or typing in the code deselects in the diagram. Selecting or clicking an empty place in the diagram removes the mark for the cursor. Nothing is marked while the code has an error
           ja: コードと図の、後から操作したほうに合わせる。コードでカーソルを動かすか打つと、図の選択を外す。図で選ぶか、何もない所を押すと、カーソルの所の印を消す。本文に誤りがある間は、何も示さない
+  - id: REQ-VIEW-06
+    text:
+      en: Colors written in the code of a flowchart or swimlane diagram appear in the diagram
+      ja: フローチャートとスイムレーン図のコードに書いた色が、図にも出ること
+    reason:
+      en: Colors often carry meaning, such as a state or an owner. If they are missing, the diagram differs from the one Mermaid draws
+      ja: 色で状態や担当を表すことが多く、出ないと、Mermaid で描いた図と違って見えるため
+    status: implemented
+    specs:
+      - id: SPEC-VIEW-026
+        text:
+          en: "The fill, border and text colors of nodes and frames come from classDef, class, ::: and style, and also appear in SVG and PNG files. The priority is the same as in Mermaid: classDef default, then classes in the order they were added, then style. If only the fill is set and the standard text would be hard to read on it, the text is black or white. Selecting stays visible, and showing colors never changes the code"
+          ja: ノードと枠の塗り・線・文字の色を、classDef・class・:::・style から読み、SVG と PNG にも出す。優先順位は Mermaid と同じで、classDef default、付けた順のクラス、style の順に強い。塗りだけを指定し、標準の文字が読みにくくなるときは、文字を黒か白にする。選んだことは色を付けても分かり、色を出すために本文を変えない
+      - id: SPEC-VIEW-027
+        text:
+          en: Only hex colors, CSS color names, transparent and none are used. Other values, such as url(), var() and currentColor, are never applied or loaded, and the previous setting stays. A message lists these values, properties other than the three colors, and settings for arrows
+          ja: 使う色は、16 進数、CSS の色の名前、transparent、none だけにする。url()・var()・currentColor などの値は、図に当てることも読みに行くこともせず、その前の指定を残す。使えない値、3 つの色のほかの指定、矢印の見た目の指定は、図に出ないことを知らせる

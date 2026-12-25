@@ -1056,3 +1056,27 @@ SVG でも、線が枠の縁から縁へつながる: Draws the line from border
 ID のない枠には ID を足し、同じ ID の枠では理由を出す: Adds an ID to a frame without one and shows a reason for frames with the same ID
 サブグラフの枠を引いてつなぎ、コメントと改行を保って保存する: Connects subgraph frames by dragging and saves with the comments and line endings kept
 キーが図に届いていれば、コードの列が使用中のままでも元に戻してやり直せる: Undoes and redoes when the keys reach the diagram, even if the code column is still active
+ノードの色を、本文の指定から読む: Reading the colors of nodes from the code
+… で付けた塗り・線・文字の色を読む: "Reads the fill, border and text colors set with …"
+大文字と空白と !important は、Mermaid と同じく読む: Reads upper case, spaces and !important as Mermaid does
+後のクラスが前のクラスより、style がクラスより優先される: Lets later classes win over earlier ones, and style over classes
+塗りだけを指定すると、読める文字の色になる: Picks a readable text color when only the fill is set
+サブグラフとレーンの枠の色を読む: Reads the colors of subgraph and lane frames
+色の指定のない図には、何も足さない: Adds nothing to a diagram without colors
+本物の Mermaid と同じ色になる: Same colors as the real Mermaid
+指定の順番と重なりを変えても、同じ色になる: Gives the same colors for any order and overlap of settings
+図に出せない指定は、使わずに知らせる: Settings that cannot be shown are reported and not used
+色でない値は使わず、その前の指定を残す: Skips values that are not colors and keeps the previous setting
+色のほかの見た目の指定は、名前を 1 回ずつ知らせる: Lists each property other than colors once
+線の見た目の指定を知らせる: Reports styles set for arrows
+使っていないクラスの指定は、知らせない: Does not report settings in unused classes
+外部を指すかもしれない値 … は、図にも SVG にも入れない: "Keeps the value … that may point outside out of the diagram and the SVG"
+書き出す SVG にも色が出る: Colors in the exported SVG
+枠と題にも色が出る: Colors frames and their titles
+図から変えても、ほかのノードの色を保つ: Keeping the colors of other nodes when editing from the diagram
+ほかのノードの色が変わる書き換えは、見つけて断る: Finds and refuses an edit that would change the color of another node
+クラスと個別に指定した色が、どの形と枠にも出て、本文は変わらない: Shows colors from classes and style in every shape and frame without changing the code
+色を付けたノードと枠でも選んだことが分かり、形と名前を変えても色が残る: Shows the selection on colored nodes and frames and keeps colors when the shape and name change
+SVG と PNG にも、画面と同じ色で書き出す: Exports SVG and PNG with the same colors as on the canvas
+色として使えない値と、色のほかの指定を知らせ、外部を読みに行かない: Reports unusable values and other styles and loads nothing from outside
+指定した色が図に出て、名前を変えても色の指定とコメントと改行を保つ: Shows the colors and keeps the color settings, comments and line endings when a name changes

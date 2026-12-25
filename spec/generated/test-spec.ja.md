@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 157 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 490 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 266 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 506 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 271 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -83,6 +83,11 @@
 | IT-CLREAD | **クラス図を読む**<br>・名前・種類・属性・操作を読む<br>・… の線と、両端の形を読む<br>・多重度と、線の文字を読む<br>・namespace を、同じ名前のクラスと区別して枠にする | [SPEC-CLASS-001](traceability-matrix.ja.md#spec-class-001)<br>[SPEC-CLASS-002](traceability-matrix.ja.md#spec-class-002) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CLREFUSE | **クラス図で、できないこと**<br>・… は、理由を返す<br>・操作したところ以外も変わった図は、見分ける<br>・属性の行に書くと、ほかの意味になる文字は、断る<br>・誤りのある本文を、誤りと判断する | [SPEC-CLASS-006](traceability-matrix.ja.md#spec-class-006) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | IT-CLREMOVE | **クラス図から消す**<br>・クラスを消すと、線・属性・種類・メモ・色の指定も消し、つながっていたクラスは残す<br>・線を消しても、両端のクラスは残す<br>・中のクラスがなくなった namespace は、一緒に消す<br>・丸で書いたインターフェースを消しても、相手のクラスは残す | [SPEC-CLASS-005](traceability-matrix.ja.md#spec-class-005) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
+| IT-COLOR | **ノードの色を、本文の指定から読む**<br>・… で付けた塗り・線・文字の色を読む<br>・大文字と空白と !important は、Mermaid と同じく読む<br>・後のクラスが前のクラスより、style がクラスより優先される<br>・塗りだけを指定すると、読める文字の色になる<br>・サブグラフとレーンの枠の色を読む<br>・色の指定のない図には、何も足さない | [SPEC-VIEW-026](traceability-matrix.ja.md#spec-view-026) | [node-colors.test.ts](../../src/adapters/node-colors.test.ts) |
+| IT-COLORKEEP | **図から変えても、ほかのノードの色を保つ**<br>・ほかのノードの色が変わる書き換えは、見つけて断る | [SPEC-VIEW-026](traceability-matrix.ja.md#spec-view-026) | [node-colors.test.ts](../../src/adapters/node-colors.test.ts) |
+| IT-COLORNOTE | **図に出せない指定は、使わずに知らせる**<br>・色でない値は使わず、その前の指定を残す<br>・色のほかの見た目の指定は、名前を 1 回ずつ知らせる<br>・線の見た目の指定を知らせる<br>・使っていないクラスの指定は、知らせない<br>・外部を指すかもしれない値 … は、図にも SVG にも入れない | [SPEC-VIEW-027](traceability-matrix.ja.md#spec-view-027) | [node-colors.test.ts](../../src/adapters/node-colors.test.ts) |
+| IT-COLORSAME | **本物の Mermaid と同じ色になる**<br>・値を変えて繰り返す確認<br>・指定の順番と重なりを変えても、同じ色になる | [SPEC-VIEW-026](traceability-matrix.ja.md#spec-view-026) | [node-colors.test.ts](../../src/adapters/node-colors.test.ts) |
+| IT-COLORSVG | **書き出す SVG にも色が出る**<br>・値を変えて繰り返す確認<br>・枠と題にも色が出る | [SPEC-VIEW-026](traceability-matrix.ja.md#spec-view-026) | [node-colors.test.ts](../../src/adapters/node-colors.test.ts) |
 | IT-CONNECT | **ノードをつなぐ**<br>・矢印を 1 行足す<br>・矢印の番号で決まる書式が、ずれない<br>・… へは断る | [SPEC-EDIT-007](traceability-matrix.ja.md#spec-edit-007) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
 | IT-CONTAINERALL | **C4 の境界に、できる操作をすべてかける**<br>・境界を正しく書き換えるか理由を示して断り、コメントと改行を保つ<br>・図から作った境界を、本物の Mermaid で描く | [SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006)<br>[SPEC-C4-009](traceability-matrix.ja.md#spec-c4-009)<br>[SPEC-C4-010](traceability-matrix.ja.md#spec-c4-010) | [c4-boundary.test.ts](../../src/adapters/c4-boundary.test.ts) |
 | IT-CONTAINEREDIT | **C4 コンテナ図を書き換える**<br>・位置引数と名前付き引数の値だけを変える<br>・省かれた技術と説明を足し、引用符と改行を読み戻す<br>・選んだ関係の文字だけを変え、技術を残す<br>・境界の内外に足してつなぎ、要素とその関係だけを消す<br>・省略された関係を知らせ、見えない参照を残す削除を断る<br>・両端の色の指定を残して関係だけを消せる<br>・入れ子の境界を保ち、同じ二つの要素を結ぶ関係を区別する<br>・重複した定義や参照の残る削除を断り、変更対象外の差を検出する | [SPEC-C4-003](traceability-matrix.ja.md#spec-c4-003)<br>[SPEC-C4-004](traceability-matrix.ja.md#spec-c4-004)<br>[SPEC-C4-005](traceability-matrix.ja.md#spec-c4-005)<br>[SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006) | [c4.test.ts](../../src/adapters/c4.test.ts) |
@@ -223,6 +228,10 @@
 | ST-CLASS-13 | クラスを namespace で囲み、中に足し、名前を変え、枠だけを外す | [SPEC-CLASS-012](traceability-matrix.ja.md#spec-class-012)<br>[SPEC-CLASS-013](traceability-matrix.ja.md#spec-class-013) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
 | ST-CLASS-14 | クラスを今ある namespace へ移し、外へ出す。名前がぶつかるときは外さない | [SPEC-CLASS-012](traceability-matrix.ja.md#spec-class-012)<br>[SPEC-CLASS-014](traceability-matrix.ja.md#spec-class-014) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
 | ST-CLASS-15 | 囲んだ namespace が、SVG と PNG に出る | [SPEC-CLASS-008](traceability-matrix.ja.md#spec-class-008)<br>[SPEC-CLASS-012](traceability-matrix.ja.md#spec-class-012) | [class.spec.ts](../../tests/e2e/class.spec.ts) |
+| ST-COLOR-01 | クラスと個別に指定した色が、どの形と枠にも出て、本文は変わらない | [SPEC-VIEW-026](traceability-matrix.ja.md#spec-view-026) | [color.spec.ts](../../tests/e2e/color.spec.ts) |
+| ST-COLOR-02 | 色を付けたノードと枠でも選んだことが分かり、形と名前を変えても色が残る | [SPEC-VIEW-026](traceability-matrix.ja.md#spec-view-026) | [color.spec.ts](../../tests/e2e/color.spec.ts) |
+| ST-COLOR-03 | SVG と PNG にも、画面と同じ色で書き出す | [SPEC-VIEW-026](traceability-matrix.ja.md#spec-view-026) | [color.spec.ts](../../tests/e2e/color.spec.ts) |
+| ST-COLOR-04 | 色として使えない値と、色のほかの指定を知らせ、外部を読みに行かない | [SPEC-VIEW-027](traceability-matrix.ja.md#spec-view-027) | [color.spec.ts](../../tests/e2e/color.spec.ts) |
 | ST-CONNECT-01 | ノードの端から引いて、別のノードの上で離すとつながる | [SPEC-EDIT-007](traceability-matrix.ja.md#spec-edit-007) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | ST-CONNECT-02 | LR では、右端から引く | [SPEC-EDIT-007](traceability-matrix.ja.md#spec-edit-007) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | ST-CONNECT-03 | 何もない場所や自分の上で離すと、何も起きない | [SPEC-EDIT-008](traceability-matrix.ja.md#spec-edit-008) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
@@ -463,6 +472,7 @@
 | ST-VSCODE-50 | タスクの状態を付け外しし、ID・日付・コメント・改行を保って保存する | [SPEC-GANTT-010](traceability-matrix.ja.md#spec-gantt-010)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-51 | サブグラフの枠を引いてつなぎ、コメントと改行を保って保存する | [SPEC-GROUP-006](traceability-matrix.ja.md#spec-group-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-52 | キーが図に届いていれば、コードの列が使用中のままでも元に戻してやり直せる | [SPEC-VSC-006](traceability-matrix.ja.md#spec-vsc-006) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-53 | 指定した色が図に出て、名前を変えても色の指定とコメントと改行を保つ | [SPEC-VIEW-026](traceability-matrix.ja.md#spec-view-026)<br>[SPEC-VIEW-027](traceability-matrix.ja.md#spec-view-027)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

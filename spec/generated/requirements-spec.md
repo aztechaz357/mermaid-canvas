@@ -13,7 +13,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
-| [VIEW Showing the diagram](#view) | 5 | 25 | Implemented |
+| [VIEW Showing the diagram](#view) | 6 | 27 | Implemented |
 | [EDIT Editing from the diagram](#edit) | 2 | 21 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
@@ -108,6 +108,15 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Specification | SPEC-VIEW-023 | Selecting never changes the code, the cursor or the undo history. The highlight follows changes to the code. If something is selected while the code has an error, nothing is highlighted, because the place may have shifted |  |
 | Specification | SPEC-VIEW-024 | The element at the cursor in the code is marked in the diagram, and its code is highlighted, both in the color of the selection. With several elements on a line, the one at the cursor is used, or else the nearest one. Comments, blank lines and lines without an element mark nothing. If the element is outside the view, the diagram moves to show it without changing the zoom |  |
 | Specification | SPEC-VIEW-025 | Whichever of the code and the diagram was used last decides the highlight. Moving the cursor or typing in the code deselects in the diagram. Selecting or clicking an empty place in the diagram removes the mark for the cursor. Nothing is marked while the code has an error |  |
+
+### REQ-VIEW-06 Colors written in the code of a flowchart or swimlane diagram appear in the diagram
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-VIEW-06** | **Colors written in the code of a flowchart or swimlane diagram appear in the diagram** | ✅ Implemented |
+| Reason |  | Colors often carry meaning, such as a state or an owner. If they are missing, the diagram differs from the one Mermaid draws |  |
+| Specification | SPEC-VIEW-026 | The fill, border and text colors of nodes and frames come from classDef, class, ::: and style, and also appear in SVG and PNG files. The priority is the same as in Mermaid: classDef default, then classes in the order they were added, then style. If only the fill is set and the standard text would be hard to read on it, the text is black or white. Selecting stays visible, and showing colors never changes the code |  |
+| Specification | SPEC-VIEW-027 | Only hex colors, CSS color names, transparent and none are used. Other values, such as url(), var() and currentColor, are never applied or loaded, and the previous setting stays. A message lists these values, properties other than the three colors, and settings for arrows |  |
 
 <a id="edit"></a>
 

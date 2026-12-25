@@ -600,6 +600,15 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - `application/requirement-edit-check.ts` compares by kind of box and name, because IDs change when renaming.
 - After renaming or reversing, the item at the same place in the list stays selected.
 
+### 6.42 Colors of nodes and frames
+
+- `adapters/node-paint.ts` works out the fill, border and text colors from `style`, `classDef`, `class` and `:::` in flowcharts and swimlane diagrams. `classDef default`, `classDef node`, the classes in the order they were added and `style` are applied in this order, and the last one wins.
+- The allowed values are decided here: hex colors, the names in `domain/css-colors.ts`, `transparent` and `none`, all in lower case. `url()` and `var()` do not pass, so they never reach the canvas or the SVG, and nothing is loaded from outside.
+- If only the fill is set, the text color is worked out as Mermaid does. If the contrast with the standard text is below 4.5, black or white is used, whichever reads better.
+- The result goes into `paint` of `FlowNode` and `Frame`. Nothing is added to a diagram without colors. The canvas and the SVG only replace the standard colors with it. The mark for the selection is drawn separately, around the node or on the border of the frame.
+- Settings that cannot be shown are described in `unpainted` of `FlowGraph` and listed with the other notes. The contents of unused classes are not reported.
+- `application/edit-check.ts` checks for every operation that the colors of existing nodes and frames stay the same.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

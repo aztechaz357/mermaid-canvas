@@ -43,6 +43,7 @@ import { parseGanttDiagram } from './gantt-parser.ts';
 import { parseJourneyDiagram } from './journey-parser.ts';
 import { copyRange, framePlace, lockedLabel, toPlainLabel } from './mermaid-text.ts';
 import { parseMindmapDiagram } from './mindmap-parser.ts';
+import { paintReader } from './node-paint.ts';
 import { parseRequirementDiagram } from './requirement-parser.ts';
 import { parseSequenceDiagram } from './sequence-parser.ts';
 import { parseStateDiagram } from './state-parser.ts';
@@ -293,6 +294,7 @@ function toPlace(source: string, { name, title, range, children }: Subgraph): Fr
 function toFrames(
   source: string,
   { model: { subgraphs, swimlane }, ast }: FlowParseResult,
+  paintOf: ReturnType<typeof paintReader>['frame'],
 ): Frame[] {
   const written = Map.groupBy(subgraphsIn(ast.children), (s) => s.name);
   const ids = new Set(subgraphs.map((s) => s.id));
@@ -318,6 +320,7 @@ function toFrames(
         nodeIds: [...new Set(nodes)].filter((n) => !ids.has(n) && parents.get(n) === id),
         direction: dir === undefined ? null : toDirection(dir.toUpperCase()),
         ...(place ? { place } : {}),
+        ...paintOf(id),
       };
     }),
   );
@@ -401,6 +404,7 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
   // サブグラフを矢印でつなぐと、Mermaid はノードの一覧にも入れる
   const isSubgraph = new Set(model.subgraphs.map((s) => s.id));
 
+  const paint = paintReader(model);
   const nodes = model.vertices
     .filter((v) => !isSubgraph.has(v.id))
     .map((v): FlowNode => {
@@ -409,6 +413,7 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
         id: v.id,
         label: toPlainLabel(v.text),
         shape: v.type === undefined ? 'rectangle' : (SHAPES[v.type] ?? 'other'),
+        ...paint.node(v.id),
         shapePlace: toShapePlace(source, written),
         labelPlace: toLabelPlace(source, written, v.text),
         // スイムレーン図では、位置の指定は使われない
@@ -440,9 +445,11 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
 
   const header = ast.children.find((s) => s.type === 'Header');
   const lastStatement = ast.children.findLast((s) => s.type !== 'Header');
-  const frames = toFrames(source, { model, ast } as FlowParseResult);
+  const frames = toFrames(source, { model, ast } as FlowParseResult, paint.frame);
+  const unpainted = paint.hidden();
   return {
     ...(model.swimlane ? { swimlane: { hidden: hiddenInLanes(model, nodes, frames) } } : {}),
+    ...(unpainted.length > 0 ? { unpainted } : {}),
     direction: toDirection(model.direction),
     nodes,
     edges,

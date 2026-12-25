@@ -2,6 +2,11 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.35.0
+
+- フローチャートとスイムレーン図で、`style`・`classDef`・`class`・`:::` で付けた塗り・線・文字の色が、図と SVG・PNG に出るようになりました。重なったときの優先順位は Mermaid と同じです
+- 使える色は、`#abc` などの 16 進数と `red` などの色の名前です。ほかの値、`stroke-width` などの指定、`linkStyle` は、図に出ないことを知らせます
+
 ## 0.34.1
 
 - コードと図をすばやく行き来した後に、図で Ctrl+Z や Ctrl+Y が効かなくなることがあったのを直しました

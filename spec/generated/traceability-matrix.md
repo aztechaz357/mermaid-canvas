@@ -15,7 +15,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 |---|---|---|
 | Implemented specifications → tests | 243 | 243 |
 | Implemented specifications → code (constraints excluded) | 236 | 236 |
-| Tests → specifications | 434 | 434 |
+| Tests → specifications | 435 | 435 |
 | Planned specifications | 0 | — |
 
 ## 2. Requirement → specification → code → test
@@ -130,7 +130,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-003"></a>**SPEC-VSC-003** There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again | [openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-07](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-10](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-22](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-004"></a>**SPEC-VSC-004** Changes to the code appear in the diagram | [viewEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-02](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-005"></a>**SPEC-VSC-005** Operating the diagram rewrites only the matching part of the code. Line endings do not change | [hostEnd](../../src/application/document-link.ts)<br>[positionOf](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-03](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-05](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-08](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-27](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-28](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-29](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-30](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-31](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-32](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-39](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-49](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-50](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-51](../../tests/vscode/extension.spec.ts) | ✅ |
-| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-006"></a>**SPEC-VSC-006** Diagram operations can also be undone and redone one at a time from the diagram | [hostEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-04](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-006"></a>**SPEC-VSC-006** Diagram operations can also be undone and redone one at a time from the diagram | [hostEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx)<br>[](../../src/vscode/extension.ts) | [ST-VSCODE-04](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-52](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-007"></a>**SPEC-VSC-007** Ctrl+S while typing text in the diagram saves that text too | [hostEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-06](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-008"></a>**SPEC-VSC-008** When a diagram operation crosses with a change to the code, it is refused instead of being written at an outdated position, and the diagram returns to the current code | [hostEnd](../../src/application/document-link.ts)<br>[viewEnd](../../src/application/document-link.ts) | [UT-LINK](../../src/application/document-link.test.ts) | ✅ |
 | [REQ-VSC-02](requirements-spec.md#vsc) | <a id="spec-vsc-009"></a>**SPEC-VSC-009** SVG and PNG are saved to a chosen place with the layout on the screen | [imageFileName](../../src/application/image-file.ts)<br>[useImages](../../src/ui/use-images.tsx)<br>[saveImage](../../src/vscode/extension.ts) | [ST-VSCODE-11](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-12](../../tests/vscode/extension.spec.ts)<br>[UT-IMAGE](../../src/application/image-file.test.ts) | ✅ |
@@ -465,7 +465,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-VSC-003](#spec-vsc-003) |  |  |  |  | ●1 |  |  |  | ○3 |  |
 | [SPEC-VSC-004](#spec-vsc-004) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
 | [SPEC-VSC-005](#spec-vsc-005) |  | ●2 |  | ●1 |  |  |  |  | ○13 |  |
-| [SPEC-VSC-006](#spec-vsc-006) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-VSC-006](#spec-vsc-006) |  | ●1 |  | ●1 | ●1 |  |  |  | ○2 |  |
 | [SPEC-VSC-007](#spec-vsc-007) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
 | [SPEC-VSC-008](#spec-vsc-008) |  | ●2 |  |  |  |  | ○1 |  |  |  |
 | [SPEC-VSC-009](#spec-vsc-009) |  | ●1 |  | ●1 | ●1 |  | ○1 |  | ○2 |  |
@@ -763,6 +763,6 @@ Look up which specifications a file affects before changing it.
 | [src/ui/measure.ts](../../src/ui/measure.ts) | [SPEC-MIND-001](#spec-mind-001) |
 | [src/ui/use-diagram.ts](../../src/ui/use-diagram.ts) | [SPEC-CLASS-006](#spec-class-006), [SPEC-EDIT-012](#spec-edit-012), [SPEC-EDIT-013](#spec-edit-013), [SPEC-GANTT-003](#spec-gantt-003), [SPEC-GROUP-005](#spec-group-005), [SPEC-MIND-002](#spec-mind-002), [SPEC-SEQ-006](#spec-seq-006), [SPEC-STATE-006](#spec-state-006), [SPEC-VIEW-004](#spec-view-004), [SPEC-VIEW-011](#spec-view-011), [SPEC-VIEW-012](#spec-view-012), [SPEC-VIEW-021](#spec-view-021), [SPEC-VIEW-023](#spec-view-023), [SPEC-VIEW-024](#spec-view-024), [SPEC-VIEW-025](#spec-view-025) |
 | [src/ui/use-images.tsx](../../src/ui/use-images.tsx) | [SPEC-EXPORT-001](#spec-export-001), [SPEC-EXPORT-003](#spec-export-003), [SPEC-EXPORT-007](#spec-export-007), [SPEC-VSC-009](#spec-vsc-009), [SPEC-VSC-010](#spec-vsc-010) |
-| [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001), [SPEC-VSC-002](#spec-vsc-002), [SPEC-VSC-003](#spec-vsc-003), [SPEC-VSC-009](#spec-vsc-009), [SPEC-VSC-010](#spec-vsc-010), [SPEC-VSC-013](#spec-vsc-013), [SPEC-VSC-014](#spec-vsc-014), [SPEC-VSC-019](#spec-vsc-019) |
+| [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001), [SPEC-VSC-002](#spec-vsc-002), [SPEC-VSC-003](#spec-vsc-003), [SPEC-VSC-006](#spec-vsc-006), [SPEC-VSC-009](#spec-vsc-009), [SPEC-VSC-010](#spec-vsc-010), [SPEC-VSC-013](#spec-vsc-013), [SPEC-VSC-014](#spec-vsc-014), [SPEC-VSC-019](#spec-vsc-019) |
 | [src/vscode/highlight.ts](../../src/vscode/highlight.ts) | [SPEC-VIEW-022](#spec-view-022), [SPEC-VSC-018](#spec-vsc-018) |
 | [src/vscode/problems.ts](../../src/vscode/problems.ts) | [SPEC-VSC-011](#spec-vsc-011) |

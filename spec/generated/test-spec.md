@@ -14,7 +14,7 @@ Every test. Each name gives the condition and the expected result; the steps are
 |---|---|---|---|
 | `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 157 |
 | `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 490 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 265 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 266 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 20 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -462,6 +462,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-VSCODE-49 | Wraps inside a C4 boundary, changes the name and kind of the outer one, and saves with comments and line endings kept | [SPEC-C4-006](traceability-matrix.md#spec-c4-006)<br>[SPEC-C4-009](traceability-matrix.md#spec-c4-009)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-50 | Adds and removes task states and saves with the ID, dates, comments and line endings kept | [SPEC-GANTT-010](traceability-matrix.md#spec-gantt-010)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-51 | Connects subgraph frames by dragging and saves with the comments and line endings kept | [SPEC-GROUP-006](traceability-matrix.md#spec-group-006)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-52 | Undoes and redoes when the keys reach the diagram, even if the code column is still active | [SPEC-VSC-006](traceability-matrix.md#spec-vsc-006) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## Static checks (SA)
 

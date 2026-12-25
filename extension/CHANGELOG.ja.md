@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.34.1
+
+- コードと図をすばやく行き来した後に、図で Ctrl+Z や Ctrl+Y が効かなくなることがあったのを直しました
+
 ## 0.34.0
 
 - フローチャートのサブグラフを、図から矢印でつなげるようになりました。枠の題を選び、縁に出る点を、別の枠かノードの上まで引きます。ノードから枠へも引けます

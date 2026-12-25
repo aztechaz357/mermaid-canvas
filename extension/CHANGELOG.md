@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.34.1
+
+- Fixed Ctrl+Z and Ctrl+Y sometimes doing nothing in the diagram after moving quickly between the code and the diagram
+
 ## 0.34.0
 
 - In flowcharts, subgraphs can be connected from the diagram. Select the title of a frame and drag the dot on its edge onto another frame or node. You can also drag from a node onto a frame

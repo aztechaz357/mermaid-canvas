@@ -1285,3 +1285,31 @@ test.describe('ミニマップ', () => {
     await expectSaved(vscode, content);
   });
 });
+
+test.describe('図の向き', () => {
+  const content =
+    '%% LR\r\ngraph TD\r\n  A[LR] --> B\r\n  subgraph S\r\n    direction TB\r\n    C\r\n  end\r\n  B@{ x: 200, y: 300 }\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-EDIT-022 SPEC-EDIT-023 SPEC-EDIT-024 SPEC-VSC-005
+  test('ST-VSCODE-55 向きを変えると知らせが残り、元に戻せて、ほかの所を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram();
+    const { diagram, page } = vscode;
+    const direction = diagram.getByRole('combobox', { name: 'Direction', exact: true });
+    await expect(direction).toHaveValue('TD');
+    await direction.selectOption('LR');
+    await expect(direction).toHaveValue('LR');
+    const kept = diagram.getByText(/^Nodes you placed by hand stay where they are/);
+    await expect(kept).toBeVisible();
+    // 書き換えた本文がエディタから戻ってきても、知らせは消えない
+    await page.waitForTimeout(1_000);
+    await expect(kept).toBeVisible();
+    await expectSaved(vscode, content.replace('graph TD', 'graph LR'));
+    await page.keyboard.press('Control+Z');
+    await expect(direction).toHaveValue('TD');
+    await expect(kept).toHaveCount(0);
+    await expectSaved(vscode, content);
+  });
+});

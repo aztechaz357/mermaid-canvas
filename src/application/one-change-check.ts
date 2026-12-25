@@ -1,4 +1,5 @@
 import type { ArrowKindChange } from '../domain/arrow-kind.ts';
+import type { DirectionChange } from '../domain/direction.ts';
 import type { FlowGraph } from '../domain/graph.ts';
 import type { NodeShapeChange } from '../domain/node-shape.ts';
 import type { Reconnection } from '../domain/reconnect.ts';
@@ -7,12 +8,12 @@ import type { Reconnection } from '../domain/reconnect.ts';
 const isWritten = (nodes: FlowGraph['nodes'], id: string, at: number) =>
   nodes.some((n) => n.id === id && n.mentions.some((m) => m.range.start < at));
 
-// @trace SPEC-EDIT-015 SPEC-EDIT-018 SPEC-EDIT-019 SPEC-EDIT-020
-/** 1 本の矢印の端か種類、または 1 つのノードの形だけが変わり、ほかの矢印・ノード・枠が、順番も含めてもとのままか。 */
+// @trace SPEC-EDIT-015 SPEC-EDIT-018 SPEC-EDIT-019 SPEC-EDIT-020 SPEC-EDIT-023
+/** 1 本の矢印の端か種類、1 つのノードの形、または図の向きだけが変わり、ほかの矢印・ノード・枠が、順番も含めてもとのままか。 */
 export function isOnlyChange(
   before: FlowGraph,
   after: FlowGraph,
-  op: Reconnection | ArrowKindChange | NodeShapeChange,
+  op: Reconnection | ArrowKindChange | NodeShapeChange | DirectionChange,
 ): boolean {
   const contents = ({ direction, nodes, edges, frames, statements }: FlowGraph) =>
     JSON.stringify([
@@ -29,6 +30,10 @@ export function isOnlyChange(
           : [],
       ),
     ]);
+  if (op.kind === 'setDirection') {
+    const direction = op.direction === 'TD' ? 'TB' : op.direction;
+    return contents({ ...before, direction }) === contents(after);
+  }
   if (op.kind === 'setNodeShape') {
     const nodes = before.nodes.map((n) => (n.id === op.nodeId ? { ...n, shape: op.shape } : n));
     return contents({ ...before, nodes }) === contents(after);

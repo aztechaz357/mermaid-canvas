@@ -241,6 +241,7 @@ export function planStateEdit(
     case 'reconnect':
     case 'setArrowKind':
     case 'setNodeShape':
+    case 'setDirection':
     case 'setMessageArrow':
     case 'boxParticipants':
     case 'addTitle':

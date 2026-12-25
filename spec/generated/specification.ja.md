@@ -75,6 +75,9 @@
 | **SPEC-EDIT-019** | 同じ 2 点間の複数の矢印、つながった書き方、& でまとめた書き方でも、選んだ 1 本だけを変える。安全に変えられないときは、理由を出して断る | [REQ-EDIT-01-05](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | **SPEC-EDIT-020** | フローチャートとスイムレーン図でノードを 1 つ選ぶと、四角・角丸・ひし形・丸・円柱を選べる欄が出る。ID・ラベル・矢印・位置・スタイルを保ち、矢印は新しい形の輪郭につなぎ直す | [REQ-EDIT-01-06](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 5 | ✅ 実装済 |
 | **SPEC-EDIT-021** | 同じノードを何か所に書いてあっても、形を決めている 1 か所だけを変える。新しい括弧の中で読めなくなるラベルは、引用符で囲む。形やラベルを @{ } で書いたノードは、理由を出して断る | [REQ-EDIT-01-06](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-EDIT-022** | フローチャートとスイムレーン図で何も選んでいないとき、今の向きを示し、TB・TD・BT・LR・RL を選べる欄が出る。選ぶと、画面と SVG・PNG のノードが新しい向きに並ぶ | [REQ-EDIT-01-07](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 5 | ✅ 実装済 |
+| **SPEC-EDIT-023** | 見出しの向きだけを書き換える。graph や flowchart の書き方、サブグラフの中の向き、そのほかの本文を保つ。見出しに向きがなければ、書き足す | [REQ-EDIT-01-07](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-EDIT-024** | 向きを変えても、手で決めた位置は消さない。そのノードを動かしていないことと、すべてを並べ直す方法を知らせる | [REQ-EDIT-01-07](requirements-spec.ja.md#edit) | 機能 | ST 2 | ✅ 実装済 |
 | **SPEC-EDIT-012** | 本文に誤りがある間は、図からの編集を断り、理由を出す | [REQ-EDIT-02](requirements-spec.ja.md#edit) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-EDIT-013** | 安全に書き換えられない書き方なら、断って理由を出す | [REQ-EDIT-02](requirements-spec.ja.md#edit) | 機能 | IT 2、ST 3 | ✅ 実装済 |
 
@@ -131,7 +134,7 @@
 | **SPEC-VSC-002** | 別のファイルやタブを選んだときも、コードは左、図は右の列に出す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-003** | 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-004** | コードを変えると、図に反映する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 15 | ✅ 実装済 |
+| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 16 | ✅ 実装済 |
 | **SPEC-VSC-006** | 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 2 | ✅ 実装済 |
 | **SPEC-VSC-007** | 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-008** | 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | UT 1 | ✅ 実装済 |

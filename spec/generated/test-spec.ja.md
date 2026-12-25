@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 161 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 506 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 278 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 513 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 284 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -99,6 +99,8 @@
 | IT-DELETE | **矢印を消す**<br>・値を変えて繰り返す確認<br>・linkStyle の番号を合わせ、指す矢印がなくなれば消す<br>・サブグラフの中では、ノードが枠から外れないように残す<br>・… は断る | [SPEC-EDIT-010](traceability-matrix.ja.md#spec-edit-010) | [remove.test.ts](../../src/adapters/remove.test.ts) |
 | IT-DELETE | **ノードを消す**<br>・値を変えて繰り返す確認<br>・CRLF を保つ<br>・ないノードとサブグラフは断る | [SPEC-EDIT-010](traceability-matrix.ja.md#spec-edit-010)<br>[SPEC-MOVE-006](traceability-matrix.ja.md#spec-move-006) | [remove.test.ts](../../src/adapters/remove.test.ts) |
 | IT-DELETE | **消したときの性質**<br>・消したもの以外は、色や枠も含めて変わらない | [SPEC-EDIT-010](traceability-matrix.ja.md#spec-edit-010) | [remove.test.ts](../../src/adapters/remove.test.ts) |
+| IT-DIRECTION | **図の向きを読んで変える**<br>・… の向きを読む<br>・… の向きだけを変える<br>・TB と TD は、書き方だけを変える<br>・今と同じ向きなら、何も変えない | [SPEC-EDIT-022](traceability-matrix.ja.md#spec-edit-022) | [direction.test.ts](../../src/adapters/direction.test.ts) |
+| IT-DIRECTIONSAFE | **向きのほかは変えない**<br>・フローチャートとスイムレーン図のほかでは、理由を示して断る<br>・ほかの所も変わる書き換えは、見つけて断る<br>・でたらめな本文でも、見出しの向きのほかは、枠の中の向きも含めて変わらない | [SPEC-EDIT-023](traceability-matrix.ja.md#spec-edit-023) | [direction.test.ts](../../src/adapters/direction.test.ts) |
 | IT-EDGE | **矢印のラベルの書き換え**<br>・値を変えて繰り返す確認<br>・続けて書いた矢印のうち、指定したものだけを変える<br>・… は、理由を出して断る<br>・どんな文字を入れても読み戻せ、消せば矢印だけが残り、ほかは変わらない | [SPEC-EDIT-004](traceability-matrix.ja.md#spec-edit-004)<br>[SPEC-EDIT-013](traceability-matrix.ja.md#spec-edit-013) | [relabel-edge.test.ts](../../src/adapters/relabel-edge.test.ts) |
 | IT-ERANY | **どんな ER 図でも、操作したところだけが変わる**<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-ER-006](traceability-matrix.ja.md#spec-er-006) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
 | IT-ERATTR | **ER 図の属性行を図から編集する**<br>・属性の原文と位置を読み、選んだ行だけを変える<br>・既存の表・表示名だけの箱・関係にだけ書いた箱に属性を足す<br>・行を入れ替えても字下げとコメントを残し、属性だけを複数消せる<br>・分けて書いた同名の属性と一行の表を区別する<br>・説明の波かっこを保ち、複数行にまたがる属性の削除を断る<br>・空欄や複数行を断り、別の属性・関係・色の変化を見逃さない | [SPEC-ER-009](traceability-matrix.ja.md#spec-er-009)<br>[SPEC-ER-010](traceability-matrix.ja.md#spec-er-010)<br>[SPEC-ER-006](traceability-matrix.ja.md#spec-er-006) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
@@ -256,6 +258,11 @@
 | ST-DELETE-06 | 文字を編集している間の Delete や Backspace では、図から消さない | [SPEC-EDIT-011](traceability-matrix.ja.md#spec-edit-011) | [delete.spec.ts](../../tests/e2e/delete.spec.ts) |
 | ST-DELETE-07 | 安全に消せない矢印は、理由が出て残る | [SPEC-EDIT-013](traceability-matrix.ja.md#spec-edit-013) | [delete.spec.ts](../../tests/e2e/delete.spec.ts) |
 | ST-DELETE-08 | 動かしたノードを消すと、位置の行も消える | [SPEC-MOVE-006](traceability-matrix.ja.md#spec-move-006) | [delete.spec.ts](../../tests/e2e/delete.spec.ts) |
+| ST-DIRECTION-01 | 今の向きを出し、選ぶと並べ直し、元に戻してやり直す | [SPEC-EDIT-022](traceability-matrix.ja.md#spec-edit-022)<br>[SPEC-EDIT-023](traceability-matrix.ja.md#spec-edit-023) | [direction.spec.ts](../../tests/e2e/direction.spec.ts) |
+| ST-DIRECTION-02 | 位置を決めたノードは残して知らせ、自動配置に戻すと並べ直す | [SPEC-EDIT-024](traceability-matrix.ja.md#spec-edit-024) | [direction.spec.ts](../../tests/e2e/direction.spec.ts) |
+| ST-DIRECTION-03 | 変えた向きが、SVG に出る | [SPEC-EDIT-022](traceability-matrix.ja.md#spec-edit-022) | [direction.spec.ts](../../tests/e2e/direction.spec.ts) |
+| ST-DIRECTION-04 | 変えた向きが、PNG に出る | [SPEC-EDIT-022](traceability-matrix.ja.md#spec-edit-022) | [direction.spec.ts](../../tests/e2e/direction.spec.ts) |
+| ST-DIRECTION-05 | スイムレーン図でも変えられ、ほかの図種・選択中・誤りのある間は変えない | [SPEC-EDIT-022](traceability-matrix.ja.md#spec-edit-022)<br>[SPEC-EDIT-023](traceability-matrix.ja.md#spec-edit-023) | [direction.spec.ts](../../tests/e2e/direction.spec.ts) |
 | ST-DRAFT-01 | 入力した直後に再読み込みしても、本文とファイル名と改行コードが残る | [SPEC-FILE-008](traceability-matrix.ja.md#spec-file-008) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
 | ST-DRAFT-02 | 壊れた下書きがあっても、起動できる | [SPEC-FILE-008](traceability-matrix.ja.md#spec-file-008) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
 | ST-EDGE-01 | 文字のない矢印に、文字を足せる | [SPEC-EDIT-004](traceability-matrix.ja.md#spec-edit-004) | [edge-label.spec.ts](../../tests/e2e/edge-label.spec.ts) |
@@ -481,6 +488,7 @@
 | ST-VSCODE-52 | キーが図に届いていれば、コードの列が使用中のままでも元に戻してやり直せる | [SPEC-VSC-006](traceability-matrix.ja.md#spec-vsc-006) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-53 | 指定した色が図に出て、名前を変えても色の指定とコメントと改行を保つ | [SPEC-VIEW-026](traceability-matrix.ja.md#spec-view-026)<br>[SPEC-VIEW-027](traceability-matrix.ja.md#spec-view-027)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-54 | ミニマップを開いて押した所へ移り、本文は変わらない | [SPEC-VIEW-028](traceability-matrix.ja.md#spec-view-028)<br>[SPEC-VIEW-029](traceability-matrix.ja.md#spec-view-029)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-55 | 向きを変えると知らせが残り、元に戻せて、ほかの所を保って保存する | [SPEC-EDIT-022](traceability-matrix.ja.md#spec-edit-022)<br>[SPEC-EDIT-023](traceability-matrix.ja.md#spec-edit-023)<br>[SPEC-EDIT-024](traceability-matrix.ja.md#spec-edit-024)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

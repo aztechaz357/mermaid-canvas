@@ -618,6 +618,13 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - It is closed at first, because the diagram column in VS Code is narrow and would easily be covered. Whether it was open is not remembered.
 - SVG and PNG files are made from the diagram, not from the screen, so the minimap is never in them.
 
+### 6.44 Direction of the diagram
+
+- The parser puts the place of the direction in the header in `directionPlace`. `domain/direction.ts` rewrites only that place, or adds a direction at the end of the header if there is none. Signs such as `>` are shown as the direction they stand for.
+- `application/one-change-check.ts` checks that nothing but the direction of the diagram changed, including the directions inside frames.
+- Positions set by hand are not removed. When a change moves the layout, a message says that some nodes did not move. In VS Code the rewritten code comes back from the editor, so the message is kept together with the code and stays until the code changes.
+- The **Direction** box is shown only when nothing is selected. Next to the controls for the selection it would make the toolbar too large.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

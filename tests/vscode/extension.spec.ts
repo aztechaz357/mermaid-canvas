@@ -1145,3 +1145,29 @@ test.describe('要求図', () => {
     );
   });
 });
+
+test.describe('ガントチャート', () => {
+  const content =
+    'gantt\r\n  dateFormat YYYY-MM-DD\r\n  %% メモ\r\n  A :active, a1, 2024-01-01, 3d\r\n  B : after a1, 2d\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-GANTT-010 SPEC-VSC-005
+  test('ST-VSCODE-50 タスクの状態を付け外しし、ID・日付・コメント・改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('+ Task');
+    const state = (name: string) => vscode.diagram.getByRole('button', { name, exact: true });
+    await node(vscode, 't:a1').click();
+    await state('Active').click();
+    await expect(state('Active')).toHaveAttribute('aria-pressed', 'false');
+    await state('Done').click();
+    await expect(state('Done')).toHaveAttribute('aria-pressed', 'true');
+    await node(vscode, 't:task1').click();
+    await state('Critical').click();
+    await expect(state('Critical')).toHaveAttribute('aria-pressed', 'true');
+    await expectSaved(
+      vscode,
+      content.replace(':active, a1', ':done, a1').replace(': after', ': crit, after'),
+    );
+  });
+});

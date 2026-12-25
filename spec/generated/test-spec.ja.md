@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 157 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 466 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 258 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 475 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 261 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -107,7 +107,8 @@
 | IT-GALAYOUT | **ガントチャートを並べる**<br>・棒の幅は長さに比例し、行は重ならない<br>・使える幅に収め、目盛りの文字は重ねない<br>・横に引いた分を、日付だけの図では 1 日ずつにする<br>・タスクが 1 つの時刻だけでも、場所が決まる<br>・SVG に、棒と日付と区分を書き出す | [SPEC-GANTT-001](traceability-matrix.ja.md#spec-gantt-001) | [gantt.test.ts](../../src/adapters/gantt.test.ts) |
 | IT-GANOTE | **ガントチャートの、まだ出せないもの**<br>・詰めた表示・リンク・今日の線の見た目を知らせる | [SPEC-GANTT-007](traceability-matrix.ja.md#spec-gantt-007) | [gantt.test.ts](../../src/adapters/gantt.test.ts) |
 | IT-GAPROP | **どんなガントチャートでも、操作したところだけが変わる**<br>・書き換えるか、理由を出すかのどちらかになる<br>・順番で決まる ID の指す先が変わる書き換えは、見つけて断る | [SPEC-GANTT-006](traceability-matrix.ja.md#spec-gantt-006) | [gantt.test.ts](../../src/adapters/gantt.test.ts) |
-| IT-GAREAD | **ガントチャートを読む**<br>・タスクの日付と、区分と、印を読む<br>・区切りの点と縦の線は、別の形にする<br>・見出しだけの本文は、誤りにしない<br>・読めない日付は、誤りとして場所と一緒に出す<br>・前のタスクを動かすと、after のタスクも動く<br>・done・active・crit の見た目は、どれも違う | [SPEC-GANTT-001](traceability-matrix.ja.md#spec-gantt-001)<br>[SPEC-GANTT-002](traceability-matrix.ja.md#spec-gantt-002)<br>[SPEC-GANTT-005](traceability-matrix.ja.md#spec-gantt-005) | [gantt.test.ts](../../src/adapters/gantt.test.ts) |
+| IT-GAREAD | **ガントチャートを読む**<br>・タスクの日付と、区分と、印を読む<br>・区切りの点と縦の線は、別の形にする<br>・見出しだけの本文は、誤りにしない<br>・読めない日付は、誤りとして場所と一緒に出す<br>・前のタスクを動かすと、after のタスクも動く<br>・done・active・crit の見た目は、どれも違う<br>・done と active を両方付けたタスクは、Mermaid と同じく active の色にする | [SPEC-GANTT-001](traceability-matrix.ja.md#spec-gantt-001)<br>[SPEC-GANTT-002](traceability-matrix.ja.md#spec-gantt-002)<br>[SPEC-GANTT-005](traceability-matrix.ja.md#spec-gantt-005) | [gantt.test.ts](../../src/adapters/gantt.test.ts) |
+| IT-GASTATE | **タスクの状態を変える**<br>・印のないタスクに、ID や日付の前へ状態を書き足す<br>・ほかの状態と区切りの点の印を残し、選んだ状態だけを足す<br>・選んだ状態だけを消し、ほかの状態・after・長さを残す<br>・付いている状態は重ねて足さず、付いていない状態は消しても変わらない<br>・重ねて書いてある状態は、まとめて消す<br>・1 行に 2 つ書いたタスクでも、選んだ方だけを変える<br>・ほかの状態まで変わった書き換えは、見つけて断る<br>・ガントチャートでない図では、理由を出す | [SPEC-GANTT-010](traceability-matrix.ja.md#spec-gantt-010)<br>[SPEC-GANTT-006](traceability-matrix.ja.md#spec-gantt-006) | [gantt.test.ts](../../src/adapters/gantt.test.ts) |
 | IT-GATASK | **タスクを足し、変え、消し、並べ替える**<br>・選んだタスクの次に、その終わりの日から 1 日のタスクを足す<br>・選んでいなければ、最後に足す<br>・タスクのない図にも足せる<br>・名前だけを変える<br>・空の名前にはできない<br>・タスクを消す<br>・after や click が指すタスクは消せない<br>・となりのタスクと入れ替える<br>・区分の境目をこえて、となりの区分へ移す<br>・端のタスクは、それより先へは動かない<br>・始まりの日のないタスクは、いちばん上にはできない<br>・1 行に 2 つ書いたタスクは、動かさない | [SPEC-GANTT-003](traceability-matrix.ja.md#spec-gantt-003) | [gantt.test.ts](../../src/adapters/gantt.test.ts) |
 | IT-GROUP | **枠で囲む、外す、題を変える、中に足す**<br>・フローチャートのノードを、新しいサブグラフで囲む<br>・状態を、新しい入れ子の状態で囲む<br>・…の中でも、囲める<br>・…で囲んで外すと、もとの本文に戻る<br>・サブグラフだけを外し、向きの指定と色も消して、中身と字下げを戻す<br>・入れ子の状態だけを外し、題の行も消して、開始は外側の開始にする<br>・内側の枠は残して、外側だけを外す<br>・題を変える（…）<br>・別の行に書いた状態の題は、その行を変える<br>・枠の中に、ノードと状態を足す | [SPEC-GROUP-001](traceability-matrix.ja.md#spec-group-001)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002)<br>[SPEC-GROUP-003](traceability-matrix.ja.md#spec-group-003)<br>[SPEC-GROUP-004](traceability-matrix.ja.md#spec-group-004) | [group-edit.test.ts](../../src/adapters/group-edit.test.ts) |
 | IT-GROUPNO | **枠についての、できない操作**<br>・…ときは、理由を返す<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-GROUP-005](traceability-matrix.ja.md#spec-group-005) | [group-edit.test.ts](../../src/adapters/group-edit.test.ts) |
@@ -289,6 +290,8 @@
 | ST-GANTT-08 | SVG と PNG に書き出す | [SPEC-GANTT-008](traceability-matrix.ja.md#spec-gantt-008) | [gantt.spec.ts](../../tests/e2e/gantt.spec.ts) |
 | ST-GANTT-09 | 本物の Mermaid で描いて確かめる | [SPEC-GANTT-008](traceability-matrix.ja.md#spec-gantt-008) | [gantt.spec.ts](../../tests/e2e/gantt.spec.ts) |
 | ST-GANTT-10 | 欄が狭くても文字は縮まず、書き出す画像も変わらない | [SPEC-GANTT-009](traceability-matrix.ja.md#spec-gantt-009) | [gantt.spec.ts](../../tests/e2e/gantt.spec.ts) |
+| ST-GANTT-11 | 選んだタスクの状態を見て、付け外しし、読み直しても色が残る | [SPEC-GANTT-010](traceability-matrix.ja.md#spec-gantt-010)<br>[SPEC-GANTT-002](traceability-matrix.ja.md#spec-gantt-002)<br>[SPEC-GANTT-008](traceability-matrix.ja.md#spec-gantt-008) | [gantt.spec.ts](../../tests/e2e/gantt.spec.ts) |
+| ST-GANTT-12 | 状態の変更を、元に戻してやり直す | [SPEC-GANTT-010](traceability-matrix.ja.md#spec-gantt-010) | [gantt.spec.ts](../../tests/e2e/gantt.spec.ts) |
 | ST-GROUP-01 | ノードを囲み、題を変え、中に足し、枠だけを外す | [SPEC-GROUP-001](traceability-matrix.ja.md#spec-group-001)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002)<br>[SPEC-GROUP-003](traceability-matrix.ja.md#spec-group-003)<br>[SPEC-GROUP-004](traceability-matrix.ja.md#spec-group-004) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
 | ST-GROUP-02 | 入れ子の状態の中に、さらに入れ子を作る | [SPEC-GROUP-001](traceability-matrix.ja.md#spec-group-001)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
 | ST-GROUP-03 | 外せない枠は、本文を変えずに理由を出す | [SPEC-GROUP-005](traceability-matrix.ja.md#spec-group-005) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
@@ -450,6 +453,7 @@
 | ST-VSCODE-47 | クラスを namespace で囲み、移し、コメントと改行を保って保存する | [SPEC-CLASS-012](traceability-matrix.ja.md#spec-class-012)<br>[SPEC-CLASS-013](traceability-matrix.ja.md#spec-class-013) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-48 | 要求の名前と本文、関係の種類を変え、コメントと改行を保って保存する | [SPEC-REQUIREMENT-003](traceability-matrix.ja.md#spec-requirement-003)<br>[SPEC-REQUIREMENT-004](traceability-matrix.ja.md#spec-requirement-004)<br>[SPEC-REQUIREMENT-005](traceability-matrix.ja.md#spec-requirement-005)<br>[SPEC-REQUIREMENT-006](traceability-matrix.ja.md#spec-requirement-006) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-49 | C4 の境界の中を囲み、外側の名前と種類を変え、コメントと改行を保って保存する | [SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006)<br>[SPEC-C4-009](traceability-matrix.ja.md#spec-c4-009)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-50 | タスクの状態を付け外しし、ID・日付・コメント・改行を保って保存する | [SPEC-GANTT-010](traceability-matrix.ja.md#spec-gantt-010)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

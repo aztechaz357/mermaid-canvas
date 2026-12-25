@@ -4,7 +4,7 @@ import { type BlockOperation, planBlockEdit } from './block-edit.ts';
 import { type C4Operation, planC4Edit } from './c4-edit.ts';
 import { ONLY_MEMBERS, ONLY_RELATIONS, planClassEdit } from './class-edit.ts';
 import { planErEdit } from './er-edit.ts';
-import { planGanttEdit } from './gantt-edit.ts';
+import { planGanttEdit, type TaskState } from './gantt-edit.ts';
 import type {
   Activation,
   FlowEdge,
@@ -98,6 +98,13 @@ export type GraphOperation =
   | { readonly kind: 'shiftTask'; readonly nodeId: string; readonly start: number }
   /** ガントチャートで、始まりを保って終わりを変える */
   | { readonly kind: 'resizeTask'; readonly nodeId: string; readonly end: number }
+  /** ガントチャートのタスクに、状態を付けるか外す */
+  | {
+      readonly kind: 'setTaskState';
+      readonly nodeId: string;
+      readonly state: TaskState;
+      readonly on: boolean;
+    }
   /** すべての位置の指定を消し、自動の配置に戻す */
   | { readonly kind: 'resetPositions' }
   /** ノードにつながる矢印も消す */
@@ -465,6 +472,7 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
     case 'addTask':
     case 'moveTask':
     case 'shiftTask':
+    case 'setTaskState':
     case 'resizeTask':
       return refuse(
         text('Only Gantt charts have tasks', 'タスクがあるのは、ガントチャートだけです'),

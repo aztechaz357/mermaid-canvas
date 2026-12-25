@@ -26,6 +26,10 @@ requirements:
         text:
           en: Tasks marked done, active and crit can be told apart
           ja: done・active・crit を付けたタスクを見分けられる
+      - id: SPEC-GANTT-010
+        text:
+          en: Selecting a task shows whether it is done, active and crit, and each state can be added or removed on its own. The other tags, the ID, dates, length and dependencies are kept, and the same tag is never written twice
+          ja: タスクを選ぶと done・active・crit が付いているかが分かり、状態ごとに付け外しできる。ほかの印・ID・日付・長さ・依存関係を保ち、同じ印を重ねて書かない
       - id: SPEC-GANTT-003
         text:
           en: Tasks can be added, renamed, deleted and moved up or down. A task that another task or a click refers to cannot be deleted

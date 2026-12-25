@@ -582,6 +582,7 @@ export function planClassEdit(
     case 'addTask':
     case 'moveTask':
     case 'shiftTask':
+    case 'setTaskState':
     case 'resizeTask':
     case 'addTimelineItem':
     case 'moveTimelineItem':

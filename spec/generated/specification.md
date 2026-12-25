@@ -126,7 +126,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-VSC-002** | When another file or tab is selected, its code is on the left and its diagram on the right | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-003** | There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-004** | Changes to the code appear in the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
-| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 11 | ✅ Implemented |
+| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 12 | ✅ Implemented |
 | **SPEC-VSC-006** | Diagram operations can also be undone and redone one at a time from the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-007** | Ctrl+S while typing text in the diagram saves that text too | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-008** | When a diagram operation crosses with a change to the code, it is refused instead of being written at an outdated position, and the diagram returns to the current code | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | UT 1 | ✅ Implemented |
@@ -244,13 +244,14 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | Specification | Content | Requirement | Kind | Verified by | Status |
 |---|---|---|---|---|---|
 | **SPEC-GANTT-001** | The date axis, sections, task bars and milestones are shown with the same dates as Mermaid | [REQ-GANTT-01](requirements-spec.md#gantt) | Functional | IT 2, ST 1 | ✅ Implemented |
-| **SPEC-GANTT-002** | Tasks marked done, active and crit can be told apart | [REQ-GANTT-01](requirements-spec.md#gantt) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-GANTT-002** | Tasks marked done, active and crit can be told apart | [REQ-GANTT-01](requirements-spec.md#gantt) | Functional | IT 1, ST 2 | ✅ Implemented |
+| **SPEC-GANTT-010** | Selecting a task shows whether it is done, active and crit, and each state can be added or removed on its own. The other tags, the ID, dates, length and dependencies are kept, and the same tag is never written twice | [REQ-GANTT-01](requirements-spec.md#gantt) | Functional | IT 1, ST 3 | ✅ Implemented |
 | **SPEC-GANTT-003** | Tasks can be added, renamed, deleted and moved up or down. A task that another task or a click refers to cannot be deleted | [REQ-GANTT-01](requirements-spec.md#gantt) | Functional | IT 1, ST 3 | ✅ Implemented |
 | **SPEC-GANTT-004** | Dragging a bar changes its start, and dragging its right edge changes its length. A start written with after and an end written with until cannot be dragged | [REQ-GANTT-01](requirements-spec.md#gantt) | Functional | IT 1, ST 3 | ✅ Implemented |
 | **SPEC-GANTT-005** | A task whose start is written with after moves along with the task before it | [REQ-GANTT-01](requirements-spec.md#gantt) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-GANTT-009** | The chart is laid out to the width of the pane, so text keeps its size in a narrow pane. Axis labels do not overlap, and exported images do not depend on the pane | [REQ-GANTT-01](requirements-spec.md#gantt) | Functional | ST 1 | ✅ Implemented |
-| **SPEC-GANTT-008** | The chart can be exported as an image and checked by drawing it with the real Mermaid | [REQ-GANTT-01](requirements-spec.md#gantt) | Functional | IT 1, ST 2 | ✅ Implemented |
-| **SPEC-GANTT-006** | The date format and duration unit already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown | [REQ-GANTT-02](requirements-spec.md#gantt) | Functional | IT 2, ST 1 | ✅ Implemented |
+| **SPEC-GANTT-008** | The chart can be exported as an image and checked by drawing it with the real Mermaid | [REQ-GANTT-01](requirements-spec.md#gantt) | Functional | IT 1, ST 3 | ✅ Implemented |
+| **SPEC-GANTT-006** | The date format and duration unit already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown | [REQ-GANTT-02](requirements-spec.md#gantt) | Functional | IT 3, ST 1 | ✅ Implemented |
 | **SPEC-GANTT-007** | A notice appears if there is something that cannot be shown yet, such as links and the compact display | [REQ-GANTT-02](requirements-spec.md#gantt) | Functional | IT 1, ST 1 | ✅ Implemented |
 
 ## LANG — Language

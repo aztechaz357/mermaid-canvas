@@ -29,7 +29,7 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 | Edit an ER diagram | Click **+ Entity**. Select a line and click **Start 0..1**, **End 1..\*** and so on to change the cardinality at each end, or **Dotted** to switch between a solid and a dotted line |
 | Edit ER attributes | Select an entity name and click **+ Attribute**. Double-click a row and enter e.g. `int id PK "Number"`. Select a row to move it up or down or press Delete to remove it |
 | Edit a mind map | Select a branch and click **+ Child** or **+ Sibling** (**+ Root** in an empty mind map). Drop a branch on another branch to move it there with the branches below it |
-| Edit a Gantt chart | Click **+ Task**. Drag a bar to change its start and its right edge to change its length. Select a task and click **Move up** or **Move down** to reorder |
+| Edit a Gantt chart | Click **+ Task**. Drag a bar to change its start and its right edge to change its length. Select a task to mark it **Done**, **Active** or **Critical**, or click **Move up** or **Move down** to reorder |
 | Edit a block diagram | Select a box and click **Earlier** or **Later**. Use − and + by **Width** or **Columns**. Select a box in a nested grid to change its column count |
 | Edit a user journey | Click **Add task**. Select a task to move it left or right, choose a score from 0 to 5 or click **Actors** to edit comma-separated names |
 | Edit a timeline | Click **+ Period**, then select a period and click **+ Event**. Double-click a label to edit it. Use the direction buttons to reorder. Moving or deleting a period includes all its events. |

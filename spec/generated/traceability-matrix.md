@@ -13,9 +13,9 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 
 | Item | Total | Linked |
 |---|---|---|
-| Implemented specifications → tests | 239 | 239 |
-| Implemented specifications → code (constraints excluded) | 232 | 232 |
-| Tests → specifications | 422 | 422 |
+| Implemented specifications → tests | 240 | 240 |
+| Implemented specifications → code (constraints excluded) | 233 | 233 |
+| Tests → specifications | 426 | 426 |
 | Planned specifications | 0 | — |
 
 ## 2. Requirement → specification → code → test
@@ -129,7 +129,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-002"></a>**SPEC-VSC-002** When another file or tab is selected, its code is on the left and its diagram on the right | [openBeside](../../src/vscode/extension.ts)<br>[openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-09](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-22](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-23](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-003"></a>**SPEC-VSC-003** There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again | [openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-07](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-10](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-22](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-004"></a>**SPEC-VSC-004** Changes to the code appear in the diagram | [viewEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-02](../../tests/vscode/extension.spec.ts) | ✅ |
-| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-005"></a>**SPEC-VSC-005** Operating the diagram rewrites only the matching part of the code. Line endings do not change | [hostEnd](../../src/application/document-link.ts)<br>[positionOf](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-03](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-05](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-08](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-27](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-28](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-29](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-30](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-31](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-32](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-39](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-49](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-005"></a>**SPEC-VSC-005** Operating the diagram rewrites only the matching part of the code. Line endings do not change | [hostEnd](../../src/application/document-link.ts)<br>[positionOf](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-03](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-05](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-08](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-27](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-28](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-29](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-30](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-31](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-32](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-39](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-49](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-50](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-006"></a>**SPEC-VSC-006** Diagram operations can also be undone and redone one at a time from the diagram | [hostEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-04](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-007"></a>**SPEC-VSC-007** Ctrl+S while typing text in the diagram saves that text too | [hostEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-06](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-008"></a>**SPEC-VSC-008** When a diagram operation crosses with a change to the code, it is refused instead of being written at an outdated position, and the diagram returns to the current code | [hostEnd](../../src/application/document-link.ts)<br>[viewEnd](../../src/application/document-link.ts) | [UT-LINK](../../src/application/document-link.test.ts) | ✅ |
@@ -247,13 +247,14 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | Requirement | Specification | Code | Tests | Status |
 |---|---|---|---|---|
 | [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-001"></a>**SPEC-GANTT-001** The date axis, sections, task bars and milestones are shown with the same dates as Mermaid | [parseGanttDiagram](../../src/adapters/gantt-parser.ts)<br>[layoutGantt](../../src/application/gantt-layout.ts)<br>[ChartView](../../src/ui/GanttViews.tsx)<br>[TaskView](../../src/ui/GanttViews.tsx) | [IT-GALAYOUT](../../src/adapters/gantt.test.ts)<br>[IT-GAREAD](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-01](../../tests/e2e/gantt.spec.ts) | ✅ |
-| [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-002"></a>**SPEC-GANTT-002** Tasks marked done, active and crit can be told apart | [parseGanttDiagram](../../src/adapters/gantt-parser.ts)<br>[barLook](../../src/application/gantt-shape.ts)<br>[TaskView](../../src/ui/GanttViews.tsx) | [IT-GAREAD](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-01](../../tests/e2e/gantt.spec.ts) | ✅ |
+| [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-002"></a>**SPEC-GANTT-002** Tasks marked done, active and crit can be told apart | [parseGanttDiagram](../../src/adapters/gantt-parser.ts)<br>[barLook](../../src/application/gantt-shape.ts)<br>[TaskView](../../src/ui/GanttViews.tsx) | [IT-GAREAD](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-01](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-11](../../tests/e2e/gantt.spec.ts) | ✅ |
+| [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-010"></a>**SPEC-GANTT-010** Selecting a task shows whether it is done, active and crit, and each state can be added or removed on its own. The other tags, the ID, dates, length and dependencies are kept, and the same tag is never written twice | [isExpectedGanttEdit](../../src/application/gantt-edit-check.ts)<br>[planGanttEdit](../../src/domain/gantt-edit.ts)<br>[GanttTools](../../src/ui/GanttTools.tsx) | [IT-GASTATE](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-11](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-12](../../tests/e2e/gantt.spec.ts)<br>[ST-VSCODE-50](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-003"></a>**SPEC-GANTT-003** Tasks can be added, renamed, deleted and moved up or down. A task that another task or a click refers to cannot be deleted | [planGanttEdit](../../src/domain/gantt-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx)<br>[taskRows](../../src/ui/use-diagram.ts) | [IT-GATASK](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-05](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-06](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-07](../../tests/e2e/gantt.spec.ts) | ✅ |
 | [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-004"></a>**SPEC-GANTT-004** Dragging a bar changes its start, and dragging its right edge changes its length. A start written with after and an end written with until cannot be dragged | [moveTime](../../src/application/gantt-layout.ts)<br>[planGanttEdit](../../src/domain/gantt-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx)<br>[TaskView](../../src/ui/GanttViews.tsx) | [IT-GADATE](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-02](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-03](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-04](../../tests/e2e/gantt.spec.ts) | ✅ |
 | [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-005"></a>**SPEC-GANTT-005** A task whose start is written with after moves along with the task before it | [parseGanttDiagram](../../src/adapters/gantt-parser.ts) | [IT-GAREAD](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-02](../../tests/e2e/gantt.spec.ts) | ✅ |
 | [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-009"></a>**SPEC-GANTT-009** The chart is laid out to the width of the pane, so text keeps its size in a narrow pane. Axis labels do not overlap, and exported images do not depend on the pane | [layoutGantt](../../src/application/gantt-layout.ts) | [ST-GANTT-10](../../tests/e2e/gantt.spec.ts) | ✅ |
-| [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-008"></a>**SPEC-GANTT-008** The chart can be exported as an image and checked by drawing it with the real Mermaid | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[toSvg](../../src/application/diagram-svg.ts) | [IT-GADRAW](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-08](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-09](../../tests/e2e/gantt.spec.ts) | ✅ |
-| [REQ-GANTT-02](requirements-spec.md#gantt) | <a id="spec-gantt-006"></a>**SPEC-GANTT-006** The date format and duration unit already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown | [isExpectedGanttEdit](../../src/application/gantt-edit-check.ts)<br>[planGanttEdit](../../src/domain/gantt-edit.ts) | [IT-GADATE](../../src/adapters/gantt.test.ts)<br>[IT-GAPROP](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-03](../../tests/e2e/gantt.spec.ts) | ✅ |
+| [REQ-GANTT-01](requirements-spec.md#gantt) | <a id="spec-gantt-008"></a>**SPEC-GANTT-008** The chart can be exported as an image and checked by drawing it with the real Mermaid | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[toSvg](../../src/application/diagram-svg.ts) | [IT-GADRAW](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-08](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-09](../../tests/e2e/gantt.spec.ts)<br>[ST-GANTT-11](../../tests/e2e/gantt.spec.ts) | ✅ |
+| [REQ-GANTT-02](requirements-spec.md#gantt) | <a id="spec-gantt-006"></a>**SPEC-GANTT-006** The date format and duration unit already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown | [isExpectedGanttEdit](../../src/application/gantt-edit-check.ts)<br>[planGanttEdit](../../src/domain/gantt-edit.ts) | [IT-GADATE](../../src/adapters/gantt.test.ts)<br>[IT-GAPROP](../../src/adapters/gantt.test.ts)<br>[IT-GASTATE](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-03](../../tests/e2e/gantt.spec.ts) | ✅ |
 | [REQ-GANTT-02](requirements-spec.md#gantt) | <a id="spec-gantt-007"></a>**SPEC-GANTT-007** A notice appears if there is something that cannot be shown yet, such as links and the compact display | [unsupportedNotes](../../src/application/diagram-view.ts) | [IT-GANOTE](../../src/adapters/gantt.test.ts)<br>[ST-GANTT-01](../../tests/e2e/gantt.spec.ts) | ✅ |
 
 ### LANG — Language
@@ -460,7 +461,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-VSC-002](#spec-vsc-002) |  |  |  |  | ●2 |  |  |  | ○3 |  |
 | [SPEC-VSC-003](#spec-vsc-003) |  |  |  |  | ●1 |  |  |  | ○3 |  |
 | [SPEC-VSC-004](#spec-vsc-004) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
-| [SPEC-VSC-005](#spec-vsc-005) |  | ●2 |  | ●1 |  |  |  |  | ○11 |  |
+| [SPEC-VSC-005](#spec-vsc-005) |  | ●2 |  | ●1 |  |  |  |  | ○12 |  |
 | [SPEC-VSC-006](#spec-vsc-006) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
 | [SPEC-VSC-007](#spec-vsc-007) |  | ●1 |  | ●1 |  |  |  |  | ○1 |  |
 | [SPEC-VSC-008](#spec-vsc-008) |  | ●2 |  |  |  |  | ○1 |  |  |  |
@@ -543,13 +544,14 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-BLOCK-006](#spec-block-006) | ●1 | ●1 |  |  |  |  |  | ○1 | ○3 |  |
 | [SPEC-BLOCK-007](#spec-block-007) |  | ●1 |  |  |  |  |  | ○1 | ○1 |  |
 | [SPEC-GANTT-001](#spec-gantt-001) |  | ●1 | ●1 | ●2 |  |  |  | ○2 | ○1 |  |
-| [SPEC-GANTT-002](#spec-gantt-002) |  | ●1 | ●1 | ●1 |  |  |  | ○1 | ○1 |  |
+| [SPEC-GANTT-002](#spec-gantt-002) |  | ●1 | ●1 | ●1 |  |  |  | ○1 | ○2 |  |
+| [SPEC-GANTT-010](#spec-gantt-010) | ●1 | ●1 |  | ●1 |  |  |  | ○1 | ○3 |  |
 | [SPEC-GANTT-003](#spec-gantt-003) | ●1 |  |  | ●2 |  |  |  | ○1 | ○3 |  |
 | [SPEC-GANTT-004](#spec-gantt-004) | ●1 | ●1 |  | ●2 |  |  |  | ○1 | ○3 |  |
 | [SPEC-GANTT-005](#spec-gantt-005) |  |  | ●1 |  |  |  |  | ○1 | ○1 |  |
 | [SPEC-GANTT-009](#spec-gantt-009) |  | ●1 |  |  |  |  |  |  | ○1 |  |
-| [SPEC-GANTT-008](#spec-gantt-008) |  | ●1 | ●1 |  |  |  |  | ○1 | ○2 |  |
-| [SPEC-GANTT-006](#spec-gantt-006) | ●1 | ●1 |  |  |  |  |  | ○2 | ○1 |  |
+| [SPEC-GANTT-008](#spec-gantt-008) |  | ●1 | ●1 |  |  |  |  | ○1 | ○3 |  |
+| [SPEC-GANTT-006](#spec-gantt-006) | ●1 | ●1 |  |  |  |  |  | ○3 | ○1 |  |
 | [SPEC-GANTT-007](#spec-gantt-007) |  | ●1 |  |  |  |  |  | ○1 | ○1 |  |
 | [SPEC-LANG-001](#spec-lang-001) | ●1 |  |  | ●1 |  |  | ○1 |  | ○4 |  |
 | [SPEC-LANG-002](#spec-lang-002) |  |  |  | ●1 |  |  |  |  | ○1 |  |
@@ -668,7 +670,7 @@ Look up which specifications a file affects before changing it.
 | [src/application/er-edit-check.ts](../../src/application/er-edit-check.ts) | [SPEC-ER-006](#spec-er-006) |
 | [src/application/find-text.ts](../../src/application/find-text.ts) | [SPEC-VIEW-018](#spec-view-018) |
 | [src/application/frame-shape.ts](../../src/application/frame-shape.ts) | [SPEC-CLASS-001](#spec-class-001), [SPEC-SEQ-014](#spec-seq-014), [SPEC-SWIMLANE-001](#spec-swimlane-001), [SPEC-VIEW-016](#spec-view-016) |
-| [src/application/gantt-edit-check.ts](../../src/application/gantt-edit-check.ts) | [SPEC-GANTT-006](#spec-gantt-006) |
+| [src/application/gantt-edit-check.ts](../../src/application/gantt-edit-check.ts) | [SPEC-GANTT-006](#spec-gantt-006), [SPEC-GANTT-010](#spec-gantt-010) |
 | [src/application/gantt-layout.ts](../../src/application/gantt-layout.ts) | [SPEC-GANTT-001](#spec-gantt-001), [SPEC-GANTT-004](#spec-gantt-004), [SPEC-GANTT-009](#spec-gantt-009) |
 | [src/application/gantt-shape.ts](../../src/application/gantt-shape.ts) | [SPEC-GANTT-002](#spec-gantt-002) |
 | [src/application/geometry.ts](../../src/application/geometry.ts) | [SPEC-SEQ-002](#spec-seq-002), [SPEC-VIEW-007](#spec-view-007), [SPEC-VIEW-015](#spec-view-015) |
@@ -705,7 +707,7 @@ Look up which specifications a file affects before changing it.
 | [src/domain/class-edit.ts](../../src/domain/class-edit.ts) | [SPEC-CLASS-003](#spec-class-003), [SPEC-CLASS-004](#spec-class-004), [SPEC-CLASS-005](#spec-class-005), [SPEC-CLASS-006](#spec-class-006), [SPEC-CLASS-009](#spec-class-009), [SPEC-CLASS-010](#spec-class-010) |
 | [src/domain/class-member.ts](../../src/domain/class-member.ts) | [SPEC-CLASS-010](#spec-class-010) |
 | [src/domain/er-edit.ts](../../src/domain/er-edit.ts) | [SPEC-ER-003](#spec-er-003), [SPEC-ER-004](#spec-er-004), [SPEC-ER-005](#spec-er-005), [SPEC-ER-006](#spec-er-006), [SPEC-ER-009](#spec-er-009), [SPEC-ER-010](#spec-er-010) |
-| [src/domain/gantt-edit.ts](../../src/domain/gantt-edit.ts) | [SPEC-GANTT-003](#spec-gantt-003), [SPEC-GANTT-004](#spec-gantt-004), [SPEC-GANTT-006](#spec-gantt-006) |
+| [src/domain/gantt-edit.ts](../../src/domain/gantt-edit.ts) | [SPEC-GANTT-003](#spec-gantt-003), [SPEC-GANTT-004](#spec-gantt-004), [SPEC-GANTT-006](#spec-gantt-006), [SPEC-GANTT-010](#spec-gantt-010) |
 | [src/domain/group-edit.ts](../../src/domain/group-edit.ts) | [SPEC-GROUP-001](#spec-group-001), [SPEC-GROUP-002](#spec-group-002), [SPEC-GROUP-003](#spec-group-003), [SPEC-GROUP-004](#spec-group-004), [SPEC-GROUP-005](#spec-group-005) |
 | [src/domain/journey-edit.ts](../../src/domain/journey-edit.ts) | [SPEC-JOURNEY-003](#spec-journey-003), [SPEC-JOURNEY-004](#spec-journey-004), [SPEC-JOURNEY-005](#spec-journey-005), [SPEC-JOURNEY-006](#spec-journey-006) |
 | [src/domain/label.ts](../../src/domain/label.ts) | [SPEC-CLASS-004](#spec-class-004), [SPEC-EDIT-001](#spec-edit-001), [SPEC-NOTE-003](#spec-note-003), [SPEC-SEQ-003](#spec-seq-003), [SPEC-STATE-003](#spec-state-003) |
@@ -735,6 +737,7 @@ Look up which specifications a file affects before changing it.
 | [src/ui/EmbeddedApp.tsx](../../src/ui/EmbeddedApp.tsx) | [SPEC-VSC-004](#spec-vsc-004), [SPEC-VSC-005](#spec-vsc-005), [SPEC-VSC-006](#spec-vsc-006), [SPEC-VSC-007](#spec-vsc-007) |
 | [src/ui/FindBar.tsx](../../src/ui/FindBar.tsx) | [SPEC-VIEW-019](#spec-view-019), [SPEC-VIEW-020](#spec-view-020) |
 | [src/ui/FrameChoice.tsx](../../src/ui/FrameChoice.tsx) | [SPEC-CLASS-012](#spec-class-012), [SPEC-SWIMLANE-004](#spec-swimlane-004), [SPEC-USECASE-005](#spec-usecase-005) |
+| [src/ui/GanttTools.tsx](../../src/ui/GanttTools.tsx) | [SPEC-GANTT-010](#spec-gantt-010) |
 | [src/ui/GanttViews.tsx](../../src/ui/GanttViews.tsx) | [SPEC-GANTT-001](#spec-gantt-001), [SPEC-GANTT-002](#spec-gantt-002), [SPEC-GANTT-004](#spec-gantt-004) |
 | [src/ui/JourneyViews.tsx](../../src/ui/JourneyViews.tsx) | [SPEC-JOURNEY-001](#spec-journey-001), [SPEC-JOURNEY-002](#spec-journey-002), [SPEC-JOURNEY-003](#spec-journey-003), [SPEC-JOURNEY-005](#spec-journey-005) |
 | [src/ui/LabelField.tsx](../../src/ui/LabelField.tsx) | [SPEC-EDIT-002](#spec-edit-002), [SPEC-EDIT-003](#spec-edit-003) |

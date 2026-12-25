@@ -92,6 +92,7 @@ import {
   withClassifier,
   withVisibility,
 } from '../domain/class-member.ts';
+import type { TaskState } from '../domain/gantt-edit.ts';
 import {
   type Activation,
   type AttributeRow,
@@ -124,6 +125,7 @@ import { isCovered, isTyping } from './diagram-keys.ts';
 import { EdgeEnds, type EdgeSide } from './EdgeEnds.tsx';
 import { FindBar } from './FindBar.tsx';
 import { FrameChoice } from './FrameChoice.tsx';
+import { GanttTools } from './GanttTools.tsx';
 import {
   type ChartNode,
   ChartView,
@@ -1095,6 +1097,7 @@ type Props = {
   readonly onScore: (nodeId: string, score: number) => void;
   readonly onShiftTask: (nodeId: string, start: number) => void;
   readonly onResizeTask: (nodeId: string, end: number) => void;
+  readonly onSetTaskState: (nodeId: string, state: TaskState, on: boolean) => void;
   /** 選んだノードを枠で囲み、枠の ID を返す。囲めなければ `null` */
   readonly onGroup: (nodeIds: readonly string[]) => string | null;
   readonly onBlock: (op: BlockOperation) => void;
@@ -1211,6 +1214,7 @@ function Canvas({
   onScore,
   onShiftTask,
   onResizeTask,
+  onSetTaskState,
   onGroup,
   onBlock,
   onUsecase,
@@ -1700,7 +1704,8 @@ function Canvas({
     if (end !== task.drawnEnd) onResizeTask(id, end);
   };
   const step = only?.kind === 'node' ? journey?.tasks.find((t) => t.id === only.id) : undefined;
-  const onlyTask = step ?? (gantt && only?.kind === 'node' ? taskOf(only.id) : undefined);
+  const ganttTask = only?.kind === 'node' ? taskOf(only.id) : undefined;
+  const onlyTask = step ?? ganttTask;
   const addTask = () => {
     const id = onAddTask(onlyTask?.id ?? null);
     if (id === null) return;
@@ -2019,7 +2024,7 @@ function Canvas({
               <button type="button" onClick={() => moveTask(1)}>
                 {say(text('Move right', '右へ'))}
               </button>
-              <div className="journey-score">
+              <div className="button-set">
                 {say(text('Score', '点数'))}
                 {[0, 1, 2, 3, 4, 5].map((score) => (
                   <button
@@ -2047,8 +2052,9 @@ function Canvas({
               {say(onlyTask ? text('+ Task below', '+ 下にタスク') : text('+ Task', '+ タスク'))}
             </button>
           )}
-          {gantt && onlyTask && (
+          {ganttTask && (
             <>
+              <GanttTools task={ganttTask} onSetState={onSetTaskState} />
               <button type="button" onClick={() => moveTask(-1)}>
                 {say(text('Move up', '上へ'))}
               </button>

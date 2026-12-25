@@ -2,6 +2,11 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.33.0
+
+- ガントチャートでタスクを選ぶと、「完了」「進行中」「重要」が付いているかが分かり、押すと付け外しできる。ID・日付・長さ・依存関係は書いてあるまま残る
+- `done` と `active` の両方を付けたタスクを、Mermaid と同じく `active` の色で表示する
+
 ## 0.32.0
 
 - C4 コンテナ図で要素を選び、「枠で囲む」で新しい境界に入れられる。境界の中の要素を囲むと、入れ子になる

@@ -143,6 +143,11 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 - IT-REQALL tries every operation on five differently written sources, each with LF and CRLF. IT-REQRENDER checks that Mermaid itself draws a design that satisfies a requirement and a test that verifies it.
 - ST-REQ-01 through 05 cover display, adding, connecting, changing and undo, fields, refusals and notices, and SVG and PNG export and Mermaid preview. ST-VSCODE-48 compares the whole saved file.
 
+### 4.13 Gantt task states
+
+- IT-GASTATE compares the full code after adding or removing `done`, `active` and `crit`, with other tags, repeated tags, no ID, `after` and two tasks on one line. It also checks that a rewrite changing another state is detected. IT-GAPROP includes these operations among its generated charts.
+- ST-GANTT-11 and 12 cover the buttons, the color on the canvas, in the SVG and after a reload, and undo and redo. ST-VSCODE-50 saves the file and compares its full contents.
+
 ## 5. Pass criteria
 
 - `just all` and `just e2e-vscode` pass in full. CI runs the same commands.

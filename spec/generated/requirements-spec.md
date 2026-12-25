@@ -26,7 +26,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [ER ER diagrams](#er) | 2 | 10 | Implemented |
 | [MIND Mind maps](#mind) | 2 | 8 | Implemented |
 | [BLOCK Block diagrams](#block) | 2 | 8 | Implemented |
-| [GANTT Gantt charts](#gantt) | 2 | 9 | Implemented |
+| [GANTT Gantt charts](#gantt) | 2 | 10 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
 | [C4 C4 container diagrams](#c4) | 1 | 10 | Implemented |
 | [GROUP Frames of flowcharts and state diagrams](#group) | 2 | 5 | Implemented |
@@ -532,6 +532,7 @@ Edits Gantt charts (gantt) on the same screen as flowcharts. Common to the brows
 | Notes |  | Saving, undo and image export are the same as for flowcharts. The chart has dates and lengths instead of lines, so the operations are on bars. |  |
 | Specification | SPEC-GANTT-001 | The date axis, sections, task bars and milestones are shown with the same dates as Mermaid |  |
 | Specification | SPEC-GANTT-002 | Tasks marked done, active and crit can be told apart |  |
+| Specification | SPEC-GANTT-010 | Selecting a task shows whether it is done, active and crit, and each state can be added or removed on its own. The other tags, the ID, dates, length and dependencies are kept, and the same tag is never written twice |  |
 | Specification | SPEC-GANTT-003 | Tasks can be added, renamed, deleted and moved up or down. A task that another task or a click refers to cannot be deleted |  |
 | Specification | SPEC-GANTT-004 | Dragging a bar changes its start, and dragging its right edge changes its length. A start written with after and an end written with until cannot be dragged |  |
 | Specification | SPEC-GANTT-005 | A task whose start is written with after moves along with the task before it |  |

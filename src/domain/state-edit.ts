@@ -230,6 +230,7 @@ export function planStateEdit(
     case 'addTask':
     case 'moveTask':
     case 'shiftTask':
+    case 'setTaskState':
     case 'resizeTask':
     case 'addTimelineItem':
     case 'moveTimelineItem':

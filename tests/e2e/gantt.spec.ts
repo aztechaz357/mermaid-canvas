@@ -145,6 +145,58 @@ test('ST-GANTT-07 見出しだけの本文に、はじめのタスクを足す',
   expect(await source(page)).toMatch(/\n {4}はじめ :N1, \d{4}-\d\d-\d\d, 1d$/);
 });
 
+// @verifies SPEC-GANTT-010 SPEC-GANTT-002 SPEC-GANTT-008
+test('ST-GANTT-11 選んだタスクの状態を見て、付け外しし、読み直しても色が残る', async ({ page }) => {
+  const task = node(page, 't:task1');
+  const [done, active, crit] = ['完了', '進行中', '重要'].map((name) => button(page, name));
+  if (!done || !active || !crit) throw new Error('ボタンがない');
+  const look = () => task.locator('.task-bar').evaluate((e) => getComputedStyle(e).fill);
+  await expect(done).toHaveCount(0);
+  await task.click();
+  await expect(active).toHaveAttribute('aria-pressed', 'true');
+  await expect(done).toHaveAttribute('aria-pressed', 'false');
+  await expect(crit).toHaveAttribute('aria-pressed', 'false');
+  const activeLook = await look();
+
+  await crit.click();
+  await expect(crit).toHaveAttribute('aria-pressed', 'true');
+  await expect(active).toHaveAttribute('aria-pressed', 'true');
+  const both = SOURCE.replace(':active, after', ':active, crit, after');
+  expect(await source(page)).toBe(both);
+  await active.click();
+  await expect(active).toHaveAttribute('aria-pressed', 'false');
+  await done.click();
+  await expect(done).toHaveAttribute('aria-pressed', 'true');
+  const changed = SOURCE.replace(':active, after', ':crit, done, after');
+  expect(await source(page)).toBe(changed);
+  const doneLook = await look();
+  expect(doneLook).not.toBe(activeLook);
+  await expect(task.locator('.task')).toHaveAttribute('title', '2024-01-04 → 2024-01-09');
+
+  const waiting = page.waitForEvent('download');
+  await button(page, 'SVG で書き出す').click();
+  const svg = await readFile(await (await waiting).path(), 'utf8');
+  // SVG は色を 16 進数で書く
+  const hex = (doneLook.match(/\d+/g) ?? []).map((n) => Number(n).toString(16).padStart(2, '0'));
+  expect(svg.split(`#${hex.join('')}`)).toHaveLength(3);
+
+  await page.reload();
+  await expect.poll(look).toBe(doneLook);
+  expect(await source(page)).toBe(changed);
+});
+
+// @verifies SPEC-GANTT-010
+test('ST-GANTT-12 状態の変更を、元に戻してやり直す', async ({ page }) => {
+  await node(page, 't:a1').click();
+  await button(page, '完了').click();
+  const changed = SOURCE.replace(':done, a1', ':a1');
+  await expect.poll(() => source(page)).toBe(changed);
+  await page.keyboard.press('Control+Z');
+  await expect.poll(() => source(page)).toBe(SOURCE);
+  await page.keyboard.press('Control+Y');
+  await expect.poll(() => source(page)).toBe(changed);
+});
+
 // @verifies SPEC-GANTT-009
 test('ST-GANTT-10 欄が狭くても文字は縮まず、書き出す画像も変わらない', async ({ page }) => {
   const save = async () => {

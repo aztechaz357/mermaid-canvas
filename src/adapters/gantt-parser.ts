@@ -53,23 +53,31 @@ function schedule(model: Model, now: number) {
   }
 }
 
-/** 印の後ろの欄の場所。Mermaid が読んだ欄と違えば `null` */
-function fieldRanges(source: string, { dataRange, fields }: Task): Range[] | null {
+/** 印と、その後ろの欄の場所。欄が Mermaid の読んだものと違えば、欄は `null` */
+function dataRanges(
+  source: string,
+  { dataRange, fields }: Task,
+): Pick<GanttTask, 'marks' | 'fields'> {
+  const tags: { readonly tag: string; readonly start: number }[] = [];
   const ranges: Range[] = [];
   let at = dataRange.start + 1;
   let isTag = true;
   for (const part of source.slice(at, dataRange.end).split(',')) {
     isTag &&= TAG.test(part);
-    if (!isTag) {
-      const start = at + (part.length - part.trimStart().length);
-      ranges.push({ start, end: start + part.trim().length });
-    }
+    const start = at + (part.length - part.trimStart().length);
+    if (isTag) tags.push({ tag: part.trim(), start });
+    else ranges.push({ start, end: start + part.trim().length });
     at += part.length + 1;
   }
   const isSame =
     ranges.length === fields.length &&
     ranges.every((r, i) => source.slice(r.start, r.end) === fields[i]);
-  return isSame ? ranges : null;
+  // 印の後ろには、欄が必ずある
+  const marks = tags.map(({ tag, start }, i) => ({
+    tag,
+    range: { start, end: tags[i + 1]?.start ?? ranges[0]?.start ?? dataRange.end },
+  }));
+  return { marks, fields: isSame ? ranges : null };
 }
 
 function toTask(
@@ -86,7 +94,7 @@ function toTask(
     id: task.ast,
     statement: copyRange(task.range),
     tags: [...task.tags],
-    fields: fieldRanges(source, task),
+    ...dataRanges(source, task),
     written: [...task.fields],
     startBy: after !== undefined ? 'after' : task.start === undefined ? 'previous' : 'date',
     endBy: until !== undefined ? 'until' : DURATION.test(task.end) ? 'duration' : 'date',

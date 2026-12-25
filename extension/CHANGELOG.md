@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.33.0
+
+- In Gantt charts, select a task to see whether it is **Done**, **Active** or **Critical**, and click to add or remove each state. The ID, dates, length and dependencies stay as written
+- A task that is both `done` and `active` is now shown in the color of `active`, as in Mermaid
+
 ## 0.32.0
 
 - In C4 container diagrams, select elements and click **Wrap in a frame** to put them in a new boundary. Elements inside a boundary get a nested one

@@ -13,6 +13,7 @@ import type { SourceDocument } from '../application/source-document.ts';
 import type { ArrowKind } from '../domain/arrow-kind.ts';
 import type { C4BoundaryOperation } from '../domain/c4-boundary-edit.ts';
 import type { C4Macro } from '../domain/c4-edit.ts';
+import type { DirectionWord } from '../domain/direction.ts';
 import type { TaskState } from '../domain/gantt-edit.ts';
 import type { Activation, FlowGraph, Relation } from '../domain/graph.ts';
 import type { BracketShape } from '../domain/label.ts';
@@ -148,6 +149,8 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
   const say = useSay();
   const timer = useRef<number | undefined>(undefined);
   const [notice, setNotice] = useState<Text | null>(null);
+  /** 操作の結果の知らせ。書き換えた本文が外から戻ってきても残し、本文が変われば消える */
+  const [report, setReport] = useState<{ source: string; message: Text } | null>(null);
 
   /** 本文が変わったので、すぐに図を作り直す。 */
   const update = useCallback(
@@ -203,6 +206,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
         op.kind !== 'reconnect' &&
         op.kind !== 'setArrowKind' &&
         op.kind !== 'setNodeShape' &&
+        op.kind !== 'setDirection' &&
         !(op.kind === 'connect' && graph.frames.some((f) => f.id === op.from || f.id === op.to)) &&
         !isGroupEdit(graph, op);
       if (!result.ok || isSimple) return result;
@@ -401,6 +405,20 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     return edges()[at]?.id ?? null;
   };
 
+  // @trace SPEC-EDIT-024
+  const onSetDirection = (direction: DirectionWord) => {
+    const before = parser.parse(document.getSource()).graph.direction;
+    if (!run({ kind: 'setDirection', direction })) return;
+    const source = document.getSource();
+    const { graph } = parser.parse(source);
+    if (graph.direction === before || !graph.nodes.some((n) => n.position.value)) return;
+    const message = text(
+      'Nodes you placed by hand stay where they are. To arrange all nodes in the new direction, click "Reset layout"',
+      '位置を決めたノードは、動かしていません。すべてを新しい向きに並べ直すには、「自動配置に戻す」を押してください',
+    );
+    setReport({ source, message });
+  };
+
   /** 動かした後のメッセージの ID を返す。動かせなければ `null` */
   const onMoveMessage = (edgeId: string, by: -1 | 1): string | null => {
     const op = { kind: 'moveMessage', edgeId, by } as const;
@@ -433,6 +451,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
 
   const { source, drawn, view } = current;
   const { graph, problems, stale } = view;
+  const shownNotice = notice ?? (report?.source === source ? report.message : null);
   // @trace SPEC-VIEW-024 SPEC-VIEW-025
   /** コードのカーソルと、そのときの本文。図の側を操作したら `null` */
   const [cursor, setCursor] = useState<{ base: string; offset: number | null } | null>(null);
@@ -483,7 +502,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     source,
     problems,
     stale,
-    notice: notice && say(notice),
+    notice: shownNotice && say(shownNotice),
     setNotice,
     update,
     updateSoon,
@@ -565,6 +584,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onSetNodeShape: (nodeId: string, shape: BracketShape) => {
         run({ kind: 'setNodeShape', nodeId, shape });
       },
+      onSetDirection,
       onMoveMessage,
       onSetRelation: (edgeId: string, relation: Relation) => {
         run({ kind: 'setRelation', edgeId, relation });

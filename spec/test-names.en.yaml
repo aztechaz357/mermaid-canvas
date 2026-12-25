@@ -1092,3 +1092,18 @@ SVG と PNG にも、画面と同じ色で書き出す: Exports SVG and PNG with
 閉じると、ミニマップのあった所も図として押せる: Lets the place under the minimap be clicked after closing it
 どの図種でも、要素がミニマップに出る: Shows elements in the minimap for every type of diagram
 ミニマップを開いて押した所へ移り、本文は変わらない: Opens the minimap and moves to where it is clicked without changing the code
+図の向きを読んで変える: Reading and changing the direction of the diagram
+… の向きを読む: Reads the direction of …
+… の向きだけを変える: Changes only the direction of …
+TB と TD は、書き方だけを変える: Changes only the wording between TB and TD
+今と同じ向きなら、何も変えない: Changes nothing if the direction is the same
+向きのほかは変えない: Changing nothing but the direction
+フローチャートとスイムレーン図のほかでは、理由を示して断る: Refuses with a reason in anything but flowcharts and swimlane diagrams
+ほかの所も変わる書き換えは、見つけて断る: Finds and refuses an edit that would change something else
+でたらめな本文でも、見出しの向きのほかは、枠の中の向きも含めて変わらない: Changes nothing but the direction in the header in random code, including the directions inside frames
+今の向きを出し、選ぶと並べ直し、元に戻してやり直す: Shows the direction, rearranges when another is chosen, then undoes and redoes
+位置を決めたノードは残して知らせ、自動配置に戻すと並べ直す: Keeps and reports nodes with set positions, and rearranges them after resetting the layout
+変えた向きが、SVG に出る: Shows the new direction in SVG
+変えた向きが、PNG に出る: Shows the new direction in PNG
+スイムレーン図でも変えられ、ほかの図種・選択中・誤りのある間は変えない: Works in swimlane diagrams but not in other diagrams, during a selection or while the code has errors
+向きを変えると知らせが残り、元に戻せて、ほかの所を保って保存する: Keeps the message after changing the direction, can be undone, and saves everything else as it was

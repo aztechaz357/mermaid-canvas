@@ -142,6 +142,26 @@ requirements:
             text:
               en: If a node is written in several places, only the place that decides its shape changes. Labels that the new brackets would break are put in quotes. A node whose shape or label is written with @{ } is refused with a reason
               ja: 同じノードを何か所に書いてあっても、形を決めている 1 か所だけを変える。新しい括弧の中で読めなくなるラベルは、引用符で囲む。形やラベルを @{ } で書いたノードは、理由を出して断る
+      - id: REQ-EDIT-01-07
+        text:
+          en: The direction of a flowchart can be changed
+          ja: フローチャートの向きを変えられること
+        reason:
+          en: The best direction depends on where the diagram is placed, and finding the header in long code takes time
+          ja: 見やすい向きは図を置く場所で変わり、長いコードから見出しを探すのは手間がかかるため
+        specs:
+          - id: SPEC-EDIT-022
+            text:
+              en: With nothing selected in a flowchart or swimlane diagram, a select box shows the current direction and changes it to TB, TD, BT, LR or RL. The nodes are arranged in the new direction on the canvas and in SVG and PNG files
+              ja: フローチャートとスイムレーン図で何も選んでいないとき、今の向きを示し、TB・TD・BT・LR・RL を選べる欄が出る。選ぶと、画面と SVG・PNG のノードが新しい向きに並ぶ
+          - id: SPEC-EDIT-023
+            text:
+              en: Only the direction in the header is rewritten. The keyword such as graph or flowchart, the directions inside subgraphs and everything else are kept. If the header has no direction, it is added
+              ja: 見出しの向きだけを書き換える。graph や flowchart の書き方、サブグラフの中の向き、そのほかの本文を保つ。見出しに向きがなければ、書き足す
+          - id: SPEC-EDIT-024
+            text:
+              en: When the direction changes, positions set by hand are kept, and a message says that those nodes did not move and how to arrange all nodes again
+              ja: 向きを変えても、手で決めた位置は消さない。そのノードを動かしていないことと、すべてを並べ直す方法を知らせる
   - id: REQ-EDIT-02
     text:
       en: Operating the diagram never breaks the code

@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.37.0
+
+- The direction of a flowchart or swimlane diagram can be changed under **Direction** above the diagram, shown when nothing is selected. Only the direction in the header changes. Directions inside subgraphs are kept
+- Nodes you placed by hand stay where they are, and a message says so. Click **Reset layout** to arrange all nodes in the new direction
+
 ## 0.36.0
 
 - Added a minimap that shows the whole diagram and the part on screen. Open and close it with the button next to the zoom buttons at the lower left. Click or drag in it to move there. It works for every type of diagram and is not included in SVG or PNG files

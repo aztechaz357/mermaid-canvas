@@ -74,7 +74,12 @@ export function isExpectedEdit(before: FlowGraph, after: FlowGraph, op: GraphOpe
 }
 
 function isExpectedChange(before: FlowGraph, after: FlowGraph, op: GraphOperation): boolean {
-  if (op.kind === 'reconnect' || op.kind === 'setArrowKind' || op.kind === 'setNodeShape')
+  if (
+    op.kind === 'reconnect' ||
+    op.kind === 'setArrowKind' ||
+    op.kind === 'setNodeShape' ||
+    op.kind === 'setDirection'
+  )
     return isOnlyChange(before, after, op);
   if (before.usecase) return isExpectedUsecaseEdit(before, after, op);
   if (before.requirement) return isExpectedRequirementEdit(before, after, op);

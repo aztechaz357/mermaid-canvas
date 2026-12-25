@@ -14,7 +14,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
 | [VIEW Showing the diagram](#view) | 7 | 30 | Implemented |
-| [EDIT Editing from the diagram](#edit) | 2 | 21 | Implemented |
+| [EDIT Editing from the diagram](#edit) | 2 | 24 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
@@ -172,6 +172,11 @@ Turns operations in the diagram into changes to the code. Common to the browser 
 | 　Reason |  | A step often turns out to be a decision or a database while the diagram is being drawn |  |
 | 　　Specification | SPEC-EDIT-020 | Selecting one node in a flowchart or swimlane diagram shows a select box that changes it to a rectangle, rounded rectangle, diamond, circle or cylinder. Its ID, label, arrows, position and styles are kept, and its arrows are drawn to the new outline |  |
 | 　　Specification | SPEC-EDIT-021 | If a node is written in several places, only the place that decides its shape changes. Labels that the new brackets would break are put in quotes. A node whose shape or label is written with @{ } is refused with a reason |  |
+| 　**Sub-requirement** | **REQ-EDIT-01-07** | **The direction of a flowchart can be changed** |  |
+| 　Reason |  | The best direction depends on where the diagram is placed, and finding the header in long code takes time |  |
+| 　　Specification | SPEC-EDIT-022 | With nothing selected in a flowchart or swimlane diagram, a select box shows the current direction and changes it to TB, TD, BT, LR or RL. The nodes are arranged in the new direction on the canvas and in SVG and PNG files |  |
+| 　　Specification | SPEC-EDIT-023 | Only the direction in the header is rewritten. The keyword such as graph or flowchart, the directions inside subgraphs and everything else are kept. If the header has no direction, it is added |  |
+| 　　Specification | SPEC-EDIT-024 | When the direction changes, positions set by hand are kept, and a message says that those nodes did not move and how to arrange all nodes again |  |
 
 ### REQ-EDIT-02 Operating the diagram never breaks the code
 

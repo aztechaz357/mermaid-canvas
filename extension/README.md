@@ -16,6 +16,7 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 |---|---|
 | Add a node | Click **+ Rectangle**, **+ Rounded**, **+ Diamond**, **+ Circle** or **+ Cylinder** |
 | Change the shape of a node | In a flowchart or swimlane diagram, select the node and choose a rectangle, rounded rectangle, diamond, circle or cylinder under **Shape** |
+| Change the direction | In a flowchart or swimlane diagram, choose `TB`, `TD`, `BT`, `LR` or `RL` under **Direction** with nothing selected. Nodes you moved stay where they are; click **Reset layout** to arrange them too |
 | Add a state (state diagrams) | Click **+ State**. Select a state and click **Connect from start** or **Connect to end** |
 | Make a subgraph or nested state | Select nodes (**Shift**+click for more) and click **Wrap in a frame**. Click the title of a frame to add nodes inside it or click **Remove frame only** |
 | Connect subgraphs | In a flowchart, click the title of a frame and drag the dot on its edge onto another frame or node. You can also drag from a node onto a frame |

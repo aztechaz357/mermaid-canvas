@@ -1,3 +1,4 @@
+import type { DirectionPlace } from './direction.ts';
 import type { DaysOff } from './gantt-date.ts';
 
 import type { Text } from './text.ts';
@@ -854,6 +855,8 @@ export type JourneyDetails = {
 /** 本文から作る図のモデル。 */
 export type FlowGraph = {
   readonly direction: Direction;
+  /** フローチャートとスイムレーン図だけにある */
+  readonly directionPlace?: DirectionPlace;
   readonly nodes: readonly FlowNode[];
   readonly edges: readonly FlowEdge[];
   /** 外側の枠が先に並ぶ */

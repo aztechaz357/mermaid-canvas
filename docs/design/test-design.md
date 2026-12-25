@@ -62,6 +62,7 @@ Examples alone cannot cover every way of writing the code. fast-check generates 
 | Moving an end of an arrow | Nothing but that end changes, including colors and frames. The check rarely refuses | 2000 | IT-RECONNECTALL |
 | Changing the kind of an arrow | Nothing but the kind of that arrow changes, including colors and frames | 2000 | IT-ARROWKINDONE |
 | Changing the shape of a node | Nothing but the shape of that node changes, including colors and frames | 2000 | IT-SHAPESAFE |
+| Changing the direction | Nothing but the direction in the header changes, including colors and the directions inside frames | 2000 | IT-DIRECTIONSAFE |
 | Operating state diagrams | The diagram read back matches the one the operation should produce. Mismatches are rare | 2000 | IT-STANY |
 | Operating sequence diagrams | The diagram read back matches the one the operation should produce. Mismatches happen only when one side of an activation is moved or deleted alone | 2000 | IT-SQANY |
 | Boxes in sequence diagrams | Wrapping, removing, moving and relabeling change nothing else. At most 5% are refused only after reading back, such as participants declared after they are used | 2000 | IT-SQBOXEDGE |
@@ -168,6 +169,11 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 
 - UT-MINIMAP covers the visible area, the area to fit and the place that was clicked. The area to fit is also checked with random values.
 - ST-MINIMAP-01 to 06 cover following the zoom and position, clicking and dragging, using the canvas after closing, SVG and PNG files that are identical to the byte whether it is open or closed, and other types of diagram. ST-VSCODE-54 covers VS Code.
+
+### 4.18 Direction of the diagram
+
+- IT-DIRECTION covers reading and changing the direction for each way of writing the header. IT-DIRECTIONSAFE covers that nothing else changes, and the cases that are refused.
+- ST-DIRECTION-01 to 05 cover the arrangement, undo and redo, the message about positions set by hand, SVG and PNG, swimlane diagrams and other types of diagram. ST-VSCODE-55 covers the saved contents in VS Code and that the message stays.
 
 ## 5. Pass criteria
 

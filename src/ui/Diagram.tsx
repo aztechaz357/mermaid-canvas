@@ -93,6 +93,7 @@ import {
   withClassifier,
   withVisibility,
 } from '../domain/class-member.ts';
+import type { DirectionWord } from '../domain/direction.ts';
 import { isWithin } from '../domain/frame-connect.ts';
 import type { TaskState } from '../domain/gantt-edit.ts';
 import {
@@ -269,6 +270,13 @@ const SHAPES: readonly (readonly [BracketShape, name: Text, title: Text])[] = [
   ['diamond', text('Diamond', 'ひし形'), text('Add a diamond node', 'ひし形のノードを足す')],
   ['circle', text('Circle', '丸'), text('Add a circle node', '丸のノードを足す')],
   ['cylinder', text('Cylinder', '円柱'), text('Add a cylinder node', '円柱のノードを足す')],
+];
+const DIRECTION_NAMES: readonly (readonly [DirectionWord, Text])[] = [
+  ['TB', text('TB (top to bottom)', 'TB（上から下）')],
+  ['TD', text('TD (top to bottom)', 'TD（上から下）')],
+  ['BT', text('BT (bottom to top)', 'BT（下から上）')],
+  ['LR', text('LR (left to right)', 'LR（左から右）')],
+  ['RL', text('RL (right to left)', 'RL（右から左）')],
 ];
 
 /** 線の種類を選ぶボタン。 */
@@ -1206,6 +1214,7 @@ type Props = {
   readonly onSetMessageArrow: (edgeId: string, arrow: MessageArrow) => void;
   /** フローチャートのノードの形を変える */
   readonly onSetNodeShape: (nodeId: string, shape: BracketShape) => void;
+  readonly onSetDirection: (direction: DirectionWord) => void;
   /** フローチャートの矢印の種類を変える */
   readonly onSetArrowKind: (edgeId: string, arrow: ArrowKind) => void;
   /** 付け替えた後の矢印の ID を返す。付け替えられなければ `null` */
@@ -1320,6 +1329,7 @@ function Canvas({
   onSetArrowKind,
   onSetMessageArrow,
   onSetNodeShape,
+  onSetDirection,
   onMove,
   onResetPositions,
   onMoveMessage,
@@ -1978,6 +1988,15 @@ function Canvas({
               onAdd={() => nameFrame(onGroup([]))}
               onPlace={onPlaceInLane}
               onMove={moveLane}
+            />
+          )}
+          {graph.directionPlace && selection.length === 0 && (
+            <Choice
+              name={text('Direction', '向き')}
+              value={graph.directionPlace.word}
+              options={DIRECTION_NAMES}
+              other={undefined}
+              onChange={onSetDirection}
             />
           )}
           {onlyNode && (

@@ -3,6 +3,7 @@ import { type ArrowKindChange, planArrowKind } from './arrow-kind.ts';
 import { type BlockOperation, planBlockEdit } from './block-edit.ts';
 import { type C4Operation, planC4Edit } from './c4-edit.ts';
 import { ONLY_MEMBERS, ONLY_RELATIONS, planClassEdit } from './class-edit.ts';
+import { type DirectionChange, planDirection } from './direction.ts';
 import { planErEdit } from './er-edit.ts';
 import { nameEnds } from './frame-connect.ts';
 import { planGanttEdit, type TaskState } from './gantt-edit.ts';
@@ -48,6 +49,7 @@ export type GraphOperation =
   | Reconnection
   | ArrowKindChange
   | NodeShapeChange
+  | DirectionChange
   | MessageArrowChange
   | BoxOperation
   | NamespaceMove
@@ -356,6 +358,15 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
           text(
             'Only messages in sequence diagrams can be changed here',
             'この欄で種類を変えられるのは、シーケンス図のメッセージだけです',
+          ),
+        );
+  if (op.kind === 'setDirection')
+    return isFlowchart(graph)
+      ? planDirection(graph, op)
+      : refuse(
+          text(
+            'Only the direction of flowcharts and swimlane diagrams can be changed here',
+            'この欄で向きを変えられるのは、フローチャートとスイムレーン図だけです',
           ),
         );
   if (op.kind === 'setNodeShape')

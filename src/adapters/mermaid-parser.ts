@@ -14,6 +14,7 @@ import { detectSequence } from '@mermaid-js/diagram-sequence/language';
 import { detectState } from '@mermaid-js/diagram-state/language';
 import { detectTimeline } from '@mermaid-js/diagram-timeline/language';
 import type { DiagramParser, Problem } from '../application/diagram-parser.ts';
+import { directionPlace } from '../domain/direction.ts';
 import { outerFirst } from '../domain/frames.ts';
 import type {
   Direction,
@@ -447,10 +448,12 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
   const lastStatement = ast.children.findLast((s) => s.type !== 'Header');
   const frames = toFrames(source, { model, ast } as FlowParseResult, paint.frame);
   const unpainted = paint.hidden();
+  const place = header && directionPlace(source, header.range);
   return {
     ...(model.swimlane ? { swimlane: { hidden: hiddenInLanes(model, nodes, frames) } } : {}),
     ...(unpainted.length > 0 ? { unpainted } : {}),
     direction: toDirection(model.direction),
+    ...(place ? { directionPlace: place } : {}),
     nodes,
     edges,
     frames,

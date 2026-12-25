@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.36.0
+
+- Added a minimap that shows the whole diagram and the part on screen. Open and close it with the button next to the zoom buttons at the lower left. Click or drag in it to move there. It works for every type of diagram and is not included in SVG or PNG files
+
 ## 0.35.0
 
 - In flowcharts and swimlane diagrams, the fill, border and text colors set with `style`, `classDef`, `class` and `:::` now appear in the diagram and in SVG and PNG files. Where they overlap, the priority is the same as in Mermaid

@@ -12,9 +12,9 @@ Every test. Each name gives the condition and the expected result; the steps are
 
 | ID prefix | Level | What it checks | Tests |
 |---|---|---|---|
-| `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 157 |
+| `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 161 |
 | `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 506 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 271 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 278 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 20 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -43,6 +43,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | UT-MDLINK | **Connects the diagram to one block of Markdown**<br>• Shows and rewrites only the chosen block. Nothing else changes<br>• Follows the same block when lines are added before it<br>• If the block is gone, nothing is rewritten and the reason is shown. The diagram stays<br>• Highlights only inside the chosen block and nothing when the block is gone<br>• Gives a position in the block only when the cursor is inside the chosen block<br>• Can switch to another block<br>• Save, undo, redo and images use those of the Markdown document | [SPEC-VSC-015](traceability-matrix.md#spec-vsc-015)<br>[SPEC-VSC-016](traceability-matrix.md#spec-vsc-016)<br>[SPEC-VSC-017](traceability-matrix.md#spec-vsc-017) | [markdown-link.test.ts](../../src/application/markdown-link.test.ts) |
 | UT-MDTRACK | **Follows the same block when the text changes**<br>• Checks repeated with different values | [SPEC-VSC-016](traceability-matrix.md#spec-vsc-016) | [markdown-block.test.ts](../../src/application/markdown-block.test.ts) |
 | UT-MIDDLE | **Middle of a line**<br>• Returns the point at half the length<br>• Does not fail when there is no length | [SPEC-VIEW-008](traceability-matrix.md#spec-view-008) | [route-path.test.ts](../../src/application/route-path.test.ts) |
+| UT-MINIMAP | **Working out the area of the minimap and the place that was clicked**<br>• Gets the visible area from the position and the zoom<br>• Fits the whole diagram and the visible area without changing the aspect ratio<br>• Converts a place in the minimap to a place in the diagram<br>• Stops at the edge of the minimap when dragged outside | [SPEC-VIEW-028](traceability-matrix.md#spec-view-028)<br>[SPEC-VIEW-029](traceability-matrix.md#spec-view-029) | [minimap.test.ts](../../src/application/minimap.test.ts) |
 | UT-NOTE | **Elements that cannot be shown exactly yet**<br>• Empty when there are none<br>• Reports other shapes and other lines | [SPEC-VIEW-013](traceability-matrix.md#spec-view-013) | [diagram-view.test.ts](../../src/application/diagram-view.test.ts) |
 | UT-NOTEWRAP | **Wrapping long notes**<br>• Turns … into … | [SPEC-NOTE-001](traceability-matrix.md#spec-note-001) | [note.test.ts](../../src/adapters/note.test.ts) |
 | UT-PAGE | **Turning documents into pages of the site**<br>• Points links to … at a place that opens on the site<br>• Draws diagrams and builds a table of contents from the headings | [SPEC-ARCH-003](traceability-matrix.md#spec-arch-003) | [pages.test.ts](../../tests/trace/pages.test.ts) |
@@ -329,6 +330,12 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-MIND-05 | Dropping a branch on another moves it there with the branches below it | [SPEC-MIND-004](traceability-matrix.md#spec-mind-004) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MIND-06 | Deleting a branch deletes the branches below it, and the root cannot be deleted | [SPEC-MIND-005](traceability-matrix.md#spec-mind-005) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MIND-07 | Exports to SVG and can be drawn by the real Mermaid | [SPEC-MIND-008](traceability-matrix.md#spec-mind-008) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MINIMAP-01 | Shows the whole diagram and the visible area, and follows zooming and moving | [SPEC-VIEW-028](traceability-matrix.md#spec-view-028) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
+| ST-MINIMAP-02 | Moves to where it is clicked and dragged without changing the zoom, selection or code | [SPEC-VIEW-029](traceability-matrix.md#spec-view-029) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
+| ST-MINIMAP-03 | Is not included in SVG files even when open | [SPEC-VIEW-030](traceability-matrix.md#spec-view-030) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
+| ST-MINIMAP-04 | Shows elements in the minimap for every type of diagram | [SPEC-VIEW-028](traceability-matrix.md#spec-view-028) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
+| ST-MINIMAP-05 | Is not included in PNG files even when open | [SPEC-VIEW-030](traceability-matrix.md#spec-view-030) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
+| ST-MINIMAP-06 | Lets the place under the minimap be clicked after closing it | [SPEC-VIEW-030](traceability-matrix.md#spec-view-030) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
 | ST-MOVE-01 | Moving writes the position in the code, and other nodes and the view do not move | [SPEC-MOVE-001](traceability-matrix.md#spec-move-001) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
 | ST-MOVE-02 | Nodes can be moved left and up too | [SPEC-MOVE-001](traceability-matrix.md#spec-move-001) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
 | ST-MOVE-03 | Arrows follow a node while it is held | [SPEC-MOVE-003](traceability-matrix.md#spec-move-003) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
@@ -473,6 +480,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-VSCODE-51 | Connects subgraph frames by dragging and saves with the comments and line endings kept | [SPEC-GROUP-006](traceability-matrix.md#spec-group-006)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-52 | Undoes and redoes when the keys reach the diagram, even if the code column is still active | [SPEC-VSC-006](traceability-matrix.md#spec-vsc-006) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-53 | Shows the colors and keeps the color settings, comments and line endings when a name changes | [SPEC-VIEW-026](traceability-matrix.md#spec-view-026)<br>[SPEC-VIEW-027](traceability-matrix.md#spec-view-027)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-54 | Opens the minimap and moves to where it is clicked without changing the code | [SPEC-VIEW-028](traceability-matrix.md#spec-view-028)<br>[SPEC-VIEW-029](traceability-matrix.md#spec-view-029)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## Static checks (SA)
 

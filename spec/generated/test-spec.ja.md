@@ -12,9 +12,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 157 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 161 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 506 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 271 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 278 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -43,6 +43,7 @@
 | UT-MDLINK | **図の画面を、Markdown の 1 つのブロックにつなぐ**<br>・選んだブロックの中だけを見せ、書き換える。ほかは変わらない<br>・前に行が増えても、同じブロックを追いかける<br>・ブロックが消えたら、書き換えずに理由を出す。図は前のまま<br>・強調は、選んだブロックの中だけに付け、ブロックが消えたら付けない<br>・カーソルが選んだブロックの中にあるときだけ、中の位置にする<br>・別のブロックに切り替えられる<br>・保存・元に戻す・やり直し・画像は、Markdown の文書のものを使う | [SPEC-VSC-015](traceability-matrix.ja.md#spec-vsc-015)<br>[SPEC-VSC-016](traceability-matrix.ja.md#spec-vsc-016)<br>[SPEC-VSC-017](traceability-matrix.ja.md#spec-vsc-017) | [markdown-link.test.ts](../../src/application/markdown-link.test.ts) |
 | UT-MDTRACK | **本文が変わっても、同じブロックを追いかける**<br>・値を変えて繰り返す確認 | [SPEC-VSC-016](traceability-matrix.ja.md#spec-vsc-016) | [markdown-block.test.ts](../../src/application/markdown-block.test.ts) |
 | UT-MIDDLE | **線の中ほど**<br>・長さの半分の点を返す<br>・長さがなくても失敗しない | [SPEC-VIEW-008](traceability-matrix.ja.md#spec-view-008) | [route-path.test.ts](../../src/application/route-path.test.ts) |
+| UT-MINIMAP | **ミニマップに出す範囲と、押した場所を決める**<br>・移動と拡大率から、画面に見えている範囲を求める<br>・図のすべてと見えている範囲を、縦横比を変えずに収める<br>・ミニマップの中の場所を、図の中の場所に直す<br>・外まで引いても、ミニマップの端で止める | [SPEC-VIEW-028](traceability-matrix.ja.md#spec-view-028)<br>[SPEC-VIEW-029](traceability-matrix.ja.md#spec-view-029) | [minimap.test.ts](../../src/application/minimap.test.ts) |
 | UT-NOTE | **まだ正確に表示できない要素**<br>・なければ空<br>・ほかの形・ほかの線を知らせる | [SPEC-VIEW-013](traceability-matrix.ja.md#spec-view-013) | [diagram-view.test.ts](../../src/application/diagram-view.test.ts) |
 | UT-NOTEWRAP | **長いメモの折り返し**<br>・… を … にする | [SPEC-NOTE-001](traceability-matrix.ja.md#spec-note-001) | [note.test.ts](../../src/adapters/note.test.ts) |
 | UT-PAGE | **文書をサイトのページにする**<br>・…へのリンクを、サイトで開ける先にする<br>・図を描き、見出しから目次を作る | [SPEC-ARCH-003](traceability-matrix.ja.md#spec-arch-003) | [pages.test.ts](../../tests/trace/pages.test.ts) |
@@ -329,6 +330,12 @@
 | ST-MIND-05 | 枝をほかの枝の上で離すと、下の枝ごとその下へ移る | [SPEC-MIND-004](traceability-matrix.ja.md#spec-mind-004) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MIND-06 | 枝を消すと下の枝も消え、根は消せない | [SPEC-MIND-005](traceability-matrix.ja.md#spec-mind-005) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MIND-07 | SVG に書き出し、本物の Mermaid でも描ける | [SPEC-MIND-008](traceability-matrix.ja.md#spec-mind-008) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MINIMAP-01 | 図全体と今の範囲を縮めて出し、ズームと移動に合わせて動く | [SPEC-VIEW-028](traceability-matrix.ja.md#spec-view-028) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
+| ST-MINIMAP-02 | 押した所と引いた先へ移り、拡大率・選択・本文は変わらない | [SPEC-VIEW-029](traceability-matrix.ja.md#spec-view-029) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
+| ST-MINIMAP-03 | ミニマップを開いていても、SVG に入らない | [SPEC-VIEW-030](traceability-matrix.ja.md#spec-view-030) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
+| ST-MINIMAP-04 | どの図種でも、要素がミニマップに出る | [SPEC-VIEW-028](traceability-matrix.ja.md#spec-view-028) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
+| ST-MINIMAP-05 | ミニマップを開いていても、PNG に入らない | [SPEC-VIEW-030](traceability-matrix.ja.md#spec-view-030) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
+| ST-MINIMAP-06 | 閉じると、ミニマップのあった所も図として押せる | [SPEC-VIEW-030](traceability-matrix.ja.md#spec-view-030) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
 | ST-MOVE-01 | 動かすと、位置が本文に書かれ、ほかのノードと表示は動かない | [SPEC-MOVE-001](traceability-matrix.ja.md#spec-move-001) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
 | ST-MOVE-02 | 左や上にも動かせる | [SPEC-MOVE-001](traceability-matrix.ja.md#spec-move-001) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
 | ST-MOVE-03 | つかんでいる間も、矢印が付いてくる | [SPEC-MOVE-003](traceability-matrix.ja.md#spec-move-003) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
@@ -473,6 +480,7 @@
 | ST-VSCODE-51 | サブグラフの枠を引いてつなぎ、コメントと改行を保って保存する | [SPEC-GROUP-006](traceability-matrix.ja.md#spec-group-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-52 | キーが図に届いていれば、コードの列が使用中のままでも元に戻してやり直せる | [SPEC-VSC-006](traceability-matrix.ja.md#spec-vsc-006) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-53 | 指定した色が図に出て、名前を変えても色の指定とコメントと改行を保つ | [SPEC-VIEW-026](traceability-matrix.ja.md#spec-view-026)<br>[SPEC-VIEW-027](traceability-matrix.ja.md#spec-view-027)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-54 | ミニマップを開いて押した所へ移り、本文は変わらない | [SPEC-VIEW-028](traceability-matrix.ja.md#spec-view-028)<br>[SPEC-VIEW-029](traceability-matrix.ja.md#spec-view-029)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

@@ -848,3 +848,61 @@ main.embedded > section {
 .code-highlight {
   background: rgb(224 122 31 / 30%);
 }
+
+.react-flow__controls-button[aria-pressed="true"] {
+  background: #e4e7fb;
+}
+
+/* 下に、React Flow の表示を残す */
+.react-flow__panel.minimap {
+  width: min(200px, 45%);
+  margin: 0 10px 22px;
+  border: 1px solid #c3c8d4;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.minimap svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 200 / 140;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.minimap-node,
+.minimap-round,
+.minimap-diamond {
+  fill: #d9dbfb;
+  stroke: #6a6fdc;
+}
+
+.minimap-frame {
+  fill: #f4f5fa;
+  stroke: #b5b9c9;
+}
+
+.minimap-note {
+  fill: #fff5ad;
+  stroke: #aaaa33;
+}
+
+.minimap-edge {
+  fill: none;
+  stroke: #8a8fa3;
+}
+
+.minimap-shade {
+  fill: rgb(31 36 48 / 12%);
+  stroke: none;
+}
+
+.minimap .minimap-seen {
+  fill: none;
+  stroke: #e07a1f;
+  stroke-width: 2;
+}
+
+.minimap svg * {
+  vector-effect: non-scaling-stroke;
+}

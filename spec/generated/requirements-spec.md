@@ -13,7 +13,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
-| [VIEW Showing the diagram](#view) | 6 | 27 | Implemented |
+| [VIEW Showing the diagram](#view) | 7 | 30 | Implemented |
 | [EDIT Editing from the diagram](#edit) | 2 | 21 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
@@ -117,6 +117,16 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Reason |  | Colors often carry meaning, such as a state or an owner. If they are missing, the diagram differs from the one Mermaid draws |  |
 | Specification | SPEC-VIEW-026 | The fill, border and text colors of nodes and frames come from classDef, class, ::: and style, and also appear in SVG and PNG files. The priority is the same as in Mermaid: classDef default, then classes in the order they were added, then style. If only the fill is set and the standard text would be hard to read on it, the text is black or white. Selecting stays visible, and showing colors never changes the code |  |
 | Specification | SPEC-VIEW-027 | Only hex colors, CSS color names, transparent and none are used. Other values, such as url(), var() and currentColor, are never applied or loaded, and the previous setting stays. A message lists these values, properties other than the three colors, and settings for arrows |  |
+
+### REQ-VIEW-07 In a large diagram, the part on screen can be seen against the whole, and moved
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-VIEW-07** | **In a large diagram, the part on screen can be seen against the whole, and moved** | ✅ Implemented |
+| Reason |  | When zoomed in, it is hard to tell where the view is, and moving far takes many drags |  |
+| Specification | SPEC-VIEW-028 | The minimap at the lower right shows the shapes and lines of the whole diagram and the part on screen, for every type of diagram. It follows zooming, moving and changes to the diagram. If the view is outside the diagram, both are shown |  |
+| Specification | SPEC-VIEW-029 | Clicking or dragging in the minimap brings that place to the center of the view. The zoom, the selection and the code do not change |  |
+| Specification | SPEC-VIEW-030 | A button next to the zoom buttons opens and closes the minimap. It is closed at first, and when closed nothing covers the diagram. It is never included in SVG or PNG files |  |
 
 <a id="edit"></a>
 

@@ -92,6 +92,7 @@ import {
   withClassifier,
   withVisibility,
 } from '../domain/class-member.ts';
+import { isWithin } from '../domain/frame-connect.ts';
 import type { TaskState } from '../domain/gantt-edit.ts';
 import {
   type Activation,
@@ -194,7 +195,15 @@ type CaptionNode = Node<
 /** メモと、相手につなぐ点線。`label` は、折り返す前の文字 */
 type NoteNode = Node<{ label: string; note: NoteBox; look: NoteLook }, 'note'>;
 type FrameNode = Node<
-  { frame: Frame; index: number; box: FrameBox; direction: Direction; isSelected: boolean },
+  {
+    frame: Frame;
+    index: number;
+    box: FrameBox;
+    direction: Direction;
+    isSelected: boolean;
+    /** つなげない相手。枠を矢印でつなげない図では `null` */
+    related: ReadonlySet<string> | null;
+  },
   'frame'
 >;
 /** `anchor` は文字を置く場所。文字がなければ線の中ほど */
@@ -581,8 +590,14 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
   );
 }
 
-function FrameView({ data }: NodeProps<FrameNode>) {
-  const { frame, index, box, direction, isSelected } = data;
+// @trace SPEC-GROUP-006
+function FrameView({ id, data }: NodeProps<FrameNode>) {
+  const say = useSay();
+  const { frame, index, box, direction, isSelected, related } = data;
+  // 中のノードから引いているときなどは、つなげないので受けない
+  const canReceive = useConnection(
+    (c) => c.inProgress && related !== null && c.fromNode.id !== id && !related.has(c.fromNode.id),
+  );
   const within = <T extends Box>(b: T): T => ({ ...b, x: b.x - box.x, y: b.y - box.y });
   const [inSide, outSide] = SIDES[direction];
   const title = box.title && centerOf(within(box.title));
@@ -614,9 +629,22 @@ function FrameView({ data }: NodeProps<FrameNode>) {
           </g>
         )}
       </svg>
-      {/* 枠につないだ矢印を出すために要る。枠からは引けない */}
-      <Handle type="target" position={inSide} isConnectable={false} />
-      <Handle type="source" position={outSide} isConnectable={false} />
+      {/* 引けない枠でも、枠につないだ矢印を出すために要る */}
+      <Handle
+        type="target"
+        position={inSide}
+        isConnectable={related !== null}
+        isConnectableStart={false}
+        className={canReceive ? 'receiving' : ''}
+      />
+      <Handle
+        type="source"
+        position={outSide}
+        isConnectable={related !== null}
+        isConnectableEnd={false}
+        className={isSelected ? 'shown' : ''}
+        title={say(text('Drag to connect the frame', '引いて枠をつなぐ'))}
+      />
     </>
   );
 }
@@ -896,6 +924,14 @@ const LOOSE_LANE: Frame = {
 
 const isSame = (a: LabelTarget, b: LabelTarget) => a.kind === b.kind && a.id === b.id;
 
+/** 枠の中にあるものと、その枠が入っている枠。つなぐと、枠とその中身を結ぶ線になる */
+const relatedTo = (graph: FlowGraph, frameId: string): ReadonlySet<string> =>
+  new Set(
+    [...graph.nodes, ...graph.frames]
+      .map((x) => x.id)
+      .filter((id) => isWithin(graph, id, frameId) || isWithin(graph, frameId, id)),
+  );
+
 function toFlow(
   graph: FlowGraph,
   layout: GraphLayout,
@@ -903,12 +939,14 @@ function toFlow(
   held: HeldTask | null = null,
 ) {
   const drawn = layout.looseLane ? [...graph.frames, LOOSE_LANE] : graph.frames;
+  const canConnect = isFlowchart(graph) && !graph.swimlane;
   const frames = drawn.flatMap((frame, index): FrameNode[] => {
     const box = frame === LOOSE_LANE ? layout.looseLane : layout.frames.get(frame.id);
     if (!box) return [];
     const { x, y, width, height } = box;
     const size = { width, height };
-    const data = { frame, index, box, direction: graph.direction, isSelected: false };
+    const related = canConnect ? relatedTo(graph, frame.id) : null;
+    const data = { frame, index, box, direction: graph.direction, isSelected: false, related };
     return [
       { id: frame.id, type: 'frame', position: { x, y }, ...size, measured: size, data, ...BEHIND },
     ];

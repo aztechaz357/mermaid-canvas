@@ -190,7 +190,21 @@ export function rewriteTargets(
   return [{ range: statement.targets, insert: kept.join(',') }];
 }
 
-// @trace SPEC-EDIT-010 SPEC-MOVE-006
+/**
+ * 枠の ID だけの文が要らないか。枠は見出しで決まるので、ふつうは残さなくてよい。
+ * ほかの枠の中に ID を書いたことで入れ子になっている枠は、なくすと外に出てしまう。
+ */
+function isNeedlessFrame(graph: FlowGraph, chain: Chain, piece: Piece): boolean {
+  const [only] = piece.groups.flat();
+  const frame = isLoose(piece) && graph.frames.find((f) => f.id === only?.id);
+  if (!frame) return false;
+  if (chain.parent === null) return true;
+  const outer = graph.frames.find((f) => f.id === chain.parent)?.place;
+  const at = frame.place?.header.start;
+  return !!outer && at !== undefined && outer.header.start < at && at < outer.close.start;
+}
+
+// @trace SPEC-EDIT-010 SPEC-MOVE-006 SPEC-GROUP-007
 /** ノードと、つながる矢印と、それらを指す文を消す。 */
 export function planRemoval(
   source: string,
@@ -210,7 +224,11 @@ export function planRemoval(
   }
 
   const pointed = pointedIds(source, graph);
-  const edits = dropNeedless(rewritten, untouched, pointed).map(({ chain, pieces }): TextEdit => {
+  const kept = dropNeedless(rewritten, untouched, pointed).map(({ chain, pieces }) => ({
+    chain,
+    pieces: pieces.filter((p) => !isNeedlessFrame(graph, chain, p)),
+  }));
+  const edits = kept.map(({ chain, pieces }): TextEdit => {
     if (pieces.length === 0) return deleteStatement(source, chain.range);
     const separator = eolOf(source) + indentAt(source, chain.range.start);
     return { range: chain.range, insert: pieces.map(write).join(separator) };

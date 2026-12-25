@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 157 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 475 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 261 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 490 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 265 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -102,6 +102,10 @@
 | IT-ERREFUSE | **ER 図で、できないこと**<br>・… は、理由を返す<br>・操作したところ以外も変わった図は、見分ける<br>・誤りのある本文を、誤りと判断する | [SPEC-ER-006](traceability-matrix.ja.md#spec-er-006) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
 | IT-ERREMOVE | **ER 図から消す**<br>・エンティティを消すと、線と色の指定も消し、つながっていたエンティティは残す<br>・線を消しても、両端のエンティティは残す<br>・色の指定より前に現れなくなるエンティティは、名前を残す<br>・中のエンティティがなくなった subgraph は、一緒に消す | [SPEC-ER-005](traceability-matrix.ja.md#spec-er-005) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
 | IT-FRAME | **枠の配置**<br>・枠は、中のノードと中の枠と題を囲み、外のノードを囲まない<br>・枠の中だけの向きに並ぶ<br>・枠につないだ矢印は、枠の縁で止まる<br>・… でも失敗しない | [SPEC-VIEW-016](traceability-matrix.ja.md#spec-view-016) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
+| IT-FRAMEALL | **枠とノードを、すべての組でつなぐ**<br>・… の本文で、つなぐか理由を出し、もとの行を保つ | [SPEC-GROUP-006](traceability-matrix.ja.md#spec-group-006)<br>[SPEC-GROUP-008](traceability-matrix.ja.md#spec-group-008) | [frame-connect.test.ts](../../src/adapters/frame-connect.test.ts) |
+| IT-FRAMECONNECT | **サブグラフの枠を矢印でつなぐ**<br>・… へ、ID を使った 1 行を最後に足す<br>・題が同じ枠でも、ID で区別する<br>・入れ子の内側と外側を区別し、内側の枠はほかの枠に入ったままになる<br>・ID のない枠には、題を変えずに ID を書き足す<br>・1 語だけの題は、そのまま ID として使う<br>・図から作った矢印を、本物の Mermaid で描く | [SPEC-GROUP-006](traceability-matrix.ja.md#spec-group-006) | [frame-connect.test.ts](../../src/adapters/frame-connect.test.ts) |
+| IT-FRAMELINE | **枠につないだ矢印を直し、消す**<br>・文字を足し、変え、消す<br>・線だけを消し、枠の ID だけの行を残さない<br>・枠の中に書いた線を消しても、枠の入れ子は変わらない<br>・SVG でも、線が枠の縁から縁へつながる | [SPEC-GROUP-007](traceability-matrix.ja.md#spec-group-007) | [frame-connect.test.ts](../../src/adapters/frame-connect.test.ts) |
+| IT-FRAMEREFUSE | **つなげない枠では、理由を出す**<br>・値を変えて繰り返す確認<br>・レーンはつながない<br>・別の枠が指された書き換えは、見つけて断る<br>・順番で決まる ID をほかの文が指していれば、ID を書き足した結果を断る | [SPEC-GROUP-008](traceability-matrix.ja.md#spec-group-008) | [frame-connect.test.ts](../../src/adapters/frame-connect.test.ts) |
 | IT-GADATE | **タスクの始まりと長さを変える**<br>・長さで書いたタスクは、始まりの日だけを書き換える<br>・終わりの日で書いたタスクは、両方の日を書き換える<br>・始まりを書いていないタスクには、始まりの日を書き足す<br>・after で決めた始まりと、until で決めた終わりは変えられない<br>・長さは、もとの単位で書く<br>・長さを 0 にはできない<br>・休みの日を数えずに、引いた所までの長さにする<br>・終わりの日を含む書き方では、その日までにする<br>・ほかの日付の書式と時刻も、書いてあるとおりの書式で書く<br>・書けない日付の書式なら、理由を出す<br>・書式のない本文でも、日付を書き換えられる | [SPEC-GANTT-004](traceability-matrix.ja.md#spec-gantt-004)<br>[SPEC-GANTT-006](traceability-matrix.ja.md#spec-gantt-006) | [gantt.test.ts](../../src/adapters/gantt.test.ts) |
 | IT-GADRAW | **ガントチャートを本物の Mermaid で描く**<br>・記号を入れた名前が、そのまま描かれる | [SPEC-GANTT-008](traceability-matrix.ja.md#spec-gantt-008) | [gantt.test.ts](../../src/adapters/gantt.test.ts) |
 | IT-GALAYOUT | **ガントチャートを並べる**<br>・棒の幅は長さに比例し、行は重ならない<br>・使える幅に収め、目盛りの文字は重ねない<br>・横に引いた分を、日付だけの図では 1 日ずつにする<br>・タスクが 1 つの時刻だけでも、場所が決まる<br>・SVG に、棒と日付と区分を書き出す | [SPEC-GANTT-001](traceability-matrix.ja.md#spec-gantt-001) | [gantt.test.ts](../../src/adapters/gantt.test.ts) |
@@ -295,6 +299,9 @@
 | ST-GROUP-01 | ノードを囲み、題を変え、中に足し、枠だけを外す | [SPEC-GROUP-001](traceability-matrix.ja.md#spec-group-001)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002)<br>[SPEC-GROUP-003](traceability-matrix.ja.md#spec-group-003)<br>[SPEC-GROUP-004](traceability-matrix.ja.md#spec-group-004) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
 | ST-GROUP-02 | 入れ子の状態の中に、さらに入れ子を作る | [SPEC-GROUP-001](traceability-matrix.ja.md#spec-group-001)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
 | ST-GROUP-03 | 外せない枠は、本文を変えずに理由を出す | [SPEC-GROUP-005](traceability-matrix.ja.md#spec-group-005) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
+| ST-GROUP-04 | 枠から枠へ引いてつなぎ、文字を書き、線だけを消して元に戻す | [SPEC-GROUP-006](traceability-matrix.ja.md#spec-group-006)<br>[SPEC-GROUP-007](traceability-matrix.ja.md#spec-group-007) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
+| ST-GROUP-05 | 入れ子の内側と外側を分けてつなぎ、つなげない所では本文を変えない | [SPEC-GROUP-006](traceability-matrix.ja.md#spec-group-006)<br>[SPEC-GROUP-008](traceability-matrix.ja.md#spec-group-008) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
+| ST-GROUP-06 | ID のない枠には ID を足し、同じ ID の枠では理由を出す | [SPEC-GROUP-006](traceability-matrix.ja.md#spec-group-006)<br>[SPEC-GROUP-008](traceability-matrix.ja.md#spec-group-008) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
 | ST-HIGHLIGHT-01 | ノード・矢印・枠を選ぶと、コードのその所まで動いて同じ色で強調する | [SPEC-VIEW-021](traceability-matrix.ja.md#spec-view-021)<br>[SPEC-VIEW-022](traceability-matrix.ja.md#spec-view-022) | [highlight.spec.ts](../../tests/e2e/highlight.spec.ts) |
 | ST-HIGHLIGHT-02 | 選んでも、本文・カーソル・元に戻す履歴は変わらない | [SPEC-VIEW-023](traceability-matrix.ja.md#spec-view-023) | [highlight.spec.ts](../../tests/e2e/highlight.spec.ts) |
 | ST-HIGHLIGHT-03 | コードを変えると強調も動き、消えたものの強調は残らない | [SPEC-VIEW-021](traceability-matrix.ja.md#spec-view-021)<br>[SPEC-VIEW-023](traceability-matrix.ja.md#spec-view-023) | [highlight.spec.ts](../../tests/e2e/highlight.spec.ts) |
@@ -454,6 +461,7 @@
 | ST-VSCODE-48 | 要求の名前と本文、関係の種類を変え、コメントと改行を保って保存する | [SPEC-REQUIREMENT-003](traceability-matrix.ja.md#spec-requirement-003)<br>[SPEC-REQUIREMENT-004](traceability-matrix.ja.md#spec-requirement-004)<br>[SPEC-REQUIREMENT-005](traceability-matrix.ja.md#spec-requirement-005)<br>[SPEC-REQUIREMENT-006](traceability-matrix.ja.md#spec-requirement-006) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-49 | C4 の境界の中を囲み、外側の名前と種類を変え、コメントと改行を保って保存する | [SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006)<br>[SPEC-C4-009](traceability-matrix.ja.md#spec-c4-009)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-50 | タスクの状態を付け外しし、ID・日付・コメント・改行を保って保存する | [SPEC-GANTT-010](traceability-matrix.ja.md#spec-gantt-010)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-51 | サブグラフの枠を引いてつなぎ、コメントと改行を保って保存する | [SPEC-GROUP-006](traceability-matrix.ja.md#spec-group-006)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

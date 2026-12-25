@@ -203,6 +203,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
         op.kind !== 'reconnect' &&
         op.kind !== 'setArrowKind' &&
         op.kind !== 'setNodeShape' &&
+        !(op.kind === 'connect' && graph.frames.some((f) => f.id === op.from || f.id === op.to)) &&
         !isGroupEdit(graph, op);
       if (!result.ok || isSimple) return result;
       // 消す操作と、端の付け替えと、種類や形の変更と、枠の操作と、フローチャート以外の操作は、ほかに影響することがあるので、書き換えた本文を読み直して確かめる

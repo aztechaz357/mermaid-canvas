@@ -208,7 +208,27 @@ footer p {
 }
 
 .react-flow__node-frame .react-flow__handle {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  background: #4a5bb0;
   opacity: 0;
+}
+
+/* 枠から出る矢印と重ならないように、引く点は縁の内側に置く */
+.react-flow__node-frame .source.react-flow__handle-top,
+.react-flow__node-frame .source.react-flow__handle-bottom {
+  transform: translate(-50%, 0);
+}
+
+.react-flow__node-frame .source.react-flow__handle-left,
+.react-flow__node-frame .source.react-flow__handle-right {
+  transform: translate(0, -50%);
+}
+
+.react-flow__node-frame .react-flow__handle.shown,
+.react-flow__node-frame .react-flow__handle.source.connectable:hover {
+  opacity: 1;
 }
 
 .definitions {
@@ -376,7 +396,8 @@ main .react-flow {
   opacity: 1;
 }
 
-/* つなぐ先を選んでいる間だけ、受け口をノード全体に広げる */
+/* つなぐ先を選んでいる間だけ、受け口をノードや枠の全体に広げる */
+.react-flow__node-frame .react-flow__handle.receiving,
 .shape .react-flow__handle.receiving {
   inset: 0;
   z-index: 1;
@@ -388,6 +409,14 @@ main .react-flow {
   transform: none;
 }
 
+.react-flow:has(.react-flow__node-frame .receiving)
+  :is(.react-flow__node-caption, .react-flow__edge, .edge-label) {
+  /* 枠の上にある題や線の上で離しても、枠につながるようにする */
+  /* biome-ignore lint/complexity/noImportantStyles: React Flow が要素に直接書く値を替える */
+  pointer-events: none !important;
+}
+
+.react-flow__node-frame .react-flow__handle.receiving:hover,
 .shape .react-flow__handle.receiving:hover {
   outline: 2px solid #4a5bb0;
   outline-offset: 3px;

@@ -3,6 +3,7 @@ import type { GraphOperation } from '../domain/plan-edit.ts';
 import { isExpectedBlockEdit } from './block-edit-check.ts';
 import { isExpectedC4Edit } from './c4-edit-check.ts';
 import { isExpectedClassEdit } from './class-edit-check.ts';
+import { isExpectedConnection } from './connect-check.ts';
 import { isExpectedErEdit } from './er-edit-check.ts';
 import { isExpectedGanttEdit } from './gantt-edit-check.ts';
 import { isExpectedGroupEdit } from './group-edit-check.ts';
@@ -76,5 +77,6 @@ export function isExpectedEdit(before: FlowGraph, after: FlowGraph, op: GraphOpe
   if (before.gantt) return isExpectedGanttEdit(before, after, op);
   if (before.state)
     return isExpectedStateEdit(before, after, op) && isExpectedNotes(before, after, op);
+  if (op.kind === 'connect') return isExpectedConnection(before, after, op);
   return op.kind === 'remove' && isCleanRemoval(before, after, op);
 }

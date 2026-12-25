@@ -44,3 +44,24 @@ requirements:
         text:
           en: The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown
           ja: 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す
+  - id: REQ-GROUP-03
+    text:
+      en: Subgraphs can be connected with arrows from the diagram
+      ja: サブグラフを、図から矢印でつなげること
+    reason:
+      en: Frames are often used to show the relation between groups, and it is hard to tell which ID to write in the code
+      ja: まとまり同士の関係を表すのに枠への矢印をよく使うが、コードのどの ID を書けばよいか分かりにくいため
+    status: implemented
+    specs:
+      - id: SPEC-GROUP-006
+        text:
+          en: In a flowchart, dragging from the edge of a frame to another frame or a node, or from a node to a frame, connects them with an arrow using the ID of the frame. A frame without an ID gets one, and its title stays the same
+          ja: フローチャートで、枠の縁から別の枠かノードへ、またはノードから枠へ線を引くと、枠の ID を使った矢印でつなぐ。ID のない枠には、題を変えずに ID を書き足す
+      - id: SPEC-GROUP-007
+        text:
+          en: The text of an arrow attached to a frame can be changed, and only the line can be deleted. The frame and what is inside stay, and no line with only the ID of the frame is left
+          ja: 枠につないだ矢印の文字を変え、線だけを消せる。枠と中身は残り、枠の ID だけの要らない行は残さない
+      - id: SPEC-GROUP-008
+        text:
+          en: When it is not clear which frame is meant, or a frame would be connected to something inside it, the code is left alone and the reason is shown
+          ja: どの枠を指すか決められないときと、枠とその中にあるものをつなごうとしたときは、書き換えずに理由を出す

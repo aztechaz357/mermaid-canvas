@@ -126,7 +126,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-VSC-002** | When another file or tab is selected, its code is on the left and its diagram on the right | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-003** | There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-004** | Changes to the code appear in the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
-| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 12 | ✅ Implemented |
+| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 13 | ✅ Implemented |
 | **SPEC-VSC-006** | Diagram operations can also be undone and redone one at a time from the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-007** | Ctrl+S while typing text in the diagram saves that text too | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-008** | When a diagram operation crosses with a change to the code, it is refused instead of being written at an outdated position, and the diagram returns to the current code | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | UT 1 | ✅ Implemented |
@@ -288,6 +288,9 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-GROUP-003** | Only the frame can be removed. What is inside stays | [REQ-GROUP-01](requirements-spec.md#group) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-GROUP-004** | The title of a frame can be changed in the diagram | [REQ-GROUP-01](requirements-spec.md#group) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-GROUP-005** | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown | [REQ-GROUP-02](requirements-spec.md#group) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-GROUP-006** | In a flowchart, dragging from the edge of a frame to another frame or a node, or from a node to a frame, connects them with an arrow using the ID of the frame. A frame without an ID gets one, and its title stays the same | [REQ-GROUP-03](requirements-spec.md#group) | Functional | IT 2, ST 4 | ✅ Implemented |
+| **SPEC-GROUP-007** | The text of an arrow attached to a frame can be changed, and only the line can be deleted. The frame and what is inside stay, and no line with only the ID of the frame is left | [REQ-GROUP-03](requirements-spec.md#group) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-GROUP-008** | When it is not clear which frame is meant, or a frame would be connected to something inside it, the code is left alone and the reason is shown | [REQ-GROUP-03](requirements-spec.md#group) | Functional | IT 2, ST 2 | ✅ Implemented |
 
 ## JOURNEY — User journeys
 

@@ -382,6 +382,14 @@ Classes are nodes and lines are arrows in the same graph model (`FlowGraph`). Wh
 - A frame used by an arrow is not removed, because Mermaid would make a node with the same ID.
 - The check compares the nesting of frames and what is in each. IDs that Mermaid numbers in order (`subGraph0`) are left out.
 
+Frames of flowcharts can also be connected with arrows.
+
+- `domain/frame-connect.ts` decides the IDs written at the ends. A frame without an ID gets a new one in its header, with the title unchanged, and the arrow uses it. `subGraph0` is not used, because it changes when a frame is added.
+- A frame without `place` is refused, because it is not clear which one is meant. A frame and something inside it, and lanes and frames of swimlane diagrams, are refused too.
+- `application/connect-check.ts` compares before and after with frames as their position in the list. If another statement refers to a frame as `subGraph0` and that frame gets an ID, the target would change, so the operation is refused here.
+- Deleting an arrow attached to a frame leaves no line with only the ID of the frame, because the header defines the frame. The line is kept only when writing the ID inside another frame is what nests it.
+- On the canvas, the whole frame receives the line while one is being drawn, also over titles and lines. The nodes inside are in front, so dropping on a node connects to the node.
+
 ### 6.20 Notes
 
 Notes are kept in the `notes` of the model, separate from nodes. `domain/note-edit.ts` rewrites the text, and each kind of diagram decides how a note is added and deleted.

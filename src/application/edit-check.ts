@@ -1,4 +1,5 @@
-import type { FlowGraph } from '../domain/graph.ts';
+import { AUTO_FRAME_ID } from '../domain/frame-connect.ts';
+import type { FlowGraph, Paint } from '../domain/graph.ts';
 import type { GraphOperation } from '../domain/plan-edit.ts';
 import { isExpectedBlockEdit } from './block-edit-check.ts';
 import { isExpectedC4Edit } from './c4-edit-check.ts';
@@ -55,8 +56,24 @@ export function isGroupEdit(
   return op.kind === 'wrapNodes' || op.kind === 'removeFrame' || op.kind === 'relabelFrame';
 }
 
+/** 前からあるノードと枠の色が、変わっていないか。名前のない枠の ID は、番号がずれるので見ない。 */
+function keepsPaint(before: FlowGraph, after: FlowGraph): boolean {
+  const same = (a: Paint = {}, b: Paint = {}) =>
+    a.fill === b.fill && a.stroke === b.stroke && a.color === b.color;
+  const paints = new Map([...after.nodes, ...after.frames].map((x) => [x.id, x]));
+  return [...before.nodes, ...before.frames].every(({ id, paint }) => {
+    const next = paints.get(id);
+    return !next || AUTO_FRAME_ID.test(id) || same(paint, next.paint);
+  });
+}
+
+// @trace SPEC-VIEW-026
 /** 書き換えた本文の図が、操作で決まるとおりになったか。 */
 export function isExpectedEdit(before: FlowGraph, after: FlowGraph, op: GraphOperation): boolean {
+  return keepsPaint(before, after) && isExpectedChange(before, after, op);
+}
+
+function isExpectedChange(before: FlowGraph, after: FlowGraph, op: GraphOperation): boolean {
   if (op.kind === 'reconnect' || op.kind === 'setArrowKind' || op.kind === 'setNodeShape')
     return isOnlyChange(before, after, op);
   if (before.usecase) return isExpectedUsecaseEdit(before, after, op);

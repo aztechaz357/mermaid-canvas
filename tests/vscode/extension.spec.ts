@@ -1232,3 +1232,32 @@ test.describe('サブグラフ同士の矢印', () => {
     await expectSaved(vscode, `${content.replace('倉庫 東', 'N1[倉庫 東]')}  S --> N1\r\n`);
   });
 });
+
+test.describe('ノードの色', () => {
+  const content =
+    'flowchart LR\r\n  A[甲]:::hot --> B{乙}\r\n  %% メモ\r\n  classDef hot fill:#123456,stroke-width:4px\r\n  style B stroke:#ff0000\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-VIEW-026 SPEC-VIEW-027 SPEC-VSC-005
+  test('ST-VSCODE-53 指定した色が図に出て、名前を変えても色の指定とコメントと改行を保つ', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram();
+    const css = (selector: string, name: string) =>
+      vscode.diagram
+        .locator(selector)
+        .evaluate((e, property) => getComputedStyle(e).getPropertyValue(property), name);
+    const a = '.react-flow__node[data-id="A"] .shape';
+    expect(await css(a, 'background-color')).toBe('rgb(18, 52, 86)');
+    expect(await css(`${a} span`, 'color')).toBe('rgb(255, 255, 255)');
+    expect(await css('.react-flow__node[data-id="B"] polygon', 'stroke')).toBe('rgb(255, 0, 0)');
+    await expect(vscode.diagram.getByText(/not shown: stroke-width$/)).toBeVisible();
+    await node(vscode, 'A').dblclick();
+    const field = node(vscode, 'A').getByRole('textbox');
+    await field.fill('東');
+    await field.press('Enter');
+    await expect(node(vscode, 'A')).toHaveText('東');
+    expect(await css(a, 'background-color')).toBe('rgb(18, 52, 86)');
+    await expectSaved(vscode, content.replace('甲', '東'));
+  });
+});

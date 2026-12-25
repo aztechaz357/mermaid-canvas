@@ -105,6 +105,7 @@ import {
   type FlowGraph,
   type Frame,
   type NodeShape,
+  type Paint,
   type Relation,
   type RequirementBox,
   START_ID,
@@ -173,6 +174,7 @@ type ShapeNode = Node<
     requirement: RequirementBox | undefined;
     attributes: readonly EntityAttribute[] | undefined;
     attributeRows: readonly AttributeRow[] | undefined;
+    paint: Paint | undefined;
     index: number;
   },
   'shape'
@@ -508,13 +510,16 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
     : data.sequence || data.classBox || data.shape === 'entity'
       ? paletteColors(data.index)
       : undefined;
-  const path = data.shape === 'actor' || data.shape === 'cylinder';
+  const paint = colors ?? data.paint;
+  // 形を線で描くものは、箱ではなく線に色を付ける
+  const hasPath = ['actor', 'cylinder', 'diamond'].includes(data.shape);
+  const pathStyle = { fill: paint?.fill, stroke: paint?.stroke };
   return (
     <div
       className={`shape shape-${data.shape}${selected ? ' selected' : ''}`}
       // 名前を編集する欄を、名前の行に重ねる。種類があれば、名前は 2 行目になる
       style={
-        colors && !path
+        paint && !hasPath
           ? {
               paddingTop:
                 data.classBox?.annotation || data.requirement
@@ -522,28 +527,32 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
                   : data.classBox || data.shape === 'entity'
                     ? 7
                     : undefined,
-              background: colors.fill,
-              borderColor: colors.stroke,
+              background: paint.fill,
+              borderColor: paint.stroke,
             }
           : undefined
       }
     >
       {data.shape === 'diamond' && (
         <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <polygon points="50,0 100,50 50,100 0,50" vectorEffect="non-scaling-stroke" />
+          <polygon
+            style={pathStyle}
+            points="50,0 100,50 50,100 0,50"
+            vectorEffect="non-scaling-stroke"
+          />
         </svg>
       )}
       {data.shape === 'cylinder' && (
         <svg aria-hidden="true">
           <path
-            style={colors}
+            style={pathStyle}
             d={cylinderPath({ x: 1, y: 1, width: width - 2, height: height - 2 })}
           />
         </svg>
       )}
       {data.shape === 'actor' && (
         <svg aria-hidden="true">
-          <path style={colors} d={actorPath({ x: 0, y: 0, width, height })} />
+          <path style={pathStyle} d={actorPath({ x: 0, y: 0, width, height })} />
         </svg>
       )}
       {data.classBox && <ClassRowsView id={id} data={data} box={data.classBox} width={width} />}
@@ -578,7 +587,9 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
           onCancel={cancel}
         />
       ) : (
-        !data.classBox && !data.requirement && data.shape !== 'entity' && <span>{data.shown}</span>
+        !data.classBox &&
+        !data.requirement &&
+        data.shape !== 'entity' && <span style={{ color: data.paint?.color }}>{data.shown}</span>
       )}
       <Handle
         type="source"
@@ -609,7 +620,7 @@ function FrameView({ id, data }: NodeProps<FrameNode>) {
         aria-label={frame.title || frame.id}
         aria-hidden={frame.id === LOOSE_LANE.id}
       >
-        {frameRects(frame.kind, index, box).map((r) => {
+        {frameRects(frame.kind, index, box, frame.paint).map((r) => {
           const { x, y, width, height } = within(r);
           return (
             <rect
@@ -625,7 +636,7 @@ function FrameView({ id, data }: NodeProps<FrameNode>) {
         })}
         {title && (
           <g {...(box.turned ? { transform: `rotate(-90 ${title.x} ${title.y})` } : {})}>
-            <Lines label={frame.title} center={title} size={14} />
+            <Lines label={frame.title} center={title} size={14} color={frame.paint?.color} />
           </g>
         )}
       </svg>
@@ -649,9 +660,10 @@ function FrameView({ id, data }: NodeProps<FrameNode>) {
   );
 }
 
-function Lines({ label, center, size }: { label: string; center: Point; size: number }) {
+function Lines(props: { label: string; center: Point; size: number; color?: string | undefined }) {
+  const { label, center, size, color } = props;
   return (
-    <text>
+    <text style={{ fill: color }}>
       {textLines(label, center, size).map(({ text, x, y }) => (
         <tspan key={y} x={x} y={y}>
           {text}
@@ -963,6 +975,7 @@ function toFlow(
       c4: n.c4,
       sequence: !!graph.sequence,
       attributeRows: n.attributeRows,
+      paint: n.paint,
       shape,
       classBox,
       requirement,

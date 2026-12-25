@@ -1,4 +1,4 @@
-import type { FlowEdge, FlowGraph, FlowNode, Frame, Point } from '../domain/graph.ts';
+import type { FlowEdge, FlowGraph, FlowNode, Frame, Paint, Point } from '../domain/graph.ts';
 import { c4Caption } from './c4-caption.ts';
 import { CLASS_PADDING, type ClassRow, classRows } from './class-box.ts';
 import { entityCells } from './entity-box.ts';
@@ -80,12 +80,13 @@ function escapeXml(text: string): string {
   );
 }
 
-function writeText(label: string, center: Point, fontSize: number): string {
+function writeText(label: string, center: Point, fontSize: number, color?: string): string {
   if (label === '') return '';
   const lines = textLines(label, center, fontSize).map(
     ({ text, x, y }) => `<tspan x="${x}" y="${y}">${escapeXml(text)}</tspan>`,
   );
-  return `<text font-size="${fontSize}" xml:space="preserve">${lines.join('')}</text>`;
+  const fill = color ? ` fill="${color}"` : '';
+  return `<text font-size="${fontSize}"${fill} xml:space="preserve">${lines.join('')}</text>`;
 }
 
 const journeySvg: JourneyDrawing<string> = {
@@ -100,7 +101,7 @@ const journeySvg: JourneyDrawing<string> = {
 function writeShape(
   { x, y, width, height }: Box,
   shape: FlowNode['shape'],
-  { fill, stroke } = { fill: NODE_FILL, stroke: NODE_STROKE },
+  { fill = NODE_FILL, stroke = NODE_STROKE }: Paint = {},
 ): string {
   const paint = `fill="${fill}" stroke="${stroke}" ${strokeWidth}`;
   if (shape === 'diamond') {
@@ -214,18 +215,18 @@ function labelBox(center: Point, { width, height }: Size): Box {
 }
 
 function writeFrame(
-  { kind, title }: Pick<Frame, 'kind' | 'title'>,
+  { kind, title, paint }: Pick<Frame, 'kind' | 'title' | 'paint'>,
   index: number,
   frame: FrameBox,
 ): string {
-  const rects = frameRects(kind, index, frame).map((r) => {
+  const rects = frameRects(kind, index, frame, paint).map((r) => {
     const place = `x="${r.x}" y="${r.y}" width="${r.width}" height="${r.height}" rx="${r.radius}"`;
     const dash = r.dash ? ' stroke-dasharray="4 4"' : '';
     return `<rect ${place} fill="${r.fill}" stroke="${r.stroke}" stroke-width="${r.strokeWidth}"${dash}/>`;
   });
   if (!frame.title) return rects.join('');
   const center = centerOf(frame.title);
-  const written = writeText(title, center, NODE_FONT);
+  const written = writeText(title, center, NODE_FONT, paint?.color);
   return (
     rects.join('') +
     (frame.turned ? `<g transform="rotate(-90 ${center.x} ${center.y})">${written}</g>` : written)
@@ -458,8 +459,8 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     const place = { ...box, y: box.y + drop, height: box.height - drop };
     const shown = style.nodeTexts?.get(id) ?? c4Caption(node);
     parts.push(
-      writeShape(box, shape, graph.sequence ? paletteColors(i) : undefined) +
-        writeText(shown, centerOf(place), NODE_FONT),
+      writeShape(box, shape, graph.sequence ? paletteColors(i) : node.paint) +
+        writeText(shown, centerOf(place), NODE_FONT, node.paint?.color),
     );
   }
   for (const note of layout.notes?.values() ?? []) {

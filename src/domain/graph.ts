@@ -266,6 +266,13 @@ export type RequirementDetails = {
   readonly hidden: readonly Text[];
 };
 
+/** 本文で指定した色。CSS の色だけで、指定のないものは持たない */
+export type Paint = {
+  readonly fill?: string;
+  readonly stroke?: string;
+  readonly color?: string;
+};
+
 export type FlowNode = {
   /** 要求図のときだけある */
   readonly requirement?: RequirementBox;
@@ -274,6 +281,8 @@ export type FlowNode = {
   /** 図に出る文字。文字参照は戻し、`<br>` は改行にしてある */
   readonly label: string;
   readonly shape: NodeShape;
+  /** フローチャートとスイムレーン図で、色を指定したときだけある */
+  readonly paint?: Paint;
   /** フローチャートのノードだけにある */
   readonly shapePlace?: ShapePlace;
   readonly labelPlace: LabelPlace;
@@ -425,6 +434,8 @@ export type Frame = {
   readonly direction: Direction | null;
   /** 図から変えられる枠のときだけある */
   readonly place?: FramePlace;
+  /** フローチャートとスイムレーン図で、色を指定したときだけある */
+  readonly paint?: Paint;
 };
 
 export type ChainMention = NodeMention & { readonly id: string };
@@ -851,6 +862,8 @@ export type FlowGraph = {
   readonly statements: readonly FlowStatement[];
   /** 本文に現れた順。フローチャートにはない */
   readonly notes?: readonly Note[];
+  /** 色などの見た目の指定のうち、図に出せないものの説明。なければ持たない */
+  readonly unpainted?: readonly Text[];
   /** 状態遷移図のときだけある。`statements` の代わりに使う */
   readonly state?: StateDetails;
   /** クラス図のときだけある。`statements` の代わりに使う */

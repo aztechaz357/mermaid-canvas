@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.35.0
+
+- In flowcharts and swimlane diagrams, the fill, border and text colors set with `style`, `classDef`, `class` and `:::` now appear in the diagram and in SVG and PNG files. Where they overlap, the priority is the same as in Mermaid
+- Hex colors such as `#abc` and color names such as `red` can be used. A message lists other values, styles such as `stroke-width`, and `linkStyle`, which are not shown
+
 ## 0.34.1
 
 - Fixed Ctrl+Z and Ctrl+Y sometimes doing nothing in the diagram after moving quickly between the code and the diagram

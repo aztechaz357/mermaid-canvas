@@ -45,6 +45,7 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 | Move a node | Drag it. The position is saved in the code. In state, class and ER diagrams nodes cannot be moved |
 | Go back to automatic layout | Click **Reset layout** |
 | Delete | Select and press Delete |
+| Color nodes and frames | In the code of a flowchart or swimlane diagram, write `style A fill:#fdd,stroke:red` or a `classDef`. The colors appear in the diagram and in SVG and PNG files |
 | See the code of an element | Select a node, an arrow or a frame. Its code is highlighted in the same color and scrolled into view |
 | See the element of the code | Put the cursor on its code. The element is marked in the diagram and moved into view |
 | Find a node or an arrow | Click **Find** or press Ctrl+F in the diagram and type part of its text. **Next** (Enter) and **Previous** (Shift+Enter) go through the matches, and Escape closes the search |

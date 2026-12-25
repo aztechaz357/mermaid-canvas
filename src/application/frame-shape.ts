@@ -1,4 +1,4 @@
-import type { Frame } from '../domain/graph.ts';
+import type { Frame, Paint } from '../domain/graph.ts';
 import type { Box, FrameBox } from './layout-engine.ts';
 
 /** 枠を描く四角。 */
@@ -30,7 +30,12 @@ export const NODE_STROKE = '#6a6fdc';
 
 // @trace SPEC-VIEW-016
 /** 枠の見た目。`index` は、外側から数えた順番。後ろの四角から並べる。 */
-export function frameRects(kind: Frame['kind'], index: number, frame: FrameBox): FrameRect[] {
+export function frameRects(
+  kind: Frame['kind'],
+  index: number,
+  frame: FrameBox,
+  paint: Paint = {},
+): FrameRect[] {
   const { x, y, width, height, title } = frame;
   const box = { x, y, width, height };
   if (kind === 'region') {
@@ -54,7 +59,8 @@ export function frameRects(kind: Frame['kind'], index: number, frame: FrameBox):
       { ...box, ...outer, y: y + strip, height: height - strip, fill: '#fff', radius: 0 },
     ];
   }
-  const { fill, stroke } = PALETTE[index % PALETTE.length] ?? { fill: '#fff', stroke: '#000' };
+  const standard = PALETTE[index % PALETTE.length] ?? { fill: '#fff', stroke: '#000' };
+  const { fill, stroke } = { ...standard, ...paint };
   const look = { fill, stroke, strokeWidth: 1, radius: 0, dash: false };
   // @trace SPEC-SWIMLANE-001
   return [{ ...box, ...look }, ...(frame.band ? [{ ...frame.band, ...look }] : [])];

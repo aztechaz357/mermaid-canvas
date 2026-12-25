@@ -47,7 +47,8 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Other lines, such as `--o`, `--x` and `<-->` | ⚠️ As a dashed arrow | ✅ Can be changed to one of the four above under **Line** |
 | Direction (`TB`, `TD`, `BT`, `LR`, `RL`) | ✅ | ❌ Change it in the code |
 | Subgraphs | ✅ | ✅ Wrapping nodes, adding nodes inside, changing the title and removing only the frame. Select the title of a frame and drag the dot on its edge to connect it to another frame or node |
-| Colors (`style`, `classDef`, `linkStyle`) | ❌ | ❌ Kept in the code |
+| Colors of nodes and frames (`fill`, `stroke` and `color` in `style`, `classDef`, `class`, `:::`) | ✅ Hex colors such as `#abc` and color names such as `red`, with the same priority as Mermaid. If only the fill is set, the text gets a readable color | ❌ Kept in the code |
+| Other styles such as `stroke-width`, and `linkStyle` | ❌ A message says they are not shown | ❌ Kept in the code |
 | Markdown and HTML labels | ⚠️ As plain text | ❌ Change them in the code |
 | Comments (`%%`) | — | Kept in the code |
 
@@ -268,6 +269,7 @@ swimlane LR
 | Node outside every lane | ✅ In a lane with no title | ✅ Move it in and out in the same way |
 | Node written in two lanes | ✅ In the first lane, with a message | ✅ After a move it is written only in the new lane |
 | Arrows and their text | ✅ Same as in flowcharts | ✅ Same as in flowcharts |
+| Colors | ✅ Same as in flowcharts | ❌ Kept in the code |
 | `@{ x: …, y: … }`, `direction` inside a `subgraph` | ❌ A message says that it is not used | ❌ Kept in the code |
 
 When you move a node that is written in a line with an arrow, that line is moved to just after the lane and only the membership is rewritten. The move is refused with a reason when it would change the order of the arrows and shift the numbers in `linkStyle`. A `flowchart` with `layout: swimlane` is shown with ordinary frames.

@@ -609,6 +609,15 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - Settings that cannot be shown are described in `unpainted` of `FlowGraph` and listed with the other notes. The contents of unused classes are not reported.
 - `application/edit-check.ts` checks for every operation that the colors of existing nodes and frames stay the same.
 
+### 6.43 Minimap
+
+- `application/minimap.ts` works out the area and the coordinates. `toMinimap` in `ui/Diagram.tsx` takes only the shapes to draw from the nodes and lines on the canvas, and `ui/Minimap.tsx` draws them.
+- The `MiniMap` of React Flow is not used. It does not draw lines, so sequence diagrams and others would show almost nothing.
+- The scale of the minimap is fixed during a drag. If it followed the visible area, the place under the pointer would keep shifting.
+- The contents are not drawn again when only the visible area moves.
+- It is closed at first, because the diagram column in VS Code is narrow and would easily be covered. Whether it was open is not remembered.
+- SVG and PNG files are made from the diagram, not from the screen, so the minimap is never in them.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

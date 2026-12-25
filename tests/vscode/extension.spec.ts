@@ -1261,3 +1261,27 @@ test.describe('ノードの色', () => {
     await expectSaved(vscode, content.replace('甲', '東'));
   });
 });
+
+test.describe('ミニマップ', () => {
+  const content = `flowchart LR\r\n${Array.from({ length: 20 }, (_, i) => `  N${i} --> N${i + 1}\r\n`).join('')}  %% メモ\r\n`;
+  test.use({ content });
+
+  // @verifies SPEC-VIEW-028 SPEC-VIEW-029 SPEC-VSC-005
+  test('ST-VSCODE-54 ミニマップを開いて押した所へ移り、本文は変わらない', async ({ vscode }) => {
+    await vscode.waitForDiagram();
+    const { diagram } = vscode;
+    const button = diagram.getByRole('button', { name: 'Minimap', exact: true });
+    const map = diagram.getByRole('img', { name: 'Minimap' });
+    await button.click();
+    await expect(map.locator('[data-id]')).toHaveCount(21);
+    for (let i = 0; i < 6; i++) await diagram.getByRole('button', { name: 'Zoom In' }).click();
+    const { x, y } = await centerOf(map.locator('[data-id="N20"]'));
+    await vscode.page.mouse.click(x, y);
+    await expect(node(vscode, 'N20')).toBeInViewport({ ratio: 0.99 });
+    await expect(node(vscode, 'N0')).not.toBeInViewport();
+    await button.click();
+    await expect(map).toHaveCount(0);
+    await expect(vscode.page.locator('.tab.dirty')).toHaveCount(0);
+    await expectSaved(vscode, content);
+  });
+});

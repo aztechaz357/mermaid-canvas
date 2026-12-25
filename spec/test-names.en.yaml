@@ -1080,3 +1080,15 @@ ID のない枠には ID を足し、同じ ID の枠では理由を出す: Adds
 SVG と PNG にも、画面と同じ色で書き出す: Exports SVG and PNG with the same colors as on the canvas
 色として使えない値と、色のほかの指定を知らせ、外部を読みに行かない: Reports unusable values and other styles and loads nothing from outside
 指定した色が図に出て、名前を変えても色の指定とコメントと改行を保つ: Shows the colors and keeps the color settings, comments and line endings when a name changes
+ミニマップに出す範囲と、押した場所を決める: Working out the area of the minimap and the place that was clicked
+移動と拡大率から、画面に見えている範囲を求める: Gets the visible area from the position and the zoom
+図のすべてと見えている範囲を、縦横比を変えずに収める: Fits the whole diagram and the visible area without changing the aspect ratio
+ミニマップの中の場所を、図の中の場所に直す: Converts a place in the minimap to a place in the diagram
+外まで引いても、ミニマップの端で止める: Stops at the edge of the minimap when dragged outside
+図全体と今の範囲を縮めて出し、ズームと移動に合わせて動く: Shows the whole diagram and the visible area, and follows zooming and moving
+押した所と引いた先へ移り、拡大率・選択・本文は変わらない: Moves to where it is clicked and dragged without changing the zoom, selection or code
+ミニマップを開いていても、SVG に入らない: Is not included in SVG files even when open
+ミニマップを開いていても、PNG に入らない: Is not included in PNG files even when open
+閉じると、ミニマップのあった所も図として押せる: Lets the place under the minimap be clicked after closing it
+どの図種でも、要素がミニマップに出る: Shows elements in the minimap for every type of diagram
+ミニマップを開いて押した所へ移り、本文は変わらない: Opens the minimap and moves to where it is clicked without changing the code

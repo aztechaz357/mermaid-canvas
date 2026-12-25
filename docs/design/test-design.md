@@ -164,6 +164,11 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 - IT-COLORSAME compares with the colors in the SVG drawn by the real Mermaid, for 300 random mixes of kinds, orders and overlaps of settings.
 - IT-COLORSVG and ST-COLOR-01 to 04 cover the colors of every shape and frame, the mark for the selection, SVG and PNG, and that nothing is loaded from outside. ST-VSCODE-53 saves the file and compares its full contents.
 
+### 4.17 Minimap
+
+- UT-MINIMAP covers the visible area, the area to fit and the place that was clicked. The area to fit is also checked with random values.
+- ST-MINIMAP-01 to 06 cover following the zoom and position, clicking and dragging, using the canvas after closing, SVG and PNG files that are identical to the byte whether it is open or closed, and other types of diagram. ST-VSCODE-54 covers VS Code.
+
 ## 5. Pass criteria
 
 - `just all` and `just e2e-vscode` pass in full. CI runs the same commands.

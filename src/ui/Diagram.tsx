@@ -2,6 +2,7 @@ import {
   Background,
   BaseEdge,
   ConnectionLineType,
+  ControlButton,
   Controls,
   type CoordinateExtent,
   type Edge,
@@ -147,6 +148,7 @@ import { LabelField } from './LabelField.tsx';
 import { LabelEditingContext, type LabelTarget } from './label-editing.ts';
 import { useSay } from './language.ts';
 import { MessageTools } from './MessageTools.tsx';
+import { Minimap, type MinimapContent, type MinimapItem } from './Minimap.tsx';
 import { entityWidths, shownLabel } from './measure.ts';
 import { RequirementRows } from './RequirementRows.tsx';
 import { RequirementTools } from './RequirementTools.tsx';
@@ -1111,6 +1113,45 @@ function toFlow(
   return { nodes, edges };
 }
 
+const MINIMAP = text('Minimap', 'ミニマップ');
+
+// @trace SPEC-VIEW-028
+/** ミニマップに描くもの。図の全体の背景と枠の題は、範囲を決めるのにだけ使う。 */
+function toMinimap({ nodes, edges }: ReturnType<typeof toFlow>): MinimapContent {
+  const boxes = nodes.map(({ position, width = 0, height = 0 }) => ({
+    ...position,
+    width,
+    height,
+  }));
+  const items = nodes.flatMap((node, i): MinimapItem[] => {
+    const box = boxes[i];
+    if (!box) return [];
+    const item = { id: node.id, ...box, paint: undefined };
+    if (node.type === 'frame') return [{ ...item, look: 'frame', paint: node.data.frame.paint }];
+    if (node.type === 'note') return [{ ...item, look: 'note' }];
+    if (node.type === 'shape') {
+      const { shape, paint } = node.data;
+      const isRound = shape === 'circle' || shape === 'start' || shape === 'end';
+      const look = shape === 'diamond' ? shape : isRound ? 'round' : 'node';
+      return [{ ...item, look, paint }];
+    }
+    const isCard = node.type === 'task' || node.type === 'timelineItem' || node.type === 'step';
+    return isCard ? [{ ...item, look: 'node' }] : [];
+  });
+  const lifelines = nodes.flatMap((n) => (n.type === 'lifelines' ? n.data.lifelines : []));
+  return {
+    boxes,
+    items,
+    lines: [
+      ...lifelines.map(({ x, top, bottom }) => ({
+        id: `${LIFELINES_ID}${x}`,
+        path: `M${x},${top}V${bottom}`,
+      })),
+      ...edges.flatMap(({ id, data }) => (data ? [{ id, path: data.path }] : [])),
+    ],
+  };
+}
+
 const anchorOf = (route: { readonly points: readonly Point[] }) => middleOf(route.points);
 
 type Props = {
@@ -1358,6 +1399,9 @@ function Canvas({
   useEffect(() => {
     void fitView(fitOptions(toolbar.current?.offsetHeight ?? 0, graph));
   }, [contents, fitView]);
+
+  const [hasMinimap, setHasMinimap] = useState(false);
+  const minimap = useMemo(() => toMinimap(flow), [flow]);
 
   /** 探している文字。欄を閉じていれば `null` */
   const [query, setQuery] = useState<string | null>(null);
@@ -2426,7 +2470,19 @@ function Canvas({
         </Panel>
         <ArrowHeads />
         <Background />
-        <Controls showInteractive={false} />
+        <Controls showInteractive={false}>
+          <ControlButton
+            title={say(MINIMAP)}
+            aria-label={say(MINIMAP)}
+            aria-pressed={hasMinimap}
+            onClick={() => setHasMinimap(!hasMinimap)}
+          >
+            <svg aria-hidden="true" viewBox="0 0 32 32">
+              <path d="M2 5h28v22H2zM5 8v16h22V8zM15 15h10v7H15z" fillRule="evenodd" />
+            </svg>
+          </ControlButton>
+        </Controls>
+        {hasMinimap && <Minimap content={minimap} />}
       </ReactFlow>
     </LabelEditingContext>
   );

@@ -184,3 +184,24 @@ requirements:
         text:
           en: Only hex colors, CSS color names, transparent and none are used. Other values, such as url(), var() and currentColor, are never applied or loaded, and the previous setting stays. A message lists these values, properties other than the three colors, and settings for arrows
           ja: 使う色は、16 進数、CSS の色の名前、transparent、none だけにする。url()・var()・currentColor などの値は、図に当てることも読みに行くこともせず、その前の指定を残す。使えない値、3 つの色のほかの指定、矢印の見た目の指定は、図に出ないことを知らせる
+  - id: REQ-VIEW-07
+    text:
+      en: In a large diagram, the part on screen can be seen against the whole, and moved
+      ja: 大きな図の、どこを表示しているかを見ながら移動できること
+    reason:
+      en: When zoomed in, it is hard to tell where the view is, and moving far takes many drags
+      ja: 拡大すると今の場所が分からず、離れた所へ移るには何度も引く必要があるため
+    status: implemented
+    specs:
+      - id: SPEC-VIEW-028
+        text:
+          en: The minimap at the lower right shows the shapes and lines of the whole diagram and the part on screen, for every type of diagram. It follows zooming, moving and changes to the diagram. If the view is outside the diagram, both are shown
+          ja: 右下のミニマップに、図全体の形と線、今見えている範囲を縮めて出す。どの図種でも出し、ズーム・移動・図の変更に追従する。図の外を見ているときは、両方が入るようにする
+      - id: SPEC-VIEW-029
+        text:
+          en: Clicking or dragging in the minimap brings that place to the center of the view. The zoom, the selection and the code do not change
+          ja: ミニマップを押すか引くと、その場所を図の中央に出す。拡大率・選択・本文は変えない
+      - id: SPEC-VIEW-030
+        text:
+          en: A button next to the zoom buttons opens and closes the minimap. It is closed at first, and when closed nothing covers the diagram. It is never included in SVG or PNG files
+          ja: ズームのボタンに並ぶボタンで、ミニマップを開閉する。はじめは閉じておき、閉じている間は図に何も重ねない。SVG と PNG には含めない

@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.36.0
+
+- 図全体と今見えている範囲を縮めて出す、ミニマップを追加しました。左下のズームのボタンに並ぶボタンで開閉します。押すか引くと、その場所へ移ります。どの図種でも使え、SVG と PNG には入りません
+
 ## 0.35.0
 
 - フローチャートとスイムレーン図で、`style`・`classDef`・`class`・`:::` で付けた塗り・線・文字の色が、図と SVG・PNG に出るようになりました。重なったときの優先順位は Mermaid と同じです

@@ -48,6 +48,7 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 | Color nodes and frames | In the code of a flowchart or swimlane diagram, write `style A fill:#fdd,stroke:red` or a `classDef`. The colors appear in the diagram and in SVG and PNG files |
 | See the code of an element | Select a node, an arrow or a frame. Its code is highlighted in the same color and scrolled into view |
 | See the element of the code | Put the cursor on its code. The element is marked in the diagram and moved into view |
+| Look over a large diagram | Click the minimap button at the lower left. The whole diagram and the part on screen appear at the lower right. Click or drag there to move |
 | Find a node or an arrow | Click **Find** or press Ctrl+F in the diagram and type part of its text. **Next** (Enter) and **Previous** (Shift+Enter) go through the matches, and Escape closes the search |
 | Export an image | Click **↓ SVG** or **↓ PNG**. The layout stays as you see it |
 | See how Mermaid itself draws it | Click **Preview in Mermaid**. Node positions you set are not used there |

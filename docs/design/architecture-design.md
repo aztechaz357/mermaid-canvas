@@ -625,7 +625,18 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - The parser puts the place of the direction in the header in `directionPlace`. `domain/direction.ts` rewrites only that place, or adds a direction at the end of the header if there is none. Signs such as `>` are shown as the direction they stand for.
 - `application/one-change-check.ts` checks that nothing but the direction of the diagram changed, including the directions inside frames.
 - Positions set by hand are not removed. When a change moves the layout, a message says that some nodes did not move. In VS Code the rewritten code comes back from the editor, so the message is kept together with the code and stays until the code changes.
-- The **Direction** box is shown only when nothing is selected. Next to the controls for the selection it would make the toolbar too large.
+- The **Direction** box is always shown in the **Diagram** group at the top. Actions for the selection are in a separate panel next to it (6.45).
+
+### 6.45 Panel for the selection
+
+- The top holds only what does not depend on the selection, in the groups **Add** and **Diagram**. Everything that depends on the selection goes in `ui/SelectionBar.tsx`. Mixed into the top, people did not notice new buttons, and the buttons after them moved.
+- `application/bar-place.ts` decides where it goes. The candidates are the four sides of the selection and of the other elements, and the one with the smallest sum of hidden shares and distance is used. Shares are compared instead of areas, because small labels would be hidden too easily. The circles for reconnecting an arrow are avoided as strongly as the selection itself.
+- If the diagram area is narrower than 520px, any place would hide most of the diagram, so the panel is fixed at the bottom. If there is enough height, room is left for it when fitting the diagram.
+- After a button in it is pressed, the panel does not move until the pointer leaves, so that **Move up** and others can be pressed repeatedly.
+- It is hidden while dragging, drawing a line or editing text. While Shift or Ctrl is held it turns pale and elements under it can be clicked.
+- `application/selection-name.ts` names the selection in the words of each type of diagram.
+- `NodeToolbar` of React Flow is not used, because it does not work for arrows and frames and does not avoid other elements.
+- `ui/Tips.tsx` shows the description from `data-tip` of the button, or else its `aria-label`. `title` is not used, because it does not appear when moving with the keyboard.
 
 ## 7. Testing
 

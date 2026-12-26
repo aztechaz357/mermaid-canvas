@@ -81,7 +81,13 @@ export function RequirementTools({ graph, only, run, onReverse, onEdit }: Props)
             run({ kind: 'setRequirementRelation', edgeId: edge.id, relation })
           }
         />
-        <button type="button" onClick={() => onReverse(edge.id)}>
+        <button
+          type="button"
+          data-tip={say(
+            text('Swap the start and the end of the relation', '関係の始点と終点を逆にする'),
+          )}
+          onClick={() => onReverse(edge.id)}
+        >
           {say(text('Reverse', '向きを逆にする'))}
         </button>
       </>
@@ -109,7 +115,12 @@ function BoxTools({ node, run, onEdit }: Pick<Props, 'run' | 'onEdit'> & { node:
         />
       )}
       {WRITTEN[kind === 'element' ? 'element' : 'requirement'].map(([field, name]) => (
-        <button key={field} type="button" onClick={() => onEdit({ kind: field, id: nodeId })}>
+        <button
+          key={field}
+          type="button"
+          data-tip={say(text('Edit this item in the box', '箱の中の、この項目を書き換える'))}
+          onClick={() => onEdit({ kind: field, id: nodeId })}
+        >
           {say(name)}
         </button>
       ))}

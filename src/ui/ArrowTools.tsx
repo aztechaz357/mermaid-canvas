@@ -1,7 +1,7 @@
 import type { ArrowKind } from '../domain/arrow-kind.ts';
 import type { EdgeKind } from '../domain/graph.ts';
 import { type Text, text } from '../domain/text.ts';
-import { Choice } from './Choice.tsx';
+import { ArrowPicture, PickSet } from './PickSet.tsx';
 
 const KINDS: readonly (readonly [ArrowKind, Text])[] = [
   ['arrow', text('Solid arrow', '実線の矢印')],
@@ -26,10 +26,11 @@ export function ArrowTools({
   readonly onChange: (kind: ArrowKind) => void;
 }) {
   return (
-    <Choice
+    <PickSet
       name={text('Line', '線の種類')}
       value={kind}
       options={KINDS}
+      picture={(arrow) => <ArrowPicture kind={arrow} />}
       other={OTHERS[kind]}
       onChange={onChange}
     />

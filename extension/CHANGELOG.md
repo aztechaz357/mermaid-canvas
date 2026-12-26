@@ -2,6 +2,13 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.40.0
+
+- It is easier to see what you can do. Select a node, arrow, frame or other element, and its name and actions appear next to it. Press Escape to close them
+- The buttons at the top are separated into **Add** and **Diagram**, and no longer move when the selection changes. **Direction** can be changed at any time
+- Shapes and lines in flowcharts are chosen from pictures. Point at a button, or move to it with the keyboard, for a short description
+- Fixed the buttons at the top sometimes covering the diagram when fitting it to the view
+
 ## 0.39.0
 
 - In mind maps, two branches can be swapped. Select them with **Shift**+click and click **Swap**. It works for a parent and its child as well as for branches far apart. The branches below stay where they were

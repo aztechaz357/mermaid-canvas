@@ -66,7 +66,7 @@ test('ST-COLOR-02 色を付けたノードと枠でも選んだことが分か�
   const selected = 'rgb(224, 122, 31)';
   await node(page, 'A').click();
   expect(await css(node(page, 'A').locator('.shape'), 'outline-color')).toBe(selected);
-  await page.getByRole('combobox', { name: '形', exact: true }).selectOption({ label: 'ひし形' });
+  await button(page, 'ひし形').click();
   await expect.poll(() => source(page)).toBe(code.replace('A[四角]', 'A{四角}'));
   expect(await look(page, 'A')).toEqual(['rgb(0, 0, 255)', 'rgb(1, 2, 3)', 'rgb(255, 255, 0)']);
   await node(page, 'A').dblclick();

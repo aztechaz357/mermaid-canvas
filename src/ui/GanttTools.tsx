@@ -30,6 +30,7 @@ export function GanttTools({
             type="button"
             key={state}
             aria-pressed={isOn}
+            data-tip={say(text('Turn this state on or off', 'この状態を付け外しする'))}
             onClick={() => onSetState(task.id, state, !isOn)}
           >
             {say(NAMES[state])}

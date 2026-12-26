@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
-import { edges, node, source, write } from './helpers.ts';
+import { edges, leaveBar, node, source, write } from './helpers.ts';
 
 const SOURCE =
   'sequenceDiagram\n  actor U as 利用者\n  participant S as サーバー\n  U->>S: 開く\n  S-->>U: 画面を返す';
@@ -93,6 +93,7 @@ test('ST-SEQ-03 メッセージと参加者の順番を変える', async ({ page
   await expect.poll(() => source(page)).toBe('sequenceDiagram\n  A->>B: 3\n  A->>B: 1\n  A->>B: 2');
   await button(page, '上へ').click();
   await expect(page.getByRole('status')).toContainText('これより上');
+  await leaveBar(page);
 
   await node(page, 'B').click();
   await button(page, '左へ').click();

@@ -103,7 +103,7 @@ test('ST-DIRECTION-04 変えた向きが、PNG に出る', async ({ page }) => {
 });
 
 // @verifies SPEC-EDIT-022 SPEC-EDIT-023
-test('ST-DIRECTION-05 スイムレーン図でも変えられ、ほかの図種・選択中・誤りのある間は変えない', async ({
+test('ST-DIRECTION-05 スイムレーン図でも変えられ、選んでいても出し、ほかの図種と誤りのある間は変えない', async ({
   page,
 }) => {
   const lanes = 'swimlane LR\n  subgraph a\n    A --> B\n  end';
@@ -112,8 +112,9 @@ test('ST-DIRECTION-05 スイムレーン図でも変えられ、ほかの図種�
   await direction(page).selectOption('TB');
   await expect.poll(() => source(page)).toBe(lanes.replace('LR', 'TB'));
   await expect.poll(() => heading(page)).toBe('下');
+  // 選んでいても、同じ場所で変えられる
   await node(page, 'A').click();
-  await expect(direction(page)).toHaveCount(0);
+  await expect(direction(page)).toHaveValue('TB');
 
   await write(page, 'classDiagram\n  direction LR\n  X <|-- Y');
   await expect(node(page, 'X')).toBeVisible();

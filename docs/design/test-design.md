@@ -183,6 +183,11 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 
 - IT-MMSWAP covers swapping a parent and its child, siblings, distant branches, the root and branches with the same name, and the cases that are refused. It is also one of the random operations in IT-MMANY. ST-MIND-11 and 12 cover keeping the selection, undo and redo, an SVG identical to that of a diagram written that way, and when the button is not shown. ST-VSCODE-57 covers the saved contents in VS Code.
 
+### 4.21 Panel for the selection
+
+- UT-BAR covers where the panel goes, and with random boxes that it never leaves the area. IT-SELNAME covers the names in each type of diagram.
+- ST-BAR-01 and 08 cover that the top keeps its contents and positions whatever is selected, in other types of diagram too. ST-BAR-02 to 05 cover where the panel appears, when it closes, several selected elements and a narrow area. ST-BAR-06 and 07 cover the pictures and descriptions, and ST-BAR-09 that the top does not cover the diagram. ST-VSCODE-43 and 44 cover using the panel in VS Code.
+
 ## 5. Pass criteria
 
 - `just all` and `just e2e-vscode` pass in full. CI runs the same commands.

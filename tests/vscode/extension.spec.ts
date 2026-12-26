@@ -1038,15 +1038,17 @@ test.describe('矢印の種類', () => {
     'flowchart LR\r\n  A[甲] --> B[乙] -- はい --> C[丙]\r\n  %% メモ\r\n  linkStyle 1 stroke:red\r\n';
   test.use({ content });
 
-  // @verifies SPEC-EDIT-018 SPEC-EDIT-019
+  // @verifies SPEC-EDIT-018 SPEC-EDIT-019 SPEC-VIEW-032 SPEC-VIEW-034
   test('ST-VSCODE-43 つながった矢印の 1 本を太線にし、コメントと改行を保って保存する', async ({
     vscode,
   }) => {
     await vscode.waitForDiagram();
     await vscode.diagram.locator('.edge-label').click();
-    const kind = vscode.diagram.getByRole('combobox', { name: 'Line', exact: true });
-    await kind.selectOption({ label: 'Thick arrow' });
-    await expect(kind).toHaveValue('thick');
+    const thick = vscode.diagram
+      .getByRole('toolbar', { name: 'Actions for the selection' })
+      .getByRole('button', { name: 'Thick arrow', exact: true });
+    await thick.click();
+    await expect(thick).toHaveAttribute('aria-pressed', 'true');
     await expectSaved(vscode, content.replace('-- はい -->', '== はい ==>'));
   });
 });
@@ -1056,15 +1058,17 @@ test.describe('ノードの形', () => {
     'flowchart LR\r\n  A --> B["在庫 (東)<br>あり?"] --> C\r\n  %% メモ\r\n  C --> B\r\n  style B fill:#ff9\r\n';
   test.use({ content });
 
-  // @verifies SPEC-EDIT-020 SPEC-EDIT-021
+  // @verifies SPEC-EDIT-020 SPEC-EDIT-021 SPEC-VIEW-032 SPEC-VIEW-034
   test('ST-VSCODE-44 記号と改行のあるノードをひし形にし、コメントと改行を保って保存する', async ({
     vscode,
   }) => {
     await vscode.waitForDiagram();
     await node(vscode, 'B').click();
-    const shape = vscode.diagram.getByRole('combobox', { name: 'Shape', exact: true });
-    await shape.selectOption({ label: 'Diamond' });
-    await expect(shape).toHaveValue('diamond');
+    const diamond = vscode.diagram
+      .getByRole('toolbar', { name: 'Actions for the selection' })
+      .getByRole('button', { name: 'Diamond', exact: true });
+    await diamond.click();
+    await expect(diamond).toHaveAttribute('aria-pressed', 'true');
     await expectSaved(vscode, content.replace(/B\[(.*)\]/, 'B{$1}'));
   });
 });

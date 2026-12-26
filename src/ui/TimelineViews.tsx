@@ -105,20 +105,6 @@ export function TimelineTools({
   const count = event ? at.period.events.length : timeline.periods.length;
   return (
     <>
-      <button
-        type="button"
-        aria-label={say(text('Add period', '+ 時期'))}
-        onClick={() =>
-          run({
-            kind: 'addTimelineItem',
-            item: 'period',
-            after: id,
-            label: say(text('New period', '新しい時期')),
-          })
-        }
-      >
-        {say(text('+ Period', '+ 時期'))}
-      </button>
       {id && at && (
         <>
           <button
@@ -136,6 +122,7 @@ export function TimelineTools({
             {say(text('+ Event', '+ 出来事'))}
           </button>
           <button
+            data-tip={say(text('Move it one place earlier', '順番を 1 つ前にする'))}
             type="button"
             disabled={index === 0}
             onClick={() => run({ kind: 'moveTimelineItem', nodeId: id, by: -1 })}
@@ -143,6 +130,7 @@ export function TimelineTools({
             {say(vertical ? text('Move up', '上へ') : text('Move left', '左へ'))}
           </button>
           <button
+            data-tip={say(text('Move it one place later', '順番を 1 つ後ろにする'))}
             type="button"
             disabled={index + 1 >= count}
             onClick={() => run({ kind: 'moveTimelineItem', nodeId: id, by: 1 })}

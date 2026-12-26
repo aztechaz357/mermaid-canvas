@@ -5,7 +5,7 @@
 | 項目 | 内容 |
 |---|---|
 | 状態 | **決定（2026-12-20）。8 章の順に実装する** |
-| 対象 | `mermaid-canvas`（ブラウザ版と、VS Code の拡張機能。フローチャート・状態遷移図・シーケンス図・クラス図） |
+| 対象 | `mermaid-canvas`（ブラウザ版と、VS Code の拡張機能。フローチャート・状態遷移図・シーケンス図・クラス図・ER 図・マインドマップ・ガントチャート・ブロック図・ユーザージャーニー・タイムライン・C4 コンテナ図・ユースケース図・要求図・スイムレーン図） |
 | 関連文書 | [要求仕様書](../../spec/generated/requirements-spec.ja.md)、[仕様書](../../spec/generated/specification.ja.md)、[テスト設計書](test-design.ja.md)、[テスト仕様書](../../spec/generated/test-spec.ja.md)、[トレーサビリティマトリクス](../../spec/generated/traceability-matrix.ja.md)、[用語集](../../GLOSSARY.ja.md) |
 
 ## 1. 目的
@@ -245,7 +245,7 @@ Mermaid の解析結果には、そのままでは使いにくい点がある。
 
 ### 6.14 本物の Mermaid での見え方
 
-- `@mermaid-js/mermaid-base` に、解析で使っているフローチャート・状態遷移図・シーケンス図・クラス図の部品だけを登録して描く（`adapters/mermaid-renderer.ts`）。全種類の図が入った `mermaid` は使わない。はじめて使うときに読み込む。Mermaid の部品は、同じ版にそろえる。
+- `@mermaid-js/mermaid-base` に、解析で使っている、冒頭の「対象」に挙げた種類の図の部品だけを登録して描く（`adapters/mermaid-renderer.ts`）。全種類の図が入った `mermaid` は使わない。はじめて使うときに読み込む。Mermaid の部品は、同じ版にそろえる。
 - 描いた SVG は、ページに埋め込まず画像として出す。本文に何が書かれていても、このページには影響しない。
 - 動かした位置が反映されないことなど、Mermaid の警告を一緒に出す。
 - Mermaid の SVG は、色の指定に新しい CSS を使う。ブラウザ以外では色が出ないことがあるので、PNG でも書き出せるようにする。

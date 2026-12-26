@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.44.1
+
+- The message for a kind of diagram that cannot be shown now lists every kind that can. It used to name only four of them
+
 ## 0.44.0
 
 - In sequence diagrams, drag from anywhere on a participant's lifeline to draw a message. It goes in at the height where you started, also inside frames such as `alt`. Escape cancels

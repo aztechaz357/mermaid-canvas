@@ -383,6 +383,14 @@ Classes are nodes and lines are arrows in the same graph model (`FlowGraph`). Wh
 - A frame used by an arrow is not removed, because Mermaid would make a node with the same ID.
 - The check compares the nesting of frames and what is in each. IDs that Mermaid numbers in order (`subGraph0`) are left out.
 
+States can be dragged into existing frames and out of them (`domain/frame-place.ts`).
+
+- A state belongs to the frame of the last statement inside any frame that mentions it, including arrows and notes. Statements outside all frames do not change the frame.
+- A statement with only the state moves to the target as written. Arrows and notes stay if their frame comes before the target. If it comes after, they move to just after the outermost frame. If that would take the other end of the arrow out of its frame, a line with its ID is left.
+- `<<choice>>` has no effect after an arrow, so a declaration is not moved behind arrows. A declaration that already has no effect is not moved forward.
+- An arrow to `[*]` inside a frame would mean another start or end outside it, so the move is refused. Frames without `place` are refused too.
+- While dragging, the frames keep their shape and only the state moves. The target is the innermost frame that contains the center of the state.
+
 Frames of flowcharts can also be connected with arrows.
 
 - `domain/frame-connect.ts` decides the IDs written at the ends. A frame without an ID gets a new one in its header, with the title unchanged, and the arrow uses it. `subGraph0` is not used, because it changes when a frame is added.

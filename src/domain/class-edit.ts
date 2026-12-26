@@ -589,6 +589,7 @@ export function planClassEdit(
     case 'setJourneyScore':
     case 'setJourneyActors':
     case 'placeInLane':
+    case 'placeInFrame':
     case 'moveLane':
     case 'reconnect':
     case 'setArrowKind':

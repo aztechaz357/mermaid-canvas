@@ -495,6 +495,7 @@ export type StateStatement =
   | {
       readonly kind: 'note';
       readonly range: Range;
+      readonly parent: string | null;
       readonly target: string;
       readonly note: Note | null;
     }

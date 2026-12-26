@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.41.0
+
+- In state diagrams, drag a state onto an existing frame (nested state) to put it inside. The frame it will go into is marked while you drag. You can also move it to another frame or out of all frames. Its text, arrows and notes stay. Escape cancels
+
 ## 0.40.1
 
 - Fixed the button that fits the diagram to the view making small diagrams too large and putting them under the buttons at the top

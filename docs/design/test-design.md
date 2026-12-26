@@ -67,6 +67,7 @@ Examples alone cannot cover every way of writing the code. fast-check generates 
 | Operating sequence diagrams | The diagram read back matches the one the operation should produce. Mismatches happen only when one side of an activation is moved or deleted alone | 2000 | IT-SQANY |
 | Boxes in sequence diagrams | Wrapping, removing, moving and relabeling change nothing else. At most 5% are refused only after reading back, such as participants declared after they are used | 2000 | IT-SQBOXEDGE |
 | Operating frames | The diagram read back matches the one the operation should produce. Mismatches happen only when a frame is removed whose states are also written elsewhere | 2000 | IT-GROUPNO |
+| Moving states between frames | Only the frame of the moved state changes. At most 5% are refused after reading back | 2000 | IT-FRAMEPLACENO |
 | Operating notes | The diagram read back matches the one the operation should produce. Mismatches happen only when a note is deleted that alone puts its state in a frame | 2000 | IT-NOTEPBT |
 | Operating class diagrams (including adding, rewriting, deleting and reordering attributes and methods, and changing annotations, type parameters and multiplicities) | The diagram read back matches the one the operation should produce. Mismatches are rare | 2000 | IT-CLANY |
 | Namespaces in class diagrams | Wrapping, moving, removing and relabeling change nothing else. At most 5% are refused only after reading back, such as when a `style` written before the class would work differently | 2000 | IT-CLNSNAME |
@@ -154,6 +155,7 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 - IT-FRAMECONNECT, IT-FRAMELINE and IT-FRAMEREFUSE compare the full code after connecting, changing the text and deleting only the line, and the reasons for refusals. They include equal titles, nesting, titles without an ID and an ID written twice.
 - IT-FRAMEALL connects every pair of frames and nodes in four differently written files, with LF and CRLF, and checks that the original lines stay.
 - ST-GROUP-04 to 06 cover dragging on the canvas, lines reaching the borders, the SVG, undo and the reasons. ST-VSCODE-51 saves the file and compares its full contents.
+- IT-FRAMEPLACE compares the full code after moving states into, between and out of frames, and IT-FRAMEPLACENO the reasons for refusals. ST-GROUP-07 to 09 cover the mark on the target frame, undo and redo, frames left empty and Escape. ST-VSCODE-58 saves the file and compares its full contents.
 
 ### 4.15 Undo in VS Code
 

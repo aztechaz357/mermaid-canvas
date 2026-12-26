@@ -179,7 +179,7 @@ function readStatements(
           ];
         }
         case 'Note':
-          return [{ kind: 'note', range, target: s.target, note: notes.get(s.id) ?? null }];
+          return [{ kind: 'note', range, parent, target: s.target, note: notes.get(s.id) ?? null }];
         case 'Composite':
           return read(s.children, s.name);
         case 'Region':

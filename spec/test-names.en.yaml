@@ -1142,3 +1142,15 @@ Shift を押している間は、欄の下の要素も選べ、数が出る: Whi
 ほかの図種でも、足す操作は上に、選んだものへの操作は近くに出す: Other diagrams also have adding at the top and actions for the selection next to it
 「全体を収める」を押しても、等倍より大きくせず、上の欄に重ならない: Fitting with the button does not enlarge beyond the actual size or overlap the top
 操作の欄は、上の欄に重ならない: The panel does not overlap the top
+状態を、今ある枠へ入れ、外へ出す: Moves states into existing frames and out of them
+入れて出すと、もとの本文に戻る: Gives the original code after moving in and out
+1 行に書いた枠と、CRLF の本文でも移す: Moves states with a frame on one line and with CRLF
+色とメモは、状態に付いたまま残る: Keeps colors and notes attached to the state
+枠へ移せない状態と、でたらめな本文: States that cannot be moved to a frame, and random code
+フローチャートでは、理由を返す: Gives a reason in flowcharts
+今と同じ枠へ移すときは、何も書き換えない: Rewrites nothing when the state is already in the frame
+移した状態の枠のほかは変わらず、読み直してから断るのはまれ: Changes only the frame of the moved state and rarely refuses after reading back
+状態を枠の上へ引くと、入る枠が分かり、離すと中に入る: Marks the target frame while dragging a state and puts it inside on release
+状態を枠の外へ引いて出し、空になった枠へ戻せる: Drags a state out of a frame and back into the empty frame
+Escape でやめ、同じ枠の中と、移せない枠では、本文を変えない: Escape cancels, and the code stays when dropping in the same frame or a locked one
+状態を今ある枠へ引いて入れ、コメントと改行を保って保存し、元に戻す: Drags a state into an existing frame, saves with comments and line endings kept, and undoes it

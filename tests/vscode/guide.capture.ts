@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
-import { expect, test } from './fixtures.ts';
+import { expect, showWhole, test } from './fixtures.ts';
 
 type Point = { readonly x: number; readonly y: number };
 
@@ -106,7 +106,8 @@ async function addOverlay(page: Page) {
     caption.id = 'guide-caption';
     Object.assign(caption.style, {
       position: 'fixed',
-      left: '50%',
+      // 左のコードの下に出し、図と操作の欄を隠さない
+      left: '25%',
       bottom: '44px',
       transform: 'translateX(-50%)',
       padding: '10px 24px',
@@ -226,10 +227,7 @@ for (const guide of GUIDES) {
       await vscode.waitForDiagram(guide.button);
       await page.keyboard.press('Control+B');
       await page.waitForTimeout(500);
-      // 下に足すノードの場所を空けておく
-      await diagram.locator('.react-flow__controls-fitview').click();
-      await page.waitForTimeout(400);
-      await diagram.locator('.react-flow__controls-zoomout').click();
+      await showWhole(diagram);
       await code.click();
       await page.keyboard.press('Control+End');
       await page.waitForTimeout(800);

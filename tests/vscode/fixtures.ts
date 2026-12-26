@@ -158,3 +158,16 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
 });
 
 export { expect };
+
+/** 列の幅が変わった後の図を、全体が見える位置に直し、等倍より小さく引いて見せる。 */
+export async function showWhole(diagram: FrameLocator) {
+  await diagram.locator('.react-flow__controls-fitview').click();
+  const viewport = diagram.locator('.react-flow__viewport');
+  const zoom = () => viewport.evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).a);
+  await expect(async () => {
+    await viewport.page().waitForTimeout(400);
+    if ((await zoom()) <= 1) return;
+    await diagram.locator('.react-flow__controls-zoomout').click();
+    throw new Error('まだ拡大されている');
+  }).toPass({ timeout: 15_000 });
+}

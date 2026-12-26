@@ -188,7 +188,7 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 ### 4.21 Panel for the selection
 
 - UT-BAR covers where the panel goes, and with random boxes that it never leaves the area. IT-SELNAME covers the names in each type of diagram.
-- ST-BAR-01 and 08 cover that the top keeps its contents and positions whatever is selected, in other types of diagram too. ST-BAR-02 to 05 cover where the panel appears, when it closes, several selected elements and a narrow area. ST-BAR-06 and 07 cover the pictures and descriptions, and ST-BAR-09 to 11 that the top does not overlap the diagram or the panel. ST-VSCODE-43 and 44 cover using the panel in VS Code.
+- ST-BAR-01 and 08 cover that the top keeps its contents and positions whatever is selected, in other types of diagram too. ST-BAR-02 to 05, 12 and 13 cover where the panel appears, when it closes, several selected elements and a narrow area. ST-BAR-06 and 07 cover the pictures and descriptions, and ST-BAR-09 to 11 that the top does not overlap the diagram or the panel. ST-VSCODE-43 and 44 cover using the panel in VS Code.
 
 ## 5. Pass criteria
 

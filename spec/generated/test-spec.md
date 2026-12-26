@@ -14,7 +14,7 @@ Every test. Each name gives the condition and the expected result; the steps are
 |---|---|---|---|
 | `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 167 |
 | `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 529 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 306 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 308 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 20 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -227,6 +227,8 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-BAR-09 | The top never covers the diagram, however many rows it has in a narrow area | [SPEC-VIEW-031](traceability-matrix.md#spec-view-031) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
 | ST-BAR-10 | Fitting with the button does not enlarge beyond the actual size or overlap the top | [SPEC-VIEW-009](traceability-matrix.md#spec-view-009)<br>[SPEC-VIEW-031](traceability-matrix.md#spec-view-031) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
 | ST-BAR-11 | The panel does not overlap the top | [SPEC-VIEW-031](traceability-matrix.md#spec-view-031)<br>[SPEC-VIEW-033](traceability-matrix.md#spec-view-033) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
+| ST-BAR-12 | In a wide area, never covers the selection or leaves the area | [SPEC-VIEW-033](traceability-matrix.md#spec-view-033) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
+| ST-BAR-13 | In a slightly narrow area, never covers the selection or leaves the area | [SPEC-VIEW-033](traceability-matrix.md#spec-view-033) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
 | ST-BLOCK-01 | Changes box order and width and the outer and inner column counts | [SPEC-BLOCK-001](traceability-matrix.md#spec-block-001)<br>[SPEC-BLOCK-002](traceability-matrix.md#spec-block-002)<br>[SPEC-BLOCK-004](traceability-matrix.md#spec-block-004)<br>[SPEC-BLOCK-005](traceability-matrix.md#spec-block-005) | [block.spec.ts](../../tests/e2e/block.spec.ts) |
 | ST-BLOCK-02 | Edits a link label and adds, connects and deletes a box | [SPEC-BLOCK-003](traceability-matrix.md#spec-block-003)<br>[SPEC-BLOCK-006](traceability-matrix.md#spec-block-006)<br>[SPEC-BLOCK-007](traceability-matrix.md#spec-block-007) | [block.spec.ts](../../tests/e2e/block.spec.ts) |
 | ST-BLOCK-03 | Exports to SVG and PNG | [SPEC-BLOCK-008](traceability-matrix.md#spec-block-008) | [block.spec.ts](../../tests/e2e/block.spec.ts) |

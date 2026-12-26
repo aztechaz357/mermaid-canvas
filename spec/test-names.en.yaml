@@ -95,6 +95,8 @@
 "loop などは、まとめて飛び越える": "Jumps over a frame such as loop as a whole"
 "… へは動かさない": "Does not move to …"
 "宣言が並んでいれば、行を入れ替える": "Swaps lines when the participants are declared in a row"
+"同じ参加者の宣言が … と重なっても、宣言の順を保つ": "Keeps the order of repeated declarations of the same participant: …"
+"間のメッセージで使っている参加者は、先頭でまとめて宣言する": "Declares participants at the top when a message in between uses the moved one"
 "宣言がなければ、先頭に足す。後ろの宣言は先頭に移す": "Adds declarations at the top when there are none, and moves later ones there"
 "シーケンス図を読む": "Reading sequence diagrams"
 "参加者を現れた順に、メッセージを本文の順に読む": "Reads participants in order of appearance and messages in code order"

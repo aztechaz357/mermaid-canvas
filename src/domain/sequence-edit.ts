@@ -360,13 +360,35 @@ function moveParticipant(
   const boxKeys = statements.filter(isBox).map((s) => s.key);
   const holders = slots.filter((_, i) => isMoved(i)).map((s) => boxKeys.indexOf(s?.parent ?? null));
   if (new Set(holders).size > 1) return refuse(CROSSES_BOX);
-  if (slots.every((s, i) => s?.kind === 'participant' || (hasBox && !isMoved(i)))) {
+  /** `put` を `slot` まで動かすと追い越す、同じ参加者の文 */
+  const passedBy = (put: SequenceStatement, slot: SequenceStatement) =>
+    statements.filter(
+      (s) =>
+        s.refs.some((r) => r.id === put.refs[0]?.id) &&
+        s.range.start > put.range.start &&
+        s.range.start < slot.range.start,
+    );
+  // メッセージなどを追い越すと、そこで先に現れてしまう
+  const canSwap = slots.every((slot, i) => {
+    const put = firstOf(statements, next[i] ?? '');
+    return !slot || !put || passedBy(put, slot).every((s) => s.kind === 'participant');
+  });
+  if (canSwap && slots.every((s, i) => s?.kind === 'participant' || (hasBox && !isMoved(i)))) {
     // 宣言どうしを入れ替える。間のコメントは動かさない
     return accept(
       ...slots.flatMap((slot, i): TextEdit[] => {
         const put = firstOf(statements, next[i] ?? '');
         if (!slot || !put || slot === put) return [];
-        return [{ range: slot.range, insert: write(source, put) }];
+        // 同じ参加者を何度も宣言していれば、後のものが使われる。追い越す宣言も、順番を保って一緒に動かす
+        const passed = passedBy(put, slot);
+        const separator = eolOf(source) + indentAt(source, slot.range.start);
+        return [
+          {
+            range: slot.range,
+            insert: [put, ...passed].map((s) => write(source, s)).join(separator),
+          },
+          ...passed.map((s) => deleteStatement(source, s.range)),
+        ];
       }),
     );
   }

@@ -13,7 +13,7 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 170 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 548 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 550 |
 | `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 327 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
@@ -189,7 +189,7 @@
 | IT-SQEDIT | **参加者とメッセージを足し、文字を変える**<br>・値を変えて繰り返す確認<br>・メッセージの文字を…<br>・参加者と人を、右端に足す<br>・メッセージを、最後に足す。自分自身にも送れる<br>・… は断る | [SPEC-SEQ-003](traceability-matrix.ja.md#spec-seq-003)<br>[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | IT-SQFRAME | **枠を読む**<br>・枠と区切りの種類と文字を、入れ子も含めて順に読む<br>・枠は、まだ出せないものに挙げない | [SPEC-SEQ-012](traceability-matrix.ja.md#spec-seq-012) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | IT-SQINSERT | **メッセージを途中に足す**<br>・はじめのメッセージの前に足す<br>・メッセージとメモのすぐ下に足す<br>・直後に書いた活性の始まりと終わりは、もとのメッセージに付けたままにする<br>・枠と区切りの中のはじめと、枠の後に足す<br>・後で現れる参加者へ送るときは、先に宣言して並びを保つ<br>・CRLF を保つ<br>・本文にない場所と、囲みの中の宣言より前は断る | [SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006)<br>[SPEC-SEQ-022](traceability-matrix.ja.md#spec-seq-022) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
-| IT-SQMOVE | **順番を変える**<br>・メッセージを、上と下へ 1 つ動かす<br>・参加者の並びが変わるときは、先に宣言を足して保つ<br>・loop などは、まとめて飛び越える<br>・… へは動かさない<br>・宣言が並んでいれば、行を入れ替える<br>・宣言がなければ、先頭に足す。後ろの宣言は先頭に移す | [SPEC-SEQ-004](traceability-matrix.ja.md#spec-seq-004)<br>[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
+| IT-SQMOVE | **順番を変える**<br>・メッセージを、上と下へ 1 つ動かす<br>・参加者の並びが変わるときは、先に宣言を足して保つ<br>・loop などは、まとめて飛び越える<br>・… へは動かさない<br>・宣言が並んでいれば、行を入れ替える<br>・同じ参加者の宣言が … と重なっても、宣言の順を保つ<br>・間のメッセージで使っている参加者は、先頭でまとめて宣言する<br>・宣言がなければ、先頭に足す。後ろの宣言は先頭に移す | [SPEC-SEQ-004](traceability-matrix.ja.md#spec-seq-004)<br>[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | IT-SQNUM | **メッセージの番号**<br>・… の番号が、本物の Mermaid と同じになる<br>・メッセージを消すと、番号を付け直す<br>・番号は、まだ出せないものに挙げない | [SPEC-SEQ-009](traceability-matrix.ja.md#spec-seq-009) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | IT-SQREAD | **シーケンス図を読む**<br>・参加者を現れた順に、メッセージを本文の順に読む<br>・枠の中のメッセージも順に読み、まだ出せないものを挙げる<br>・誤りは、場所と理由を返す | [SPEC-SEQ-001](traceability-matrix.ja.md#spec-seq-001)<br>[SPEC-SEQ-002](traceability-matrix.ja.md#spec-seq-002) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | IT-SQTITLE | **題を足し、変え、消す**<br>・はじめの文の前に足す<br>・出ている題だけを変え、空にするか消すと、題がすべてなくなる | [SPEC-SEQ-018](traceability-matrix.ja.md#spec-seq-018) | [sequence-box.test.ts](../../src/adapters/sequence-box.test.ts) |

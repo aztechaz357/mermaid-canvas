@@ -6,7 +6,7 @@ import { ONLY_MEMBERS, ONLY_RELATIONS, planClassEdit } from './class-edit.ts';
 import { type DirectionChange, planDirection } from './direction.ts';
 import { planErEdit } from './er-edit.ts';
 import { nameEnds } from './frame-connect.ts';
-import { type FrameMove, ONLY_STATES } from './frame-place.ts';
+import { type FrameMove, type FrameNest, ONLY_STATES } from './frame-place.ts';
 import { planGanttEdit, type TaskState } from './gantt-edit.ts';
 import type {
   Activation,
@@ -55,6 +55,7 @@ export type GraphOperation =
   | BoxOperation
   | NamespaceMove
   | FrameMove
+  | FrameNest
   | { readonly kind: 'setJourneyScore'; readonly nodeId: string; readonly score: number }
   | { readonly kind: 'setJourneyActors'; readonly nodeId: string; readonly actors: string }
   | FrameOperation
@@ -470,6 +471,7 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
         text('This operation is for use case diagrams', 'ユースケース図で使う操作です'),
       );
     case 'placeInFrame':
+    case 'nestFrame':
       return refuse(ONLY_STATES);
     case 'placeInNamespace':
       return refuse(text('This operation is for class diagrams', 'クラス図で使う操作です'));

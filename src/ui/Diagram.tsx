@@ -63,7 +63,7 @@ import {
   noteLines,
   noteLook,
 } from '../application/note-shape.ts';
-import { placeNodes, positionsOf } from '../application/placement.ts';
+import { liftFrame, placeNodes, positionsOf } from '../application/placement.ts';
 import { requirementColors } from '../application/requirement-box.ts';
 import {
   ARROW_HEAD,
@@ -1022,6 +1022,19 @@ const relatedTo = (graph: FlowGraph, frameId: string): ReadonlySet<string> =>
       .filter((id) => isWithin(graph, id, frameId) || isWithin(graph, frameId, id)),
   );
 
+/** 枠の題を押せる所 */
+const captionBox = ({ x, y, title }: FrameBox): Box =>
+  title
+    ? { x: title.x - 8, y: title.y - 3, width: title.width + 16, height: title.height + 6 }
+    : { x, y, width: 80, height: 18 };
+
+/** 題のノードの ID から、その枠と、題を押せる所を引く */
+function frameCaption(graph: FlowGraph, layout: GraphLayout, nodeId: string) {
+  const frame = graph.frames.find((f) => captionId(f.id) === nodeId);
+  const box = frame && layout.frames.get(frame.id);
+  return box ? { frameId: frame.id, box: captionBox(box) } : undefined;
+}
+
 function toFlow(
   graph: FlowGraph,
   layout: GraphLayout,
@@ -1097,11 +1110,8 @@ function toFlow(
   ];
   for (const { id, title: written, place } of graph.frames) {
     const box = layout.frames.get(id);
-    if (!box || (!place && !graph.block && !graph.c4 && !graph.usecase)) continue;
-    const { x, y, width, height } = box.title
-      ? { ...box.title, x: box.title.x - 8, y: box.title.y - 3 }
-      : { x: box.x, y: box.y, width: 80, height: 18 };
-    const size = box.title ? { width: width + 16, height: height + 6 } : { width, height };
+    if (!box || (!place && !graph.state && !graph.block && !graph.c4 && !graph.usecase)) continue;
+    const { x, y, ...size } = captionBox(box);
     const caption = { id, text: written, x, y, ...size, title: box.title };
     nodes.push({
       id: captionId(id),
@@ -1111,7 +1121,7 @@ function toFlow(
       measured: size,
       // 文字は枠と一緒に描いてある
       data: { name: written || id, shown: null, caption },
-      draggable: false,
+      draggable: !!graph.state,
       connectable: false,
     });
   }
@@ -1285,6 +1295,7 @@ type Props = {
   /** ノードを別のレーンへ移す。`lane` が `null` なら、レーンの外へ出す */
   readonly onPlaceInNamespace: (nodeIds: readonly string[], namespace: string | null) => void;
   readonly onPlaceInFrame: (nodeId: string, frameId: string | null) => void;
+  readonly onNestFrame: (frameId: string, parent: string | null) => void;
   readonly onPlaceInLane: (nodeIds: readonly string[], lane: string | null) => void;
   /** 動かした後のレーンの ID を返す。動かせなければ `null` */
   readonly onMoveLane: (frameId: string, by: -1 | 1) => string | null;
@@ -1407,6 +1418,7 @@ function Canvas({
   onReverse,
   onPlaceInNamespace,
   onPlaceInFrame,
+  onNestFrame,
   onPlaceInLane,
   onMoveLane,
   onConnect,
@@ -1471,6 +1483,18 @@ function Canvas({
       // レーンや枠の形は変えずに、つかんだノードだけを動かす
       const nodes = new Map(autoLayout.nodes).set(dragging.id, { ...lifted, ...dragging.to });
       return toFlow(graph, { ...autoLayout, nodes }, sizes);
+    }
+    const caption = dragging && graph.state && frameCaption(graph, autoLayout, dragging.id);
+    if (caption) {
+      const { frameId, box } = caption;
+      const by = { x: dragging.to.x - box.x, y: dragging.to.y - box.y };
+      const moved = toFlow(graph, liftFrame(graph, autoLayout, frameId, by), sizes);
+      // 後に書いた枠の下に隠れないように、つかんだ枠を、枠の中でいちばん前に出す
+      const isHeld = (n: (typeof moved.nodes)[number]) =>
+        n.type === 'frame' && (n.id === frameId || isWithin(graph, n.id, frameId));
+      const others = moved.nodes.filter((n) => !isHeld(n));
+      const at = others.findLastIndex((n) => n.type === 'frame') + 1;
+      return { ...moved, nodes: others.toSpliced(at, 0, ...moved.nodes.filter(isHeld)) };
     }
     const shown = dragging ? new Map(positions).set(dragging.id, dragging.to) : positions;
     return toFlow(graph, placeNodes(graph, autoLayout, shown), sizes);
@@ -1824,7 +1848,10 @@ function Canvas({
 
   /** クリックのときのわずかなずれは、動かしたことにしない。 */
   const isMoved = (id: string, to: Point) => {
-    const from = positions.get(id) ?? autoLayout.nodes.get(id);
+    const from =
+      positions.get(id) ??
+      autoLayout.nodes.get(id) ??
+      (graph.state && frameCaption(graph, autoLayout, id)?.box);
     return !!from && Math.hypot(to.x - from.x, to.y - from.y) * getZoom() >= MIN_DRAG;
   };
 
@@ -1860,7 +1887,7 @@ function Canvas({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isMindmap, cancelConnection]);
-  // @trace SPEC-GROUP-009
+  // @trace SPEC-GROUP-009 SPEC-GROUP-011
   /** 状態のドラッグを、Escape でやめた。ボタンを離すまで、React Flow は動きを知らせてくる */
   const isDragCancelled = useRef(false);
   const isStateDiagram = !!graph.state;
@@ -1874,13 +1901,16 @@ function Canvas({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isStateDiagram]);
-  /** 状態をその位置で離すと入る、いちばん内側の枠の ID。枠の外なら `null` */
+  /** 状態か、枠の題をその位置で離すと入る、いちばん内側の枠の ID。枠の外なら `null` */
   const frameAt = (id: string, to: Point): string | null => {
-    const box = autoLayout.nodes.get(id);
+    const held = frameCaption(graph, autoLayout, id);
+    const box = held?.box ?? autoLayout.nodes.get(id);
     if (!box) return null;
     const center = centerOf({ ...box, ...to });
     // 枠は、外側から順に並んでいる
     const frame = graph.frames.findLast((f) => {
+      // つかんだ枠と、その中の枠には入らない
+      if (held && (f.id === held.frameId || isWithin(graph, f.id, held.frameId))) return false;
       const around = autoLayout.frames.get(f.id);
       return !!around && holds(around, center);
     });
@@ -1888,7 +1918,13 @@ function Canvas({
   };
   /** 今離すと状態が入る枠。今と同じ枠なら出さない */
   const landing = graph.state && dragging ? frameAt(dragging.id, dragging.to) : null;
-  const dropFrame = dragging && landing !== frameOf(graph, dragging.id) ? landing : null;
+  /** 状態か、題をつかんだ枠が、今入っている枠 */
+  const currentFrame = (id: string) => {
+    const held = frameCaption(graph, autoLayout, id);
+    if (!held) return frameOf(graph, id);
+    return graph.frames.find((f) => f.id === held.frameId)?.parent ?? null;
+  };
+  const dropFrame = dragging && landing !== currentFrame(dragging.id) ? landing : null;
   const markLanding = (n: (typeof shown.nodes)[number]) =>
     n.id === dropFrame ? { ...n, className: `${n.className ?? ''} landing`.trim() } : n;
   // @trace SPEC-SWIMLANE-005
@@ -2018,6 +2054,11 @@ function Canvas({
     node.type === 'caption'
       ? { kind: 'frame', id: node.data.caption.id }
       : { kind: node.type === 'note' ? 'note' : 'node', id: node.id };
+  /** 書いた場所を 1 つに決められない枠の題。つかむと理由を出すだけで、選べない */
+  const isLockedCaption = (node: (typeof shown.nodes)[number]) =>
+    !!graph.state &&
+    node.type === 'caption' &&
+    !graph.frames.find((f) => f.id === node.data.caption.id)?.place;
   const startEditing = (next: LabelTarget) => {
     if (canEditLabel(next)) setTarget(next);
   };
@@ -2113,7 +2154,9 @@ function Canvas({
           if (isDragCancelled.current || !isMoved(id, position)) return;
           if (graph.state) {
             const frame = frameAt(id, position);
-            if (frame === frameOf(graph, id)) onMove(id, position);
+            const held = frameCaption(graph, autoLayout, id)?.frameId;
+            if (frame === currentFrame(id)) onMove(held ?? id, position);
+            else if (held !== undefined) onNestFrame(held, frame);
             else onPlaceInFrame(id, frame);
             return;
           }
@@ -2146,14 +2189,18 @@ function Canvas({
         // 選択は、消す操作と合わせてこちらで持つ
         elementsSelectable={false}
         selectionKeyCode={null}
-        onNodeClick={(event, node) => select(event, targetOf(node))}
+        onNodeClick={(event, node) => {
+          if (!isLockedCaption(node)) select(event, targetOf(node));
+        }}
         onEdgeClick={(event, { id }) => select(event, { kind: 'edge', id })}
         onPaneClick={() => {
           setChosen([]);
           onLeaveCode();
         }}
         zoomOnDoubleClick={false}
-        onNodeDoubleClick={(_event, node) => startEditing(targetOf(node))}
+        onNodeDoubleClick={(_event, node) => {
+          if (!isLockedCaption(node)) startEditing(targetOf(node));
+        }}
         onEdgeDoubleClick={(_event, { id }) => startEditing({ kind: 'edge', id })}
         minZoom={0.05}
         fitView

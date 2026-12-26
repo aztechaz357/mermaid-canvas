@@ -60,7 +60,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Start and end `[*]` | ✅ | ✅ Select a state and use the buttons |
 | Transition `-->` and its text | ✅ | ✅ |
 | `<<choice>>`, `<<fork>>`, `<<join>>` | ✅ | ✅ Except adding one |
-| Nested states | ✅ | ✅ Wrapping states, adding states inside, changing the title and removing only the frame. Drag a state to put it in an existing frame or take it out. Frames split with `--` only in the code |
+| Nested states | ✅ | ✅ Wrapping states, adding states inside, changing the title and removing only the frame. Drag a state or a frame to put it in an existing frame or take it out. Frames split with `--` only in the code |
 | Notes `note left of`, `note right of` | ✅ | ✅ Adding to the selected state, changing the text and deleting. Moving to the other side only in the code |
 | Node positions | — | ❌ Mermaid has no syntax for them in state diagrams |
 | Colors (`style`, `classDef`, `class`) | ❌ | ❌ Kept in the code |

@@ -1156,6 +1156,18 @@ Escape でやめ、同じ枠の中と、移せない枠では、本文を変え�
 状態を今ある枠へ引いて入れ、コメントと改行を保って保存し、元に戻す: Drags a state into an existing frame, saves with comments and line endings kept, and undoes it
 図の欄が広ければ、選んだものを覆わず、はみ出さない: In a wide area, never covers the selection or leaves the area
 図の欄が少し狭くても、選んだものを覆わず、はみ出さない: In a slightly narrow area, never covers the selection or leaves the area
+枠を中身ごと、別の枠へ入れ、外へ出す: Moves frames with their contents into other frames and out of them
+向きと色とメモは、枠に付いたまま残る: Keeps the direction, colors and notes attached to the frame
+移せない枠と、でたらめな本文: Frames that cannot be moved, and random code
+サブグラフでは、理由を返す: Gives a reason for subgraphs
+今と同じ所へ移すときは、何も書き換えない: Rewrites nothing when the frame is already there
+移した枠の入る所のほかは変わらず、読み直してから断るのは一部だけ: Changes only where the frame belongs and refuses few after reading back
+つかんだ枠のずらし方: Shifting the held frame
+枠と中身と中の矢印とメモだけをずらし、外とつながる矢印は残す: Shifts only the frame, its contents, inner arrows and notes, and leaves arrows to the outside
+枠の題を引くと、中身ごと動き、別の枠の中へ入る: Drags a frame by its title with everything inside into another frame
+枠を外へ引いて出し、題の選択と書き換えもこれまでどおりできる: Drags a frame out, and its title can still be selected and edited
+枠のドラッグを Escape でやめ、移せないときは理由を出す: Escape cancels dragging a frame, and a reason is shown when it cannot move
+枠を別の枠へ引いて入れ、コメントと改行を保って保存し、元に戻す: Drags a frame into another frame, saves with comments and line endings kept, and undoes it
 "閉じた枝の下を隠す": "Hiding what is below collapsed branches"
 "何も隠さない図": "Diagrams with nothing to hide"
 "隠れた枝を見せる": "Showing a hidden branch"

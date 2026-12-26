@@ -137,6 +137,28 @@ function moveBranch(source: string, details: MindmapDetails, id: string, parent:
   });
 }
 
+/** 枝の文と、付いているアイコン・クラスを入れ替える。下の枝は、もとの場所に残る */
+function swapBranches(source: string, details: MindmapDetails, ids: readonly string[]): EditPlan {
+  const lost = ids.find((id) => !details.places[id]);
+  if (lost !== undefined) return refuse(missing(lost));
+  const [a, b] = ids.map((id) => details.places[id]);
+  if (!a || !b || a === b)
+    return refuse(text('Select two branches to swap', '入れ替える枝を 2 つ選んでください'));
+  const eol = eolOf(source);
+  const written = (from: MindmapPlace, to: MindmapPlace) =>
+    source
+      .slice(from.statement.start, from.end)
+      .split(eol)
+      .map((line, i) =>
+        i > 0 && line.startsWith(from.indent) ? to.indent + line.slice(from.indent.length) : line,
+      )
+      .join(eol);
+  return accept(
+    { range: { start: a.statement.start, end: a.end }, insert: written(b, a) },
+    { range: { start: b.statement.start, end: b.end }, insert: written(a, b) },
+  );
+}
+
 function remove(
   source: string,
   details: MindmapDetails,
@@ -171,7 +193,7 @@ function remove(
   return accept(...merged.map((b) => deleteLines(source, b)));
 }
 
-// @trace SPEC-MIND-002 SPEC-MIND-003 SPEC-MIND-004 SPEC-MIND-005 SPEC-MIND-006
+// @trace SPEC-MIND-002 SPEC-MIND-003 SPEC-MIND-004 SPEC-MIND-005 SPEC-MIND-006 SPEC-MIND-011
 /** マインドマップでの操作を、本文の書き換えに変える。 */
 export function planMindmapEdit(
   source: string,
@@ -186,6 +208,8 @@ export function planMindmapEdit(
       return addBranch(source, graph, details, op);
     case 'moveBranch':
       return moveBranch(source, details, op.nodeId, op.parent);
+    case 'swapBranches':
+      return swapBranches(source, details, op.nodeIds);
     // 線を引くと、引いた先の枝を、引いた元の枝の下へ移す
     case 'connect':
       return moveBranch(source, details, op.to, op.from);

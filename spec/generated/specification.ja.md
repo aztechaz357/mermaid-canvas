@@ -134,7 +134,7 @@
 | **SPEC-VSC-002** | 別のファイルやタブを選んだときも、コードは左、図は右の列に出す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-003** | 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-004** | コードを変えると、図に反映する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 17 | ✅ 実装済 |
+| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 18 | ✅ 実装済 |
 | **SPEC-VSC-006** | 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 2 | ✅ 実装済 |
 | **SPEC-VSC-007** | 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-008** | 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | UT 1 | ✅ 実装済 |
@@ -231,9 +231,10 @@
 | **SPEC-MIND-004** | 枝を、別の枝の上で離すか、その枝から線を引くと、下の枝と一緒にその下へ移せる。根は移せず、自分の下へも移せない | [REQ-MIND-01](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | **SPEC-MIND-009** | 枝から線を引いて何もない所で離すと、その枝の最後の子として新しい枝を足し、すぐ名前を入力できる | [REQ-MIND-01](requirements-spec.ja.md#mind) | 機能 | ST 2 | ✅ 実装済 |
 | **SPEC-MIND-010** | 線を引いている間、離すと枝が足される所では、線の先に新しい枝の形を出す。わずかに引いただけのとき、Escape でやめたとき、もとの枝やボタンの上で離したときは、何も足さず、何も移さない | [REQ-MIND-01](requirements-spec.ja.md#mind) | 機能 | ST 2 | ✅ 実装済 |
+| **SPEC-MIND-011** | 親と子など、選んだ 2 つの枝の場所を入れ替えられる。文字・形・アイコン・クラスは枝と一緒に移り、下の枝はもとの場所に残る。入れ替えた後も、2 つを選んだままにする | [REQ-MIND-01](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | **SPEC-MIND-005** | 枝を消すと、下の枝も消える。根は消せない | [REQ-MIND-01](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-MIND-008** | 画像に書き出せ、本物の Mermaid で描いて確かめられる | [REQ-MIND-01](requirements-spec.ja.md#mind) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-MIND-006** | 書いてある字下げの幅と文字を保つ。書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-MIND-02](requirements-spec.ja.md#mind) | 機能 | IT 5、ST 2 | ✅ 実装済 |
+| **SPEC-MIND-006** | 書いてある字下げの幅と文字を保つ。書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-MIND-02](requirements-spec.ja.md#mind) | 機能 | IT 6、ST 2 | ✅ 実装済 |
 | **SPEC-MIND-007** | アイコンや、雲・爆発・六角形の形など、まだ表示できないものがあれば知らせる | [REQ-MIND-02](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 
 ## BLOCK — ブロック図

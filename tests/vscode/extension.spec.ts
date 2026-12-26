@@ -1338,4 +1338,20 @@ test.describe('マインドマップの枝', () => {
     await expect(node(vscode, 'n:東')).toHaveText('東');
     await expectSaved(vscode, content.replace('      B\r\n', '      B\r\n      東\r\n'));
   });
+
+  // @verifies SPEC-MIND-011 SPEC-VSC-005
+  test('ST-VSCODE-57 親子の枝を入れ替え、下の枝とコメントと改行を保って保存し、元に戻す', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Export SVG');
+    await node(vscode, 'n:A').click();
+    await node(vscode, 'n:B').click({ modifiers: ['Shift'] });
+    await vscode.diagram.getByRole('button', { name: 'Swap', exact: true }).click();
+    await expectSaved(
+      vscode,
+      content.replace('    A[四角]\r\n      B\r\n', '    B\r\n      A[四角]\r\n'),
+    );
+    await vscode.page.keyboard.press('Control+Z');
+    await expectSaved(vscode, content);
+  });
 });

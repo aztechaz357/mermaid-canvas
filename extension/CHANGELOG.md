@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.39.0
+
+- In mind maps, two branches can be swapped. Select them with **Shift**+click and click **Swap**. It works for a parent and its child as well as for branches far apart. The branches below stay where they were
+
 ## 0.38.0
 
 - In mind maps, drag a line from the dot on the edge of a branch to an empty place to add a new branch and name it at once. **+ Child** appears at the end of the line where a branch will be added. Releasing on another branch still moves that branch. Escape cancels

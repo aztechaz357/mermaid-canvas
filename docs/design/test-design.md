@@ -179,6 +179,10 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 
 - ST-MIND-08 covers the code after drawing from a branch on the right, on the left and from the root, and undo. ST-MIND-09 covers that releasing on a branch still moves it, and ST-MIND-10 covers the cases where nothing is added and other types of diagram. ST-VSCODE-56 covers the saved contents in VS Code.
 
+### 4.20 Swapping branches of a mind map
+
+- IT-MMSWAP covers swapping a parent and its child, siblings, distant branches, the root and branches with the same name, and the cases that are refused. It is also one of the random operations in IT-MMANY. ST-MIND-11 and 12 cover keeping the selection, undo and redo, an SVG identical to that of a diagram written that way, and when the button is not shown. ST-VSCODE-57 covers the saved contents in VS Code.
+
 ## 5. Pass criteria
 
 - `just all` and `just e2e-vscode` pass in full. CI runs the same commands.

@@ -7,7 +7,7 @@ type Branch = {
   readonly id: string;
   label: string;
   shapes: readonly string[];
-  readonly trait: string;
+  trait: string;
   readonly children: Branch[];
 };
 
@@ -103,6 +103,14 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Branch[] {
       if (before.mindmap?.places[id]?.parent === parent) break;
       const moved = detach(roots, id);
       if (moved) find(roots, parent)?.children.push(moved);
+      break;
+    }
+    case 'swapBranches': {
+      const [a, b] = op.nodeIds.map((id) => find(roots, id));
+      if (!a || !b) break;
+      const { label, shapes, trait } = a;
+      Object.assign(a, { label: b.label, shapes: b.shapes, trait: b.trait });
+      Object.assign(b, { label, shapes, trait });
       break;
     }
     case 'remove':

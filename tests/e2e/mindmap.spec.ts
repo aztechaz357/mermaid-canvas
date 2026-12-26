@@ -230,3 +230,76 @@ test('ST-MIND-10 Escape・わずかな動き・もとの枝・ボタンの上で
   await release(p.x + 20, p.y + 120);
   expect(await source(page)).toBe('flowchart LR\n  P --> Q');
 });
+
+// @verifies SPEC-MIND-011
+test('ST-MIND-11 選んだ 2 つの枝を入れ替え、選んだままにし、元に戻してやり直す', async ({
+  page,
+}) => {
+  const code =
+    'mindmap\n  Root\n    A\n      c[丙]\n        B\n          x\n        y\n      %% メモ\n      C';
+  const swapped = code.replace('c[丙]', '?').replace('B', 'c[丙]').replace('?', 'B');
+  const save = async () => {
+    const downloading = page.waitForEvent('download');
+    await button(page, 'SVG で書き出す').click();
+    return readFile(await (await downloading).path(), 'utf8');
+  };
+  await write(page, code);
+  await expect(node(page, 'n:y')).toBeInViewport({ ratio: 0.99 });
+  await node(page, 'n:c').click();
+  await expect(button(page, '入れ替える')).toHaveCount(0);
+  await node(page, 'n:B').click({ modifiers: ['Shift'] });
+  await button(page, '入れ替える').click();
+  await expect.poll(() => source(page)).toBe(swapped);
+  // B が親に、c が子になる
+  await expect
+    .poll(async () => (await centerOf(node(page, 'n:c'))).x - (await centerOf(node(page, 'n:B'))).x)
+    .toBeGreaterThan(0);
+  for (const id of ['n:c', 'n:B'])
+    await expect(node(page, id).locator('.shape')).toHaveClass(/selected/);
+  const svg = await save();
+
+  // 選んだままなので、もう一度押すと元に戻る
+  await button(page, '入れ替える').click();
+  await expect.poll(() => source(page)).toBe(code);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => source(page)).toBe(swapped);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => source(page)).toBe(code);
+  await page.keyboard.press('ControlOrMeta+y');
+  await expect.poll(() => source(page)).toBe(swapped);
+  await expect(node(page, 'n:B')).toBeVisible();
+
+  // 初めからそう書いた図と、同じ SVG になる
+  await write(page, 'mindmap');
+  await expect(node(page, 'n:B')).toHaveCount(0);
+  await write(page, swapped);
+  await expect(node(page, 'n:B')).toBeInViewport({ ratio: 0.99 });
+  expect(await save()).toBe(svg);
+});
+
+// @verifies SPEC-MIND-011
+test('ST-MIND-12 同じ名前の枝も選んだままにし、3 つ選んだときとほかの図種では出さない', async ({
+  page,
+}) => {
+  await write(page, 'mindmap\n  r\n    A[一]\n      x\n    A[二]');
+  await expect(node(page, 'n:A@2')).toHaveText('二');
+  await node(page, 'n:A').click();
+  await node(page, 'n:x').click({ modifiers: ['Shift'] });
+  await button(page, '入れ替える').click();
+  await expect.poll(() => source(page)).toBe('mindmap\n  r\n    x\n      A[一]\n    A[二]');
+  await expect(node(page, 'n:A').locator('.shape')).toHaveClass(/selected/);
+  await node(page, 'n:x').click({ modifiers: ['Shift'] });
+  await node(page, 'n:A@2').click({ modifiers: ['Shift'] });
+  await button(page, '入れ替える').click();
+  await expect.poll(() => source(page)).toBe('mindmap\n  r\n    x\n      A[二]\n    A[一]');
+  for (const id of ['n:A', 'n:A@2'])
+    await expect(node(page, id).locator('.shape')).toHaveClass(/selected/);
+  await node(page, 'n:x').click({ modifiers: ['Shift'] });
+  await expect(button(page, '入れ替える')).toHaveCount(0);
+
+  await write(page, 'flowchart LR\n  P --> Q');
+  await node(page, 'P').click();
+  await node(page, 'Q').click({ modifiers: ['Shift'] });
+  await expect(button(page, '枠で囲む')).toBeVisible();
+  await expect(button(page, '入れ替える')).toHaveCount(0);
+});

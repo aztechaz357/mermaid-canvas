@@ -260,6 +260,7 @@ export function planStateEdit(
     case 'moveBlock':
     case 'addBranch':
     case 'moveBranch':
+    case 'swapBranches':
     case 'wrapMessages':
     case 'splitFrame':
     case 'setActivation':

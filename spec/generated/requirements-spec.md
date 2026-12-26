@@ -24,7 +24,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [SEQ Sequence diagrams](#seq) | 2 | 20 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 14 | Implemented |
 | [ER ER diagrams](#er) | 2 | 10 | Implemented |
-| [MIND Mind maps](#mind) | 2 | 10 | Implemented |
+| [MIND Mind maps](#mind) | 2 | 11 | Implemented |
 | [BLOCK Block diagrams](#block) | 2 | 8 | Implemented |
 | [GANTT Gantt charts](#gantt) | 2 | 10 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
@@ -503,6 +503,7 @@ Edits mind maps (mindmap) on the same screen as flowcharts. Common to the browse
 | Specification | SPEC-MIND-004 | A branch can be moved under another branch together with the branches below it, by dropping it on that branch or drawing a line from it. The root cannot be moved, and a branch cannot be moved under itself |  |
 | Specification | SPEC-MIND-009 | Drawing a line from a branch and releasing it on an empty place adds a new branch as its last child, and its name can be typed at once |  |
 | Specification | SPEC-MIND-010 | While drawing, a new branch is shown at the end of the line where releasing would add one. Nothing is added or moved after a very short drag, after Escape, or on the same branch or a button |  |
+| Specification | SPEC-MIND-011 | Two selected branches, such as a parent and its child, can be swapped. The text, shape, icon and classes move with each branch, the branches below stay where they were, and the two stay selected |  |
 | Specification | SPEC-MIND-005 | Deleting a branch also deletes the branches below it. The root cannot be deleted |  |
 | Specification | SPEC-MIND-008 | The diagram can be exported as an image and checked by drawing it with the real Mermaid |  |
 

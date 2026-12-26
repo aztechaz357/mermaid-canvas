@@ -87,6 +87,8 @@ export type GraphOperation =
     }
   /** マインドマップで、枝を下の枝と一緒に `parent` のいちばん下の子にする */
   | { readonly kind: 'moveBranch'; readonly nodeId: string; readonly parent: string }
+  /** マインドマップで、2 つの枝の場所を入れ替える。下の枝は動かさない */
+  | { readonly kind: 'swapBranches'; readonly nodeIds: readonly [string, string] }
   /** ガントチャートとユーザージャーニーで、指定した作業の次に足す。null なら最後 */
   | {
       readonly kind: 'addTask';
@@ -494,6 +496,8 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
       return refuse(
         text('Only Gantt charts have tasks', 'タスクがあるのは、ガントチャートだけです'),
       );
+    case 'swapBranches':
+      return refuse(text('This operation is for mind maps', 'マインドマップで使う操作です'));
     case 'addBranch':
     case 'moveBranch':
     case 'wrapMessages':

@@ -42,6 +42,10 @@ requirements:
         text:
           en: While drawing, a new branch is shown at the end of the line where releasing would add one. Nothing is added or moved after a very short drag, after Escape, or on the same branch or a button
           ja: 線を引いている間、離すと枝が足される所では、線の先に新しい枝の形を出す。わずかに引いただけのとき、Escape でやめたとき、もとの枝やボタンの上で離したときは、何も足さず、何も移さない
+      - id: SPEC-MIND-011
+        text:
+          en: Two selected branches, such as a parent and its child, can be swapped. The text, shape, icon and classes move with each branch, the branches below stay where they were, and the two stay selected
+          ja: 親と子など、選んだ 2 つの枝の場所を入れ替えられる。文字・形・アイコン・クラスは枝と一緒に移り、下の枝はもとの場所に残る。入れ替えた後も、2 つを選んだままにする
       - id: SPEC-MIND-005
         text:
           en: Deleting a branch also deletes the branches below it. The root cannot be deleted

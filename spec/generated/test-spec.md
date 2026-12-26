@@ -13,8 +13,8 @@ Every test. Each name gives the condition and the expected result; the steps are
 | ID prefix | Level | What it checks | Tests |
 |---|---|---|---|
 | `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 161 |
-| `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 513 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 288 |
+| `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 518 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 291 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 20 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -136,6 +136,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | IT-MMREAD | **Reading a mind map**<br>• Reads the root and branches with their shapes and parents<br>• Branches with the same name are read as different branches<br>• A body with only the header is not an error | [SPEC-MIND-001](traceability-matrix.md#spec-mind-001) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
 | IT-MMREMOVE | **Deleting a branch**<br>• Deletes the branches below it too<br>• The root cannot be deleted<br>• A line alone cannot be deleted | [SPEC-MIND-005](traceability-matrix.md#spec-mind-005)<br>[SPEC-MIND-006](traceability-matrix.md#spec-mind-006) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
 | IT-MMRENAME | **Changing the text of a branch**<br>• Rewrites only the text inside the shape<br>• A branch without a shape is written as it is when possible, otherwise as a rectangle<br>• Cannot be made empty | [SPEC-MIND-003](traceability-matrix.md#spec-mind-003)<br>[SPEC-MIND-006](traceability-matrix.md#spec-mind-006) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
+| IT-MMSWAP | **Swapping two branches**<br>• Swaps a parent and its child and leaves the branches below in place<br>• Swaps siblings, distant branches and the root<br>• Moves the shape, icon and classes with the branch and keeps other comments<br>• Swaps branches with the same name without mixing them up<br>• Refuses to swap with itself or a missing branch, and finds edits that change something else | [SPEC-MIND-011](traceability-matrix.md#spec-mind-011)<br>[SPEC-MIND-006](traceability-matrix.md#spec-mind-006) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
 | IT-MOVE | **Moving a node**<br>• Checks repeated with different values<br>• Rounds to whole numbers and turns negative values into 0 (Mermaid ignores negative positions)<br>• Changes nothing when the position is the same<br>• Refuses …<br>• A node that only has a shape setting can be moved too | [SPEC-MOVE-001](traceability-matrix.md#spec-move-001) | [move-node.test.ts](../../src/adapters/move-node.test.ts) |
 | IT-MOVE | **Properties of moving**<br>• Only the position of the moved node changes, and resetting removes only positions | [SPEC-MOVE-001](traceability-matrix.md#spec-move-001)<br>[SPEC-MOVE-005](traceability-matrix.md#spec-move-005) | [move-node.test.ts](../../src/adapters/move-node.test.ts) |
 | IT-NOTE | **Reads notes**<br>• Reads notes of state diagrams written on one line and over several lines<br>• A note of a state inside a frame belongs to the same frame<br>• Reads notes of sequence diagrams with the participants they are attached to<br>• Reads notes for a class and for the whole class diagram | [SPEC-NOTE-001](traceability-matrix.md#spec-note-001) | [note.test.ts](../../src/adapters/note.test.ts) |
@@ -340,6 +341,8 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-MIND-08 | Adds a last child and lets it be named at once when a line is released on an empty place | [SPEC-MIND-009](traceability-matrix.md#spec-mind-009)<br>[SPEC-MIND-006](traceability-matrix.md#spec-mind-006) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MIND-09 | Moves the branch instead of adding one on another branch, and shows the difference | [SPEC-MIND-004](traceability-matrix.md#spec-mind-004)<br>[SPEC-MIND-010](traceability-matrix.md#spec-mind-010) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MIND-10 | Adds and moves nothing after Escape, a very short drag, or on the same branch or a button | [SPEC-MIND-010](traceability-matrix.md#spec-mind-010) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-11 | Swaps two selected branches, keeps them selected, then undoes and redoes | [SPEC-MIND-011](traceability-matrix.md#spec-mind-011) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-12 | Keeps branches with the same name selected, and hides the button for three branches and other diagrams | [SPEC-MIND-011](traceability-matrix.md#spec-mind-011) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MINIMAP-01 | Shows the whole diagram and the visible area, and follows zooming and moving | [SPEC-VIEW-028](traceability-matrix.md#spec-view-028) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
 | ST-MINIMAP-02 | Moves to where it is clicked and dragged without changing the zoom, selection or code | [SPEC-VIEW-029](traceability-matrix.md#spec-view-029) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
 | ST-MINIMAP-03 | Is not included in SVG files even when open | [SPEC-VIEW-030](traceability-matrix.md#spec-view-030) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
@@ -493,6 +496,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-VSCODE-54 | Opens the minimap and moves to where it is clicked without changing the code | [SPEC-VIEW-028](traceability-matrix.md#spec-view-028)<br>[SPEC-VIEW-029](traceability-matrix.md#spec-view-029)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-55 | Keeps the message after changing the direction, can be undone, and saves everything else as it was | [SPEC-EDIT-022](traceability-matrix.md#spec-edit-022)<br>[SPEC-EDIT-023](traceability-matrix.md#spec-edit-023)<br>[SPEC-EDIT-024](traceability-matrix.md#spec-edit-024)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-56 | Draws a new branch, names it and saves everything else as it was | [SPEC-MIND-009](traceability-matrix.md#spec-mind-009)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-57 | Swaps a parent and its child, saves with the branches below, comments and line endings kept, and undoes | [SPEC-MIND-011](traceability-matrix.md#spec-mind-011)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## Static checks (SA)
 

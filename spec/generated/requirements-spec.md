@@ -24,7 +24,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [SEQ Sequence diagrams](#seq) | 2 | 20 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 14 | Implemented |
 | [ER ER diagrams](#er) | 2 | 10 | Implemented |
-| [MIND Mind maps](#mind) | 2 | 11 | Implemented |
+| [MIND Mind maps](#mind) | 3 | 15 | Implemented |
 | [BLOCK Block diagrams](#block) | 2 | 8 | Implemented |
 | [GANTT Gantt charts](#gantt) | 2 | 10 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
@@ -527,6 +527,17 @@ Edits mind maps (mindmap) on the same screen as flowcharts. Common to the browse
 | Reason |  | Parents are decided by indentation, so a wrong indent moves other branches too |  |
 | Specification | SPEC-MIND-006 | The width and characters of the indentation already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown |  |
 | Specification | SPEC-MIND-007 | A notice appears if there is something that cannot be shown yet, such as icons and the cloud, bang and hexagon shapes |  |
+
+### REQ-MIND-03 Branches of a mind map can be collapsed on the screen only
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-MIND-03** | **Branches of a mind map can be collapsed on the screen only** | ✅ Implemented |
+| Reason |  | In a large mind map, it is easier to read only the branches of interest. Mermaid has no syntax for this, so the code must stay as it is |  |
+| Specification | SPEC-MIND-012 | A button on each branch that has branches below hides them all, and shows them again. A collapsed branch shows how many are hidden, and the rest is laid out again. The code and the undo history do not change |  |
+| Specification | SPEC-MIND-013 | Moving or deleting a collapsed branch also moves or deletes the hidden branches. It stays collapsed when its text is changed from the diagram, and opens when a branch is added or moved under it |  |
+| Specification | SPEC-MIND-014 | Finding text also finds hidden branches, and opens the branches above the one being shown |  |
+| Specification | SPEC-MIND-015 | Images of the diagram as shown are exported with branches collapsed. Images drawn by Mermaid itself have all branches |  |
 
 <a id="block"></a>
 

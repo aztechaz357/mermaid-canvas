@@ -1,6 +1,7 @@
 import { createContext, type MouseEvent } from 'react';
 import type { Target } from '../application/code-ranges.ts';
 import type { RequirementField } from '../domain/graph.ts';
+import type { Fold } from '../domain/mindmap-fold.ts';
 
 /**
  * 図の中で選び、文字を編集する相手。`frame` は、枠か、シーケンス図の区切り。
@@ -52,6 +53,9 @@ type LabelEditing = {
   readonly edit?: (target: LabelTarget) => void;
   /** ガントチャートのタスクの右の端を `width` だけ引いた。`isDone` は、離したとき */
   readonly resize?: (id: string, width: number, isDone: boolean) => void;
+  /** マインドマップで、下に枝のある枝の開閉 */
+  readonly folds?: ReadonlyMap<string, Fold>;
+  readonly fold?: (id: string) => void;
 };
 
 /** 図の中のノードと矢印に、どれを編集中かを伝える。 */

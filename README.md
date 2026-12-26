@@ -318,6 +318,7 @@ A task that another task or a `click` refers to cannot be removed until that is 
 | Text of a branch `A`, `id[text]`, `id(text)`, `id((text))` | ✅ As a rectangle, rounded box or circle. Long text wraps as in Mermaid | ✅ Double-click to change the text |
 | Moving a branch | — | ✅ Drop it on another branch. The branches below it move with it |
 | Swapping two branches | — | ✅ Select both with **Shift**+click and click **Swap**. They can be a parent and its child. The branches below stay where they were |
+| Collapsing branches | ✅ Click **−** at the top left of a branch to hide the branches below it, and **+** with their number to show them. Only the display changes, and all branches are open when the file is reopened | — Nothing is written in the code |
 | Removing a branch | — | ✅ The branches below it are removed with it. The root cannot be removed |
 | `))text((`, `)text(`, `{{text}}` | ⚠️ As a rounded box | ✅ The text can be changed |
 | `::icon()`, `:::class`, Markdown text | ❌ | ❌ Kept in the code |

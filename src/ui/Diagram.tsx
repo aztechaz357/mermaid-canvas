@@ -118,6 +118,7 @@ import {
 } from '../domain/graph.ts';
 import type { BracketShape } from '../domain/label.ts';
 import type { MessageArrow } from '../domain/message-arrow.ts';
+import type { Fold } from '../domain/mindmap-fold.ts';
 import { type AddableShape, isFlowchart } from '../domain/plan-edit.ts';
 import type { RequirementOperation } from '../domain/requirement-edit.ts';
 import { isTitle } from '../domain/sequence-box.ts';
@@ -615,7 +616,38 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
         isConnectableEnd={false}
         title={say(text('Drag to connect', '引いてつなぐ'))}
       />
+      <FoldButton id={id} />
     </div>
+  );
+}
+
+// @trace SPEC-MIND-012
+/** マインドマップの、枝の下を閉じるか開くボタン。下に枝がなければ出さない。 */
+function FoldButton({ id }: { readonly id: string }) {
+  const say = useSay();
+  const { folds, fold } = useContext(LabelEditingContext);
+  const state = folds?.get(id);
+  if (!state) return null;
+  const { isClosed, count } = state;
+  const name = say(
+    isClosed
+      ? text(`Expand (hidden branches: ${count})`, `開く（隠れている枝: ${count}）`)
+      : text('Collapse', '折りたたむ'),
+  );
+  return (
+    <button
+      type="button"
+      className="fold nodrag nopan"
+      aria-label={name}
+      title={name}
+      // 枝の文字と混ざらないように、スタイルシートで出す
+      data-mark={isClosed ? `+${count}` : '−'}
+      onClick={(event) => {
+        event.stopPropagation();
+        fold?.(id);
+      }}
+      onDoubleClick={(event) => event.stopPropagation()}
+    />
   );
 }
 
@@ -1199,7 +1231,15 @@ function toMinimap({ nodes, edges }: ReturnType<typeof toFlow>): MinimapContent 
 const anchorOf = (route: { readonly points: readonly Point[] }) => middleOf(route.points);
 
 type Props = {
+  /** 描く図。マインドマップでは、閉じた枝の下を除いたもの */
   readonly graph: FlowGraph;
+  /** 閉じた枝の下も含む図 */
+  readonly wholeGraph: FlowGraph;
+  /** マインドマップで、下に枝のある枝の開閉 */
+  readonly folds: ReadonlyMap<string, Fold>;
+  readonly onFold: (id: string) => void;
+  /** 枝が見えるように、その上の枝を開く */
+  readonly onOpenAbove: (id: string) => void;
   readonly sizes: GraphSizes;
   /** 利用者が決めた位置を反映する前の、自動配置 */
   readonly autoLayout: GraphLayout;
@@ -1334,6 +1374,10 @@ const NODE_EXTENT: CoordinateExtent = [
 
 function Canvas({
   graph,
+  wholeGraph,
+  folds,
+  onFold,
+  onOpenAbove,
   sizes,
   autoLayout: standardLayout,
   onChoose,
@@ -1451,7 +1495,10 @@ function Canvas({
   const [toolbarHeight, setToolbarHeight] = useState(28);
   // 図種や選択肢が変わると、欄の段の数も変わる
   useLayoutEffect(() => setToolbarHeight(toolbar.current?.offsetHeight ?? 0));
+  /** 見つけたものを、描き終えてから見に行く */
+  const goToFound = useRef(false);
   useEffect(() => {
+    if (goToFound.current) return;
     void fitView(fitOptions(toolbar.current?.offsetHeight ?? 0, graph, pane.current));
   }, [contents, fitView]);
 
@@ -1462,7 +1509,7 @@ function Canvas({
   const [query, setQuery] = useState<string | null>(null);
   const [foundAt, setFoundAt] = useState(0);
   // @trace SPEC-VIEW-018 SPEC-VIEW-019 SPEC-VIEW-020
-  /** 見つけたものと、その中央。描いていないものは除く */
+  /** 見つけたものと、その中央。描いていないものは除くが、閉じた枝の下のものは、中央なしで入れる */
   const centers = useMemo(
     () => ({
       node: new Map(
@@ -1477,32 +1524,36 @@ function Canvas({
   );
   const found = useMemo(() => {
     if (query === null) return [];
-    return findText(graph, query).flatMap((t) => {
+    return findText(wholeGraph, query).flatMap((t) => {
       const center = centers[t.kind].get(t.id);
-      return center ? [{ ...t, center }] : [];
+      return center || wholeGraph.mindmap ? [{ ...t, center }] : [];
     });
-  }, [graph, centers, query]);
+  }, [wholeGraph, centers, query]);
   // コードを変えて、見つけたものが減ることがある
   const foundIndex = Math.min(foundAt, found.length - 1);
   const goTo = (point: Point | undefined) => {
     if (point) void setCenter(point.x, point.y, { zoom: Math.max(1, getZoom()) });
   };
-  const goToFirst = useRef(false);
+  // @trace SPEC-MIND-014
+  const show = (target: (typeof found)[number] | undefined) => {
+    // 隠れていれば、開いて並べ直してから見に行く
+    goToFound.current = !!target && !target.center;
+    if (target && !target.center) onOpenAbove(target.id);
+    else goTo(target?.center);
+  };
   useEffect(() => {
-    if (!goToFirst.current) return;
-    goToFirst.current = false;
-    goTo(found[0]?.center);
+    if (goToFound.current) show(found[foundIndex]);
   });
   const search = (next: string) => {
     setQuery(next);
     setFoundAt(0);
-    goToFirst.current = true;
+    goToFound.current = true;
   };
   const stepFound = (by: -1 | 1) => {
     if (found.length === 0) return;
     const next = (foundIndex + by + found.length) % found.length;
     setFoundAt(next);
-    goTo(found[next]?.center);
+    show(found[next]);
   };
   const findBar = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -2024,6 +2075,8 @@ function Canvas({
         choose: select,
         edit: startEditing,
         resize: resizeTask,
+        folds,
+        fold: onFold,
       }}
     >
       <ReactFlow

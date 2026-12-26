@@ -1156,3 +1156,17 @@ Escape でやめ、同じ枠の中と、移せない枠では、本文を変え�
 状態を今ある枠へ引いて入れ、コメントと改行を保って保存し、元に戻す: Drags a state into an existing frame, saves with comments and line endings kept, and undoes it
 図の欄が広ければ、選んだものを覆わず、はみ出さない: In a wide area, never covers the selection or leaves the area
 図の欄が少し狭くても、選んだものを覆わず、はみ出さない: In a slightly narrow area, never covers the selection or leaves the area
+"閉じた枝の下を隠す": "Hiding what is below collapsed branches"
+"何も隠さない図": "Diagrams with nothing to hide"
+"隠れた枝を見せる": "Showing a hidden branch"
+"どの枝を閉じても図が壊れない": "Collapsing any branch keeps the diagram whole"
+"閉じた枝の下をすべて隠し、下に枝のある枝ごとの数を返す": "Hides everything below collapsed branches and counts the branches below each branch"
+"閉じた枝がない図と、ほかの図種は、そのまま返す": "Returns diagrams with nothing collapsed, and other types of diagram, unchanged"
+"枝が見えるように上の枝だけを開き、名前が変わった枝は同じ順番の枝とみなす": "Opens only the branches above a branch, and matches renamed branches by position"
+"どの枝を閉じても、残る枝の親は残り、見える枝と隠れた枝の数が合う": "Whichever branches are collapsed, the remaining ones keep their parents and the numbers of shown and hidden branches add up"
+"枝を閉じて下の枝を隠し、数を出して並べ直し、開くと元に戻る。本文は変わらない": "Collapses a branch, shows the number and lays out again, and opening restores it, with the code unchanged"
+"閉じた枝を、隠れた枝ごと移し、名前を変えても閉じたままで、消すと一緒に消える": "Moves a collapsed branch with the hidden ones, keeps it collapsed when renamed, and deletes them together"
+"閉じた枝に子を足すと開き、入れ替えても、その場所の枝は閉じたままになる": "Adding a child opens a collapsed branch, and after swapping the branch in that place stays collapsed"
+"検索は隠れた枝も数え、見に行く枝だけを開いて、中央に出す": "Finding counts hidden branches, opens only what is needed for the current one, and centers it"
+"見えている図は閉じたまま、Mermaid の図はすべて開いて書き出す": "Exports the diagram as shown with branches collapsed, and the Mermaid drawing with all branches"
+"枝を閉じても本文は変わらず、閉じた枝を移すと、隠れた枝も一緒に保存する": "Collapsing leaves the code unchanged, and moving a collapsed branch saves the hidden ones with it"

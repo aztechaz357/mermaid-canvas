@@ -139,7 +139,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-VSC-002** | When another file or tab is selected, its code is on the left and its diagram on the right | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-003** | There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 3 | ✅ Implemented |
 | **SPEC-VSC-004** | Changes to the code appear in the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
-| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 19 | ✅ Implemented |
+| **SPEC-VSC-005** | Operating the diagram rewrites only the matching part of the code. Line endings do not change | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 20 | ✅ Implemented |
 | **SPEC-VSC-006** | Diagram operations can also be undone and redone one at a time from the diagram | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 2 | ✅ Implemented |
 | **SPEC-VSC-007** | Ctrl+S while typing text in the diagram saves that text too | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-VSC-008** | When a diagram operation crosses with a change to the code, it is refused instead of being written at an outdated position, and the diagram returns to the current code | [REQ-VSC-01](requirements-spec.md#vsc) | Functional | UT 1 | ✅ Implemented |
@@ -241,6 +241,10 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-MIND-008** | The diagram can be exported as an image and checked by drawing it with the real Mermaid | [REQ-MIND-01](requirements-spec.md#mind) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-MIND-006** | The width and characters of the indentation already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown | [REQ-MIND-02](requirements-spec.md#mind) | Functional | IT 6, ST 2 | ✅ Implemented |
 | **SPEC-MIND-007** | A notice appears if there is something that cannot be shown yet, such as icons and the cloud, bang and hexagon shapes | [REQ-MIND-02](requirements-spec.md#mind) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-MIND-012** | A button on each branch that has branches below hides them all, and shows them again. A collapsed branch shows how many are hidden, and the rest is laid out again. The code and the undo history do not change | [REQ-MIND-03](requirements-spec.md#mind) | Functional | IT 3, ST 2 | ✅ Implemented |
+| **SPEC-MIND-013** | Moving or deleting a collapsed branch also moves or deletes the hidden branches. It stays collapsed when its text is changed from the diagram, and opens when a branch is added or moved under it | [REQ-MIND-03](requirements-spec.md#mind) | Functional | IT 1, ST 3 | ✅ Implemented |
+| **SPEC-MIND-014** | Finding text also finds hidden branches, and opens the branches above the one being shown | [REQ-MIND-03](requirements-spec.md#mind) | Functional | IT 1, ST 1 | ✅ Implemented |
+| **SPEC-MIND-015** | Images of the diagram as shown are exported with branches collapsed. Images drawn by Mermaid itself have all branches | [REQ-MIND-03](requirements-spec.md#mind) | Functional | ST 1 | ✅ Implemented |
 
 ## BLOCK — Block diagrams
 

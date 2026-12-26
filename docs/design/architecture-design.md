@@ -468,6 +468,8 @@ Branches are nodes and the line from a parent to a child is an edge (`kind: 'lin
 - A branch can be dropped on another branch, or a line can be drawn from the new parent. The root cannot be moved, and a branch cannot be moved under itself.
 - Swapping two branches exchanges the text from the branch to the end of the lines for its icon and classes. The lines of the branches below are not touched.
 - Releasing a drawn line on an empty place adds a child. `useSprouting` in `ui/BranchLine.tsx` decides whether one is added, both for what is shown while drawing and on release. React Flow still reports the end of a line that was canceled, so a cancel by Escape is remembered and that report is ignored.
+- Collapsing changes only what is drawn. `useDiagram` keeps the IDs of the collapsed branches, and `domain/mindmap-fold.ts` removes the branches below them from the diagram before it is measured, laid out, drawn and exported. Edits always read the whole code again, so hidden branches move and are deleted with their parent. IDs come from names, so after renaming or swapping from the diagram, the branch at the same position is kept collapsed. Renaming in the code opens the branch.
+- Finding text looks at the whole diagram. If the match is hidden, the branches above it are opened first, and the view moves there after the new layout, without fitting the whole diagram.
 - Icons, `:::` classes and Markdown text are not drawn, and are shown as a notice. Cloud, bang and hexagon shapes are drawn as rounded boxes.
 
 ### 6.25 Gantt charts

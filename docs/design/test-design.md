@@ -190,6 +190,10 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 - UT-BAR covers where the panel goes, and with random boxes that it never leaves the area. IT-SELNAME covers the names in each type of diagram.
 - ST-BAR-01 and 08 cover that the top keeps its contents and positions whatever is selected, in other types of diagram too. ST-BAR-02 to 05, 12 and 13 cover where the panel appears, when it closes, several selected elements and a narrow area. ST-BAR-06 and 07 cover the pictures and descriptions, and ST-BAR-09 to 11 that the top does not overlap the diagram or the panel. ST-VSCODE-43 and 44 cover using the panel in VS Code.
 
+### 4.22 Collapsing branches of a mind map
+
+- IT-MMFOLD, IT-MMFOLDNO and IT-MMFOLDOPEN cover which branches are hidden, their number, other types of diagram and opening the branches above. IT-MMFOLDANY checks with random mind maps that no line loses its end and that the numbers add up. ST-MIND-13 to 17 cover the code and undo history staying the same, moving, renaming, deleting, adding, swapping, finding and exporting. ST-VSCODE-59 covers that collapsing leaves the file unchanged in VS Code, and moving a collapsed branch.
+
 ## 5. Pass criteria
 
 - `just all` and `just e2e-vscode` pass in full. CI runs the same commands.

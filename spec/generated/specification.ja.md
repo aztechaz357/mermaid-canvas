@@ -139,7 +139,7 @@
 | **SPEC-VSC-002** | 別のファイルやタブを選んだときも、コードは左、図は右の列に出す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-003** | 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-004** | コードを変えると、図に反映する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 19 | ✅ 実装済 |
+| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 20 | ✅ 実装済 |
 | **SPEC-VSC-006** | 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 2 | ✅ 実装済 |
 | **SPEC-VSC-007** | 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-008** | 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | UT 1 | ✅ 実装済 |
@@ -241,6 +241,10 @@
 | **SPEC-MIND-008** | 画像に書き出せ、本物の Mermaid で描いて確かめられる | [REQ-MIND-01](requirements-spec.ja.md#mind) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-MIND-006** | 書いてある字下げの幅と文字を保つ。書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-MIND-02](requirements-spec.ja.md#mind) | 機能 | IT 6、ST 2 | ✅ 実装済 |
 | **SPEC-MIND-007** | アイコンや、雲・爆発・六角形の形など、まだ表示できないものがあれば知らせる | [REQ-MIND-02](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-MIND-012** | 下に枝のある枝のボタンで、下の枝をすべて隠し、もう一度押すと元に戻せる。閉じた枝には隠れている数を出し、残りの枝を並べ直す。本文と、元に戻すの履歴は変わらない | [REQ-MIND-03](requirements-spec.ja.md#mind) | 機能 | IT 3、ST 2 | ✅ 実装済 |
+| **SPEC-MIND-013** | 閉じた枝を移す・消すと、隠れている枝も一緒に移る・消える。図から文字を変えても閉じたままで、その下に枝を足すか移すと開く | [REQ-MIND-03](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-MIND-014** | 検索では隠れている枝も見つけ、見に行く枝が隠れていれば、その上の枝を開く | [REQ-MIND-03](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-MIND-015** | 見えている配置の画像は閉じたまま書き出し、本物の Mermaid で描く画像にはすべての枝を出す | [REQ-MIND-03](requirements-spec.ja.md#mind) | 機能 | ST 1 | ✅ 実装済 |
 
 ## BLOCK — ブロック図
 

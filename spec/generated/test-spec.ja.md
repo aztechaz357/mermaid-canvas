@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 167 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 529 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 308 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 533 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 314 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -134,6 +134,10 @@
 | IT-LAYOUT | **自動配置**<br>・… の向きに並ぶ<br>・ノードは重ならず、渡した大きさのままになる<br>・同じ組の矢印と、自分に戻る矢印にも、別々の線を引く<br>・ラベルのある矢印だけ、ラベルの位置を返す<br>・ひし形につなぐ線は、外枠ではなく辺で止まる<br>・丸につなぐ線は、外枠ではなく縁で止まる<br>・長く書いた矢印は、その分だけ離す<br>・空の図でも失敗しない | [SPEC-VIEW-006](traceability-matrix.ja.md#spec-view-006)<br>[SPEC-VIEW-007](traceability-matrix.ja.md#spec-view-007) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
 | IT-MMADD | **枝を足す**<br>・子は、いちばん下の子の後ろに、同じ字下げで足す<br>・子がなければ、本文の字下げの幅で 1 段深くする<br>・となりの枝は、下の枝の後ろに、同じ字下げで足す<br>・そのまま書けない文字は、四角の中に引用符で書く<br>・何もなければ、根を足す<br>・根のとなりや、ほかに根がある本文には足せない | [SPEC-MIND-002](traceability-matrix.ja.md#spec-mind-002)<br>[SPEC-MIND-006](traceability-matrix.ja.md#spec-mind-006) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
 | IT-MMANY | **どんなマインドマップでも、操作したところだけが変わる**<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-MIND-006](traceability-matrix.ja.md#spec-mind-006) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
+| IT-MMFOLD | **閉じた枝の下を隠す**<br>・閉じた枝の下をすべて隠し、下に枝のある枝ごとの数を返す | [SPEC-MIND-012](traceability-matrix.ja.md#spec-mind-012) | [mindmap-fold.test.ts](../../src/adapters/mindmap-fold.test.ts) |
+| IT-MMFOLDANY | **どの枝を閉じても図が壊れない**<br>・どの枝を閉じても、残る枝の親は残り、見える枝と隠れた枝の数が合う | [SPEC-MIND-012](traceability-matrix.ja.md#spec-mind-012) | [mindmap-fold.test.ts](../../src/adapters/mindmap-fold.test.ts) |
+| IT-MMFOLDNO | **何も隠さない図**<br>・閉じた枝がない図と、ほかの図種は、そのまま返す | [SPEC-MIND-012](traceability-matrix.ja.md#spec-mind-012) | [mindmap-fold.test.ts](../../src/adapters/mindmap-fold.test.ts) |
+| IT-MMFOLDOPEN | **隠れた枝を見せる**<br>・枝が見えるように上の枝だけを開き、名前が変わった枝は同じ順番の枝とみなす | [SPEC-MIND-013](traceability-matrix.ja.md#spec-mind-013)<br>[SPEC-MIND-014](traceability-matrix.ja.md#spec-mind-014) | [mindmap-fold.test.ts](../../src/adapters/mindmap-fold.test.ts) |
 | IT-MMHIDE | **マインドマップの、まだ出せないもの**<br>・アイコン・雲などの形・Markdown を知らせる | [SPEC-MIND-007](traceability-matrix.ja.md#spec-mind-007) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
 | IT-MMMOVE | **枝を移す**<br>・下の枝と一緒に、新しい親のいちばん下の子にする<br>・線を引くと、引いた先の枝を、引いた元の枝の下へ移す<br>・アイコンとコメントも一緒に移す<br>・根や、自分の下へは移せない<br>・今の親へ移しても、何も変えない | [SPEC-MIND-004](traceability-matrix.ja.md#spec-mind-004)<br>[SPEC-MIND-006](traceability-matrix.ja.md#spec-mind-006) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
 | IT-MMREAD | **マインドマップを読む**<br>・根と枝を、形と親子と一緒に読む<br>・同じ名前の枝は、別の枝として読む<br>・見出しだけの本文は、誤りにしない | [SPEC-MIND-001](traceability-matrix.ja.md#spec-mind-001) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
@@ -363,6 +367,11 @@
 | ST-MIND-10 | Escape・わずかな動き・もとの枝・ボタンの上では、何も足さず何も移さない | [SPEC-MIND-010](traceability-matrix.ja.md#spec-mind-010) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MIND-11 | 選んだ 2 つの枝を入れ替え、選んだままにし、元に戻してやり直す | [SPEC-MIND-011](traceability-matrix.ja.md#spec-mind-011) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MIND-12 | 同じ名前の枝も選んだままにし、3 つ選んだときとほかの図種では出さない | [SPEC-MIND-011](traceability-matrix.ja.md#spec-mind-011) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-13 | 枝を閉じて下の枝を隠し、数を出して並べ直し、開くと元に戻る。本文は変わらない | [SPEC-MIND-012](traceability-matrix.ja.md#spec-mind-012) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-14 | 閉じた枝を、隠れた枝ごと移し、名前を変えても閉じたままで、消すと一緒に消える | [SPEC-MIND-013](traceability-matrix.ja.md#spec-mind-013) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-15 | 閉じた枝に子を足すと開き、入れ替えても、その場所の枝は閉じたままになる | [SPEC-MIND-013](traceability-matrix.ja.md#spec-mind-013) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-16 | 検索は隠れた枝も数え、見に行く枝だけを開いて、中央に出す | [SPEC-MIND-014](traceability-matrix.ja.md#spec-mind-014) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-17 | 見えている図は閉じたまま、Mermaid の図はすべて開いて書き出す | [SPEC-MIND-015](traceability-matrix.ja.md#spec-mind-015) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MINIMAP-01 | 図全体と今の範囲を縮めて出し、ズームと移動に合わせて動く | [SPEC-VIEW-028](traceability-matrix.ja.md#spec-view-028) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
 | ST-MINIMAP-02 | 押した所と引いた先へ移り、拡大率・選択・本文は変わらない | [SPEC-VIEW-029](traceability-matrix.ja.md#spec-view-029) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
 | ST-MINIMAP-03 | ミニマップを開いていても、SVG に入らない | [SPEC-VIEW-030](traceability-matrix.ja.md#spec-view-030) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
@@ -518,6 +527,7 @@
 | ST-VSCODE-56 | 枝から引いて新しい枝を生やし、名前を付け、ほかの所を保って保存する | [SPEC-MIND-009](traceability-matrix.ja.md#spec-mind-009)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-57 | 親子の枝を入れ替え、下の枝とコメントと改行を保って保存し、元に戻す | [SPEC-MIND-011](traceability-matrix.ja.md#spec-mind-011)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-58 | 状態を今ある枠へ引いて入れ、コメントと改行を保って保存し、元に戻す | [SPEC-GROUP-009](traceability-matrix.ja.md#spec-group-009)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-59 | 枝を閉じても本文は変わらず、閉じた枝を移すと、隠れた枝も一緒に保存する | [SPEC-MIND-012](traceability-matrix.ja.md#spec-mind-012)<br>[SPEC-MIND-013](traceability-matrix.ja.md#spec-mind-013)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

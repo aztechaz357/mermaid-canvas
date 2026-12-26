@@ -92,6 +92,7 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
     onCursor,
     reset,
     refuse,
+    visiblePart,
     ...rest
   } = useDiagram({ parser, layoutEngine, document, initialSource: first.text });
 
@@ -100,6 +101,7 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
     layoutEngine,
     renderer,
     document,
+    visiblePart,
     setNotice,
     refuse,
     onSave: (image) => download(image, imageFileName(opened.name, image)),

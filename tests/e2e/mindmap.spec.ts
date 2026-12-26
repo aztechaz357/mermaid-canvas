@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { edges, node, source, write } from './helpers.ts';
+import { edges, editor, node, source, write } from './helpers.ts';
 
 const SOURCE = `mindmap
     root((中心))
@@ -302,4 +302,165 @@ test('ST-MIND-12 同じ名前の枝も選んだままにし、3 つ選んだと�
   await node(page, 'Q').click({ modifiers: ['Shift'] });
   await expect(button(page, '枠で囲む')).toBeVisible();
   await expect(button(page, '入れ替える')).toHaveCount(0);
+});
+
+/** 枝を開閉するボタン */
+const fold = (page: Page, id: string) => node(page, id).locator('.fold');
+const FOLDING =
+  'mindmap\n  root((中心))\n    A[四角]\n      B\n        D\n      E\n    %% メモ\n    C\n      F';
+async function openFolding(page: Page) {
+  await write(page, FOLDING);
+  await expect(edges(page)).toHaveCount(6);
+  await expect(node(page, 'n:F')).toBeInViewport({ ratio: 0.99 });
+}
+
+// @verifies SPEC-MIND-012
+test('ST-MIND-13 枝を閉じて下の枝を隠し、数を出して並べ直し、開くと元に戻る。本文は変わらない', async ({
+  page,
+}) => {
+  await openFolding(page);
+  // 下に枝のない枝には、ボタンを出さない
+  await expect(page.locator('.fold')).toHaveCount(4);
+  await expect(fold(page, 'n:D')).toHaveCount(0);
+  const gap = async () =>
+    (await centerOf(node(page, 'n:root'))).y - (await centerOf(node(page, 'n:A'))).y;
+  const before = await gap();
+
+  await fold(page, 'n:B').click();
+  await expect(node(page, 'n:D')).toHaveCount(0);
+  await expect(fold(page, 'n:B')).toHaveAttribute('data-mark', '+1');
+  await fold(page, 'n:A').click();
+  await expect(edges(page)).toHaveCount(3);
+  await expect(fold(page, 'n:A')).toHaveAttribute('data-mark', '+3');
+  await expect(fold(page, 'n:A')).toHaveAccessibleName('開く（隠れている枝: 3）');
+  await expect(node(page, 'n:F')).toBeVisible();
+  // ボタンを押しても、枝は選ばれない
+  await expect(page.locator('.shape.selected')).toHaveCount(0);
+
+  // 中の枝の開閉は、上の枝を開き直しても変わらない
+  await fold(page, 'n:A').click();
+  await expect(node(page, 'n:E')).toBeVisible();
+  await expect(node(page, 'n:D')).toHaveCount(0);
+  await fold(page, 'n:B').click();
+  await expect(edges(page)).toHaveCount(6);
+  await expect.poll(gap).toBeCloseTo(before, 0);
+
+  // 根を閉じると、根だけになる
+  await fold(page, 'n:root').click();
+  await expect(edges(page)).toHaveCount(0);
+  await expect(fold(page, 'n:root')).toHaveAttribute('data-mark', '+6');
+  expect(await source(page)).toBe(FOLDING);
+  // 履歴に残らないので、元に戻すと、その前の書き換えが戻る
+  await editor(page).click();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => source(page)).toBe(SOURCE);
+});
+
+// @verifies SPEC-MIND-013
+test('ST-MIND-14 閉じた枝を、隠れた枝ごと移し、名前を変えても閉じたままで、消すと一緒に消える', async ({
+  page,
+}) => {
+  await openFolding(page);
+  await fold(page, 'n:B').click();
+  await expect(node(page, 'n:D')).toHaveCount(0);
+  await node(page, 'n:B').dblclick();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.insertText('改名');
+  await page.keyboard.press('Enter');
+  await expect(node(page, 'n:改名')).toHaveText('改名');
+  await expect(fold(page, 'n:改名')).toHaveAttribute('data-mark', '+1');
+
+  // 閉じた枝の下へ移すと、移した枝が見えるように開く
+  await fold(page, 'n:C').click();
+  await expect(node(page, 'n:F')).toHaveCount(0);
+  await dropOn(page, node(page, 'n:改名'), node(page, 'n:C'));
+  await expect
+    .poll(() => source(page))
+    .toBe(
+      'mindmap\n  root((中心))\n    A[四角]\n      E\n    %% メモ\n    C\n      F\n      改名\n        D',
+    );
+  await expect(node(page, 'n:F')).toBeVisible();
+  await expect(fold(page, 'n:改名')).toHaveAttribute('data-mark', '+1');
+
+  await node(page, 'n:改名').click();
+  await page.keyboard.press('Delete');
+  await expect
+    .poll(() => source(page))
+    .toBe('mindmap\n  root((中心))\n    A[四角]\n      E\n    %% メモ\n    C\n      F');
+});
+
+// @verifies SPEC-MIND-013
+test('ST-MIND-15 閉じた枝に子を足すと開き、入れ替えても、その場所の枝は閉じたままになる', async ({
+  page,
+}) => {
+  await openFolding(page);
+  await fold(page, 'n:A').click();
+  await expect(node(page, 'n:B')).toHaveCount(0);
+  await node(page, 'n:A').click();
+  await button(page, '+ 子').click();
+  await expect(page.getByRole('textbox', { name: 'ラベル' })).toBeFocused();
+  await page.keyboard.insertText('新');
+  await page.keyboard.press('Enter');
+  await expect(node(page, 'n:新')).toBeVisible();
+  await expect(node(page, 'n:B')).toBeVisible();
+
+  await fold(page, 'n:A').click();
+  await expect(node(page, 'n:B')).toHaveCount(0);
+  await node(page, 'n:A').click();
+  await node(page, 'n:C').click({ modifiers: ['Shift'] });
+  await button(page, '入れ替える').click();
+  await expect(fold(page, 'n:C')).toHaveAttribute('data-mark', '+4');
+  await expect(node(page, 'n:F')).toBeVisible();
+});
+
+// @verifies SPEC-MIND-014
+test('ST-MIND-16 検索は隠れた枝も数え、見に行く枝だけを開いて、中央に出す', async ({ page }) => {
+  await write(page, `${FOLDING}\n      D2`);
+  await expect(edges(page)).toHaveCount(7);
+  await fold(page, 'n:C').click();
+  await expect(node(page, 'n:D2')).toHaveCount(0);
+  await fold(page, 'n:B').click();
+  await expect(node(page, 'n:D')).toHaveCount(0);
+  await fold(page, 'n:A').click();
+  await expect(node(page, 'n:B')).toHaveCount(0);
+
+  await button(page, '検索').click();
+  await page.keyboard.insertText('D');
+  await expect(page.locator('.find-count')).toHaveText('1 / 2');
+  const expectCentered = async (id: string) => {
+    await expect(node(page, id)).toHaveClass(/found-current/);
+    await expect(async () => {
+      const at = await centerOf(node(page, id));
+      const pane = await centerOf(page.locator('.react-flow'));
+      expect(Math.hypot(at.x - pane.x, at.y - pane.y)).toBeLessThan(5);
+    }).toPass({ timeout: 5_000 });
+  };
+  await expectCentered('n:D');
+  await expect(node(page, 'n:D2')).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await expectCentered('n:D2');
+  await expect(page.locator('.find-count')).toHaveText('2 / 2');
+  expect(await source(page)).toBe(`${FOLDING}\n      D2`);
+});
+
+// @verifies SPEC-MIND-015
+test('ST-MIND-17 見えている図は閉じたまま、Mermaid の図はすべて開いて書き出す', async ({
+  page,
+}) => {
+  await openFolding(page);
+  await fold(page, 'n:A').click();
+  await expect(node(page, 'n:B')).toHaveCount(0);
+  const downloading = page.waitForEvent('download');
+  await button(page, 'SVG で書き出す').click();
+  const svg = await readFile(await (await downloading).path(), 'utf8');
+  for (const part of ['中心', '四角', '>C<', '>F<']) expect(svg).toContain(part);
+  for (const part of ['>B<', '>D<', '>E<']) expect(svg).not.toContain(part);
+
+  await button(page, 'Mermaid で確認').click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('img')).toBeVisible();
+  const again = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: /SVG/ }).click();
+  const drawn = await readFile(await (await again).path(), 'utf8');
+  for (const part of ['B', 'D', 'E', 'F']) expect(drawn).toMatch(new RegExp(`>\\s*${part}\\s*<`));
 });

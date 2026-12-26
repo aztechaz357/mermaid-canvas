@@ -18,6 +18,7 @@ import type { TaskState } from '../domain/gantt-edit.ts';
 import type { Activation, FlowGraph, Relation } from '../domain/graph.ts';
 import type { BracketShape } from '../domain/label.ts';
 import type { MessageArrow } from '../domain/message-arrow.ts';
+import { foldBranches, openAbove, sameBranches, toggleFold } from '../domain/mindmap-fold.ts';
 import {
   type AddableShape,
   type EditPlan,
@@ -103,6 +104,7 @@ function memberOf(nodes: FlowGraph['nodes'], id: string) {
 }
 
 const NOTHING: Pointed['targets'] = [];
+const ALL_OPEN: ReadonlySet<string> = new Set();
 
 /** 新しい枠と区切りの文字。 */
 const NEW_CONDITION = text('condition', '条件');
@@ -146,6 +148,9 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     drawn: initialSource,
     view: nextView(null, parser.parse(initialSource)),
   }));
+  // @trace SPEC-MIND-012
+  /** マインドマップで閉じている枝。本文には書かない */
+  const [closed, setClosed] = useState(ALL_OPEN);
   const say = useSay();
   const timer = useRef<number | undefined>(undefined);
   const [notice, setNotice] = useState<Text | null>(null);
@@ -178,6 +183,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     (source: string) => {
       window.clearTimeout(timer.current);
       setNotice(null);
+      setClosed(ALL_OPEN);
       setCurrent({ source, drawn: source, view: nextView(null, parser.parse(source)) });
     },
     [parser],
@@ -260,9 +266,14 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
   );
   const onEditLabel = useCallback(
     (target: LabelTarget, label: string): string | null => {
-      const { nodes, requirement } = parser.parse(document.getSource()).graph;
-      if (!run(labelOperation(target, label)) || !requirement || target.kind !== 'node')
-        return null;
+      const before = parser.parse(document.getSource()).graph;
+      const { nodes, requirement } = before;
+      if (!run(labelOperation(target, label))) return null;
+      if (before.mindmap) {
+        const after = parser.parse(document.getSource()).graph;
+        setClosed((now) => sameBranches(before, after, now));
+      }
+      if (!requirement || target.kind !== 'node') return null;
       // 要求図では名前が ID なので、同じ順番のものを、改名した後のものとみなす
       const at = nodes.findIndex((n) => n.id === target.id);
       return parser.parse(document.getSource()).graph.nodes[at]?.id ?? null;
@@ -332,18 +343,30 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     const label = say(newLabel(current.view.graph));
     const before = new Set(parser.parse(document.getSource()).graph.nodes.map((n) => n.id));
     if (!run({ kind: 'addBranch', target, place, label })) return null;
-    const added = parser.parse(document.getSource()).graph.nodes.find((n) => !before.has(n.id));
-    return added?.id ?? null;
+    const { graph } = parser.parse(document.getSource());
+    const added = graph.nodes.find((n) => !before.has(n.id));
+    if (!added) return null;
+    setClosed((now) => openAbove(graph, now, added.id));
+    return added.id;
   };
 
   // @trace SPEC-MIND-011
   /** 入れ替えた後の 2 つの枝の ID を返す。できなければ `null`。同じ名前の枝の ID は、順番で変わる */
   const onSwapBranches = (a: string, b: string): string[] | null => {
-    const ids = () => parser.parse(document.getSource()).graph.nodes.map((n) => n.id);
-    const places = [ids().indexOf(a), ids().indexOf(b)];
+    const before = parser.parse(document.getSource()).graph;
     if (!run({ kind: 'swapBranches', nodeIds: [a, b] })) return null;
-    const after = ids();
-    return places.flatMap((at) => after[at] ?? []);
+    const after = parser.parse(document.getSource()).graph;
+    // 下の枝は場所に残るので、開閉も場所に残す
+    setClosed((now) => sameBranches(before, after, now));
+    return [a, b].flatMap(
+      (id) => after.nodes[before.nodes.findIndex((n) => n.id === id)]?.id ?? [],
+    );
+  };
+  const onMoveBranch = (nodeId: string, parent: string) => {
+    if (!run({ kind: 'moveBranch', nodeId, parent })) return;
+    // 閉じた枝の下へ移したら、移した枝が見えるように開く
+    const { graph } = parser.parse(document.getSource());
+    setClosed((now) => openAbove(graph, now, nodeId));
   };
 
   // @trace SPEC-GANTT-003
@@ -502,10 +525,21 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     // 打っている所からコードを動かさないよう、見せに行くのは図で選んだときだけ
     document.highlight({ base: drawn, ranges, isNew: isNew && isChosen });
   }, [document, drawn, graph, chosen, pointed]);
-  const sizes = useMemo(() => measureGraph(graph), [graph]);
+  const { graph: shown, folds } = useMemo(() => foldBranches(graph, closed), [graph, closed]);
+  const onFold = useCallback((id: string) => setClosed((now) => toggleFold(now, id)), []);
+  const onOpenAbove = useCallback(
+    (id: string) => setClosed((now) => openAbove(graph, now, id)),
+    [graph],
+  );
+  // @trace SPEC-MIND-015
+  const visiblePart = useCallback(
+    (whole: FlowGraph) => foldBranches(whole, closed).graph,
+    [closed],
+  );
+  const sizes = useMemo(() => measureGraph(shown), [shown]);
   const autoLayout = useMemo(
-    () => layoutDiagram(layoutEngine, graph, sizes),
-    [graph, sizes, layoutEngine],
+    () => layoutDiagram(layoutEngine, shown, sizes),
+    [shown, sizes, layoutEngine],
   );
 
   return {
@@ -519,6 +553,8 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     onCursor,
     reset,
     refuse,
+    /** 図のうち、閉じた枝の下を除いた所 */
+    visiblePart,
     /** 本文の誤りと、まだ正確に出せない要素。利用者に見せる文 */
     remarks: [
       ...problems.map((p) => {
@@ -529,7 +565,11 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     ],
     /** `Diagram` にそのまま渡すもの */
     diagram: {
-      graph,
+      graph: shown,
+      wholeGraph: graph,
+      folds,
+      onFold,
+      onOpenAbove,
       sizes,
       autoLayout,
       cursor,
@@ -580,9 +620,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
         run({ kind: 'setTaskState', nodeId, state, on });
       },
       onSwapBranches,
-      onMoveBranch: (nodeId: string, parent: string) => {
-        run({ kind: 'moveBranch', nodeId, parent });
-      },
+      onMoveBranch,
       onGroup,
       onRemove,
       onMove: (nodeId: string, to: { readonly x: number; readonly y: number }) => {

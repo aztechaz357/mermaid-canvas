@@ -71,3 +71,28 @@ requirements:
         text:
           en: A notice appears if there is something that cannot be shown yet, such as icons and the cloud, bang and hexagon shapes
           ja: アイコンや、雲・爆発・六角形の形など、まだ表示できないものがあれば知らせる
+  - id: REQ-MIND-03
+    text:
+      en: Branches of a mind map can be collapsed on the screen only
+      ja: マインドマップの枝を、表示だけで折りたためること
+    reason:
+      en: In a large mind map, it is easier to read only the branches of interest. Mermaid has no syntax for this, so the code must stay as it is
+      ja: 大きなマインドマップでは、見たい枝だけに絞ると読みやすいため。Mermaid には折りたたみの書き方がないので、本文は変えない
+    status: implemented
+    specs:
+      - id: SPEC-MIND-012
+        text:
+          en: A button on each branch that has branches below hides them all, and shows them again. A collapsed branch shows how many are hidden, and the rest is laid out again. The code and the undo history do not change
+          ja: 下に枝のある枝のボタンで、下の枝をすべて隠し、もう一度押すと元に戻せる。閉じた枝には隠れている数を出し、残りの枝を並べ直す。本文と、元に戻すの履歴は変わらない
+      - id: SPEC-MIND-013
+        text:
+          en: Moving or deleting a collapsed branch also moves or deletes the hidden branches. It stays collapsed when its text is changed from the diagram, and opens when a branch is added or moved under it
+          ja: 閉じた枝を移す・消すと、隠れている枝も一緒に移る・消える。図から文字を変えても閉じたままで、その下に枝を足すか移すと開く
+      - id: SPEC-MIND-014
+        text:
+          en: Finding text also finds hidden branches, and opens the branches above the one being shown
+          ja: 検索では隠れている枝も見つけ、見に行く枝が隠れていれば、その上の枝を開く
+      - id: SPEC-MIND-015
+        text:
+          en: Images of the diagram as shown are exported with branches collapsed. Images drawn by Mermaid itself have all branches
+          ja: 見えている配置の画像は閉じたまま書き出し、本物の Mermaid で描く画像にはすべての枝を出す

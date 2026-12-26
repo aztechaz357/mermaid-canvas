@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.42.0
+
+- In mind maps, branches can be collapsed. Click **−** at the top left of a branch to hide the branches below it, and **+3** (the number of hidden branches) to show them again. Only the display changes, not the code. Finding text opens the branches it needs to, and SVG and PNG images are exported as shown. All branches are open when you reopen the file
+
 ## 0.41.0
 
 - In state diagrams, drag a state onto an existing frame (nested state) to put it inside. The frame it will go into is marked while you drag. You can also move it to another frame or out of all frames. Its text, arrows and notes stay. Escape cancels

@@ -15,7 +15,7 @@
 |---|---|---|
 | 実装済みの仕様 → テスト | 261 | 261 |
 | 実装済みの仕様 → 実装（制約を除く） | 254 | 254 |
-| テスト → 仕様 | 488 | 488 |
+| テスト → 仕様 | 490 | 490 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -56,7 +56,7 @@
 | [REQ-VIEW-07](requirements-spec.ja.md#view) | <a id="spec-view-030"></a>**SPEC-VIEW-030** ズームのボタンに並ぶボタンで、ミニマップを開閉する。はじめは閉じておき、閉じている間は図に何も重ねない。SVG と PNG には含めない | [Minimap](../../src/ui/Minimap.tsx) | [ST-MINIMAP-03](../../tests/e2e/minimap.spec.ts)<br>[ST-MINIMAP-05](../../tests/e2e/minimap.spec.ts)<br>[ST-MINIMAP-06](../../tests/e2e/minimap.spec.ts) | ✅ |
 | [REQ-VIEW-08](requirements-spec.ja.md#view) | <a id="spec-view-031"></a>**SPEC-VIEW-031** 図の上の欄は、図に足す操作と、図全体への操作に分けて出す。選択を変えても、上の欄のボタンは増減せず、位置も動かない | [boxOf](../../src/ui/Diagram.tsx) | [ST-BAR-01](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-08](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-09](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-10](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-11](../../tests/e2e/selection-bar.spec.ts) | ✅ |
 | [REQ-VIEW-08](requirements-spec.ja.md#view) | <a id="spec-view-032"></a>**SPEC-VIEW-032** 要素を選ぶと、選んだものの名前と、それへの操作をまとめた欄が、すぐ近くに出る。いくつも選ぶと数を出す。出たことは読み上げでも伝える。動かす間、線を引く間、文字を入れる間は隠し、選択を外すと消える | [selectionName](../../src/application/selection-name.ts)<br>[boxOf](../../src/ui/Diagram.tsx)<br>[SelectionBar](../../src/ui/SelectionBar.tsx) | [IT-SELNAME](../../src/adapters/selection-name.test.ts)<br>[ST-BAR-02](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-03](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-04](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-08](../../tests/e2e/selection-bar.spec.ts)<br>[ST-VSCODE-43](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-44](../../tests/vscode/extension.spec.ts) | ✅ |
-| [REQ-VIEW-08](requirements-spec.ja.md#view) | <a id="spec-view-033"></a>**SPEC-VIEW-033** 選んだものへの操作の欄は、ほかの要素をいちばん隠さない側に出し、図の欄からはみ出さず、上の欄にも重ならない。図の欄が狭いときは、下の端に出す。Shift か Ctrl を押している間は、欄の下の要素も選べる。Escape で選択を外せる | [placeBar](../../src/application/bar-place.ts)<br>[](../../src/ui/Diagram.tsx)<br>[boxOf](../../src/ui/Diagram.tsx)<br>[SelectionBar](../../src/ui/SelectionBar.tsx) | [ST-BAR-03](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-05](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-11](../../tests/e2e/selection-bar.spec.ts)<br>[UT-BAR](../../src/application/bar-place.test.ts) | ✅ |
+| [REQ-VIEW-08](requirements-spec.ja.md#view) | <a id="spec-view-033"></a>**SPEC-VIEW-033** 選んだものへの操作の欄は、ほかの要素をいちばん隠さない側に出し、図の欄からはみ出さず、上の欄にも重ならない。図の欄が狭いときは、下の端に出す。Shift か Ctrl を押している間は、欄の下の要素も選べる。Escape で選択を外せる | [placeBar](../../src/application/bar-place.ts)<br>[](../../src/ui/Diagram.tsx)<br>[boxOf](../../src/ui/Diagram.tsx)<br>[SelectionBar](../../src/ui/SelectionBar.tsx) | [ST-BAR-03](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-05](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-11](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-12](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-13](../../tests/e2e/selection-bar.spec.ts)<br>[UT-BAR](../../src/application/bar-place.test.ts) | ✅ |
 | [REQ-VIEW-08](requirements-spec.ja.md#view) | <a id="spec-view-034"></a>**SPEC-VIEW-034** フローチャートのノードを足すボタン、ノードの形、矢印の種類は、形や線の見本の絵を付けて選べる。今のものには印を付ける | [PickSet](../../src/ui/PickSet.tsx) | [ST-BAR-06](../../tests/e2e/selection-bar.spec.ts)<br>[ST-VSCODE-43](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-44](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VIEW-08](requirements-spec.ja.md#view) | <a id="spec-view-035"></a>**SPEC-VIEW-035** 上の欄と、選んだものへの操作の欄のボタンにマウスを重ねるか、キーボードで移ると、何をするかの短い説明が出る | [Tips](../../src/ui/Tips.tsx) | [ST-BAR-07](../../tests/e2e/selection-bar.spec.ts) | ✅ |
 
@@ -439,7 +439,7 @@
 | [SPEC-VIEW-030](#spec-view-030) |  |  |  | ●1 |  |  |  |  | ○3 |  |
 | [SPEC-VIEW-031](#spec-view-031) |  |  |  | ●1 |  |  |  |  | ○5 |  |
 | [SPEC-VIEW-032](#spec-view-032) |  | ●1 |  | ●2 |  |  |  | ○1 | ○6 |  |
-| [SPEC-VIEW-033](#spec-view-033) |  | ●1 |  | ●3 |  |  | ○1 |  | ○3 |  |
+| [SPEC-VIEW-033](#spec-view-033) |  | ●1 |  | ●3 |  |  | ○1 |  | ○5 |  |
 | [SPEC-VIEW-034](#spec-view-034) |  |  |  | ●1 |  |  |  |  | ○3 |  |
 | [SPEC-VIEW-035](#spec-view-035) |  |  |  | ●1 |  |  |  |  | ○1 |  |
 | [SPEC-EDIT-001](#spec-edit-001) | ●2 |  |  | ●1 |  |  |  | ○1 | ○2 |  |

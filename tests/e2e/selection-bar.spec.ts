@@ -112,24 +112,46 @@ test('ST-BAR-04 動かす間と文字を入れる間は隠れ、終わるとま�
   await expect(bar(page)).toContainText('ノード「変えた」');
 });
 
+/** ブラウザの幅を変え、どのノードを選んでも、欄が図の欄に収まることを確かめる */
+async function expectBarInside(page: Page, width: number) {
+  await page.setViewportSize({ width, height: 720 });
+  const pane = await boxOf(page, page.locator('.react-flow'));
+  // 幅を変えても、図は収め直されない。はみ出した要素は押せないので、収めてから押す
+  await expect(async () => {
+    await page.locator('.react-flow__controls-fitview').click();
+    for (const id of ['A', 'B', 'C', 'D']) {
+      const n = await boxOf(page, node(page, id));
+      expect(n.x).toBeGreaterThanOrEqual(pane.x);
+      expect(n.x + n.width).toBeLessThanOrEqual(pane.x + pane.width);
+    }
+  }).toPass();
+  for (const id of ['A', 'B', 'C', 'D']) {
+    await page.keyboard.press('Escape');
+    await expect(bar(page)).toHaveCount(0);
+    await node(page, id).click();
+    await expect(bar(page)).toBeVisible();
+    const b = await boxOf(page, bar(page));
+    expect(b.x).toBeGreaterThanOrEqual(pane.x);
+    expect(b.x + b.width).toBeLessThanOrEqual(pane.x + pane.width);
+    expect(b.y + b.height).toBeLessThanOrEqual(pane.y + pane.height);
+    if (pane.width < 520) expect(b.y + b.height).toBeGreaterThan(pane.y + pane.height - 20);
+    else expect(overlaps(b, await boxOf(page, node(page, id)))).toBe(false);
+  }
+}
+
 // @verifies SPEC-VIEW-033
 test('ST-BAR-05 図の欄が狭ければ下の端に出し、はみ出さない', async ({ page }) => {
-  for (const width of [1280, 900, 640]) {
-    await page.setViewportSize({ width, height: 720 });
-    const pane = await boxOf(page, page.locator('.react-flow'));
-    for (const id of ['A', 'B', 'C', 'D']) {
-      await page.keyboard.press('Escape');
-      await expect(bar(page)).toHaveCount(0);
-      await node(page, id).click();
-      await expect(bar(page)).toBeVisible();
-      const b = await boxOf(page, bar(page));
-      expect(b.x).toBeGreaterThanOrEqual(pane.x);
-      expect(b.x + b.width).toBeLessThanOrEqual(pane.x + pane.width);
-      expect(b.y + b.height).toBeLessThanOrEqual(pane.y + pane.height);
-      if (pane.width < 520) expect(b.y + b.height).toBeGreaterThan(pane.y + pane.height - 20);
-      else expect(overlaps(b, await boxOf(page, node(page, id)))).toBe(false);
-    }
-  }
+  await expectBarInside(page, 640);
+});
+
+// @verifies SPEC-VIEW-033
+test('ST-BAR-12 図の欄が広ければ、選んだものを覆わず、はみ出さない', async ({ page }) => {
+  await expectBarInside(page, 1280);
+});
+
+// @verifies SPEC-VIEW-033
+test('ST-BAR-13 図の欄が少し狭くても、選んだものを覆わず、はみ出さない', async ({ page }) => {
+  await expectBarInside(page, 900);
 });
 
 // @verifies SPEC-VIEW-031

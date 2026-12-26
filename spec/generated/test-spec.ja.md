@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 167 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 529 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 306 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 308 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -227,6 +227,8 @@
 | ST-BAR-09 | 図の欄が狭くて上の欄が何段になっても、図に重ならない | [SPEC-VIEW-031](traceability-matrix.ja.md#spec-view-031) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
 | ST-BAR-10 | 「全体を収める」を押しても、等倍より大きくせず、上の欄に重ならない | [SPEC-VIEW-009](traceability-matrix.ja.md#spec-view-009)<br>[SPEC-VIEW-031](traceability-matrix.ja.md#spec-view-031) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
 | ST-BAR-11 | 操作の欄は、上の欄に重ならない | [SPEC-VIEW-031](traceability-matrix.ja.md#spec-view-031)<br>[SPEC-VIEW-033](traceability-matrix.ja.md#spec-view-033) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
+| ST-BAR-12 | 図の欄が広ければ、選んだものを覆わず、はみ出さない | [SPEC-VIEW-033](traceability-matrix.ja.md#spec-view-033) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
+| ST-BAR-13 | 図の欄が少し狭くても、選んだものを覆わず、はみ出さない | [SPEC-VIEW-033](traceability-matrix.ja.md#spec-view-033) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
 | ST-BLOCK-01 | 箱の順番と幅、外側と内側の列数を変える | [SPEC-BLOCK-001](traceability-matrix.ja.md#spec-block-001)<br>[SPEC-BLOCK-002](traceability-matrix.ja.md#spec-block-002)<br>[SPEC-BLOCK-004](traceability-matrix.ja.md#spec-block-004)<br>[SPEC-BLOCK-005](traceability-matrix.ja.md#spec-block-005) | [block.spec.ts](../../tests/e2e/block.spec.ts) |
 | ST-BLOCK-02 | 線の文字を変え、箱を足してつなぎ、消す | [SPEC-BLOCK-003](traceability-matrix.ja.md#spec-block-003)<br>[SPEC-BLOCK-006](traceability-matrix.ja.md#spec-block-006)<br>[SPEC-BLOCK-007](traceability-matrix.ja.md#spec-block-007) | [block.spec.ts](../../tests/e2e/block.spec.ts) |
 | ST-BLOCK-03 | SVG と PNG に書き出す | [SPEC-BLOCK-008](traceability-matrix.ja.md#spec-block-008) | [block.spec.ts](../../tests/e2e/block.spec.ts) |

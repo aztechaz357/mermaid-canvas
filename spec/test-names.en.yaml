@@ -1154,3 +1154,5 @@ Shift を押している間は、欄の下の要素も選べ、数が出る: Whi
 状態を枠の外へ引いて出し、空になった枠へ戻せる: Drags a state out of a frame and back into the empty frame
 Escape でやめ、同じ枠の中と、移せない枠では、本文を変えない: Escape cancels, and the code stays when dropping in the same frame or a locked one
 状態を今ある枠へ引いて入れ、コメントと改行を保って保存し、元に戻す: Drags a state into an existing frame, saves with comments and line endings kept, and undoes it
+図の欄が広ければ、選んだものを覆わず、はみ出さない: In a wide area, never covers the selection or leaves the area
+図の欄が少し狭くても、選んだものを覆わず、はみ出さない: In a slightly narrow area, never covers the selection or leaves the area

@@ -57,6 +57,7 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 | Look over a large diagram | Click the minimap button at the lower left. The whole diagram and the part on screen appear at the lower right. Click or drag there to move |
 | Find a node or an arrow | Click **Find** or press Ctrl+F in the diagram and type part of its text. **Next** (Enter) and **Previous** (Shift+Enter) go through the matches, and Escape closes the search |
 | Export an image | Click **↓ SVG** or **↓ PNG**. The layout stays as you see it |
+| Paste the diagram somewhere | Click **Copy image**. The same image as **↓ PNG** goes to the clipboard, ready to paste into a document or a chat |
 | See how Mermaid itself draws it | Click **Preview in Mermaid**. Node positions you set are not used there |
 
 To stop the diagram from opening by itself, turn off `mermaidCanvas.openAutomatically` in the settings. You can then open it with the **Open Diagram Editor to the Side** button at the top right of the editor.

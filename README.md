@@ -8,7 +8,7 @@ An editor for Mermaid diagrams that lets you work in the code and in the diagram
 
 - Change the code and the diagram follows. Change the diagram and only the matching part of the code is rewritten, so comments and `style` lines stay
 - Add, connect, move, rename and delete nodes, and move either end of an arrow to another node, in the diagram
-- Export what you see to SVG or PNG, or check how Mermaid itself draws it
+- Export what you see to SVG or PNG, copy it as an image to paste elsewhere, or check how Mermaid itself draws it
 - Your diagrams are never sent anywhere
 
 ![Typing a line of code adds a box to the diagram. Renaming a box and drawing a line in the diagram update the code](docs/images/guide.gif)

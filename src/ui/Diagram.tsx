@@ -1380,6 +1380,7 @@ type Props = {
   /** 消せたら `true` を返す */
   readonly onRemove: (targets: readonly LabelTarget[]) => boolean;
   readonly onExport: (format: ImageFormat) => void;
+  readonly onCopyImage: () => void;
   readonly onPreview: () => void;
 };
 
@@ -1488,6 +1489,7 @@ function Canvas({
   onMoveMember,
   onRemove,
   onExport,
+  onCopyImage,
   onPreview,
 }: Props) {
   const say = useSay();
@@ -2450,6 +2452,18 @@ function Canvas({
                 ↓ {name}
               </button>
             ))}
+            <button
+              type="button"
+              data-tip={say(
+                text(
+                  'Copy the whole diagram as a PNG image',
+                  '図全体を、PNG の画像としてコピーする',
+                ),
+              )}
+              onClick={onCopyImage}
+            >
+              {say(text('Copy image', '画像をコピー'))}
+            </button>
             <button
               data-tip={say(
                 text(

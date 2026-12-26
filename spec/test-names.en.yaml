@@ -1196,3 +1196,8 @@ Escape でやめ、同じ枠の中と、移せない枠では、本文を変え�
 縦の線を押すだけ、Escape、何もない所で離すときは、何も変えない: Nothing changes on a click on a lifeline, Escape, or releasing on an empty place
 縦の線に重なる文字とメモは、これまでどおり選べる: Text and notes over a lifeline can still be selected
 縦の線から引いて途中にメッセージを足し、コメントと改行を保って保存する: Draws from a lifeline to add a message partway, and saves with comments and line endings kept
+PNG の書き出しと同じ画像を、ファイルに保存せずにコピーし、知らせる: Copies the same image as the PNG export without saving a file, and tells so
+入力した直後でも今の図をコピーし、ほかの図種でも使える: Copies the current diagram right after typing, and works for other types of diagram
+許可がない・使えない・渡せないときは、理由と PNG の保存を案内する: Shows the reason and saving as PNG when copying is not allowed, not supported or fails
+誤りのある本文・空の図・作れない画像は、コピーせずに理由を出す: Shows the reason without copying for code with errors, an empty diagram or an image that cannot be made
+図の画像をコピーし、ファイルも本文も変えない: Copies the image of the diagram without changing files or the code

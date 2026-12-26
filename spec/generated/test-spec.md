@@ -14,7 +14,7 @@ Every test. Each name gives the condition and the expected result; the steps are
 |---|---|---|---|
 | `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 170 |
 | `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 548 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 322 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 327 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 20 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -273,6 +273,10 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-CONTAINER-05 | Checks by drawing with the real Mermaid | [SPEC-C4-008](traceability-matrix.md#spec-c4-008) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
 | ST-CONTAINER-06 | Wraps elements in a boundary, changes its name and kind, removes only the boundary and undoes | [SPEC-C4-009](traceability-matrix.md#spec-c4-009)<br>[SPEC-C4-010](traceability-matrix.md#spec-c4-010)<br>[SPEC-C4-006](traceability-matrix.md#spec-c4-006) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
 | ST-CONTAINER-07 | Makes a nested boundary, and refuses for a boundary in use and for elements of different boundaries | [SPEC-C4-009](traceability-matrix.md#spec-c4-009)<br>[SPEC-C4-010](traceability-matrix.md#spec-c4-010) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
+| ST-COPY-01 | Copies the same image as the PNG export without saving a file, and tells so | [SPEC-EXPORT-009](traceability-matrix.md#spec-export-009) | [copy-image.spec.ts](../../tests/e2e/copy-image.spec.ts) |
+| ST-COPY-02 | Copies the current diagram right after typing, and works for other types of diagram | [SPEC-EXPORT-009](traceability-matrix.md#spec-export-009) | [copy-image.spec.ts](../../tests/e2e/copy-image.spec.ts) |
+| ST-COPY-03 | Shows the reason and saving as PNG when copying is not allowed, not supported or fails | [SPEC-EXPORT-010](traceability-matrix.md#spec-export-010) | [copy-image.spec.ts](../../tests/e2e/copy-image.spec.ts) |
+| ST-COPY-04 | Shows the reason without copying for code with errors, an empty diagram or an image that cannot be made | [SPEC-EXPORT-010](traceability-matrix.md#spec-export-010) | [copy-image.spec.ts](../../tests/e2e/copy-image.spec.ts) |
 | ST-CURSOR-01 | Marks the element at the cursor in the same color in both the diagram and the code | [SPEC-VIEW-024](traceability-matrix.md#spec-view-024)<br>[SPEC-VIEW-022](traceability-matrix.md#spec-view-022) | [cursor.spec.ts](../../tests/e2e/cursor.spec.ts) |
 | ST-CURSOR-02 | Follows whichever of the code and the diagram was used last | [SPEC-VIEW-025](traceability-matrix.md#spec-view-025) | [cursor.spec.ts](../../tests/e2e/cursor.spec.ts) |
 | ST-CURSOR-03 | Keeps the mark while typing and removes it during an error and after an edit from the diagram | [SPEC-VIEW-024](traceability-matrix.md#spec-view-024)<br>[SPEC-VIEW-025](traceability-matrix.md#spec-view-025) | [cursor.spec.ts](../../tests/e2e/cursor.spec.ts) |
@@ -541,6 +545,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-VSCODE-59 | Drags a frame into another frame, saves with comments and line endings kept, and undoes it | [SPEC-GROUP-011](traceability-matrix.md#spec-group-011)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-60 | Collapsing leaves the code unchanged, and moving a collapsed branch saves the hidden ones with it | [SPEC-MIND-012](traceability-matrix.md#spec-mind-012)<br>[SPEC-MIND-013](traceability-matrix.md#spec-mind-013)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-61 | Draws from a lifeline to add a message partway, and saves with comments and line endings kept | [SPEC-SEQ-021](traceability-matrix.md#spec-seq-021)<br>[SPEC-SEQ-022](traceability-matrix.md#spec-seq-022) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-62 | Copies the image of the diagram without changing files or the code | [SPEC-EXPORT-009](traceability-matrix.md#spec-export-009) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## Static checks (SA)
 

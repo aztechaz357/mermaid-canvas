@@ -201,6 +201,11 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 
 - IT-MMFOLD, IT-MMFOLDNO and IT-MMFOLDOPEN cover which branches are hidden, their number, other types of diagram and opening the branches above. IT-MMFOLDANY checks with random mind maps that no line loses its end and that the numbers add up. ST-MIND-13 to 17 cover the code and undo history staying the same, moving, renaming, deleting, adding, swapping, finding and exporting. ST-VSCODE-60 covers that collapsing leaves the file unchanged in VS Code, and moving a collapsed branch.
 
+### 4.23 Copying the image
+
+- ST-COPY-01 to 04 cover that the image is identical to the exported PNG to the byte, the message, other types of diagram, and the cases where copying is not allowed or not supported or the image cannot be made. A computer has only one clipboard, shared with other tests and with the person running them, so the image is caught just before it is handed over.
+- ST-VSCODE-62 covers VS Code. On CI it checks the size of the image in the real clipboard.
+
 ## 5. Pass criteria
 
 - `just all` and `just e2e-vscode` pass in full. CI runs the same commands.

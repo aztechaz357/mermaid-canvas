@@ -32,6 +32,8 @@ export type Workbench = {
   readonly diagram: FrameLocator;
   /** 保存したファイルの中身そのもの */
   readonly saved: () => string;
+  /** 本物のクリップボードにある画像の、幅と高さ */
+  readonly clipboardImageSize: () => Promise<string>;
   /** 同じフォルダのファイル。なければ `null` */
   readonly read: (name: string) => Buffer | null;
   /** 図が自動で開き、カーソルがコードに戻るのを待つ。`button` は、その図の画面にあるボタン */
@@ -135,6 +137,11 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
         page,
         diagram,
         saved: () => readFileSync(file, 'utf8'),
+        clipboardImageSize: () =>
+          app.evaluate(({ clipboard }) => {
+            const { width, height } = clipboard.readImage().getSize();
+            return `${width}x${height}`;
+          }),
         read: (name) => {
           const path = join(root, 'work', name);
           return existsSync(path) ? readFileSync(path) : null;

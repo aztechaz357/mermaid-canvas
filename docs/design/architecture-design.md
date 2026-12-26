@@ -214,6 +214,7 @@ Arrow text follows the same rules, with these differences.
 - The background is white, so text stays readable on a dark screen.
 - What is exported is the diagram of the current code. If the code has an error, it is refused.
 - Fonts are not embedded in the SVG. Without the same font, the shape and width of the text change slightly. The PNG does not change.
+- Copying hands the same PNG to the Clipboard API of the browser (`ui/copy-image.ts`). The diagram view in VS Code uses it too, without going through the extension host. Some browsers refuse it unless it follows a click directly, so a promise of the image is passed before the image is ready.
 - "SVG by the real Mermaid" (6.14) uses the automatic layout and is separate from this.
 
 ### 6.11 Files and drafts

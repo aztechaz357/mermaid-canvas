@@ -2,9 +2,13 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
-## 0.44.2
+## 0.45.1
 
 - In sequence diagrams, participants that are declared more than once, or used by a message between the declarations, could sometimes not be reordered. They can now
+
+## 0.45.0
+
+- The diagram can be copied as an image without saving a file. Click **Copy image** above the diagram to put the same image as **↓ PNG** on the clipboard, ready to paste into a document or a chat
 
 ## 0.44.1
 

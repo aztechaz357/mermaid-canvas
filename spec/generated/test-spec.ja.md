@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 170 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 550 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 322 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 327 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -273,6 +273,10 @@
 | ST-CONTAINER-05 | 本物の Mermaid で描いて確かめる | [SPEC-C4-008](traceability-matrix.ja.md#spec-c4-008) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
 | ST-CONTAINER-06 | 要素を境界で囲み、名前と種類を変え、境界だけを外して元に戻す | [SPEC-C4-009](traceability-matrix.ja.md#spec-c4-009)<br>[SPEC-C4-010](traceability-matrix.ja.md#spec-c4-010)<br>[SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
 | ST-CONTAINER-07 | 入れ子の境界を作り、指されている境界と別々の境界では断る | [SPEC-C4-009](traceability-matrix.ja.md#spec-c4-009)<br>[SPEC-C4-010](traceability-matrix.ja.md#spec-c4-010) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
+| ST-COPY-01 | PNG の書き出しと同じ画像を、ファイルに保存せずにコピーし、知らせる | [SPEC-EXPORT-009](traceability-matrix.ja.md#spec-export-009) | [copy-image.spec.ts](../../tests/e2e/copy-image.spec.ts) |
+| ST-COPY-02 | 入力した直後でも今の図をコピーし、ほかの図種でも使える | [SPEC-EXPORT-009](traceability-matrix.ja.md#spec-export-009) | [copy-image.spec.ts](../../tests/e2e/copy-image.spec.ts) |
+| ST-COPY-03 | 許可がない・使えない・渡せないときは、理由と PNG の保存を案内する | [SPEC-EXPORT-010](traceability-matrix.ja.md#spec-export-010) | [copy-image.spec.ts](../../tests/e2e/copy-image.spec.ts) |
+| ST-COPY-04 | 誤りのある本文・空の図・作れない画像は、コピーせずに理由を出す | [SPEC-EXPORT-010](traceability-matrix.ja.md#spec-export-010) | [copy-image.spec.ts](../../tests/e2e/copy-image.spec.ts) |
 | ST-CURSOR-01 | コードのカーソルの所にある要素を、図とコードの両方で同じ色で強調する | [SPEC-VIEW-024](traceability-matrix.ja.md#spec-view-024)<br>[SPEC-VIEW-022](traceability-matrix.ja.md#spec-view-022) | [cursor.spec.ts](../../tests/e2e/cursor.spec.ts) |
 | ST-CURSOR-02 | コードと図の、後から操作したほうに合わせる | [SPEC-VIEW-025](traceability-matrix.ja.md#spec-view-025) | [cursor.spec.ts](../../tests/e2e/cursor.spec.ts) |
 | ST-CURSOR-03 | 打っている間も同じ要素を指し、誤りがある間と図からの書き換えの後は消す | [SPEC-VIEW-024](traceability-matrix.ja.md#spec-view-024)<br>[SPEC-VIEW-025](traceability-matrix.ja.md#spec-view-025) | [cursor.spec.ts](../../tests/e2e/cursor.spec.ts) |
@@ -541,6 +545,7 @@
 | ST-VSCODE-59 | 枠を別の枠へ引いて入れ、コメントと改行を保って保存し、元に戻す | [SPEC-GROUP-011](traceability-matrix.ja.md#spec-group-011)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-60 | 枝を閉じても本文は変わらず、閉じた枝を移すと、隠れた枝も一緒に保存する | [SPEC-MIND-012](traceability-matrix.ja.md#spec-mind-012)<br>[SPEC-MIND-013](traceability-matrix.ja.md#spec-mind-013)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-61 | 縦の線から引いて途中にメッセージを足し、コメントと改行を保って保存する | [SPEC-SEQ-021](traceability-matrix.ja.md#spec-seq-021)<br>[SPEC-SEQ-022](traceability-matrix.ja.md#spec-seq-022) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-62 | 図の画像をコピーし、ファイルも本文も変えない | [SPEC-EXPORT-009](traceability-matrix.ja.md#spec-export-009) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

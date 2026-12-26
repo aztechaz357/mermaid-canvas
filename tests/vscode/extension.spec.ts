@@ -372,6 +372,32 @@ test('ST-VSCODE-11 入力した直後の図を、見えている配置のまま�
   expect(vscode.saved()).toBe(original);
 });
 
+// @verifies SPEC-EXPORT-009
+test('ST-VSCODE-62 図の画像をコピーし、ファイルも本文も変えない', async ({ vscode }) => {
+  await vscode.waitForDiagram();
+  const original = vscode.saved();
+  // 手元では、動かす人がコピーした物を消さないように、渡す直前で受け取る。CI では本物に入れる
+  const isReal = Boolean(process.env.CI);
+  const body = vscode.diagram.locator('body');
+  if (!isReal)
+    await body.evaluate(() => {
+      Clipboard.prototype.write = async ([item]) => {
+        const blob = await item?.getType('image/png');
+        const image = blob && (await createImageBitmap(blob));
+        document.body.dataset.copied = `${image?.width}x${image?.height}`;
+      };
+    });
+  await vscode.diagram.getByRole('button', { name: 'Copy image' }).click();
+  await expect(vscode.diagram.getByRole('status')).toContainText('Copied the image');
+  const size = isReal
+    ? await vscode.clipboardImageSize()
+    : await body.evaluate(() => document.body.dataset.copied);
+
+  const png = await saveImage(vscode, 'Export PNG', 'sample.png');
+  expect(size).toBe(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`);
+  expect(vscode.saved()).toBe(original);
+});
+
 // @verifies SPEC-VSC-009
 test('ST-VSCODE-12 保存先を選ばずにやめると何も保存せず、その後も編集できる', async ({
   vscode,

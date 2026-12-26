@@ -2,7 +2,7 @@
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
-import { test } from './fixtures.ts';
+import { showWhole, test } from './fixtures.ts';
 
 const EXAMPLES = [
   {
@@ -40,12 +40,9 @@ for (const { displayLanguage, button, file, content } of EXAMPLES) {
       const { page, diagram } = vscode;
       await vscode.waitForDiagram(button);
       await page.keyboard.press('Control+B');
-      await diagram.locator('.react-flow__node[data-id="B"]').click();
-      // 列の幅が変わった後の図の位置を、全体が見えるように直す
-      await diagram.locator('.react-flow__controls-fitview').click();
-      await page.waitForTimeout(400);
-      // 図の上端がボタンに重ならない大きさにする
-      await diagram.locator('.react-flow__controls-zoomout').click();
+      await showWhole(diagram);
+      // 操作の欄が、ほかのノードを隠さない所に出るものを選ぶ
+      await diagram.locator('.react-flow__node[data-id="D"]').click();
       await page.waitForTimeout(800);
       await page.locator('.part.editor').screenshot({ path: `docs/images/${file}` });
     });

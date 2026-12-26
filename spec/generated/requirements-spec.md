@@ -21,7 +21,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 8 | Implemented |
 | [VSC VS Code extension](#vsc) | 5 | 19 | Implemented |
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
-| [SEQ Sequence diagrams](#seq) | 2 | 20 | Implemented |
+| [SEQ Sequence diagrams](#seq) | 2 | 22 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 14 | Implemented |
 | [ER ER diagrams](#er) | 2 | 10 | Implemented |
 | [MIND Mind maps](#mind) | 3 | 15 | Implemented |
@@ -420,6 +420,8 @@ Edits sequence diagrams (sequenceDiagram) as a series of participants and messag
 | Specification | SPEC-SEQ-018 | The title can be added, changed by double-clicking it, and deleted |  |
 | Specification | SPEC-SEQ-019 | Selected participants next to each other can be put in a box. Its label can be changed, and the box can be removed while keeping the participants, messages, activations and notes |  |
 | Specification | SPEC-SEQ-020 | An edit that would break the edge of a box is refused with a reason, such as moving a participant into or out of a box, or putting separated or already boxed participants in a box |  |
+| Specification | SPEC-SEQ-021 | A message can be drawn from any height of a lifeline to the lifeline or head of another participant. While drawing, a horizontal line shows the height and the receiving participant is marked. Escape or releasing on an empty place changes nothing. Messages, text and notes over a lifeline can still be selected |  |
+| Specification | SPEC-SEQ-022 | A message drawn from a lifeline is added in the order that matches the height, also inside frames. The order of participants, other messages, frames, notes and activations are kept. If that is not possible, the reason is shown |  |
 
 ### REQ-SEQ-02 Operating a sequence diagram never breaks the code either
 

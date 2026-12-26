@@ -1182,3 +1182,16 @@ Escape でやめ、同じ枠の中と、移せない枠では、本文を変え�
 "検索は隠れた枝も数え、見に行く枝だけを開いて、中央に出す": "Finding counts hidden branches, opens only what is needed for the current one, and centers it"
 "見えている図は閉じたまま、Mermaid の図はすべて開いて書き出す": "Exports the diagram as shown with branches collapsed, and the Mermaid drawing with all branches"
 "枝を閉じても本文は変わらず、閉じた枝を移すと、隠れた枝も一緒に保存する": "Collapsing leaves the code unchanged, and moving a collapsed branch saves the hidden ones with it"
+メッセージを途中に足す: Adding a message partway
+はじめのメッセージの前に足す: Adds before the first message
+メッセージとメモのすぐ下に足す: Adds right below a message or a note
+直後に書いた活性の始まりと終わりは、もとのメッセージに付けたままにする: Keeps activate and deactivate right after a message attached to it
+枠と区切りの中のはじめと、枠の後に足す: Adds at the start of a frame or section, and after a frame
+後で現れる参加者へ送るときは、先に宣言して並びを保つ: Declares participants that appear later first, to keep their order
+本文にない場所と、囲みの中の宣言より前は断る: Refuses a place not in the code, and above declarations in a box
+高さから、メッセージを足す場所を決める: Working out where to add a message from its height
+上にあるメッセージ・メモ・枠の、すぐ下か中になる。最後なら本文の最後に足す: It is right below or inside the message, note or frame above. After the last one, it goes to the end of the code
+縦の線から引いて、その高さにメッセージを足し、元に戻す: Draws from a lifeline to add a message at that height, and undoes it
+縦の線を押すだけ、Escape、何もない所で離すときは、何も変えない: Nothing changes on a click on a lifeline, Escape, or releasing on an empty place
+縦の線に重なる文字とメモは、これまでどおり選べる: Text and notes over a lifeline can still be selected
+縦の線から引いて途中にメッセージを足し、コメントと改行を保って保存する: Draws from a lifeline to add a message partway, and saves with comments and line endings kept

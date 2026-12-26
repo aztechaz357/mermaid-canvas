@@ -404,12 +404,31 @@ main .react-flow {
   opacity: 0;
 }
 
+/* 参加者の縦の線の、線を引ける所 */
+.react-flow__node-lifeline .react-flow__handle {
+  border: 0;
+  border-radius: 4px;
+  background: none;
+}
+
+.react-flow__node-lifeline .react-flow__handle.source {
+  inset: 0 auto 0 50%;
+  width: 16px;
+  height: 100%;
+  transform: translateX(-50%);
+}
+
+.react-flow__node-lifeline .react-flow__handle.source.connectionindicator:hover {
+  background: rgb(74 91 176 / 20%);
+}
+
 .react-flow__node:hover .react-flow__handle.source {
   opacity: 1;
 }
 
 /* つなぐ先を選んでいる間だけ、受け口をノードや枠の全体に広げる */
 .react-flow__node-frame .react-flow__handle.receiving,
+.react-flow__node-lifeline .react-flow__handle.receiving,
 .shape .react-flow__handle.receiving {
   inset: 0;
   z-index: 1;
@@ -421,14 +440,15 @@ main .react-flow {
   transform: none;
 }
 
-.react-flow:has(.react-flow__node-frame .receiving)
-  :is(.react-flow__node-caption, .react-flow__edge, .edge-label) {
-  /* 枠の上にある題や線の上で離しても、枠につながるようにする */
+.react-flow:has(:is(.react-flow__node-frame, .react-flow__node-lifeline) .receiving)
+  :is(.react-flow__node-caption, .react-flow__node-note, .react-flow__edge, .edge-label) {
+  /* 枠や縦の線の上にある題や線の上で離しても、枠や参加者につながるようにする */
   /* biome-ignore lint/complexity/noImportantStyles: React Flow が要素に直接書く値を替える */
   pointer-events: none !important;
 }
 
 .react-flow__node-frame .react-flow__handle.receiving:hover,
+.react-flow__node-lifeline .react-flow__handle.receiving:hover,
 .shape .react-flow__handle.receiving:hover {
   outline: 2px solid #4a5bb0;
   outline-offset: 3px;

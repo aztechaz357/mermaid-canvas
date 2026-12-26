@@ -9,6 +9,7 @@ import {
   type MoveMessage,
   reorderMessage,
   reorderParticipant,
+  resolvePlace,
 } from '../domain/sequence-edit.ts';
 import { planFrameEdit } from '../domain/sequence-frame.ts';
 
@@ -150,15 +151,20 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts | null {
     }
     case 'connect': {
       const ids = [op.from, op.to];
+      const at = op.place && resolvePlace(statements, op.place);
       const message = {
         kind: 'message',
         key: null,
-        parent: '',
+        parent: placesOf(statements).get(at?.parent ?? '') ?? '',
         rest: '->>',
         edgeId: null,
         noteId: null,
       } as const;
-      facts.statements.push({ ...message, ids, label: normalizeLabel(op.label ?? '') });
+      const index = at
+        ? factsOf(before, statements.slice(0, at.index)).statements.length
+        : Infinity;
+      const label = normalizeLabel(op.label ?? '');
+      facts.statements.splice(index, 0, { ...message, ids, label });
       break;
     }
     case 'remove': {

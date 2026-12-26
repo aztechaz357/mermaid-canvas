@@ -1090,6 +1090,30 @@ test.describe('メッセージの矢印の種類', () => {
   });
 });
 
+test.describe('ライフラインから引くメッセージ', () => {
+  const content = 'sequenceDiagram\r\n  A->>B: 頼む\r\n  %% メモ\r\n  B-->>A: 返す\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-SEQ-021 SPEC-SEQ-022
+  test('ST-VSCODE-61 縦の線から引いて途中にメッセージを足し、コメントと改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Add a participant');
+    const { page, diagram } = vscode;
+    const [a, b] = [await centerOf(node(vscode, 'A')), await centerOf(node(vscode, 'B'))];
+    const first = await diagram.locator('.edge-label', { hasText: '頼む' }).boundingBox();
+    const second = await diagram.locator('.edge-label', { hasText: '返す' }).boundingBox();
+    if (!first || !second) throw new Error('見えない');
+    const y = (first.y + first.height + second.y + second.height) / 2;
+    await page.mouse.move(b.x, y);
+    await page.mouse.down();
+    await page.mouse.move(a.x, y, { steps: 10 });
+    await page.mouse.up();
+    await expect(diagram.locator('.react-flow__edge')).toHaveCount(3);
+    await expectSaved(vscode, content.replace('頼む\r\n', '頼む\r\n  B->>A: New message\r\n'));
+  });
+});
+
 test.describe('参加者の囲みと題', () => {
   const content =
     'sequenceDiagram\r\n  A->>+B: 頼む\r\n  %% メモ\r\n  B->>C: 調べる\r\n  B-->>-A: 返す\r\n';

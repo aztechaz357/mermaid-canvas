@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.44.0
+
+- In sequence diagrams, drag from anywhere on a participant's lifeline to draw a message. It goes in at the height where you started, also inside frames such as `alt`. Escape cancels
+
 ## 0.43.0
 
 - In mind maps, branches can be collapsed. Click **−** at the top left of a branch to hide the branches below it, and **+3** (the number of hidden branches) to show them again. Only the display changes, not the code. Finding text opens the branches it needs to, and SVG and PNG images are exported as shown. All branches are open when you reopen the file

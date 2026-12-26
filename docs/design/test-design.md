@@ -121,6 +121,11 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 - ST-SEQ-10 moves a participant and checks the new colors on the canvas. ST-VSCODE-31 checks an actor, a box and an activation bar in the extension.
 - ST-EXPORT-08 compares the SVG fills and the RGB values of PNG pixels inside both boxes and the activation bar.
 
+### 4.8.1 Messages drawn from lifelines
+
+- UT-SQPLACE checks the place worked out from a height, with messages, notes, frames, sections and `rect`. IT-SQINSERT checks the rewrite, and IT-SQANY also adds a message at every kind of place and reads the code back.
+- ST-SEQ-19 to 21 check adding, undoing and cancelling, and that text and notes over a lifeline can be selected. ST-VSCODE-61 checks that comments and CRLF are kept when saving.
+
 ### 4.9 Timelines
 
 - IT-TIMEREAD checks repeated section names, continuation lines, LR and TD layout, SVG escaping and Mermaid rendering. IT-TIMEEDIT checks exact source edits including all 15 nonempty selections on a four-event continuation line.

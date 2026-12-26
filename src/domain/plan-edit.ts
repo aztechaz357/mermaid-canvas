@@ -30,7 +30,7 @@ import { planReconnect, type Reconnection } from './reconnect.ts';
 import { planRemoval } from './remove.ts';
 import { planRequirementEdit, type RequirementOperation } from './requirement-edit.ts';
 import type { BoxOperation } from './sequence-box.ts';
-import { planSequenceEdit } from './sequence-edit.ts';
+import { type MessagePlace, planSequenceEdit } from './sequence-edit.ts';
 import type { FrameOperation } from './sequence-frame.ts';
 import { planStateEdit } from './state-edit.ts';
 import { ONLY_LANES, planSwimlaneEdit, type SwimlaneOperation } from './swimlane-edit.ts';
@@ -130,6 +130,8 @@ export type GraphOperation =
       readonly from: string;
       readonly to: string;
       readonly label?: string;
+      /** シーケンス図で、足す場所。なければ最後に足す */
+      readonly place?: MessagePlace;
     }
   /** クラス図で、線の種類と向きを変える */
   | { readonly kind: 'setRelation'; readonly edgeId: string; readonly relation: Relation }

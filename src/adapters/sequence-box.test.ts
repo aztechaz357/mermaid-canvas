@@ -360,6 +360,21 @@ describe('IT-SQBOXMOVE 参加者を囲みに出し入れする', () => {
     );
   });
 
+  it('何度も宣言した参加者は、図に出ている名前と形の宣言を残す', () => {
+    const code = (...own: string[]) =>
+      chart(
+        ...own,
+        ...['box 社内', '  participant B', '  %% メモ', '  participant D', 'end', 'B->>D: 1'],
+      );
+    const moved = (line: string) =>
+      chart('box 社内', '  participant B', `  ${line}`, '  %% メモ', 'end', 'B->>D: 1');
+    expect(move(code('actor D as 人'), 'D', 1)).toBe(moved('actor D as 人'));
+    expect(move(code('participant D as 長い名前', 'actor D as 人'), 'D', 1)).toBe(
+      moved('actor D as 人'),
+    );
+    expect(move(code('actor D'), 'D', 1)).toBe(moved('actor D'));
+  });
+
   it('最後の 1 人を出すと、空の囲みがコードに残る', () => {
     const one = chart('box 社内', '  participant A', 'end', 'participant B', 'A->>B: 1');
     expect(move(one, 'A', 1, null)).toBe(
@@ -400,6 +415,20 @@ describe('IT-SQBOXMOVE 参加者を囲みに出し入れする', () => {
     );
     expect(move(used, 'D', 2, 0)).toBe(
       '断る: 囲み（box）より前で使われている参加者は、中に入れられません。コードで変えてください',
+    );
+  });
+
+  it('囲みより前で現れる参加者の左へは、囲みに入れたまま動かせないので、理由を示して断る', () => {
+    const early = chart(
+      ...['C->>C: 1', 'box 社内', '  participant C', '  %% メモ', '  participant D', 'end'],
+      'A->>B: 2',
+    );
+    expect(move(early, 'D', 0)).toMatch(/^断る: 囲み（box）を壊さずに/);
+    expect(move(early, 'D', 0, null)).toBe(
+      chart(
+        ...['participant D', 'C->>C: 1', 'box 社内', '  participant C', '  %% メモ', 'end'],
+        'A->>B: 2',
+      ),
     );
   });
 

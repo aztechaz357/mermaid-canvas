@@ -157,8 +157,9 @@ export function planBoxMove(
   const own = statements.filter((s) => s.kind === 'participant' && refersTo(s, id));
   const isCreated = (other: string) => firstOf(statements, other)?.kind === 'moment';
   if (isCreated(id)) return CREATED;
-  // 何度も宣言していれば、名前などを書いたものを残す
-  const kept = own.toSorted((a, b) => lengthOf(b) - lengthOf(a))[0];
+  // 何度も宣言していれば、Mermaid は、名前を付けた最後のものを使う。なければ、はじめのもの
+  const kept =
+    own.findLast(({ range }) => /\sas\s|@\{/i.test(source.slice(range.start, range.end))) ?? own[0];
   const line = kept ? source.slice(kept.range.start, kept.range.end) : `participant ${id}`;
   const rest = statements.filter((s) => !own.includes(s));
   /** 宣言を消した後で、はじめて現れる文を囲む、いちばん外側の文 */
@@ -198,8 +199,18 @@ export function planBoxMove(
     const isBeside = (s: SequenceStatement | undefined, other: string | undefined) =>
       !!s && other !== undefined && refersTo(s, other);
     if (!isBeside(before, order[at - 1]) && !isBeside(next, order[at + 1])) return CROSSES_BOX;
-    if (before && fits(before, next)) return [...removals, lineAfter(before, [line])];
-    return next ? [...removals, lineBefore(next, [line])] : CROSSES_BOX;
+    /** その場所で宣言すると、ほかの参加者が現れる順と合わせて `order` の並びになるか */
+    const isInOrder = ({ range }: TextEdit) =>
+      order.every((other, i) => {
+        const first = i === at ? undefined : firstOf(rest, other);
+        return !first || first.range.start < range.start === i < at;
+      });
+    const places = [
+      ...(before && fits(before, next) ? [lineAfter(before, [line])] : []),
+      ...(next ? [lineBefore(next, [line])] : []),
+    ];
+    const place = places.find(isInOrder);
+    return place ? [...removals, place] : CROSSES_BOX;
   }
 
   const isDeclaration = (s: SequenceStatement) => s.kind === 'participant' || isBox(s);
@@ -232,8 +243,6 @@ export function planBoxMove(
   const planned = placeBefore(next);
   return 'edits' in planned ? planned.edits : planned;
 }
-
-const lengthOf = ({ range }: SequenceStatement) => range.end - range.start;
 
 function newBox(title: string): SequenceStatement {
   const place = { start: 0, end: 0 };

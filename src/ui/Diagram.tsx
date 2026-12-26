@@ -1974,7 +1974,11 @@ function Canvas({
   const chosenName = say(
     selectionName(graph, selection, caption?.type === 'caption' ? caption.data.name : undefined),
   );
-  const toolbarBottom = () => toolbar.current?.getBoundingClientRect().height ?? 0;
+  /** 図の欄の上の端から、上の欄の下の端まで。欄の外側の余白も入る */
+  const toolbarBottom = () => {
+    const { offsetTop = 0, offsetHeight = 0 } = toolbar.current ?? {};
+    return offsetTop + offsetHeight;
+  };
   /** 文字を書き換えられる、1 つだけ選んだもの */
   const editable =
     only && !graph.nodes.some((n) => n.id === only.id && isMark(n.shape)) ? only : undefined;
@@ -2927,7 +2931,10 @@ function Canvas({
         <Tips root={pane} />
         <ArrowHeads />
         <Background />
-        <Controls showInteractive={false}>
+        <Controls
+          showInteractive={false}
+          fitViewOptions={fitOptions(toolbarHeight, graph, pane.current)}
+        >
           <ControlButton
             title={say(MINIMAP)}
             aria-label={say(MINIMAP)}

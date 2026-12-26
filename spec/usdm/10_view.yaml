@@ -84,8 +84,8 @@ requirements:
           ja: 矢印は角の丸い線で描き、文字は線の途中に置く
       - id: SPEC-VIEW-009
         text:
-          en: When nodes or arrows are added or removed, the view is fitted to show the whole diagram
-          ja: ノードや矢印が増減したら、図の全体が見えるように収め直す
+          en: When nodes or arrows are added or removed, the view is fitted to show the whole diagram. Fitting, also with the button, never enlarges beyond the actual size and keeps clear of the buttons at the top
+          ja: ノードや矢印が増減したら、図の全体が見えるように収め直す。ボタンで収めるときも、等倍より大きくせず、上の欄に重ねない
       - id: SPEC-VIEW-010
         text:
           en: The diagram keeps a white background even when the OS uses a dark theme
@@ -224,8 +224,8 @@ requirements:
           ja: 要素を選ぶと、選んだものの名前と、それへの操作をまとめた欄が、すぐ近くに出る。いくつも選ぶと数を出す。出たことは読み上げでも伝える。動かす間、線を引く間、文字を入れる間は隠し、選択を外すと消える
       - id: SPEC-VIEW-033
         text:
-          en: The panel goes on the side that hides the least of the other elements and never leaves the diagram area. In a narrow area it goes at the bottom. While Shift or Ctrl is held, elements under it can be selected. Escape removes the selection
-          ja: 選んだものへの操作の欄は、ほかの要素をいちばん隠さない側に出し、図の欄からはみ出さない。図の欄が狭いときは、下の端に出す。Shift か Ctrl を押している間は、欄の下の要素も選べる。Escape で選択を外せる
+          en: The panel goes on the side that hides the least of the other elements and never leaves the diagram area or covers the buttons at the top. In a narrow area it goes at the bottom. While Shift or Ctrl is held, elements under it can be selected. Escape removes the selection
+          ja: 選んだものへの操作の欄は、ほかの要素をいちばん隠さない側に出し、図の欄からはみ出さず、上の欄にも重ならない。図の欄が狭いときは、下の端に出す。Shift か Ctrl を押している間は、欄の下の要素も選べる。Escape で選択を外せる
       - id: SPEC-VIEW-034
         text:
           en: The buttons that add nodes in a flowchart, and the choices of node shape and arrow, show a picture of the shape or line. The current one is marked

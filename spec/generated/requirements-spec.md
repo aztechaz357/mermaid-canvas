@@ -73,7 +73,7 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Specification | SPEC-VIEW-016 | Subgraphs and nested states are drawn as frames with their titles. Nodes, frames and arrows are placed with the standard layout of Mermaid |  |
 | Specification | SPEC-VIEW-017 | When a node is moved, the frames around it are fitted to their contents |  |
 | Specification | SPEC-VIEW-008 | Arrows are drawn as lines with rounded corners, with their text along the line |  |
-| Specification | SPEC-VIEW-009 | When nodes or arrows are added or removed, the view is fitted to show the whole diagram |  |
+| Specification | SPEC-VIEW-009 | When nodes or arrows are added or removed, the view is fitted to show the whole diagram. Fitting, also with the button, never enlarges beyond the actual size and keeps clear of the buttons at the top |  |
 | Specification | SPEC-VIEW-010 | The diagram keeps a white background even when the OS uses a dark theme | Constraint |
 
 ### REQ-VIEW-03 When the code is unfinished or wrong, the diagram stays and the reason is shown
@@ -136,7 +136,7 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Reason |  | When buttons for the selection were mixed into the row at the top, people did not notice them and could not tell what they applied to |  |
 | Specification | SPEC-VIEW-031 | The buttons at the top are separated into adding to the diagram and actions on the whole diagram. Selecting or deselecting does not add, remove or move them |  |
 | Specification | SPEC-VIEW-032 | Selecting something shows a panel next to it with what is selected and the actions for it. With several selected, the number is shown. Screen readers are told that it appeared. It is hidden while dragging, drawing a line or editing text, and closes when the selection is removed |  |
-| Specification | SPEC-VIEW-033 | The panel goes on the side that hides the least of the other elements and never leaves the diagram area. In a narrow area it goes at the bottom. While Shift or Ctrl is held, elements under it can be selected. Escape removes the selection |  |
+| Specification | SPEC-VIEW-033 | The panel goes on the side that hides the least of the other elements and never leaves the diagram area or covers the buttons at the top. In a narrow area it goes at the bottom. While Shift or Ctrl is held, elements under it can be selected. Escape removes the selection |  |
 | Specification | SPEC-VIEW-034 | The buttons that add nodes in a flowchart, and the choices of node shape and arrow, show a picture of the shape or line. The current one is marked |  |
 | Specification | SPEC-VIEW-035 | Pointing at a button in these panels, or moving to it with the keyboard, shows a short description |  |
 

@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.40.1
+
+- Fixed the button that fits the diagram to the view making small diagrams too large and putting them under the buttons at the top
+- Fixed the panel for the selection sometimes slightly covering the buttons at the top
+
 ## 0.40.0
 
 - It is easier to see what you can do. Select a node, arrow, frame or other element, and its name and actions appear next to it. Press Escape to close them

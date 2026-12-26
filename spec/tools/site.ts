@@ -2,6 +2,7 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { mermaidRenderer } from '../../src/adapters/mermaid-renderer.ts';
+import { SUPPORTED_DIAGRAMS } from '../../src/domain/supported-diagrams.ts';
 import { LANGUAGES, type Language, say, type Text, text } from '../../src/domain/text.ts';
 import { layout, type Page, pathFrom, renderPage } from './pages.ts';
 
@@ -125,9 +126,12 @@ const entry = (href: string, title: string, summary: string) =>
   `<div><dt><a href="${href}">${title}</a></dt><dd>${summary}</dd></div>`;
 const { lines, branches } = total;
 const REPOSITORY = 'https://github.com/aztechaz357/mermaid-canvas';
+const MARKETPLACE =
+  'https://marketplace.visualstudio.com/items?itemName=aztechaz357.mermaid-canvas';
 
 for (const language of LANGUAGES) {
   const t = (en: string, ja: string) => say(text(en, ja), language);
+  const kinds = say(SUPPORTED_DIAGRAMS, language);
   const index = placeOf('index.html', language);
   const to = (path: string) => pathFrom(index, path);
   const coverage = t(
@@ -136,10 +140,10 @@ for (const language of LANGUAGES) {
   );
   const body = `<h1>mermaid-canvas</h1>
 <p>${t(
-    'An editor for Mermaid flowcharts, state diagrams, sequence diagrams and class diagrams that lets you work in the code and in the diagram. It runs in the browser and as a VS Code extension.',
-    'Mermaid のフローチャート・状態遷移図・シーケンス図・クラス図を、コードと図の両方から編集するエディタ。ブラウザ版と VS Code の拡張機能がある。',
+    `An editor for Mermaid ${kinds} that lets you work in the code and in the diagram. It runs in the browser and as a VS Code extension.`,
+    `Mermaid の${kinds}を、コードと図の両方から編集するエディタ。ブラウザ版と VS Code の拡張機能がある。`,
   )}</p>
-<p class="actions"><a class="primary" href="${to('app/index.html')}">${t('Open in the browser', 'ブラウザ版を開く')}</a><a href="${REPOSITORY}">GitHub</a><a href="${REPOSITORY}/issues">${t('Issues', 'Issue')}</a></p>
+<p class="actions"><a class="primary" href="${to('app/index.html')}">${t('Open in the browser', 'ブラウザ版を開く')}</a><a href="${MARKETPLACE}">${t('Get the VS Code extension', 'VS Code の拡張機能を入れる')}</a><a href="${REPOSITORY}">GitHub</a><a href="${REPOSITORY}/issues">${t('Issues', 'Issue')}</a></p>
 <h2>${t('Documents', '文書')}</h2>
 <dl>
 ${pages

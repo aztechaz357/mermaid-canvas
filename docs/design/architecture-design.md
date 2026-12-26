@@ -5,7 +5,7 @@
 | Item | Content |
 |---|---|
 | Status | **Decided (2026-12-20). Built in the order of section 8** |
-| Scope | `mermaid-canvas` (browser version and VS Code extension; flowcharts, state diagrams, sequence diagrams and class diagrams) |
+| Scope | `mermaid-canvas` (browser version and VS Code extension; flowcharts, state diagrams, sequence diagrams, class diagrams, ER diagrams, mind maps, Gantt charts, block diagrams, user journeys, timelines, C4 container diagrams, use case diagrams, requirement diagrams and swimlane diagrams) |
 | Related documents | [Requirements](../../spec/generated/requirements-spec.md), [Specification](../../spec/generated/specification.md), [Test design](test-design.md), [Test cases](../../spec/generated/test-spec.md), [Traceability matrix](../../spec/generated/traceability-matrix.md), [Glossary](../../GLOSSARY.md) |
 
 ## 1. Purpose
@@ -245,7 +245,7 @@ Arrow text follows the same rules, with these differences.
 
 ### 6.14 How the real Mermaid draws it
 
-- Only the flowchart, state diagram, sequence diagram and class diagram parts, which are also used for parsing, are registered with `@mermaid-js/mermaid-base` (`adapters/mermaid-renderer.ts`). The `mermaid` package with every kind of diagram is not used. It is loaded on first use. All Mermaid parts use the same version.
+- Only the parts for the kinds of diagram listed under Scope, which are also used for parsing, are registered with `@mermaid-js/mermaid-base` (`adapters/mermaid-renderer.ts`). The `mermaid` package with every kind of diagram is not used. It is loaded on first use. All Mermaid parts use the same version.
 - The resulting SVG is shown as an image, not embedded in the page. Whatever the code contains, it does not affect the page.
 - Mermaid warnings, such as moved positions not being used, are shown with it.
 - The Mermaid SVG uses recent CSS for colors. Colors may be missing outside browsers, so it can be exported as PNG too.

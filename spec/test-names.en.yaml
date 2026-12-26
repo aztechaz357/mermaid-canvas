@@ -321,6 +321,7 @@
 "CRLF のファイルでも、場所がずれない": "Positions do not shift in CRLF files"
 "書き始める前の本文 … には、何も出さない": "Reports nothing before anything is written: …"
 "扱えない種類の図 … は、誤りとはせず、1 つだけ知らせる": "Reports a kind of diagram it cannot show (…) only once, and not as an error"
+"扱えない種類の図の知らせに、扱える図をすべて挙げる": "The message for a kind of diagram it cannot show lists every kind it can"
 "コードに波線が、「問題」に理由が出て、直すと消える": "The code is underlined and Problems shows the reason, and both disappear when fixed"
 "ファイルを閉じると、「問題」からも消える": "Closing the file also clears it from Problems"
 "公開する前の確認": "Checks before publishing"

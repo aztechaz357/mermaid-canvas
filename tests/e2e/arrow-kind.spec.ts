@@ -1,13 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
-import { edges, node, source, write } from './helpers.ts';
+import { edges, node, pick, picked, source, write } from './helpers.ts';
 
 const code = `flowchart LR
   A[甲] -->|一| B[乙] -->|二| C[丙]
   %% 残すコメント
   A -->|三| B
   linkStyle 1 stroke:red`;
-const kind = (page: Page) => page.getByRole('combobox', { name: '線の種類', exact: true });
+const kind = (page: Page) => page.getByRole('group', { name: '線の種類', exact: true });
 const label = (page: Page, text: string) => page.locator('.edge-label', { hasText: text });
 /** 図での線の見た目。太さは、選んでいないときのもの */
 const looks = (page: Page) =>
@@ -62,16 +62,16 @@ test('ST-ARROW-02 選んだ 1 本の種類だけを変え、続けて変えて�
   await expect(node(page, 'C')).toHaveText('丙');
   await expect(kind(page)).toHaveCount(0);
   await label(page, '二').click();
-  await expect(kind(page)).toHaveValue('arrow');
-  await kind(page).selectOption({ label: '点線の矢印' });
+  await expect(picked(kind(page))).toHaveAccessibleName('実線の矢印');
+  await pick(kind(page), '点線の矢印');
   await expect.poll(() => source(page)).toBe(code.replace('-->|二|', '-.->|二|'));
   // 選んだままなので、続けて変えられる
-  await expect(kind(page)).toHaveValue('dotted');
-  await kind(page).selectOption({ label: '矢印なし' });
+  await expect(picked(kind(page))).toHaveAccessibleName('点線の矢印');
+  await pick(kind(page), '矢印なし');
   const second = code.replace('-->|二|', '---|二|');
   await expect.poll(() => source(page)).toBe(second);
   await label(page, '三').click();
-  await kind(page).selectOption({ label: '太線の矢印' });
+  await pick(kind(page), '太線の矢印');
   const third = second.replace('-->|三|', '==>|三|');
   await expect.poll(() => source(page)).toBe(third);
   await page.keyboard.press('ControlOrMeta+z');
@@ -85,11 +85,11 @@ test('ST-ARROW-03 図から選べない種類は名前を出し、断るとき�
   await write(page, 'flowchart LR\n  A x--x|両端| B\n  C e1@-->|組| D & E');
   await expect(node(page, 'E')).toBeVisible();
   await label(page, '組').first().click();
-  await kind(page).selectOption({ label: '太線の矢印' });
+  await pick(kind(page), '太線の矢印');
   await expect(page.getByText('ID の付いた矢印を & でまとめて書いている')).toBeVisible();
-  await expect(kind(page)).toHaveValue('arrow');
+  await expect(picked(kind(page))).toHaveAccessibleName('実線の矢印');
   await label(page, '両端').click();
-  await expect(kind(page).locator('option:checked')).toHaveText('ほかの線');
-  await kind(page).selectOption({ label: '実線の矢印' });
+  await expect(kind(page)).toContainText('ほかの線');
+  await pick(kind(page), '実線の矢印');
   await expect.poll(() => source(page)).toBe('flowchart LR\n  A -->|両端| B\n  C e1@-->|組| D & E');
 });

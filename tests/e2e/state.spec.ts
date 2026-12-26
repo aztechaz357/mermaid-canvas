@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { edges, node, source, write } from './helpers.ts';
+import { edges, leaveBar, node, source, write } from './helpers.ts';
 
 const SOURCE =
   'stateDiagram-v2\n  [*] --> Idle\n  Idle : 待機中\n  Idle --> Run : 開始\n  Run --> [*]';
@@ -58,6 +58,7 @@ test('ST-STATE-03 選んだ状態を、開始と終了につなぐ', async ({ pa
   await button(page, '終了へつなぐ').click();
   await expect(edges(page)).toHaveCount(5);
   expect(await source(page)).toBe(`${SOURCE}\n  [*] --> Run\n  Idle --> [*]`);
+  await leaveBar(page);
   // 開始と終了そのものには、出さない
   await node(page, 'root_start').click();
   await expect(button(page, '開始からつなぐ')).toHaveCount(0);

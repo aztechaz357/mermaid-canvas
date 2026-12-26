@@ -120,8 +120,8 @@ requirements:
               ja: 実線の矢印（-->）、点線の矢印（-.->）、太線の矢印（==>）、矢印なしの線（---、-.-、===）を、図と SVG・PNG で描き分ける
           - id: SPEC-EDIT-018
             text:
-              en: Selecting one arrow in a flowchart or swimlane diagram shows a select box that changes it to a solid, dotted or thick arrow or a line without an arrowhead. Both ends, the text and how it is written, the length, the order of the arrows and what linkStyle refers to are kept
-              ja: フローチャートとスイムレーン図で矢印を 1 本選ぶと、実線・点線・太線の矢印と、矢印なしの線を選べる欄が出る。両端、文字とその書き方、長さ、矢印の順番、linkStyle の対象を保つ
+              en: Selecting one arrow in a flowchart or swimlane diagram shows choices that change it to a solid, dotted or thick arrow or a line without an arrowhead. Both ends, the text and how it is written, the length, the order of the arrows and what linkStyle refers to are kept
+              ja: フローチャートとスイムレーン図で矢印を 1 本選ぶと、実線・点線・太線の矢印と、矢印なしの線を選べる。両端、文字とその書き方、長さ、矢印の順番、linkStyle の対象を保つ
           - id: SPEC-EDIT-019
             text:
               en: Only the selected arrow changes among several between the same two nodes, in a chain, or grouped with &. If it cannot be changed safely, the edit is refused with a reason
@@ -136,8 +136,8 @@ requirements:
         specs:
           - id: SPEC-EDIT-020
             text:
-              en: Selecting one node in a flowchart or swimlane diagram shows a select box that changes it to a rectangle, rounded rectangle, diamond, circle or cylinder. Its ID, label, arrows, position and styles are kept, and its arrows are drawn to the new outline
-              ja: フローチャートとスイムレーン図でノードを 1 つ選ぶと、四角・角丸・ひし形・丸・円柱を選べる欄が出る。ID・ラベル・矢印・位置・スタイルを保ち、矢印は新しい形の輪郭につなぎ直す
+              en: Selecting one node in a flowchart or swimlane diagram shows choices that change it to a rectangle, rounded rectangle, diamond, circle or cylinder. Its ID, label, arrows, position and styles are kept, and its arrows are drawn to the new outline
+              ja: フローチャートとスイムレーン図でノードを 1 つ選ぶと、四角・角丸・ひし形・丸・円柱を選べる。ID・ラベル・矢印・位置・スタイルを保ち、矢印は新しい形の輪郭につなぎ直す
           - id: SPEC-EDIT-021
             text:
               en: If a node is written in several places, only the place that decides its shape changes. Labels that the new brackets would break are put in quotes. A node whose shape or label is written with @{ } is refused with a reason
@@ -152,8 +152,8 @@ requirements:
         specs:
           - id: SPEC-EDIT-022
             text:
-              en: With nothing selected in a flowchart or swimlane diagram, a select box shows the current direction and changes it to TB, TD, BT, LR or RL. The nodes are arranged in the new direction on the canvas and in SVG and PNG files
-              ja: フローチャートとスイムレーン図で何も選んでいないとき、今の向きを示し、TB・TD・BT・LR・RL を選べる欄が出る。選ぶと、画面と SVG・PNG のノードが新しい向きに並ぶ
+              en: In a flowchart or swimlane diagram, a select box at the top shows the current direction and changes it to TB, TD, BT, LR or RL. The nodes are arranged in the new direction on the canvas and in SVG and PNG files
+              ja: フローチャートとスイムレーン図では、図の上に、今の向きを示し、TB・TD・BT・LR・RL を選べる欄が出る。選ぶと、画面と SVG・PNG のノードが新しい向きに並ぶ
           - id: SPEC-EDIT-023
             text:
               en: Only the direction in the header is rewritten. The keyword such as graph or flowchart, the directions inside subgraphs and everything else are kept. If the header has no direction, it is added

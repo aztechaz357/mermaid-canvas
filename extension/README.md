@@ -16,16 +16,17 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 |---|---|
 | Add a node | Click **+ Rectangle**, **+ Rounded**, **+ Diamond**, **+ Circle** or **+ Cylinder** |
 | Change the shape of a node | In a flowchart or swimlane diagram, select the node and choose a rectangle, rounded rectangle, diamond, circle or cylinder under **Shape** |
-| Change the direction | In a flowchart or swimlane diagram, choose `TB`, `TD`, `BT`, `LR` or `RL` under **Direction** with nothing selected. Nodes you moved stay where they are; click **Reset layout** to arrange them too |
+| Change the direction | In a flowchart or swimlane diagram, choose `TB`, `TD`, `BT`, `LR` or `RL` under **Direction** at the top. Nodes you moved stay where they are; click **Reset layout** to arrange them too |
 | Add a state (state diagrams) | Click **+ State**. Select a state and click **Connect from start** or **Connect to end** |
 | Make a subgraph or nested state | Select nodes (**Shift**+click for more) and click **Wrap in a frame**. Click the title of a frame to add nodes inside it or click **Remove frame only** |
 | Connect subgraphs | In a flowchart, click the title of a frame and drag the dot on its edge onto another frame or node. You can also drag from a node onto a frame |
-| Add a note | Select a state, class, participant or message and click **+ Note here** or **+ Note below**. With nothing selected in a class diagram, **+ Note** adds one for the whole diagram |
+| Change what is selected | Select a node, arrow, frame or other element, and its actions appear next to it. While you hold **Shift**, elements under the panel can be selected too. Press Escape to close it. Point at a button for a short description |
+| Add a note | Select a state, class, participant or message and click **+ Note here** or **+ Note below**. In a class diagram, **+ Note** at the top adds one for the whole diagram |
 | Edit a sequence diagram | Click **+ Participant** or **+ Actor**. Select a message and click **Move up** or **Move down**; drag a participant sideways to reorder |
 | Change the arrow of a message | Select the message and choose a solid or dotted line and its head (arrow, none, cross or async) under **Arrow** |
 | Follow a participant in a sequence diagram | Look for activation bars in the participant's color. Colors follow Mermaid 13's default order and update when you move participants, including in SVG and PNG exports. |
 | Add conditions and loops to a sequence diagram | Select messages (**Shift**+click for more) and click **Wrap in alt**, **opt** or **loop**. Double-click the condition to change it |
-| Group participants in a sequence diagram | Select participants next to each other (**Shift**+click) and click **Wrap in box**. Double-click the label to change it. With nothing selected, click **Add a title** for a title |
+| Group participants in a sequence diagram | Select participants next to each other (**Shift**+click) and click **Wrap in box**. Double-click the label to change it. Click **Add a title** at the top for a title |
 | Edit a class diagram | Click **+ Class**. Select a line and click **Inheritance**, **Aggregation** and so on to change its kind. Select a class and click **+ Attribute** or **+ Method** to add one. Select a row to change its visibility, abstract, static and order. Annotations, type parameters and multiplicities also have buttons. Double-click the «…» row to change the annotation |
 | Group classes in a namespace | Select classes (**Shift**+click for more) and click **Wrap in a frame**, or choose a frame under **Namespace** to move them in or out. Double-click the name of the frame to change it |
 | Edit an ER diagram | Click **+ Entity**. Select a line and click **Start 0..1**, **End 1..\*** and so on to change the cardinality at each end, or **Dotted** to switch between a solid and a dotted line |

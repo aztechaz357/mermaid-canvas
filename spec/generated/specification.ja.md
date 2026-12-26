@@ -51,6 +51,11 @@
 | **SPEC-VIEW-028** | 右下のミニマップに、図全体の形と線、今見えている範囲を縮めて出す。どの図種でも出し、ズーム・移動・図の変更に追従する。図の外を見ているときは、両方が入るようにする | [REQ-VIEW-07](requirements-spec.ja.md#view) | 機能 | UT 1、ST 3 | ✅ 実装済 |
 | **SPEC-VIEW-029** | ミニマップを押すか引くと、その場所を図の中央に出す。拡大率・選択・本文は変えない | [REQ-VIEW-07](requirements-spec.ja.md#view) | 機能 | UT 1、ST 2 | ✅ 実装済 |
 | **SPEC-VIEW-030** | ズームのボタンに並ぶボタンで、ミニマップを開閉する。はじめは閉じておき、閉じている間は図に何も重ねない。SVG と PNG には含めない | [REQ-VIEW-07](requirements-spec.ja.md#view) | 機能 | ST 3 | ✅ 実装済 |
+| **SPEC-VIEW-031** | 図の上の欄は、図に足す操作と、図全体への操作に分けて出す。選択を変えても、上の欄のボタンは増減せず、位置も動かない | [REQ-VIEW-08](requirements-spec.ja.md#view) | 機能 | ST 3 | ✅ 実装済 |
+| **SPEC-VIEW-032** | 要素を選ぶと、選んだものの名前と、それへの操作をまとめた欄が、すぐ近くに出る。いくつも選ぶと数を出す。出たことは読み上げでも伝える。動かす間、線を引く間、文字を入れる間は隠し、選択を外すと消える | [REQ-VIEW-08](requirements-spec.ja.md#view) | 機能 | IT 1、ST 6 | ✅ 実装済 |
+| **SPEC-VIEW-033** | 選んだものへの操作の欄は、ほかの要素をいちばん隠さない側に出し、図の欄からはみ出さない。図の欄が狭いときは、下の端に出す。Shift か Ctrl を押している間は、欄の下の要素も選べる。Escape で選択を外せる | [REQ-VIEW-08](requirements-spec.ja.md#view) | 機能 | UT 1、ST 2 | ✅ 実装済 |
+| **SPEC-VIEW-034** | フローチャートのノードを足すボタン、ノードの形、矢印の種類は、形や線の見本の絵を付けて選べる。今のものには印を付ける | [REQ-VIEW-08](requirements-spec.ja.md#view) | 機能 | ST 3 | ✅ 実装済 |
+| **SPEC-VIEW-035** | 上の欄と、選んだものへの操作の欄のボタンにマウスを重ねるか、キーボードで移ると、何をするかの短い説明が出る | [REQ-VIEW-08](requirements-spec.ja.md#view) | 機能 | ST 1 | ✅ 実装済 |
 
 ## EDIT — 図からの編集
 
@@ -71,11 +76,11 @@
 | **SPEC-EDIT-015** | 矢印の種類と文字、ほかの矢印、ノードの定義と入っている枠、矢印の順番と linkStyle の対象を保つ | [REQ-EDIT-01-04](requirements-spec.ja.md#edit) | 機能 | IT 3、ST 2 | ✅ 実装済 |
 | **SPEC-EDIT-016** | 何もない所か同じノードの上で離すか、Escape を押すと、何も変えない。安全に付け替えられないときは、理由を出して断る | [REQ-EDIT-01-04](requirements-spec.ja.md#edit) | 機能 | IT 2、ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-017** | 実線の矢印（-->）、点線の矢印（-.->）、太線の矢印（==>）、矢印なしの線（---、-.-、===）を、図と SVG・PNG で描き分ける | [REQ-EDIT-01-05](requirements-spec.ja.md#edit) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-EDIT-018** | フローチャートとスイムレーン図で矢印を 1 本選ぶと、実線・点線・太線の矢印と、矢印なしの線を選べる欄が出る。両端、文字とその書き方、長さ、矢印の順番、linkStyle の対象を保つ | [REQ-EDIT-01-05](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-EDIT-018** | フローチャートとスイムレーン図で矢印を 1 本選ぶと、実線・点線・太線の矢印と、矢印なしの線を選べる。両端、文字とその書き方、長さ、矢印の順番、linkStyle の対象を保つ | [REQ-EDIT-01-05](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | **SPEC-EDIT-019** | 同じ 2 点間の複数の矢印、つながった書き方、& でまとめた書き方でも、選んだ 1 本だけを変える。安全に変えられないときは、理由を出して断る | [REQ-EDIT-01-05](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
-| **SPEC-EDIT-020** | フローチャートとスイムレーン図でノードを 1 つ選ぶと、四角・角丸・ひし形・丸・円柱を選べる欄が出る。ID・ラベル・矢印・位置・スタイルを保ち、矢印は新しい形の輪郭につなぎ直す | [REQ-EDIT-01-06](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 5 | ✅ 実装済 |
+| **SPEC-EDIT-020** | フローチャートとスイムレーン図でノードを 1 つ選ぶと、四角・角丸・ひし形・丸・円柱を選べる。ID・ラベル・矢印・位置・スタイルを保ち、矢印は新しい形の輪郭につなぎ直す | [REQ-EDIT-01-06](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 5 | ✅ 実装済 |
 | **SPEC-EDIT-021** | 同じノードを何か所に書いてあっても、形を決めている 1 か所だけを変える。新しい括弧の中で読めなくなるラベルは、引用符で囲む。形やラベルを @{ } で書いたノードは、理由を出して断る | [REQ-EDIT-01-06](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
-| **SPEC-EDIT-022** | フローチャートとスイムレーン図で何も選んでいないとき、今の向きを示し、TB・TD・BT・LR・RL を選べる欄が出る。選ぶと、画面と SVG・PNG のノードが新しい向きに並ぶ | [REQ-EDIT-01-07](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 5 | ✅ 実装済 |
+| **SPEC-EDIT-022** | フローチャートとスイムレーン図では、図の上に、今の向きを示し、TB・TD・BT・LR・RL を選べる欄が出る。選ぶと、画面と SVG・PNG のノードが新しい向きに並ぶ | [REQ-EDIT-01-07](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 5 | ✅ 実装済 |
 | **SPEC-EDIT-023** | 見出しの向きだけを書き換える。graph や flowchart の書き方、サブグラフの中の向き、そのほかの本文を保つ。見出しに向きがなければ、書き足す | [REQ-EDIT-01-07](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | **SPEC-EDIT-024** | 向きを変えても、手で決めた位置は消さない。そのノードを動かしていないことと、すべてを並べ直す方法を知らせる | [REQ-EDIT-01-07](requirements-spec.ja.md#edit) | 機能 | ST 2 | ✅ 実装済 |
 | **SPEC-EDIT-012** | 本文に誤りがある間は、図からの編集を断り、理由を出す | [REQ-EDIT-02](requirements-spec.ja.md#edit) | 機能 | ST 3 | ✅ 実装済 |

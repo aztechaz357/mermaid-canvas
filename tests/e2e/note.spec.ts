@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
-import { edges, node, source, write } from './helpers.ts';
+import { edges, leaveBar, node, source, write } from './helpers.ts';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const notes = (page: Page) => page.locator('.react-flow__node-note');
@@ -55,6 +55,7 @@ test('ST-NOTE-02 シーケンス図で、選んだメッセージのすぐ下に
     ),
   );
   expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  await leaveBar(page);
 
   await node(page, 'B').click();
   await button(page, '+ メモを付ける').click();

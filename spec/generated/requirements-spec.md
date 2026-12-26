@@ -13,7 +13,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
-| [VIEW Showing the diagram](#view) | 7 | 30 | Implemented |
+| [VIEW Showing the diagram](#view) | 8 | 35 | Implemented |
 | [EDIT Editing from the diagram](#edit) | 2 | 24 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
@@ -128,6 +128,18 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Specification | SPEC-VIEW-029 | Clicking or dragging in the minimap brings that place to the center of the view. The zoom, the selection and the code do not change |  |
 | Specification | SPEC-VIEW-030 | A button next to the zoom buttons opens and closes the minimap. It is closed at first, and when closed nothing covers the diagram. It is never included in SVG or PNG files |  |
 
+### REQ-VIEW-08 It is clear what can be done, and what more can be done after selecting something
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-VIEW-08** | **It is clear what can be done, and what more can be done after selecting something** | ✅ Implemented |
+| Reason |  | When buttons for the selection were mixed into the row at the top, people did not notice them and could not tell what they applied to |  |
+| Specification | SPEC-VIEW-031 | The buttons at the top are separated into adding to the diagram and actions on the whole diagram. Selecting or deselecting does not add, remove or move them |  |
+| Specification | SPEC-VIEW-032 | Selecting something shows a panel next to it with what is selected and the actions for it. With several selected, the number is shown. Screen readers are told that it appeared. It is hidden while dragging, drawing a line or editing text, and closes when the selection is removed |  |
+| Specification | SPEC-VIEW-033 | The panel goes on the side that hides the least of the other elements and never leaves the diagram area. In a narrow area it goes at the bottom. While Shift or Ctrl is held, elements under it can be selected. Escape removes the selection |  |
+| Specification | SPEC-VIEW-034 | The buttons that add nodes in a flowchart, and the choices of node shape and arrow, show a picture of the shape or line. The current one is marked |  |
+| Specification | SPEC-VIEW-035 | Pointing at a button in these panels, or moving to it with the keyboard, shows a short description |  |
+
 <a id="edit"></a>
 
 ## EDIT — Editing from the diagram
@@ -166,15 +178,15 @@ Turns operations in the diagram into changes to the code. Common to the browser 
 | 　**Sub-requirement** | **REQ-EDIT-01-05** | **The kind of an arrow in a flowchart can be seen and changed** |  |
 | 　Reason |  | Solid, dotted and thick lines are used to tell the roles of arrows apart |  |
 | 　　Specification | SPEC-EDIT-017 | Solid arrows (-->), dotted arrows (-.->), thick arrows (==>) and lines without an arrowhead (---, -.-, ===) are drawn differently in the diagram and in SVG and PNG images |  |
-| 　　Specification | SPEC-EDIT-018 | Selecting one arrow in a flowchart or swimlane diagram shows a select box that changes it to a solid, dotted or thick arrow or a line without an arrowhead. Both ends, the text and how it is written, the length, the order of the arrows and what linkStyle refers to are kept |  |
+| 　　Specification | SPEC-EDIT-018 | Selecting one arrow in a flowchart or swimlane diagram shows choices that change it to a solid, dotted or thick arrow or a line without an arrowhead. Both ends, the text and how it is written, the length, the order of the arrows and what linkStyle refers to are kept |  |
 | 　　Specification | SPEC-EDIT-019 | Only the selected arrow changes among several between the same two nodes, in a chain, or grouped with &. If it cannot be changed safely, the edit is refused with a reason |  |
 | 　**Sub-requirement** | **REQ-EDIT-01-06** | **The shape of an existing node in a flowchart can be changed** |  |
 | 　Reason |  | A step often turns out to be a decision or a database while the diagram is being drawn |  |
-| 　　Specification | SPEC-EDIT-020 | Selecting one node in a flowchart or swimlane diagram shows a select box that changes it to a rectangle, rounded rectangle, diamond, circle or cylinder. Its ID, label, arrows, position and styles are kept, and its arrows are drawn to the new outline |  |
+| 　　Specification | SPEC-EDIT-020 | Selecting one node in a flowchart or swimlane diagram shows choices that change it to a rectangle, rounded rectangle, diamond, circle or cylinder. Its ID, label, arrows, position and styles are kept, and its arrows are drawn to the new outline |  |
 | 　　Specification | SPEC-EDIT-021 | If a node is written in several places, only the place that decides its shape changes. Labels that the new brackets would break are put in quotes. A node whose shape or label is written with @{ } is refused with a reason |  |
 | 　**Sub-requirement** | **REQ-EDIT-01-07** | **The direction of a flowchart can be changed** |  |
 | 　Reason |  | The best direction depends on where the diagram is placed, and finding the header in long code takes time |  |
-| 　　Specification | SPEC-EDIT-022 | With nothing selected in a flowchart or swimlane diagram, a select box shows the current direction and changes it to TB, TD, BT, LR or RL. The nodes are arranged in the new direction on the canvas and in SVG and PNG files |  |
+| 　　Specification | SPEC-EDIT-022 | In a flowchart or swimlane diagram, a select box at the top shows the current direction and changes it to TB, TD, BT, LR or RL. The nodes are arranged in the new direction on the canvas and in SVG and PNG files |  |
 | 　　Specification | SPEC-EDIT-023 | Only the direction in the header is rewritten. The keyword such as graph or flowchart, the directions inside subgraphs and everything else are kept. If the header has no direction, it is added |  |
 | 　　Specification | SPEC-EDIT-024 | When the direction changes, positions set by hand are kept, and a message says that those nodes did not move and how to arrange all nodes again |  |
 

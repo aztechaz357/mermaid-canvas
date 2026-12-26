@@ -1,13 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
-import { edges, node, source, write } from './helpers.ts';
+import { edges, node, pick, picked, source, write } from './helpers.ts';
 
 const code = `flowchart LR
   A[甲] --> B["在庫 (東)<br>あり?"] --> C[丙]
   %% 残すコメント
   C --> B
   style B fill:#ff9`;
-const shape = (page: Page) => page.getByRole('combobox', { name: '形', exact: true });
+const shape = (page: Page) => page.getByRole('group', { name: '形', exact: true });
 /** 矢じりと隙間のために、線は輪郭のこれだけ手前で止まる */
 const HEAD = 13;
 /** B に入る 2 本の線の先が、B を囲む四角の左右の辺から、画面でどれだけ離れているか */
@@ -39,7 +39,7 @@ test('ST-SHAPE-01 選んだノードの形を続けて変え、矢印をつな�
   await expect(node(page, 'C')).toHaveText('丙');
   await expect(shape(page)).toHaveCount(0);
   await node(page, 'B').click();
-  await expect(shape(page)).toHaveValue('rectangle');
+  await expect(picked(shape(page))).toHaveAccessibleName('四角');
   const written = '["在庫 (東)<br>あり?"]';
   const codes = [code];
   for (const [name, value, open, close] of [
@@ -48,12 +48,12 @@ test('ST-SHAPE-01 選んだノードの形を続けて変え、矢印をつな�
     ['円柱', 'cylinder', '[(', ')]'],
     ['角丸', 'rounded', '(', ')'],
   ] as const) {
-    await shape(page).selectOption({ label: name });
+    await pick(shape(page), name);
     const next = code.replace(written, open + written.slice(1, -1) + close);
     codes.push(next);
     await expect.poll(() => source(page)).toBe(next);
     // 選んだままなので、続けて変えられる
-    await expect(shape(page)).toHaveValue(value);
+    await expect(picked(shape(page))).toHaveAccessibleName(name);
     await expect(node(page, 'B')).toContainText('あり?');
     await expect(edges(page)).toHaveCount(3);
     // ひし形では、中央から外れた線が、囲む四角より内側の斜めの辺まで届く
@@ -78,8 +78,8 @@ async function saveBoth(page: Page, kind: 'SVG' | 'PNG'): Promise<[Buffer, Buffe
   await expect(node(page, 'B')).toHaveText('乙');
   const before = await save();
   await node(page, 'B').click();
-  await shape(page).selectOption({ label: 'ひし形' });
-  await expect(shape(page)).toHaveValue('diamond');
+  await pick(shape(page), 'ひし形');
+  await expect(picked(shape(page))).toHaveAccessibleName('ひし形');
   return [before, await save()];
 }
 
@@ -104,12 +104,12 @@ test('ST-SHAPE-03 図から選べない形は名前を出し、断るときは�
   await write(page, other);
   await expect(node(page, 'B')).toBeVisible();
   await node(page, 'B').click();
-  await expect(shape(page).locator('option:checked')).toHaveText('ほかの形');
-  await shape(page).selectOption({ label: '丸' });
+  await expect(shape(page)).toContainText('ほかの形');
+  await pick(shape(page), '丸');
   await expect(page.getByText('形やラベルを @{ } で書いたノードの形は')).toBeVisible();
   expect(await source(page)).toBe(other);
   await node(page, 'A').click();
-  await shape(page).selectOption({ label: '丸' });
+  await pick(shape(page), '丸');
   await expect.poll(() => source(page)).toBe(other.replace('A([甲])', 'A((甲))'));
   // 2 つ選ぶと、欄は出ない
   await node(page, 'B').click({ modifiers: ['Control'] });

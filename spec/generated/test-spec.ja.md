@@ -12,9 +12,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 161 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 518 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 291 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 167 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 521 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 300 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -23,6 +23,7 @@
 
 | ID | 確かめること | 検証する仕様 | テストコード |
 |---|---|---|---|
+| UT-BAR | **選んだものへの操作の欄を置く場所を決める**<br>・まわりが空いていれば、すぐ上の中央に置く<br>・上にほかの要素があれば、空いている横に置く<br>・まわりがふさがっていれば、少し離れた空いている所に置く<br>・上に入らなければ、選んだものを覆わない側に置く<br>・どこにあっても、図の欄からはみ出さない<br>・図の欄が狭ければ、下の端の中央に置く | [SPEC-VIEW-033](traceability-matrix.ja.md#spec-view-033) | [bar-place.test.ts](../../src/application/bar-place.test.ts) |
 | UT-CLBOX | **クラスの箱の中の並び**<br>・種類・名前・属性・操作を上から並べ、間を線で区切る<br>・属性も操作もなくても、区切りの線を出す<br>・改行のある名前は、行の分だけ高くする | [SPEC-CLASS-001](traceability-matrix.ja.md#spec-class-001) | [class-box.test.ts](../../src/application/class-box.test.ts) |
 | UT-CLMARK | **クラス図の線の先**<br>・… の先を、両端のそれぞれに付ける<br>・先の形に重ならないように、線を短くする | [SPEC-CLASS-002](traceability-matrix.ja.md#spec-class-002) | [route-path.test.ts](../../src/application/route-path.test.ts) |
 | UT-CLSVG | **クラス図の SVG**<br>・箱の中の行・区切り・線の先・多重度を書く | [SPEC-CLASS-008](traceability-matrix.ja.md#spec-class-008) | [diagram-svg.test.ts](../../src/application/diagram-svg.test.ts) |
@@ -165,6 +166,7 @@
 | IT-REQRENDER | **要求図を本物の Mermaid で描く**<br>・設計が満たし、テストが検証する同じ要求を、図から作って描く | [SPEC-REQUIREMENT-005](traceability-matrix.ja.md#spec-requirement-005)<br>[SPEC-REQUIREMENT-008](traceability-matrix.ja.md#spec-requirement-008) | [requirement.test.ts](../../src/adapters/requirement.test.ts) |
 | IT-RESET | **自動の配置に戻す**<br>・位置だけの行は行ごと、ほかと一緒なら位置だけを消す<br>・ほかに現れないノードは、位置を消しても残す<br>・形の指定と混ざった位置があれば断る | [SPEC-MOVE-005](traceability-matrix.ja.md#spec-move-005) | [move-node.test.ts](../../src/adapters/move-node.test.ts) |
 | IT-SAME | **本物の Mermaid と同じ配置**<br>・大きさが同じなら、… のノードと枠と文字が同じ場所に並ぶ | [SPEC-VIEW-006](traceability-matrix.ja.md#spec-view-006)<br>[SPEC-VIEW-016](traceability-matrix.ja.md#spec-view-016) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
+| IT-SELNAME | **選んだものの呼び名**<br>・… のノードを、図種に合った名前で呼ぶ<br>・矢印は、文字があれば文字で、なければ両端の名前で呼ぶ<br>・枠・開始と終了・いくつもの選択を、見分けられるように呼ぶ | [SPEC-VIEW-032](traceability-matrix.ja.md#spec-view-032) | [selection-name.test.ts](../../src/adapters/selection-name.test.ts) |
 | IT-SHAPE | **ノードの形を変える**<br>・… の括弧だけを変える<br>・… のラベルを、そのまま残す<br>・位置の指定を残す | [SPEC-EDIT-020](traceability-matrix.ja.md#spec-edit-020) | [node-shape.test.ts](../../src/adapters/node-shape.test.ts) |
 | IT-SHAPESAFE | **形を決めている所だけを、安全に変える**<br>・何か所に書いてあっても、形を決めている最後の括弧だけを変える<br>・新しい括弧の記号と読み違える文字は、引用符で囲む<br>・スイムレーン図と枠の中でも変える<br>・安全に変えられないときは、理由を示して断る<br>・でたらめな本文でも、選んだノードの形のほかは、色や枠も含めて変わらない | [SPEC-EDIT-021](traceability-matrix.ja.md#spec-edit-021) | [node-shape.test.ts](../../src/adapters/node-shape.test.ts) |
 | IT-SQACT | **活性の始まりと終わり**<br>・値を変えて繰り返す確認<br>・…操作は、活性のことだと分かる理由で断る<br>・始まりと終わりの間を動かしても、活性は変わらない<br>・終わりのない活性だけを、出せないものとして知らせる | [SPEC-SEQ-010](traceability-matrix.ja.md#spec-seq-010)<br>[SPEC-SEQ-011](traceability-matrix.ja.md#spec-seq-011)<br>[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
@@ -212,6 +214,15 @@
 | ST-ARROW-01 | 実線・点線・太線・矢印なしを、図と画像で描き分ける | [SPEC-EDIT-017](traceability-matrix.ja.md#spec-edit-017) | [arrow-kind.spec.ts](../../tests/e2e/arrow-kind.spec.ts) |
 | ST-ARROW-02 | 選んだ 1 本の種類だけを変え、続けて変えて、元に戻してやり直す | [SPEC-EDIT-018](traceability-matrix.ja.md#spec-edit-018)<br>[SPEC-EDIT-019](traceability-matrix.ja.md#spec-edit-019) | [arrow-kind.spec.ts](../../tests/e2e/arrow-kind.spec.ts) |
 | ST-ARROW-03 | 図から選べない種類は名前を出し、断るときは本文を変えない | [SPEC-EDIT-018](traceability-matrix.ja.md#spec-edit-018)<br>[SPEC-EDIT-019](traceability-matrix.ja.md#spec-edit-019) | [arrow-kind.spec.ts](../../tests/e2e/arrow-kind.spec.ts) |
+| ST-BAR-01 | 上の欄は 2 つに分かれ、何を選んでもボタンが増減せず、動かない | [SPEC-VIEW-031](traceability-matrix.ja.md#spec-view-031) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
+| ST-BAR-02 | 選ぶと、名前と操作の欄がすぐ近くに出て、外すと消える | [SPEC-VIEW-032](traceability-matrix.ja.md#spec-view-032) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
+| ST-BAR-03 | Shift を押している間は、欄の下の要素も選べ、数が出る | [SPEC-VIEW-032](traceability-matrix.ja.md#spec-view-032)<br>[SPEC-VIEW-033](traceability-matrix.ja.md#spec-view-033) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
+| ST-BAR-04 | 動かす間と文字を入れる間は隠れ、終わるとまた出る | [SPEC-VIEW-032](traceability-matrix.ja.md#spec-view-032) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
+| ST-BAR-05 | 図の欄が狭ければ下の端に出し、はみ出さない | [SPEC-VIEW-033](traceability-matrix.ja.md#spec-view-033) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
+| ST-BAR-06 | 形と線を絵で選べ、今のものに印が付く | [SPEC-VIEW-034](traceability-matrix.ja.md#spec-view-034) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
+| ST-BAR-07 | マウスを重ねるかキーボードで移ると、短い説明が出る | [SPEC-VIEW-035](traceability-matrix.ja.md#spec-view-035) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
+| ST-BAR-08 | ほかの図種でも、足す操作は上に、選んだものへの操作は近くに出す | [SPEC-VIEW-031](traceability-matrix.ja.md#spec-view-031)<br>[SPEC-VIEW-032](traceability-matrix.ja.md#spec-view-032) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
+| ST-BAR-09 | 図の欄が狭くて上の欄が何段になっても、図に重ならない | [SPEC-VIEW-031](traceability-matrix.ja.md#spec-view-031) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
 | ST-BLOCK-01 | 箱の順番と幅、外側と内側の列数を変える | [SPEC-BLOCK-001](traceability-matrix.ja.md#spec-block-001)<br>[SPEC-BLOCK-002](traceability-matrix.ja.md#spec-block-002)<br>[SPEC-BLOCK-004](traceability-matrix.ja.md#spec-block-004)<br>[SPEC-BLOCK-005](traceability-matrix.ja.md#spec-block-005) | [block.spec.ts](../../tests/e2e/block.spec.ts) |
 | ST-BLOCK-02 | 線の文字を変え、箱を足してつなぎ、消す | [SPEC-BLOCK-003](traceability-matrix.ja.md#spec-block-003)<br>[SPEC-BLOCK-006](traceability-matrix.ja.md#spec-block-006)<br>[SPEC-BLOCK-007](traceability-matrix.ja.md#spec-block-007) | [block.spec.ts](../../tests/e2e/block.spec.ts) |
 | ST-BLOCK-03 | SVG と PNG に書き出す | [SPEC-BLOCK-008](traceability-matrix.ja.md#spec-block-008) | [block.spec.ts](../../tests/e2e/block.spec.ts) |
@@ -263,7 +274,7 @@
 | ST-DIRECTION-02 | 位置を決めたノードは残して知らせ、自動配置に戻すと並べ直す | [SPEC-EDIT-024](traceability-matrix.ja.md#spec-edit-024) | [direction.spec.ts](../../tests/e2e/direction.spec.ts) |
 | ST-DIRECTION-03 | 変えた向きが、SVG に出る | [SPEC-EDIT-022](traceability-matrix.ja.md#spec-edit-022) | [direction.spec.ts](../../tests/e2e/direction.spec.ts) |
 | ST-DIRECTION-04 | 変えた向きが、PNG に出る | [SPEC-EDIT-022](traceability-matrix.ja.md#spec-edit-022) | [direction.spec.ts](../../tests/e2e/direction.spec.ts) |
-| ST-DIRECTION-05 | スイムレーン図でも変えられ、ほかの図種・選択中・誤りのある間は変えない | [SPEC-EDIT-022](traceability-matrix.ja.md#spec-edit-022)<br>[SPEC-EDIT-023](traceability-matrix.ja.md#spec-edit-023) | [direction.spec.ts](../../tests/e2e/direction.spec.ts) |
+| ST-DIRECTION-05 | スイムレーン図でも変えられ、選んでいても出し、ほかの図種と誤りのある間は変えない | [SPEC-EDIT-022](traceability-matrix.ja.md#spec-edit-022)<br>[SPEC-EDIT-023](traceability-matrix.ja.md#spec-edit-023) | [direction.spec.ts](../../tests/e2e/direction.spec.ts) |
 | ST-DRAFT-01 | 入力した直後に再読み込みしても、本文とファイル名と改行コードが残る | [SPEC-FILE-008](traceability-matrix.ja.md#spec-file-008) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
 | ST-DRAFT-02 | 壊れた下書きがあっても、起動できる | [SPEC-FILE-008](traceability-matrix.ja.md#spec-file-008) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
 | ST-EDGE-01 | 文字のない矢印に、文字を足せる | [SPEC-EDIT-004](traceability-matrix.ja.md#spec-edit-004) | [edge-label.spec.ts](../../tests/e2e/edge-label.spec.ts) |
@@ -482,8 +493,8 @@
 | ST-VSCODE-40 | 図が選ばれたと VS Code が伝える前に図で書き換えても、動いたカーソルを数えない | [SPEC-VSC-019](traceability-matrix.ja.md#spec-vsc-019)<br>[SPEC-VIEW-025](traceability-matrix.ja.md#spec-view-025) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-41 | ノードを別のレーンへ移してレーンを並べ替え、コメントと改行を保って保存する | [SPEC-SWIMLANE-004](traceability-matrix.ja.md#spec-swimlane-004)<br>[SPEC-SWIMLANE-005](traceability-matrix.ja.md#spec-swimlane-005)<br>[SPEC-SWIMLANE-007](traceability-matrix.ja.md#spec-swimlane-007) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-42 | 矢印の先を引いて付け替え、コメントと改行を保って保存する | [SPEC-EDIT-014](traceability-matrix.ja.md#spec-edit-014)<br>[SPEC-EDIT-015](traceability-matrix.ja.md#spec-edit-015) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
-| ST-VSCODE-43 | つながった矢印の 1 本を太線にし、コメントと改行を保って保存する | [SPEC-EDIT-018](traceability-matrix.ja.md#spec-edit-018)<br>[SPEC-EDIT-019](traceability-matrix.ja.md#spec-edit-019) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
-| ST-VSCODE-44 | 記号と改行のあるノードをひし形にし、コメントと改行を保って保存する | [SPEC-EDIT-020](traceability-matrix.ja.md#spec-edit-020)<br>[SPEC-EDIT-021](traceability-matrix.ja.md#spec-edit-021) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-43 | つながった矢印の 1 本を太線にし、コメントと改行を保って保存する | [SPEC-EDIT-018](traceability-matrix.ja.md#spec-edit-018)<br>[SPEC-EDIT-019](traceability-matrix.ja.md#spec-edit-019)<br>[SPEC-VIEW-032](traceability-matrix.ja.md#spec-view-032)<br>[SPEC-VIEW-034](traceability-matrix.ja.md#spec-view-034) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-44 | 記号と改行のあるノードをひし形にし、コメントと改行を保って保存する | [SPEC-EDIT-020](traceability-matrix.ja.md#spec-edit-020)<br>[SPEC-EDIT-021](traceability-matrix.ja.md#spec-edit-021)<br>[SPEC-VIEW-032](traceability-matrix.ja.md#spec-view-032)<br>[SPEC-VIEW-034](traceability-matrix.ja.md#spec-view-034) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-45 | メッセージの矢印を変え、活性・コメント・改行を保って保存する | [SPEC-SEQ-016](traceability-matrix.ja.md#spec-seq-016) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-46 | 宣言のない参加者を box で囲んで題を付け、コメントと改行を保って保存する | [SPEC-SEQ-018](traceability-matrix.ja.md#spec-seq-018)<br>[SPEC-SEQ-019](traceability-matrix.ja.md#spec-seq-019) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-47 | クラスを namespace で囲み、移し、コメントと改行を保って保存する | [SPEC-CLASS-012](traceability-matrix.ja.md#spec-class-012)<br>[SPEC-CLASS-013](traceability-matrix.ja.md#spec-class-013) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |

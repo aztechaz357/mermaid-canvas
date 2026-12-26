@@ -32,6 +32,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { isNarrow } from '../application/bar-place.ts';
 import { c4Caption } from '../application/c4-caption.ts';
 import { CLASS_PADDING, classRows } from '../application/class-box.ts';
 import type { Target } from '../application/code-ranges.ts';
@@ -73,6 +74,7 @@ import {
   middleOf,
   routePath,
 } from '../application/route-path.ts';
+import { selectionName } from '../application/selection-name.ts';
 import {
   BOX_STROKE,
   boxFill,
@@ -153,8 +155,10 @@ import { useSay } from './language.ts';
 import { MessageTools } from './MessageTools.tsx';
 import { Minimap, type MinimapContent, type MinimapItem } from './Minimap.tsx';
 import { entityWidths, shownLabel } from './measure.ts';
+import { PickSet, ShapePicture } from './PickSet.tsx';
 import { RequirementRows } from './RequirementRows.tsx';
 import { RequirementTools } from './RequirementTools.tsx';
+import { SelectionBar } from './SelectionBar.tsx';
 import { SwimlaneTools } from './SwimlaneTools.tsx';
 import {
   type TimelineItemNode,
@@ -164,6 +168,7 @@ import {
   TimelineView,
   timelineNodes,
 } from './TimelineViews.tsx';
+import { Tips } from './Tips.tsx';
 import { UsecaseTools } from './UsecaseTools.tsx';
 
 type ShapeNode = Node<
@@ -870,14 +875,24 @@ function RoutedEdgeView({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
 const SIDE_PADDING = 24;
 /** 左下の拡大のボタンに、横に伸びるレーンの題が隠れない幅 */
 const BUTTONS_WIDTH = 56;
-const fitOptions = (toolbarHeight: number, graph?: FlowGraph): FitViewOptions => {
+/** 狭い欄で、選んだものへの操作の欄を下に出すために空けておく高さ */
+const BAR_HEIGHT = 150;
+/** 高さがこれより低い欄では、図が小さくなりすぎるので空けない */
+const MIN_HEIGHT_FOR_BAR = 480;
+const fitOptions = (
+  toolbarHeight: number,
+  graph?: FlowGraph,
+  pane?: HTMLElement | null,
+): FitViewOptions => {
+  const hasRoomBelow =
+    pane && isNarrow(pane.clientWidth) && pane.clientHeight >= MIN_HEIGHT_FOR_BAR;
   const isRows = graph?.swimlane && (graph.direction === 'LR' || graph.direction === 'RL');
   return {
     maxZoom: 1,
     padding: {
       top: `${toolbarHeight + 28}px`,
       right: `${SIDE_PADDING}px`,
-      bottom: '24px',
+      bottom: `${hasRoomBelow ? BAR_HEIGHT : 24}px`,
       left: `${isRows ? BUTTONS_WIDTH : SIDE_PADDING}px`,
     },
   };
@@ -899,6 +914,21 @@ const edgeTypes = { routed: RoutedEdgeView };
 
 /** 本文の ID とは重ならない、縦の線のノードの ID。 */
 const LIFELINES_ID = '\n';
+/** 図の全体や、ほかの要素を中に含むもの。覆ってよい */
+const BACKGROUNDS = new Set(['lifelines', 'frame', 'chart', 'timeline', 'journey']);
+const isMark = (shape: NodeShape) => shape === 'start' || shape === 'end' || shape === 'bar';
+const isBracketShape = (shape: AddableShape): shape is BracketShape =>
+  SHAPES.some(([s]) => s === shape);
+const unionOf = (boxes: readonly Box[]): Box => {
+  const x = Math.min(...boxes.map((b) => b.x));
+  const y = Math.min(...boxes.map((b) => b.y));
+  return {
+    x,
+    y,
+    width: Math.max(...boxes.map((b) => b.x + b.width)) - x,
+    height: Math.max(...boxes.map((b) => b.y + b.height)) - y,
+  };
+};
 const captionId = (key: string) => `${LIFELINES_ID}${key}`;
 
 const headId = (head: HeadShape) => `${head}-head`;
@@ -1411,8 +1441,12 @@ function Canvas({
     [autoLayout, graph],
   );
   const toolbar = useRef<HTMLDivElement>(null);
+  /** 上の欄の高さ。React Flow は、全体を収めるときに `fitViewOptions` の値を使う */
+  const [toolbarHeight, setToolbarHeight] = useState(28);
+  // 図種や選択肢が変わると、欄の段の数も変わる
+  useLayoutEffect(() => setToolbarHeight(toolbar.current?.offsetHeight ?? 0));
   useEffect(() => {
-    void fitView(fitOptions(toolbar.current?.offsetHeight ?? 0, graph));
+    void fitView(fitOptions(toolbar.current?.offsetHeight ?? 0, graph, pane.current));
   }, [contents, fitView]);
 
   const [hasMinimap, setHasMinimap] = useState(false);
@@ -1650,10 +1684,9 @@ function Canvas({
   };
   /** 選んでいる、サブグラフか入れ子の状態。 */
   const onlyGroup = only?.kind === 'frame' ? graph.frames.find((f) => f.id === only.id) : undefined;
-  /** メモを付けられる相手。付けられなければ `null`。クラス図で何も選ばなければ、全体へのメモになる */
+  /** 選んだものに付けるメモの相手。付けられなければ `null` */
   const noteTargets = ((): readonly string[] | null => {
     if (onlyMessage) return [...new Set([onlyMessage.from, onlyMessage.to])];
-    if (graph.classes && !first) return [];
     const canHave =
       onlyState !== null ||
       onlyPerson >= 0 ||
@@ -1708,6 +1741,18 @@ function Canvas({
     const others = rest.filter((t) => t.kind !== next.kind || t.id !== next.id);
     setChosen(others.length < rest.length ? others : [...rest, next]);
   };
+  // @trace SPEC-VIEW-033
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || isTyping(event) || isCovered()) return;
+      // 選択欄を閉じるためや、線を引くのをやめるための Escape では、選択を残す
+      if (event.target instanceof HTMLSelectElement) return;
+      if (document.querySelector('.react-flow :active')) return;
+      setChosen((now) => (now.length > 0 ? [] : now));
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
   const removeSelection = useCallback(() => {
     if (selection.length > 0 && onRemove(selection)) setChosen([]);
   }, [selection, onRemove]);
@@ -1839,11 +1884,21 @@ function Canvas({
   const step = only?.kind === 'node' ? journey?.tasks.find((t) => t.id === only.id) : undefined;
   const ganttTask = only?.kind === 'node' ? taskOf(only.id) : undefined;
   const onlyTask = step ?? ganttTask;
-  const addTask = () => {
-    const id = onAddTask(onlyTask?.id ?? null);
+  const addTask = (after: string | null) => {
+    const id = onAddTask(after);
     if (id === null) return;
     setChosen([{ kind: 'node', id }]);
     setTarget({ kind: 'node', id });
+  };
+  const runTimeline = (op: TimelineOperation) => {
+    const id = onTimeline(op);
+    if (id === null) return;
+    setChosen([{ kind: 'node', id }]);
+    if (op.kind === 'addTimelineItem') setTarget({ kind: 'node', id });
+  };
+  const addNote = (targets: readonly string[], after?: string) => {
+    const id = onAddNote(targets, after);
+    if (id !== null) setTarget({ kind: 'note', id });
   };
   const moveTask = (by: -1 | 1) => {
     const id = onlyTask && onMoveTask(onlyTask.id, by);
@@ -1883,6 +1938,46 @@ function Canvas({
   const startEditing = (next: LabelTarget) => {
     if (canEditLabel(next)) setTarget(next);
   };
+
+  // @trace SPEC-VIEW-031 SPEC-VIEW-032 SPEC-VIEW-033
+  const boxOf = ({ kind, id }: Target): Box | undefined => {
+    if (kind === 'edge') {
+      const data = flow.edges.find((e) => e.id === id)?.data;
+      if (!data) return undefined;
+      const { width, height } = data.labelSize ?? { width: 16, height: 16 };
+      return { x: data.anchor.x - width / 2, y: data.anchor.y - height / 2, width, height };
+    }
+    const drawn = flow.nodes.find((n) => n.id === drawnId({ kind, id }));
+    if (!drawn) return undefined;
+    const { position, width = 0, height = 0 } = drawn;
+    // 枠は大きいので、題のある上の端の近くに出す
+    return { ...position, width, height: kind === 'frame' ? Math.min(height, 32) : height };
+  };
+  const chosenBoxes = selection.flatMap((t) => boxOf(t) ?? []);
+  const barAnchor = chosenBoxes.length > 0 ? unionOf(chosenBoxes) : undefined;
+  const chosenIds = new Set(selection.map(drawnId));
+  const barOthers = [
+    ...flow.nodes.flatMap(({ id, type, position, width = 0, height = 0 }) =>
+      BACKGROUNDS.has(type ?? '') || chosenIds.has(id) ? [] : [{ ...position, width, height }],
+    ),
+    ...flow.edges.flatMap(({ id, data }) =>
+      data?.labelSize && !chosenIds.has(id) ? (boxOf({ kind: 'edge', id }) ?? []) : [],
+    ),
+    // 選んだ矢印の両端の、付け替える丸
+    ...(onlyArrow?.data
+      ? [onlyArrow.data.points[0], onlyArrow.data.points.at(-1)].flatMap((p) =>
+          p ? [{ x: p.x - 20, y: p.y - 20, width: 40, height: 40, isOwn: true }] : [],
+        )
+      : []),
+  ];
+  const caption = flow.nodes.find((n) => n.type === 'caption' && n.data.caption.id === only?.id);
+  const chosenName = say(
+    selectionName(graph, selection, caption?.type === 'caption' ? caption.data.name : undefined),
+  );
+  const toolbarBottom = () => toolbar.current?.getBoundingClientRect().height ?? 0;
+  /** 文字を書き換えられる、1 つだけ選んだもの */
+  const editable =
+    only && !graph.nodes.some((n) => n.id === only.id && isMark(n.shape)) ? only : undefined;
 
   return (
     <LabelEditingContext
@@ -1960,7 +2055,7 @@ function Canvas({
         onEdgeDoubleClick={(_event, { id }) => startEditing({ kind: 'edge', id })}
         minZoom={0.05}
         fitView
-        fitViewOptions={fitOptions(28, graph)}
+        fitViewOptions={fitOptions(toolbarHeight, graph, pane.current)}
       >
         {onlyArrow?.data && !dragging && !editing.target && (
           <EdgeEnds
@@ -1972,551 +2067,209 @@ function Canvas({
           />
         )}
         <Panel ref={toolbar} position="top-left" className="toolbar">
-          {graph.c4 &&
-            C4_ELEMENTS.map(([macro, name, title]) => (
+          {/* biome-ignore lint/a11y/useSemanticElements: fieldset は、横に並べると見出しの位置がそろわない */}
+          <div role="group" aria-label={say(text('Add', '足す'))} className="tool-group">
+            <span>{say(text('Add', '足す'))}</span>
+            {graph.c4 &&
+              C4_ELEMENTS.map(([macro, name, title]) => (
+                <button
+                  type="button"
+                  key={macro}
+                  aria-label={say(title)}
+                  onClick={() => {
+                    const id = onAddC4(macro, say(name), onlyGroup?.id);
+                    if (id) setTarget({ kind: 'node', id });
+                  }}
+                >
+                  + {say(name)}
+                </button>
+              ))}
+            {addable.map(([shape, name, title]) => (
               <button
+                key={shape}
                 type="button"
-                key={macro}
                 aria-label={say(title)}
                 onClick={() => {
-                  const id = onAddC4(macro, say(name), onlyGroup?.id);
-                  if (id) setTarget({ kind: 'node', id });
+                  const added = onAdd(shape, onlyGroup?.id);
+                  if (added !== null) setTarget({ kind: 'node', id: added });
                 }}
               >
-                + {say(name)}
-                {onlyGroup && say(text(' (inside)', '（枠の中）'))}
+                {isBracketShape(shape) && isFlowchart(graph) ? (
+                  <ShapePicture shape={shape} />
+                ) : (
+                  '+ '
+                )}
+                {say(name)}
               </button>
             ))}
-          {graph.c4 && onlyGroup && (
-            <C4BoundaryTools graph={graph} frameId={onlyGroup.id} run={onC4Boundary} />
-          )}
-          {graph.c4 && only?.kind === 'node' && (
-            <>
-              <button type="button" onClick={() => startEditing({ id: only.id, kind: 'techn' })}>
-                {say(text('Technology', '技術'))}
+            {graph.usecase && (
+              <button
+                data-tip={say(
+                  text('Add a boundary around use cases', 'ユースケースを囲む境界を足す'),
+                )}
+                type="button"
+                onClick={() => nameFrame(onGroup([]))}
+              >
+                {say(text('+ Boundary', '+ 境界'))}
               </button>
-              <button type="button" onClick={() => startEditing({ id: only.id, kind: 'descr' })}>
-                {say(text('Description', '説明'))}
+            )}
+            {graph.swimlane && (
+              <button
+                data-tip={say(text('Add a lane', 'レーンを足す'))}
+                type="button"
+                onClick={() => nameFrame(onGroup([]))}
+              >
+                {say(text('+ Lane', '+ レーン'))}
               </button>
-            </>
-          )}
-          {addable.map(([shape, name, title]) => (
-            <button
-              key={shape}
-              type="button"
-              aria-label={say(title)}
-              onClick={() => {
-                const added = onAdd(shape, onlyGroup?.id);
-                if (added !== null) setTarget({ kind: 'node', id: added });
-              }}
-            >
-              + {say(name)}
-              {onlyGroup && say(text(' (inside)', '（枠の中）'))}
-            </button>
-          ))}
-          {graph.usecase && selection.length === 0 && (
-            <button type="button" onClick={() => nameFrame(onGroup([]))}>
-              {say(text('+ Boundary', '+ 境界'))}
-            </button>
-          )}
-          {graph.swimlane && (
-            <SwimlaneTools
-              graph={graph}
-              selection={selection}
-              onAdd={() => nameFrame(onGroup([]))}
-              onPlace={onPlaceInLane}
-              onMove={moveLane}
-            />
-          )}
-          {graph.directionPlace && selection.length === 0 && (
-            <Choice
-              name={text('Direction', '向き')}
-              value={graph.directionPlace.word}
-              options={DIRECTION_NAMES}
-              other={undefined}
-              onChange={onSetDirection}
-            />
-          )}
-          {onlyNode && (
-            <Choice
-              name={text('Shape', '形')}
-              value={onlyNode.shape}
-              options={SHAPES}
-              other={
-                SHAPES.some(([shape]) => shape === onlyNode.shape)
-                  ? undefined
-                  : text('Other', 'ほかの形')
-              }
-              onChange={(shape) => onSetNodeShape(onlyNode.id, shape)}
-            />
-          )}
-          {onlyArrow && (
-            <ArrowTools
-              kind={graph.edges.find((e) => e.id === onlyArrow.id)?.kind ?? 'other'}
-              onChange={(arrow) => onSetArrowKind(onlyArrow.id, arrow)}
-            />
-          )}
-          {graph.requirement && (
-            <RequirementTools
-              graph={graph}
-              only={only}
-              run={onRequirement}
-              onReverse={(edgeId) => {
-                const id = onReverse(edgeId);
-                if (id !== null) setChosen([{ kind: 'edge', id }]);
-              }}
-              onEdit={startEditing}
-            />
-          )}
-          {graph.usecase && <UsecaseTools graph={graph} selection={selection} run={onUsecase} />}
-          {graph.classes && groupable.length > 0 && (
-            <FrameChoice
-              name={text('Namespace', '名前空間')}
-              none={text('None', 'なし')}
-              graph={graph}
-              frames={graph.frames}
-              selection={selection}
-              onPlace={onPlaceInNamespace}
-            />
-          )}
-          {grid && (
-            <>
+            )}
+            {graph.mindmap && graph.nodes.length === 0 && (
+              <button
+                data-tip={say(text('Add the root in the middle', '真ん中の根を足す'))}
+                type="button"
+                onClick={() => addBranch(null, 'child')}
+              >
+                {say(text('+ Root', '+ 根'))}
+              </button>
+            )}
+            {graph.timeline && (
               <button
                 type="button"
-                aria-label={say(text('Fewer columns', '列を減らす'))}
-                disabled={columns <= 1}
+                aria-label={say(text('Add period', '+ 時期'))}
                 onClick={() =>
-                  onBlock({ kind: 'setColumns', parent: grid.parent, columns: columns - 1 })
-                }
-              >
-                −
-              </button>
-              <span>
-                {say(text('Columns', '列数'))}{' '}
-                {grid.columns > 0 ? columns : say(text('Auto', '自動'))}
-              </span>
-              <button
-                type="button"
-                aria-label={say(text('More columns', '列を増やす'))}
-                onClick={() =>
-                  onBlock({ kind: 'setColumns', parent: grid.parent, columns: columns + 1 })
-                }
-              >
-                +
-              </button>
-            </>
-          )}
-          {cell && containing && (
-            <>
-              <button
-                type="button"
-                onClick={() => onBlock({ kind: 'moveBlock', nodeId: cell.id, by: -1 })}
-                disabled={containing.cells[0] === cell}
-              >
-                {say(text('Earlier', '前へ'))}
-              </button>
-              <button
-                type="button"
-                onClick={() => onBlock({ kind: 'moveBlock', nodeId: cell.id, by: 1 })}
-                disabled={containing.cells.at(-1) === cell}
-              >
-                {say(text('Later', '後ろへ'))}
-              </button>
-              <button
-                type="button"
-                aria-label={say(text('Decrease width', '幅を狭くする'))}
-                disabled={cell.span <= 1}
-                onClick={() =>
-                  onBlock({ kind: 'resizeBlock', nodeId: cell.id, width: cell.span - 1 })
-                }
-              >
-                −
-              </button>
-              <span>
-                {say(text('Width', '幅'))} {cell.span}
-              </span>
-              <button
-                type="button"
-                aria-label={say(text('Increase width', '幅を広くする'))}
-                onClick={() =>
-                  onBlock({ kind: 'resizeBlock', nodeId: cell.id, width: cell.span + 1 })
-                }
-              >
-                +
-              </button>
-            </>
-          )}
-          {graph.mindmap && graph.nodes.length === 0 && (
-            <button type="button" onClick={() => addBranch(null, 'child')}>
-              {say(text('+ Root', '+ 根'))}
-            </button>
-          )}
-          {graph.timeline && (
-            <TimelineTools
-              timeline={graph.timeline}
-              id={only?.kind === 'node' ? only.id : null}
-              run={(op) => {
-                const id = onTimeline(op);
-                if (id === null) return;
-                setChosen([{ kind: 'node', id }]);
-                if (op.kind === 'addTimelineItem') setTarget({ kind: 'node', id });
-              }}
-            />
-          )}
-          {journey && (
-            <button type="button" onClick={addTask}>
-              {say(step ? text('Add next task', '+ 次に作業') : text('Add task', '+ 作業'))}
-            </button>
-          )}
-          {step && (
-            <>
-              <button type="button" onClick={() => moveTask(-1)}>
-                {say(text('Move left', '左へ'))}
-              </button>
-              <button type="button" onClick={() => moveTask(1)}>
-                {say(text('Move right', '右へ'))}
-              </button>
-              <div className="button-set">
-                {say(text('Score', '点数'))}
-                {[0, 1, 2, 3, 4, 5].map((score) => (
-                  <button
-                    type="button"
-                    key={score}
-                    aria-label={say(text(`Score ${score}`, `${score} 点`))}
-                    aria-pressed={step.score === score}
-                    onClick={() => onScore(step.id, score)}
-                  >
-                    {score}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                title={say(text('Separate names with commas', '名前をカンマで区切ってください'))}
-                onClick={() => startEditing({ kind: 'actors', id: step.id })}
-              >
-                {say(text('Actors', '関わる人'))}
-              </button>
-            </>
-          )}
-          {gantt && (
-            <button type="button" onClick={addTask}>
-              {say(onlyTask ? text('+ Task below', '+ 下にタスク') : text('+ Task', '+ タスク'))}
-            </button>
-          )}
-          {ganttTask && (
-            <>
-              <GanttTools task={ganttTask} onSetState={onSetTaskState} />
-              <button type="button" onClick={() => moveTask(-1)}>
-                {say(text('Move up', '上へ'))}
-              </button>
-              <button type="button" onClick={() => moveTask(1)}>
-                {say(text('Move down', '下へ'))}
-              </button>
-            </>
-          )}
-          {canSwap && (
-            <button type="button" onClick={swapBranches}>
-              {say(text('Swap', '入れ替える'))}
-            </button>
-          )}
-          {onlyBranch && only && (
-            <>
-              <button type="button" onClick={() => addBranch(only.id, 'child')}>
-                {say(text('+ Child', '+ 子'))}
-              </button>
-              {onlyBranch.parent !== null && (
-                <button type="button" onClick={() => addBranch(only.id, 'sibling')}>
-                  {say(text('+ Sibling', '+ となり'))}
-                </button>
-              )}
-            </>
-          )}
-          {noteTargets && (
-            <button
-              type="button"
-              onClick={() => {
-                const id = onAddNote(noteTargets, onlyMessage?.id);
-                if (id !== null) setTarget({ kind: 'note', id });
-              }}
-            >
-              {say(
-                onlyMessage
-                  ? text('+ Note below', '+ 下にメモ')
-                  : noteTargets.length > 0
-                    ? text('+ Note here', '+ メモを付ける')
-                    : text('+ Note', '+ メモ'),
-              )}
-            </button>
-          )}
-          {onlyState && (
-            <>
-              <button type="button" onClick={() => onConnect(START_ID, onlyState)}>
-                {say(text('Connect from start', '開始からつなぐ'))}
-              </button>
-              <button type="button" onClick={() => onConnect(onlyState, END_ID)}>
-                {say(text('Connect to end', '終了へつなぐ'))}
-              </button>
-            </>
-          )}
-          {only && onlyPerson >= 0 && (
-            <>
-              <button type="button" onClick={() => onMoveParticipant(only.id, onlyPerson - 1)}>
-                {say(text('Move left', '左へ'))}
-              </button>
-              <button type="button" onClick={() => onMoveParticipant(only.id, onlyPerson + 1)}>
-                {say(text('Move right', '右へ'))}
-              </button>
-              <button type="button" onClick={() => onConnect(only.id, only.id)}>
-                {say(text('Message to self', '自分に送る'))}
-              </button>
-            </>
-          )}
-          {attributeOwner && (
-            <button
-              type="button"
-              aria-label={say(text('Add an attribute', '属性を足す'))}
-              onClick={() => addMember(attributeOwner, 'attribute')}
-            >
-              {say(text('+ Attribute', '+ 属性'))}
-            </button>
-          )}
-          {onlyClass && (
-            <>
-              <button
-                type="button"
-                aria-label={say(text('Add a method', '操作を足す'))}
-                onClick={() => addMember(onlyClass, 'method')}
-              >
-                {say(text('+ Method', '+ 操作'))}
-              </button>
-              <button
-                type="button"
-                aria-label={say(text('Change the annotation', '種類を変える'))}
-                onClick={() => startEditing({ kind: 'annotation', id: onlyClass })}
-              >
-                {say(text('Annotation', '種類'))}
-              </button>
-              <button
-                type="button"
-                aria-label={say(text('Change the type parameter', '型引数を変える'))}
-                onClick={() => startEditing({ kind: 'typeParameter', id: onlyClass })}
-              >
-                {say(text('Type parameter', '型引数'))}
-              </button>
-            </>
-          )}
-          {onlyMember && marks && (
-            <>
-              {VISIBILITIES.map(([sign, name]) => (
-                <button
-                  key={sign}
-                  type="button"
-                  aria-pressed={marks.visibility === sign}
-                  aria-label={say(name)}
-                  onClick={() =>
-                    onSetMember(
-                      onlyMember.id,
-                      withVisibility(onlyMember.written, marks.visibility === sign ? '' : sign),
-                    )
-                  }
-                >
-                  {say(name)} {sign}
-                </button>
-              ))}
-              {CLASSIFIERS.map(([sign, name]) => (
-                <button
-                  key={sign}
-                  type="button"
-                  aria-pressed={marks.classifier === sign}
-                  aria-label={say(name)}
-                  onClick={() =>
-                    onSetMember(
-                      onlyMember.id,
-                      withClassifier(onlyMember.written, marks.classifier === sign ? '' : sign),
-                    )
-                  }
-                >
-                  {say(name)} {sign}
-                </button>
-              ))}
-            </>
-          )}
-          {onlyMember && (
-            <>
-              <button type="button" onClick={() => moveMember(-1)}>
-                {say(text('Move up', '上へ'))}
-              </button>
-              <button type="button" onClick={() => moveMember(1)}>
-                {say(text('Move down', '下へ'))}
-              </button>
-            </>
-          )}
-          {onlyRelation?.relation && (
-            <>
-              {RELATIONS.map(([type, name]) => (
-                <button
-                  key={type}
-                  type="button"
-                  onClick={() =>
-                    onSetRelation(onlyRelation.id, relationOf(type, onlyRelation.relation))
-                  }
-                >
-                  {say(name)}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() =>
-                  onlyRelation.relation &&
-                  onSetRelation(onlyRelation.id, reversed(onlyRelation.relation))
-                }
-              >
-                {say(text('Reverse', '向きを逆に'))}
-              </button>
-              <button
-                type="button"
-                onClick={() => startEditing({ kind: 'startText', id: onlyRelation.id })}
-              >
-                {say(text('Start multiplicity', '始点の多重度'))}
-              </button>
-              <button
-                type="button"
-                onClick={() => startEditing({ kind: 'endText', id: onlyRelation.id })}
-              >
-                {say(text('End multiplicity', '終点の多重度'))}
-              </button>
-            </>
-          )}
-          {onlyErLine?.relation && (
-            <>
-              {(['start', 'end'] as const).map((end) => (
-                <span key={end} className="button-group">
-                  {say(end === 'start' ? text('Start', '始点') : text('End', '終点'))}
-                  {CARDINALITIES.map(([cardinality, name]) => (
-                    <button
-                      key={cardinality}
-                      type="button"
-                      aria-label={`${say(end === 'start' ? text('Start', '始点') : text('End', '終点'))} ${say(name)}`}
-                      aria-pressed={onlyErLine.relation?.[end] === cardinality}
-                      onClick={() =>
-                        onlyErLine.relation &&
-                        onSetRelation(onlyErLine.id, {
-                          ...onlyErLine.relation,
-                          [end]: cardinality,
-                        })
-                      }
-                    >
-                      {say(name)}
-                    </button>
-                  ))}
-                </span>
-              ))}
-              <button
-                type="button"
-                aria-pressed={onlyErLine.relation.dotted}
-                onClick={() =>
-                  onlyErLine.relation &&
-                  onSetRelation(onlyErLine.id, {
-                    ...onlyErLine.relation,
-                    dotted: !onlyErLine.relation.dotted,
+                  runTimeline({
+                    kind: 'addTimelineItem',
+                    item: 'period',
+                    after: only?.kind === 'node' ? only.id : null,
+                    label: say(text('New period', '新しい時期')),
                   })
                 }
               >
-                {say(text('Dotted', '点線'))}
+                {say(text('+ Period', '+ 時期'))}
               </button>
-            </>
-          )}
-          {onlyMessage && (
-            <>
-              <MessageTools
-                message={onlyMessage}
-                onChange={(arrow) => onSetMessageArrow(onlyMessage.id, arrow)}
+            )}
+            {journey && (
+              <button
+                data-tip={say(text('Add a task at the end', '作業を最後に足す'))}
+                type="button"
+                onClick={() => addTask(null)}
+              >
+                {say(text('Add task', '+ 作業'))}
+              </button>
+            )}
+            {gantt && (
+              <button
+                data-tip={say(text('Add a task at the end', 'タスクを最後に足す'))}
+                type="button"
+                onClick={() => addTask(null)}
+              >
+                {say(text('+ Task', '+ タスク'))}
+              </button>
+            )}
+            {graph.classes && (
+              <button
+                data-tip={say(text('Add a note to the whole diagram', '図全体へのメモを足す'))}
+                type="button"
+                onClick={() => addNote([])}
+              >
+                {say(text('+ Note', '+ メモ'))}
+              </button>
+            )}
+            {graph.sequence && !graph.sequence.statements.some(isTitle) && (
+              <button
+                data-tip={say(text('Add a title above the diagram', '図の上に出る題を足す'))}
+                type="button"
+                onClick={() => nameFrame(onAddTitle())}
+              >
+                {say(text('Add a title', '題を足す'))}
+              </button>
+            )}
+          </div>
+          {/* biome-ignore lint/a11y/useSemanticElements: 同上 */}
+          <div role="group" aria-label={say(text('Diagram', '図全体'))} className="tool-group">
+            <span>{say(text('Diagram', '図全体'))}</span>
+            {graph.directionPlace && (
+              <Choice
+                name={text('Direction', '向き')}
+                value={graph.directionPlace.word}
+                options={DIRECTION_NAMES}
+                other={undefined}
+                onChange={onSetDirection}
               />
-              <button type="button" onClick={() => moveMessage(-1)}>
-                {say(text('Move up', '上へ'))}
-              </button>
-              <button type="button" onClick={() => moveMessage(1)}>
-                {say(text('Move down', '下へ'))}
-              </button>
-              {ACTIVATIONS.filter(([a]) => (onlyMessage.activation ?? a) === a).map(
-                ([activation, set, unset]) => (
-                  <button
-                    key={activation}
-                    type="button"
-                    onClick={() =>
-                      onSetActivation(onlyMessage.id, onlyMessage.activation ? null : activation)
-                    }
-                  >
-                    {say(onlyMessage.activation ? unset : set)}
-                  </button>
-                ),
-              )}
-            </>
-          )}
-          {groupable.length > 0 && (
-            <button type="button" onClick={() => nameFrame(onGroup(groupable))}>
-              {say(text('Wrap in a frame', '枠で囲む'))}
-            </button>
-          )}
-          {people.length > 0 && (
-            <button type="button" onClick={() => nameFrame(onBox(people))}>
-              {say(text('Wrap in box', 'box で囲む'))}
-            </button>
-          )}
-          {graph.sequence && !graph.sequence.statements.some(isTitle) && selection.length === 0 && (
-            <button type="button" onClick={() => nameFrame(onAddTitle())}>
-              {say(text('Add a title', '題を足す'))}
-            </button>
-          )}
-          {messages.length > 0 &&
-            WRAPS.map((word) => (
-              <button key={word} type="button" onClick={() => onWrap(messages, word)}>
-                {say(text(`Wrap in ${word}`, `${word} で囲む`))}
+            )}
+            {grid && (
+              <>
+                <button
+                  type="button"
+                  aria-label={say(text('Fewer columns', '列を減らす'))}
+                  disabled={columns <= 1}
+                  onClick={() =>
+                    onBlock({ kind: 'setColumns', parent: grid.parent, columns: columns - 1 })
+                  }
+                >
+                  −
+                </button>
+                <span>
+                  {say(text('Columns', '列数'))}{' '}
+                  {grid.columns > 0 ? columns : say(text('Auto', '自動'))}
+                </span>
+                <button
+                  type="button"
+                  aria-label={say(text('More columns', '列を増やす'))}
+                  onClick={() =>
+                    onBlock({ kind: 'setColumns', parent: grid.parent, columns: columns + 1 })
+                  }
+                >
+                  +
+                </button>
+              </>
+            )}
+            {FORMATS.map(([format, name]) => (
+              <button
+                key={format}
+                type="button"
+                aria-label={say(text(`Export ${name}`, `${name} で書き出す`))}
+                onClick={() => onExport(format)}
+              >
+                ↓ {name}
               </button>
             ))}
-          {onlyMessage && divider && (
-            <button type="button" onClick={() => onSplit(onlyMessage.id)}>
-              {say(text(`Add ${divider} above`, `上に ${divider} を入れる`))}
-            </button>
-          )}
-          {positions.size > 0 && (
-            <button type="button" onClick={onResetPositions}>
-              {say(text('Reset layout', '自動配置に戻す'))}
-            </button>
-          )}
-          {selection.length > 0 && !(onlyGroup && graph.block) && (
-            <button type="button" onClick={removeSelection} title="Delete">
-              {say(
-                (!onlyFrame && !onlyGroup) || (onlyFrame && isTitle(onlyFrame))
-                  ? text('Delete', '削除')
-                  : onlyFrame?.kind === 'section'
-                    ? text('Remove divider only', '区切りだけ外す')
-                    : text('Remove frame only', '枠だけ外す'),
-              )}
-            </button>
-          )}
-          {FORMATS.map(([format, name]) => (
             <button
-              key={format}
+              data-tip={say(
+                text(
+                  'See how Mermaid itself draws the diagram',
+                  'Mermaid 本体での見え方を確かめる',
+                ),
+              )}
               type="button"
-              aria-label={say(text(`Export ${name}`, `${name} で書き出す`))}
-              onClick={() => onExport(format)}
+              onClick={onPreview}
             >
-              ↓ {name}
+              {say(text('Preview in Mermaid', 'Mermaid で確認'))}
             </button>
-          ))}
-          <button type="button" onClick={onPreview}>
-            {say(text('Preview in Mermaid', 'Mermaid で確認'))}
-          </button>
-          <button
-            type="button"
-            title="Ctrl+F"
-            aria-pressed={query !== null}
-            onClick={() => setQuery(query === null ? '' : null)}
-          >
-            {say(text('Find', '検索'))}
-          </button>
+            <button
+              type="button"
+              data-tip={say(
+                text('Find text in the diagram (Ctrl+F)', '図の中の文字を探す（Ctrl+F）'),
+              )}
+              aria-pressed={query !== null}
+              onClick={() => setQuery(query === null ? '' : null)}
+            >
+              {say(text('Find', '検索'))}
+            </button>
+            {positions.size > 0 && (
+              <button
+                data-tip={say(
+                  text(
+                    'Remove positions set by hand and arrange all nodes',
+                    '手で決めた位置を消し、すべて並べ直す',
+                  ),
+                )}
+                type="button"
+                onClick={onResetPositions}
+              >
+                {say(text('Reset layout', '自動配置に戻す'))}
+              </button>
+            )}
+          </div>
           {query !== null && (
             <div ref={findBar} className="find-row">
               <FindBar
@@ -2530,6 +2283,648 @@ function Canvas({
             </div>
           )}
         </Panel>
+        {selection.length > 0 && barAnchor && !dragging && !heldTask && !editing.target && (
+          <SelectionBar name={chosenName} anchor={barAnchor} others={barOthers} top={toolbarBottom}>
+            {onlyNode && (
+              <PickSet
+                name={text('Shape', '形')}
+                value={onlyNode.shape}
+                options={SHAPES}
+                picture={(shape) => <ShapePicture shape={shape} />}
+                other={
+                  SHAPES.some(([shape]) => shape === onlyNode.shape)
+                    ? undefined
+                    : text('Other', 'ほかの形')
+                }
+                onChange={(shape) => onSetNodeShape(onlyNode.id, shape)}
+              />
+            )}
+            {onlyArrow && (
+              <ArrowTools
+                kind={graph.edges.find((e) => e.id === onlyArrow.id)?.kind ?? 'other'}
+                onChange={(arrow) => onSetArrowKind(onlyArrow.id, arrow)}
+              />
+            )}
+            {graph.c4 && onlyGroup && (
+              <C4BoundaryTools graph={graph} frameId={onlyGroup.id} run={onC4Boundary} />
+            )}
+            {editable && (
+              <button
+                data-tip={say(
+                  text(
+                    'Edit what is written (double-click)',
+                    '書いてある文字を変える（ダブルクリック）',
+                  ),
+                )}
+                type="button"
+                onClick={() => startEditing(editable)}
+              >
+                {say(
+                  editable.kind === 'frame' ? text('Edit title', '題') : text('Edit text', '文字'),
+                )}
+              </button>
+            )}
+            {graph.c4 && only?.kind === 'node' && (
+              <>
+                <button
+                  data-tip={say(text('Edit the technology', '使っている技術を書き換える'))}
+                  type="button"
+                  onClick={() => startEditing({ id: only.id, kind: 'techn' })}
+                >
+                  {say(text('Technology', '技術'))}
+                </button>
+                <button
+                  data-tip={say(text('Edit the description', '説明の文を書き換える'))}
+                  type="button"
+                  onClick={() => startEditing({ id: only.id, kind: 'descr' })}
+                >
+                  {say(text('Description', '説明'))}
+                </button>
+              </>
+            )}
+            {graph.swimlane && (
+              <SwimlaneTools
+                graph={graph}
+                selection={selection}
+                onPlace={onPlaceInLane}
+                onMove={moveLane}
+              />
+            )}
+            {graph.requirement && (
+              <RequirementTools
+                graph={graph}
+                only={only}
+                run={onRequirement}
+                onReverse={(edgeId) => {
+                  const id = onReverse(edgeId);
+                  if (id !== null) setChosen([{ kind: 'edge', id }]);
+                }}
+                onEdit={startEditing}
+              />
+            )}
+            {graph.usecase && <UsecaseTools graph={graph} selection={selection} run={onUsecase} />}
+            {graph.classes && groupable.length > 0 && (
+              <FrameChoice
+                name={text('Namespace', '名前空間')}
+                none={text('None', 'なし')}
+                graph={graph}
+                frames={graph.frames}
+                selection={selection}
+                onPlace={onPlaceInNamespace}
+              />
+            )}
+            {cell && containing && (
+              <>
+                <button
+                  data-tip={say(
+                    text('Move the block one place earlier', '箱の順番を 1 つ前にする'),
+                  )}
+                  type="button"
+                  onClick={() => onBlock({ kind: 'moveBlock', nodeId: cell.id, by: -1 })}
+                  disabled={containing.cells[0] === cell}
+                >
+                  {say(text('Earlier', '前へ'))}
+                </button>
+                <button
+                  data-tip={say(
+                    text('Move the block one place later', '箱の順番を 1 つ後ろにする'),
+                  )}
+                  type="button"
+                  onClick={() => onBlock({ kind: 'moveBlock', nodeId: cell.id, by: 1 })}
+                  disabled={containing.cells.at(-1) === cell}
+                >
+                  {say(text('Later', '後ろへ'))}
+                </button>
+                <button
+                  type="button"
+                  aria-label={say(text('Decrease width', '幅を狭くする'))}
+                  disabled={cell.span <= 1}
+                  onClick={() =>
+                    onBlock({ kind: 'resizeBlock', nodeId: cell.id, width: cell.span - 1 })
+                  }
+                >
+                  −
+                </button>
+                <span>
+                  {say(text('Width', '幅'))} {cell.span}
+                </span>
+                <button
+                  type="button"
+                  aria-label={say(text('Increase width', '幅を広くする'))}
+                  onClick={() =>
+                    onBlock({ kind: 'resizeBlock', nodeId: cell.id, width: cell.span + 1 })
+                  }
+                >
+                  +
+                </button>
+              </>
+            )}
+            {graph.timeline && (
+              <TimelineTools
+                timeline={graph.timeline}
+                id={only?.kind === 'node' ? only.id : null}
+                run={runTimeline}
+              />
+            )}
+            {step && (
+              <button
+                data-tip={say(text('Add a task after this one', 'この作業の次に足す'))}
+                type="button"
+                onClick={() => addTask(step.id)}
+              >
+                {say(text('Add next task', '+ 次に作業'))}
+              </button>
+            )}
+            {step && (
+              <>
+                <button
+                  data-tip={say(text('Move the task one place earlier', '順番を 1 つ前にする'))}
+                  type="button"
+                  onClick={() => moveTask(-1)}
+                >
+                  {say(text('Move left', '左へ'))}
+                </button>
+                <button
+                  data-tip={say(text('Move the task one place later', '順番を 1 つ後ろにする'))}
+                  type="button"
+                  onClick={() => moveTask(1)}
+                >
+                  {say(text('Move right', '右へ'))}
+                </button>
+                <div className="button-set">
+                  {say(text('Score', '点数'))}
+                  {[0, 1, 2, 3, 4, 5].map((score) => (
+                    <button
+                      type="button"
+                      key={score}
+                      aria-label={say(text(`Score ${score}`, `${score} 点`))}
+                      aria-pressed={step.score === score}
+                      onClick={() => onScore(step.id, score)}
+                    >
+                      {score}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  data-tip={say(
+                    text('Separate names with commas', '名前をカンマで区切ってください'),
+                  )}
+                  onClick={() => startEditing({ kind: 'actors', id: step.id })}
+                >
+                  {say(text('Actors', '関わる人'))}
+                </button>
+              </>
+            )}
+            {ganttTask && (
+              <button
+                data-tip={say(text('Add a task below this one', 'このタスクの下に足す'))}
+                type="button"
+                onClick={() => addTask(ganttTask.id)}
+              >
+                {say(text('+ Task below', '+ 下にタスク'))}
+              </button>
+            )}
+            {ganttTask && (
+              <>
+                <GanttTools task={ganttTask} onSetState={onSetTaskState} />
+                <button
+                  data-tip={say(text('Move the task one place earlier', '順番を 1 つ前にする'))}
+                  type="button"
+                  onClick={() => moveTask(-1)}
+                >
+                  {say(text('Move up', '上へ'))}
+                </button>
+                <button
+                  data-tip={say(text('Move the task one place later', '順番を 1 つ後ろにする'))}
+                  type="button"
+                  onClick={() => moveTask(1)}
+                >
+                  {say(text('Move down', '下へ'))}
+                </button>
+              </>
+            )}
+            {canSwap && (
+              <button
+                data-tip={say(
+                  text('Swap the places of the two branches', '2 つの枝の場所を入れ替える'),
+                )}
+                type="button"
+                onClick={swapBranches}
+              >
+                {say(text('Swap', '入れ替える'))}
+              </button>
+            )}
+            {onlyBranch && only && (
+              <>
+                <button
+                  data-tip={say(
+                    text('Add a branch under this one', 'この枝の下に、新しい枝を足す'),
+                  )}
+                  type="button"
+                  onClick={() => addBranch(only.id, 'child')}
+                >
+                  {say(text('+ Child', '+ 子'))}
+                </button>
+                {onlyBranch.parent !== null && (
+                  <button
+                    data-tip={say(
+                      text('Add a branch next to this one', 'この枝と同じ段に、新しい枝を足す'),
+                    )}
+                    type="button"
+                    onClick={() => addBranch(only.id, 'sibling')}
+                  >
+                    {say(text('+ Sibling', '+ となり'))}
+                  </button>
+                )}
+              </>
+            )}
+            {noteTargets && (
+              <button
+                data-tip={say(text('Add a note to the selection', '選んだものにメモを付ける'))}
+                type="button"
+                onClick={() => addNote(noteTargets, onlyMessage?.id)}
+              >
+                {say(
+                  onlyMessage
+                    ? text('+ Note below', '+ 下にメモ')
+                    : text('+ Note here', '+ メモを付ける'),
+                )}
+              </button>
+            )}
+            {onlyState && (
+              <>
+                <button
+                  data-tip={say(
+                    text(
+                      'Draw an arrow from the start to this state',
+                      '開始の丸から、この状態へ矢印を引く',
+                    ),
+                  )}
+                  type="button"
+                  onClick={() => onConnect(START_ID, onlyState)}
+                >
+                  {say(text('Connect from start', '開始からつなぐ'))}
+                </button>
+                <button
+                  data-tip={say(
+                    text(
+                      'Draw an arrow from this state to the end',
+                      'この状態から、終了の丸へ矢印を引く',
+                    ),
+                  )}
+                  type="button"
+                  onClick={() => onConnect(onlyState, END_ID)}
+                >
+                  {say(text('Connect to end', '終了へつなぐ'))}
+                </button>
+              </>
+            )}
+            {only && onlyPerson >= 0 && (
+              <>
+                <button
+                  data-tip={say(
+                    text('Move the participant to the left', '参加者を 1 つ左に動かす'),
+                  )}
+                  type="button"
+                  onClick={() => onMoveParticipant(only.id, onlyPerson - 1)}
+                >
+                  {say(text('Move left', '左へ'))}
+                </button>
+                <button
+                  data-tip={say(
+                    text('Move the participant to the right', '参加者を 1 つ右に動かす'),
+                  )}
+                  type="button"
+                  onClick={() => onMoveParticipant(only.id, onlyPerson + 1)}
+                >
+                  {say(text('Move right', '右へ'))}
+                </button>
+                <button
+                  data-tip={say(
+                    text(
+                      'Add a message to the same participant',
+                      'この参加者から、自分へのメッセージを足す',
+                    ),
+                  )}
+                  type="button"
+                  onClick={() => onConnect(only.id, only.id)}
+                >
+                  {say(text('Message to self', '自分に送る'))}
+                </button>
+              </>
+            )}
+            {attributeOwner && (
+              <button
+                type="button"
+                aria-label={say(text('Add an attribute', '属性を足す'))}
+                onClick={() => addMember(attributeOwner, 'attribute')}
+              >
+                {say(text('+ Attribute', '+ 属性'))}
+              </button>
+            )}
+            {onlyClass && (
+              <>
+                <button
+                  type="button"
+                  aria-label={say(text('Add a method', '操作を足す'))}
+                  onClick={() => addMember(onlyClass, 'method')}
+                >
+                  {say(text('+ Method', '+ 操作'))}
+                </button>
+                <button
+                  type="button"
+                  aria-label={say(text('Change the annotation', '種類を変える'))}
+                  onClick={() => startEditing({ kind: 'annotation', id: onlyClass })}
+                >
+                  {say(text('Annotation', '種類'))}
+                </button>
+                <button
+                  type="button"
+                  aria-label={say(text('Change the type parameter', '型引数を変える'))}
+                  onClick={() => startEditing({ kind: 'typeParameter', id: onlyClass })}
+                >
+                  {say(text('Type parameter', '型引数'))}
+                </button>
+              </>
+            )}
+            {onlyMember && marks && (
+              <>
+                {VISIBILITIES.map(([sign, name]) => (
+                  <button
+                    key={sign}
+                    type="button"
+                    aria-pressed={marks.visibility === sign}
+                    aria-label={say(name)}
+                    onClick={() =>
+                      onSetMember(
+                        onlyMember.id,
+                        withVisibility(onlyMember.written, marks.visibility === sign ? '' : sign),
+                      )
+                    }
+                  >
+                    {say(name)} {sign}
+                  </button>
+                ))}
+                {CLASSIFIERS.map(([sign, name]) => (
+                  <button
+                    key={sign}
+                    type="button"
+                    aria-pressed={marks.classifier === sign}
+                    aria-label={say(name)}
+                    onClick={() =>
+                      onSetMember(
+                        onlyMember.id,
+                        withClassifier(onlyMember.written, marks.classifier === sign ? '' : sign),
+                      )
+                    }
+                  >
+                    {say(name)} {sign}
+                  </button>
+                ))}
+              </>
+            )}
+            {onlyMember && (
+              <>
+                <button
+                  data-tip={say(text('Move the row up', 'この行を 1 つ上に動かす'))}
+                  type="button"
+                  onClick={() => moveMember(-1)}
+                >
+                  {say(text('Move up', '上へ'))}
+                </button>
+                <button
+                  data-tip={say(text('Move the row down', 'この行を 1 つ下に動かす'))}
+                  type="button"
+                  onClick={() => moveMember(1)}
+                >
+                  {say(text('Move down', '下へ'))}
+                </button>
+              </>
+            )}
+            {onlyRelation?.relation && (
+              <>
+                {RELATIONS.map(([type, name]) => (
+                  <button
+                    data-tip={say(text('Change the line to this kind', '線をこの種類に変える'))}
+                    key={type}
+                    type="button"
+                    onClick={() =>
+                      onSetRelation(onlyRelation.id, relationOf(type, onlyRelation.relation))
+                    }
+                  >
+                    {say(name)}
+                  </button>
+                ))}
+                <button
+                  data-tip={say(
+                    text('Swap the start and the end of the line', '線の始点と終点を逆にする'),
+                  )}
+                  type="button"
+                  onClick={() =>
+                    onlyRelation.relation &&
+                    onSetRelation(onlyRelation.id, reversed(onlyRelation.relation))
+                  }
+                >
+                  {say(text('Reverse', '向きを逆に'))}
+                </button>
+                <button
+                  data-tip={say(
+                    text('Edit the number at the start of the line', '線の始まりに書く数を変える'),
+                  )}
+                  type="button"
+                  onClick={() => startEditing({ kind: 'startText', id: onlyRelation.id })}
+                >
+                  {say(text('Start multiplicity', '始点の多重度'))}
+                </button>
+                <button
+                  data-tip={say(
+                    text('Edit the number at the end of the line', '線の終わりに書く数を変える'),
+                  )}
+                  type="button"
+                  onClick={() => startEditing({ kind: 'endText', id: onlyRelation.id })}
+                >
+                  {say(text('End multiplicity', '終点の多重度'))}
+                </button>
+              </>
+            )}
+            {onlyErLine?.relation && (
+              <>
+                {(['start', 'end'] as const).map((end) => (
+                  <span key={end} className="button-group">
+                    {say(end === 'start' ? text('Start', '始点') : text('End', '終点'))}
+                    {CARDINALITIES.map(([cardinality, name]) => (
+                      <button
+                        key={cardinality}
+                        type="button"
+                        aria-label={`${say(end === 'start' ? text('Start', '始点') : text('End', '終点'))} ${say(name)}`}
+                        aria-pressed={onlyErLine.relation?.[end] === cardinality}
+                        onClick={() =>
+                          onlyErLine.relation &&
+                          onSetRelation(onlyErLine.id, {
+                            ...onlyErLine.relation,
+                            [end]: cardinality,
+                          })
+                        }
+                      >
+                        {say(name)}
+                      </button>
+                    ))}
+                  </span>
+                ))}
+                <button
+                  data-tip={say(
+                    text('Switch between a solid and a dotted line', '実線と点線を切り替える'),
+                  )}
+                  type="button"
+                  aria-pressed={onlyErLine.relation.dotted}
+                  onClick={() =>
+                    onlyErLine.relation &&
+                    onSetRelation(onlyErLine.id, {
+                      ...onlyErLine.relation,
+                      dotted: !onlyErLine.relation.dotted,
+                    })
+                  }
+                >
+                  {say(text('Dotted', '点線'))}
+                </button>
+              </>
+            )}
+            {onlyMessage && (
+              <>
+                <MessageTools
+                  message={onlyMessage}
+                  onChange={(arrow) => onSetMessageArrow(onlyMessage.id, arrow)}
+                />
+                <button
+                  data-tip={say(text('Move the message up', 'メッセージを 1 つ上に動かす'))}
+                  type="button"
+                  onClick={() => moveMessage(-1)}
+                >
+                  {say(text('Move up', '上へ'))}
+                </button>
+                <button
+                  data-tip={say(text('Move the message down', 'メッセージを 1 つ下に動かす'))}
+                  type="button"
+                  onClick={() => moveMessage(1)}
+                >
+                  {say(text('Move down', '下へ'))}
+                </button>
+                {ACTIVATIONS.filter(([a]) => (onlyMessage.activation ?? a) === a).map(
+                  ([activation, set, unset]) => (
+                    <button
+                      data-tip={say(
+                        text(
+                          'Change the bar that shows when a participant is active',
+                          '動いている間を示す棒を変える',
+                        ),
+                      )}
+                      key={activation}
+                      type="button"
+                      onClick={() =>
+                        onSetActivation(onlyMessage.id, onlyMessage.activation ? null : activation)
+                      }
+                    >
+                      {say(onlyMessage.activation ? unset : set)}
+                    </button>
+                  ),
+                )}
+              </>
+            )}
+            {groupable.length > 0 && (
+              <button
+                data-tip={say(
+                  text(
+                    'Put the selected nodes in a frame with a title',
+                    '選んだノードを、題の付いた枠で囲む',
+                  ),
+                )}
+                type="button"
+                onClick={() => nameFrame(onGroup(groupable))}
+              >
+                {say(text('Wrap in a frame', '枠で囲む'))}
+              </button>
+            )}
+            {people.length > 0 && (
+              <button
+                data-tip={say(
+                  text(
+                    'Put the selected participants in a box',
+                    '選んだ参加者を、見出しの付いた囲みに入れる',
+                  ),
+                )}
+                type="button"
+                onClick={() => nameFrame(onBox(people))}
+              >
+                {say(text('Wrap in box', 'box で囲む'))}
+              </button>
+            )}
+            {messages.length > 0 &&
+              WRAPS.map((word) => (
+                <button
+                  data-tip={say(
+                    text(
+                      'Put the selected messages in this frame',
+                      '選んだメッセージを、この枠で囲む',
+                    ),
+                  )}
+                  key={word}
+                  type="button"
+                  onClick={() => onWrap(messages, word)}
+                >
+                  {say(text(`Wrap in ${word}`, `${word} で囲む`))}
+                </button>
+              ))}
+            {onlyMessage && divider && (
+              <button
+                data-tip={say(
+                  text('Divide the frame above this message', 'このメッセージの前で、枠を区切る'),
+                )}
+                type="button"
+                onClick={() => onSplit(onlyMessage.id)}
+              >
+                {say(text(`Add ${divider} above`, `上に ${divider} を入れる`))}
+              </button>
+            )}
+            {selection.length > 0 && !(onlyGroup && graph.block) && (
+              <button
+                type="button"
+                onClick={removeSelection}
+                data-tip={say(
+                  text(
+                    'Remove the selection from the diagram (Delete)',
+                    '選んだものを図から消す（Delete）',
+                  ),
+                )}
+              >
+                {say(
+                  (!onlyFrame && !onlyGroup) || (onlyFrame && isTitle(onlyFrame))
+                    ? text('Delete', '削除')
+                    : onlyFrame?.kind === 'section'
+                      ? text('Remove divider only', '区切りだけ外す')
+                      : text('Remove frame only', '枠だけ外す'),
+                )}
+              </button>
+            )}
+            {onlyGroup && (addable.length > 0 || graph.c4) && (
+              <span className="selection-hint">
+                {say(
+                  text('New elements go inside this frame', '足したものは、この枠の中に入ります'),
+                )}
+              </span>
+            )}
+          </SelectionBar>
+        )}
+        <div aria-live="polite" className="selection-status">
+          {selection.length > 0 &&
+            say(
+              text(
+                `${chosenName}. Actions are shown next to it`,
+                `${chosenName}。近くに操作の欄が出ました`,
+              ),
+            )}
+        </div>
+        <Tips root={pane} />
         <ArrowHeads />
         <Background />
         <Controls showInteractive={false}>

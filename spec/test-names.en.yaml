@@ -1105,7 +1105,7 @@ TB と TD は、書き方だけを変える: Changes only the wording between TB
 位置を決めたノードは残して知らせ、自動配置に戻すと並べ直す: Keeps and reports nodes with set positions, and rearranges them after resetting the layout
 変えた向きが、SVG に出る: Shows the new direction in SVG
 変えた向きが、PNG に出る: Shows the new direction in PNG
-スイムレーン図でも変えられ、ほかの図種・選択中・誤りのある間は変えない: Works in swimlane diagrams but not in other diagrams, during a selection or while the code has errors
+スイムレーン図でも変えられ、選んでいても出し、ほかの図種と誤りのある間は変えない: Works in swimlane diagrams and with something selected, but not in other diagrams or while the code has an error
 向きを変えると知らせが残り、元に戻せて、ほかの所を保って保存する: Keeps the message after changing the direction, can be undone, and saves everything else as it was
 枝から引いて何もない所で離すと、子が最後に足され、すぐ名前を付けられる: Adds a last child and lets it be named at once when a line is released on an empty place
 枝の上では足さずに移し、足すときと見分けられる: Moves the branch instead of adding one on another branch, and shows the difference
@@ -1120,3 +1120,23 @@ Escape・わずかな動き・もとの枝・ボタンの上では、何も足�
 選んだ 2 つの枝を入れ替え、選んだままにし、元に戻してやり直す: Swaps two selected branches, keeps them selected, then undoes and redoes
 同じ名前の枝も選んだままにし、3 つ選んだときとほかの図種では出さない: Keeps branches with the same name selected, and hides the button for three branches and other diagrams
 親子の枝を入れ替え、下の枝とコメントと改行を保って保存し、元に戻す: Swaps a parent and its child, saves with the branches below, comments and line endings kept, and undoes
+選んだものへの操作の欄を置く場所を決める: Deciding where the panel for the selection goes
+まわりが空いていれば、すぐ上の中央に置く: Goes right above, centered, if there is room
+上にほかの要素があれば、空いている横に置く: Goes to the free side if another element is above
+まわりがふさがっていれば、少し離れた空いている所に置く: Goes to a free place a little away if all sides are taken
+上に入らなければ、選んだものを覆わない側に置く: Goes to a side that does not cover the selection if it does not fit above
+どこにあっても、図の欄からはみ出さない: Never leaves the diagram area, wherever the selection is
+図の欄が狭ければ、下の端の中央に置く: Goes to the bottom center in a narrow area
+選んだものの呼び名: Names of the selection
+… のノードを、図種に合った名前で呼ぶ: Names a node of … in the words of the diagram
+矢印は、文字があれば文字で、なければ両端の名前で呼ぶ: Names an arrow by its text, or else by its two ends
+枠・開始と終了・いくつもの選択を、見分けられるように呼ぶ: Names frames, start and end, and several selected elements so that they can be told apart
+上の欄は 2 つに分かれ、何を選んでもボタンが増減せず、動かない: The top has two groups, and its buttons stay the same and do not move whatever is selected
+選ぶと、名前と操作の欄がすぐ近くに出て、外すと消える: Selecting shows a panel with the name and actions next to it, and deselecting closes it
+Shift を押している間は、欄の下の要素も選べ、数が出る: While Shift is held, elements under the panel can be selected and the number is shown
+動かす間と文字を入れる間は隠れ、終わるとまた出る: Hidden while dragging and editing text, and shown again afterwards
+図の欄が狭ければ下の端に出し、はみ出さない: Goes to the bottom in a narrow area and never leaves it
+図の欄が狭くて上の欄が何段になっても、図に重ならない: The top never covers the diagram, however many rows it has in a narrow area
+形と線を絵で選べ、今のものに印が付く: Shapes and lines are chosen from pictures, with the current one marked
+マウスを重ねるかキーボードで移ると、短い説明が出る: Pointing at a button or moving to it with the keyboard shows a short description
+ほかの図種でも、足す操作は上に、選んだものへの操作は近くに出す: Other diagrams also have adding at the top and actions for the selection next to it

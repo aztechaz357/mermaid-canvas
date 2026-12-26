@@ -18,18 +18,18 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
-| [EXPORT Images, and checking with Mermaid](#export) | 2 | 8 | Implemented |
+| [EXPORT Images, and checking with Mermaid](#export) | 2 | 10 | Implemented |
 | [VSC VS Code extension](#vsc) | 5 | 19 | Implemented |
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
-| [SEQ Sequence diagrams](#seq) | 2 | 21 | Implemented |
+| [SEQ Sequence diagrams](#seq) | 2 | 23 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 14 | Implemented |
 | [ER ER diagrams](#er) | 2 | 10 | Implemented |
-| [MIND Mind maps](#mind) | 2 | 11 | Implemented |
+| [MIND Mind maps](#mind) | 3 | 15 | Implemented |
 | [BLOCK Block diagrams](#block) | 2 | 8 | Implemented |
 | [GANTT Gantt charts](#gantt) | 2 | 10 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
 | [C4 C4 container diagrams](#c4) | 1 | 10 | Implemented |
-| [GROUP Frames of flowcharts and state diagrams](#group) | 3 | 10 | Implemented |
+| [GROUP Frames of flowcharts and state diagrams](#group) | 3 | 11 | Implemented |
 | [JOURNEY User journeys](#journey) | 1 | 8 | Implemented |
 | [NOTE Notes](#note) | 2 | 6 | Implemented |
 | [REQUIREMENT Requirement diagrams](#requirement) | 1 | 8 | Implemented |
@@ -285,6 +285,8 @@ Turns the diagram into an image. How VS Code saves it is covered by REQ-VSC-02.
 | Specification | SPEC-EXPORT-001 | The diagram of the current code is exported as SVG with the layout on the screen. Zoom and selection are not included |  |
 | Specification | SPEC-EXPORT-002 | PNG is exported at a resolution of `png_scale` (2 ×) relative to the SVG |  |
 | Specification | SPEC-EXPORT-003 | When the export is not possible, the reason is shown |  |
+| Specification | SPEC-EXPORT-009 | The whole diagram can be copied to the clipboard as the same image as the PNG export, without saving a file. A message tells that it was copied |  |
+| Specification | SPEC-EXPORT-010 | When the image cannot be copied because it is not allowed or not supported, the reason and saving as PNG instead are shown |  |
 
 ### REQ-EXPORT-02 The result in the real Mermaid can be checked
 
@@ -420,6 +422,8 @@ Edits sequence diagrams (sequenceDiagram) as a series of participants and messag
 | Specification | SPEC-SEQ-018 | The title can be added, changed by double-clicking it, and deleted |  |
 | Specification | SPEC-SEQ-019 | Selected participants next to each other can be put in a box. Its label can be changed, and the box can be removed while keeping the participants, messages, activations and notes |  |
 | Specification | SPEC-SEQ-020 | An edit that would break the edge of a box is refused with a reason, such as moving a participant that appears partway into a box, or putting separated or already boxed participants in a box |  |
+| Specification | SPEC-SEQ-021 | A message can be drawn from any height of a lifeline to the lifeline or head of another participant. While drawing, a horizontal line shows the height and the receiving participant is marked. Escape or releasing on an empty place changes nothing. Messages, text and notes over a lifeline can still be selected |  |
+| Specification | SPEC-SEQ-022 | A message drawn from a lifeline is added in the order that matches the height, also inside frames. The order of participants, other messages, frames, notes and activations are kept. If that is not possible, the reason is shown |  |
 | Specification | SPEC-SEQ-023 | Dragging a participant moves it within a box, into or out of a box, to another box, or past a box. The box it will go into is marked, and Escape cancels. The buttons cross the edge of a box one step at a time. Other participants, boxes and messages stay the same |  |
 
 ### REQ-SEQ-02 Operating a sequence diagram never breaks the code either
@@ -528,6 +532,17 @@ Edits mind maps (mindmap) on the same screen as flowcharts. Common to the browse
 | Reason |  | Parents are decided by indentation, so a wrong indent moves other branches too |  |
 | Specification | SPEC-MIND-006 | The width and characters of the indentation already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown |  |
 | Specification | SPEC-MIND-007 | A notice appears if there is something that cannot be shown yet, such as icons and the cloud, bang and hexagon shapes |  |
+
+### REQ-MIND-03 Branches of a mind map can be collapsed on the screen only
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-MIND-03** | **Branches of a mind map can be collapsed on the screen only** | ✅ Implemented |
+| Reason |  | In a large mind map, it is easier to read only the branches of interest. Mermaid has no syntax for this, so the code must stay as it is |  |
+| Specification | SPEC-MIND-012 | A button on each branch that has branches below hides them all, and shows them again. A collapsed branch shows how many are hidden, and the rest is laid out again. The code and the undo history do not change |  |
+| Specification | SPEC-MIND-013 | Moving or deleting a collapsed branch also moves or deletes the hidden branches. It stays collapsed when its text is changed from the diagram, and opens when a branch is added or moved under it |  |
+| Specification | SPEC-MIND-014 | Finding text also finds hidden branches, and opens the branches above the one being shown |  |
+| Specification | SPEC-MIND-015 | Images of the diagram as shown are exported with branches collapsed. Images drawn by Mermaid itself have all branches |  |
 
 <a id="block"></a>
 
@@ -656,6 +671,7 @@ Makes, changes and removes subgraphs and nested states from the diagram. Common 
 | Specification | SPEC-GROUP-004 | The title of a frame can be changed in the diagram |  |
 | Specification | SPEC-GROUP-009 | In a state diagram, dropping a state on an existing frame puts it inside. The innermost frame under the state is marked while dragging, and Escape cancels |  |
 | Specification | SPEC-GROUP-010 | In a state diagram, a state inside a frame can be dragged to another frame or out of all frames. Its text, arrows, notes and colors stay |  |
+| Specification | SPEC-GROUP-011 | In a state diagram, dragging a frame by its title moves it with everything inside, into another frame or out of its frame. It never goes into itself or a frame inside it |  |
 
 ### REQ-GROUP-02 Operating frames never breaks the code
 

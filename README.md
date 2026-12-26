@@ -8,7 +8,7 @@ An editor for Mermaid diagrams that lets you work in the code and in the diagram
 
 - Change the code and the diagram follows. Change the diagram and only the matching part of the code is rewritten, so comments and `style` lines stay
 - Add, connect, move, rename and delete nodes, and move either end of an arrow to another node, in the diagram
-- Export what you see to SVG or PNG, or check how Mermaid itself draws it
+- Export what you see to SVG or PNG, copy it as an image to paste elsewhere, or check how Mermaid itself draws it
 - Your diagrams are never sent anywhere
 
 ![Typing a line of code adds a box to the diagram. Renaming a box and drawing a line in the diagram update the code](docs/images/guide.gif)
@@ -60,7 +60,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Start and end `[*]` | ✅ | ✅ Select a state and use the buttons |
 | Transition `-->` and its text | ✅ | ✅ |
 | `<<choice>>`, `<<fork>>`, `<<join>>` | ✅ | ✅ Except adding one |
-| Nested states | ✅ | ✅ Wrapping states, adding states inside, changing the title and removing only the frame. Drag a state to put it in an existing frame or take it out. Frames split with `--` only in the code |
+| Nested states | ✅ | ✅ Wrapping states, adding states inside, changing the title and removing only the frame. Drag a state or a frame to put it in an existing frame or take it out. Frames split with `--` only in the code |
 | Notes `note left of`, `note right of` | ✅ | ✅ Adding to the selected state, changing the text and deleting. Moving to the other side only in the code |
 | Node positions | — | ❌ Mermaid has no syntax for them in state diagrams |
 | Colors (`style`, `classDef`, `class`) | ❌ | ❌ Kept in the code |
@@ -70,7 +70,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Syntax | Shown in the diagram | Edited from the diagram |
 |---|---|---|
 | `participant`, `actor`, and `as` names | ✅ | ✅ Including the left-to-right order |
-| Messages `->>`, `-->>`, `->`, `-->`, `-x`, `--x`, `-)`, `--)` | ✅ | ✅ Select one and choose its kind under **Arrow**. The top-to-bottom order can be changed too. New messages are `->>` |
+| Messages `->>`, `-->>`, `->`, `-->`, `-x`, `--x`, `-)`, `--)` | ✅ | ✅ Select one and choose its kind under **Arrow**. The top-to-bottom order can be changed too. Drag from a participant or its lifeline to add one; from a lifeline, it goes in at that height. New messages are `->>` |
 | Other arrows, such as `<<->>` and `-\|\`, and circles `()` on lifelines | ⚠️ As a similar arrow | ✅ Can be changed to one of the eight above under **Arrow**. Circles stay |
 | `loop`, `alt`, `opt`, `par`, `critical`, `break` | ✅ With conditions and dividers (`else`, `and`, `option`) | ✅ Wrapping messages in `alt`, `opt` or `loop`, adding dividers, changing conditions and removing only the frame. Other kinds of frames are added in the code |
 | `rect` | ✅ | ⚠️ The messages inside. The color and the `rect` itself only in the code |
@@ -318,6 +318,7 @@ A task that another task or a `click` refers to cannot be removed until that is 
 | Text of a branch `A`, `id[text]`, `id(text)`, `id((text))` | ✅ As a rectangle, rounded box or circle. Long text wraps as in Mermaid | ✅ Double-click to change the text |
 | Moving a branch | — | ✅ Drop it on another branch. The branches below it move with it |
 | Swapping two branches | — | ✅ Select both with **Shift**+click and click **Swap**. They can be a parent and its child. The branches below stay where they were |
+| Collapsing branches | ✅ Click **−** at the top left of a branch to hide the branches below it, and **+** with their number to show them. Only the display changes, and all branches are open when the file is reopened | — Nothing is written in the code |
 | Removing a branch | — | ✅ The branches below it are removed with it. The root cannot be removed |
 | `))text((`, `)text(`, `{{text}}` | ⚠️ As a rounded box | ✅ The text can be changed |
 | `::icon()`, `:::class`, Markdown text | ❌ | ❌ Kept in the code |

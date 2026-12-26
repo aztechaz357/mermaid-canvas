@@ -6,7 +6,7 @@ import { ONLY_MEMBERS, ONLY_RELATIONS, planClassEdit } from './class-edit.ts';
 import { type DirectionChange, planDirection } from './direction.ts';
 import { planErEdit } from './er-edit.ts';
 import { nameEnds } from './frame-connect.ts';
-import { type FrameMove, ONLY_STATES } from './frame-place.ts';
+import { type FrameMove, type FrameNest, ONLY_STATES } from './frame-place.ts';
 import { planGanttEdit, type TaskState } from './gantt-edit.ts';
 import type {
   Activation,
@@ -30,7 +30,7 @@ import { planReconnect, type Reconnection } from './reconnect.ts';
 import { planRemoval } from './remove.ts';
 import { planRequirementEdit, type RequirementOperation } from './requirement-edit.ts';
 import type { BoxOperation } from './sequence-box.ts';
-import { planSequenceEdit } from './sequence-edit.ts';
+import { type MessagePlace, planSequenceEdit } from './sequence-edit.ts';
 import type { FrameOperation } from './sequence-frame.ts';
 import { planStateEdit } from './state-edit.ts';
 import { ONLY_LANES, planSwimlaneEdit, type SwimlaneOperation } from './swimlane-edit.ts';
@@ -55,6 +55,7 @@ export type GraphOperation =
   | BoxOperation
   | NamespaceMove
   | FrameMove
+  | FrameNest
   | { readonly kind: 'setJourneyScore'; readonly nodeId: string; readonly score: number }
   | { readonly kind: 'setJourneyActors'; readonly nodeId: string; readonly actors: string }
   | FrameOperation
@@ -129,6 +130,8 @@ export type GraphOperation =
       readonly from: string;
       readonly to: string;
       readonly label?: string;
+      /** シーケンス図で、足す場所。なければ最後に足す */
+      readonly place?: MessagePlace;
     }
   /** クラス図で、線の種類と向きを変える */
   | { readonly kind: 'setRelation'; readonly edgeId: string; readonly relation: Relation }
@@ -476,6 +479,7 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
         text('This operation is for use case diagrams', 'ユースケース図で使う操作です'),
       );
     case 'placeInFrame':
+    case 'nestFrame':
       return refuse(ONLY_STATES);
     case 'placeInNamespace':
       return refuse(text('This operation is for class diagrams', 'クラス図で使う操作です'));

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mermaidParser, supportsDiagram } from '../adapters/mermaid-parser.ts';
+import type { Text } from '../domain/text.ts';
 import { codeProblems } from './code-problems.ts';
 
 const problemsOf = (source: string) => codeProblems(source, mermaidParser, supportsDiagram);
@@ -49,5 +50,29 @@ describe('UT-PROBLEMS コードに出す誤り', () => {
     expect(problems).toHaveLength(1);
     expect(problems[0]?.severity).toBe('info');
     expect(['pie', 'gitGraph', 'flowchrt']).toContain(marked(source)[0]);
+  });
+
+  it('扱えない種類の図の知らせに、扱える図をすべて挙げる', () => {
+    const message = problemsOf('pie\n  "a" : 1\n')[0]?.message as Text;
+    const kinds = [
+      ['flowcharts', 'フローチャート'],
+      ['state diagrams', '状態遷移図'],
+      ['sequence diagrams', 'シーケンス図'],
+      ['class diagrams', 'クラス図'],
+      ['ER diagrams', 'ER 図'],
+      ['mind maps', 'マインドマップ'],
+      ['Gantt charts', 'ガントチャート'],
+      ['block diagrams', 'ブロック図'],
+      ['user journeys', 'ユーザージャーニー'],
+      ['timelines', 'タイムライン'],
+      ['C4 container diagrams', 'C4 コンテナ図'],
+      ['use case diagrams', 'ユースケース図'],
+      ['requirement diagrams', '要求図'],
+      ['swimlane diagrams', 'スイムレーン図'],
+    ] as const;
+    for (const [en, ja] of kinds) {
+      expect(message.en).toContain(en);
+      expect(message.ja).toContain(ja);
+    }
   });
 });

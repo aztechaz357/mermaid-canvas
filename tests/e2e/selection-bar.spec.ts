@@ -25,7 +25,8 @@ const layout = (page: Page) =>
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await write(page, code);
-  await expect(node(page, 'D')).toBeVisible();
+  // はじめに出る例にも D があるので、文字が変わるまで待つ
+  await expect(node(page, 'D')).toHaveText('丁');
 });
 
 // @verifies SPEC-VIEW-031

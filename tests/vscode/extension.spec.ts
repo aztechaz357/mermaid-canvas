@@ -372,6 +372,32 @@ test('ST-VSCODE-11 入力した直後の図を、見えている配置のまま�
   expect(vscode.saved()).toBe(original);
 });
 
+// @verifies SPEC-EXPORT-009
+test('ST-VSCODE-62 図の画像をコピーし、ファイルも本文も変えない', async ({ vscode }) => {
+  await vscode.waitForDiagram();
+  const original = vscode.saved();
+  // 手元では、動かす人がコピーした物を消さないように、渡す直前で受け取る。CI では本物に入れる
+  const isReal = Boolean(process.env.CI);
+  const body = vscode.diagram.locator('body');
+  if (!isReal)
+    await body.evaluate(() => {
+      Clipboard.prototype.write = async ([item]) => {
+        const blob = await item?.getType('image/png');
+        const image = blob && (await createImageBitmap(blob));
+        document.body.dataset.copied = `${image?.width}x${image?.height}`;
+      };
+    });
+  await vscode.diagram.getByRole('button', { name: 'Copy image' }).click();
+  await expect(vscode.diagram.getByRole('status')).toContainText('Copied the image');
+  const size = isReal
+    ? await vscode.clipboardImageSize()
+    : await body.evaluate(() => document.body.dataset.copied);
+
+  const png = await saveImage(vscode, 'Export PNG', 'sample.png');
+  expect(size).toBe(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`);
+  expect(vscode.saved()).toBe(original);
+});
+
 // @verifies SPEC-VSC-009
 test('ST-VSCODE-12 保存先を選ばずにやめると何も保存せず、その後も編集できる', async ({
   vscode,
@@ -1090,6 +1116,30 @@ test.describe('メッセージの矢印の種類', () => {
   });
 });
 
+test.describe('ライフラインから引くメッセージ', () => {
+  const content = 'sequenceDiagram\r\n  A->>B: 頼む\r\n  %% メモ\r\n  B-->>A: 返す\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-SEQ-021 SPEC-SEQ-022
+  test('ST-VSCODE-61 縦の線から引いて途中にメッセージを足し、コメントと改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Add a participant');
+    const { page, diagram } = vscode;
+    const [a, b] = [await centerOf(node(vscode, 'A')), await centerOf(node(vscode, 'B'))];
+    const first = await diagram.locator('.edge-label', { hasText: '頼む' }).boundingBox();
+    const second = await diagram.locator('.edge-label', { hasText: '返す' }).boundingBox();
+    if (!first || !second) throw new Error('見えない');
+    const y = (first.y + first.height + second.y + second.height) / 2;
+    await page.mouse.move(b.x, y);
+    await page.mouse.down();
+    await page.mouse.move(a.x, y, { steps: 10 });
+    await page.mouse.up();
+    await expect(diagram.locator('.react-flow__edge')).toHaveCount(3);
+    await expectSaved(vscode, content.replace('頼む\r\n', '頼む\r\n  B->>A: New message\r\n'));
+  });
+});
+
 test.describe('参加者の囲みと題', () => {
   const content =
     'sequenceDiagram\r\n  A->>+B: 頼む\r\n  %% メモ\r\n  B->>C: 調べる\r\n  B-->>-A: 返す\r\n';
@@ -1124,7 +1174,7 @@ test.describe('シーケンス図の囲みへの出し入れ', () => {
   test.use({ content });
 
   // @verifies SPEC-SEQ-023 SPEC-VSC-005
-  test('ST-VSCODE-61 参加者をドラッグして囲みから出し、コメントと改行を保って保存する', async ({
+  test('ST-VSCODE-63 参加者をドラッグして囲みから出し、コメントと改行を保って保存する', async ({
     vscode,
   }) => {
     await vscode.waitForDiagram('Add a participant');
@@ -1386,6 +1436,32 @@ test.describe('マインドマップの枝', () => {
     await vscode.page.keyboard.press('Control+Z');
     await expectSaved(vscode, content);
   });
+
+  // @verifies SPEC-MIND-012 SPEC-MIND-013 SPEC-VSC-005
+  test('ST-VSCODE-60 枝を閉じても本文は変わらず、閉じた枝を移すと、隠れた枝も一緒に保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Export SVG');
+    const { diagram } = vscode;
+    await diagram.getByRole('button', { name: 'Collapse', exact: true }).last().click();
+    await expect(node(vscode, 'n:B')).toHaveCount(0);
+    await expect(
+      diagram.getByRole('button', { name: 'Expand (hidden branches: 1)', exact: true }),
+    ).toBeVisible();
+    await expectSaved(vscode, content);
+
+    const from = await centerOf(node(vscode, 'n:A'));
+    const to = await centerOf(node(vscode, 'n:C'));
+    await vscode.page.mouse.move(from.x, from.y);
+    await vscode.page.mouse.down();
+    await vscode.page.mouse.move(to.x, to.y, { steps: 10 });
+    await vscode.page.mouse.up();
+    await expectSaved(
+      vscode,
+      'mindmap\r\n  root((中心))\r\n    %% メモ\r\n    C\r\n      A[四角]\r\n        B\r\n',
+    );
+    await expect(node(vscode, 'n:B')).toHaveCount(0);
+  });
 });
 
 test.describe('状態遷移図の枠', () => {
@@ -1412,6 +1488,34 @@ test.describe('状態遷移図の枠', () => {
       content
         .replace('  s1 : 新しい状態\r\n', '')
         .replace('    A\r\n', '    A\r\n    s1 : 新しい状態\r\n'),
+    );
+    await page.keyboard.press('Control+Z');
+    await expectSaved(vscode, content);
+  });
+});
+
+test.describe('状態遷移図の枠の移動', () => {
+  const content =
+    'stateDiagram-v2\r\n  state "先" as T {\r\n    C\r\n  }\r\n  %% メモ\r\n  state "動かす" as F {\r\n    %% 中\r\n    A --> B\r\n  }\r\n  F --> C\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-GROUP-011 SPEC-VSC-005
+  test('ST-VSCODE-59 枠を別の枠へ引いて入れ、コメントと改行を保って保存し、元に戻す', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Export SVG');
+    const { diagram, page } = vscode;
+    const from = await centerOf(diagram.locator('.react-flow__node-caption[data-id$="F"]'));
+    const to = await node(vscode, 'T').boundingBox();
+    if (!to) throw new Error('見えない');
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(to.x + 5, to.y + to.height - 5, { steps: 8 });
+    await expect(diagram.locator('.react-flow__node-frame.landing')).toHaveCount(1);
+    await page.mouse.up();
+    await expectSaved(
+      vscode,
+      'stateDiagram-v2\r\n  state "先" as T {\r\n    C\r\n    state "動かす" as F {\r\n      %% 中\r\n      A --> B\r\n    }\r\n  }\r\n  %% メモ\r\n  F --> C\r\n',
     );
     await page.keyboard.press('Control+Z');
     await expectSaved(vscode, content);

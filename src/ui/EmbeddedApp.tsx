@@ -39,17 +39,19 @@ export function EmbeddedApp(props: Props) {
     props;
   const say = useSay();
   const initialSource = useRef(document.getSource()).current;
-  const { stale, notice, setNotice, updateSoon, onCursor, refuse, remarks, diagram } = useDiagram({
-    parser,
-    layoutEngine,
-    document,
-    initialSource,
-  });
+  const { stale, notice, setNotice, updateSoon, onCursor, refuse, visiblePart, remarks, diagram } =
+    useDiagram({
+      parser,
+      layoutEngine,
+      document,
+      initialSource,
+    });
   const images = useImages({
     parser,
     layoutEngine,
     renderer,
     document,
+    visiblePart,
     setNotice,
     refuse,
     onSave: onSaveImage,

@@ -35,7 +35,7 @@ export function insertInside(
   const isLastOwnLine = last !== null && wholeLine(source, last) !== null;
   const inner = isLastOwnLine ? indentAt(source, last.start) : `${outer}  `;
   const at = isOwnLine ? close.start - outer.length : close.start;
-  const written = lines.map((l) => inner + l).join(eol) + eol;
+  const written = lines.map((l) => (l === '' ? '' : inner + l)).join(eol) + eol;
   return {
     range: { start: at, end: at },
     insert: isOwnLine ? written : eol + written + outer,

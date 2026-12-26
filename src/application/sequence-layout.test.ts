@@ -3,7 +3,7 @@ import { mermaidParser } from '../adapters/mermaid-parser.ts';
 import { mermaidRenderer } from '../adapters/mermaid-renderer.ts';
 import { toSvg } from './diagram-svg.ts';
 import { rectColor } from './sequence-frame-shape.ts';
-import { layoutSequence } from './sequence-layout.ts';
+import { layoutSequence, messagePlaceAt } from './sequence-layout.ts';
 import { NUMBER_RADIUS, numberFont } from './sequence-number.ts';
 
 const layoutOf = (...lines: string[]) => {
@@ -122,6 +122,43 @@ describe('UT-SQLAYOUT シーケンス図の配置', () => {
     expect(svg.match(/<line /g)).toHaveLength(3);
     expect(svg.match(/marker-end/g)).toHaveLength(4);
     expect(svg.match(/fill="none"[^>]*stroke-dasharray/g)).toHaveLength(1);
+  });
+});
+
+// @verifies SPEC-SEQ-022
+describe('UT-SQPLACE 高さから、メッセージを足す場所を決める', () => {
+  it('上にあるメッセージ・メモ・枠の、すぐ下か中になる。最後なら本文の最後に足す', () => {
+    const { graph, layout } = layoutOf(
+      'A->>B: 1',
+      'Note over A: m',
+      'alt x',
+      'A->>B: 2',
+      'else y',
+      'A->>B: 3',
+      'end',
+      'rect red',
+      'A->>B: 4',
+      'end',
+      'A->>B: 5',
+    );
+    const slots = layout.sequence?.slots ?? [];
+    const statements = graph.sequence?.statements ?? [];
+    const names = new Map([
+      ...graph.edges.map((e) => [e.id, e.label] as const),
+      ...(graph.notes ?? []).map((n) => [n.id, n.label] as const),
+      ...statements.flatMap((s) => (s.key ? [[s.key, s.frame?.word ?? ''] as const] : [])),
+    ]);
+    const shown = (y: number) => {
+      const place = messagePlaceAt(slots, y);
+      return typeof place === 'object' ? `${place.side} ${names.get(place.id)}` : place;
+    };
+    expect(slots.map((s) => s.y)).toEqual(slots.map((s) => s.y).toSorted((a, b) => a - b));
+    expect(shown(0)).toBe('top');
+    expect(slots.map((s) => shown(s.y + 1))).toEqual([
+      ...['after 1', 'after m', 'into alt', 'after 2', 'into else', 'after 3', 'after alt'],
+      ...['into rect', 'after 4', 'after rect', undefined],
+    ]);
+    expect(messagePlaceAt([], 10)).toBeUndefined();
   });
 });
 

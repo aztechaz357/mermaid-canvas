@@ -68,6 +68,7 @@ Examples alone cannot cover every way of writing the code. fast-check generates 
 | Boxes in sequence diagrams | Wrapping, removing, moving and relabeling change nothing else. At most 5% are refused only after reading back, such as participants declared after they are used | 2000 | IT-SQBOXEDGE |
 | Operating frames | The diagram read back matches the one the operation should produce. Mismatches happen only when a frame is removed whose states are also written elsewhere | 2000 | IT-GROUPNO |
 | Moving states between frames | Only the frame of the moved state changes. At most 5% are refused after reading back | 2000 | IT-FRAMEPLACENO |
+| Moving frames between frames | Only where the moved frame belongs changes. At most 10% are refused after reading back | 2000 | IT-FRAMENESTNO |
 | Operating notes | The diagram read back matches the one the operation should produce. Mismatches happen only when a note is deleted that alone puts its state in a frame | 2000 | IT-NOTEPBT |
 | Operating class diagrams (including adding, rewriting, deleting and reordering attributes and methods, and changing annotations, type parameters and multiplicities) | The diagram read back matches the one the operation should produce. Mismatches are rare | 2000 | IT-CLANY |
 | Namespaces in class diagrams | Wrapping, moving, removing and relabeling change nothing else. At most 5% are refused only after reading back, such as when a `style` written before the class would work differently | 2000 | IT-CLNSNAME |
@@ -118,8 +119,13 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 
 - UT-SQCOLOR compares exported fills and strokes with Mermaid 13 for 13 participants, including an actor and a database. It also checks nested activations and explicit `activate` statements.
 - ST-SEQ-10 moves a participant and checks the new colors on the canvas. ST-VSCODE-31 checks an actor, a box and an activation bar in the extension.
-- IT-SQBOXMOVE compares the full code after moving participants into, out of, between and past boxes, and the reasons for refusals. ST-SEQ-22 to 24 cover the mark on the target box, undo, Escape and the buttons. ST-VSCODE-61 saves the file and compares its full contents.
+- IT-SQBOXMOVE compares the full code after moving participants into, out of, between and past boxes, and the reasons for refusals. ST-SEQ-22 to 24 cover the mark on the target box, undo, Escape and the buttons. ST-VSCODE-63 saves the file and compares its full contents.
 - ST-EXPORT-08 compares the SVG fills and the RGB values of PNG pixels inside both boxes and the activation bar.
+
+### 4.8.1 Messages drawn from lifelines
+
+- UT-SQPLACE checks the place worked out from a height, with messages, notes, frames, sections and `rect`. IT-SQINSERT checks the rewrite, and IT-SQANY also adds a message at every kind of place and reads the code back.
+- ST-SEQ-19 to 21 check adding, undoing and cancelling, and that text and notes over a lifeline can be selected. ST-VSCODE-61 checks that comments and CRLF are kept when saving.
 
 ### 4.9 Timelines
 
@@ -157,6 +163,7 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 - IT-FRAMEALL connects every pair of frames and nodes in four differently written files, with LF and CRLF, and checks that the original lines stay.
 - ST-GROUP-04 to 06 cover dragging on the canvas, lines reaching the borders, the SVG, undo and the reasons. ST-VSCODE-51 saves the file and compares its full contents.
 - IT-FRAMEPLACE compares the full code after moving states into, between and out of frames, and IT-FRAMEPLACENO the reasons for refusals. ST-GROUP-07 to 09 cover the mark on the target frame, undo and redo, frames left empty and Escape. ST-VSCODE-58 saves the file and compares its full contents.
+- IT-FRAMENEST compares the full code after moving frames with their contents into, between and out of frames, and IT-FRAMENESTNO the reasons for refusals. UT-LIFTFRAME covers what shifts while dragging. ST-GROUP-10 to 12 cover the mark on the target frame, undo and redo, selecting and editing the title, and Escape. ST-VSCODE-59 saves the file and compares its full contents.
 
 ### 4.15 Undo in VS Code
 
@@ -190,6 +197,15 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 
 - UT-BAR covers where the panel goes, and with random boxes that it never leaves the area. IT-SELNAME covers the names in each type of diagram.
 - ST-BAR-01 and 08 cover that the top keeps its contents and positions whatever is selected, in other types of diagram too. ST-BAR-02 to 05, 12 and 13 cover where the panel appears, when it closes, several selected elements and a narrow area. ST-BAR-06 and 07 cover the pictures and descriptions, and ST-BAR-09 to 11 that the top does not overlap the diagram or the panel. ST-VSCODE-43 and 44 cover using the panel in VS Code.
+
+### 4.22 Collapsing branches of a mind map
+
+- IT-MMFOLD, IT-MMFOLDNO and IT-MMFOLDOPEN cover which branches are hidden, their number, other types of diagram and opening the branches above. IT-MMFOLDANY checks with random mind maps that no line loses its end and that the numbers add up. ST-MIND-13 to 17 cover the code and undo history staying the same, moving, renaming, deleting, adding, swapping, finding and exporting. ST-VSCODE-60 covers that collapsing leaves the file unchanged in VS Code, and moving a collapsed branch.
+
+### 4.23 Copying the image
+
+- ST-COPY-01 to 04 cover that the image is identical to the exported PNG to the byte, the message, other types of diagram, and the cases where copying is not allowed or not supported or the image cannot be made. A computer has only one clipboard, shared with other tests and with the person running them, so the image is caught just before it is handed over.
+- ST-VSCODE-62 covers VS Code. On CI it checks the size of the image in the real clipboard.
 
 ## 5. Pass criteria
 

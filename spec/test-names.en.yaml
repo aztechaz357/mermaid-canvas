@@ -95,6 +95,8 @@
 "loop などは、まとめて飛び越える": "Jumps over a frame such as loop as a whole"
 "… へは動かさない": "Does not move to …"
 "宣言が並んでいれば、行を入れ替える": "Swaps lines when the participants are declared in a row"
+"同じ参加者の宣言が … と重なっても、宣言の順を保つ": "Keeps the order of repeated declarations of the same participant: …"
+"間のメッセージで使っている参加者は、先頭でまとめて宣言する": "Declares participants at the top when a message in between uses the moved one"
 "宣言がなければ、先頭に足す。後ろの宣言は先頭に移す": "Adds declarations at the top when there are none, and moves later ones there"
 "シーケンス図を読む": "Reading sequence diagrams"
 "参加者を現れた順に、メッセージを本文の順に読む": "Reads participants in order of appearance and messages in code order"
@@ -321,6 +323,7 @@
 "CRLF のファイルでも、場所がずれない": "Positions do not shift in CRLF files"
 "書き始める前の本文 … には、何も出さない": "Reports nothing before anything is written: …"
 "扱えない種類の図 … は、誤りとはせず、1 つだけ知らせる": "Reports a kind of diagram it cannot show (…) only once, and not as an error"
+"扱えない種類の図の知らせに、扱える図をすべて挙げる": "The message for a kind of diagram it cannot show lists every kind it can"
 "コードに波線が、「問題」に理由が出て、直すと消える": "The code is underlined and Problems shows the reason, and both disappear when fixed"
 "ファイルを閉じると、「問題」からも消える": "Closing the file also clears it from Problems"
 "公開する前の確認": "Checks before publishing"
@@ -1170,3 +1173,47 @@ Escape でやめ、同じ枠の中と、移せない枠では、本文を変え�
 状態を今ある枠へ引いて入れ、コメントと改行を保って保存し、元に戻す: Drags a state into an existing frame, saves with comments and line endings kept, and undoes it
 図の欄が広ければ、選んだものを覆わず、はみ出さない: In a wide area, never covers the selection or leaves the area
 図の欄が少し狭くても、選んだものを覆わず、はみ出さない: In a slightly narrow area, never covers the selection or leaves the area
+枠を中身ごと、別の枠へ入れ、外へ出す: Moves frames with their contents into other frames and out of them
+向きと色とメモは、枠に付いたまま残る: Keeps the direction, colors and notes attached to the frame
+移せない枠と、でたらめな本文: Frames that cannot be moved, and random code
+サブグラフでは、理由を返す: Gives a reason for subgraphs
+今と同じ所へ移すときは、何も書き換えない: Rewrites nothing when the frame is already there
+移した枠の入る所のほかは変わらず、読み直してから断るのは一部だけ: Changes only where the frame belongs and refuses few after reading back
+つかんだ枠のずらし方: Shifting the held frame
+枠と中身と中の矢印とメモだけをずらし、外とつながる矢印は残す: Shifts only the frame, its contents, inner arrows and notes, and leaves arrows to the outside
+枠の題を引くと、中身ごと動き、別の枠の中へ入る: Drags a frame by its title with everything inside into another frame
+枠を外へ引いて出し、題の選択と書き換えもこれまでどおりできる: Drags a frame out, and its title can still be selected and edited
+枠のドラッグを Escape でやめ、移せないときは理由を出す: Escape cancels dragging a frame, and a reason is shown when it cannot move
+枠を別の枠へ引いて入れ、コメントと改行を保って保存し、元に戻す: Drags a frame into another frame, saves with comments and line endings kept, and undoes it
+"閉じた枝の下を隠す": "Hiding what is below collapsed branches"
+"何も隠さない図": "Diagrams with nothing to hide"
+"隠れた枝を見せる": "Showing a hidden branch"
+"どの枝を閉じても図が壊れない": "Collapsing any branch keeps the diagram whole"
+"閉じた枝の下をすべて隠し、下に枝のある枝ごとの数を返す": "Hides everything below collapsed branches and counts the branches below each branch"
+"閉じた枝がない図と、ほかの図種は、そのまま返す": "Returns diagrams with nothing collapsed, and other types of diagram, unchanged"
+"枝が見えるように上の枝だけを開き、名前が変わった枝は同じ順番の枝とみなす": "Opens only the branches above a branch, and matches renamed branches by position"
+"どの枝を閉じても、残る枝の親は残り、見える枝と隠れた枝の数が合う": "Whichever branches are collapsed, the remaining ones keep their parents and the numbers of shown and hidden branches add up"
+"枝を閉じて下の枝を隠し、数を出して並べ直し、開くと元に戻る。本文は変わらない": "Collapses a branch, shows the number and lays out again, and opening restores it, with the code unchanged"
+"閉じた枝を、隠れた枝ごと移し、名前を変えても閉じたままで、消すと一緒に消える": "Moves a collapsed branch with the hidden ones, keeps it collapsed when renamed, and deletes them together"
+"閉じた枝に子を足すと開き、入れ替えても、その場所の枝は閉じたままになる": "Adding a child opens a collapsed branch, and after swapping the branch in that place stays collapsed"
+"検索は隠れた枝も数え、見に行く枝だけを開いて、中央に出す": "Finding counts hidden branches, opens only what is needed for the current one, and centers it"
+"見えている図は閉じたまま、Mermaid の図はすべて開いて書き出す": "Exports the diagram as shown with branches collapsed, and the Mermaid drawing with all branches"
+"枝を閉じても本文は変わらず、閉じた枝を移すと、隠れた枝も一緒に保存する": "Collapsing leaves the code unchanged, and moving a collapsed branch saves the hidden ones with it"
+メッセージを途中に足す: Adding a message partway
+はじめのメッセージの前に足す: Adds before the first message
+メッセージとメモのすぐ下に足す: Adds right below a message or a note
+直後に書いた活性の始まりと終わりは、もとのメッセージに付けたままにする: Keeps activate and deactivate right after a message attached to it
+枠と区切りの中のはじめと、枠の後に足す: Adds at the start of a frame or section, and after a frame
+後で現れる参加者へ送るときは、先に宣言して並びを保つ: Declares participants that appear later first, to keep their order
+本文にない場所と、囲みの中の宣言より前は断る: Refuses a place not in the code, and above declarations in a box
+高さから、メッセージを足す場所を決める: Working out where to add a message from its height
+上にあるメッセージ・メモ・枠の、すぐ下か中になる。最後なら本文の最後に足す: It is right below or inside the message, note or frame above. After the last one, it goes to the end of the code
+縦の線から引いて、その高さにメッセージを足し、元に戻す: Draws from a lifeline to add a message at that height, and undoes it
+縦の線を押すだけ、Escape、何もない所で離すときは、何も変えない: Nothing changes on a click on a lifeline, Escape, or releasing on an empty place
+縦の線に重なる文字とメモは、これまでどおり選べる: Text and notes over a lifeline can still be selected
+縦の線から引いて途中にメッセージを足し、コメントと改行を保って保存する: Draws from a lifeline to add a message partway, and saves with comments and line endings kept
+PNG の書き出しと同じ画像を、ファイルに保存せずにコピーし、知らせる: Copies the same image as the PNG export without saving a file, and tells so
+入力した直後でも今の図をコピーし、ほかの図種でも使える: Copies the current diagram right after typing, and works for other types of diagram
+許可がない・使えない・渡せないときは、理由と PNG の保存を案内する: Shows the reason and saving as PNG when copying is not allowed, not supported or fails
+誤りのある本文・空の図・作れない画像は、コピーせずに理由を出す: Shows the reason without copying for code with errors, an empty diagram or an image that cannot be made
+図の画像をコピーし、ファイルも本文も変えない: Copies the image of the diagram without changing files or the code

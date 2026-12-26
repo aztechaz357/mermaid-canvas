@@ -124,6 +124,8 @@
 | **SPEC-EXPORT-001** | 今の本文の図を、見えている配置のまま SVG に書き出す。拡大や選択の状態は入れない | [REQ-EXPORT-01](requirements-spec.ja.md#export) | 機能 | UT 2、ST 6 | ✅ 実装済 |
 | **SPEC-EXPORT-002** | PNG は、SVG の `png_scale`（2 倍）の細かさで書き出す | [REQ-EXPORT-01](requirements-spec.ja.md#export) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-EXPORT-003** | 書き出せないときは、理由を出す | [REQ-EXPORT-01](requirements-spec.ja.md#export) | 機能 | ST 2 | ✅ 実装済 |
+| **SPEC-EXPORT-009** | 図全体を、PNG の書き出しと同じ画像として、ファイルに保存せずにクリップボードへコピーできる。コピーしたことを知らせる | [REQ-EXPORT-01](requirements-spec.ja.md#export) | 機能 | ST 3 | ✅ 実装済 |
+| **SPEC-EXPORT-010** | 許可がない、対応していないなどでコピーできないときは、理由と、代わりに PNG で保存できることを出す | [REQ-EXPORT-01](requirements-spec.ja.md#export) | 機能 | ST 2 | ✅ 実装済 |
 | **SPEC-EXPORT-004** | 今の本文を、本物の Mermaid で描いて表示する | [REQ-EXPORT-02](requirements-spec.ja.md#export) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-EXPORT-005** | その図を、SVG と PNG に書き出す | [REQ-EXPORT-02](requirements-spec.ja.md#export) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-EXPORT-006** | 動かした位置が反映されないときは、そのことを知らせる | [REQ-EXPORT-02](requirements-spec.ja.md#export) | 機能 | IT 1、ST 1 | ✅ 実装済 |
@@ -139,7 +141,7 @@
 | **SPEC-VSC-002** | 別のファイルやタブを選んだときも、コードは左、図は右の列に出す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-003** | 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-004** | コードを変えると、図に反映する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 20 | ✅ 実装済 |
+| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 22 | ✅ 実装済 |
 | **SPEC-VSC-006** | 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 2 | ✅ 実装済 |
 | **SPEC-VSC-007** | 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-008** | 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | UT 1 | ✅ 実装済 |
@@ -189,8 +191,10 @@
 | **SPEC-SEQ-018** | 題を足し、ダブルクリックで変え、消せる | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | **SPEC-SEQ-019** | となり合った参加者を選んで box で囲める。見出しを変えられ、参加者・メッセージ・活性・メモを残して、囲みだけを外せる | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | **SPEC-SEQ-020** | 途中で現れる参加者を囲みに入れる、離れた参加者やすでに囲まれた参加者を囲むなど、囲みの境目を壊す編集は、理由を出して断る | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-021** | ライフラインのどの高さからでも、別の参加者のライフラインか箱まで引いて、メッセージを足せる。引いている間は、その高さに横の線が出て、受け取る参加者に印が付く。Escape を押すか何もない所で離すと、何も変えない。ライフラインに重なるメッセージ・文字・メモは、そのまま選べる | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | ST 4 | ✅ 実装済 |
+| **SPEC-SEQ-022** | ライフラインから引いたメッセージは、枠の中も含めて、引き始めた高さに合う順番に足す。参加者の並び、ほかのメッセージ、枠、メモ、活性を保つ。保てないときは理由を出す | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、IT 1、ST 2 | ✅ 実装済 |
 | **SPEC-SEQ-023** | 参加者をドラッグして、囲みの中で入れ替え、囲みに入れ、外へ出し、別の囲みへ移し、囲みを越えて動かせる。離すと入る囲みに印を出し、Escape でやめられる。ボタンでも、境目を 1 段ずつ越えられる。ほかの参加者・囲み・メッセージは変わらない | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 5 | ✅ 実装済 |
-| **SPEC-SEQ-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | IT 7、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | IT 8、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-007** | 途中で現れる参加者など、そのまま表示できないものがあれば知らせる | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | ST 1 | ✅ 実装済 |
 
 ## CLASS — クラス図
@@ -242,6 +246,10 @@
 | **SPEC-MIND-008** | 画像に書き出せ、本物の Mermaid で描いて確かめられる | [REQ-MIND-01](requirements-spec.ja.md#mind) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-MIND-006** | 書いてある字下げの幅と文字を保つ。書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-MIND-02](requirements-spec.ja.md#mind) | 機能 | IT 6、ST 2 | ✅ 実装済 |
 | **SPEC-MIND-007** | アイコンや、雲・爆発・六角形の形など、まだ表示できないものがあれば知らせる | [REQ-MIND-02](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-MIND-012** | 下に枝のある枝のボタンで、下の枝をすべて隠し、もう一度押すと元に戻せる。閉じた枝には隠れている数を出し、残りの枝を並べ直す。本文と、元に戻すの履歴は変わらない | [REQ-MIND-03](requirements-spec.ja.md#mind) | 機能 | IT 3、ST 2 | ✅ 実装済 |
+| **SPEC-MIND-013** | 閉じた枝を移す・消すと、隠れている枝も一緒に移る・消える。図から文字を変えても閉じたままで、その下に枝を足すか移すと開く | [REQ-MIND-03](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| **SPEC-MIND-014** | 検索では隠れている枝も見つけ、見に行く枝が隠れていれば、その上の枝を開く | [REQ-MIND-03](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-MIND-015** | 見えている配置の画像は閉じたまま書き出し、本物の Mermaid で描く画像にはすべての枝を出す | [REQ-MIND-03](requirements-spec.ja.md#mind) | 機能 | ST 1 | ✅ 実装済 |
 
 ## BLOCK — ブロック図
 
@@ -306,7 +314,8 @@
 | **SPEC-GROUP-004** | 枠の題を、図から変えられる | [REQ-GROUP-01](requirements-spec.ja.md#group) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-GROUP-009** | 状態遷移図で、状態を今ある枠の上へドラッグして離すと、その枠の中に入れる。ドラッグ中は、離すと入るいちばん内側の枠を示し、Escape でやめられる | [REQ-GROUP-01](requirements-spec.ja.md#group) | 機能 | IT 2、ST 3 | ✅ 実装済 |
 | **SPEC-GROUP-010** | 状態遷移図で、枠の中の状態を、ドラッグで別の枠へ移し、枠の外へも出せる。文字・矢印・メモ・色は変わらない | [REQ-GROUP-01](requirements-spec.ja.md#group) | 機能 | IT 1、ST 1 | ✅ 実装済 |
-| **SPEC-GROUP-005** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-GROUP-02](requirements-spec.ja.md#group) | 機能 | IT 2、ST 2 | ✅ 実装済 |
+| **SPEC-GROUP-011** | 状態遷移図で、枠の題をドラッグすると、枠を中身ごと別の枠へ入れ、入っている枠の外へも出せる。自分とその中の枠には入らない | [REQ-GROUP-01](requirements-spec.ja.md#group) | 機能 | UT 1、IT 2、ST 4 | ✅ 実装済 |
+| **SPEC-GROUP-005** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-GROUP-02](requirements-spec.ja.md#group) | 機能 | IT 3、ST 3 | ✅ 実装済 |
 | **SPEC-GROUP-006** | フローチャートで、枠の縁から別の枠かノードへ、またはノードから枠へ線を引くと、枠の ID を使った矢印でつなぐ。ID のない枠には、題を変えずに ID を書き足す | [REQ-GROUP-03](requirements-spec.ja.md#group) | 機能 | IT 2、ST 4 | ✅ 実装済 |
 | **SPEC-GROUP-007** | 枠につないだ矢印の文字を変え、線だけを消せる。枠と中身は残り、枠の ID だけの要らない行は残さない | [REQ-GROUP-03](requirements-spec.ja.md#group) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-GROUP-008** | どの枠を指すか決められないときと、枠とその中にあるものをつなごうとしたときは、書き換えずに理由を出す | [REQ-GROUP-03](requirements-spec.ja.md#group) | 機能 | IT 2、ST 2 | ✅ 実装済 |

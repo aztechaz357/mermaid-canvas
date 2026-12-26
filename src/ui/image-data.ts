@@ -7,7 +7,8 @@ const PNG_SCALE = 2;
 const MAX_SIDE = 16_000;
 const MAX_AREA = 200_000_000;
 
-async function toPng({ svg, width, height }: SvgImage): Promise<Blob> {
+// @trace SPEC-EXPORT-002 SPEC-EXPORT-009
+export async function toPng({ svg, width, height }: SvgImage): Promise<Blob> {
   const scale = Math.min(
     PNG_SCALE,
     MAX_SIDE / width,

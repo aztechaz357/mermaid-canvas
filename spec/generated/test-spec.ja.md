@@ -12,9 +12,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 167 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 538 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 312 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 170 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 559 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 331 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -38,6 +38,7 @@
 | UT-FRAME | **動かしたときの枠**<br>・中身を動かすと、同じ余白で囲み直し、外の枠も広がる<br>・中身に関係のない移動では、変わらない<br>・中身を寄せても、題より狭くならない<br>・枠につないだ矢印も、動いた枠の縁に引き直す | [SPEC-VIEW-017](traceability-matrix.ja.md#spec-view-017) | [placement.test.ts](../../src/application/placement.test.ts) |
 | UT-IMAGE | **画像のファイル名**<br>・値を変えて繰り返す確認 | [SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001)<br>[SPEC-EXPORT-005](traceability-matrix.ja.md#spec-export-005)<br>[SPEC-VSC-009](traceability-matrix.ja.md#spec-vsc-009)<br>[SPEC-VSC-010](traceability-matrix.ja.md#spec-vsc-010) | [image-file.test.ts](../../src/application/image-file.test.ts) |
 | UT-LANG | **言語を選ぶ**<br>・表示言語 … なら …<br>・組から選び、Mermaid が返す文は、そのまま出す | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001) | [text.test.ts](../../src/domain/text.test.ts) |
+| UT-LIFTFRAME | **つかんだ枠のずらし方**<br>・枠と中身と中の矢印とメモだけをずらし、外とつながる矢印は残す | [SPEC-GROUP-011](traceability-matrix.ja.md#spec-group-011) | [placement.test.ts](../../src/application/placement.test.ts) |
 | UT-LINK | **図の画面と、外にある文書をつなぐ**<br>・始めると本文が届き、文書が変わると届き直す<br>・図からの書き換えは、画面ではすぐに、文書には届いたときに反映される<br>・返事を待たずに続けて書き換えても、すべて順に入る<br>・強調は、もとの本文が今の本文と同じときだけ、文書に付ける<br>・カーソルの位置は、そのときの本文と一緒に届き、図の本文は変えない<br>・行と桁は、本文の先頭からの文字数に戻せる<br>・図の画面が開き直されたら、前の強調を消す<br>・続けて届いた 2 つの書き換えを、1 つずつ順に行う<br>・先に本文が変わっていたら、古い位置で書き換えずに断る<br>・書き換えられない文書なら、断って元の本文に戻す<br>・書き換えた直後の保存は、書き換えの後に行う<br>・書き換えた直後に元に戻すと、書き換えの後に行う<br>・画像の保存先を選んでいる間も、書き換えは待たせない<br>・コードと図の編集がどう重なっても、最後は同じ本文になり、図の書き換えは狙った本文にだけ入る<br>・コードのカーソルを利用者が動かしたかを見分ける: …<br>・… 文字目を、行と桁にする | [SPEC-VSC-008](traceability-matrix.ja.md#spec-vsc-008) | [document-link.test.ts](../../src/application/document-link.test.ts) |
 | UT-MDBLOCK | **Markdown の中の mermaid のブロックを探す**<br>・mermaid のブロックだけを、開く行と一緒に返す。ほかの言語や、コードの中の ``` は数えない<br>・字下げしたブロックと、箇条書きの中のブロックは、字下げを外して読む<br>・閉じていないブロックは、文書の終わりまで<br>・行を指すと、その行を含むブロックを返す。外なら null | [SPEC-VSC-014](traceability-matrix.ja.md#spec-vsc-014) | [markdown-block.test.ts](../../src/application/markdown-block.test.ts) |
 | UT-MDEDIT | **図からの書き換えを、Markdown のブロックの中に戻す**<br>・値を変えて繰り返す確認<br>・最後の改行まで消しても、閉じる行は別の行に残る<br>・どう書き換えても、ブロックの外は変わらず、中は書き換えたとおりになる | [SPEC-VSC-015](traceability-matrix.ja.md#spec-vsc-015) | [markdown-block.test.ts](../../src/application/markdown-block.test.ts) |
@@ -51,13 +52,14 @@
 | UT-PAGELANG | **文書の言語を切り替える**<br>・英語のページから、同じページの日本語版へ移れる<br>・日本語のページからも戻れ、文書の間のリンクは同じ言語の中でつながる | [SPEC-LANG-004](traceability-matrix.ja.md#spec-lang-004) | [pages.test.ts](../../tests/trace/pages.test.ts) |
 | UT-PATH | **折れ線を、角の丸い線にする**<br>・2 点なら直線<br>・途中の点は、角だけを丸める<br>・短い線では、となりの角と重ならない<br>・滑らかな線では、途中の点を曲線の制御点にする<br>・矢印の先を付ける線は、先の分だけ短くする<br>・点がなければ空 | [SPEC-VIEW-008](traceability-matrix.ja.md#spec-view-008) | [route-path.test.ts](../../src/application/route-path.test.ts) |
 | UT-PLACE | **決めた位置への配置**<br>・決めた位置がなければ、自動配置のまま<br>・決めたノードだけが動き、関係のない矢印は変わらない<br>・動いたノードの矢印は、両端のノードの辺を結び、文字は線の中ほどに置く<br>・両端が同じだけ動いたら、線の形を保つ<br>・ひし形では、外枠ではなく辺で止まる<br>・丸では、外枠ではなく縁で止まる<br>・同じ組を結ぶ矢印は、向きが逆でも重ならない<br>・ぴったり重ねても、計算できない値にならない | [SPEC-MOVE-002](traceability-matrix.ja.md#spec-move-002)<br>[SPEC-MOVE-003](traceability-matrix.ja.md#spec-move-003) | [placement.test.ts](../../src/application/placement.test.ts) |
-| UT-PROBLEMS | **コードに出す誤り**<br>・正しい本文には、何も出さない<br>・誤りの場所を、行と桁で返す<br>・CRLF のファイルでも、場所がずれない<br>・値を変えて繰り返す確認<br>・書き始める前の本文 … には、何も出さない<br>・扱えない種類の図 … は、誤りとはせず、1 つだけ知らせる | [SPEC-VSC-011](traceability-matrix.ja.md#spec-vsc-011)<br>[SPEC-VSC-012](traceability-matrix.ja.md#spec-vsc-012) | [code-problems.test.ts](../../src/application/code-problems.test.ts) |
+| UT-PROBLEMS | **コードに出す誤り**<br>・正しい本文には、何も出さない<br>・誤りの場所を、行と桁で返す<br>・CRLF のファイルでも、場所がずれない<br>・値を変えて繰り返す確認<br>・書き始める前の本文 … には、何も出さない<br>・扱えない種類の図 … は、誤りとはせず、1 つだけ知らせる<br>・扱えない種類の図の知らせに、扱える図をすべて挙げる | [SPEC-VSC-011](traceability-matrix.ja.md#spec-vsc-011)<br>[SPEC-VSC-012](traceability-matrix.ja.md#spec-vsc-012) | [code-problems.test.ts](../../src/application/code-problems.test.ts) |
 | UT-SQACT | **活性の帯**<br>・… の帯の数・重なり・持ち主が、本物の Mermaid と同じになる<br>・始めたメッセージの線から、終えたメッセージの線まで伸びる<br>・矢印は、帯の縁につながる<br>・すぐに終わる活性も、見える長さにする<br>・SVG に帯を描く | [SPEC-SEQ-010](traceability-matrix.ja.md#spec-seq-010) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | UT-SQBOX | **参加者の囲みと題の配置**<br>・囲みは、中の参加者と見出しだけを囲み、となりと重ならない<br>・題は、いちばん上に出る<br>・SVG にも、囲みの色と見出しと題が出る<br>・囲みも題もなければ、上に空きを作らない | [SPEC-SEQ-017](traceability-matrix.ja.md#spec-seq-017) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | UT-SQCOLOR | **シーケンス図の参加者の色**<br>・箱・人・データベースの塗りと線が、色が一巡した後も本物の Mermaid と同じになる<br>・入れ子と明示的な活性の帯の色が本物の Mermaid と同じになる | [SPEC-SEQ-014](traceability-matrix.ja.md#spec-seq-014) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | UT-SQFRAME | **シーケンス図の枠**<br>・… の枠の種類・題・区切りが、本物の Mermaid と同じになる<br>・枠は中のメッセージだけを囲み、内側の枠は外側より小さい<br>・題の行は、メッセージの文字と重ならない<br>・長い題と、深い入れ子でも、枠が図からはみ出さない<br>・SVG に、枠・区切り・題と、rect の色を描く<br>・色として読めない文字は、SVG に入れない | [SPEC-SEQ-012](traceability-matrix.ja.md#spec-seq-012) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | UT-SQLAYOUT | **シーケンス図の配置**<br>・参加者を左から順に、重ねずに並べる<br>・メッセージを上から順に、文字が重ならないように並べる<br>・長い文字は、両端の線の間に収まる<br>・SVG に、縦の線と、線の種類を描く | [SPEC-SEQ-002](traceability-matrix.ja.md#spec-seq-002) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | UT-SQNUM | **番号の丸**<br>・続けて送っても、丸どうしと、参加者の箱に重ならない<br>・SVG に、丸と番号を描き、画像の中に収める<br>・桁が多いほど、文字を小さくする | [SPEC-SEQ-009](traceability-matrix.ja.md#spec-seq-009) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
+| UT-SQPLACE | **高さから、メッセージを足す場所を決める**<br>・上にあるメッセージ・メモ・枠の、すぐ下か中になる。最後なら本文の最後に足す | [SPEC-SEQ-022](traceability-matrix.ja.md#spec-seq-022) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | UT-SVG | **見たままの SVG**<br>・図がちょうど収まる大きさに、余白を付ける<br>・はみ出した線と文字も収める<br>・端数のある位置でも、欠けない整数の大きさにする<br>・形ごとに描き分ける<br>・記号を、壊れない形で書く<br>・XML に書けない文字を除く<br>・改行を、行に分けて書く<br>・矢印の先と、点線を付ける<br>・… の線を、太さ・点線・先で描き分ける<br>・… のメッセージの先を描き分ける<br>・枠と題を、ノードより後ろに描き、はみ出さないようにする<br>・ノードがなければ、大きさのない図にしない | [SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001) | [diagram-svg.test.ts](../../src/application/diagram-svg.test.ts) |
 | UT-TRACE | **要求・仕様・テストのつながりの検査**<br>・そろっていれば、何も言わない<br>・…を見つける<br>・ブラウザのテストの番号が重なっていれば見つける<br>・まだ作っていない仕様には、実装もテストも求めない<br>・制約には、実装の印を求めない<br>・印を、すぐ後ろの宣言と結び付ける | [SPEC-ARCH-002](traceability-matrix.ja.md#spec-arch-002) | [trace.test.ts](../../tests/trace/trace.test.ts) |
 | UT-VIEW | **本文の変化と図の状態**<br>・正しい本文なら、その図を出す<br>・誤りがある間は、直近の正しい図を残し、誤りも返す<br>・誤りを直すと、新しい図に替わる<br>・警告だけなら、図を替える<br>・最初から誤りがあるときは、読めた部分を出す | [SPEC-VIEW-011](traceability-matrix.ja.md#spec-view-011) | [diagram-view.test.ts](../../src/application/diagram-view.test.ts) |
@@ -114,6 +116,8 @@
 | IT-FRAMEALL | **枠とノードを、すべての組でつなぐ**<br>・… の本文で、つなぐか理由を出し、もとの行を保つ | [SPEC-GROUP-006](traceability-matrix.ja.md#spec-group-006)<br>[SPEC-GROUP-008](traceability-matrix.ja.md#spec-group-008) | [frame-connect.test.ts](../../src/adapters/frame-connect.test.ts) |
 | IT-FRAMECONNECT | **サブグラフの枠を矢印でつなぐ**<br>・… へ、ID を使った 1 行を最後に足す<br>・題が同じ枠でも、ID で区別する<br>・入れ子の内側と外側を区別し、内側の枠はほかの枠に入ったままになる<br>・ID のない枠には、題を変えずに ID を書き足す<br>・1 語だけの題は、そのまま ID として使う<br>・図から作った矢印を、本物の Mermaid で描く | [SPEC-GROUP-006](traceability-matrix.ja.md#spec-group-006) | [frame-connect.test.ts](../../src/adapters/frame-connect.test.ts) |
 | IT-FRAMELINE | **枠につないだ矢印を直し、消す**<br>・文字を足し、変え、消す<br>・線だけを消し、枠の ID だけの行を残さない<br>・枠の中に書いた線を消しても、枠の入れ子は変わらない<br>・SVG でも、線が枠の縁から縁へつながる | [SPEC-GROUP-007](traceability-matrix.ja.md#spec-group-007) | [frame-connect.test.ts](../../src/adapters/frame-connect.test.ts) |
+| IT-FRAMENEST | **枠を中身ごと、別の枠へ入れ、外へ出す**<br>・値を変えて繰り返す確認<br>・入れて出すと、もとの本文に戻る<br>・1 行に書いた枠と、CRLF の本文でも移す<br>・向きと色とメモは、枠に付いたまま残る | [SPEC-GROUP-011](traceability-matrix.ja.md#spec-group-011) | [frame-nest.test.ts](../../src/adapters/frame-nest.test.ts) |
+| IT-FRAMENESTNO | **移せない枠と、でたらめな本文**<br>・…ときは、理由を返す<br>・サブグラフでは、理由を返す<br>・今と同じ所へ移すときは、何も書き換えない<br>・移した枠の入る所のほかは変わらず、読み直してから断るのは一部だけ | [SPEC-GROUP-005](traceability-matrix.ja.md#spec-group-005)<br>[SPEC-GROUP-011](traceability-matrix.ja.md#spec-group-011) | [frame-nest.test.ts](../../src/adapters/frame-nest.test.ts) |
 | IT-FRAMEPLACE | **状態を、今ある枠へ入れ、外へ出す**<br>・値を変えて繰り返す確認<br>・入れて出すと、もとの本文に戻る<br>・1 行に書いた枠と、CRLF の本文でも移す<br>・色とメモは、状態に付いたまま残る | [SPEC-GROUP-009](traceability-matrix.ja.md#spec-group-009)<br>[SPEC-GROUP-010](traceability-matrix.ja.md#spec-group-010) | [frame-place.test.ts](../../src/adapters/frame-place.test.ts) |
 | IT-FRAMEPLACENO | **枠へ移せない状態と、でたらめな本文**<br>・…ときは、理由を返す<br>・フローチャートでは、理由を返す<br>・今と同じ枠へ移すときは、何も書き換えない<br>・移した状態の枠のほかは変わらず、読み直してから断るのはまれ | [SPEC-GROUP-005](traceability-matrix.ja.md#spec-group-005)<br>[SPEC-GROUP-009](traceability-matrix.ja.md#spec-group-009) | [frame-place.test.ts](../../src/adapters/frame-place.test.ts) |
 | IT-FRAMEREFUSE | **つなげない枠では、理由を出す**<br>・値を変えて繰り返す確認<br>・レーンはつながない<br>・別の枠が指された書き換えは、見つけて断る<br>・順番で決まる ID をほかの文が指していれば、ID を書き足した結果を断る | [SPEC-GROUP-008](traceability-matrix.ja.md#spec-group-008) | [frame-connect.test.ts](../../src/adapters/frame-connect.test.ts) |
@@ -134,6 +138,10 @@
 | IT-LAYOUT | **自動配置**<br>・… の向きに並ぶ<br>・ノードは重ならず、渡した大きさのままになる<br>・同じ組の矢印と、自分に戻る矢印にも、別々の線を引く<br>・ラベルのある矢印だけ、ラベルの位置を返す<br>・ひし形につなぐ線は、外枠ではなく辺で止まる<br>・丸につなぐ線は、外枠ではなく縁で止まる<br>・長く書いた矢印は、その分だけ離す<br>・空の図でも失敗しない | [SPEC-VIEW-006](traceability-matrix.ja.md#spec-view-006)<br>[SPEC-VIEW-007](traceability-matrix.ja.md#spec-view-007) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
 | IT-MMADD | **枝を足す**<br>・子は、いちばん下の子の後ろに、同じ字下げで足す<br>・子がなければ、本文の字下げの幅で 1 段深くする<br>・となりの枝は、下の枝の後ろに、同じ字下げで足す<br>・そのまま書けない文字は、四角の中に引用符で書く<br>・何もなければ、根を足す<br>・根のとなりや、ほかに根がある本文には足せない | [SPEC-MIND-002](traceability-matrix.ja.md#spec-mind-002)<br>[SPEC-MIND-006](traceability-matrix.ja.md#spec-mind-006) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
 | IT-MMANY | **どんなマインドマップでも、操作したところだけが変わる**<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-MIND-006](traceability-matrix.ja.md#spec-mind-006) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
+| IT-MMFOLD | **閉じた枝の下を隠す**<br>・閉じた枝の下をすべて隠し、下に枝のある枝ごとの数を返す | [SPEC-MIND-012](traceability-matrix.ja.md#spec-mind-012) | [mindmap-fold.test.ts](../../src/adapters/mindmap-fold.test.ts) |
+| IT-MMFOLDANY | **どの枝を閉じても図が壊れない**<br>・どの枝を閉じても、残る枝の親は残り、見える枝と隠れた枝の数が合う | [SPEC-MIND-012](traceability-matrix.ja.md#spec-mind-012) | [mindmap-fold.test.ts](../../src/adapters/mindmap-fold.test.ts) |
+| IT-MMFOLDNO | **何も隠さない図**<br>・閉じた枝がない図と、ほかの図種は、そのまま返す | [SPEC-MIND-012](traceability-matrix.ja.md#spec-mind-012) | [mindmap-fold.test.ts](../../src/adapters/mindmap-fold.test.ts) |
+| IT-MMFOLDOPEN | **隠れた枝を見せる**<br>・枝が見えるように上の枝だけを開き、名前が変わった枝は同じ順番の枝とみなす | [SPEC-MIND-013](traceability-matrix.ja.md#spec-mind-013)<br>[SPEC-MIND-014](traceability-matrix.ja.md#spec-mind-014) | [mindmap-fold.test.ts](../../src/adapters/mindmap-fold.test.ts) |
 | IT-MMHIDE | **マインドマップの、まだ出せないもの**<br>・アイコン・雲などの形・Markdown を知らせる | [SPEC-MIND-007](traceability-matrix.ja.md#spec-mind-007) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
 | IT-MMMOVE | **枝を移す**<br>・下の枝と一緒に、新しい親のいちばん下の子にする<br>・線を引くと、引いた先の枝を、引いた元の枝の下へ移す<br>・アイコンとコメントも一緒に移す<br>・根や、自分の下へは移せない<br>・今の親へ移しても、何も変えない | [SPEC-MIND-004](traceability-matrix.ja.md#spec-mind-004)<br>[SPEC-MIND-006](traceability-matrix.ja.md#spec-mind-006) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
 | IT-MMREAD | **マインドマップを読む**<br>・根と枝を、形と親子と一緒に読む<br>・同じ名前の枝は、別の枝として読む<br>・見出しだけの本文は、誤りにしない | [SPEC-MIND-001](traceability-matrix.ja.md#spec-mind-001) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
@@ -181,7 +189,8 @@
 | IT-SQDELETE | **参加者とメッセージを消す**<br>・参加者を消す: …<br>・メッセージを消しても、参加者とその並びは残る<br>・活性の始まりだけを消すことはできず、終わりと一緒なら消せる | [SPEC-SEQ-005](traceability-matrix.ja.md#spec-seq-005)<br>[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | IT-SQEDIT | **参加者とメッセージを足し、文字を変える**<br>・値を変えて繰り返す確認<br>・メッセージの文字を…<br>・参加者と人を、右端に足す<br>・メッセージを、最後に足す。自分自身にも送れる<br>・… は断る | [SPEC-SEQ-003](traceability-matrix.ja.md#spec-seq-003)<br>[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | IT-SQFRAME | **枠を読む**<br>・枠と区切りの種類と文字を、入れ子も含めて順に読む<br>・枠は、まだ出せないものに挙げない | [SPEC-SEQ-012](traceability-matrix.ja.md#spec-seq-012) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
-| IT-SQMOVE | **順番を変える**<br>・メッセージを、上と下へ 1 つ動かす<br>・参加者の並びが変わるときは、先に宣言を足して保つ<br>・loop などは、まとめて飛び越える<br>・… へは動かさない<br>・宣言が並んでいれば、行を入れ替える<br>・宣言がなければ、先頭に足す。後ろの宣言は先頭に移す | [SPEC-SEQ-004](traceability-matrix.ja.md#spec-seq-004)<br>[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
+| IT-SQINSERT | **メッセージを途中に足す**<br>・はじめのメッセージの前に足す<br>・メッセージとメモのすぐ下に足す<br>・直後に書いた活性の始まりと終わりは、もとのメッセージに付けたままにする<br>・枠と区切りの中のはじめと、枠の後に足す<br>・後で現れる参加者へ送るときは、先に宣言して並びを保つ<br>・CRLF を保つ<br>・本文にない場所と、囲みの中の宣言より前は断る | [SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006)<br>[SPEC-SEQ-022](traceability-matrix.ja.md#spec-seq-022) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
+| IT-SQMOVE | **順番を変える**<br>・メッセージを、上と下へ 1 つ動かす<br>・参加者の並びが変わるときは、先に宣言を足して保つ<br>・loop などは、まとめて飛び越える<br>・… へは動かさない<br>・宣言が並んでいれば、行を入れ替える<br>・同じ参加者の宣言が … と重なっても、宣言の順を保つ<br>・間のメッセージで使っている参加者は、先頭でまとめて宣言する<br>・宣言がなければ、先頭に足す。後ろの宣言は先頭に移す | [SPEC-SEQ-004](traceability-matrix.ja.md#spec-seq-004)<br>[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | IT-SQNUM | **メッセージの番号**<br>・… の番号が、本物の Mermaid と同じになる<br>・メッセージを消すと、番号を付け直す<br>・番号は、まだ出せないものに挙げない | [SPEC-SEQ-009](traceability-matrix.ja.md#spec-seq-009) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | IT-SQREAD | **シーケンス図を読む**<br>・参加者を現れた順に、メッセージを本文の順に読む<br>・枠の中のメッセージも順に読み、まだ出せないものを挙げる<br>・誤りは、場所と理由を返す | [SPEC-SEQ-001](traceability-matrix.ja.md#spec-seq-001)<br>[SPEC-SEQ-002](traceability-matrix.ja.md#spec-seq-002) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | IT-SQTITLE | **題を足し、変え、消す**<br>・はじめの文の前に足す<br>・出ている題だけを変え、空にするか消すと、題がすべてなくなる | [SPEC-SEQ-018](traceability-matrix.ja.md#spec-seq-018) | [sequence-box.test.ts](../../src/adapters/sequence-box.test.ts) |
@@ -265,6 +274,10 @@
 | ST-CONTAINER-05 | 本物の Mermaid で描いて確かめる | [SPEC-C4-008](traceability-matrix.ja.md#spec-c4-008) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
 | ST-CONTAINER-06 | 要素を境界で囲み、名前と種類を変え、境界だけを外して元に戻す | [SPEC-C4-009](traceability-matrix.ja.md#spec-c4-009)<br>[SPEC-C4-010](traceability-matrix.ja.md#spec-c4-010)<br>[SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
 | ST-CONTAINER-07 | 入れ子の境界を作り、指されている境界と別々の境界では断る | [SPEC-C4-009](traceability-matrix.ja.md#spec-c4-009)<br>[SPEC-C4-010](traceability-matrix.ja.md#spec-c4-010) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
+| ST-COPY-01 | PNG の書き出しと同じ画像を、ファイルに保存せずにコピーし、知らせる | [SPEC-EXPORT-009](traceability-matrix.ja.md#spec-export-009) | [copy-image.spec.ts](../../tests/e2e/copy-image.spec.ts) |
+| ST-COPY-02 | 入力した直後でも今の図をコピーし、ほかの図種でも使える | [SPEC-EXPORT-009](traceability-matrix.ja.md#spec-export-009) | [copy-image.spec.ts](../../tests/e2e/copy-image.spec.ts) |
+| ST-COPY-03 | 許可がない・使えない・渡せないときは、理由と PNG の保存を案内する | [SPEC-EXPORT-010](traceability-matrix.ja.md#spec-export-010) | [copy-image.spec.ts](../../tests/e2e/copy-image.spec.ts) |
+| ST-COPY-04 | 誤りのある本文・空の図・作れない画像は、コピーせずに理由を出す | [SPEC-EXPORT-010](traceability-matrix.ja.md#spec-export-010) | [copy-image.spec.ts](../../tests/e2e/copy-image.spec.ts) |
 | ST-CURSOR-01 | コードのカーソルの所にある要素を、図とコードの両方で同じ色で強調する | [SPEC-VIEW-024](traceability-matrix.ja.md#spec-view-024)<br>[SPEC-VIEW-022](traceability-matrix.ja.md#spec-view-022) | [cursor.spec.ts](../../tests/e2e/cursor.spec.ts) |
 | ST-CURSOR-02 | コードと図の、後から操作したほうに合わせる | [SPEC-VIEW-025](traceability-matrix.ja.md#spec-view-025) | [cursor.spec.ts](../../tests/e2e/cursor.spec.ts) |
 | ST-CURSOR-03 | 打っている間も同じ要素を指し、誤りがある間と図からの書き換えの後は消す | [SPEC-VIEW-024](traceability-matrix.ja.md#spec-view-024)<br>[SPEC-VIEW-025](traceability-matrix.ja.md#spec-view-025) | [cursor.spec.ts](../../tests/e2e/cursor.spec.ts) |
@@ -341,6 +354,9 @@
 | ST-GROUP-07 | 状態を枠の上へ引くと、入る枠が分かり、離すと中に入る | [SPEC-GROUP-009](traceability-matrix.ja.md#spec-group-009) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
 | ST-GROUP-08 | 状態を枠の外へ引いて出し、空になった枠へ戻せる | [SPEC-GROUP-010](traceability-matrix.ja.md#spec-group-010) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
 | ST-GROUP-09 | Escape でやめ、同じ枠の中と、移せない枠では、本文を変えない | [SPEC-GROUP-005](traceability-matrix.ja.md#spec-group-005)<br>[SPEC-GROUP-009](traceability-matrix.ja.md#spec-group-009) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
+| ST-GROUP-10 | 枠の題を引くと、中身ごと動き、別の枠の中へ入る | [SPEC-GROUP-011](traceability-matrix.ja.md#spec-group-011) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
+| ST-GROUP-11 | 枠を外へ引いて出し、題の選択と書き換えもこれまでどおりできる | [SPEC-GROUP-011](traceability-matrix.ja.md#spec-group-011) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
+| ST-GROUP-12 | 枠のドラッグを Escape でやめ、移せないときは理由を出す | [SPEC-GROUP-005](traceability-matrix.ja.md#spec-group-005)<br>[SPEC-GROUP-011](traceability-matrix.ja.md#spec-group-011) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
 | ST-HIGHLIGHT-01 | ノード・矢印・枠を選ぶと、コードのその所まで動いて同じ色で強調する | [SPEC-VIEW-021](traceability-matrix.ja.md#spec-view-021)<br>[SPEC-VIEW-022](traceability-matrix.ja.md#spec-view-022) | [highlight.spec.ts](../../tests/e2e/highlight.spec.ts) |
 | ST-HIGHLIGHT-02 | 選んでも、本文・カーソル・元に戻す履歴は変わらない | [SPEC-VIEW-023](traceability-matrix.ja.md#spec-view-023) | [highlight.spec.ts](../../tests/e2e/highlight.spec.ts) |
 | ST-HIGHLIGHT-03 | コードを変えると強調も動き、消えたものの強調は残らない | [SPEC-VIEW-021](traceability-matrix.ja.md#spec-view-021)<br>[SPEC-VIEW-023](traceability-matrix.ja.md#spec-view-023) | [highlight.spec.ts](../../tests/e2e/highlight.spec.ts) |
@@ -364,6 +380,11 @@
 | ST-MIND-10 | Escape・わずかな動き・もとの枝・ボタンの上では、何も足さず何も移さない | [SPEC-MIND-010](traceability-matrix.ja.md#spec-mind-010) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MIND-11 | 選んだ 2 つの枝を入れ替え、選んだままにし、元に戻してやり直す | [SPEC-MIND-011](traceability-matrix.ja.md#spec-mind-011) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MIND-12 | 同じ名前の枝も選んだままにし、3 つ選んだときとほかの図種では出さない | [SPEC-MIND-011](traceability-matrix.ja.md#spec-mind-011) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-13 | 枝を閉じて下の枝を隠し、数を出して並べ直し、開くと元に戻る。本文は変わらない | [SPEC-MIND-012](traceability-matrix.ja.md#spec-mind-012) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-14 | 閉じた枝を、隠れた枝ごと移し、名前を変えても閉じたままで、消すと一緒に消える | [SPEC-MIND-013](traceability-matrix.ja.md#spec-mind-013) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-15 | 閉じた枝に子を足すと開き、入れ替えても、その場所の枝は閉じたままになる | [SPEC-MIND-013](traceability-matrix.ja.md#spec-mind-013) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-16 | 検索は隠れた枝も数え、見に行く枝だけを開いて、中央に出す | [SPEC-MIND-014](traceability-matrix.ja.md#spec-mind-014) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-17 | 見えている図は閉じたまま、Mermaid の図はすべて開いて書き出す | [SPEC-MIND-015](traceability-matrix.ja.md#spec-mind-015) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MINIMAP-01 | 図全体と今の範囲を縮めて出し、ズームと移動に合わせて動く | [SPEC-VIEW-028](traceability-matrix.ja.md#spec-view-028) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
 | ST-MINIMAP-02 | 押した所と引いた先へ移り、拡大率・選択・本文は変わらない | [SPEC-VIEW-029](traceability-matrix.ja.md#spec-view-029) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
 | ST-MINIMAP-03 | ミニマップを開いていても、SVG に入らない | [SPEC-VIEW-030](traceability-matrix.ja.md#spec-view-030) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
@@ -421,6 +442,9 @@
 | ST-SEQ-16 | 題を足し、変え、消す | [SPEC-SEQ-017](traceability-matrix.ja.md#spec-seq-017)<br>[SPEC-SEQ-018](traceability-matrix.ja.md#spec-seq-018) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-SEQ-17 | 参加者を box で囲み、見出しを変え、囲みだけを外す | [SPEC-SEQ-017](traceability-matrix.ja.md#spec-seq-017)<br>[SPEC-SEQ-019](traceability-matrix.ja.md#spec-seq-019) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-SEQ-18 | 途中で現れる参加者を囲みに入れようとすると、理由を出して断る | [SPEC-SEQ-020](traceability-matrix.ja.md#spec-seq-020)<br>[SPEC-SEQ-023](traceability-matrix.ja.md#spec-seq-023) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
+| ST-SEQ-19 | 縦の線から引いて、その高さにメッセージを足し、元に戻す | [SPEC-SEQ-021](traceability-matrix.ja.md#spec-seq-021)<br>[SPEC-SEQ-022](traceability-matrix.ja.md#spec-seq-022) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
+| ST-SEQ-20 | 縦の線を押すだけ、Escape、何もない所で離すときは、何も変えない | [SPEC-SEQ-021](traceability-matrix.ja.md#spec-seq-021) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
+| ST-SEQ-21 | 縦の線に重なる文字とメモは、これまでどおり選べる | [SPEC-SEQ-021](traceability-matrix.ja.md#spec-seq-021) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-SEQ-22 | 参加者をドラッグして、囲みの中で入れ替え、外へ出し、別の囲みへ入れる | [SPEC-SEQ-023](traceability-matrix.ja.md#spec-seq-023) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-SEQ-23 | 囲みを越えて反対側へ動かし、Escape ではやめられる | [SPEC-SEQ-023](traceability-matrix.ja.md#spec-seq-023) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-SEQ-24 | 左へ・右へのボタンで、囲みの境目を越える | [SPEC-SEQ-023](traceability-matrix.ja.md#spec-seq-023) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
@@ -522,7 +546,11 @@
 | ST-VSCODE-56 | 枝から引いて新しい枝を生やし、名前を付け、ほかの所を保って保存する | [SPEC-MIND-009](traceability-matrix.ja.md#spec-mind-009)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-57 | 親子の枝を入れ替え、下の枝とコメントと改行を保って保存し、元に戻す | [SPEC-MIND-011](traceability-matrix.ja.md#spec-mind-011)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-58 | 状態を今ある枠へ引いて入れ、コメントと改行を保って保存し、元に戻す | [SPEC-GROUP-009](traceability-matrix.ja.md#spec-group-009)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
-| ST-VSCODE-61 | 参加者をドラッグして囲みから出し、コメントと改行を保って保存する | [SPEC-SEQ-023](traceability-matrix.ja.md#spec-seq-023)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-59 | 枠を別の枠へ引いて入れ、コメントと改行を保って保存し、元に戻す | [SPEC-GROUP-011](traceability-matrix.ja.md#spec-group-011)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-60 | 枝を閉じても本文は変わらず、閉じた枝を移すと、隠れた枝も一緒に保存する | [SPEC-MIND-012](traceability-matrix.ja.md#spec-mind-012)<br>[SPEC-MIND-013](traceability-matrix.ja.md#spec-mind-013)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-61 | 縦の線から引いて途中にメッセージを足し、コメントと改行を保って保存する | [SPEC-SEQ-021](traceability-matrix.ja.md#spec-seq-021)<br>[SPEC-SEQ-022](traceability-matrix.ja.md#spec-seq-022) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-62 | 図の画像をコピーし、ファイルも本文も変えない | [SPEC-EXPORT-009](traceability-matrix.ja.md#spec-export-009) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-63 | 参加者をドラッグして囲みから出し、コメントと改行を保って保存する | [SPEC-SEQ-023](traceability-matrix.ja.md#spec-seq-023)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

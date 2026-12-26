@@ -1,4 +1,5 @@
 import type { FlowGraph, Point } from '../domain/graph.ts';
+import type { MessagePlace } from '../domain/sequence-edit.ts';
 
 /** 活性の帯と、色を決める参加者の列番号。 */
 export type ActivationBar = Box & { readonly participantIndex: number };
@@ -114,6 +115,9 @@ export type GanttLayout = {
   readonly labels: ReadonlyMap<string, 'inside' | 'right' | 'below'>;
 };
 
+/** シーケンス図で、この高さから下に足すメッセージの場所 */
+export type MessageSlot = { readonly y: number; readonly place: MessagePlace };
+
 export type GraphLayout = {
   /** 左上の座標と大きさ */
   readonly nodes: ReadonlyMap<string, Box>;
@@ -136,6 +140,8 @@ export type GraphLayout = {
     /** 図の題。なければ持たない */
     readonly title?: SequenceCaption;
     readonly size: Size;
+    /** 上から順 */
+    readonly slots: readonly MessageSlot[];
   };
 };
 

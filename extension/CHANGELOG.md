@@ -2,9 +2,33 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
-## 0.44.0
+## 0.46.0
 
 - In sequence diagrams, drag a participant into a box, out of it or to another box. You can also move it past a box. The box it will go into is marked while you drag. Escape cancels. **Move left** and **Move right** also cross the edge of a box
+
+## 0.45.1
+
+- In sequence diagrams, participants that are declared more than once, or used by a message between the declarations, could sometimes not be reordered. They can now
+
+## 0.45.0
+
+- The diagram can be copied as an image without saving a file. Click **Copy image** above the diagram to put the same image as **↓ PNG** on the clipboard, ready to paste into a document or a chat
+
+## 0.44.1
+
+- The message for a kind of diagram that cannot be shown now lists every kind that can. It used to name only four of them
+
+## 0.44.0
+
+- In sequence diagrams, drag from anywhere on a participant's lifeline to draw a message. It goes in at the height where you started, also inside frames such as `alt`. Escape cancels
+
+## 0.43.0
+
+- In mind maps, branches can be collapsed. Click **−** at the top left of a branch to hide the branches below it, and **+3** (the number of hidden branches) to show them again. Only the display changes, not the code. Finding text opens the branches it needs to, and SVG and PNG images are exported as shown. All branches are open when you reopen the file
+
+## 0.42.0
+
+- In state diagrams, drag a frame (nested state) by its title to move it with everything inside into another frame, or out of its frame. The states, arrows, notes and colors inside stay. Escape cancels
 
 ## 0.41.0
 

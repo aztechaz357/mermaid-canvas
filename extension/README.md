@@ -20,10 +20,12 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 | Add a state (state diagrams) | Click **+ State**. Select a state and click **Connect from start** or **Connect to end** |
 | Make a subgraph or nested state | Select nodes (**Shift**+click for more) and click **Wrap in a frame**. Click the title of a frame to add nodes inside it or click **Remove frame only** |
 | Move a state in or out of a frame | In a state diagram, drag the state onto a frame. The frame it will go into is marked. Drop it outside the frames to take it out. Escape cancels |
+| Move a frame with everything inside | In a state diagram, drag the title of the frame onto another frame. Drop it outside the frames to take it out |
 | Connect subgraphs | In a flowchart, click the title of a frame and drag the dot on its edge onto another frame or node. You can also drag from a node onto a frame |
 | Change what is selected | Select a node, arrow, frame or other element, and its actions appear next to it. While you hold **Shift**, elements under the panel can be selected too. Press Escape to close it. Point at a button for a short description |
 | Add a note | Select a state, class, participant or message and click **+ Note here** or **+ Note below**. In a class diagram, **+ Note** at the top adds one for the whole diagram |
 | Edit a sequence diagram | Click **+ Participant** or **+ Actor**. Select a message and click **Move up** or **Move down**; drag a participant sideways to reorder |
+| Add a message to a sequence diagram | Drag from any height of a participant's lifeline to another participant. The message goes in at that height. Dragging from the dot on the participant itself adds it at the end. Escape cancels |
 | Change the arrow of a message | Select the message and choose a solid or dotted line and its head (arrow, none, cross or async) under **Arrow** |
 | Follow a participant in a sequence diagram | Look for activation bars in the participant's color. Colors follow Mermaid 13's default order and update when you move participants, including in SVG and PNG exports. |
 | Add conditions and loops to a sequence diagram | Select messages (**Shift**+click for more) and click **Wrap in alt**, **opt** or **loop**. Double-click the condition to change it |
@@ -33,6 +35,7 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 | Edit an ER diagram | Click **+ Entity**. Select a line and click **Start 0..1**, **End 1..\*** and so on to change the cardinality at each end, or **Dotted** to switch between a solid and a dotted line |
 | Edit ER attributes | Select an entity name and click **+ Attribute**. Double-click a row and enter e.g. `int id PK "Number"`. Select a row to move it up or down or press Delete to remove it |
 | Edit a mind map | Select a branch and click **+ Child** or **+ Sibling** (**+ Root** in an empty mind map). You can also drag from the dot on its edge to an empty place. Drop a branch on another branch to move it there with the branches below it. Select two with **Shift**+click and click **Swap** to swap just those two |
+| Collapse branches of a mind map | Click **−** at the top left of a branch to hide the branches below it. **+3** shows how many are hidden; click it to show them. The code does not change, and all branches are open when you reopen the file |
 | Edit a Gantt chart | Click **+ Task**. Drag a bar to change its start and its right edge to change its length. Select a task to mark it **Done**, **Active** or **Critical**, or click **Move up** or **Move down** to reorder |
 | Edit a block diagram | Select a box and click **Earlier** or **Later**. Use − and + by **Width** or **Columns**. Select a box in a nested grid to change its column count |
 | Edit a user journey | Click **Add task**. Select a task to move it left or right, choose a score from 0 to 5 or click **Actors** to edit comma-separated names |
@@ -54,6 +57,7 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 | Look over a large diagram | Click the minimap button at the lower left. The whole diagram and the part on screen appear at the lower right. Click or drag there to move |
 | Find a node or an arrow | Click **Find** or press Ctrl+F in the diagram and type part of its text. **Next** (Enter) and **Previous** (Shift+Enter) go through the matches, and Escape closes the search |
 | Export an image | Click **↓ SVG** or **↓ PNG**. The layout stays as you see it |
+| Paste the diagram somewhere | Click **Copy image**. The same image as **↓ PNG** goes to the clipboard, ready to paste into a document or a chat |
 | See how Mermaid itself draws it | Click **Preview in Mermaid**. Node positions you set are not used there |
 
 To stop the diagram from opening by itself, turn off `mermaidCanvas.openAutomatically` in the settings. You can then open it with the **Open Diagram Editor to the Side** button at the top right of the editor.

@@ -1,4 +1,5 @@
 import type { Range } from '../domain/graph.ts';
+import { SUPPORTED_DIAGRAMS } from '../domain/supported-diagrams.ts';
 import { type Text, text } from '../domain/text.ts';
 import type { DiagramParser, Problem } from './diagram-parser.ts';
 import { positionOf } from './document-link.ts';
@@ -13,10 +14,15 @@ export type CodeProblem = {
   readonly end: Position;
 };
 
-const UNSUPPORTED = text(
-  'Mermaid Canvas can show flowcharts, state diagrams, sequence diagrams and class diagrams. It cannot show this one.',
-  'Mermaid Canvas で図にできるのは、フローチャート・状態遷移図・シーケンス図・クラス図です。この本文は図にできません。',
-);
+const unsupported = (kinds: string) =>
+  text(
+    `Mermaid Canvas can show ${kinds}. It cannot show this one.`,
+    `Mermaid Canvas で図にできるのは、${kinds}です。この本文は図にできません。`,
+  );
+const UNSUPPORTED: Text = {
+  en: unsupported(SUPPORTED_DIAGRAMS.en).en,
+  ja: unsupported(SUPPORTED_DIAGRAMS.ja).ja,
+};
 
 /** 空白や改行だけの範囲には波線が見えないので、その前の語に付ける。 */
 function visibleRange(source: string, range: Range): Range {

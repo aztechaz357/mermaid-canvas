@@ -5,7 +5,7 @@
 | Item | Content |
 |---|---|
 | Status | **Decided (2026-12-20). Built in the order of section 8** |
-| Scope | `mermaid-canvas` (browser version and VS Code extension; flowcharts, state diagrams, sequence diagrams and class diagrams) |
+| Scope | `mermaid-canvas` (browser version and VS Code extension; flowcharts, state diagrams, sequence diagrams, class diagrams, ER diagrams, mind maps, Gantt charts, block diagrams, user journeys, timelines, C4 container diagrams, use case diagrams, requirement diagrams and swimlane diagrams) |
 | Related documents | [Requirements](../../spec/generated/requirements-spec.md), [Specification](../../spec/generated/specification.md), [Test design](test-design.md), [Test cases](../../spec/generated/test-spec.md), [Traceability matrix](../../spec/generated/traceability-matrix.md), [Glossary](../../GLOSSARY.md) |
 
 ## 1. Purpose
@@ -214,6 +214,7 @@ Arrow text follows the same rules, with these differences.
 - The background is white, so text stays readable on a dark screen.
 - What is exported is the diagram of the current code. If the code has an error, it is refused.
 - Fonts are not embedded in the SVG. Without the same font, the shape and width of the text change slightly. The PNG does not change.
+- Copying hands the same PNG to the Clipboard API of the browser (`ui/copy-image.ts`). The diagram view in VS Code uses it too, without going through the extension host. Some browsers refuse it unless it follows a click directly, so a promise of the image is passed before the image is ready.
 - "SVG by the real Mermaid" (6.14) uses the automatic layout and is separate from this.
 
 ### 6.11 Files and drafts
@@ -245,7 +246,7 @@ Arrow text follows the same rules, with these differences.
 
 ### 6.14 How the real Mermaid draws it
 
-- Only the flowchart, state diagram, sequence diagram and class diagram parts, which are also used for parsing, are registered with `@mermaid-js/mermaid-base` (`adapters/mermaid-renderer.ts`). The `mermaid` package with every kind of diagram is not used. It is loaded on first use. All Mermaid parts use the same version.
+- Only the parts for the kinds of diagram listed under Scope, which are also used for parsing, are registered with `@mermaid-js/mermaid-base` (`adapters/mermaid-renderer.ts`). The `mermaid` package with every kind of diagram is not used. It is loaded on first use. All Mermaid parts use the same version.
 - The resulting SVG is shown as an image, not embedded in the page. Whatever the code contains, it does not affect the page.
 - Mermaid warnings, such as moved positions not being used, are shown with it.
 - The Mermaid SVG uses recent CSS for colors. Colors may be missing outside browsers, so it can be exported as PNG too.
@@ -346,6 +347,9 @@ Participants are nodes and messages are arrows in the same graph model (`FlowGra
 - Wrapping, dividing and removing frames work out the rewrite and the order of statements it should produce in the same place, and the check compares them. Only messages next to each other can be wrapped; if a frame lies between them, all of its messages must be chosen.
 - The row of a condition is a node that can be selected. The outline of the frame cannot be clicked, so it does not get in the way of the messages inside.
 - The vertical lines are drawn as a node the size of the whole diagram that cannot be clicked. React Flow decides the visible range from nodes alone, so this makes the whole diagram fit.
+- The part of a lifeline that can be dragged is a separate node for each participant (`lifeline`), placed behind the arrows so that text and notes over it can still be clicked. Only while a line is being drawn, the receiving area widens to the width of the participant and what lies over it cannot be clicked.
+- The layout makes `slots`, pairs of a height and a place, and `messagePlaceAt` turns the height into a place such as "right below this message" or "at the start of this frame". The rewrite knows nothing about heights. The last place adds to the end of the code, the same as dragging from the participant.
+- When adding partway, `activate` and `deactivate` right after a message belong to it, so the new message goes after them. If the order of participants would change, `participant A` is added first to keep it.
 
 ### 6.18 Class diagrams
 
@@ -390,6 +394,9 @@ States can be dragged into existing frames and out of them (`domain/frame-place.
 - `<<choice>>` has no effect after an arrow, so a declaration is not moved behind arrows. A declaration that already has no effect is not moved forward.
 - An arrow to `[*]` inside a frame would mean another start or end outside it, so the move is refused. Frames without `place` are refused too.
 - While dragging, the frames keep their shape and only the state moves. The target is the innermost frame that contains the center of the state.
+- A frame can be dragged by its title with everything inside. The code from its header to `}` moves with its inner indentation kept. If a statement left behind the target would take a state out of the frame, that statement moves outside. If the move would pull in the other end of an inner arrow, it stays in its frame in one of three ways: a line with its ID is left, the frame is written before the outermost frame, or the arrow moves outside.
+- The move is refused when the frame refers to a frame around it, or when the target is written inside the frame.
+- While dragging a frame, the frame, its contents, inner arrows and notes shift together (`liftFrame` in `application/placement.ts`). The center of the title decides the target. The held frame and the frames inside it are skipped.
 
 Frames of flowcharts can also be connected with arrows.
 
@@ -468,6 +475,8 @@ Branches are nodes and the line from a parent to a child is an edge (`kind: 'lin
 - A branch can be dropped on another branch, or a line can be drawn from the new parent. The root cannot be moved, and a branch cannot be moved under itself.
 - Swapping two branches exchanges the text from the branch to the end of the lines for its icon and classes. The lines of the branches below are not touched.
 - Releasing a drawn line on an empty place adds a child. `useSprouting` in `ui/BranchLine.tsx` decides whether one is added, both for what is shown while drawing and on release. React Flow still reports the end of a line that was canceled, so a cancel by Escape is remembered and that report is ignored.
+- Collapsing changes only what is drawn. `useDiagram` keeps the IDs of the collapsed branches, and `domain/mindmap-fold.ts` removes the branches below them from the diagram before it is measured, laid out, drawn and exported. Edits always read the whole code again, so hidden branches move and are deleted with their parent. IDs come from names, so after renaming or swapping from the diagram, the branch at the same position is kept collapsed. Renaming in the code opens the branch.
+- Finding text looks at the whole diagram. If the match is hidden, the branches above it are opened first, and the view moves there after the new layout, without fitting the whole diagram.
 - Icons, `:::` classes and Markdown text are not drawn, and are shown as a notice. Cloud, bang and hexagon shapes are drawn as rounded boxes.
 
 ### 6.25 Gantt charts

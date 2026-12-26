@@ -38,6 +38,14 @@ requirements:
         text:
           en: When the export is not possible, the reason is shown
           ja: 書き出せないときは、理由を出す
+      - id: SPEC-EXPORT-009
+        text:
+          en: The whole diagram can be copied to the clipboard as the same image as the PNG export, without saving a file. A message tells that it was copied
+          ja: 図全体を、PNG の書き出しと同じ画像として、ファイルに保存せずにクリップボードへコピーできる。コピーしたことを知らせる
+      - id: SPEC-EXPORT-010
+        text:
+          en: When the image cannot be copied because it is not allowed or not supported, the reason and saving as PNG instead are shown
+          ja: 許可がない、対応していないなどでコピーできないときは、理由と、代わりに PNG で保存できることを出す
   - id: REQ-EXPORT-02
     text:
       en: The result in the real Mermaid can be checked

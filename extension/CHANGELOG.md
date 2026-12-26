@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.42.0
+
+- In state diagrams, drag a frame (nested state) by its title to move it with everything inside into another frame, or out of its frame. The states, arrows, notes and colors inside stay. Escape cancels
+
 ## 0.41.0
 
 - In state diagrams, drag a state onto an existing frame (nested state) to put it inside. The frame it will go into is marked while you drag. You can also move it to another frame or out of all frames. Its text, arrows and notes stay. Escape cancels

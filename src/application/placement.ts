@@ -1,3 +1,4 @@
+import { isWithin } from '../domain/frame-connect.ts';
 import type { FlowEdge, FlowGraph, Point } from '../domain/graph.ts';
 import { borderPoint, centerOf } from './geometry.ts';
 import type { Box, EdgeRoute, FrameBox, GraphLayout } from './layout-engine.ts';
@@ -148,4 +149,51 @@ export function placeNodes(
     }
   }
   return { nodes, edges, frames };
+}
+
+// @trace SPEC-GROUP-011
+/** つかんだ枠を、中身ごと `by` だけずらした配置。外とつながる矢印と、ほかの枠はそのまま残す */
+export function liftFrame(
+  graph: FlowGraph,
+  layout: GraphLayout,
+  frameId: string,
+  by: Point,
+): GraphLayout {
+  const isHeld = (id: string) => id === frameId || isWithin(graph, id, frameId);
+  const moveBox = <T extends Box>(box: T): T => ({ ...box, ...shift(box, by) });
+  const moveRoute = (route: EdgeRoute): EdgeRoute => ({
+    ...route,
+    points: route.points.map((p) => shift(p, by)),
+    labelCenter: route.labelCenter && shift(route.labelCenter, by),
+  });
+  const heldEdges = new Set(
+    graph.edges.filter((e) => isHeld(e.from) && isHeld(e.to)).map((e) => e.id),
+  );
+  const heldNotes = new Set(
+    (graph.notes ?? []).filter((n) => n.targets.some(isHeld)).map((n) => n.id),
+  );
+  const nodes = [...layout.nodes].map(
+    ([id, box]) => [id, isHeld(id) ? moveBox(box) : box] as const,
+  );
+  const frames = [...layout.frames].map(
+    ([id, box]) =>
+      [id, isHeld(id) ? { ...moveBox(box), title: box.title && moveBox(box.title) } : box] as const,
+  );
+  const edges = [...layout.edges].map(
+    ([id, route]) => [id, heldEdges.has(id) ? moveRoute(route) : route] as const,
+  );
+  const notes = [...(layout.notes ?? [])].map(([id, note]) => {
+    if (!heldNotes.has(id)) return [id, note] as const;
+    return [
+      id,
+      { ...note, box: moveBox(note.box), line: note.line && moveRoute(note.line) },
+    ] as const;
+  });
+  return {
+    ...layout,
+    nodes: new Map(nodes),
+    frames: new Map(frames),
+    edges: new Map(edges),
+    notes: new Map(notes),
+  };
 }

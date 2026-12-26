@@ -561,6 +561,9 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onPlaceInFrame: (nodeId: string, frameId: string | null) => {
         run({ kind: 'placeInFrame', nodeId, frameId });
       },
+      onNestFrame: (frameId: string, parent: string | null) => {
+        run({ kind: 'nestFrame', frameId, parent });
+      },
       onPlaceInLane: (nodeIds: readonly string[], lane: string | null) => {
         run({ kind: 'placeInLane', nodeIds, lane });
       },

@@ -288,3 +288,124 @@ test('ST-GROUP-09 Escape でやめ、同じ枠の中と、移せない枠では�
   await expect(status).toContainText('-- で区切った枠');
   expect(await source(page)).toBe(split);
 });
+
+/** 枠の題をつかんで、`to` の左下まで引く。離さない */
+async function liftFrame(page: Page, id: string, to: Locator) {
+  await title(page, id).hover();
+  await page.mouse.down();
+  const box = await to.boundingBox();
+  if (!box) throw new Error('見えない');
+  await page.mouse.move(box.x + 8, box.y + box.height - 8, { steps: 8 });
+}
+const TWO_FRAMES = [
+  'stateDiagram-v2',
+  '  state "先" as T {',
+  '    C',
+  '  }',
+  '  state "動かす" as F {',
+  '    state "奥" as G {',
+  '      A --> B : 字',
+  '    }',
+  '  }',
+  '  F --> C',
+  '  note right of F : メモ',
+].join('\n');
+
+// @verifies SPEC-GROUP-011
+test('ST-GROUP-10 枠の題を引くと、中身ごと動き、別の枠の中へ入る', async ({ page }) => {
+  await write(page, TWO_FRAMES);
+  await expect(frames(page)).toHaveText(['先', '動かす', '奥']);
+  const landing = page.locator('.react-flow__node-frame.landing');
+  const spots = () => Promise.all(['F', 'G', 'A', 'B'].map((id) => node(page, id).boundingBox()));
+  const before = await spots();
+  await liftFrame(page, 'F', node(page, 'T'));
+  await expect(landing).toHaveCount(1);
+  await expect(landing).toHaveAttribute('data-id', 'T');
+  // 枠、中の枠、中の状態が、同じだけ動く
+  const moves = (await spots()).map((now, i) => [
+    Math.round((now?.x ?? 0) - (before[i]?.x ?? 0)),
+    Math.round((now?.y ?? 0) - (before[i]?.y ?? 0)),
+  ]);
+  expect(Math.hypot(...(moves[0] ?? []))).toBeGreaterThan(20);
+  for (const move of moves) {
+    expect(Math.abs((move[0] ?? 0) - (moves[0]?.[0] ?? 0))).toBeLessThanOrEqual(1);
+    expect(Math.abs((move[1] ?? 0) - (moves[0]?.[1] ?? 0))).toBeLessThanOrEqual(1);
+  }
+  expect(await source(page)).toBe(TWO_FRAMES);
+  await page.mouse.up();
+  const after = [
+    'stateDiagram-v2',
+    '  state "先" as T {',
+    '    C',
+    '    state "動かす" as F {',
+    '      state "奥" as G {',
+    '        A --> B : 字',
+    '      }',
+    '    }',
+    '  }',
+    '  F --> C',
+    '  note right of F : メモ',
+  ].join('\n');
+  await expect.poll(() => source(page)).toBe(after);
+  await expect(landing).toHaveCount(0);
+  await expect(edges(page)).toHaveCount(2);
+  await expect(page.locator('.react-flow__node-note')).toHaveText(['メモ']);
+
+  await page.keyboard.press('ControlOrMeta+Z');
+  await expect.poll(() => source(page)).toBe(TWO_FRAMES);
+  await page.keyboard.press('ControlOrMeta+Y');
+  await expect.poll(() => source(page)).toBe(after);
+});
+
+// @verifies SPEC-GROUP-011
+test('ST-GROUP-11 枠を外へ引いて出し、題の選択と書き換えもこれまでどおりできる', async ({
+  page,
+}) => {
+  await write(page, 'stateDiagram-v2\n  state S {\n    state F {\n      A\n    }\n  }\n  B --> C');
+  await expect(frames(page)).toHaveCount(2);
+  const box = await node(page, 'B').boundingBox();
+  if (!box) throw new Error('見えない');
+  await title(page, 'F').hover();
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height + 20, { steps: 8 });
+  await page.mouse.up();
+  const out = 'stateDiagram-v2\n  state S {\n  }\n  state F {\n    A\n  }\n  B --> C';
+  await expect.poll(() => source(page)).toBe(out);
+
+  await title(page, 'F').click();
+  await expect(title(page, 'F').locator('.caption')).toHaveClass(/selected/);
+  await title(page, 'F').dblclick();
+  await page.getByRole('textbox', { name: 'ラベル' }).fill('新しい題');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => source(page)).toBe(out.replace('state F {', 'state "新しい題" as F {'));
+});
+
+// @verifies SPEC-GROUP-005 SPEC-GROUP-011
+test('ST-GROUP-12 枠のドラッグを Escape でやめ、移せないときは理由を出す', async ({ page }) => {
+  await write(page, TWO_FRAMES);
+  await expect(frames(page)).toHaveCount(3);
+  const status = page.getByRole('status');
+  const landing = page.locator('.react-flow__node-frame.landing');
+  await liftFrame(page, 'F', node(page, 'T'));
+  await expect(landing).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(landing).toHaveCount(0);
+  await page.mouse.up();
+  await expect(status).toHaveText('');
+  expect(await source(page)).toBe(TWO_FRAMES);
+
+  // 自分の中の枠は、入る先にならない
+  await liftFrame(page, 'F', node(page, 'G'));
+  await expect(landing).toHaveCount(0);
+  await page.mouse.up();
+  await expect(status).toContainText('位置の書き方がない');
+  expect(await source(page)).toBe(TWO_FRAMES);
+
+  const split = 'stateDiagram-v2\n  state S {\n    A\n    --\n    B\n  }\n  state T {\n    C\n  }';
+  await write(page, split);
+  await expect(node(page, 'C')).toBeVisible();
+  await liftFrame(page, 'S', node(page, 'T'));
+  await page.mouse.up();
+  await expect(status).toContainText('-- で区切った枠');
+  expect(await source(page)).toBe(split);
+});

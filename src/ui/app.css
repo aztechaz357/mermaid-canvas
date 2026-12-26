@@ -231,7 +231,7 @@ footer p {
   opacity: 1;
 }
 
-/* ドラッグ中の状態を離すと入る枠 */
+/* ドラッグ中の状態か枠を離すと入る枠 */
 .react-flow__node-frame.landing {
   border-radius: 12px;
   outline: 3px solid var(--selected);
@@ -279,6 +279,11 @@ footer p {
   border: 1px solid transparent;
   cursor: pointer;
   text-align: center;
+}
+
+/* 状態遷移図の枠は、題をつかんで動かせる */
+.react-flow__node-caption.draggable .caption {
+  cursor: inherit;
 }
 
 .caption.selected {

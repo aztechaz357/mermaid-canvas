@@ -346,6 +346,9 @@ Participants are nodes and messages are arrows in the same graph model (`FlowGra
 - Wrapping, dividing and removing frames work out the rewrite and the order of statements it should produce in the same place, and the check compares them. Only messages next to each other can be wrapped; if a frame lies between them, all of its messages must be chosen.
 - The row of a condition is a node that can be selected. The outline of the frame cannot be clicked, so it does not get in the way of the messages inside.
 - The vertical lines are drawn as a node the size of the whole diagram that cannot be clicked. React Flow decides the visible range from nodes alone, so this makes the whole diagram fit.
+- The part of a lifeline that can be dragged is a separate node for each participant (`lifeline`), placed behind the arrows so that text and notes over it can still be clicked. Only while a line is being drawn, the receiving area widens to the width of the participant and what lies over it cannot be clicked.
+- The layout makes `slots`, pairs of a height and a place, and `messagePlaceAt` turns the height into a place such as "right below this message" or "at the start of this frame". The rewrite knows nothing about heights. The last place adds to the end of the code, the same as dragging from the participant.
+- When adding partway, `activate` and `deactivate` right after a message belong to it, so the new message goes after them. If the order of participants would change, `participant A` is added first to keep it.
 
 ### 6.18 Class diagrams
 

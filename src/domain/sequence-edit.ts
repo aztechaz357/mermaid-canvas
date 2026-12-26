@@ -28,6 +28,12 @@ type SetActivation = Extract<GraphOperation, { kind: 'setActivation' }>;
 type Remove = Extract<GraphOperation, { kind: 'remove' }>;
 export type MoveMessage = Extract<GraphOperation, { kind: 'moveMessage' }>;
 
+/**
+ * 足すメッセージの場所。`top` は、はじめのメッセージの前。`id` は、メッセージかメモか枠の ID。
+ * `after` はそのすぐ下で、枠なら枠の後。`into` は、枠か区切りの中のはじめ。
+ */
+export type MessagePlace = 'top' | { readonly id: string; readonly side: 'after' | 'into' };
+
 const refuse = (reason: Text): EditPlan => ({ ok: false, reason });
 const accept = (...edits: TextEdit[]): EditPlan => ({ ok: true, edits });
 const insertAt = (at: number, insert: string): TextEdit => ({
@@ -36,6 +42,7 @@ const insertAt = (at: number, insert: string): TextEdit => ({
 });
 const write = (source: string, { range }: SequenceStatement) =>
   source.slice(range.start, range.end);
+const MISSING_MESSAGE = text('The message is not in the code', 'メッセージが本文にありません');
 const declare = (id: string) => `participant ${id}`;
 const isSame = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((id, i) => id === b[i]);
@@ -72,7 +79,7 @@ function setActivation(
   { edgeId, activation }: SetActivation,
 ): EditPlan {
   const edge = graph.edges.find((e) => e.id === edgeId);
-  if (!edge) return refuse(text('The message is not in the code', 'メッセージが本文にありません'));
+  if (!edge) return refuse(MISSING_MESSAGE);
   if ((edge.activation ?? null) === activation) return accept();
   const [id, by] = activation === 'start' ? [edge.to, 1] : [edge.from, -1];
   const after = statements.map((s) =>
@@ -222,10 +229,74 @@ function addNote(
     return edit ? accept(edit) : refuse(MISSING_NOTE);
   }
   const message = statements.find((s) => s.edgeId === after);
-  if (!message)
-    return refuse(text('The message is not in the code', 'メッセージが本文にありません'));
+  if (!message) return refuse(MISSING_MESSAGE);
   const { start, end } = message.range;
   return accept(insertAt(lineEndAt(source, end), eolOf(source) + indentAt(source, start) + line));
+}
+
+/** 足すメッセージの、文の並びでの番号と、入る枠と、すぐ上の行の終わり。`above` が `null` なら、次の文の前に書く */
+type Slot = { readonly index: number; readonly parent: string; readonly above: number | null };
+
+/** 最後に足すなら `null`、場所が本文になければ `undefined` */
+export function resolvePlace(statements: Statements, place: MessagePlace): Slot | null | undefined {
+  if (place === 'top') {
+    const index = statements.findIndex(
+      (s) => ['message', 'note', 'block'].includes(s.kind) && !isBox(s),
+    );
+    return index < 0 ? null : { index, parent: '', above: null };
+  }
+  const { id, side } = place;
+  const at = statements.findIndex((s) => s.edgeId === id || s.note?.id === id || s.key === id);
+  const anchor = statements[at];
+  if (!anchor) return undefined;
+  if (side === 'into')
+    return { index: at + 1, parent: id, above: anchor.frame?.header.end ?? anchor.range.end };
+  const { parent, range } = anchor;
+  let index = statements.findLastIndex((s) => s.range.start < range.end) + 1;
+  let above = range.end;
+  // 直後の `activate` と `deactivate` は、上のメッセージに付いている
+  for (const s of statements.slice(index)) {
+    if (s.kind !== 'activation' || s.parent !== parent) break;
+    index++;
+    above = s.range.end;
+  }
+  return { index, parent, above };
+}
+
+// @trace SPEC-SEQ-022
+/** メッセージを、途中に足す。 */
+function insertMessage(
+  source: string,
+  graph: FlowGraph,
+  statements: Statements,
+  { index, parent, above }: Slot,
+  ends: readonly string[],
+  message: string,
+): EditPlan {
+  // ここではじめて現れる参加者で並びが変わるなら、先に宣言して保つ
+  const order = graph.nodes.map((n) => n.id);
+  const known = orderOf(statements.slice(0, index));
+  const last = Math.max(...ends.map((id) => order.indexOf(id)));
+  const added = order.slice(0, last + 1).filter((id) => !known.includes(id));
+  const arrived = [...new Set(ends)].filter((id) => !known.includes(id));
+  const declared = isSame(added, arrived) ? [] : added;
+  if (declared.some((id) => boxAround(statements, id) !== null)) return refuse(ABOVE_BOX);
+  const lines = [...declared.map(declare), message];
+
+  const next = statements[index]?.parent === parent ? statements[index] : undefined;
+  const lineEnd = above === null ? null : lineEndAt(source, above);
+  if (next && (lineEnd === null || next.range.start < lineEnd)) {
+    const { start } = next.range;
+    const separator = eolOf(source) + indentAt(source, start);
+    return accept(insertAt(start, lines.map((line) => line + separator).join('')));
+  }
+  const holder = statements.find((s) => s.key !== null && s.key === parent);
+  const beside = next ?? statements.slice(0, index).findLast((s) => s.parent === parent);
+  const indent = beside
+    ? indentAt(source, beside.range.start)
+    : `${indentAt(source, holder?.range.start ?? 0)}  `;
+  const insert = lines.map((line) => eolOf(source) + indent + line).join('');
+  return accept(insertAt(lineEnd ?? source.length, insert));
 }
 
 function moveMessage(source: string, statements: Statements, op: MoveMessage): EditPlan {
@@ -349,9 +420,7 @@ export function planSequenceEdit(
     }
     case 'relabelEdge': {
       const edge = graph.edges.find((e) => e.id === op.edgeId);
-      return edge
-        ? relabel(source, edge, op.label)
-        : refuse(text('The message is not in the code', 'メッセージが本文にありません'));
+      return edge ? relabel(source, edge, op.label) : refuse(MISSING_MESSAGE);
     }
     case 'addNode': {
       if (op.shape !== 'rectangle' && op.shape !== 'actor') {
@@ -371,7 +440,7 @@ export function planSequenceEdit(
       const keyword = op.shape === 'actor' ? 'actor' : 'participant';
       return append(`${keyword} ${op.nodeId} as ${encodeSequenceLabel(label)}`);
     }
-    case 'connect':
+    case 'connect': {
       if (!isKnown(op.from) || !isKnown(op.to))
         return refuse(
           text(
@@ -379,9 +448,14 @@ export function planSequenceEdit(
             '送る相手が本文にありません',
           ),
         );
-      return append(
-        `${op.from}->>${op.to}: ${encodeSequenceLabel(normalizeLabel(op.label ?? ''))}`.trimEnd(),
-      );
+      const label = encodeSequenceLabel(normalizeLabel(op.label ?? ''));
+      const message = `${op.from}->>${op.to}: ${label}`.trimEnd();
+      const at = op.place === undefined ? null : resolvePlace(statements, op.place);
+      if (at === undefined) return refuse(MISSING_MESSAGE);
+      return at
+        ? insertMessage(source, graph, statements, at, [op.from, op.to], message)
+        : append(message);
+    }
     case 'addNote':
       return addNote(source, graph, statements, op);
     case 'relabelNote':

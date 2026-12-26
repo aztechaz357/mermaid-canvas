@@ -56,6 +56,8 @@ type LabelEditing = {
   /** マインドマップで、下に枝のある枝の開閉 */
   readonly folds?: ReadonlyMap<string, Fold>;
   readonly fold?: (id: string) => void;
+  /** シーケンス図で、参加者の縦の線から引き始めた高さ。箱から引いていれば `null` */
+  readonly pullHeight?: number | null;
 };
 
 /** 図の中のノードと矢印に、どれを編集中かを伝える。 */

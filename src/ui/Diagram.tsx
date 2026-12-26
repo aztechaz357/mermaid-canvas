@@ -82,6 +82,7 @@ import {
   shownTitle,
   tabPath,
 } from '../application/sequence-frame-shape.ts';
+import { messagePlaceAt } from '../application/sequence-layout.ts';
 import { NUMBER_RADIUS, numberFont } from '../application/sequence-number.ts';
 import { LINE_HEIGHT, textLines } from '../application/text-lines.ts';
 import type { ArrowKind } from '../domain/arrow-kind.ts';
@@ -122,6 +123,7 @@ import type { Fold } from '../domain/mindmap-fold.ts';
 import { type AddableShape, isFlowchart } from '../domain/plan-edit.ts';
 import type { RequirementOperation } from '../domain/requirement-edit.ts';
 import { isTitle } from '../domain/sequence-box.ts';
+import type { MessagePlace } from '../domain/sequence-edit.ts';
 import { dividerAt, type WrapWord } from '../domain/sequence-frame.ts';
 import { laneOf } from '../domain/swimlane-edit.ts';
 import { type Text, text } from '../domain/text.ts';
@@ -154,6 +156,7 @@ import {
 import { LabelField } from './LabelField.tsx';
 import { LabelEditingContext, type LabelTarget } from './label-editing.ts';
 import { useSay } from './language.ts';
+import { MessageLine } from './MessageLine.tsx';
 import { MessageTools } from './MessageTools.tsx';
 import { Minimap, type MinimapContent, type MinimapItem } from './Minimap.tsx';
 import { entityWidths, shownLabel } from './measure.ts';
@@ -201,6 +204,8 @@ type LifelinesNode = Node<
   },
   'lifelines'
 >;
+/** 参加者の縦の線の、線を引ける所。大きさは、引いた線を受ける範囲。`nodeId` は参加者 */
+type LifelineNode = Node<{ nodeId: string }, 'lifeline'>;
 /** 枠の題か、シーケンス図の区切りの行。押して選べる。`shown` は、ここで描く文字 */
 type CaptionNode = Node<
   { name: string; shown: string | null; caption: SequenceCaption },
@@ -517,12 +522,16 @@ function ClassRowsView({ id, data, box, width }: ClassRowsProps) {
   );
 }
 
+/** 線を引いている参加者かノードの ID。縦の線なら、その参加者 */
+const pulledId = ({ id, type, data }: Pick<Node, 'id' | 'type' | 'data'>): string =>
+  type === 'lifeline' ? (data as LifelineNode['data']).nodeId : id;
+
 // @trace SPEC-SEQ-014
 function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<ShapeNode>) {
   const say = useSay();
   const [inSide, outSide] = SIDES[data.direction];
   // つなぐ先を選んでいる間は、ノードのどこで離してもつながるように、受け口を全体に広げる
-  const canReceive = useConnection((c) => c.inProgress && c.fromNode.id !== id);
+  const canReceive = useConnection((c) => c.inProgress && pulledId(c.fromNode) !== id);
   const { target, commit, cancel } = useContext(LabelEditingContext);
   const colors = data.requirement
     ? requirementColors(data.requirement)
@@ -763,6 +772,28 @@ function LifelinesView({ data }: NodeProps<LifelinesNode>) {
   );
 }
 
+// @trace SPEC-SEQ-021
+function LifelineView({ data: { nodeId } }: NodeProps<LifelineNode>) {
+  const say = useSay();
+  const canReceive = useConnection((c) => c.inProgress && pulledId(c.fromNode) !== nodeId);
+  return (
+    <>
+      <Handle
+        type="target"
+        position={Position.Left}
+        isConnectableStart={false}
+        className={canReceive ? 'receiving' : ''}
+      />
+      <Handle
+        type="source"
+        position={Position.Right}
+        isConnectableEnd={false}
+        title={say(text('Drag to send a message', '引いてメッセージを送る'))}
+      />
+    </>
+  );
+}
+
 function CaptionView({ data: { name, shown, caption }, selected }: NodeProps<CaptionNode>) {
   const { target, commit, cancel } = useContext(LabelEditingContext);
   const { id, text: title, x, y, title: place } = caption;
@@ -834,6 +865,8 @@ function RoutedEdgeView({ id, data, markerEnd, style }: EdgeProps<RoutedEdge>) {
       <BaseEdge
         id={id}
         path={path}
+        // 文字を押しても選べるメッセージは、線の当たりを細くして、縦の線から引ける所を残す
+        {...(!hasBorder && label ? { interactionWidth: 10 } : {})}
         {...(markerEnd ? { markerEnd } : {})}
         {...(style ? { style } : {})}
       />
@@ -933,6 +966,7 @@ const fitOptions = (
 const nodeTypes = {
   shape: ShapeNodeView,
   lifelines: LifelinesView,
+  lifeline: LifelineView,
   caption: CaptionView,
   note: NoteView,
   frame: FrameView,
@@ -948,7 +982,7 @@ const edgeTypes = { routed: RoutedEdgeView };
 /** 本文の ID とは重ならない、縦の線のノードの ID。 */
 const LIFELINES_ID = '\n';
 /** 図の全体や、ほかの要素を中に含むもの。覆ってよい */
-const BACKGROUNDS = new Set(['lifelines', 'frame', 'chart', 'timeline', 'journey']);
+const BACKGROUNDS = new Set(['lifelines', 'lifeline', 'frame', 'chart', 'timeline', 'journey']);
 const isMark = (shape: NodeShape) => shape === 'start' || shape === 'end' || shape === 'bar';
 const isBracketShape = (shape: AddableShape): shape is BracketShape =>
   SHAPES.some(([s]) => s === shape);
@@ -962,6 +996,7 @@ const unionOf = (boxes: readonly Box[]): Box => {
     height: Math.max(...boxes.map((b) => b.y + b.height)) - y,
   };
 };
+const lifelineId = (nodeId: string) => `${LIFELINES_ID}line ${nodeId}`;
 const captionId = (key: string) => `${LIFELINES_ID}${key}`;
 
 const headId = (head: HeadShape) => `${head}-head`;
@@ -1091,6 +1126,7 @@ function toFlow(
   const nodes: (
     | ShapeNode
     | LifelinesNode
+    | LifelineNode
     | CaptionNode
     | NoteNode
     | FrameNode
@@ -1127,6 +1163,15 @@ function toFlow(
   }
   if (layout.sequence) {
     const { lifelines, bars, frames, boxes, title, size } = layout.sequence;
+    const pullable = graph.nodes.flatMap(({ id }, i): LifelineNode[] => {
+      const [line, box] = [lifelines[i], layout.nodes.get(id)];
+      if (!line || !box) return [];
+      const size = { width: box.width, height: line.bottom - line.top };
+      const position = { x: line.x - size.width / 2, y: line.top };
+      const node = { id: lifelineId(id), type: 'lifeline', position, ...size } as const;
+      return [{ ...node, measured: size, data: { nodeId: id }, ...BEHIND, connectable: true }];
+    });
+    nodes.unshift(...pullable);
     nodes.unshift({
       id: LIFELINES_ID,
       type: 'lifelines',
@@ -1299,7 +1344,8 @@ type Props = {
   readonly onPlaceInLane: (nodeIds: readonly string[], lane: string | null) => void;
   /** 動かした後のレーンの ID を返す。動かせなければ `null` */
   readonly onMoveLane: (frameId: string, by: -1 | 1) => string | null;
-  readonly onConnect: (from: string, to: string) => void;
+  /** `place` は、シーケンス図でメッセージを足す場所。なければ最後に足す */
+  readonly onConnect: (from: string, to: string, place?: MessagePlace) => void;
   /** シーケンス図のメッセージの矢印の種類を変える */
   readonly onSetMessageArrow: (edgeId: string, arrow: MessageArrow) => void;
   /** フローチャートのノードの形を変える */
@@ -1445,7 +1491,7 @@ function Canvas({
   onPreview,
 }: Props) {
   const say = useSay();
-  const { fitView, getViewport, getZoom, setCenter } = useReactFlow();
+  const { fitView, getViewport, getZoom, setCenter, screenToFlowPosition } = useReactFlow();
   const pane = useRef<HTMLDivElement>(null);
   const [paneWidth, setPaneWidth] = useState(0);
   useLayoutEffect(() => {
@@ -1874,11 +1920,14 @@ function Canvas({
   // @trace SPEC-MIND-009 SPEC-MIND-010
   const sprouts = useSprouting();
   const cancelConnection = useOptionsStore((s) => s.cancelConnection);
-  /** 枝から引いている線を、Escape でやめた。ボタンを離すまで、React Flow は終わりを知らせてくる */
+  /** 枝か参加者から引いている線を、Escape でやめた。ボタンを離すまで、React Flow は終わりを知らせてくる */
   const isPullCancelled = useRef(false);
+  /** シーケンス図で、参加者の縦の線から引き始めた高さ */
+  const [pullHeight, setPullHeight] = useState<number | null>(null);
   const isMindmap = !!graph.mindmap;
+  const canCancelPull = isMindmap || !!graph.sequence;
   useEffect(() => {
-    if (!isMindmap) return;
+    if (!canCancelPull) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       isPullCancelled.current = true;
@@ -1886,7 +1935,7 @@ function Canvas({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isMindmap, cancelConnection]);
+  }, [canCancelPull, cancelConnection]);
   // @trace SPEC-GROUP-009 SPEC-GROUP-011
   /** 状態のドラッグを、Escape でやめた。ボタンを離すまで、React Flow は動きを知らせてくる */
   const isDragCancelled = useRef(false);
@@ -1972,6 +2021,10 @@ function Canvas({
       const isInside = at.x >= x && at.x <= x + width && at.y >= y && at.y <= y + height;
       return isInside ? [{ id, x, y, width, height }] : [];
     })[0];
+  const connectedId = (id: string) => {
+    const drawn = flow.nodes.find((n) => n.id === id);
+    return drawn ? pulledId(drawn) : id;
+  };
   const reconnect = (side: EdgeSide, nodeId: string) => {
     const id = onlyArrow && onReconnect(onlyArrow.id, side, nodeId);
     if (id) setChosen([{ kind: 'edge', id }]);
@@ -2059,6 +2112,11 @@ function Canvas({
     !!graph.state &&
     node.type === 'caption' &&
     !graph.frames.find((f) => f.id === node.data.caption.id)?.place;
+  /** 図の何もない所を押した */
+  const leaveAll = () => {
+    setChosen([]);
+    onLeaveCode();
+  };
   const startEditing = (next: LabelTarget) => {
     if (canEditLabel(next)) setTarget(next);
   };
@@ -2118,6 +2176,7 @@ function Canvas({
         resize: resizeTask,
         folds,
         fold: onFold,
+        pullHeight,
       }}
     >
       <ReactFlow
@@ -2175,11 +2234,22 @@ function Canvas({
         connectionRadius={0}
         connectionLineType={ConnectionLineType.Straight}
         {...(isMindmap ? { connectionLineComponent: BranchLine } : {})}
-        onConnectStart={() => {
+        {...(graph.sequence ? { connectionLineComponent: MessageLine } : {})}
+        // 縦の線を押しただけで、次に押した参加者へつながらないようにする
+        connectOnClick={!graph.sequence}
+        onConnectStart={(event, { nodeId }) => {
           isPullCancelled.current = false;
+          const { clientX: x, clientY: y } = 'touches' in event ? (event.touches[0] ?? {}) : event;
+          const isLifeline = flow.nodes.some((n) => n.id === nodeId && n.type === 'lifeline');
+          const isAt = isLifeline && x !== undefined && y !== undefined;
+          setPullHeight(isAt ? screenToFlowPosition({ x, y }).y : null);
         }}
         onConnect={({ source, target }) => {
-          if (!isPullCancelled.current) onConnect(source, target);
+          if (isPullCancelled.current) return;
+          const slots = autoLayout.sequence?.slots;
+          const place =
+            slots && pullHeight !== null ? messagePlaceAt(slots, pullHeight) : undefined;
+          onConnect(connectedId(source), connectedId(target), place);
         }}
         onConnectEnd={(_event, { from, fromNode, to, toNode }) => {
           if (!isMindmap || isPullCancelled.current || toNode || !from || !fromNode || !to) return;
@@ -2190,16 +2260,14 @@ function Canvas({
         elementsSelectable={false}
         selectionKeyCode={null}
         onNodeClick={(event, node) => {
-          if (!isLockedCaption(node)) select(event, targetOf(node));
+          if (node.type === 'lifeline') leaveAll();
+          else if (!isLockedCaption(node)) select(event, targetOf(node));
         }}
         onEdgeClick={(event, { id }) => select(event, { kind: 'edge', id })}
-        onPaneClick={() => {
-          setChosen([]);
-          onLeaveCode();
-        }}
+        onPaneClick={leaveAll}
         zoomOnDoubleClick={false}
         onNodeDoubleClick={(_event, node) => {
-          if (!isLockedCaption(node)) startEditing(targetOf(node));
+          if (node.type !== 'lifeline' && !isLockedCaption(node)) startEditing(targetOf(node));
         }}
         onEdgeDoubleClick={(_event, { id }) => startEditing({ kind: 'edge', id })}
         minZoom={0.05}

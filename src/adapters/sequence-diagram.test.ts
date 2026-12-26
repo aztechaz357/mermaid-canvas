@@ -4,6 +4,7 @@ import { hasErrors } from '../application/diagram-parser.ts';
 import { isExpectedSequenceEdit } from '../application/sequence-edit-check.ts';
 import type { MessageArrow } from '../domain/message-arrow.ts';
 import { type GraphOperation, planEdit } from '../domain/plan-edit.ts';
+import type { MessagePlace } from '../domain/sequence-edit.ts';
 import { applyEdits } from '../domain/text-edit.ts';
 import { mermaidParser } from './mermaid-parser.ts';
 import { mermaidRenderer } from './mermaid-renderer.ts';
@@ -40,6 +41,8 @@ function attempt(source: string, op: GraphOperation): string | null {
 const rename = (nodeId: string, label: string) => ({ kind: 'renameLabel', nodeId, label }) as const;
 const connect = (from: string, to: string) =>
   ({ kind: 'connect', from, to, label: '新; 規' }) as const;
+const connectAt = (from: string, to: string, place: MessagePlace) =>
+  ({ kind: 'connect', from, to, label: '新', place }) as const;
 const removeNode = (...nodeIds: string[]) => ({ kind: 'remove', nodeIds, edgeIds: [] }) as const;
 const edgeId = (source: string, index: number) => graphOf(source).edges[index]?.id ?? '';
 const removeEdges = (source: string, ...indexes: number[]) =>
@@ -131,6 +134,94 @@ describe('IT-SQEDIT 参加者とメッセージを足し、文字を変える', 
     ['本文にない相手', connect('A', 'Z')],
   ])('%s は断る', (_name, op) => {
     expect(attempt(chart('A->>B: x'), op)).toBeNull();
+  });
+});
+
+// @verifies SPEC-SEQ-006 SPEC-SEQ-022
+describe('IT-SQINSERT メッセージを途中に足す', () => {
+  const placeOf = (source: string, find: string, side: 'after' | 'into' = 'after') => {
+    const graph = graphOf(source);
+    const s = graph.sequence?.statements.find((s) =>
+      source.slice(s.range.start, s.range.end).startsWith(find),
+    );
+    return { id: s?.edgeId ?? s?.note?.id ?? s?.key ?? '', side };
+  };
+
+  it('はじめのメッセージの前に足す', () => {
+    const source = chart('autonumber', 'participant A', 'participant B', '%% メモ', 'A->>B: 1');
+    expect(attempt(source, connectAt('B', 'A', 'top'))).toBe(
+      chart('autonumber', 'participant A', 'participant B', '%% メモ', 'B->>A: 新', 'A->>B: 1'),
+    );
+    expect(attempt(chart('participant A'), connectAt('A', 'A', 'top'))).toBe(
+      chart('participant A', 'A->>A: 新'),
+    );
+  });
+
+  it('メッセージとメモのすぐ下に足す', () => {
+    const source = chart('A->>B: 1', 'Note over A: m', '%% メモ', 'A->>B: 2');
+    expect(attempt(source, connectAt('B', 'A', placeOf(source, 'A->>B: 1')))).toBe(
+      chart('A->>B: 1', 'B->>A: 新', 'Note over A: m', '%% メモ', 'A->>B: 2'),
+    );
+    expect(attempt(source, connectAt('B', 'A', placeOf(source, 'Note')))).toBe(
+      chart('A->>B: 1', 'Note over A: m', 'B->>A: 新', '%% メモ', 'A->>B: 2'),
+    );
+  });
+
+  it('直後に書いた活性の始まりと終わりは、もとのメッセージに付けたままにする', () => {
+    const source = chart('A->>B: 1', 'activate B', 'B->>A: 2', 'deactivate B', 'A->>B: 3');
+    expect(attempt(source, connectAt('B', 'A', placeOf(source, 'A->>B: 1')))).toBe(
+      chart('A->>B: 1', 'activate B', 'B->>A: 新', 'B->>A: 2', 'deactivate B', 'A->>B: 3'),
+    );
+    expect(attempt(source, connectAt('A', 'B', placeOf(source, 'B->>A: 2')))).toBe(
+      chart('A->>B: 1', 'activate B', 'B->>A: 2', 'deactivate B', 'A->>B: 新', 'A->>B: 3'),
+    );
+  });
+
+  it('枠と区切りの中のはじめと、枠の後に足す', () => {
+    const source = chart('alt x', '  A->>B: 1', 'else y', '  A->>B: 2', 'end', 'A->>B: 3');
+    expect(attempt(source, connectAt('A', 'B', placeOf(source, 'alt', 'into')))).toBe(
+      source.replace('    A->>B: 1', '    A->>B: 新\n    A->>B: 1'),
+    );
+    expect(attempt(source, connectAt('B', 'A', placeOf(source, 'else', 'into')))).toBe(
+      source.replace('    A->>B: 2', '    B->>A: 新\n    A->>B: 2'),
+    );
+    expect(attempt(source, connectAt('B', 'A', placeOf(source, 'alt')))).toBe(
+      source.replace('  A->>B: 3', '  B->>A: 新\n  A->>B: 3'),
+    );
+    const empty = chart('A->>B: 1', 'loop x', 'end', 'A->>B: 2');
+    expect(attempt(empty, connectAt('B', 'A', placeOf(empty, 'loop', 'into')))).toBe(
+      chart('A->>B: 1', 'loop x', '  B->>A: 新', 'end', 'A->>B: 2'),
+    );
+  });
+
+  it('後で現れる参加者へ送るときは、先に宣言して並びを保つ', () => {
+    const source = chart('A->>B: 1', 'B->>C: 2', 'C->>D: 3');
+    expect(attempt(source, connectAt('A', 'D', placeOf(source, 'A->>B: 1')))).toBe(
+      chart('A->>B: 1', 'participant C', 'participant D', 'A->>D: 新', 'B->>C: 2', 'C->>D: 3'),
+    );
+    expect(attempt(source, connectAt('A', 'C', placeOf(source, 'A->>B: 1')))).toBe(
+      chart('A->>B: 1', 'A->>C: 新', 'B->>C: 2', 'C->>D: 3'),
+    );
+  });
+
+  it('CRLF を保つ', () => {
+    const source = chart('A->>B: 1', 'A->>B: 2').replaceAll('\n', '\r\n');
+    expect(attempt(source, connectAt('B', 'A', placeOf(source, 'A->>B: 1')))).toBe(
+      chart('A->>B: 1', 'B->>A: 新', 'A->>B: 2').replaceAll('\n', '\r\n'),
+    );
+  });
+
+  it('本文にない場所と、囲みの中の宣言より前は断る', () => {
+    const source = chart(
+      'A->>B: 1',
+      'box x',
+      '  participant C',
+      '  participant D',
+      'end',
+      'B->>C: 2',
+    );
+    expect(attempt(source, connectAt('A', 'B', { id: 'ない', side: 'after' }))).toBeNull();
+    expect(attempt(source, connectAt('A', 'D', placeOf(source, 'A->>B: 1')))).toBeNull();
   });
 });
 
@@ -319,7 +410,7 @@ describe('IT-SQANY どんな図でも、操作したところだけが変わる'
     let accepted = 0;
     let refused = 0;
     await fc.assert(
-      fc.property(source, fc.nat(), fc.nat(), fc.nat(17), label, (text, n, m, kind, written) => {
+      fc.property(source, fc.nat(), fc.nat(), fc.nat(18), label, (text, n, m, kind, written) => {
         const before = mermaidParser.parse(text);
         fc.pre(!hasErrors(before));
         const { graph } = before;
@@ -331,6 +422,16 @@ describe('IT-SQANY どんな図でも、操作したところだけが変わる'
         const frameId = frames[m % frames.length]?.key;
         const frameOp = (op: 'removeFrame' | 'relabelFrame') =>
           frameId ? ({ kind: op, frameId, label: written } as GraphOperation) : null;
+        const places: MessagePlace[] = [
+          'top',
+          ...(graph.sequence?.statements ?? []).flatMap((s): MessagePlace[] => {
+            const id = s.edgeId ?? s.note?.id;
+            if (id) return [{ id, side: 'after' }];
+            if (!s.key || s.frame?.word === 'box' || s.frame?.word === 'title') return [];
+            const into = { id: s.key, side: 'into' } as const;
+            return s.kind === 'block' ? [into, { id: s.key, side: 'after' }] : [into];
+          }),
+        ];
         const ops: (GraphOperation | null)[] = [
           rename(node.id, written),
           { kind: 'addNode', nodeId: 'N1', label: written, shape: 'rectangle' },
@@ -358,6 +459,7 @@ describe('IT-SQANY どんな図でも、操作したところだけが変わる'
           edge
             ? { kind: 'setMessageArrow', edgeId: edge.id, arrow: ARROWS[m % 8]?.[0] ?? 'arrow' }
             : null,
+          connectAt(node.id, other.id, places[(n + m) % places.length] ?? 'top'),
         ];
         const op = ops[kind];
         if (!op) return;

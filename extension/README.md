@@ -25,6 +25,7 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 | Change what is selected | Select a node, arrow, frame or other element, and its actions appear next to it. While you hold **Shift**, elements under the panel can be selected too. Press Escape to close it. Point at a button for a short description |
 | Add a note | Select a state, class, participant or message and click **+ Note here** or **+ Note below**. In a class diagram, **+ Note** at the top adds one for the whole diagram |
 | Edit a sequence diagram | Click **+ Participant** or **+ Actor**. Select a message and click **Move up** or **Move down**; drag a participant sideways to reorder |
+| Add a message to a sequence diagram | Drag from any height of a participant's lifeline to another participant. The message goes in at that height. Dragging from the dot on the participant itself adds it at the end. Escape cancels |
 | Change the arrow of a message | Select the message and choose a solid or dotted line and its head (arrow, none, cross or async) under **Arrow** |
 | Follow a participant in a sequence diagram | Look for activation bars in the participant's color. Colors follow Mermaid 13's default order and update when you move participants, including in SVG and PNG exports. |
 | Add conditions and loops to a sequence diagram | Select messages (**Shift**+click for more) and click **Wrap in alt**, **opt** or **loop**. Double-click the condition to change it |

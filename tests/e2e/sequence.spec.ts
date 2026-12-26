@@ -368,3 +368,92 @@ test('ST-SEQ-18 囲みの境目をまたぐ並べ替えは、理由を出して�
     .poll(() => source(page))
     .toBe(boxed.replace('A\n    participant B', 'B\n    participant A'));
 });
+
+/** 参加者の縦の線の、`y` の高さの場所。`y` は画面の高さ */
+async function onLifeline(page: Page, id: string, y: number) {
+  return { x: (await centerOf(page, id)).x, y };
+}
+/** 文字のあるメッセージの線の高さ。線は文字のすぐ下にある */
+async function lineOf(page: Page, message: string) {
+  const box = await label(page, message).boundingBox();
+  if (!box) throw new Error('見えない');
+  return box.y + box.height + 4;
+}
+async function pull(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 10 });
+}
+
+// @verifies SPEC-SEQ-021 SPEC-SEQ-022
+test('ST-SEQ-19 縦の線から引いて、その高さにメッセージを足し、元に戻す', async ({ page }) => {
+  const written =
+    'sequenceDiagram\n  A->>B: 一\n  B->>C: 二\n  %% メモ\n  alt 条件\n    C->>A: 三\n  end';
+  await write(page, written);
+  await expect(edges(page)).toHaveCount(3);
+  await expect(label(page, '三')).toBeInViewport({ ratio: 0.99 });
+
+  // 一と二の間。離す高さは違ってもよい
+  const from = await onLifeline(page, 'A', (await lineOf(page, '一')) + 14);
+  await pull(page, from, await onLifeline(page, 'C', await lineOf(page, '三')));
+  const line = await page.locator('.react-flow__connection-path').boundingBox();
+  expect(line?.height).toBeLessThan(5);
+  expect(Math.abs((line?.y ?? 0) - from.y)).toBeLessThan(5);
+  const receiving = page.locator('.react-flow__node-lifeline .receiving:hover');
+  await expect(receiving).toHaveCSS('outline-style', 'solid');
+  await page.mouse.up();
+  await expect
+    .poll(() => source(page))
+    .toBe(written.replace('一\n', '一\n  A->>C: 新しいメッセージ\n'));
+  await expect(page.getByRole('status')).toHaveText('');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => source(page)).toBe(written);
+  await expect(edges(page)).toHaveCount(3);
+
+  // 枠の中の、横切るメッセージのすぐ下。箱の上でも離せる
+  await expect(label(page, '三')).toBeInViewport({ ratio: 0.99 });
+  const frame = await page.locator('.sequence-frame > rect').boundingBox();
+  const inside = await onLifeline(page, 'B', (frame?.y ?? 0) + (frame?.height ?? 0) - 3);
+  await pull(page, inside, await centerOf(page, 'A'));
+  await page.mouse.up();
+  await expect
+    .poll(() => source(page))
+    .toBe(written.replace('三\n', '三\n    B->>A: 新しいメッセージ\n'));
+});
+
+// @verifies SPEC-SEQ-021
+test('ST-SEQ-20 縦の線を押すだけ、Escape、何もない所で離すときは、何も変えない', async ({
+  page,
+}) => {
+  const y = (await lineOf(page, '画面を返す')) + 15;
+  const [u, s] = [await onLifeline(page, 'U', y), await onLifeline(page, 'S', y)];
+  await node(page, 'U').click();
+  await expect(node(page, 'U')).toHaveClass(/selected/);
+  await page.mouse.click(u.x, u.y);
+  await expect(node(page, 'U')).not.toHaveClass(/selected/);
+  await page.mouse.click(s.x, s.y);
+  await page.mouse.dblclick(s.x, s.y);
+
+  await pull(page, u, s);
+  await expect(page.locator('.react-flow__connection-path')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.react-flow__connection-path')).toHaveCount(0);
+  await page.mouse.up();
+
+  await pull(page, u, { x: (u.x + s.x) / 2, y });
+  await page.mouse.up();
+  expect(await source(page)).toBe(SOURCE);
+  await expect(page.getByRole('textbox', { name: 'ラベル', exact: true })).toHaveCount(0);
+});
+
+// @verifies SPEC-SEQ-021
+test('ST-SEQ-21 縦の線に重なる文字とメモは、これまでどおり選べる', async ({ page }) => {
+  await write(page, 'sequenceDiagram\n  A->>B: 一\n  A->>C: 真ん中\n  Note over B: メモ');
+  await expect(edges(page)).toHaveCount(2);
+  await label(page, '真ん中').click();
+  await expect(button(page, '自分に送る')).toHaveCount(0);
+  await expect(button(page, '上へ')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.locator('.react-flow__node-note').click();
+  await expect(page.locator('.react-flow__node-note')).toHaveClass(/selected/);
+});

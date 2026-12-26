@@ -70,7 +70,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Syntax | Shown in the diagram | Edited from the diagram |
 |---|---|---|
 | `participant`, `actor`, and `as` names | ✅ | ✅ Including the left-to-right order |
-| Messages `->>`, `-->>`, `->`, `-->`, `-x`, `--x`, `-)`, `--)` | ✅ | ✅ Select one and choose its kind under **Arrow**. The top-to-bottom order can be changed too. New messages are `->>` |
+| Messages `->>`, `-->>`, `->`, `-->`, `-x`, `--x`, `-)`, `--)` | ✅ | ✅ Select one and choose its kind under **Arrow**. The top-to-bottom order can be changed too. Drag from a participant or its lifeline to add one; from a lifeline, it goes in at that height. New messages are `->>` |
 | Other arrows, such as `<<->>` and `-\|\`, and circles `()` on lifelines | ⚠️ As a similar arrow | ✅ Can be changed to one of the eight above under **Arrow**. Circles stay |
 | `loop`, `alt`, `opt`, `par`, `critical`, `break` | ✅ With conditions and dividers (`else`, `and`, `option`) | ✅ Wrapping messages in `alt`, `opt` or `loop`, adding dividers, changing conditions and removing only the frame. Other kinds of frames are added in the code |
 | `rect` | ✅ | ⚠️ The messages inside. The color and the `rect` itself only in the code |

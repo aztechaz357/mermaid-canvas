@@ -29,6 +29,7 @@ import {
 } from '../domain/plan-edit.ts';
 import { newRequirementName, type RequirementOperation } from '../domain/requirement-edit.ts';
 import { TITLE_KEY } from '../domain/sequence-box.ts';
+import type { MessagePlace } from '../domain/sequence-edit.ts';
 import type { WrapWord } from '../domain/sequence-frame.ts';
 import { laneOf, lanesOf } from '../domain/swimlane-edit.ts';
 import { type Text, text } from '../domain/text.ts';
@@ -666,13 +667,13 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onSetMember: (memberId: string, written: string) => {
         run({ kind: 'editMember', memberId, text: written });
       },
-      onConnect: (from: string, to: string) => {
+      onConnect: (from: string, to: string, place?: MessagePlace) => {
         const label = say(
           current.view.graph.c4
             ? text('New relation', '新しい関係')
             : text('New message', '新しいメッセージ'),
         );
-        run({ kind: 'connect', from, to, label });
+        run({ kind: 'connect', from, to, label, ...(place ? { place } : {}) });
       },
     },
   };

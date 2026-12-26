@@ -1,6 +1,7 @@
 import { barsIn } from '../domain/activation.ts';
 import type { FlowEdge, FlowGraph, Note, SequenceStatement } from '../domain/graph.ts';
 import { isBox, TITLE_KEY } from '../domain/sequence-box.ts';
+import type { MessagePlace } from '../domain/sequence-edit.ts';
 import { layoutGantt } from './gantt-layout.ts';
 import { layoutJourney } from './journey-layout.ts';
 import type {
@@ -9,6 +10,7 @@ import type {
   GraphLayout,
   GraphSizes,
   LayoutEngine,
+  MessageSlot,
   NoteBox,
   SequenceBoxPlace,
   SequenceCaption,
@@ -180,6 +182,7 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
   const ends: number[] = [];
   let line = top;
   const notes = new Map<string, NoteBox>();
+  const slots: MessageSlot[] = [];
   const frames: FrameDraft[] = [];
   const open: FrameDraft[] = [];
   /** 開いている枠を、中身が収まるまで左右に広げる。外側ほど広くする */
@@ -213,20 +216,24 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
     cover(frame.left, frame.right);
     width = Math.max(width, frame.right);
     y = frame.bottom + ROW_GAP;
+    slots.push({ y: frame.bottom, place: { id: frame.key, side: 'after' } });
   };
   statements.forEach((statement, index) => {
     const { edgeId, frame, kind } = statement;
     const around = framesAround(statement).length;
     while (open.length > around) close();
     const inside = open.at(-1);
+    const into = { y, place: { id: statement.key ?? '', side: 'into' } } as const;
     if (frame && kind === 'section' && inside) {
+      slots.push(into);
       addCaption(inside, statement);
     } else if (frame && kind === 'block' && !isBox(statement)) {
       const tabWidth = Math.max(TAB.width, frame.word.length * 8 + 12);
       const draft: FrameDraft = {
-        ...{ word: frame.word, color: '', tabWidth, captions: [] },
+        ...{ key: statement.key ?? '', word: frame.word, color: '', tabWidth, captions: [] },
         ...{ top: y, bottom: y, left: Number.POSITIVE_INFINITY, right: Number.NEGATIVE_INFINITY },
       };
+      slots.push(into);
       frames.push(draft);
       open.push(draft);
       if (frame.word === 'rect') {
@@ -235,7 +242,10 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
       } else addCaption(draft, statement);
     }
     const edge = graph.edges.find((e) => e.id === edgeId);
-    if (edge) place(edge, index);
+    if (edge) {
+      place(edge, index);
+      slots.push({ y: line, place: { id: edge.id, side: 'after' } });
+    }
     if (statement.note) placeNote(statement.note);
     ends.push(line);
   });
@@ -248,6 +258,7 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
     notes.set(note.id, { box, text: sizes.notes?.get(note.id)?.text ?? note.label, line: null });
     cover(x, end);
     width = Math.max(width, end);
+    slots.push({ y: y + height / 2, place: { id: note.id, side: 'after' } });
     line = y + height;
     y = line + ROW_GAP;
   }
@@ -346,13 +357,23 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
       ...(title
         ? { title: captionOf(TITLE_KEY, { ...titleRow, height: rowHeight(TITLE_KEY) }) }
         : {}),
+      slots,
       size: { width, height: height + (boxes.length > 0 ? BOX_PAD : 0) },
     },
   };
 }
 
+// @trace SPEC-SEQ-022
+/** その高さから足すメッセージの場所。最後のものより下なら `undefined` で、本文の最後に足す。 */
+export function messagePlaceAt(slots: readonly MessageSlot[], y: number): MessagePlace | undefined {
+  const at = slots.findLastIndex((s) => s.y <= y);
+  if (at === slots.length - 1) return undefined;
+  return slots[at]?.place ?? 'top';
+}
+
 /** 大きさを決めている途中の枠。 */
 type FrameDraft = {
+  readonly key: string;
   readonly word: string;
   color: string;
   readonly tabWidth: number;

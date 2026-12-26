@@ -614,8 +614,8 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onSplit: (edgeId: string) => {
         run({ kind: 'splitFrame', edgeId, title: say(NEW_CONDITION) });
       },
-      onMoveParticipant: (nodeId: string, to: number) => {
-        run({ kind: 'moveParticipant', nodeId, to });
+      onMoveParticipant: (nodeId: string, to: number, boxKey: string | null) => {
+        run({ kind: 'moveParticipant', nodeId, to, boxKey });
       },
       onResetPositions: () => {
         run({ kind: 'resetPositions' });

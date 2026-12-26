@@ -88,8 +88,12 @@ requirements:
           ja: となり合った参加者を選んで box で囲める。見出しを変えられ、参加者・メッセージ・活性・メモを残して、囲みだけを外せる
       - id: SPEC-SEQ-020
         text:
-          en: An edit that would break the edge of a box is refused with a reason, such as moving a participant into or out of a box, or putting separated or already boxed participants in a box
-          ja: 参加者を囲みの内と外の間で動かす、離れた参加者やすでに囲まれた参加者を囲むなど、囲みの境目を壊す編集は、理由を出して断る
+          en: An edit that would break the edge of a box is refused with a reason, such as moving a participant that appears partway into a box, or putting separated or already boxed participants in a box
+          ja: 途中で現れる参加者を囲みに入れる、離れた参加者やすでに囲まれた参加者を囲むなど、囲みの境目を壊す編集は、理由を出して断る
+      - id: SPEC-SEQ-023
+        text:
+          en: Dragging a participant moves it within a box, into or out of a box, to another box, or past a box. The box it will go into is marked, and Escape cancels. The buttons cross the edge of a box one step at a time. Other participants, boxes and messages stay the same
+          ja: 参加者をドラッグして、囲みの中で入れ替え、囲みに入れ、外へ出し、別の囲みへ移し、囲みを越えて動かせる。離すと入る囲みに印を出し、Escape でやめられる。ボタンでも、境目を 1 段ずつ越えられる。ほかの参加者・囲み・メッセージは変わらない
   - id: REQ-SEQ-02
     text:
       en: Operating a sequence diagram never breaks the code either

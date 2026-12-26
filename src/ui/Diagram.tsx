@@ -120,7 +120,7 @@ import type { BracketShape } from '../domain/label.ts';
 import type { MessageArrow } from '../domain/message-arrow.ts';
 import { type AddableShape, isFlowchart } from '../domain/plan-edit.ts';
 import type { RequirementOperation } from '../domain/requirement-edit.ts';
-import { isTitle } from '../domain/sequence-box.ts';
+import { boxHolding, isTitle, stepParticipant } from '../domain/sequence-box.ts';
 import { dividerAt, type WrapWord } from '../domain/sequence-frame.ts';
 import { laneOf } from '../domain/swimlane-edit.ts';
 import { type Text, text } from '../domain/text.ts';
@@ -197,6 +197,8 @@ type LifelinesNode = Node<
     bars: readonly ActivationBar[];
     frames: readonly SequenceFrameBox[];
     boxes: readonly SequenceBoxPlace[];
+    /** 今離すと参加者が入る囲みの `key` */
+    landing?: string;
   },
   'lifelines'
 >;
@@ -698,7 +700,7 @@ function LifelinesView({ data }: NodeProps<LifelinesNode>) {
       {data.boxes.map(({ box, color, caption }) => (
         <rect
           key={caption.id}
-          className="sequence-box"
+          className={`sequence-box ${caption.id === data.landing ? 'landing' : ''}`.trim()}
           {...box}
           fill={boxFill(color)}
           stroke={BOX_STROKE}
@@ -1273,7 +1275,7 @@ type Props = {
   /** メッセージの前に、枠の区切りを入れる */
   readonly onSplit: (edgeId: string) => void;
   /** 参加者を、左から `to` 番目（0 から）に動かす */
-  readonly onMoveParticipant: (nodeId: string, to: number) => void;
+  readonly onMoveParticipant: (nodeId: string, to: number, boxKey: string | null) => void;
   /** 足した属性か操作の ID を返す。足せなければ `null` */
   readonly onAddMember: (nodeId: string, kind: 'attribute' | 'method') => string | null;
   /** 属性か操作の行を書き換える */
@@ -1329,6 +1331,11 @@ const C4_ELEMENTS: readonly [C4Macro, Text, Text][] = [
 /** 負の位置は本文に書けないので、そこへは動かさない。 */
 const NODE_EXTENT: CoordinateExtent = [
   [0, 0],
+  [Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY],
+];
+/** シーケンス図は位置を書かない。左端の囲みの外へも出せるように、制限しない。 */
+const ANYWHERE: CoordinateExtent = [
+  [Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY],
   [Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY],
 ];
 
@@ -1730,13 +1737,28 @@ function Canvas({
     const moved = only && onMoveMessage(only.id, by);
     if (moved) setChosen([{ kind: 'edge', id: moved }]);
   };
-  /** 離した所の左にいる参加者の数が、新しい順番になる。 */
-  const dropParticipant = (id: string, to: Point) => {
-    const box = autoLayout.nodes.get(id);
-    if (!box) return;
+  // @trace SPEC-SEQ-023
+  /** 離した所の左にいる参加者の数が、新しい順番になる。囲みの幅の中で離すと、その囲みに入る。 */
+  const participantDrop = (id: string, to: Point) => {
+    const held = autoLayout.nodes.get(id);
+    if (!held) return null;
     const others = [...autoLayout.nodes].filter(([other]) => other !== id);
-    const center = to.x + box.width / 2;
-    onMoveParticipant(id, others.filter(([, other]) => centerOf(other).x < center).length);
+    const center = to.x + held.width / 2;
+    const around = autoLayout.sequence?.boxes.find(
+      ({ box }) => center >= box.x && center <= box.x + box.width,
+    );
+    return {
+      to: others.filter(([, other]) => centerOf(other).x < center).length,
+      boxKey: around?.caption.id ?? null,
+    };
+  };
+  const dropParticipant = (id: string, to: Point) => {
+    const drop = participantDrop(id, to);
+    if (drop) onMoveParticipant(id, drop.to, drop.boxKey);
+  };
+  const stepTo = (id: string, by: -1 | 1) => {
+    const { to, boxKey } = stepParticipant(graph, id, by);
+    onMoveParticipant(id, to, boxKey);
   };
 
   const select = (event: ReactMouseEvent, next: LabelTarget) => {
@@ -1810,11 +1832,11 @@ function Canvas({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isMindmap, cancelConnection]);
   // @trace SPEC-GROUP-009
-  /** 状態のドラッグを、Escape でやめた。ボタンを離すまで、React Flow は動きを知らせてくる */
+  /** 状態か参加者のドラッグを、Escape でやめた。ボタンを離すまで、React Flow は動きを知らせてくる */
   const isDragCancelled = useRef(false);
-  const isStateDiagram = !!graph.state;
+  const canCancelDrag = !!graph.state || !!graph.sequence;
   useEffect(() => {
-    if (!isStateDiagram) return;
+    if (!canCancelDrag) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       isDragCancelled.current = true;
@@ -1822,7 +1844,7 @@ function Canvas({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isStateDiagram]);
+  }, [canCancelDrag]);
   /** 状態をその位置で離すと入る、いちばん内側の枠の ID。枠の外なら `null` */
   const frameAt = (id: string, to: Point): string | null => {
     const box = autoLayout.nodes.get(id);
@@ -1838,8 +1860,18 @@ function Canvas({
   /** 今離すと状態が入る枠。今と同じ枠なら出さない */
   const landing = graph.state && dragging ? frameAt(dragging.id, dragging.to) : null;
   const dropFrame = dragging && landing !== frameOf(graph, dragging.id) ? landing : null;
-  const markLanding = (n: (typeof shown.nodes)[number]) =>
-    n.id === dropFrame ? { ...n, className: `${n.className ?? ''} landing`.trim() } : n;
+  /** 今離すと参加者が入る囲み。今と同じ囲みなら出さない */
+  const landingBox =
+    (graph.sequence && dragging && participantDrop(dragging.id, dragging.to)?.boxKey) ?? null;
+  const dropBox =
+    graph.sequence && dragging && landingBox !== boxHolding(graph.sequence.boxes, dragging.id)
+      ? landingBox
+      : null;
+  const markLanding = (n: (typeof shown.nodes)[number]) => {
+    if (dropBox !== null && n.type === 'lifelines')
+      return { ...n, data: { ...n.data, landing: dropBox } };
+    return n.id === dropFrame ? { ...n, className: `${n.className ?? ''} landing`.trim() } : n;
+  };
   // @trace SPEC-SWIMLANE-005
   /** 離した所のレーンの ID。題のないレーンなら `null`、どのレーンでもなければ `undefined` */
   const laneAt = (id: string, to: Point) => {
@@ -2028,19 +2060,20 @@ function Canvas({
     >
       <ReactFlow
         ref={pane}
-        nodes={dropFrame === null ? shown.nodes : shown.nodes.map(markLanding)}
+        nodes={dropFrame === null && dropBox === null ? shown.nodes : shown.nodes.map(markLanding)}
         edges={shown.edges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         nodesDraggable={!graph.block && !journey && !graph.timeline && !graph.c4 && !graph.usecase}
-        nodeExtent={NODE_EXTENT}
+        nodeExtent={graph.sequence ? ANYWHERE : NODE_EXTENT}
         // しきい値を使うと、超えるまでに動かした分だけ、つかんだ場所からずれる
         nodeDragThreshold={0}
         onNodeDrag={(_event, { id, position }) => {
           if (graph.state) {
             const shape = graph.nodes.find((n) => n.id === id)?.shape;
-            if (isDragCancelled.current || shape === 'start' || shape === 'end') return;
+            if (shape === 'start' || shape === 'end') return;
           }
+          if (isDragCancelled.current) return;
           // クラス図などには位置を書けない。動かさずにおき、離したときに理由を出す
           if (graph.classes || graph.er || graph.requirement) return;
           if (gantt) {
@@ -2636,7 +2669,7 @@ function Canvas({
                     text('Move the participant to the left', '参加者を 1 つ左に動かす'),
                   )}
                   type="button"
-                  onClick={() => onMoveParticipant(only.id, onlyPerson - 1)}
+                  onClick={() => stepTo(only.id, -1)}
                 >
                   {say(text('Move left', '左へ'))}
                 </button>
@@ -2645,7 +2678,7 @@ function Canvas({
                     text('Move the participant to the right', '参加者を 1 つ右に動かす'),
                   )}
                   type="button"
-                  onClick={() => onMoveParticipant(only.id, onlyPerson + 1)}
+                  onClick={() => stepTo(only.id, 1)}
                 >
                   {say(text('Move right', '右へ'))}
                 </button>

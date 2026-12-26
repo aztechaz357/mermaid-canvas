@@ -118,6 +118,7 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 
 - UT-SQCOLOR compares exported fills and strokes with Mermaid 13 for 13 participants, including an actor and a database. It also checks nested activations and explicit `activate` statements.
 - ST-SEQ-10 moves a participant and checks the new colors on the canvas. ST-VSCODE-31 checks an actor, a box and an activation bar in the extension.
+- IT-SQBOXMOVE compares the full code after moving participants into, out of, between and past boxes, and the reasons for refusals. ST-SEQ-22 to 24 cover the mark on the target box, undo, Escape and the buttons. ST-VSCODE-61 saves the file and compares its full contents.
 - ST-EXPORT-08 compares the SVG fills and the RGB values of PNG pixels inside both boxes and the activation bar.
 
 ### 4.9 Timelines

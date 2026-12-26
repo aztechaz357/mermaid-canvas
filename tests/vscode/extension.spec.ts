@@ -1118,6 +1118,34 @@ test.describe('参加者の囲みと題', () => {
   });
 });
 
+test.describe('シーケンス図の囲みへの出し入れ', () => {
+  const content =
+    'sequenceDiagram\r\n  box Aqua Shop\r\n    participant A\r\n    %% メモ\r\n    participant B\r\n  end\r\n  participant C\r\n  A->>C: x\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-SEQ-023 SPEC-VSC-005
+  test('ST-VSCODE-61 参加者をドラッグして囲みから出し、コメントと改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Add a participant');
+    const { page } = vscode;
+    const from = await node(vscode, 'B').boundingBox();
+    const to = await node(vscode, 'C').boundingBox();
+    if (!from || !to) throw new Error('見えない');
+    const y = from.y + from.height / 2;
+    await page.mouse.move(from.x + from.width / 2, y);
+    await page.mouse.down();
+    await page.mouse.move(to.x + to.width / 2 + 20, y, { steps: 10 });
+    await page.mouse.up();
+    await expectSaved(
+      vscode,
+      content
+        .replace('    participant B\r\n', '')
+        .replace('  participant C\r\n', '  participant C\r\n  participant B\r\n'),
+    );
+  });
+});
+
 test.describe('クラス図の namespace', () => {
   const content =
     'classDiagram\r\n  namespace P {\r\n    class A {\r\n      +x int\r\n    }\r\n    class B\r\n  }\r\n  %% メモ\r\n  class C\r\n  A --> C\r\n';

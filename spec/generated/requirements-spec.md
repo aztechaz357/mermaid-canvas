@@ -21,7 +21,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 8 | Implemented |
 | [VSC VS Code extension](#vsc) | 5 | 19 | Implemented |
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
-| [SEQ Sequence diagrams](#seq) | 2 | 20 | Implemented |
+| [SEQ Sequence diagrams](#seq) | 2 | 21 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 14 | Implemented |
 | [ER ER diagrams](#er) | 2 | 10 | Implemented |
 | [MIND Mind maps](#mind) | 2 | 11 | Implemented |
@@ -419,7 +419,8 @@ Edits sequence diagrams (sequenceDiagram) as a series of participants and messag
 | Specification | SPEC-SEQ-017 | The title is shown above the diagram. A box is drawn around its participants from the first to the last, with its label and color, also in SVG and PNG images |  |
 | Specification | SPEC-SEQ-018 | The title can be added, changed by double-clicking it, and deleted |  |
 | Specification | SPEC-SEQ-019 | Selected participants next to each other can be put in a box. Its label can be changed, and the box can be removed while keeping the participants, messages, activations and notes |  |
-| Specification | SPEC-SEQ-020 | An edit that would break the edge of a box is refused with a reason, such as moving a participant into or out of a box, or putting separated or already boxed participants in a box |  |
+| Specification | SPEC-SEQ-020 | An edit that would break the edge of a box is refused with a reason, such as moving a participant that appears partway into a box, or putting separated or already boxed participants in a box |  |
+| Specification | SPEC-SEQ-023 | Dragging a participant moves it within a box, into or out of a box, to another box, or past a box. The box it will go into is marked, and Escape cancels. The buttons cross the edge of a box one step at a time. Other participants, boxes and messages stay the same |  |
 
 ### REQ-SEQ-02 Operating a sequence diagram never breaks the code either
 

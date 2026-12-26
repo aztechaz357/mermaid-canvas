@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.44.0
+
+- In sequence diagrams, drag a participant into a box, out of it or to another box. You can also move it past a box. The box it will go into is marked while you drag. Escape cancels. **Move left** and **Move right** also cross the edge of a box
+
 ## 0.41.0
 
 - In state diagrams, drag a state onto an existing frame (nested state) to put it inside. The frame it will go into is marked while you drag. You can also move it to another frame or out of all frames. Its text, arrows and notes stay. Escape cancels

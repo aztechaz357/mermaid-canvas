@@ -353,18 +353,107 @@ test('ST-SEQ-17 参加者を box で囲み、見出しを変え、囲みだけ�
   await expect.poll(() => source(page)).toBe(SOURCE);
 });
 
-// @verifies SPEC-SEQ-020
-test('ST-SEQ-18 囲みの境目をまたぐ並べ替えは、理由を出して断る', async ({ page }) => {
-  const boxed =
-    'sequenceDiagram\n  box Aqua 社内\n    participant A\n    participant B\n  end\n  participant C\n  A->>C: 頼む';
-  await write(page, boxed);
+// @verifies SPEC-SEQ-020 SPEC-SEQ-023
+test('ST-SEQ-18 途中で現れる参加者を囲みに入れようとすると、理由を出して断る', async ({ page }) => {
+  const created =
+    'sequenceDiagram\n  box Aqua 社内\n    participant A\n    participant B\n  end\n  A->>B: 頼む\n  create participant C\n  B->>C: 作る';
+  await write(page, created);
   await expect(page.locator('.sequence-box')).toHaveCSS('fill', 'rgb(0, 255, 255)');
-  await node(page, 'B').click();
-  await button(page, '右へ').click();
-  await expect(page.getByRole('status')).toContainText('囲み（box）の境目をまたいでは動かせません');
-  expect(await source(page)).toBe(boxed);
+  await node(page, 'C').click();
+  await button(page, '左へ').click();
+  await expect(page.getByRole('status')).toContainText('囲みに出し入れできません');
+  expect(await source(page)).toBe(created);
+});
+
+const BOXED =
+  'sequenceDiagram\n  box Aqua 社内\n    participant A\n    participant B\n  end\n  box 社外\n    participant C\n    participant D\n  end\n  participant E\n  A->>E: 頼む';
+/** 参加者をつかみ、`to` の横の位置まで動かす。まだ離さない */
+async function hold(page: Page, id: string, to: number) {
+  const from = await centerOf(page, id);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to, from.y, { steps: 10 });
+}
+const landing = (page: Page) => page.locator('.sequence-box.landing');
+
+// @verifies SPEC-SEQ-023
+test('ST-SEQ-22 参加者をドラッグして、囲みの中で入れ替え、外へ出し、別の囲みへ入れる', async ({
+  page,
+}) => {
+  await write(page, BOXED);
+  await expect(page.locator('.sequence-box')).toHaveCount(2);
+  await expect(node(page, 'E')).toBeInViewport({ ratio: 0.99 });
+
+  await hold(page, 'A', (await centerOf(page, 'B')).x + 10);
+  await expect(landing(page)).toHaveCount(0);
+  await page.mouse.up();
+  const swapped = BOXED.replace(
+    'participant A\n    participant B',
+    'participant B\n    participant A',
+  );
+  await expect.poll(() => source(page)).toBe(swapped);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => source(page)).toBe(BOXED);
+
+  await hold(page, 'B', (await centerOf(page, 'D')).x - 10);
+  await expect(landing(page)).toHaveCount(1);
+  await expect(landing(page)).toHaveCSS('stroke', 'rgb(224, 122, 31)');
+  await page.mouse.up();
+  const moved = BOXED.replace('    participant B\n', '').replace(
+    'participant C\n',
+    'participant C\n    participant B\n',
+  );
+  await expect.poll(() => source(page)).toBe(moved);
+  await expect(landing(page)).toHaveCount(0);
+
+  await hold(page, 'B', (await centerOf(page, 'E')).x + 20);
+  await expect(landing(page)).toHaveCount(0);
+  await page.mouse.up();
+  const out = BOXED.replace('    participant B\n', '').replace(
+    'participant E\n',
+    'participant E\n  participant B\n',
+  );
+  await expect.poll(() => source(page)).toBe(out);
+  await expect(page.getByRole('status')).toHaveText('');
+});
+
+// @verifies SPEC-SEQ-023
+test('ST-SEQ-23 囲みを越えて反対側へ動かし、Escape ではやめられる', async ({ page }) => {
+  await write(page, BOXED);
+  await expect(node(page, 'E')).toBeInViewport({ ratio: 0.99 });
+  const before = await centerOf(page, 'E');
+  await hold(page, 'E', (await centerOf(page, 'C')).x + 5);
+  await expect(landing(page)).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(landing(page)).toHaveCount(0);
+  await page.mouse.move(before.x - 200, before.y, { steps: 3 });
+  await expect(landing(page)).toHaveCount(0);
+  await page.mouse.up();
+  expect((await centerOf(page, 'E')).x).toBeCloseTo(before.x, 0);
+  expect(await source(page)).toBe(BOXED);
+
+  const box = await page.locator('.sequence-box').first().boundingBox();
+  await hold(page, 'E', (box?.x ?? 0) - 5);
+  await page.mouse.up();
+  await expect
+    .poll(() => source(page))
+    .toBe(
+      BOXED.replace('  participant E\n', '').replace('  box Aqua', '  participant E\n  box Aqua'),
+    );
+});
+
+// @verifies SPEC-SEQ-023
+test('ST-SEQ-24 左へ・右へのボタンで、囲みの境目を越える', async ({ page }) => {
+  await write(page, BOXED);
+  await node(page, 'E').click();
+  await button(page, '左へ').click();
+  const inside = BOXED.replace('  participant E\n', '').replace(
+    'participant D\n',
+    'participant D\n    participant E\n',
+  );
+  await expect.poll(() => source(page)).toBe(inside);
   await button(page, '左へ').click();
   await expect
     .poll(() => source(page))
-    .toBe(boxed.replace('A\n    participant B', 'B\n    participant A'));
+    .toBe(inside.replace('D\n    participant E', 'E\n    participant D'));
 });

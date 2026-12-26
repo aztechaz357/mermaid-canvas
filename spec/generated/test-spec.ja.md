@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 161 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 513 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 284 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 288 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -337,6 +337,9 @@
 | ST-MIND-05 | 枝をほかの枝の上で離すと、下の枝ごとその下へ移る | [SPEC-MIND-004](traceability-matrix.ja.md#spec-mind-004) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MIND-06 | 枝を消すと下の枝も消え、根は消せない | [SPEC-MIND-005](traceability-matrix.ja.md#spec-mind-005) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MIND-07 | SVG に書き出し、本物の Mermaid でも描ける | [SPEC-MIND-008](traceability-matrix.ja.md#spec-mind-008) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-08 | 枝から引いて何もない所で離すと、子が最後に足され、すぐ名前を付けられる | [SPEC-MIND-009](traceability-matrix.ja.md#spec-mind-009)<br>[SPEC-MIND-006](traceability-matrix.ja.md#spec-mind-006) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-09 | 枝の上では足さずに移し、足すときと見分けられる | [SPEC-MIND-004](traceability-matrix.ja.md#spec-mind-004)<br>[SPEC-MIND-010](traceability-matrix.ja.md#spec-mind-010) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-10 | Escape・わずかな動き・もとの枝・ボタンの上では、何も足さず何も移さない | [SPEC-MIND-010](traceability-matrix.ja.md#spec-mind-010) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MINIMAP-01 | 図全体と今の範囲を縮めて出し、ズームと移動に合わせて動く | [SPEC-VIEW-028](traceability-matrix.ja.md#spec-view-028) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
 | ST-MINIMAP-02 | 押した所と引いた先へ移り、拡大率・選択・本文は変わらない | [SPEC-VIEW-029](traceability-matrix.ja.md#spec-view-029) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
 | ST-MINIMAP-03 | ミニマップを開いていても、SVG に入らない | [SPEC-VIEW-030](traceability-matrix.ja.md#spec-view-030) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
@@ -489,6 +492,7 @@
 | ST-VSCODE-53 | 指定した色が図に出て、名前を変えても色の指定とコメントと改行を保つ | [SPEC-VIEW-026](traceability-matrix.ja.md#spec-view-026)<br>[SPEC-VIEW-027](traceability-matrix.ja.md#spec-view-027)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-54 | ミニマップを開いて押した所へ移り、本文は変わらない | [SPEC-VIEW-028](traceability-matrix.ja.md#spec-view-028)<br>[SPEC-VIEW-029](traceability-matrix.ja.md#spec-view-029)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-55 | 向きを変えると知らせが残り、元に戻せて、ほかの所を保って保存する | [SPEC-EDIT-022](traceability-matrix.ja.md#spec-edit-022)<br>[SPEC-EDIT-023](traceability-matrix.ja.md#spec-edit-023)<br>[SPEC-EDIT-024](traceability-matrix.ja.md#spec-edit-024)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-56 | 枝から引いて新しい枝を生やし、名前を付け、ほかの所を保って保存する | [SPEC-MIND-009](traceability-matrix.ja.md#spec-mind-009)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

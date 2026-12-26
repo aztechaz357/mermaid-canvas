@@ -175,6 +175,10 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 - IT-DIRECTION covers reading and changing the direction for each way of writing the header. IT-DIRECTIONSAFE covers that nothing else changes, and the cases that are refused.
 - ST-DIRECTION-01 to 05 cover the arrangement, undo and redo, the message about positions set by hand, SVG and PNG, swimlane diagrams and other types of diagram. ST-VSCODE-55 covers the saved contents in VS Code and that the message stays.
 
+### 4.19 Drawing a new branch in a mind map
+
+- ST-MIND-08 covers the code after drawing from a branch on the right, on the left and from the root, and undo. ST-MIND-09 covers that releasing on a branch still moves it, and ST-MIND-10 covers the cases where nothing is added and other types of diagram. ST-VSCODE-56 covers the saved contents in VS Code.
+
 ## 5. Pass criteria
 
 - `just all` and `just e2e-vscode` pass in full. CI runs the same commands.

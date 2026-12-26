@@ -17,6 +17,7 @@ import {
   ReactFlow,
   ReactFlowProvider,
   useConnection,
+  useOptionsStore,
   useReactFlow,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
@@ -123,6 +124,7 @@ import { type Text, text } from '../domain/text.ts';
 import type { TimelineOperation } from '../domain/timeline-edit.ts';
 import type { UsecaseOperation } from '../domain/usecase-edit.ts';
 import { ArrowTools } from './ArrowTools.tsx';
+import { BranchLine, useSprouting } from './BranchLine.tsx';
 import { C4BoundaryTools } from './C4BoundaryTools.tsx';
 import { Choice } from './Choice.tsx';
 import { isCovered, isTyping } from './diagram-keys.ts';
@@ -1730,6 +1732,22 @@ function Canvas({
     setChosen([{ kind: 'node', id }]);
     setTarget({ kind: 'node', id });
   };
+  // @trace SPEC-MIND-009 SPEC-MIND-010
+  const sprouts = useSprouting();
+  const cancelConnection = useOptionsStore((s) => s.cancelConnection);
+  /** 枝から引いている線を、Escape でやめた。ボタンを離すまで、React Flow は終わりを知らせてくる */
+  const isPullCancelled = useRef(false);
+  const isMindmap = !!graph.mindmap;
+  useEffect(() => {
+    if (!isMindmap) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      isPullCancelled.current = true;
+      cancelConnection();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isMindmap, cancelConnection]);
   // @trace SPEC-SWIMLANE-005
   /** 離した所のレーンの ID。題のないレーンなら `null`、どのレーンでもなければ `undefined` */
   const laneAt = (id: string, to: Point) => {
@@ -1906,7 +1924,17 @@ function Canvas({
         }}
         connectionRadius={0}
         connectionLineType={ConnectionLineType.Straight}
-        onConnect={({ source, target }) => onConnect(source, target)}
+        {...(isMindmap ? { connectionLineComponent: BranchLine } : {})}
+        onConnectStart={() => {
+          isPullCancelled.current = false;
+        }}
+        onConnect={({ source, target }) => {
+          if (!isPullCancelled.current) onConnect(source, target);
+        }}
+        onConnectEnd={(_event, { from, fromNode, to, toNode }) => {
+          if (!isMindmap || isPullCancelled.current || toNode || !from || !fromNode || !to) return;
+          if (sprouts(from, to)) addBranch(fromNode.id, 'child');
+        }}
         deleteKeyCode={null}
         // 選択は、消す操作と合わせてこちらで持つ
         elementsSelectable={false}

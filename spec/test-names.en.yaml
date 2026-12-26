@@ -1107,3 +1107,7 @@ TB と TD は、書き方だけを変える: Changes only the wording between TB
 変えた向きが、PNG に出る: Shows the new direction in PNG
 スイムレーン図でも変えられ、ほかの図種・選択中・誤りのある間は変えない: Works in swimlane diagrams but not in other diagrams, during a selection or while the code has errors
 向きを変えると知らせが残り、元に戻せて、ほかの所を保って保存する: Keeps the message after changing the direction, can be undone, and saves everything else as it was
+枝から引いて何もない所で離すと、子が最後に足され、すぐ名前を付けられる: Adds a last child and lets it be named at once when a line is released on an empty place
+枝の上では足さずに移し、足すときと見分けられる: Moves the branch instead of adding one on another branch, and shows the difference
+Escape・わずかな動き・もとの枝・ボタンの上では、何も足さず何も移さない: Adds and moves nothing after Escape, a very short drag, or on the same branch or a button
+枝から引いて新しい枝を生やし、名前を付け、ほかの所を保って保存する: Draws a new branch, names it and saves everything else as it was

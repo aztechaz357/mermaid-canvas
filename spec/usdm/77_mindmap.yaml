@@ -34,6 +34,14 @@ requirements:
         text:
           en: A branch can be moved under another branch together with the branches below it, by dropping it on that branch or drawing a line from it. The root cannot be moved, and a branch cannot be moved under itself
           ja: 枝を、別の枝の上で離すか、その枝から線を引くと、下の枝と一緒にその下へ移せる。根は移せず、自分の下へも移せない
+      - id: SPEC-MIND-009
+        text:
+          en: Drawing a line from a branch and releasing it on an empty place adds a new branch as its last child, and its name can be typed at once
+          ja: 枝から線を引いて何もない所で離すと、その枝の最後の子として新しい枝を足し、すぐ名前を入力できる
+      - id: SPEC-MIND-010
+        text:
+          en: While drawing, a new branch is shown at the end of the line where releasing would add one. Nothing is added or moved after a very short drag, after Escape, or on the same branch or a button
+          ja: 線を引いている間、離すと枝が足される所では、線の先に新しい枝の形を出す。わずかに引いただけのとき、Escape でやめたとき、もとの枝やボタンの上で離したときは、何も足さず、何も移さない
       - id: SPEC-MIND-005
         text:
           en: Deleting a branch also deletes the branches below it. The root cannot be deleted

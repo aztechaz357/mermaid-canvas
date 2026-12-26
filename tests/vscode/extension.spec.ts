@@ -1313,3 +1313,29 @@ test.describe('図の向き', () => {
     await expectSaved(vscode, content);
   });
 });
+
+test.describe('マインドマップの枝', () => {
+  const content = 'mindmap\r\n  root((中心))\r\n    A[四角]\r\n      B\r\n    %% メモ\r\n    C\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-MIND-009 SPEC-VSC-005
+  test('ST-VSCODE-56 枝から引いて新しい枝を生やし、名前を付け、ほかの所を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Export SVG');
+    const { diagram, page } = vscode;
+    await node(vscode, 'n:A').hover();
+    const from = await centerOf(node(vscode, 'n:A').locator('.react-flow__handle.source'));
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 10, from.y + 120, { steps: 8 });
+    await expect(diagram.locator('.sprout')).toHaveText('+ Child');
+    await page.mouse.up();
+    const field = diagram.getByRole('textbox');
+    await expect(field).toBeFocused();
+    await field.fill('東');
+    await field.press('Enter');
+    await expect(node(vscode, 'n:東')).toHaveText('東');
+    await expectSaved(vscode, content.replace('      B\r\n', '      B\r\n      東\r\n'));
+  });
+});

@@ -124,3 +124,109 @@ test('ST-MIND-07 SVG に書き出し、本物の Mermaid でも描ける', async
   await button(page, 'Mermaid で確認').click();
   await expect(page.getByRole('dialog').getByRole('img')).toBeVisible();
 });
+
+/** 枝の縁の点をつかむ。離すのは呼び出し側 */
+async function grab(page: Page, id: string) {
+  await node(page, id).hover();
+  const at = await centerOf(node(page, id).locator('.react-flow__handle.source'));
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  return at;
+}
+/** 離すと枝が生えることを示す箱 */
+const sprout = (page: Page) => page.locator('.sprout');
+
+// @verifies SPEC-MIND-009 SPEC-MIND-006
+test('ST-MIND-08 枝から引いて何もない所で離すと、子が最後に足され、すぐ名前を付けられる', async ({
+  page,
+}) => {
+  // 右の枝、左の枝、根のどれからも引ける
+  const lines = SOURCE.split('\n');
+  for (const [id, name, row, indent] of [
+    ['n:A', '右', 4, 12],
+    ['n:C', '左', 6, 12],
+    ['n:root', '根の子', 7, 8],
+  ] as const) {
+    const at = await grab(page, id);
+    await page.mouse.move(at.x + 30, at.y + 90, { steps: 5 });
+    await expect(sprout(page)).toHaveText('+ 子');
+    await page.mouse.up();
+    await expect(sprout(page)).toHaveCount(0);
+    await expect(page.getByRole('textbox', { name: 'ラベル' })).toBeFocused();
+    await page.keyboard.insertText(name);
+    await page.keyboard.press('Enter');
+    await expect(node(page, `n:${name}`)).toHaveText(name);
+    lines.splice(row, 0, ' '.repeat(indent) + name);
+    expect(await source(page)).toBe(lines.join('\n'));
+  }
+  // 名前と枝で 1 回ずつ、元に戻る
+  await page.keyboard.press('ControlOrMeta+z');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(node(page, 'n:根の子')).toHaveCount(0);
+  expect(await source(page)).toBe(lines.toSpliced(7, 1).join('\n'));
+});
+
+// @verifies SPEC-MIND-004 SPEC-MIND-010
+test('ST-MIND-09 枝の上では足さずに移し、足すときと見分けられる', async ({ page }) => {
+  const at = await grab(page, 'n:C');
+  await page.mouse.move(at.x + 30, at.y + 90, { steps: 5 });
+  await expect(sprout(page)).toBeVisible();
+  const to = await centerOf(node(page, 'n:A'));
+  await page.mouse.move(to.x, to.y, { steps: 5 });
+  await expect(sprout(page)).toHaveCount(0);
+  await expect(node(page, 'n:A').locator('.receiving')).toHaveCSS('outline-style', 'solid');
+  await page.mouse.up();
+  await expect
+    .poll(() => source(page))
+    .toBe('mindmap\n    root((中心))\n        C\n            A[四角]\n                B');
+  await expect(page.getByRole('textbox', { name: 'ラベル' })).toHaveCount(0);
+});
+
+// @verifies SPEC-MIND-010
+test('ST-MIND-10 Escape・わずかな動き・もとの枝・ボタンの上では、何も足さず何も移さない', async ({
+  page,
+}) => {
+  const release = async (x: number, y: number) => {
+    await page.mouse.move(x, y, { steps: 5 });
+    await expect(sprout(page)).toHaveCount(0);
+    await page.mouse.up();
+  };
+  const at = await grab(page, 'n:C');
+  await release(at.x, at.y + 12);
+  await grab(page, 'n:C');
+  const own = await centerOf(node(page, 'n:C'));
+  await release(own.x, own.y);
+  await grab(page, 'n:C');
+  const exporting = await centerOf(button(page, 'SVG で書き出す'));
+  await release(exporting.x, exporting.y);
+
+  // Escape の後は、動かし続けて枝の上で離しても、移さない
+  const to = await centerOf(node(page, 'n:A'));
+  for (const [x, y] of [
+    [at.x + 30, at.y + 90],
+    [to.x, to.y],
+  ] as const) {
+    await grab(page, 'n:C');
+    await page.mouse.move(x, y, { steps: 5 });
+    await expect(page.locator('.react-flow__connectionline')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.react-flow__connectionline')).toHaveCount(0);
+    await release(x + 3, y);
+  }
+  await page.waitForTimeout(300);
+  expect(await source(page)).toBe(SOURCE);
+  await expect(page.getByRole('textbox', { name: 'ラベル' })).toHaveCount(0);
+
+  // やめた後も、次は足せる
+  await grab(page, 'n:C');
+  await page.mouse.move(at.x + 30, at.y + 90, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.getByRole('textbox', { name: 'ラベル' })).toBeFocused();
+
+  // ほかの図種では、何もない所で離しても、何も起きない
+  await write(page, 'flowchart LR\n  P --> Q');
+  await expect(node(page, 'Q')).toBeVisible();
+  const p = await grab(page, 'P');
+  await release(p.x + 20, p.y + 120);
+  expect(await source(page)).toBe('flowchart LR\n  P --> Q');
+});

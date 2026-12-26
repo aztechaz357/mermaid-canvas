@@ -14,7 +14,7 @@ Every test. Each name gives the condition and the expected result; the steps are
 |---|---|---|---|
 | `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 161 |
 | `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 513 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 284 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 288 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 20 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -337,6 +337,9 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-MIND-05 | Dropping a branch on another moves it there with the branches below it | [SPEC-MIND-004](traceability-matrix.md#spec-mind-004) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MIND-06 | Deleting a branch deletes the branches below it, and the root cannot be deleted | [SPEC-MIND-005](traceability-matrix.md#spec-mind-005) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MIND-07 | Exports to SVG and can be drawn by the real Mermaid | [SPEC-MIND-008](traceability-matrix.md#spec-mind-008) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-08 | Adds a last child and lets it be named at once when a line is released on an empty place | [SPEC-MIND-009](traceability-matrix.md#spec-mind-009)<br>[SPEC-MIND-006](traceability-matrix.md#spec-mind-006) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-09 | Moves the branch instead of adding one on another branch, and shows the difference | [SPEC-MIND-004](traceability-matrix.md#spec-mind-004)<br>[SPEC-MIND-010](traceability-matrix.md#spec-mind-010) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| ST-MIND-10 | Adds and moves nothing after Escape, a very short drag, or on the same branch or a button | [SPEC-MIND-010](traceability-matrix.md#spec-mind-010) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | ST-MINIMAP-01 | Shows the whole diagram and the visible area, and follows zooming and moving | [SPEC-VIEW-028](traceability-matrix.md#spec-view-028) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
 | ST-MINIMAP-02 | Moves to where it is clicked and dragged without changing the zoom, selection or code | [SPEC-VIEW-029](traceability-matrix.md#spec-view-029) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
 | ST-MINIMAP-03 | Is not included in SVG files even when open | [SPEC-VIEW-030](traceability-matrix.md#spec-view-030) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
@@ -489,6 +492,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-VSCODE-53 | Shows the colors and keeps the color settings, comments and line endings when a name changes | [SPEC-VIEW-026](traceability-matrix.md#spec-view-026)<br>[SPEC-VIEW-027](traceability-matrix.md#spec-view-027)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-54 | Opens the minimap and moves to where it is clicked without changing the code | [SPEC-VIEW-028](traceability-matrix.md#spec-view-028)<br>[SPEC-VIEW-029](traceability-matrix.md#spec-view-029)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-55 | Keeps the message after changing the direction, can be undone, and saves everything else as it was | [SPEC-EDIT-022](traceability-matrix.md#spec-edit-022)<br>[SPEC-EDIT-023](traceability-matrix.md#spec-edit-023)<br>[SPEC-EDIT-024](traceability-matrix.md#spec-edit-024)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-56 | Draws a new branch, names it and saves everything else as it was | [SPEC-MIND-009](traceability-matrix.md#spec-mind-009)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## Static checks (SA)
 

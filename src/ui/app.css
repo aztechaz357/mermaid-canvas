@@ -462,6 +462,24 @@ main .react-flow {
   stroke-dasharray: 6 4;
 }
 
+.sprout {
+  pointer-events: none;
+}
+
+.sprout-box {
+  fill: #fff;
+  stroke: #4a5bb0;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.sprout-label {
+  fill: #4a5bb0;
+  font-size: 14px;
+  text-anchor: middle;
+  user-select: none;
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;

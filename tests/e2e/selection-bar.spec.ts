@@ -148,6 +148,38 @@ test('ST-BAR-09 図の欄が狭くて上の欄が何段になっても、図に�
   await expect.poll(gap).toBeGreaterThan(0);
 });
 
+// @verifies SPEC-VIEW-009 SPEC-VIEW-031
+test('ST-BAR-10 「全体を収める」を押しても、等倍より大きくせず、上の欄に重ならない', async ({
+  page,
+}) => {
+  await write(page, 'flowchart TD\n  A --> B');
+  await expect(node(page, 'D')).toHaveCount(0);
+  const zoom = () =>
+    page
+      .locator('.react-flow__viewport')
+      .evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).a);
+  await expect.poll(zoom).toBe(1);
+  await page.locator('.react-flow__controls-zoomout').click();
+  await expect.poll(zoom).toBeLessThan(1);
+  await page.locator('.react-flow__controls-fitview').click();
+  await expect.poll(zoom).toBe(1);
+  expect(overlaps(await boxOf(page, top(page)), await boxOf(page, node(page, 'A')))).toBe(false);
+});
+
+// @verifies SPEC-VIEW-031 SPEC-VIEW-033
+test('ST-BAR-11 操作の欄は、上の欄に重ならない', async ({ page }) => {
+  await node(page, 'C').click();
+  // 図を上へ動かし、選んだものを上の欄に近づける
+  const before = await boxOf(page, node(page, 'C'));
+  await page.mouse.move(1200, 650);
+  await page.mouse.down();
+  await page.mouse.move(1200, 650 - (before.y - 45), { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => (await boxOf(page, node(page, 'C'))).y).toBeLessThan(50);
+  const [upper, near] = [await boxOf(page, top(page)), await boxOf(page, bar(page))];
+  expect(near.y - upper.y - upper.height).toBeGreaterThanOrEqual(0);
+});
+
 // @verifies SPEC-VIEW-034
 test('ST-BAR-06 形と線を絵で選べ、今のものに印が付く', async ({ page }) => {
   await expect(button(page, 'ひし形のノードを足す').locator('svg')).toBeVisible();

@@ -1140,3 +1140,5 @@ Shift を押している間は、欄の下の要素も選べ、数が出る: Whi
 形と線を絵で選べ、今のものに印が付く: Shapes and lines are chosen from pictures, with the current one marked
 マウスを重ねるかキーボードで移ると、短い説明が出る: Pointing at a button or moving to it with the keyboard shows a short description
 ほかの図種でも、足す操作は上に、選んだものへの操作は近くに出す: Other diagrams also have adding at the top and actions for the selection next to it
+「全体を収める」を押しても、等倍より大きくせず、上の欄に重ならない: Fitting with the button does not enlarge beyond the actual size or overlap the top
+操作の欄は、上の欄に重ならない: The panel does not overlap the top

@@ -15,7 +15,7 @@
 |---|---|---|
 | 実装済みの仕様 → テスト | 259 | 259 |
 | 実装済みの仕様 → 実装（制約を除く） | 252 | 252 |
-| テスト → 仕様 | 480 | 480 |
+| テスト → 仕様 | 482 | 482 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -35,7 +35,7 @@
 | [REQ-VIEW-02](requirements-spec.ja.md#view) | <a id="spec-view-016"></a>**SPEC-VIEW-016** サブグラフと入れ子の状態を、題の付いた枠で描く。ノード・枠・矢印は、Mermaid の標準の配置で並べる | [mermaidLayout](../../src/adapters/mermaid-layout.ts)<br>[frameRects](../../src/application/frame-shape.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-FRAME](../../src/adapters/mermaid-layout.test.ts)<br>[IT-SAME](../../src/adapters/mermaid-layout.test.ts)<br>[IT-SUBGRAPH](../../src/adapters/mermaid-parser.test.ts)<br>[ST-FRAME-01](../../tests/e2e/diagram.spec.ts) | ✅ |
 | [REQ-VIEW-02](requirements-spec.ja.md#view) | <a id="spec-view-017"></a>**SPEC-VIEW-017** ノードを動かしたら、それを囲む枠を中身に合わせる | [wrap](../../src/application/placement.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [ST-FRAME-01](../../tests/e2e/diagram.spec.ts)<br>[UT-FRAME](../../src/application/placement.test.ts) | ✅ |
 | [REQ-VIEW-02](requirements-spec.ja.md#view) | <a id="spec-view-008"></a>**SPEC-VIEW-008** 矢印は角の丸い線で描き、文字は線の途中に置く | [routePath](../../src/application/route-path.ts)<br>[middleOf](../../src/application/route-path.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [UT-MIDDLE](../../src/application/route-path.test.ts)<br>[UT-PATH](../../src/application/route-path.test.ts) | ✅ |
-| [REQ-VIEW-02](requirements-spec.ja.md#view) | <a id="spec-view-009"></a>**SPEC-VIEW-009** ノードや矢印が増減したら、図の全体が見えるように収め直す | [Diagram](../../src/ui/Diagram.tsx) | [ST-VIEW-06](../../tests/e2e/diagram.spec.ts) | ✅ |
+| [REQ-VIEW-02](requirements-spec.ja.md#view) | <a id="spec-view-009"></a>**SPEC-VIEW-009** ノードや矢印が増減したら、図の全体が見えるように収め直す。ボタンで収めるときも、等倍より大きくせず、上の欄に重ねない | [Diagram](../../src/ui/Diagram.tsx) | [ST-BAR-10](../../tests/e2e/selection-bar.spec.ts)<br>[ST-VIEW-06](../../tests/e2e/diagram.spec.ts) | ✅ |
 | [REQ-VIEW-02](requirements-spec.ja.md#view) | <a id="spec-view-010"></a>**SPEC-VIEW-010** OS の配色が暗くても、図の背景を白くする | — | [ST-VIEW-09](../../tests/e2e/diagram.spec.ts) | ✅ |
 | [REQ-VIEW-03](requirements-spec.ja.md#view) | <a id="spec-view-011"></a>**SPEC-VIEW-011** 誤りがある間は、直近の正しい図を薄く表示する | [nextView](../../src/application/diagram-view.ts)<br>[useDiagram](../../src/ui/use-diagram.ts) | [ST-VIEW-04](../../tests/e2e/diagram.spec.ts)<br>[ST-VSCODE-02](../../tests/vscode/extension.spec.ts)<br>[UT-VIEW](../../src/application/diagram-view.test.ts) | ✅ |
 | [REQ-VIEW-03](requirements-spec.ja.md#view) | <a id="spec-view-012"></a>**SPEC-VIEW-012** 誤りの場所と理由を、画面の下に出す。ブラウザ版では本文に波線も引く | [mermaidParser](../../src/adapters/mermaid-parser.ts)<br>[CodeEditor](../../src/ui/CodeEditor.tsx)<br>[useDiagram](../../src/ui/use-diagram.ts) | [IT-PARSE](../../src/adapters/mermaid-parser.test.ts)<br>[ST-VIEW-04](../../tests/e2e/diagram.spec.ts) | ✅ |
@@ -54,9 +54,9 @@
 | [REQ-VIEW-07](requirements-spec.ja.md#view) | <a id="spec-view-028"></a>**SPEC-VIEW-028** 右下のミニマップに、図全体の形と線、今見えている範囲を縮めて出す。どの図種でも出し、ズーム・移動・図の変更に追従する。図の外を見ているときは、両方が入るようにする | [seenArea](../../src/application/minimap.ts)<br>[minimapArea](../../src/application/minimap.ts)<br>[toMinimap](../../src/ui/Diagram.tsx)<br>[Minimap](../../src/ui/Minimap.tsx) | [ST-MINIMAP-01](../../tests/e2e/minimap.spec.ts)<br>[ST-MINIMAP-04](../../tests/e2e/minimap.spec.ts)<br>[ST-VSCODE-54](../../tests/vscode/extension.spec.ts)<br>[UT-MINIMAP](../../src/application/minimap.test.ts) | ✅ |
 | [REQ-VIEW-07](requirements-spec.ja.md#view) | <a id="spec-view-029"></a>**SPEC-VIEW-029** ミニマップを押すか引くと、その場所を図の中央に出す。拡大率・選択・本文は変えない | [minimapPoint](../../src/application/minimap.ts)<br>[Minimap](../../src/ui/Minimap.tsx) | [ST-MINIMAP-02](../../tests/e2e/minimap.spec.ts)<br>[ST-VSCODE-54](../../tests/vscode/extension.spec.ts)<br>[UT-MINIMAP](../../src/application/minimap.test.ts) | ✅ |
 | [REQ-VIEW-07](requirements-spec.ja.md#view) | <a id="spec-view-030"></a>**SPEC-VIEW-030** ズームのボタンに並ぶボタンで、ミニマップを開閉する。はじめは閉じておき、閉じている間は図に何も重ねない。SVG と PNG には含めない | [Minimap](../../src/ui/Minimap.tsx) | [ST-MINIMAP-03](../../tests/e2e/minimap.spec.ts)<br>[ST-MINIMAP-05](../../tests/e2e/minimap.spec.ts)<br>[ST-MINIMAP-06](../../tests/e2e/minimap.spec.ts) | ✅ |
-| [REQ-VIEW-08](requirements-spec.ja.md#view) | <a id="spec-view-031"></a>**SPEC-VIEW-031** 図の上の欄は、図に足す操作と、図全体への操作に分けて出す。選択を変えても、上の欄のボタンは増減せず、位置も動かない | [boxOf](../../src/ui/Diagram.tsx) | [ST-BAR-01](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-08](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-09](../../tests/e2e/selection-bar.spec.ts) | ✅ |
+| [REQ-VIEW-08](requirements-spec.ja.md#view) | <a id="spec-view-031"></a>**SPEC-VIEW-031** 図の上の欄は、図に足す操作と、図全体への操作に分けて出す。選択を変えても、上の欄のボタンは増減せず、位置も動かない | [boxOf](../../src/ui/Diagram.tsx) | [ST-BAR-01](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-08](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-09](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-10](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-11](../../tests/e2e/selection-bar.spec.ts) | ✅ |
 | [REQ-VIEW-08](requirements-spec.ja.md#view) | <a id="spec-view-032"></a>**SPEC-VIEW-032** 要素を選ぶと、選んだものの名前と、それへの操作をまとめた欄が、すぐ近くに出る。いくつも選ぶと数を出す。出たことは読み上げでも伝える。動かす間、線を引く間、文字を入れる間は隠し、選択を外すと消える | [selectionName](../../src/application/selection-name.ts)<br>[boxOf](../../src/ui/Diagram.tsx)<br>[SelectionBar](../../src/ui/SelectionBar.tsx) | [IT-SELNAME](../../src/adapters/selection-name.test.ts)<br>[ST-BAR-02](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-03](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-04](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-08](../../tests/e2e/selection-bar.spec.ts)<br>[ST-VSCODE-43](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-44](../../tests/vscode/extension.spec.ts) | ✅ |
-| [REQ-VIEW-08](requirements-spec.ja.md#view) | <a id="spec-view-033"></a>**SPEC-VIEW-033** 選んだものへの操作の欄は、ほかの要素をいちばん隠さない側に出し、図の欄からはみ出さない。図の欄が狭いときは、下の端に出す。Shift か Ctrl を押している間は、欄の下の要素も選べる。Escape で選択を外せる | [placeBar](../../src/application/bar-place.ts)<br>[](../../src/ui/Diagram.tsx)<br>[boxOf](../../src/ui/Diagram.tsx)<br>[SelectionBar](../../src/ui/SelectionBar.tsx) | [ST-BAR-03](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-05](../../tests/e2e/selection-bar.spec.ts)<br>[UT-BAR](../../src/application/bar-place.test.ts) | ✅ |
+| [REQ-VIEW-08](requirements-spec.ja.md#view) | <a id="spec-view-033"></a>**SPEC-VIEW-033** 選んだものへの操作の欄は、ほかの要素をいちばん隠さない側に出し、図の欄からはみ出さず、上の欄にも重ならない。図の欄が狭いときは、下の端に出す。Shift か Ctrl を押している間は、欄の下の要素も選べる。Escape で選択を外せる | [placeBar](../../src/application/bar-place.ts)<br>[](../../src/ui/Diagram.tsx)<br>[boxOf](../../src/ui/Diagram.tsx)<br>[SelectionBar](../../src/ui/SelectionBar.tsx) | [ST-BAR-03](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-05](../../tests/e2e/selection-bar.spec.ts)<br>[ST-BAR-11](../../tests/e2e/selection-bar.spec.ts)<br>[UT-BAR](../../src/application/bar-place.test.ts) | ✅ |
 | [REQ-VIEW-08](requirements-spec.ja.md#view) | <a id="spec-view-034"></a>**SPEC-VIEW-034** フローチャートのノードを足すボタン、ノードの形、矢印の種類は、形や線の見本の絵を付けて選べる。今のものには印を付ける | [PickSet](../../src/ui/PickSet.tsx) | [ST-BAR-06](../../tests/e2e/selection-bar.spec.ts)<br>[ST-VSCODE-43](../../tests/vscode/extension.spec.ts)<br>[ST-VSCODE-44](../../tests/vscode/extension.spec.ts) | ✅ |
 | [REQ-VIEW-08](requirements-spec.ja.md#view) | <a id="spec-view-035"></a>**SPEC-VIEW-035** 上の欄と、選んだものへの操作の欄のボタンにマウスを重ねるか、キーボードで移ると、何をするかの短い説明が出る | [Tips](../../src/ui/Tips.tsx) | [ST-BAR-07](../../tests/e2e/selection-bar.spec.ts) | ✅ |
 
@@ -416,7 +416,7 @@
 | [SPEC-VIEW-016](#spec-view-016) |  | ●1 | ●1 | ●1 |  |  |  | ○3 | ○1 |  |
 | [SPEC-VIEW-017](#spec-view-017) |  | ●1 |  | ●1 |  |  | ○1 |  | ○1 |  |
 | [SPEC-VIEW-008](#spec-view-008) |  | ●2 |  | ●1 |  |  | ○2 |  |  |  |
-| [SPEC-VIEW-009](#spec-view-009) |  |  |  | ●1 |  |  |  |  | ○1 |  |
+| [SPEC-VIEW-009](#spec-view-009) |  |  |  | ●1 |  |  |  |  | ○2 |  |
 | [SPEC-VIEW-010](#spec-view-010) |  |  |  |  |  |  |  |  | ○1 |  |
 | [SPEC-VIEW-011](#spec-view-011) |  | ●1 |  | ●1 |  |  | ○1 |  | ○2 |  |
 | [SPEC-VIEW-012](#spec-view-012) |  |  | ●1 | ●2 |  |  |  | ○1 | ○1 |  |
@@ -435,9 +435,9 @@
 | [SPEC-VIEW-028](#spec-view-028) |  | ●2 |  | ●2 |  |  | ○1 |  | ○3 |  |
 | [SPEC-VIEW-029](#spec-view-029) |  | ●1 |  | ●1 |  |  | ○1 |  | ○2 |  |
 | [SPEC-VIEW-030](#spec-view-030) |  |  |  | ●1 |  |  |  |  | ○3 |  |
-| [SPEC-VIEW-031](#spec-view-031) |  |  |  | ●1 |  |  |  |  | ○3 |  |
+| [SPEC-VIEW-031](#spec-view-031) |  |  |  | ●1 |  |  |  |  | ○5 |  |
 | [SPEC-VIEW-032](#spec-view-032) |  | ●1 |  | ●2 |  |  |  | ○1 | ○6 |  |
-| [SPEC-VIEW-033](#spec-view-033) |  | ●1 |  | ●3 |  |  | ○1 |  | ○2 |  |
+| [SPEC-VIEW-033](#spec-view-033) |  | ●1 |  | ●3 |  |  | ○1 |  | ○3 |  |
 | [SPEC-VIEW-034](#spec-view-034) |  |  |  | ●1 |  |  |  |  | ○3 |  |
 | [SPEC-VIEW-035](#spec-view-035) |  |  |  | ●1 |  |  |  |  | ○1 |  |
 | [SPEC-EDIT-001](#spec-edit-001) | ●2 |  |  | ●1 |  |  |  | ○1 | ○2 |  |

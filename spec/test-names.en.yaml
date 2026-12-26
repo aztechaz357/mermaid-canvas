@@ -946,6 +946,8 @@ SVG にも、囲みの色と見出しと題が出る: SVG images have the colors
 囲みを越えて、反対側へ動かす: Moves a participant past a box
 宣言のない参加者は、動かす先で宣言し、ほかの並びを保つ: Declares an undeclared participant at its new place and keeps the order of the others
 囲みの外でも宣言した参加者は、宣言を 1 つにまとめて動かす: Merges the declarations of a participant also declared outside the box
+囲みより前で現れる参加者の左へは、囲みに入れたまま動かせないので、理由を示して断る: Refuses moving a participant left of one that appears above the box while keeping it in the box, with a reason
+何度も宣言した参加者は、図に出ている名前と形の宣言を残す: Keeps the declaration with the name and shape shown when a participant is declared more than once
 最後の 1 人を出すと、空の囲みがコードに残る: Leaves an empty box in the code when its last participant is moved out
 ; で区切った文と CRLF でも、ほかの所を変えない: Changes nothing else with statements separated by ; and with CRLF
 途中で現れる参加者と、囲みより前で使われた参加者は、理由を示して断る: Refuses participants that appear partway or are used above the box, with a reason

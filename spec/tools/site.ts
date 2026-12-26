@@ -68,6 +68,15 @@ const documents: readonly (readonly [string, string, Text, Text])[] = [
     text('How to publish the extension on the Marketplace.', '拡張機能を Marketplace に出す手順。'),
   ],
   [
+    'docs/branch-protection',
+    'branch-protection',
+    text('Protecting main', 'main の保護と鍵の管理'),
+    text(
+      'How main is protected, where keys are kept, and how to recover.',
+      'main を守る設定と、鍵の置き場所、困ったときの戻し方。',
+    ),
+  ],
+  [
     'GLOSSARY',
     'glossary',
     text('Glossary', '用語集'),

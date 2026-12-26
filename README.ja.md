@@ -359,6 +359,7 @@ code --install-extension aztechaz357.mermaid-canvas
 - [テスト仕様書](spec/generated/test-spec.ja.md)
 - [トレーサビリティマトリクス](spec/generated/traceability-matrix.ja.md)
 - [拡張機能の公開のしかた](docs/release.ja.md)
+- [main の保護と鍵の管理](docs/branch-protection.ja.md)
 - [用語集](GLOSSARY.ja.md)
 
 ## 開発

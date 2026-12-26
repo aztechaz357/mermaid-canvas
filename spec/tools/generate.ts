@@ -132,6 +132,7 @@ for (const name of [
   'docs/design/architecture-design',
   'docs/design/test-design',
   'docs/release',
+  'docs/branch-protection',
   'GLOSSARY',
   'extension/README',
   'extension/CHANGELOG',

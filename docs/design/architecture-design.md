@@ -668,7 +668,7 @@ flowchart LR
 
 ## 8. Process and planned issues
 
-As in the reference repository, issues sit under a parent issue (`epic`), each being one change that can be verified. Branches are `feat/…`, PRs contain `Closes #number`, and `just all` must pass before merging.
+As in the reference repository, issues sit under a parent issue (`epic`), each being one change that can be verified. Development happens on a feature branch (`feat/…`) created from the latest `main`, never directly on `main` or on a branch used for other work. PRs contain `Closes #number`, and `just all` must pass before merging.
 
 **Parent issue: [Epic] Edit flowcharts from both the code and the GUI**
 

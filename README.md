@@ -384,7 +384,9 @@ just all
 | `just fix` | Formats the code and applies automatic fixes |
 | `just dev` | Starts the development server (`npm run dev` without `just`) |
 
-Each issue is one change that can be verified, and a failing test comes first. Name branches `feat/…` and put `Closes #number` in the pull request.
+Each issue is one change that can be verified, and a failing test comes first. Put `Closes #number` in the pull request.
+
+Develop on a feature branch (`feat/…`) created from the latest `main`. Do not write directly to `main` or to a branch used for other work. When working on several things at once, also separate the working folders with `git worktree`.
 
 ## License
 

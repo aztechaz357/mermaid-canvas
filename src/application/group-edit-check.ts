@@ -67,6 +67,9 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
     case 'placeInFrame':
       for (const n of facts.nodes) if (n.id === op.nodeId) n.parent = op.frameId;
       break;
+    case 'nestFrame':
+      for (const f of facts.frames) if (f.id === op.frameId) f.parent = op.parent;
+      break;
     case 'relabelFrame':
       for (const f of facts.frames) if (f.id === op.frameId) f.title = normalizeLabel(op.label);
       break;
@@ -124,7 +127,7 @@ export function isExpectedGroupEdit(
   const known = new Set(before.frames.map((f) => f.id));
   if (op.kind === 'wrapNodes') known.add(op.frameId);
   // 枠の外へ出した矢印は、順番が変わる。状態遷移図には、矢印を番号で指す文がない
-  const hasOrder = op.kind !== 'placeInFrame';
+  const hasOrder = op.kind !== 'placeInFrame' && op.kind !== 'nestFrame';
   return (
     before.direction === after.direction &&
     comparable(expectedAfter(before, op), known, hasOrder) ===

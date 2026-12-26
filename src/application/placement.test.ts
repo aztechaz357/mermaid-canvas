@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { FlowEdge, FlowGraph, FlowNode, Frame, Point } from '../domain/graph.ts';
 import type { GraphLayout } from './layout-engine.ts';
-import { placeNodes } from './placement.ts';
+import { liftFrame, placeNodes } from './placement.ts';
 
 const at = { start: 0, end: 0 };
 const node = (id: string, shape: FlowNode['shape'] = 'rectangle'): FlowNode => ({
@@ -218,5 +218,50 @@ describe('UT-FRAME 動かしたときの枠', () => {
     const start = edges.get('ic')?.points[0];
     const i = frames.get('I');
     expect(start?.y).toBeCloseTo((i?.y ?? 0) + (i?.height ?? 0));
+  });
+});
+
+// @verifies SPEC-GROUP-011
+describe('UT-LIFTFRAME つかんだ枠のずらし方', () => {
+  it('枠と中身と中の矢印とメモだけをずらし、外とつながる矢印は残す', () => {
+    const frame = (id: string, parent: string | null, nodeIds: string[]): Frame => ({
+      ...{ id, kind: 'subgraph', title: id, parent, nodeIds, direction: null },
+    });
+    const nested: FlowGraph = {
+      ...graphOf(
+        [node('A'), node('B'), node('C')],
+        [edge('in', 'A', 'B', '字'), edge('out', 'B', 'C')],
+      ),
+      frames: [frame('F', null, ['A']), frame('G', 'F', ['B'])],
+      notes: [{ id: 'n', label: 'm', targets: ['A'], parent: null, place: null }],
+    } as unknown as FlowGraph;
+    const box = { x: 0, y: 0, width: 10, height: 10 };
+    const points = [
+      { x: 0, y: 0 },
+      { x: 5, y: 5 },
+    ];
+    const layout: GraphLayout = {
+      nodes: new Map(['A', 'B', 'C'].map((id) => [id, box])),
+      frames: new Map(['F', 'G'].map((id) => [id, { ...box, title: box }])),
+      edges: new Map([
+        ['in', { points, labelCenter: { x: 1, y: 1 } }],
+        ['out', { points, labelCenter: null }],
+      ]),
+      notes: new Map([['n', { box, text: 'm', line: { points, labelCenter: null } }]]),
+    };
+    const moved = liftFrame(nested, layout, 'F', { x: 3, y: 4 });
+    const at = { x: 3, y: 4 };
+    for (const id of ['A', 'B']) expect(moved.nodes.get(id)).toMatchObject(at);
+    for (const id of ['F', 'G']) expect(moved.frames.get(id)).toMatchObject({ ...at, title: at });
+    expect(moved.edges.get('in')).toMatchObject({
+      points: [at, { x: 8, y: 9 }],
+      labelCenter: { x: 4, y: 5 },
+    });
+    expect(moved.notes?.get('n')).toMatchObject({
+      box: at,
+      line: { points: [at, { x: 8, y: 9 }] },
+    });
+    expect(moved.nodes.get('C')).toEqual(box);
+    expect(moved.edges.get('out')?.points).toEqual(points);
   });
 });

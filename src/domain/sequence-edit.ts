@@ -444,6 +444,7 @@ export function planSequenceEdit(
     case 'setJourneyActors':
     case 'placeInLane':
     case 'placeInFrame':
+    case 'nestFrame':
     case 'moveLane':
     case 'reconnect':
     case 'setArrowKind':

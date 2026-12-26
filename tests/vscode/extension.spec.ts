@@ -1389,3 +1389,31 @@ test.describe('状態遷移図の枠', () => {
     await expectSaved(vscode, content);
   });
 });
+
+test.describe('状態遷移図の枠の移動', () => {
+  const content =
+    'stateDiagram-v2\r\n  state "先" as T {\r\n    C\r\n  }\r\n  %% メモ\r\n  state "動かす" as F {\r\n    %% 中\r\n    A --> B\r\n  }\r\n  F --> C\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-GROUP-011 SPEC-VSC-005
+  test('ST-VSCODE-59 枠を別の枠へ引いて入れ、コメントと改行を保って保存し、元に戻す', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Export SVG');
+    const { diagram, page } = vscode;
+    const from = await centerOf(diagram.locator('.react-flow__node-caption[data-id$="F"]'));
+    const to = await node(vscode, 'T').boundingBox();
+    if (!to) throw new Error('見えない');
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(to.x + 5, to.y + to.height - 5, { steps: 8 });
+    await expect(diagram.locator('.react-flow__node-frame.landing')).toHaveCount(1);
+    await page.mouse.up();
+    await expectSaved(
+      vscode,
+      'stateDiagram-v2\r\n  state "先" as T {\r\n    C\r\n    state "動かす" as F {\r\n      %% 中\r\n      A --> B\r\n    }\r\n  }\r\n  %% メモ\r\n  F --> C\r\n',
+    );
+    await page.keyboard.press('Control+Z');
+    await expectSaved(vscode, content);
+  });
+});

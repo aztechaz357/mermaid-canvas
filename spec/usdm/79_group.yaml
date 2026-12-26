@@ -39,6 +39,10 @@ requirements:
         text:
           en: In a state diagram, a state inside a frame can be dragged to another frame or out of all frames. Its text, arrows, notes and colors stay
           ja: 状態遷移図で、枠の中の状態を、ドラッグで別の枠へ移し、枠の外へも出せる。文字・矢印・メモ・色は変わらない
+      - id: SPEC-GROUP-011
+        text:
+          en: In a state diagram, dragging a frame by its title moves it with everything inside, into another frame or out of its frame. It never goes into itself or a frame inside it
+          ja: 状態遷移図で、枠の題をドラッグすると、枠を中身ごと別の枠へ入れ、入っている枠の外へも出せる。自分とその中の枠には入らない
   - id: REQ-GROUP-02
     text:
       en: Operating frames never breaks the code

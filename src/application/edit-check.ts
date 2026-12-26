@@ -52,7 +52,12 @@ export function isGroupEdit(
   )
     return false;
   if (op.kind === 'addNode') return op.parent !== undefined;
-  if (op.kind === 'placeInLane' || op.kind === 'moveLane' || op.kind === 'placeInFrame')
+  if (
+    op.kind === 'placeInLane' ||
+    op.kind === 'moveLane' ||
+    op.kind === 'placeInFrame' ||
+    op.kind === 'nestFrame'
+  )
     return true;
   return op.kind === 'wrapNodes' || op.kind === 'removeFrame' || op.kind === 'relabelFrame';
 }

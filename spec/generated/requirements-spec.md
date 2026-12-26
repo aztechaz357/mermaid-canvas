@@ -29,7 +29,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [GANTT Gantt charts](#gantt) | 2 | 10 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
 | [C4 C4 container diagrams](#c4) | 1 | 10 | Implemented |
-| [GROUP Frames of flowcharts and state diagrams](#group) | 3 | 10 | Implemented |
+| [GROUP Frames of flowcharts and state diagrams](#group) | 3 | 11 | Implemented |
 | [JOURNEY User journeys](#journey) | 1 | 8 | Implemented |
 | [NOTE Notes](#note) | 2 | 6 | Implemented |
 | [REQUIREMENT Requirement diagrams](#requirement) | 1 | 8 | Implemented |
@@ -655,6 +655,7 @@ Makes, changes and removes subgraphs and nested states from the diagram. Common 
 | Specification | SPEC-GROUP-004 | The title of a frame can be changed in the diagram |  |
 | Specification | SPEC-GROUP-009 | In a state diagram, dropping a state on an existing frame puts it inside. The innermost frame under the state is marked while dragging, and Escape cancels |  |
 | Specification | SPEC-GROUP-010 | In a state diagram, a state inside a frame can be dragged to another frame or out of all frames. Its text, arrows, notes and colors stay |  |
+| Specification | SPEC-GROUP-011 | In a state diagram, dragging a frame by its title moves it with everything inside, into another frame or out of its frame. It never goes into itself or a frame inside it |  |
 
 ### REQ-GROUP-02 Operating frames never breaks the code
 

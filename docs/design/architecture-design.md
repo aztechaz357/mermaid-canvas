@@ -390,6 +390,9 @@ States can be dragged into existing frames and out of them (`domain/frame-place.
 - `<<choice>>` has no effect after an arrow, so a declaration is not moved behind arrows. A declaration that already has no effect is not moved forward.
 - An arrow to `[*]` inside a frame would mean another start or end outside it, so the move is refused. Frames without `place` are refused too.
 - While dragging, the frames keep their shape and only the state moves. The target is the innermost frame that contains the center of the state.
+- A frame can be dragged by its title with everything inside. The code from its header to `}` moves with its inner indentation kept. If a statement left behind the target would take a state out of the frame, that statement moves outside. If the move would pull in the other end of an inner arrow, it stays in its frame in one of three ways: a line with its ID is left, the frame is written before the outermost frame, or the arrow moves outside.
+- The move is refused when the frame refers to a frame around it, or when the target is written inside the frame.
+- While dragging a frame, the frame, its contents, inner arrows and notes shift together (`liftFrame` in `application/placement.ts`). The center of the title decides the target. The held frame and the frames inside it are skipped.
 
 Frames of flowcharts can also be connected with arrows.
 

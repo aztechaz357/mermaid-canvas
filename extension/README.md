@@ -19,6 +19,7 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 | Change the direction | In a flowchart or swimlane diagram, choose `TB`, `TD`, `BT`, `LR` or `RL` under **Direction** at the top. Nodes you moved stay where they are; click **Reset layout** to arrange them too |
 | Add a state (state diagrams) | Click **+ State**. Select a state and click **Connect from start** or **Connect to end** |
 | Make a subgraph or nested state | Select nodes (**Shift**+click for more) and click **Wrap in a frame**. Click the title of a frame to add nodes inside it or click **Remove frame only** |
+| Move a state in or out of a frame | In a state diagram, drag the state onto a frame. The frame it will go into is marked. Drop it outside the frames to take it out. Escape cancels |
 | Connect subgraphs | In a flowchart, click the title of a frame and drag the dot on its edge onto another frame or node. You can also drag from a node onto a frame |
 | Change what is selected | Select a node, arrow, frame or other element, and its actions appear next to it. While you hold **Shift**, elements under the panel can be selected too. Press Escape to close it. Point at a button for a short description |
 | Add a note | Select a state, class, participant or message and click **+ Note here** or **+ Note below**. In a class diagram, **+ Note** at the top adds one for the whole diagram |

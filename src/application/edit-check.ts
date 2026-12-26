@@ -52,7 +52,8 @@ export function isGroupEdit(
   )
     return false;
   if (op.kind === 'addNode') return op.parent !== undefined;
-  if (op.kind === 'placeInLane' || op.kind === 'moveLane') return true;
+  if (op.kind === 'placeInLane' || op.kind === 'moveLane' || op.kind === 'placeInFrame')
+    return true;
   return op.kind === 'wrapNodes' || op.kind === 'removeFrame' || op.kind === 'relabelFrame';
 }
 

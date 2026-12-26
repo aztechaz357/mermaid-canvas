@@ -1,5 +1,6 @@
 import { appendLine, lineEndAt } from './append-line.ts';
 import { ONLY_MEMBERS, ONLY_RELATIONS } from './class-edit.ts';
+import { planFrameMove } from './frame-place.ts';
 import {
   END_ID,
   type FlowEdge,
@@ -208,8 +209,8 @@ export function planStateEdit(
     case 'moveNode':
       return refuse(
         text(
-          'States cannot be moved, because Mermaid has no syntax for positions in state diagrams',
-          '状態遷移図には位置の書き方がないので、動かせません',
+          'States cannot be placed freely, because Mermaid has no syntax for positions in state diagrams. Drop a state on another frame to put it inside',
+          '状態遷移図には位置の書き方がないので、動かせません。別の枠の上で離すと、その枠に入ります',
         ),
       );
     case 'setRelation':
@@ -227,6 +228,8 @@ export function planStateEdit(
     case 'removeFrame':
     case 'relabelFrame':
       return planGroupEdit(source, graph, op);
+    case 'placeInFrame':
+      return planFrameMove(source, graph, details, op);
     case 'addTask':
     case 'moveTask':
     case 'shiftTask':

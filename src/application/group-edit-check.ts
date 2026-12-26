@@ -64,6 +64,9 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
       for (const n of inside) n.parent = op.frameId;
       break;
     }
+    case 'placeInFrame':
+      for (const n of facts.nodes) if (n.id === op.nodeId) n.parent = op.frameId;
+      break;
     case 'relabelFrame':
       for (const f of facts.frames) if (f.id === op.frameId) f.title = normalizeLabel(op.label);
       break;
@@ -88,7 +91,11 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
 }
 
 /** 枠の ID は順番で変わることがあるので、入れ子の形で比べる。`known` にない ID は見ない。 */
-function comparable({ nodes, edges, frames }: Facts, known: ReadonlySet<string>): string {
+function comparable(
+  { nodes, edges, frames }: Facts,
+  known: ReadonlySet<string>,
+  hasOrder: boolean,
+): string {
   const inside = (parent: string | null): unknown[] => [
     nodes
       .filter((n) => n.parent === parent)
@@ -102,7 +109,8 @@ function comparable({ nodes, edges, frames }: Facts, known: ReadonlySet<string>)
       })
       .sort(),
   ];
-  const lines = edges.map(({ from, to, look }) => [from, to, look]);
+  const written = edges.map(({ from, to, look }) => JSON.stringify([from, to, look]));
+  const lines = hasOrder ? written : written.sort();
   return JSON.stringify([inside(null), lines, nodes.length, frames.length]);
 }
 
@@ -115,8 +123,11 @@ export function isExpectedGroupEdit(
 ): boolean {
   const known = new Set(before.frames.map((f) => f.id));
   if (op.kind === 'wrapNodes') known.add(op.frameId);
+  // 枠の外へ出した矢印は、順番が変わる。状態遷移図には、矢印を番号で指す文がない
+  const hasOrder = op.kind !== 'placeInFrame';
   return (
     before.direction === after.direction &&
-    comparable(expectedAfter(before, op), known) === comparable(factsOf(after), known)
+    comparable(expectedAfter(before, op), known, hasOrder) ===
+      comparable(factsOf(after), known, hasOrder)
   );
 }

@@ -178,3 +178,113 @@ test('ST-GROUP-06 ID のない枠には ID を足し、同じ ID の枠では理
   await expect(page.getByRole('status')).toContainText('2 か所以上');
   expect(await source(page)).toBe(twice);
 });
+
+const NESTED = [
+  'stateDiagram-v2',
+  '  state "外" as O {',
+  '    state "中" as I {',
+  '      A',
+  '    }',
+  '    B',
+  '  }',
+  '  N1 : 新しい状態',
+  '  N1 --> B : 送る',
+  '  note right of N1 : メモ',
+].join('\n');
+/** つかんで、`to` の左下の、中身のない所まで引く。離さない */
+async function lift(page: Page, id: string, to: Locator) {
+  await node(page, id).hover();
+  await page.mouse.down();
+  const box = await to.boundingBox();
+  if (!box) throw new Error('見えない');
+  await page.mouse.move(box.x + 8, box.y + box.height - 8, { steps: 8 });
+}
+
+// @verifies SPEC-GROUP-009
+test('ST-GROUP-07 状態を枠の上へ引くと、入る枠が分かり、離すと中に入る', async ({ page }) => {
+  await write(page, NESTED);
+  await expect(frames(page)).toHaveText(['外', '中']);
+  const landing = page.locator('.react-flow__node-frame.landing');
+  const before = await node(page, 'N1').boundingBox();
+  await lift(page, 'N1', node(page, 'I'));
+  // いちばん内側の枠だけを示し、状態は指に付いてくる
+  await expect(landing).toHaveCount(1);
+  await expect(landing).toHaveAttribute('data-id', 'I');
+  await expect(landing).toHaveCSS('outline-style', 'solid');
+  expect((await node(page, 'N1').boundingBox())?.x).not.toBe(before?.x);
+  expect(await source(page)).toBe(NESTED);
+  await page.mouse.up();
+  const after = NESTED.replace('  N1 : 新しい状態\n', '').replace(
+    '      A\n',
+    '      A\n      N1 : 新しい状態\n',
+  );
+  await expect.poll(() => source(page)).toBe(after);
+  await expect(landing).toHaveCount(0);
+  await expect(edges(page)).toHaveCount(1);
+  await expect(page.locator('.react-flow__node-note')).toHaveText(['メモ']);
+  const [inner, moved] = [
+    await node(page, 'I').boundingBox(),
+    await node(page, 'N1').boundingBox(),
+  ];
+  if (!inner || !moved) throw new Error('見えない');
+  expect(moved.x).toBeGreaterThan(inner.x);
+  expect(moved.y + moved.height).toBeLessThan(inner.y + inner.height);
+
+  await page.keyboard.press('ControlOrMeta+Z');
+  await expect.poll(() => source(page)).toBe(NESTED);
+  await page.keyboard.press('ControlOrMeta+Y');
+  await expect.poll(() => source(page)).toBe(after);
+});
+
+// @verifies SPEC-GROUP-010
+test('ST-GROUP-08 状態を枠の外へ引いて出し、空になった枠へ戻せる', async ({ page }) => {
+  const text = 'stateDiagram-v2\n  state S {\n    A : 文\n  }\n  B --> C';
+  await write(page, text);
+  await expect(node(page, 'A')).toBeVisible();
+  await node(page, 'A').hover();
+  await page.mouse.down();
+  const box = await node(page, 'B').boundingBox();
+  if (!box) throw new Error('見えない');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height + 20, { steps: 8 });
+  await page.mouse.up();
+  await expect
+    .poll(() => source(page))
+    .toBe('stateDiagram-v2\n  state S {\n  }\n  A : 文\n  B --> C');
+  // 空になっても枠は残り、また入れられる
+  await expect(frames(page)).toHaveText(['S']);
+  await lift(page, 'A', node(page, 'S'));
+  await page.mouse.up();
+  await expect.poll(() => source(page)).toBe(text);
+});
+
+// @verifies SPEC-GROUP-005 SPEC-GROUP-009
+test('ST-GROUP-09 Escape でやめ、同じ枠の中と、移せない枠では、本文を変えない', async ({
+  page,
+}) => {
+  await write(page, NESTED);
+  await expect(frames(page)).toHaveCount(2);
+  const status = page.getByRole('status');
+  const landing = page.locator('.react-flow__node-frame.landing');
+  await lift(page, 'N1', node(page, 'I'));
+  await expect(landing).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(landing).toHaveCount(0);
+  await page.mouse.up();
+  await expect(status).toHaveText('');
+  expect(await source(page)).toBe(NESTED);
+
+  // やめた後も、また引ける。同じ枠の中では、示さずに理由を出す
+  await lift(page, 'B', node(page, 'O'));
+  await expect(landing).toHaveCount(0);
+  await page.mouse.up();
+  await expect(status).toContainText('位置の書き方がない');
+  expect(await source(page)).toBe(NESTED);
+
+  const split = 'stateDiagram-v2\n  state S {\n    A\n    --\n    B\n  }\n  C';
+  await write(page, split);
+  await expect(node(page, 'C')).toBeVisible();
+  await lift(page, 'C', node(page, 'S'));
+  await page.mouse.up();
+  await expect(status).toContainText('-- で区切った枠');
+  expect(await source(page)).toBe(split);
+});

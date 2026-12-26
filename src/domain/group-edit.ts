@@ -16,9 +16,9 @@ const refuse = (reason: Text): EditPlan => ({ ok: false, reason });
 const accept = (...edits: TextEdit[]): EditPlan => ({ ok: true, edits });
 const isSame = (a: Range, b: Range) => a.start === b.start && a.end === b.end;
 
-const MISSING = text('The frame is not in the code', '枠が本文にありません');
+export const MISSING = text('The frame is not in the code', '枠が本文にありません');
 const EMPTY_TITLE = text('A label cannot be empty', 'ラベルを空にはできません');
-const IN_CODE = text(
+export const IN_CODE = text(
   'Change this frame in the code, because it is split with -- or written in two or more places',
   '-- で区切った枠や、2 か所以上に書いた枠は、コードで変えてください',
 );

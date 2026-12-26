@@ -558,6 +558,9 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onPlaceInNamespace: (nodeIds: readonly string[], namespace: string | null) => {
         run({ kind: 'placeInNamespace', nodeIds, namespace });
       },
+      onPlaceInFrame: (nodeId: string, frameId: string | null) => {
+        run({ kind: 'placeInFrame', nodeId, frameId });
+      },
       onPlaceInLane: (nodeIds: readonly string[], lane: string | null) => {
         run({ kind: 'placeInLane', nodeIds, lane });
       },

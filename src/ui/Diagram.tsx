@@ -98,6 +98,7 @@ import {
 } from '../domain/class-member.ts';
 import type { DirectionWord } from '../domain/direction.ts';
 import { isWithin } from '../domain/frame-connect.ts';
+import { frameOf } from '../domain/frame-place.ts';
 import type { TaskState } from '../domain/gantt-edit.ts';
 import {
   type Activation,
@@ -976,6 +977,9 @@ const LOOSE_LANE: Frame = {
   direction: null,
 };
 
+const holds = (box: Box, at: Point) =>
+  at.x >= box.x && at.x <= box.x + box.width && at.y >= box.y && at.y <= box.y + box.height;
+
 const isSame = (a: LabelTarget, b: LabelTarget) => a.kind === b.kind && a.id === b.id;
 
 /** 枠の中にあるものと、その枠が入っている枠。つなぐと、枠とその中身を結ぶ線になる */
@@ -1240,6 +1244,7 @@ type Props = {
   readonly onReverse: (edgeId: string) => string | null;
   /** ノードを別のレーンへ移す。`lane` が `null` なら、レーンの外へ出す */
   readonly onPlaceInNamespace: (nodeIds: readonly string[], namespace: string | null) => void;
+  readonly onPlaceInFrame: (nodeId: string, frameId: string | null) => void;
   readonly onPlaceInLane: (nodeIds: readonly string[], lane: string | null) => void;
   /** 動かした後のレーンの ID を返す。動かせなければ `null` */
   readonly onMoveLane: (frameId: string, by: -1 | 1) => string | null;
@@ -1357,6 +1362,7 @@ function Canvas({
   onRequirement,
   onReverse,
   onPlaceInNamespace,
+  onPlaceInFrame,
   onPlaceInLane,
   onMoveLane,
   onConnect,
@@ -1416,9 +1422,9 @@ function Canvas({
       const nodes = new Map(autoLayout.nodes).set(dragging.id, { ...held, x: dragging.to.x });
       return toFlow(graph, { ...autoLayout, nodes }, sizes);
     }
-    const lifted = dragging && graph.swimlane && autoLayout.nodes.get(dragging.id);
+    const lifted = dragging && (graph.swimlane || graph.state) && autoLayout.nodes.get(dragging.id);
     if (lifted) {
-      // レーンの形は変えずに、つかんだノードだけを動かす
+      // レーンや枠の形は変えずに、つかんだノードだけを動かす
       const nodes = new Map(autoLayout.nodes).set(dragging.id, { ...lifted, ...dragging.to });
       return toFlow(graph, { ...autoLayout, nodes }, sizes);
     }
@@ -1803,20 +1809,46 @@ function Canvas({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isMindmap, cancelConnection]);
+  // @trace SPEC-GROUP-009
+  /** 状態のドラッグを、Escape でやめた。ボタンを離すまで、React Flow は動きを知らせてくる */
+  const isDragCancelled = useRef(false);
+  const isStateDiagram = !!graph.state;
+  useEffect(() => {
+    if (!isStateDiagram) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      isDragCancelled.current = true;
+      setDragging(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isStateDiagram]);
+  /** 状態をその位置で離すと入る、いちばん内側の枠の ID。枠の外なら `null` */
+  const frameAt = (id: string, to: Point): string | null => {
+    const box = autoLayout.nodes.get(id);
+    if (!box) return null;
+    const center = centerOf({ ...box, ...to });
+    // 枠は、外側から順に並んでいる
+    const frame = graph.frames.findLast((f) => {
+      const around = autoLayout.frames.get(f.id);
+      return !!around && holds(around, center);
+    });
+    return frame?.id ?? null;
+  };
+  /** 今離すと状態が入る枠。今と同じ枠なら出さない */
+  const landing = graph.state && dragging ? frameAt(dragging.id, dragging.to) : null;
+  const dropFrame = dragging && landing !== frameOf(graph, dragging.id) ? landing : null;
+  const markLanding = (n: (typeof shown.nodes)[number]) =>
+    n.id === dropFrame ? { ...n, className: `${n.className ?? ''} landing`.trim() } : n;
   // @trace SPEC-SWIMLANE-005
   /** 離した所のレーンの ID。題のないレーンなら `null`、どのレーンでもなければ `undefined` */
   const laneAt = (id: string, to: Point) => {
     const box = autoLayout.nodes.get(id);
     if (!box) return undefined;
     const center = centerOf({ ...box, ...to });
-    const holds = (lane: FrameBox | undefined) =>
-      !!lane &&
-      center.x >= lane.x &&
-      center.x <= lane.x + lane.width &&
-      center.y >= lane.y &&
-      center.y <= lane.y + lane.height;
-    if (holds(autoLayout.looseLane)) return null;
-    return graph.frames.find((f) => f.parent === null && holds(autoLayout.frames.get(f.id)))?.id;
+    const isOn = (lane: FrameBox | undefined) => !!lane && holds(lane, center);
+    if (isOn(autoLayout.looseLane)) return null;
+    return graph.frames.find((f) => f.parent === null && isOn(autoLayout.frames.get(f.id)))?.id;
   };
   const moveLane = (frameId: string, by: -1 | 1) => {
     const moved = onMoveLane(frameId, by);
@@ -1996,7 +2028,7 @@ function Canvas({
     >
       <ReactFlow
         ref={pane}
-        nodes={shown.nodes}
+        nodes={dropFrame === null ? shown.nodes : shown.nodes.map(markLanding)}
         edges={shown.edges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
@@ -2005,8 +2037,12 @@ function Canvas({
         // しきい値を使うと、超えるまでに動かした分だけ、つかんだ場所からずれる
         nodeDragThreshold={0}
         onNodeDrag={(_event, { id, position }) => {
-          // 状態遷移図とクラス図には位置を書けない。動かさずにおき、離したときに理由を出す
-          if (graph.state || graph.classes || graph.er || graph.requirement) return;
+          if (graph.state) {
+            const shape = graph.nodes.find((n) => n.id === id)?.shape;
+            if (isDragCancelled.current || shape === 'start' || shape === 'end') return;
+          }
+          // クラス図などには位置を書けない。動かさずにおき、離したときに理由を出す
+          if (graph.classes || graph.er || graph.requirement) return;
           if (gantt) {
             // after で決めた始まりは動かさずにおき、離したときに理由を出す
             const next = taskOf(id)?.startBy === 'after' ? null : shiftedTo(id, position.x);
@@ -2015,10 +2051,19 @@ function Canvas({
           }
           if (dragging || isMoved(id, position)) setDragging({ id, to: position });
         }}
+        onNodeDragStart={() => {
+          isDragCancelled.current = false;
+        }}
         onNodeDragStop={(_event, { id, position }) => {
           setDragging(null);
           setHeldTask(null);
-          if (!isMoved(id, position)) return;
+          if (isDragCancelled.current || !isMoved(id, position)) return;
+          if (graph.state) {
+            const frame = frameAt(id, position);
+            if (frame === frameOf(graph, id)) onMove(id, position);
+            else onPlaceInFrame(id, frame);
+            return;
+          }
           if (gantt) {
             const next = shiftedTo(id, position.x);
             if (next && next.start !== taskOf(id)?.start) onShiftTask(id, next.start);

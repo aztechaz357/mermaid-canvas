@@ -31,6 +31,14 @@ requirements:
         text:
           en: The title of a frame can be changed in the diagram
           ja: 枠の題を、図から変えられる
+      - id: SPEC-GROUP-009
+        text:
+          en: In a state diagram, dropping a state on an existing frame puts it inside. The innermost frame under the state is marked while dragging, and Escape cancels
+          ja: 状態遷移図で、状態を今ある枠の上へドラッグして離すと、その枠の中に入れる。ドラッグ中は、離すと入るいちばん内側の枠を示し、Escape でやめられる
+      - id: SPEC-GROUP-010
+        text:
+          en: In a state diagram, a state inside a frame can be dragged to another frame or out of all frames. Its text, arrows, notes and colors stay
+          ja: 状態遷移図で、枠の中の状態を、ドラッグで別の枠へ移し、枠の外へも出せる。文字・矢印・メモ・色は変わらない
   - id: REQ-GROUP-02
     text:
       en: Operating frames never breaks the code

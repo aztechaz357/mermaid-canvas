@@ -1358,6 +1358,32 @@ test.describe('マインドマップの枝', () => {
     await vscode.page.keyboard.press('Control+Z');
     await expectSaved(vscode, content);
   });
+
+  // @verifies SPEC-MIND-012 SPEC-MIND-013 SPEC-VSC-005
+  test('ST-VSCODE-60 枝を閉じても本文は変わらず、閉じた枝を移すと、隠れた枝も一緒に保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Export SVG');
+    const { diagram } = vscode;
+    await diagram.getByRole('button', { name: 'Collapse', exact: true }).last().click();
+    await expect(node(vscode, 'n:B')).toHaveCount(0);
+    await expect(
+      diagram.getByRole('button', { name: 'Expand (hidden branches: 1)', exact: true }),
+    ).toBeVisible();
+    await expectSaved(vscode, content);
+
+    const from = await centerOf(node(vscode, 'n:A'));
+    const to = await centerOf(node(vscode, 'n:C'));
+    await vscode.page.mouse.move(from.x, from.y);
+    await vscode.page.mouse.down();
+    await vscode.page.mouse.move(to.x, to.y, { steps: 10 });
+    await vscode.page.mouse.up();
+    await expectSaved(
+      vscode,
+      'mindmap\r\n  root((中心))\r\n    %% メモ\r\n    C\r\n      A[四角]\r\n        B\r\n',
+    );
+    await expect(node(vscode, 'n:B')).toHaveCount(0);
+  });
 });
 
 test.describe('状態遷移図の枠', () => {

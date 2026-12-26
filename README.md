@@ -361,6 +361,7 @@ The documents are also published [as a site](https://aztechaz357.github.io/merma
 - [Test cases](spec/generated/test-spec.md)
 - [Traceability matrix](spec/generated/traceability-matrix.md)
 - [Releasing the extension](docs/release.md)
+- [Protecting main and managing keys](docs/branch-protection.md)
 - [Glossary](GLOSSARY.md)
 
 ## Development

@@ -464,6 +464,7 @@ export function planSequenceEdit(
     case 'moveBlock':
     case 'addBranch':
     case 'moveBranch':
+    case 'swapBranches':
     case 'wrapNodes':
     case 'setRelation':
       return refuse(ONLY_RELATIONS);

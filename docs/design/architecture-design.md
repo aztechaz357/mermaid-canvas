@@ -458,6 +458,7 @@ Branches are nodes and the line from a parent to a child is an edge (`kind: 'lin
 - Branches are written one per line. Adding, moving and deleting work on whole lines: a branch and the lines under it are one block.
 - A new line uses the indentation width found in the code (the first difference between a parent and a child). Moving a branch re-indents the whole block.
 - A branch can be dropped on another branch, or a line can be drawn from the new parent. The root cannot be moved, and a branch cannot be moved under itself.
+- Swapping two branches exchanges the text from the branch to the end of the lines for its icon and classes. The lines of the branches below are not touched.
 - Releasing a drawn line on an empty place adds a child. `useSprouting` in `ui/BranchLine.tsx` decides whether one is added, both for what is shown while drawing and on release. React Flow still reports the end of a line that was canceled, so a cancel by Escape is remembered and that report is ignored.
 - Icons, `:::` classes and Markdown text are not drawn, and are shown as a notice. Cloud, bang and hexagon shapes are drawn as rounded boxes.
 

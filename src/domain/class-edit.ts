@@ -611,6 +611,7 @@ export function planClassEdit(
     case 'moveBlock':
     case 'addBranch':
     case 'moveBranch':
+    case 'swapBranches':
     case 'setActivation':
     case 'moveMessage':
     case 'moveParticipant':

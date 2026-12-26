@@ -1191,6 +1191,8 @@ type Props = {
   readonly onAddBranch: (target: string | null, place: 'child' | 'sibling') => string | null;
   /** 枝を、下の枝ごと `parent` の下へ移す */
   readonly onMoveBranch: (nodeId: string, parent: string) => void;
+  /** 入れ替えた後の枝の ID を返す。できなければ `null` */
+  readonly onSwapBranches: (a: string, b: string) => string[] | null;
   /** 足したタスクの ID を返す。足せなければ `null`。`after` が `null` なら最後に足す */
   readonly onTimeline: (op: TimelineOperation) => string | null;
   readonly onAddTask: (after: string | null) => string | null;
@@ -1311,6 +1313,7 @@ function Canvas({
   onAddNote,
   onAddBranch,
   onMoveBranch,
+  onSwapBranches,
   onTimeline,
   onAddTask,
   onMoveTask,
@@ -1731,6 +1734,13 @@ function Canvas({
     if (id === null) return;
     setChosen([{ kind: 'node', id }]);
     setTarget({ kind: 'node', id });
+  };
+  /** マインドマップで、ちょうど 2 つ選んでいる枝 */
+  const [oneBranch, otherBranch] = graph.mindmap && selection.length === 2 ? selection : [];
+  const canSwap = oneBranch?.kind === 'node' && otherBranch?.kind === 'node';
+  const swapBranches = () => {
+    const ids = canSwap && onSwapBranches(oneBranch.id, otherBranch.id);
+    if (ids) setChosen(ids.map((id) => ({ kind: 'node', id })));
   };
   // @trace SPEC-MIND-009 SPEC-MIND-010
   const sprouts = useSprouting();
@@ -2204,6 +2214,11 @@ function Canvas({
                 {say(text('Move down', '下へ'))}
               </button>
             </>
+          )}
+          {canSwap && (
+            <button type="button" onClick={swapBranches}>
+              {say(text('Swap', '入れ替える'))}
+            </button>
           )}
           {onlyBranch && only && (
             <>

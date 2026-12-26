@@ -317,6 +317,7 @@ A task that another task or a `click` refers to cannot be removed until that is 
 | The root and branches, nested by indentation | ✅ The root in the middle and branches to the left and right, as in Mermaid | ✅ Select a branch and click **+ Child** or **+ Sibling**, or drag from the dot on its edge to an empty place to add a child. In an empty mind map, click **+ Root**. The new line uses the indentation already in the code |
 | Text of a branch `A`, `id[text]`, `id(text)`, `id((text))` | ✅ As a rectangle, rounded box or circle. Long text wraps as in Mermaid | ✅ Double-click to change the text |
 | Moving a branch | — | ✅ Drop it on another branch. The branches below it move with it |
+| Swapping two branches | — | ✅ Select both with **Shift**+click and click **Swap**. They can be a parent and its child. The branches below stay where they were |
 | Removing a branch | — | ✅ The branches below it are removed with it. The root cannot be removed |
 | `))text((`, `)text(`, `{{text}}` | ⚠️ As a rounded box | ✅ The text can be changed |
 | `::icon()`, `:::class`, Markdown text | ❌ | ❌ Kept in the code |

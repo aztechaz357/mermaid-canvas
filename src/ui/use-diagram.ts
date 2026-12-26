@@ -336,6 +336,16 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     return added?.id ?? null;
   };
 
+  // @trace SPEC-MIND-011
+  /** 入れ替えた後の 2 つの枝の ID を返す。できなければ `null`。同じ名前の枝の ID は、順番で変わる */
+  const onSwapBranches = (a: string, b: string): string[] | null => {
+    const ids = () => parser.parse(document.getSource()).graph.nodes.map((n) => n.id);
+    const places = [ids().indexOf(a), ids().indexOf(b)];
+    if (!run({ kind: 'swapBranches', nodeIds: [a, b] })) return null;
+    const after = ids();
+    return places.flatMap((at) => after[at] ?? []);
+  };
+
   // @trace SPEC-GANTT-003
   /** `at` 番目の行のタスクの ID。ID は行の順番で変わることがある */
   const taskRows = () => {
@@ -566,6 +576,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onSetTaskState: (nodeId: string, state: TaskState, on: boolean) => {
         run({ kind: 'setTaskState', nodeId, state, on });
       },
+      onSwapBranches,
       onMoveBranch: (nodeId: string, parent: string) => {
         run({ kind: 'moveBranch', nodeId, parent });
       },

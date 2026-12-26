@@ -32,6 +32,7 @@ const child = (target: string | null, label: string) =>
 const sibling = (target: string, label: string) =>
   ({ kind: 'addBranch', target, place: 'sibling', label }) as const;
 const move = (nodeId: string, parent: string) => ({ kind: 'moveBranch', nodeId, parent }) as const;
+const swap = (...nodeIds: [string, string]) => ({ kind: 'swapBranches', nodeIds }) as const;
 const connect = (from: string, to: string) => ({ kind: 'connect', from, to }) as const;
 const remove = (...nodeIds: string[]) => ({ kind: 'remove', nodeIds, edgeIds: [] }) as const;
 
@@ -187,6 +188,71 @@ describe('IT-MMMOVE 枝を移す', () => {
   });
 });
 
+// @verifies SPEC-MIND-011 SPEC-MIND-006
+describe('IT-MMSWAP 2 つの枝の場所を入れ替える', () => {
+  it('親と子を入れ替え、下の枝はもとの場所に残す', () => {
+    const source = chart('Root', '  A', '    c', '      B', '        x', '      y', '    C');
+    const swapped = chart('Root', '  A', '    B', '      c', '        x', '      y', '    C');
+    expect(run(source, swap('n:c', 'n:B'))).toBe(swapped);
+    // 選んだ順番によらず、もう一度入れ替えると元に戻る
+    expect(run(source, swap('n:B', 'n:c'))).toBe(swapped);
+    expect(run(swapped, swap('n:c', 'n:B'))).toBe(source);
+  });
+
+  it('同じ親の枝、離れた枝、根とも入れ替える', () => {
+    expect(run(SOURCE, swap('n:A', 'n:C'))).toBe(
+      chart('root((中心))', '  C', '    B', '  A[四角]'),
+    );
+    expect(run(SOURCE, swap('n:B', 'n:C'))).toBe(
+      chart('root((中心))', '  A[四角]', '    C', '  B'),
+    );
+    expect(run(SOURCE, swap('n:root', 'n:B'))).toBe(
+      chart('B', '  A[四角]', '    root((中心))', '  C'),
+    );
+  });
+
+  it('形・アイコン・クラスは枝と一緒に移し、ほかのコメントは残す', () => {
+    const source = chart(
+      'r',
+      '  a[甲]',
+      '  ::icon(x)',
+      '  :::hot',
+      '    %% メモ',
+      '    b((乙))',
+      '  c',
+    );
+    expect(run(source.replaceAll('\n', '\r\n'), swap('n:a', 'n:b'))).toBe(
+      chart(
+        'r',
+        '  b((乙))',
+        '    %% メモ',
+        '    a[甲]',
+        '    ::icon(x)',
+        '    :::hot',
+        '  c',
+      ).replaceAll('\n', '\r\n'),
+    );
+  });
+
+  it('同じ名前の枝も、取り違えずに入れ替える', () => {
+    const source = chart('r', '  A[一]', '    x', '  A[二]');
+    expect(run(source, swap('n:A', 'n:A@2'))).toBe(chart('r', '  A[二]', '    x', '  A[一]'));
+  });
+
+  it('同じ枝やない枝とは入れ替えず、ほかの所が変わる書き換えは見つけて断る', () => {
+    expect(run(SOURCE, swap('n:A', 'n:A'))).toEqual(refused);
+    expect(run(SOURCE, swap('n:A', 'n:Z'))).toEqual(refused);
+    const [before, after] = [SOURCE, chart('root((中心))', '  C', '    B', '  A(四角)')].map(
+      graphOf,
+    );
+    if (before && after)
+      expect(isExpectedMindmapEdit(before, after, swap('n:A', 'n:C'))).toBe(false);
+    expect(
+      planEdit('flowchart LR\n  A --> B', graphOf('flowchart LR\n  A --> B'), swap('A', 'B')),
+    ).toEqual(refused);
+  });
+});
+
 // @verifies SPEC-MIND-005 SPEC-MIND-006
 describe('IT-MMREMOVE 枝を消す', () => {
   it('下の枝も一緒に消す', () => {
@@ -222,10 +288,13 @@ describe('IT-MMANY どんなマインドマップでも、操作したところ�
   );
   /** 字下げの深さを、前の行より 1 段深いまでにする */
   const tree = fc
-    .array(fc.tuple(fc.nat(3), name, fc.constantFrom('', '', '', '::icon(x)', '%% メモ')), {
-      minLength: 1,
-      maxLength: 8,
-    })
+    .array(
+      fc.tuple(fc.nat(3), name, fc.constantFrom('', '', '', '::icon(x)', '%% メモ', ':::hot')),
+      {
+        minLength: 1,
+        maxLength: 8,
+      },
+    )
     .map((rows) => {
       let depth = 0;
       return rows.flatMap(([d, n, extra], i) => {
@@ -244,7 +313,7 @@ describe('IT-MMANY どんなマインドマップでも、操作したところ�
   it('書き換えた本文を読み直すと、操作で決まる図と一致する', async () => {
     let accepted = 0;
     let refusedCount = 0;
-    const runs = fc.record({ text: source, n: fc.nat(), m: fc.nat(), kind: fc.nat(5), label });
+    const runs = fc.record({ text: source, n: fc.nat(), m: fc.nat(), kind: fc.nat(6), label });
     await fc.assert(
       fc.property(runs, ({ text, n, m, kind, label: written }) => {
         const before = mermaidParser.parse(text);
@@ -260,6 +329,7 @@ describe('IT-MMANY どんなマインドマップでも、操作したところ�
           move(node.id, other.id),
           remove(node.id),
           connect(node.id, other.id),
+          swap(node.id, other.id),
         ];
         const op = ops[kind];
         if (!op) return;

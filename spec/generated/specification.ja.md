@@ -141,7 +141,7 @@
 | **SPEC-VSC-002** | 別のファイルやタブを選んだときも、コードは左、図は右の列に出す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-003** | 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | **SPEC-VSC-004** | コードを変えると、図に反映する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 21 | ✅ 実装済 |
+| **SPEC-VSC-005** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 22 | ✅ 実装済 |
 | **SPEC-VSC-006** | 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 2 | ✅ 実装済 |
 | **SPEC-VSC-007** | 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-008** | 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | UT 1 | ✅ 実装済 |
@@ -190,9 +190,10 @@
 | **SPEC-SEQ-017** | 題を図の上に表示する。box は、はじめの参加者から終わりの参加者までを囲み、見出しと色を付けて表示する。SVG・PNG も同じ | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、IT 1、ST 2 | ✅ 実装済 |
 | **SPEC-SEQ-018** | 題を足し、ダブルクリックで変え、消せる | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | **SPEC-SEQ-019** | となり合った参加者を選んで box で囲める。見出しを変えられ、参加者・メッセージ・活性・メモを残して、囲みだけを外せる | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 2 | ✅ 実装済 |
-| **SPEC-SEQ-020** | 参加者を囲みの内と外の間で動かす、離れた参加者やすでに囲まれた参加者を囲むなど、囲みの境目を壊す編集は、理由を出して断る | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-020** | 途中で現れる参加者を囲みに入れる、離れた参加者やすでに囲まれた参加者を囲むなど、囲みの境目を壊す編集は、理由を出して断る | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-021** | ライフラインのどの高さからでも、別の参加者のライフラインか箱まで引いて、メッセージを足せる。引いている間は、その高さに横の線が出て、受け取る参加者に印が付く。Escape を押すか何もない所で離すと、何も変えない。ライフラインに重なるメッセージ・文字・メモは、そのまま選べる | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | ST 4 | ✅ 実装済 |
 | **SPEC-SEQ-022** | ライフラインから引いたメッセージは、枠の中も含めて、引き始めた高さに合う順番に足す。参加者の並び、ほかのメッセージ、枠、メモ、活性を保つ。保てないときは理由を出す | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、IT 1、ST 2 | ✅ 実装済 |
+| **SPEC-SEQ-023** | 参加者をドラッグして、囲みの中で入れ替え、囲みに入れ、外へ出し、別の囲みへ移し、囲みを越えて動かせる。離すと入る囲みに印を出し、Escape でやめられる。ボタンでも、境目を 1 段ずつ越えられる。ほかの参加者・囲み・メッセージは変わらない | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 5 | ✅ 実装済 |
 | **SPEC-SEQ-006** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | IT 8、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-007** | 途中で現れる参加者など、そのまま表示できないものがあれば知らせる | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | ST 1 | ✅ 実装済 |
 

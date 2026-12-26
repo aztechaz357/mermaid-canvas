@@ -8,7 +8,7 @@ import type { EditPlan, GraphOperation } from './plan-edit.ts';
 import {
   ABOVE_BOX,
   boxAround,
-  CROSSES_BOX,
+  boxHolding,
   declareAt,
   encodeBoxLabel,
   firstOf,
@@ -16,6 +16,7 @@ import {
   isBox,
   isTitle,
   planBox,
+  planBoxMove,
   removeTitles,
   TITLE_KEY,
 } from './sequence-box.ts';
@@ -26,6 +27,7 @@ import { deleteStatement, eolOf, indentAt, type TextEdit } from './text-edit.ts'
 type Statements = readonly SequenceStatement[];
 type SetActivation = Extract<GraphOperation, { kind: 'setActivation' }>;
 type Remove = Extract<GraphOperation, { kind: 'remove' }>;
+type MoveParticipant = Extract<GraphOperation, { kind: 'moveParticipant' }>;
 export type MoveMessage = Extract<GraphOperation, { kind: 'moveMessage' }>;
 
 /**
@@ -337,9 +339,8 @@ function moveMessage(source: string, statements: Statements, op: MoveMessage): E
 function moveParticipant(
   source: string,
   graph: FlowGraph,
-  statements: Statements,
-  nodeId: string,
-  to: number,
+  { statements, boxes: groups }: SequenceDetails,
+  { nodeId, to, boxKey }: MoveParticipant,
 ): EditPlan {
   const current = graph.nodes.map((n) => n.id);
   const [top] = statements;
@@ -348,18 +349,24 @@ function moveParticipant(
   if (to < 0 || to >= current.length)
     return refuse(text('It is already at the end', 'これより端には動かせません'));
   const next = reorderParticipant(current, nodeId, to);
-  if (isSame(current, next)) return accept();
+  const now = boxHolding(groups, nodeId);
+  const target = boxKey === undefined ? now : boxKey;
+  if (isSame(current, next) && now === target) return accept();
+  const place = (): EditPlan => {
+    const planned = planBoxMove(source, statements, next, nodeId, target);
+    return 'en' in planned ? refuse(planned) : accept(...planned);
+  };
+  if (now !== target) return place();
 
   const boxes = new Map(current.map((id) => [id, boxAround(statements, id)]));
   const isMoved = (i: number) => current[i] !== next[i];
-  if (next.some((id, i) => boxes.get(id) !== boxes.get(current[i] ?? '')))
-    return refuse(CROSSES_BOX);
+  if (next.some((id, i) => boxes.get(id) !== boxes.get(current[i] ?? ''))) return place();
   const hasBox = statements.some(isBox);
   const slots = current.map((id) => firstOf(statements, id));
   // 囲みの外でも宣言した参加者は、囲みの中にいても、外の宣言の順に並ぶ
   const boxKeys = statements.filter(isBox).map((s) => s.key);
   const holders = slots.filter((_, i) => isMoved(i)).map((s) => boxKeys.indexOf(s?.parent ?? null));
-  if (new Set(holders).size > 1) return refuse(CROSSES_BOX);
+  if (new Set(holders).size > 1) return place();
   /** `put` を `slot` まで動かすと追い越す、同じ参加者の文 */
   const passedBy = (put: SequenceStatement, slot: SequenceStatement) =>
     statements.filter(
@@ -421,9 +428,10 @@ function moveParticipant(
 export function planSequenceEdit(
   source: string,
   graph: FlowGraph,
-  { statements }: SequenceDetails,
+  details: SequenceDetails,
   op: GraphOperation,
 ): EditPlan {
+  const { statements } = details;
   const append = (line: string): EditPlan => {
     const edit = appendLine(source, graph, line);
     return edit
@@ -528,7 +536,7 @@ export function planSequenceEdit(
     case 'moveMessage':
       return moveMessage(source, statements, op);
     case 'moveParticipant':
-      return moveParticipant(source, graph, statements, op.nodeId, op.to);
+      return moveParticipant(source, graph, details, op);
     case 'addTask':
     case 'moveTask':
     case 'shiftTask':

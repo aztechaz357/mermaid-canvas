@@ -599,7 +599,9 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - A `box` and the title are statements with a `frame`, like `alt`, so selecting them, changing the text and finding them in the code work in the same way. Their participants are kept in `sequence.boxes`. The title drawn has the key `TITLE_KEY`; Mermaid draws the last one written, so deleting it deletes every `title`.
 - Participants declared one after another are wrapped where they are. Otherwise `domain/sequence-box.ts` writes the box with its declarations before the first statement that shows them, which keeps the order.
 - Mermaid reads a label that begins with a color name as a color, so `transparent` is written before such a label. The names are in `css-colors.ts`.
-- With a box in the diagram, moving a participant declares it next to its new place rather than at the top, which would bring it before the box. Moves across the edge of a box are refused.
+- With a box in the diagram, moving a participant declares it next to its new place rather than at the top, which would bring it before the box.
+- To move a participant into or out of a box, `planBoxMove` moves only its declaration. At the edge of a box the same order can mean inside or outside, so the operation carries `boxKey`, the box to go into. The screen decides it by whether the drop is within the width of a box. **Move left** and **Move right** only enter or leave the box first at its edge (`stepParticipant`).
+- A box whose last participant is moved out stays in the code, so its label and color are not lost. Mermaid does not draw empty boxes, so it is not shown. Participants that appear partway or are used above the box are refused, because putting them inside would change the diagram.
 - `sequence-edit-check.ts` also compares the participants of every box and the title.
 
 ### 6.40 Editing namespaces of class diagrams

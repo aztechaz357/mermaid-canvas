@@ -184,6 +184,12 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts | null {
       const ids = facts.people.map((p) => p.id);
       const next = reorderParticipant(ids, op.nodeId, op.to);
       facts.people.sort((a, b) => next.indexOf(a.id) - next.indexOf(b.id));
+      if (op.boxKey === undefined) break;
+      const keys = statements.filter(isBox).map((s) => s.key);
+      facts.boxes = facts.boxes.map((members, i) => [
+        ...members.filter((id) => id !== op.nodeId),
+        ...(keys[i] === op.boxKey ? [op.nodeId] : []),
+      ]);
       break;
     }
   }

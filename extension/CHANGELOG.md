@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.46.0
+
+- In sequence diagrams, drag a participant into a box, out of it or to another box. You can also move it past a box. The box it will go into is marked while you drag. Escape cancels. **Move left** and **Move right** also cross the edge of a box
+
 ## 0.45.1
 
 - In sequence diagrams, participants that are declared more than once, or used by a message between the declarations, could sometimes not be reordered. They can now

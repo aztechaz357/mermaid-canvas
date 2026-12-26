@@ -939,7 +939,21 @@ ID を付けた矢印も、1 本だけなら変える: Changes a single arrow th
 SVG にも、囲みの色と見出しと題が出る: SVG images have the colors and labels of boxes and the title
 囲みも題もなければ、上に空きを作らない: Leaves no space at the top without boxes and a title
 参加者を box で囲み、見出しを変え、囲みだけを外す: Wraps participants in a box, changes the label and removes only the box
-囲みの境目をまたぐ並べ替えは、理由を出して断る: Refuses reordering across the edge of a box, with a reason
+途中で現れる参加者を囲みに入れようとすると、理由を出して断る: Refuses moving a participant that appears partway into a box, with a reason
+参加者を囲みに出し入れする: Moving participants into and out of boxes
+囲みから出し、離した所に並べる: Moves a participant out of a box to where it is dropped
+囲みに入れ、別の囲みへ移す: Moves a participant into a box and to another box
+囲みを越えて、反対側へ動かす: Moves a participant past a box
+宣言のない参加者は、動かす先で宣言し、ほかの並びを保つ: Declares an undeclared participant at its new place and keeps the order of the others
+囲みの外でも宣言した参加者は、宣言を 1 つにまとめて動かす: Merges the declarations of a participant also declared outside the box
+最後の 1 人を出すと、空の囲みがコードに残る: Leaves an empty box in the code when its last participant is moved out
+; で区切った文と CRLF でも、ほかの所を変えない: Changes nothing else with statements separated by ; and with CRLF
+途中で現れる参加者と、囲みより前で使われた参加者は、理由を示して断る: Refuses participants that appear partway or are used above the box, with a reason
+左へ・右へは、境目ではまず出入りだけをする: Move left and Move right only enter or leave the box first at its edge
+参加者をドラッグして、囲みの中で入れ替え、外へ出し、別の囲みへ入れる: Drags participants within a box, out of it and into another box
+囲みを越えて反対側へ動かし、Escape ではやめられる: Drags a participant past a box, and Escape cancels
+左へ・右へのボタンで、囲みの境目を越える: Crosses the edge of a box with the Move left and Move right buttons
+参加者をドラッグして囲みから出し、コメントと改行を保って保存する: Drags a participant out of a box and saves with comments and line endings kept
 宣言のない参加者を box で囲んで題を付け、コメントと改行を保って保存する: Wraps undeclared participants in a box, adds a title and saves with comments and line endings kept
 クラスを namespace に入れ、出す: Moving classes into and out of namespaces
 続けて宣言したクラスは、その場で囲む: Wraps classes declared in a row where they are

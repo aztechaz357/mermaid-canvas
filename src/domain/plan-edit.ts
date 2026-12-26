@@ -144,7 +144,13 @@ export type GraphOperation =
   /** シーケンス図で、メッセージを 1 つ上（-1）か下（1）へ動かす */
   | { readonly kind: 'moveMessage'; readonly edgeId: string; readonly by: -1 | 1 }
   /** シーケンス図で、参加者を左から `to` 番目（0 から）に動かす */
-  | { readonly kind: 'moveParticipant'; readonly nodeId: string; readonly to: number }
+  | {
+      readonly kind: 'moveParticipant';
+      readonly nodeId: string;
+      readonly to: number;
+      /** 入る囲みの `key`。`null` なら囲みの外、省けば今の所属のまま */
+      readonly boxKey?: string | null;
+    }
   /** クラス図で、種類（`<<interface>>`）を変える。空なら外す */
   | { readonly kind: 'setAnnotation'; readonly nodeId: string; readonly annotation: string }
   /** クラス図で、型引数（`A~T~`）を変える。空なら外す */

@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 170 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 550 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 327 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 559 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 331 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -184,6 +184,7 @@
 | IT-SQARROW | **メッセージの矢印の種類**<br>・… の矢印 … を読む<br>・活性の + と -、文字、番号、枠、コメントを残して、記号だけを変える<br>・図から選べない種類からも変えられ、中央の丸は残す<br>・ないメッセージと、ほかの図種は断る | [SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | IT-SQBOX | **参加者を囲み、見出しを変え、囲みを外す**<br>・続いた宣言は、その場で囲む<br>・宣言のない参加者は、並びを変えずに、囲みの中で宣言する<br>・見出しを変え、色の名前と読み違えるときは transparent を付ける<br>・囲みを外しても、中の宣言・コメント・活性・メモが残る | [SPEC-SEQ-019](traceability-matrix.ja.md#spec-seq-019) | [sequence-box.test.ts](../../src/adapters/sequence-box.test.ts) |
 | IT-SQBOXEDGE | **囲みの境目を壊さない**<br>・囲みの中と、囲みの外では、並びを変えられる<br>・できない操作は、理由を示して断る<br>・でたらめな本文でも、囲む・外す・並べ替えで、ほかの所は変わらない | [SPEC-SEQ-020](traceability-matrix.ja.md#spec-seq-020) | [sequence-box.test.ts](../../src/adapters/sequence-box.test.ts) |
+| IT-SQBOXMOVE | **参加者を囲みに出し入れする**<br>・囲みから出し、離した所に並べる<br>・囲みに入れ、別の囲みへ移す<br>・囲みを越えて、反対側へ動かす<br>・宣言のない参加者は、動かす先で宣言し、ほかの並びを保つ<br>・囲みの外でも宣言した参加者は、宣言を 1 つにまとめて動かす<br>・最後の 1 人を出すと、空の囲みがコードに残る<br>・; で区切った文と CRLF でも、ほかの所を変えない<br>・途中で現れる参加者と、囲みより前で使われた参加者は、理由を示して断る<br>・左へ・右へは、境目ではまず出入りだけをする | [SPEC-SEQ-023](traceability-matrix.ja.md#spec-seq-023) | [sequence-box.test.ts](../../src/adapters/sequence-box.test.ts) |
 | IT-SQBOXREAD | **囲みと題を読む**<br>・… の見出しと色を読む<br>・参加者のいない囲みだけを、出せないものとして知らせる<br>・題は、最後に書いたものが出る | [SPEC-SEQ-017](traceability-matrix.ja.md#spec-seq-017) | [sequence-box.test.ts](../../src/adapters/sequence-box.test.ts) |
 | IT-SQDELETE | **参加者とメッセージを消す**<br>・参加者を消す: …<br>・メッセージを消しても、参加者とその並びは残る<br>・活性の始まりだけを消すことはできず、終わりと一緒なら消せる | [SPEC-SEQ-005](traceability-matrix.ja.md#spec-seq-005)<br>[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | IT-SQEDIT | **参加者とメッセージを足し、文字を変える**<br>・値を変えて繰り返す確認<br>・メッセージの文字を…<br>・参加者と人を、右端に足す<br>・メッセージを、最後に足す。自分自身にも送れる<br>・… は断る | [SPEC-SEQ-003](traceability-matrix.ja.md#spec-seq-003)<br>[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
@@ -440,10 +441,13 @@
 | ST-SEQ-15 | 図から選べない矢印は名前を出して知らせ、選べる種類に変えられる | [SPEC-SEQ-015](traceability-matrix.ja.md#spec-seq-015)<br>[SPEC-SEQ-016](traceability-matrix.ja.md#spec-seq-016) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-SEQ-16 | 題を足し、変え、消す | [SPEC-SEQ-017](traceability-matrix.ja.md#spec-seq-017)<br>[SPEC-SEQ-018](traceability-matrix.ja.md#spec-seq-018) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-SEQ-17 | 参加者を box で囲み、見出しを変え、囲みだけを外す | [SPEC-SEQ-017](traceability-matrix.ja.md#spec-seq-017)<br>[SPEC-SEQ-019](traceability-matrix.ja.md#spec-seq-019) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
-| ST-SEQ-18 | 囲みの境目をまたぐ並べ替えは、理由を出して断る | [SPEC-SEQ-020](traceability-matrix.ja.md#spec-seq-020) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
+| ST-SEQ-18 | 途中で現れる参加者を囲みに入れようとすると、理由を出して断る | [SPEC-SEQ-020](traceability-matrix.ja.md#spec-seq-020)<br>[SPEC-SEQ-023](traceability-matrix.ja.md#spec-seq-023) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-SEQ-19 | 縦の線から引いて、その高さにメッセージを足し、元に戻す | [SPEC-SEQ-021](traceability-matrix.ja.md#spec-seq-021)<br>[SPEC-SEQ-022](traceability-matrix.ja.md#spec-seq-022) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-SEQ-20 | 縦の線を押すだけ、Escape、何もない所で離すときは、何も変えない | [SPEC-SEQ-021](traceability-matrix.ja.md#spec-seq-021) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-SEQ-21 | 縦の線に重なる文字とメモは、これまでどおり選べる | [SPEC-SEQ-021](traceability-matrix.ja.md#spec-seq-021) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
+| ST-SEQ-22 | 参加者をドラッグして、囲みの中で入れ替え、外へ出し、別の囲みへ入れる | [SPEC-SEQ-023](traceability-matrix.ja.md#spec-seq-023) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
+| ST-SEQ-23 | 囲みを越えて反対側へ動かし、Escape ではやめられる | [SPEC-SEQ-023](traceability-matrix.ja.md#spec-seq-023) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
+| ST-SEQ-24 | 左へ・右へのボタンで、囲みの境目を越える | [SPEC-SEQ-023](traceability-matrix.ja.md#spec-seq-023) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | ST-SHAPE-01 | 選んだノードの形を続けて変え、矢印をつなぎ直し、元に戻してやり直す | [SPEC-EDIT-020](traceability-matrix.ja.md#spec-edit-020)<br>[SPEC-EDIT-021](traceability-matrix.ja.md#spec-edit-021) | [node-shape.spec.ts](../../tests/e2e/node-shape.spec.ts) |
 | ST-SHAPE-02 | 変えた形が、SVG に出る | [SPEC-EDIT-020](traceability-matrix.ja.md#spec-edit-020) | [node-shape.spec.ts](../../tests/e2e/node-shape.spec.ts) |
 | ST-SHAPE-03 | 図から選べない形は名前を出し、断るときは本文を変えない | [SPEC-EDIT-020](traceability-matrix.ja.md#spec-edit-020)<br>[SPEC-EDIT-021](traceability-matrix.ja.md#spec-edit-021) | [node-shape.spec.ts](../../tests/e2e/node-shape.spec.ts) |
@@ -546,6 +550,7 @@
 | ST-VSCODE-60 | 枝を閉じても本文は変わらず、閉じた枝を移すと、隠れた枝も一緒に保存する | [SPEC-MIND-012](traceability-matrix.ja.md#spec-mind-012)<br>[SPEC-MIND-013](traceability-matrix.ja.md#spec-mind-013)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-61 | 縦の線から引いて途中にメッセージを足し、コメントと改行を保って保存する | [SPEC-SEQ-021](traceability-matrix.ja.md#spec-seq-021)<br>[SPEC-SEQ-022](traceability-matrix.ja.md#spec-seq-022) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-62 | 図の画像をコピーし、ファイルも本文も変えない | [SPEC-EXPORT-009](traceability-matrix.ja.md#spec-export-009) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-63 | 参加者をドラッグして囲みから出し、コメントと改行を保って保存する | [SPEC-SEQ-023](traceability-matrix.ja.md#spec-seq-023)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

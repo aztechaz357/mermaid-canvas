@@ -269,6 +269,41 @@ describe('IT-SQMOVE 順番を変える', () => {
     );
   });
 
+  it.each([
+    [
+      ['participant A as 甲', 'actor A as 人', 'participant C'],
+      1,
+      ['participant C', 'participant A as 甲', 'actor A as 人'],
+    ],
+    [
+      ['participant A as 甲', '%% メモ', 'participant B', 'actor A as 人', 'participant C'],
+      2,
+      ['participant B', '%% メモ', 'participant C', 'participant A as 甲', 'actor A as 人'],
+    ],
+    [
+      ['participant A as 甲', 'participant C', 'A->>C: x', 'actor A as 人'],
+      1,
+      ['participant C', 'participant A as 甲', 'A->>C: x', 'actor A as 人'],
+    ],
+    [
+      ['participant A as 甲; actor A as 人; participant C'],
+      1,
+      ['participant C; participant A as 甲', 'actor A as 人'],
+    ],
+  ])('同じ参加者の宣言が %j と重なっても、宣言の順を保つ', (lines, to, expected) => {
+    for (const eol of ['\n', '\r\n']) {
+      const write = (code: readonly string[]) => chart(...code).replaceAll('\n', eol);
+      expect(attempt(write(lines), moveNode('A', to))).toBe(write(expected));
+    }
+  });
+
+  it('間のメッセージで使っている参加者は、先頭でまとめて宣言する', () => {
+    const source = chart('participant A as 甲', 'A->>A: x', 'participant B', 'participant C');
+    expect(attempt(source, moveNode('A', 2))).toBe(
+      chart('participant B', 'participant C', 'participant A as 甲', 'A->>A: x'),
+    );
+  });
+
   it('宣言がなければ、先頭に足す。後ろの宣言は先頭に移す', () => {
     const source = chart('%% メモ', 'A->>B: x', 'participant B as 乙');
     expect(attempt(source, moveNode('B', 0))).toBe(

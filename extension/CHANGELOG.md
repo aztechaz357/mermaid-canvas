@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.44.2
+
+- In sequence diagrams, participants that are declared more than once, or used by a message between the declarations, could sometimes not be reordered. They can now
+
 ## 0.44.1
 
 - The message for a kind of diagram that cannot be shown now lists every kind that can. It used to name only four of them

@@ -13,9 +13,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 268 | 268 |
-| 実装済みの仕様 → 実装（制約を除く） | 261 | 261 |
-| テスト → 仕様 | 513 | 513 |
+| 実装済みの仕様 → テスト | 270 | 270 |
+| 実装済みの仕様 → 実装（制約を除く） | 263 | 263 |
+| テスト → 仕様 | 518 | 518 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -125,8 +125,10 @@
 | 要求 | 仕様 | 実装 | テスト | 状態 |
 |---|---|---|---|---|
 | [REQ-EXPORT-01](requirements-spec.ja.md#export) | <a id="spec-export-001"></a>**SPEC-EXPORT-001** 今の本文の図を、見えている配置のまま SVG に書き出す。拡大や選択の状態は入れない | [toSvg](../../src/application/diagram-svg.ts)<br>[imageFileName](../../src/application/image-file.ts)<br>[download](../../src/ui/download.ts)<br>[useImages](../../src/ui/use-images.tsx) | [ST-EXPORT-01](../../tests/e2e/export.spec.ts)<br>[ST-EXPORT-03](../../tests/e2e/export.spec.ts)<br>[ST-EXPORT-04](../../tests/e2e/export.spec.ts)<br>[ST-EXPORT-06](../../tests/e2e/export.spec.ts)<br>[ST-EXPORT-07](../../tests/e2e/export.spec.ts)<br>[ST-EXPORT-08](../../tests/e2e/export.spec.ts)<br>[UT-IMAGE](../../src/application/image-file.test.ts)<br>[UT-SVG](../../src/application/diagram-svg.test.ts) | ✅ |
-| [REQ-EXPORT-01](requirements-spec.ja.md#export) | <a id="spec-export-002"></a>**SPEC-EXPORT-002** PNG は、SVG の `png_scale`（2 倍）の細かさで書き出す | [download](../../src/ui/download.ts)<br>[imageData](../../src/ui/image-data.ts) | [ST-EXPORT-02](../../tests/e2e/export.spec.ts) | ✅ |
+| [REQ-EXPORT-01](requirements-spec.ja.md#export) | <a id="spec-export-002"></a>**SPEC-EXPORT-002** PNG は、SVG の `png_scale`（2 倍）の細かさで書き出す | [download](../../src/ui/download.ts)<br>[toPng](../../src/ui/image-data.ts)<br>[imageData](../../src/ui/image-data.ts) | [ST-EXPORT-02](../../tests/e2e/export.spec.ts) | ✅ |
 | [REQ-EXPORT-01](requirements-spec.ja.md#export) | <a id="spec-export-003"></a>**SPEC-EXPORT-003** 書き出せないときは、理由を出す | [useImages](../../src/ui/use-images.tsx) | [ST-EXPORT-05](../../tests/e2e/export.spec.ts)<br>[ST-VSCODE-14](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-EXPORT-01](requirements-spec.ja.md#export) | <a id="spec-export-009"></a>**SPEC-EXPORT-009** 図全体を、PNG の書き出しと同じ画像として、ファイルに保存せずにクリップボードへコピーできる。コピーしたことを知らせる | [copyImage](../../src/ui/copy-image.ts)<br>[toPng](../../src/ui/image-data.ts)<br>[useImages](../../src/ui/use-images.tsx) | [ST-COPY-01](../../tests/e2e/copy-image.spec.ts)<br>[ST-COPY-02](../../tests/e2e/copy-image.spec.ts)<br>[ST-VSCODE-62](../../tests/vscode/extension.spec.ts) | ✅ |
+| [REQ-EXPORT-01](requirements-spec.ja.md#export) | <a id="spec-export-010"></a>**SPEC-EXPORT-010** 許可がない、対応していないなどでコピーできないときは、理由と、代わりに PNG で保存できることを出す | [copyImage](../../src/ui/copy-image.ts) | [ST-COPY-03](../../tests/e2e/copy-image.spec.ts)<br>[ST-COPY-04](../../tests/e2e/copy-image.spec.ts) | ✅ |
 | [REQ-EXPORT-02](requirements-spec.ja.md#export) | <a id="spec-export-004"></a>**SPEC-EXPORT-004** 今の本文を、本物の Mermaid で描いて表示する | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[Preview](../../src/ui/Preview.tsx) | [IT-RENDER](../../src/adapters/mermaid-renderer.test.ts)<br>[ST-PREVIEW-01](../../tests/e2e/preview.spec.ts) | ✅ |
 | [REQ-EXPORT-02](requirements-spec.ja.md#export) | <a id="spec-export-005"></a>**SPEC-EXPORT-005** その図を、SVG と PNG に書き出す | [imageFileName](../../src/application/image-file.ts)<br>[Preview](../../src/ui/Preview.tsx)<br>[download](../../src/ui/download.ts)<br>[imageData](../../src/ui/image-data.ts) | [ST-PREVIEW-02](../../tests/e2e/preview.spec.ts)<br>[UT-IMAGE](../../src/application/image-file.test.ts) | ✅ |
 | [REQ-EXPORT-02](requirements-spec.ja.md#export) | <a id="spec-export-006"></a>**SPEC-EXPORT-006** 動かした位置が反映されないときは、そのことを知らせる | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[Preview](../../src/ui/Preview.tsx) | [IT-RENDER](../../src/adapters/mermaid-renderer.test.ts)<br>[ST-PREVIEW-03](../../tests/e2e/preview.spec.ts) | ✅ |
@@ -490,8 +492,10 @@
 | [SPEC-FILE-007](#spec-file-007) |  |  |  | ●1 |  |  |  |  | ○1 |  |
 | [SPEC-FILE-008](#spec-file-008) |  |  | ●1 | ●1 |  |  |  |  | ○2 |  |
 | [SPEC-EXPORT-001](#spec-export-001) |  | ●2 |  | ●2 |  |  | ○2 |  | ○6 |  |
-| [SPEC-EXPORT-002](#spec-export-002) |  |  |  | ●2 |  |  |  |  | ○1 |  |
+| [SPEC-EXPORT-002](#spec-export-002) |  |  |  | ●3 |  |  |  |  | ○1 |  |
 | [SPEC-EXPORT-003](#spec-export-003) |  |  |  | ●1 |  |  |  |  | ○2 |  |
+| [SPEC-EXPORT-009](#spec-export-009) |  |  |  | ●3 |  |  |  |  | ○3 |  |
+| [SPEC-EXPORT-010](#spec-export-010) |  |  |  | ●1 |  |  |  |  | ○2 |  |
 | [SPEC-EXPORT-004](#spec-export-004) |  |  | ●1 | ●1 |  |  |  | ○1 | ○1 |  |
 | [SPEC-EXPORT-005](#spec-export-005) |  | ●1 |  | ●3 |  |  | ○1 |  | ○1 |  |
 | [SPEC-EXPORT-006](#spec-export-006) |  |  | ●1 | ●1 |  |  |  | ○1 | ○1 |  |
@@ -820,13 +824,14 @@
 | [src/ui/TimelineViews.tsx](../../src/ui/TimelineViews.tsx) | [SPEC-TIMELINE-001](#spec-timeline-001)、[SPEC-TIMELINE-002](#spec-timeline-002)、[SPEC-TIMELINE-003](#spec-timeline-003)、[SPEC-TIMELINE-004](#spec-timeline-004)、[SPEC-TIMELINE-005](#spec-timeline-005) |
 | [src/ui/Tips.tsx](../../src/ui/Tips.tsx) | [SPEC-VIEW-035](#spec-view-035) |
 | [src/ui/UsecaseTools.tsx](../../src/ui/UsecaseTools.tsx) | [SPEC-USECASE-004](#spec-usecase-004)、[SPEC-USECASE-005](#spec-usecase-005) |
+| [src/ui/copy-image.ts](../../src/ui/copy-image.ts) | [SPEC-EXPORT-009](#spec-export-009)、[SPEC-EXPORT-010](#spec-export-010) |
 | [src/ui/diagram-keys.ts](../../src/ui/diagram-keys.ts) | [SPEC-EDIT-011](#spec-edit-011)、[SPEC-EXPORT-008](#spec-export-008)、[SPEC-HIST-002](#spec-hist-002) |
 | [src/ui/download.ts](../../src/ui/download.ts) | [SPEC-EXPORT-001](#spec-export-001)、[SPEC-EXPORT-002](#spec-export-002)、[SPEC-EXPORT-005](#spec-export-005) |
-| [src/ui/image-data.ts](../../src/ui/image-data.ts) | [SPEC-EXPORT-002](#spec-export-002)、[SPEC-EXPORT-005](#spec-export-005) |
+| [src/ui/image-data.ts](../../src/ui/image-data.ts) | [SPEC-EXPORT-002](#spec-export-002)、[SPEC-EXPORT-005](#spec-export-005)、[SPEC-EXPORT-009](#spec-export-009) |
 | [src/ui/language.ts](../../src/ui/language.ts) | [SPEC-LANG-001](#spec-lang-001)、[SPEC-LANG-002](#spec-lang-002) |
 | [src/ui/measure.ts](../../src/ui/measure.ts) | [SPEC-MIND-001](#spec-mind-001) |
 | [src/ui/use-diagram.ts](../../src/ui/use-diagram.ts) | [SPEC-CLASS-006](#spec-class-006)、[SPEC-EDIT-012](#spec-edit-012)、[SPEC-EDIT-013](#spec-edit-013)、[SPEC-EDIT-024](#spec-edit-024)、[SPEC-GANTT-003](#spec-gantt-003)、[SPEC-GROUP-005](#spec-group-005)、[SPEC-MIND-002](#spec-mind-002)、[SPEC-MIND-011](#spec-mind-011)、[SPEC-MIND-012](#spec-mind-012)、[SPEC-MIND-015](#spec-mind-015)、[SPEC-SEQ-006](#spec-seq-006)、[SPEC-STATE-006](#spec-state-006)、[SPEC-VIEW-004](#spec-view-004)、[SPEC-VIEW-011](#spec-view-011)、[SPEC-VIEW-012](#spec-view-012)、[SPEC-VIEW-021](#spec-view-021)、[SPEC-VIEW-023](#spec-view-023)、[SPEC-VIEW-024](#spec-view-024)、[SPEC-VIEW-025](#spec-view-025) |
-| [src/ui/use-images.tsx](../../src/ui/use-images.tsx) | [SPEC-EXPORT-001](#spec-export-001)、[SPEC-EXPORT-003](#spec-export-003)、[SPEC-EXPORT-007](#spec-export-007)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010) |
+| [src/ui/use-images.tsx](../../src/ui/use-images.tsx) | [SPEC-EXPORT-001](#spec-export-001)、[SPEC-EXPORT-003](#spec-export-003)、[SPEC-EXPORT-007](#spec-export-007)、[SPEC-EXPORT-009](#spec-export-009)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010) |
 | [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001)、[SPEC-VSC-002](#spec-vsc-002)、[SPEC-VSC-003](#spec-vsc-003)、[SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010)、[SPEC-VSC-013](#spec-vsc-013)、[SPEC-VSC-014](#spec-vsc-014)、[SPEC-VSC-019](#spec-vsc-019) |
 | [src/vscode/highlight.ts](../../src/vscode/highlight.ts) | [SPEC-VIEW-022](#spec-view-022)、[SPEC-VSC-018](#spec-vsc-018) |
 | [src/vscode/problems.ts](../../src/vscode/problems.ts) | [SPEC-VSC-011](#spec-vsc-011) |

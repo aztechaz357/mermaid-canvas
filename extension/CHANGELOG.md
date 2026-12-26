@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.45.0
+
+- The diagram can be copied as an image without saving a file. Click **Copy image** above the diagram to put the same image as **↓ PNG** on the clipboard, ready to paste into a document or a chat
+
 ## 0.44.1
 
 - The message for a kind of diagram that cannot be shown now lists every kind that can. It used to name only four of them

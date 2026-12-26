@@ -9,7 +9,8 @@ import { layoutDiagram } from '../application/sequence-layout.ts';
 import type { SourceDocument } from '../application/source-document.ts';
 import type { FlowGraph } from '../domain/graph.ts';
 import { type Text, text } from '../domain/text.ts';
-import { imageData } from './image-data.ts';
+import { copyImage } from './copy-image.ts';
+import { imageData, toPng } from './image-data.ts';
 import { measureGraph } from './measure.ts';
 import { Preview } from './Preview.tsx';
 
@@ -22,11 +23,12 @@ type Options = {
   readonly visiblePart: (graph: FlowGraph) => FlowGraph;
   /** `null` を渡すと、出ている理由を消す */
   readonly setNotice: (notice: null) => void;
+  /** 理由や結果を出す */
   readonly refuse: (reason: Text) => void;
   readonly onSave: (image: ImageFile) => void;
 };
 
-// @trace SPEC-EXPORT-001 SPEC-EXPORT-003 SPEC-EXPORT-007 SPEC-VSC-009 SPEC-VSC-010
+// @trace SPEC-EXPORT-001 SPEC-EXPORT-003 SPEC-EXPORT-007 SPEC-EXPORT-009 SPEC-VSC-009 SPEC-VSC-010
 /** 図を画像にし、本物の Mermaid で確かめる。できた画像をどこに置くかによらない。 */
 export function useImages(options: Options) {
   const { parser, layoutEngine, renderer, document, visiblePart, setNotice, refuse, onSave } =
@@ -73,23 +75,29 @@ export function useImages(options: Options) {
     }
     return null;
   };
-  const onExport = async (format: ImageFormat) => {
+  /** 見えている配置のままの図。できなければ理由を出す。 */
+  const canvasImage = (): SvgImage | null => {
     const whole = drawable()?.graph;
-    if (!whole) return;
+    if (!whole) return null;
     const graph = visiblePart(whole);
     const sizes = measureGraph(graph);
     const layout = placeNodes(graph, layoutDiagram(layoutEngine, graph, sizes), positionsOf(graph));
     const { fontFamily } = getComputedStyle(window.document.body);
-    await save(
-      toSvg(graph, layout, {
-        fontFamily,
-        edgeLabels: sizes.edgeLabels,
-        ...(sizes.entityWidths ? { entityWidths: sizes.entityWidths } : {}),
-        ...(sizes.nodeTexts ? { nodeTexts: sizes.nodeTexts } : {}),
-      }),
-      format,
-      'canvas',
-    );
+    return toSvg(graph, layout, {
+      fontFamily,
+      edgeLabels: sizes.edgeLabels,
+      ...(sizes.entityWidths ? { entityWidths: sizes.entityWidths } : {}),
+      ...(sizes.nodeTexts ? { nodeTexts: sizes.nodeTexts } : {}),
+    });
+  };
+  const onExport = async (format: ImageFormat) => {
+    const image = canvasImage();
+    if (image) await save(image, format, 'canvas');
+  };
+  const onCopyImage = async () => {
+    const image = canvasImage();
+    if (!image) return;
+    refuse((await copyImage(toPng(image))) ?? text('Copied the image', '画像をコピーしました'));
   };
   const onPreview = async () => {
     const source = drawable()?.source;
@@ -116,6 +124,6 @@ export function useImages(options: Options) {
     /** 確かめる画面。開いていなければ何も出さない */
     preview: dialog,
     /** `Diagram` にそのまま渡すもの */
-    actions: { onExport, onPreview },
+    actions: { onExport, onCopyImage, onPreview },
   };
 }

@@ -124,6 +124,8 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | **SPEC-EXPORT-001** | The diagram of the current code is exported as SVG with the layout on the screen. Zoom and selection are not included | [REQ-EXPORT-01](requirements-spec.md#export) | Functional | UT 2, ST 6 | ✅ Implemented |
 | **SPEC-EXPORT-002** | PNG is exported at a resolution of `png_scale` (2 ×) relative to the SVG | [REQ-EXPORT-01](requirements-spec.md#export) | Functional | ST 1 | ✅ Implemented |
 | **SPEC-EXPORT-003** | When the export is not possible, the reason is shown | [REQ-EXPORT-01](requirements-spec.md#export) | Functional | ST 2 | ✅ Implemented |
+| **SPEC-EXPORT-009** | The whole diagram can be copied to the clipboard as the same image as the PNG export, without saving a file. A message tells that it was copied | [REQ-EXPORT-01](requirements-spec.md#export) | Functional | ST 3 | ✅ Implemented |
+| **SPEC-EXPORT-010** | When the image cannot be copied because it is not allowed or not supported, the reason and saving as PNG instead are shown | [REQ-EXPORT-01](requirements-spec.md#export) | Functional | ST 2 | ✅ Implemented |
 | **SPEC-EXPORT-004** | The current code is drawn with the real Mermaid and shown | [REQ-EXPORT-02](requirements-spec.md#export) | Functional | IT 1, ST 1 | ✅ Implemented |
 | **SPEC-EXPORT-005** | That diagram can be exported as SVG and PNG | [REQ-EXPORT-02](requirements-spec.md#export) | Functional | UT 1, ST 1 | ✅ Implemented |
 | **SPEC-EXPORT-006** | A notice appears when positions set by hand are not used | [REQ-EXPORT-02](requirements-spec.md#export) | Functional | IT 1, ST 1 | ✅ Implemented |

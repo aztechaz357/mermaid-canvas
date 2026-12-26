@@ -18,7 +18,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
-| [EXPORT Images, and checking with Mermaid](#export) | 2 | 8 | Implemented |
+| [EXPORT Images, and checking with Mermaid](#export) | 2 | 10 | Implemented |
 | [VSC VS Code extension](#vsc) | 5 | 19 | Implemented |
 | [STATE State diagrams](#state) | 2 | 8 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 22 | Implemented |
@@ -285,6 +285,8 @@ Turns the diagram into an image. How VS Code saves it is covered by REQ-VSC-02.
 | Specification | SPEC-EXPORT-001 | The diagram of the current code is exported as SVG with the layout on the screen. Zoom and selection are not included |  |
 | Specification | SPEC-EXPORT-002 | PNG is exported at a resolution of `png_scale` (2 ×) relative to the SVG |  |
 | Specification | SPEC-EXPORT-003 | When the export is not possible, the reason is shown |  |
+| Specification | SPEC-EXPORT-009 | The whole diagram can be copied to the clipboard as the same image as the PNG export, without saving a file. A message tells that it was copied |  |
+| Specification | SPEC-EXPORT-010 | When the image cannot be copied because it is not allowed or not supported, the reason and saving as PNG instead are shown |  |
 
 ### REQ-EXPORT-02 The result in the real Mermaid can be checked
 

@@ -13,9 +13,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 279 | 279 |
-| 実装済みの仕様 → 実装（制約を除く） | 272 | 272 |
-| テスト → 仕様 | 545 | 545 |
+| 実装済みの仕様 → テスト | 280 | 280 |
+| 実装済みの仕様 → 実装（制約を除く） | 273 | 273 |
+| テスト → 仕様 | 546 | 546 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -414,6 +414,7 @@
 | [REQ-ARCH-02](requirements-spec.ja.md#arch) | <a id="spec-arch-003"></a>**[SPEC-ARCH-003](specification.ja.md#spec-arch-003)** 要求仕様書・設計書・テスト仕様書・マトリクス・カバレッジを、1 つのサイトからたどれる | [renderPage](../../spec/tools/pages.ts) | [UT-PAGE](test-spec.ja.md#ut-page) | ✅ |
 | [REQ-ARCH-02](requirements-spec.ja.md#arch) | <a id="spec-arch-008"></a>**[SPEC-ARCH-008](specification.ja.md#spec-arch-008)** 仕様とファイルの対応を、要求グループごとの表にする。列は、そのグループに関係するファイルだけにする。サイトでは、表を動かしても、見出しの行と仕様の ID の列が残る | [filesTable](../../spec/tools/documents.ts) | [UT-MATRIX](test-spec.ja.md#ut-matrix)<br>[UT-MATRIXPAGE](test-spec.ja.md#ut-matrixpage) | ✅ |
 | [REQ-ARCH-02](requirements-spec.ja.md#arch) | <a id="spec-arch-009"></a>**[SPEC-ARCH-009](specification.ja.md#spec-arch-009)** サイトでは、実装のリンクから宣言の行へ、テストの ID からテスト仕様書の行へ飛べ、Vitest のテストの ID の横に結果が出る | [renderPage](../../spec/tools/pages.ts) | [UT-FACTS](test-spec.ja.md#ut-facts)<br>[UT-TESTLINK](test-spec.ja.md#ut-testlink) | ✅ |
+| [REQ-ARCH-02](requirements-spec.ja.md#arch) | <a id="spec-arch-010"></a>**[SPEC-ARCH-010](specification.ja.md#spec-arch-010)** サイトは概要のページから始まる。エディタが動く様子を見せ、拡張機能・ブラウザ版・すべての文書へ進める | [overview](../../spec/tools/overview.ts) | [UT-OVERVIEW](test-spec.ja.md#ut-overview) | ✅ |
 | [REQ-ARCH-03](requirements-spec.ja.md#arch) | <a id="spec-arch-004"></a>**[SPEC-ARCH-004](specification.ja.md#spec-arch-004)** 拡張機能は MIT ライセンスで公開し、配るファイルに、その文と、同梱したライブラリのライセンスの文を入れる | — | [SA-PACKAGE](test-spec.ja.md#sa-package)<br>[ST-VSCODE-18](test-spec.ja.md#st-vscode-18) | ✅ |
 | [REQ-ARCH-03](requirements-spec.ja.md#arch) | <a id="spec-arch-005"></a>**[SPEC-ARCH-005](specification.ja.md#spec-arch-005)** 説明に、アイコン・画面の画像・探すための語と、今の版の変更履歴をそろえる | — | [SA-PACKAGE](test-spec.ja.md#sa-package) | ✅ |
 | [REQ-ARCH-04](requirements-spec.ja.md#arch) | <a id="spec-arch-006"></a>**[SPEC-ARCH-006](specification.ja.md#spec-arch-006)** 版のタグを push すると、検査した配布ファイルを Marketplace と GitHub Releases に出す。アクセス用の鍵は預けず、公開できる権限は公開する処理だけに渡す | — | [SA-RELEASE](test-spec.ja.md#sa-release) | ✅ |
@@ -858,17 +859,18 @@
 
 <!-- matrix -->
 
-| 仕様 | [documents.ts](../../spec/tools/documents.ts) | [pages.ts](../../spec/tools/pages.ts) | [release.ts](../../spec/tools/release.ts) | [trace.ts](../../spec/tools/trace.ts) | UT | IT | ST | SA |
-|---|---|---|---|---|---|---|---|---|
-| [SPEC-ARCH-001](#spec-arch-001) |  |  |  |  |  |  |  | 1 |
-| [SPEC-ARCH-002](#spec-arch-002) |  |  |  | ● | 2 |  |  |  |
-| [SPEC-ARCH-003](#spec-arch-003) |  | ● |  |  | 1 |  |  |  |
-| [SPEC-ARCH-008](#spec-arch-008) | ● |  |  |  | 2 |  |  |  |
-| [SPEC-ARCH-009](#spec-arch-009) |  | ● |  |  | 2 |  |  |  |
-| [SPEC-ARCH-004](#spec-arch-004) |  |  |  |  |  |  | 1 | 1 |
-| [SPEC-ARCH-005](#spec-arch-005) |  |  |  |  |  |  |  | 1 |
-| [SPEC-ARCH-006](#spec-arch-006) |  |  |  |  |  |  |  | 1 |
-| [SPEC-ARCH-007](#spec-arch-007) |  |  | ● |  |  |  |  | 2 |
+| 仕様 | [documents.ts](../../spec/tools/documents.ts) | [overview.ts](../../spec/tools/overview.ts) | [pages.ts](../../spec/tools/pages.ts) | [release.ts](../../spec/tools/release.ts) | [trace.ts](../../spec/tools/trace.ts) | UT | IT | ST | SA |
+|---|---|---|---|---|---|---|---|---|---|
+| [SPEC-ARCH-001](#spec-arch-001) |  |  |  |  |  |  |  |  | 1 |
+| [SPEC-ARCH-002](#spec-arch-002) |  |  |  |  | ● | 2 |  |  |  |
+| [SPEC-ARCH-003](#spec-arch-003) |  |  | ● |  |  | 1 |  |  |  |
+| [SPEC-ARCH-008](#spec-arch-008) | ● |  |  |  |  | 2 |  |  |  |
+| [SPEC-ARCH-009](#spec-arch-009) |  |  | ● |  |  | 2 |  |  |  |
+| [SPEC-ARCH-010](#spec-arch-010) |  | ● |  |  |  | 1 |  |  |  |
+| [SPEC-ARCH-004](#spec-arch-004) |  |  |  |  |  |  |  | 1 | 1 |
+| [SPEC-ARCH-005](#spec-arch-005) |  |  |  |  |  |  |  |  | 1 |
+| [SPEC-ARCH-006](#spec-arch-006) |  |  |  |  |  |  |  |  | 1 |
+| [SPEC-ARCH-007](#spec-arch-007) |  |  |  | ● |  |  |  |  | 2 |
 
 ## 4. 実装 → 仕様
 
@@ -878,6 +880,7 @@
 |---|---|
 | [spec/tools/documents.ts](../../spec/tools/documents.ts) | [SPEC-ARCH-008](#spec-arch-008) |
 | [spec/tools/languages.ts](../../spec/tools/languages.ts) | [SPEC-LANG-005](#spec-lang-005) |
+| [spec/tools/overview.ts](../../spec/tools/overview.ts) | [SPEC-ARCH-010](#spec-arch-010) |
 | [spec/tools/pages.ts](../../spec/tools/pages.ts) | [SPEC-ARCH-003](#spec-arch-003)、[SPEC-ARCH-009](#spec-arch-009)、[SPEC-LANG-004](#spec-lang-004) |
 | [spec/tools/release.ts](../../spec/tools/release.ts) | [SPEC-ARCH-007](#spec-arch-007) |
 | [spec/tools/trace.ts](../../spec/tools/trace.ts) | [SPEC-ARCH-002](#spec-arch-002) |

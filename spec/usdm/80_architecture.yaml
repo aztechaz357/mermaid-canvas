@@ -45,6 +45,10 @@ requirements:
         text:
           en: "On the site, a code link opens the line of the declaration, a test ID opens its row in the test cases, and the result of each Vitest test is next to its ID"
           ja: サイトでは、実装のリンクから宣言の行へ、テストの ID からテスト仕様書の行へ飛べ、Vitest のテストの ID の横に結果が出る
+      - id: SPEC-ARCH-010
+        text:
+          en: The site opens on an overview that shows the editor in motion and leads to the extension, the browser version and every document
+          ja: サイトは概要のページから始まる。エディタが動く様子を見せ、拡張機能・ブラウザ版・すべての文書へ進める
   - id: REQ-ARCH-03
     text:
       en: The extension can be distributed on the Marketplace

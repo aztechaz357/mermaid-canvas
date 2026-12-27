@@ -2,17 +2,9 @@
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { mermaidRenderer } from '../../src/adapters/mermaid-renderer.ts';
-import { SUPPORTED_DIAGRAMS } from '../../src/domain/supported-diagrams.ts';
-import { LANGUAGES, type Language, say, type Text, text } from '../../src/domain/text.ts';
-import {
-  COVERAGE,
-  type Facts,
-  layout,
-  type Page,
-  pathFrom,
-  readResults,
-  renderPage,
-} from './pages.ts';
+import { LANGUAGES, type Language, type Text, text } from '../../src/domain/text.ts';
+import { OVERVIEW_IMAGES, overview } from './overview.ts';
+import { type Facts, type Page, readResults, renderPage } from './pages.ts';
 import { read, readImplementations, root } from './sources.ts';
 
 const out = join(root, 'dist-site');
@@ -118,6 +110,9 @@ mkdirSync(join(out, 'ja'), { recursive: true });
 cpSync(join(root, 'coverage'), join(out, 'coverage'), { recursive: true });
 cpSync(join(root, 'dist'), join(out, 'app'), { recursive: true });
 cpSync(join(root, 'site/style.css'), join(out, 'style.css'));
+for (const image of OVERVIEW_IMAGES) {
+  cpSync(join(root, 'docs/images', image), join(out, 'images', image));
+}
 
 const facts: Facts = {
   lines: new Map(readImplementations().map((c) => [`${c.file} ${c.symbol}`, c.line])),
@@ -134,36 +129,8 @@ for (const page of pages) {
   write(page.path, await renderPage(read(page.source), page, pages, draw, facts));
 }
 
-const entry = (href: string, title: string, summary: string) =>
-  `<div><dt><a href="${href}">${title}</a></dt><dd>${summary}</dd></div>`;
-const { lines, branches } = total;
-const REPOSITORY = 'https://github.com/aztechaz357/mermaid-canvas';
-const MARKETPLACE =
-  'https://marketplace.visualstudio.com/items?itemName=aztechaz357.mermaid-canvas';
-
+const coverage = { lines: total.lines.pct, branches: total.branches.pct };
 for (const language of LANGUAGES) {
-  const t = (en: string, ja: string) => say(text(en, ja), language);
-  const kinds = say(SUPPORTED_DIAGRAMS, language);
-  const index = placeOf('index.html', language);
-  const to = (path: string) => pathFrom(index, path);
-  const coverage = t(
-    `How much of the code the tests without a screen run through: ${lines.pct}% of lines and ${branches.pct}% of branches. The screen (ui) is tested in the browser and in VS Code and is not counted here.`,
-    `画面を使わないテストが通ったコードの割合。行 ${lines.pct}%、分岐 ${branches.pct}%。画面の部分（ui）はブラウザと VS Code で確かめていて、この数字には入らない。`,
-  );
-  const body = `<h1>mermaid-canvas</h1>
-<p>${t(
-    `An editor for Mermaid ${kinds} that lets you work in the code and in the diagram. It runs in the browser and as a VS Code extension.`,
-    `Mermaid の${kinds}を、コードと図の両方から編集するエディタ。ブラウザ版と VS Code の拡張機能がある。`,
-  )}</p>
-<p class="actions"><a class="primary" href="${to('app/index.html')}">${t('Open in the browser', 'ブラウザ版を開く')}</a><a href="${MARKETPLACE}">${t('Get the VS Code extension', 'VS Code の拡張機能を入れる')}</a><a href="${REPOSITORY}">GitHub</a><a href="${REPOSITORY}/issues">${t('Issues', 'Issue')}</a></p>
-<h2>${t('Documents', '文書')}</h2>
-<dl>
-${pages
-  .filter((p) => p.path.startsWith('ja/') === (language === 'ja'))
-  .map((p) => entry(to(p.path), p.title, p.summary))
-  .join('\n')}
-${entry(to(COVERAGE.path), COVERAGE.title[language], coverage)}
-</dl>`;
-  write(index, layout('mermaid-canvas', body, pages, index));
+  write(placeOf('index.html', language), overview(language, pages, coverage));
 }
 console.log(`${out} に ${pages.length} 件の文書をまとめた`);

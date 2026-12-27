@@ -12,7 +12,8 @@ export type Page = {
   readonly summary: string;
 };
 
-const BLOB = 'https://github.com/aztechaz357/mermaid-canvas/blob/main';
+export const REPOSITORY = 'https://github.com/aztechaz357/mermaid-canvas';
+const BLOB = `${REPOSITORY}/blob/main`;
 
 const JA = 'ja/';
 const isJapanese = (path: string) => path.startsWith(JA);
@@ -59,7 +60,7 @@ export function layout(
   headings: readonly Heading[] = [],
 ): string {
   const ja = isJapanese(path);
-  const home = { path: ja ? `${JA}index.html` : 'index.html', title: 'mermaid-canvas' };
+  const home = { path: ja ? `${JA}index.html` : 'index.html', title: ja ? '概要' : 'Overview' };
   const coverage = { path: COVERAGE.path, title: COVERAGE.title[ja ? 'ja' : 'en'] };
   const links = [home, ...pages.filter((p) => isJapanese(p.path) === ja), coverage].map(
     (p) =>
@@ -67,9 +68,8 @@ export function layout(
   );
   const other = ja ? 'en' : 'ja';
   const toOther = pathFrom(path, otherLanguage(path));
-  links.push(
-    `<a class="language" lang="${other}" hreflang="${other}" href="${toOther}">${ja ? 'English' : '日本語'}</a>`,
-  );
+  const change = `<a lang="${other}" hreflang="${other}" href="${toOther}">${ja ? 'English' : '日本語'}</a>`;
+  const now = `<span aria-current="true">${ja ? '日本語' : 'English'}</span>`;
   return `<!doctype html>
 <html lang="${ja ? 'ja' : 'en'}">
   <head>
@@ -79,7 +79,11 @@ export function layout(
     <link rel="stylesheet" href="${pathFrom(path, 'style.css')}" />
   </head>
   <body>
-    <header><nav aria-label="${ja ? '文書' : 'Documents'}">${links.join('\n')}</nav></header>
+    <header>
+      <a class="brand" href="${pathFrom(path, home.path)}">mermaid-canvas</a>
+      <nav aria-label="${ja ? '文書' : 'Documents'}">${links.join('\n')}</nav>
+      <div class="language">${ja ? change + now : now + change}</div>
+    </header>
     <div class="${headings.length > 0 ? 'with-toc' : ''}">
 ${contentsOf(headings, ja ? '目次' : 'Contents')}
 <main>

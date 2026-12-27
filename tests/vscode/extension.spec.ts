@@ -1367,6 +1367,42 @@ test.describe('付箋', () => {
   });
 });
 
+test.describe('範囲の選択', () => {
+  const content = 'flowchart TD\r\n  A --> B[乙]\r\n  A --> C[丙]\r\n  %% メモ\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-VIEW-036 SPEC-GROUP-002 SPEC-VSC-005
+  test('ST-VSCODE-66 範囲を引いて選んだノードを枠で囲み、コメントと改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram();
+    const { diagram, page } = vscode;
+    const wrap = diagram.getByRole('button', { name: 'Wrap in a frame', exact: true });
+    await expect(async () => {
+      const b = await node(vscode, 'B').boundingBox();
+      const c = await node(vscode, 'C').boundingBox();
+      if (!b || !c) throw new Error('見えない');
+      await page.keyboard.down('Shift');
+      await page.mouse.move(b.x - 10, b.y + b.height + 25);
+      await page.mouse.down();
+      await page.mouse.move(c.x + 12, c.y + c.height - 8, { steps: 6 });
+      await page.mouse.up();
+      await page.keyboard.up('Shift');
+      await expect(node(vscode, 'B').locator('.selected')).toBeVisible({ timeout: 1_000 });
+      await expect(node(vscode, 'C').locator('.selected')).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 20_000 });
+    await wrap.click();
+    await diagram.locator('.react-flow textarea').press('Enter');
+    await expectSaved(
+      vscode,
+      content.replace(
+        '  %% メモ',
+        '  subgraph N1[New group]\r\n    B\r\n    C\r\n  end\r\n  %% メモ',
+      ),
+    );
+  });
+});
+
 test.describe('ノードの色', () => {
   const content =
     'flowchart LR\r\n  A[甲]:::hot --> B{乙}\r\n  %% メモ\r\n  classDef hot fill:#123456,stroke-width:4px\r\n  style B stroke:#ff0000\r\n';

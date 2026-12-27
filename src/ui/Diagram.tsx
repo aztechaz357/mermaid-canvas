@@ -177,6 +177,7 @@ import {
 } from './TimelineViews.tsx';
 import { Tips } from './Tips.tsx';
 import { UsecaseTools } from './UsecaseTools.tsx';
+import { boxBetween, touches, useRange } from './use-range.ts';
 
 type ShapeNode = Node<
   {
@@ -1969,6 +1970,20 @@ function Canvas({
     const others = rest.filter((t) => t.kind !== next.kind || t.id !== next.id);
     setChosen(others.length < rest.length ? others : [...rest, next]);
   };
+  // @trace SPEC-VIEW-036
+  /** Shift を押しながらのクリックと同じく、選んだものに足す */
+  const range = useRange(MIN_DRAG, (from, to) => {
+    const area = boxBetween(screenToFlowPosition(from), screenToFlowPosition(to));
+    const ids = new Set(graph.nodes.map((n) => n.id));
+    const rest = selection.filter((t) => t.kind !== 'frame');
+    const added = flow.nodes.flatMap(({ id, position, width = 0, height = 0 }): LabelTarget[] => {
+      const isNew = ids.has(id) && !rest.some((t) => t.kind === 'node' && t.id === id);
+      return isNew && touches(area, { ...position, width, height }) ? [{ kind: 'node', id }] : [];
+    });
+    if (added.length > 0) setChosen([...rest, ...added]);
+  });
+  const isDragging = dragging !== null || range.shown !== null;
+  const rangeOrigin = range.shown && pane.current?.getBoundingClientRect();
   // @trace SPEC-VIEW-033
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -2292,6 +2307,7 @@ function Canvas({
     >
       <ReactFlow
         ref={pane}
+        {...range.handlers}
         nodes={dropFrame === null && dropBox === null ? shown.nodes : shown.nodes.map(markLanding)}
         edges={shown.edges}
         nodeTypes={nodeTypes}
@@ -2388,6 +2404,17 @@ function Canvas({
         fitView={!wasEmpty}
         fitViewOptions={fitOptions(toolbarHeight, graph, pane.current)}
       >
+        {range.shown && rangeOrigin && (
+          <div
+            className="range"
+            style={{
+              left: range.shown.x - rangeOrigin.x,
+              top: range.shown.y - rangeOrigin.y,
+              width: range.shown.width,
+              height: range.shown.height,
+            }}
+          />
+        )}
         {draft && (
           <ViewportPortal>
             <div
@@ -2640,7 +2667,7 @@ function Canvas({
             </div>
           )}
         </Panel>
-        {selection.length > 0 && barAnchor && !dragging && !heldTask && !editing.target && (
+        {selection.length > 0 && barAnchor && !isDragging && !heldTask && !editing.target && (
           <SelectionBar name={chosenName} anchor={barAnchor} others={barOthers} top={toolbarBottom}>
             {onlyNode && (
               <PickSet

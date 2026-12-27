@@ -14,7 +14,7 @@ Every test. Each name gives the condition and the expected result; the steps are
 |---|---|---|---|
 | `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 182 |
 | `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 567 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 348 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 358 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 20 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -419,6 +419,15 @@ A test repeated with different values counts as one. Some tests generate many ra
 | <a id="st-preview-03"></a>ST-PREVIEW-03 | Tells you that moved positions are not used | [SPEC-EXPORT-006](traceability-matrix.md#spec-export-006) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | <a id="st-preview-04"></a>ST-PREVIEW-04 | If the code has an error, the reason is shown and the preview does not open | [SPEC-EXPORT-007](traceability-matrix.md#spec-export-007) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | <a id="st-preview-05"></a>ST-PREVIEW-05 | Keys pressed while it is open do not affect the diagram behind it | [SPEC-EXPORT-008](traceability-matrix.md#spec-export-008) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
+| <a id="st-range-01"></a>ST-RANGE-01 | Dragging with Shift held shows the area and selects every node it touches | [SPEC-VIEW-036](traceability-matrix.md#spec-view-036)<br>[SPEC-VIEW-037](traceability-matrix.md#spec-view-037) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-02"></a>ST-RANGE-02 | The selected nodes can be wrapped in a frame right away | [SPEC-VIEW-036](traceability-matrix.md#spec-view-036)<br>[SPEC-GROUP-002](traceability-matrix.md#spec-group-002) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-03"></a>ST-RANGE-03 | Delete removes all of the selected nodes | [SPEC-VIEW-036](traceability-matrix.md#spec-view-036)<br>[SPEC-EDIT-009](traceability-matrix.md#spec-edit-009) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-04"></a>ST-RANGE-04 | Adds to the earlier selection, and changes nothing when no node is touched | [SPEC-VIEW-036](traceability-matrix.md#spec-view-036) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-05"></a>ST-RANGE-05 | Dragging without Shift moves the view as before | [SPEC-VIEW-037](traceability-matrix.md#spec-view-037) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-06"></a>ST-RANGE-06 | Selecting alone changes neither the code nor the history | [SPEC-VIEW-037](traceability-matrix.md#spec-view-037)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-07"></a>ST-RANGE-07 | Escape keeps the earlier selection, and releasing selects nothing | [SPEC-VIEW-037](traceability-matrix.md#spec-view-037) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-08"></a>ST-RANGE-08 | Can start inside a frame, and selects only the nodes inside, not the frame | [SPEC-VIEW-036](traceability-matrix.md#spec-view-036) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-09"></a>ST-RANGE-09 | An area can be selected in a state diagram too | [SPEC-VIEW-036](traceability-matrix.md#spec-view-036) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
 | <a id="st-reconnect-01"></a>ST-RECONNECT-01 | Drags both ends of an arrow to other nodes, undoes and redoes | [SPEC-EDIT-014](traceability-matrix.md#spec-edit-014)<br>[SPEC-EDIT-015](traceability-matrix.md#spec-edit-015) | [reconnect.spec.ts](../../tests/e2e/reconnect.spec.ts) |
 | <a id="st-reconnect-02"></a>ST-RECONNECT-02 | Changes nothing when dropped on empty space or the same node, or when Escape is pressed | [SPEC-EDIT-016](traceability-matrix.md#spec-edit-016) | [reconnect.spec.ts](../../tests/e2e/reconnect.spec.ts) |
 | <a id="st-reconnect-03"></a>ST-RECONNECT-03 | Shows the dots only when one arrow of a flowchart is selected | [SPEC-EDIT-014](traceability-matrix.md#spec-edit-014) | [reconnect.spec.ts](../../tests/e2e/reconnect.spec.ts) |
@@ -574,6 +583,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | <a id="st-vscode-63"></a>ST-VSCODE-63 | Drags a participant out of a box and saves with comments and line endings kept | [SPEC-SEQ-023](traceability-matrix.md#spec-seq-023)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-64"></a>ST-VSCODE-64 | Dragging from the top edge of a node connects it and updates the code | [SPEC-EDIT-025](traceability-matrix.md#spec-edit-025)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-65"></a>ST-VSCODE-65 | Writes a note by double-clicking inside a frame, and saves with comments and line endings kept | [SPEC-EDIT-026](traceability-matrix.md#spec-edit-026)<br>[SPEC-EDIT-027](traceability-matrix.md#spec-edit-027)<br>[SPEC-EDIT-028](traceability-matrix.md#spec-edit-028)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-66"></a>ST-VSCODE-66 | Wraps nodes selected by dragging an area in a frame, and saves with comments and line endings kept | [SPEC-VIEW-036](traceability-matrix.md#spec-view-036)<br>[SPEC-GROUP-002](traceability-matrix.md#spec-group-002)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## Static checks (SA)
 

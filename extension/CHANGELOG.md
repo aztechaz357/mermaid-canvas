@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.50.0
+
+- Select several nodes at once: hold **Shift** and drag from empty space. Every node the area touches is added to the selection, ready to be wrapped in a frame or deleted. Escape cancels. Dragging without Shift still moves the view
+
 ## 0.49.0
 
 - In flowcharts, double-click empty space to write a node right there, like a sticky note. Double-click somewhere else to go on with the next one. Inside a frame, the node goes into that frame. The view stays where it is, one undo removes the node and its position, and Escape leaves nothing behind

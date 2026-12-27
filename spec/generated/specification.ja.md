@@ -56,6 +56,8 @@
 | <a id="spec-view-033"></a>**[SPEC-VIEW-033](traceability-matrix.ja.md#spec-view-033)** | 選んだものへの操作の欄は、ほかの要素をいちばん隠さない側に出し、図の欄からはみ出さず、上の欄にも重ならない。図の欄が狭いときは、下の端に出す。Shift か Ctrl を押している間は、欄の下の要素も選べる。Escape で選択を外せる | [REQ-VIEW-08](requirements-spec.ja.md#view) | 機能 | UT 1、ST 5 | ✅ 実装済 |
 | <a id="spec-view-034"></a>**[SPEC-VIEW-034](traceability-matrix.ja.md#spec-view-034)** | フローチャートのノードを足すボタン、ノードの形、矢印の種類は、形や線の見本の絵を付けて選べる。今のものには印を付ける | [REQ-VIEW-08](requirements-spec.ja.md#view) | 機能 | ST 3 | ✅ 実装済 |
 | <a id="spec-view-035"></a>**[SPEC-VIEW-035](traceability-matrix.ja.md#spec-view-035)** | 上の欄と、選んだものへの操作の欄のボタンにマウスを重ねるか、キーボードで移ると、何をするかの短い説明が出る | [REQ-VIEW-08](requirements-spec.ja.md#view) | 機能 | ST 1 | ✅ 実装済 |
+| <a id="spec-view-036"></a>**[SPEC-VIEW-036](traceability-matrix.ja.md#spec-view-036)** | 何もない所から Shift を押しながら引くと、範囲に少しでもかかったノードを、すべて選択に足す。枠と矢印は含めない。そのまま枠で囲んだり、消したりできる | [REQ-VIEW-09](requirements-spec.ja.md#view) | 機能 | ST 7 | ✅ 実装済 |
+| <a id="spec-view-037"></a>**[SPEC-VIEW-037](traceability-matrix.ja.md#spec-view-037)** | 引いている間は範囲が見え、Escape でやめると、前の選択が残る。本文と変更履歴は変わらない。Shift を押さずに引くと、これまでどおり画面が動く | [REQ-VIEW-09](requirements-spec.ja.md#view) | 機能 | ST 4 | ✅ 実装済 |
 
 ## EDIT — 図からの編集
 
@@ -74,7 +76,7 @@
 | <a id="spec-edit-027"></a>**[SPEC-EDIT-027](traceability-matrix.ja.md#spec-edit-027)** | 枠の中の何もない所をダブルクリックすると、その場所のいちばん内側の枠に入るノードを足す | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | <a id="spec-edit-028"></a>**[SPEC-EDIT-028](traceability-matrix.ja.md#spec-edit-028)** | ノードと位置は 1 回で書き、1 回の「元に戻す」で一緒に消える。Escape を押すか、文字を入れずに確定したときは、本文も履歴も変えない | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | 機能 | ST 3 | ✅ 実装済 |
 | <a id="spec-edit-029"></a>**[SPEC-EDIT-029](traceability-matrix.ja.md#spec-edit-029)** | ダブルクリックで足しても、表示の位置と拡大率を変えず、続けて次を書ける | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | 機能 | ST 3 | ✅ 実装済 |
-| <a id="spec-edit-009"></a>**[SPEC-EDIT-009](traceability-matrix.ja.md#spec-edit-009)** | 選んだノードと矢印を、Delete・Backspace・ボタンで消す。Ctrl か Shift を押しながら選ぶと、まとめて消せる | [REQ-EDIT-01-03](requirements-spec.ja.md#edit) | 機能 | ST 5 | ✅ 実装済 |
+| <a id="spec-edit-009"></a>**[SPEC-EDIT-009](traceability-matrix.ja.md#spec-edit-009)** | 選んだノードと矢印を、Delete・Backspace・ボタンで消す。Ctrl か Shift を押しながら選ぶと、まとめて消せる | [REQ-EDIT-01-03](requirements-spec.ja.md#edit) | 機能 | ST 6 | ✅ 実装済 |
 | <a id="spec-edit-010"></a>**[SPEC-EDIT-010](traceability-matrix.ja.md#spec-edit-010)** | ノードを消すと、つながる矢印と、それを指す書式なども消す。矢印を消しても、両端のノードは残す | [REQ-EDIT-01-03](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | <a id="spec-edit-011"></a>**[SPEC-EDIT-011](traceability-matrix.ja.md#spec-edit-011)** | 文字を入力している間の Delete と Backspace では、図から消さない | [REQ-EDIT-01-03](requirements-spec.ja.md#edit) | 機能 | ST 1 | ✅ 実装済 |
 | <a id="spec-edit-014"></a>**[SPEC-EDIT-014](traceability-matrix.ja.md#spec-edit-014)** | フローチャートとスイムレーン図で矢印を 1 本選ぶと、両端に丸が出る。丸を別のノードへ引いて離すと、その端のつなぎ先が変わり、矢印は選ばれたままになる | [REQ-EDIT-01-04](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
@@ -106,7 +108,7 @@
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| <a id="spec-hist-001"></a>**[SPEC-HIST-001](traceability-matrix.ja.md#spec-hist-001)** | コードの編集と図の操作を、行った順に 1 つずつ元に戻し、やり直す。どちらの側からでも同じ | [REQ-HIST-01](requirements-spec.ja.md#hist) | 機能 | ST 10 | ✅ 実装済 |
+| <a id="spec-hist-001"></a>**[SPEC-HIST-001](traceability-matrix.ja.md#spec-hist-001)** | コードの編集と図の操作を、行った順に 1 つずつ元に戻し、やり直す。どちらの側からでも同じ | [REQ-HIST-01](requirements-spec.ja.md#hist) | 機能 | ST 11 | ✅ 実装済 |
 | <a id="spec-hist-002"></a>**[SPEC-HIST-002](traceability-matrix.ja.md#spec-hist-002)** | 図の文字を編集している間は、その欄の中だけで戻す | [REQ-HIST-01](requirements-spec.ja.md#hist) | 機能 | ST 1 | ✅ 実装済 |
 
 ## FILE — ファイルと下書き
@@ -146,7 +148,7 @@
 | <a id="spec-vsc-002"></a>**[SPEC-VSC-002](traceability-matrix.ja.md#spec-vsc-002)** | 別のファイルやタブを選んだときも、コードは左、図は右の列に出す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | <a id="spec-vsc-003"></a>**[SPEC-VSC-003](traceability-matrix.ja.md#spec-vsc-003)** | 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | <a id="spec-vsc-004"></a>**[SPEC-VSC-004](traceability-matrix.ja.md#spec-vsc-004)** | コードを変えると、図に反映する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
-| <a id="spec-vsc-005"></a>**[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005)** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 24 | ✅ 実装済 |
+| <a id="spec-vsc-005"></a>**[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005)** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 25 | ✅ 実装済 |
 | <a id="spec-vsc-006"></a>**[SPEC-VSC-006](traceability-matrix.ja.md#spec-vsc-006)** | 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 2 | ✅ 実装済 |
 | <a id="spec-vsc-007"></a>**[SPEC-VSC-007](traceability-matrix.ja.md#spec-vsc-007)** | 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | <a id="spec-vsc-008"></a>**[SPEC-VSC-008](traceability-matrix.ja.md#spec-vsc-008)** | 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | UT 1 | ✅ 実装済 |
@@ -315,7 +317,7 @@
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
 | <a id="spec-group-001"></a>**[SPEC-GROUP-001](traceability-matrix.ja.md#spec-group-001)** | 枠を選んでいるときは、ノードや状態をその枠の中に足す | [REQ-GROUP-01](requirements-spec.ja.md#group) | 機能 | IT 1、ST 2 | ✅ 実装済 |
-| <a id="spec-group-002"></a>**[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002)** | 選んだノードや状態を、いくつでも、新しい枠で囲める。枠の中でも同じように囲める | [REQ-GROUP-01](requirements-spec.ja.md#group) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| <a id="spec-group-002"></a>**[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002)** | 選んだノードや状態を、いくつでも、新しい枠で囲める。枠の中でも同じように囲める | [REQ-GROUP-01](requirements-spec.ja.md#group) | 機能 | IT 1、ST 4 | ✅ 実装済 |
 | <a id="spec-group-003"></a>**[SPEC-GROUP-003](traceability-matrix.ja.md#spec-group-003)** | 枠だけを外せる。中身は残る | [REQ-GROUP-01](requirements-spec.ja.md#group) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-group-004"></a>**[SPEC-GROUP-004](traceability-matrix.ja.md#spec-group-004)** | 枠の題を、図から変えられる | [REQ-GROUP-01](requirements-spec.ja.md#group) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-group-009"></a>**[SPEC-GROUP-009](traceability-matrix.ja.md#spec-group-009)** | 状態遷移図で、状態を今ある枠の上へドラッグして離すと、その枠の中に入れる。ドラッグ中は、離すと入るいちばん内側の枠を示し、Escape でやめられる | [REQ-GROUP-01](requirements-spec.ja.md#group) | 機能 | IT 2、ST 3 | ✅ 実装済 |

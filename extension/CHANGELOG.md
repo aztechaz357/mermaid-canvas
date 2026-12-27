@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.54.0
+
+- Collapsing or expanding a branch of a mind map no longer moves the other branches or the view. To close the gaps and center the diagram, click the new **Re-center** button at the top, shown while there is a gap to close
+
 ## 0.53.1
 
 - The editor title buttons that open the diagram or the code to the side now have colored icons that match the extension's icon, so they are easier to tell from other buttons. They suit both light and dark themes

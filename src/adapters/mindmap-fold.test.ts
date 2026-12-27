@@ -1,6 +1,12 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { foldBranches, openAbove, sameBranches } from '../domain/mindmap-fold.ts';
+import {
+  ALL_OPEN,
+  foldBranches,
+  openAbove,
+  sameBranches,
+  withClosed,
+} from '../domain/mindmap-fold.ts';
 import { mermaidParser } from './mermaid-parser.ts';
 
 const graphOf = (...lines: string[]) => mermaidParser.parse(['mindmap', ...lines].join('\n')).graph;
@@ -42,6 +48,20 @@ describe('IT-MMFOLDOPEN 隠れた枝を見せる', () => {
     expect(openAbove(GRAPH, other, 'n:D')).toBe(other);
     const renamed = graphOf('  r', '    A', '      改名', '        D', '      E', '    C');
     expect([...sameBranches(GRAPH, renamed, new Set(['n:B', 'n:C']))]).toEqual(['n:改名', 'n:C']);
+  });
+});
+
+// @verifies SPEC-MIND-016
+describe('IT-MMFOLDPACK 詰めた枝を覚える', () => {
+  it('開いた枝は詰めた枝から外し、もう一度閉じても詰めない', () => {
+    const packed = { closed: new Set(['n:A', 'n:B']), packed: new Set(['n:A', 'n:B']) };
+    const opened = withClosed(packed, new Set(['n:B']));
+    expect(opened).toEqual({ closed: new Set(['n:B']), packed: new Set(['n:B']) });
+    const again = withClosed(opened, new Set(['n:A', 'n:B']));
+    expect([...again.packed]).toEqual(['n:B']);
+    // 並べる図が変わらなければ、並べ直さないように同じものを返す
+    expect(again.packed).toBe(opened.packed);
+    expect(withClosed(ALL_OPEN, ALL_OPEN.closed)).toBe(ALL_OPEN);
   });
 });
 

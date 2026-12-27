@@ -48,7 +48,6 @@ export function EmbeddedApp(props: Props) {
     });
   const images = useImages({
     parser,
-    layoutEngine,
     renderer,
     document,
     visiblePart,

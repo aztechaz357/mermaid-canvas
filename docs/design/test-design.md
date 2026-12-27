@@ -201,7 +201,7 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 
 ### 4.22 Collapsing branches of a mind map
 
-- IT-MMFOLD, IT-MMFOLDNO and IT-MMFOLDOPEN cover which branches are hidden, their number, other types of diagram and opening the branches above. IT-MMFOLDANY checks with random mind maps that no line loses its end and that the numbers add up. ST-MIND-13 to 17 cover the code and undo history staying the same, moving, renaming, deleting, adding, swapping, finding and exporting. ST-VSCODE-60 covers that collapsing leaves the file unchanged in VS Code, and moving a collapsed branch.
+- IT-MMFOLD, IT-MMFOLDNO and IT-MMFOLDOPEN cover which branches are hidden, their number, other types of diagram and opening the branches above. IT-MMFOLDANY checks with random mind maps that no line loses its end and that the numbers add up. ST-MIND-13 to 17 cover the code and undo history staying the same, moving, renaming, deleting, adding, swapping, finding and exporting. IT-MMFOLDPACK, ST-MIND-18 and ST-MIND-20 cover the other branches staying in place and closing the gaps with the button. ST-MIND-19 covers the size of the exported image. ST-VSCODE-60 covers that collapsing leaves the file unchanged in VS Code, and moving a collapsed branch.
 
 ### 4.23 Copying the image
 

@@ -1635,6 +1635,9 @@ test.describe('マインドマップの枝', () => {
       diagram.getByRole('button', { name: 'Expand (hidden branches: 1)', exact: true }),
     ).toBeVisible();
     await expectSaved(vscode, content);
+    await diagram.getByRole('button', { name: 'Re-center', exact: true }).click();
+    await expect(diagram.getByRole('button', { name: 'Re-center', exact: true })).toHaveCount(0);
+    await expectSaved(vscode, content);
 
     const from = await centerOf(node(vscode, 'n:A'));
     const to = await centerOf(node(vscode, 'n:C'));

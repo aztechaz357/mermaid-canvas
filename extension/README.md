@@ -30,7 +30,8 @@ To start without a file, run **Mermaid Canvas: New Brainstorming Board** from th
 | Add a note | Select a state, class, participant or message and click **+ Note here** or **+ Note below**. In a class diagram, **+ Note** at the top adds one for the whole diagram |
 | Edit a sequence diagram | Click **+ Participant** or **+ Actor**. Select a message and click **Move up** or **Move down**; drag a participant sideways to reorder |
 | Add a message to a sequence diagram | Drag from any height of a participant's lifeline to another participant. The message goes in at that height. Dragging from the dot on the participant itself adds it at the end. Escape cancels |
-| Add a message to self with a nested activation | Drag down along a participant's own lifeline. From inside an activation bar, a nested activation is added too and ends where you release. Outside a bar, only the message is added |
+| Add a message to self with an activation | Drag down along a participant's own lifeline. The activation ends where you release, and is nested if you start inside a bar. For only the message, select the participant and click **Message to self** |
+| Remove an activation | Select the message that starts it and click **Remove activation**. Its start and end are removed together and the message stays |
 | Change the arrow of a message | Select the message and choose a solid or dotted line and its head (arrow, none, cross or async) under **Arrow** |
 | Follow a participant in a sequence diagram | Look for activation bars in the participant's color. Colors follow Mermaid 13's default order and update when you move participants, including in SVG and PNG exports. |
 | Add conditions and loops to a sequence diagram | Select messages (**Shift**+click for more) and click **Wrap in alt**, **opt** or **loop**. Double-click the condition to change it |

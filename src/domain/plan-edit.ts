@@ -135,12 +135,12 @@ export type GraphOperation =
       readonly label?: string;
       /** シーケンス図で、足す場所。なければ最後に足す */
       readonly place?: MessagePlace;
-      /** シーケンス図で、自分へのメッセージに重ねる活性の終わり。`null` なら最後。活性の途中でなければ付けない */
+      /** シーケンス図で、自分へのメッセージと一緒に足す活性の終わり。`null` なら最後。なければ活性を足さない */
       readonly until?: MessagePlace | null;
     }
   /** クラス図で、線の種類と向きを変える */
   | { readonly kind: 'setRelation'; readonly edgeId: string; readonly relation: Relation }
-  /** シーケンス図で、メッセージに付けた活性の始まりか終わりを変える。`null` なら外す */
+  /** シーケンス図で、メッセージに付けた活性の始まりか終わりを変える。`null` なら外し、始まりなら組になる終わりも外す */
   | {
       readonly kind: 'setActivation';
       readonly edgeId: string;

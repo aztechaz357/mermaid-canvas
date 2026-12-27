@@ -1,4 +1,4 @@
-import { openTurns, withActivation } from '../domain/activation.ts';
+import { endOfStarted, openTurns, withActivation } from '../domain/activation.ts';
 import type { FlowGraph, SequenceStatement } from '../domain/graph.ts';
 import { normalizeLabel } from '../domain/label.ts';
 import { withArrow } from '../domain/message-arrow.ts';
@@ -7,7 +7,7 @@ import { isBox, isTitle, planBox, TITLE_KEY } from '../domain/sequence-box.ts';
 import {
   isRemoved,
   type MoveMessage,
-  nestedEnd,
+  pulledEnd,
   reorderMessage,
   reorderParticipant,
   resolvePlace,
@@ -77,6 +77,8 @@ function factsOf(
 function expectedAfter(before: FlowGraph, op: GraphOperation): Facts | null {
   const statements = before.sequence?.statements ?? [];
   const facts = factsOf(before);
+  /** 文の番号を、`facts` での番号に直す */
+  const factAt = (index: number) => factsOf(before, statements.slice(0, index)).statements.length;
   switch (op.kind) {
     case 'renameLabel':
       for (const p of facts.people) if (p.id === op.nodeId) p.label = normalizeLabel(op.label);
@@ -142,6 +144,12 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts | null {
           s.rest = withActivation(s.rest, now !== undefined, op.activation);
         }
       }
+      const closing = op.activation === null && endOfStarted(statements, op.edgeId);
+      if (!closing) break;
+      const at = factAt(statements.indexOf(closing));
+      const fact = facts.statements[at];
+      if (closing.edgeId === null) facts.statements.splice(at, 1);
+      else if (fact) fact.rest = withActivation(fact.rest, true, null);
       break;
     }
     case 'addNode': {
@@ -153,7 +161,7 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts | null {
     case 'connect': {
       const ids = [op.from, op.to];
       const at = op.place && resolvePlace(statements, op.place);
-      const end = nestedEnd(statements, at ?? null, op);
+      const end = pulledEnd(statements, at ?? null, op);
       if (end && 'en' in end) return null;
       const message = {
         kind: 'message',
@@ -163,9 +171,8 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts | null {
         edgeId: null,
         noteId: null,
       } as const;
-      const factAt = (index: number) =>
-        factsOf(before, statements.slice(0, index)).statements.length;
-      const index = at ? factAt(at.index) : Infinity;
+      const last = facts.statements.length;
+      const index = at ? factAt(at.index) : last;
       const label = normalizeLabel(op.label ?? '');
       // 後ろから足すので、番号はずれない
       if (end) {
@@ -176,7 +183,7 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts | null {
           ids: [op.from],
           label: '',
         };
-        facts.statements.splice(factAt(end.index), 0, closing as Fact);
+        facts.statements.splice(end.slot ? factAt(end.slot.index) : last, 0, closing as Fact);
       }
       facts.statements.splice(index, 0, { ...message, ids, label });
       break;

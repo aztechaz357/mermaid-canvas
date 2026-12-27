@@ -127,6 +127,7 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 - UT-SQPLACE checks the place worked out from a height, with messages, notes, frames, sections and `rect`. IT-SQINSERT checks the rewrite, and IT-SQANY also adds a message at every kind of place and reads the code back.
 - ST-SEQ-19 to 21 check adding, undoing and cancelling, and that text and notes over a lifeline can be selected. ST-VSCODE-61 checks that comments and CRLF are kept when saving.
 - For drags along the same lifeline, UT-SQSELF checks the range and the depth of activations, IT-SQSELF the whole code after the edit and the reasons for refusing, and UT-SQACT that bars stack as in the real Mermaid. IT-SQANY also tries different starts and ends. ST-SEQ-25 to 27 check the preview, undo, dragging up, cancelling and refusing, and ST-VSCODE-72 compares the whole saved file.
+- For removing an activation as a pair, IT-SQACT covers an end written as a `deactivate` line or as `-`, and the inner and outer one of nested activations. ST-SEQ-26 and ST-VSCODE-72 remove an activation from the screen after adding one.
 
 ### 4.9 Timelines
 

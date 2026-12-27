@@ -1206,7 +1206,7 @@ test.describe('自分のライフラインの上を引く', () => {
   test.use({ content });
 
   // @verifies SPEC-SEQ-024
-  test('ST-VSCODE-72 自分の縦の線を引いて重なる活性を足し、コメントと改行を保って保存する', async ({
+  test('ST-VSCODE-72 自分の縦の線を引いて重なる活性を足し、外側の活性だけを外して、コメントと改行を保って保存する', async ({
     vscode,
   }) => {
     await vscode.waitForDiagram('Add a participant');
@@ -1225,6 +1225,15 @@ test.describe('自分のライフラインの上を引く', () => {
     await expectSaved(
       vscode,
       content.replace('頼む\r\n', '頼む\r\n  B->>+B: New message\r\n  deactivate B\r\n'),
+    );
+    await page.keyboard.press('Escape');
+    await diagram.locator('.edge-label', { hasText: '頼む' }).click();
+    await diagram.getByRole('button', { name: 'Remove activation', exact: true }).click();
+    await expectSaved(
+      vscode,
+      content
+        .replace('+B: 頼む\r\n', 'B: 頼む\r\n  B->>+B: New message\r\n  deactivate B\r\n')
+        .replace('-->>-A', '-->>A'),
     );
   });
 });

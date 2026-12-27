@@ -1292,16 +1292,17 @@ PNG の書き出しと同じ画像を、ファイルに保存せずにコピー�
 "図を自動で開く設定でも、保存した後の列は 2 つのままにする": "Keeps two columns after saving, also when diagrams open automatically"
 "面のコードを横に開いて書き、コードから保存しても、古い図を残さない": "Leaves no old diagram when the board is written and saved from its code"
 "空の面を開くコマンドの名前も、日本語で出る": "The command for an empty board is also named in Japanese"
-自分へのメッセージと、重なる活性を足す: Adding a message to self with a nested activation
+自分へのメッセージと、活性を足す: Adding a message to self with an activation
 活性の途中なら、重なる活性も足す: Adds a nested activation too when inside an activation
 間にあるメッセージ・メモ・枠を、囲むように付ける: Puts it around the messages, notes and frames between
 枠の中だけでも足し、字下げをそろえる: Adds inside a frame with matching indentation
-活性のない所と、終わりのない活性の中では、メッセージだけを足す: Adds only the message outside activations and inside an activation with no end
+活性のない所と、終わりのない活性の中でも、活性を足す: Adds an activation also outside activations and inside one with no end
+最後のメッセージより下で離すと、本文の最後で活性を終える: Ends the activation at the end of the code when released below the last message
 外側の活性が先に終わる、間で始まった活性が残る、枠の境目をまたぐときは、理由を出して断る: Refuses with a reason if the outer activation ends first, one started between stays open, or the edge of a frame is crossed
 自分のライフラインの上を引いた範囲: Range dragged along the same lifeline
 上へ引いても上が始まりになり、短ければ何もしない: The top is the start also when dragging up, and a short drag does nothing
 その高さで続いている活性の数が分かる。終わりのない活性は数えない: Counts the activations open at a height, without those with no end
 活性の途中から自分の縦の線を引いて、メッセージと重なる活性を足し、元に戻す: Drags along the same lifeline inside an activation to add a message and a nested activation, and undoes it
-活性のない所では、自分へのメッセージだけを足す: Adds only a message to self outside activations
+活性のない所でも、自分へのメッセージと活性を足し、活性だけを外す: Adds a message to self with an activation also outside activations, and removes only the activation
 短く動かすか Escape でやめると何も変えず、外側の活性より下で離すと理由を出す: Nothing changes on a short drag or Escape, and releasing below the outer activation shows the reason
-自分の縦の線を引いて重なる活性を足し、コメントと改行を保って保存する: Drags along the same lifeline to add a nested activation, and saves with comments and line endings kept
+自分の縦の線を引いて重なる活性を足し、外側の活性だけを外して、コメントと改行を保って保存する: Drags along the same lifeline to add a nested activation, removes only the outer one, and saves with comments and line endings kept

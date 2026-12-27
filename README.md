@@ -57,7 +57,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Syntax | Shown in the diagram | Edited from the diagram |
 |---|---|---|
 | States `A`, `A : text`, `state "text" as A` | ✅ | ✅ |
-| Start and end `[*]` | ✅ | ✅ Select a state and use the buttons |
+| Start and end `[*]` | ✅ | ✅ Select a state and use the buttons, also for the start and end inside a frame |
 | Transition `-->` and its text | ✅ | ✅ |
 | `<<choice>>`, `<<fork>>`, `<<join>>` | ✅ | ✅ Except adding one |
 | Nested states | ✅ | ✅ Wrapping states, adding states inside, changing the title and removing only the frame. Drag a state or a frame to put it in an existing frame or take it out. Frames split with `--` only in the code |

@@ -2,9 +2,13 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
-## 0.48.0
+## 0.49.0
 
 - In flowcharts, double-click empty space to write a node right there, like a sticky note. Double-click somewhere else to go on with the next one. Inside a frame, the node goes into that frame. The view stays where it is, one undo removes the node and its position, and Escape leaves nothing behind
+
+## 0.48.0
+
+- In state diagrams, a state in a frame can be connected to the start and end of that frame. Select the state and click **Connect from frame start** or **Connect to frame end**. You can also drag a line from the start inside a frame to a state in the same frame
 
 ## 0.47.0
 

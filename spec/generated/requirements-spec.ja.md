@@ -20,7 +20,7 @@
 | [FILE ファイルと下書き](#file) | 2 | 8 | 実装済 |
 | [EXPORT 画像と、Mermaid での確認](#export) | 2 | 10 | 実装済 |
 | [VSC VS Code の拡張機能](#vsc) | 5 | 19 | 実装済 |
-| [STATE 状態遷移図](#state) | 2 | 8 | 実装済 |
+| [STATE 状態遷移図](#state) | 2 | 9 | 実装済 |
 | [SEQ シーケンス図](#seq) | 2 | 23 | 実装済 |
 | [CLASS クラス図](#class) | 2 | 14 | 実装済 |
 | [ER ER 図](#er) | 2 | 10 | 実装済 |
@@ -384,6 +384,7 @@ VS Code の中で、コードと図の両方から編集する。
 | 仕様 | [SPEC-STATE-002](specification.ja.md#spec-state-002) | 開始・終了・分岐（choice）・分割と合流（fork・join）を、それぞれの形で表示する |  |
 | 仕様 | [SPEC-STATE-003](specification.ja.md#spec-state-003) | 図から状態を足し、つなぎ、状態と矢印の文字を変えられる |  |
 | 仕様 | [SPEC-STATE-004](specification.ja.md#spec-state-004) | 選んだ状態を、ボタンで開始と終了につなげる |  |
+| 仕様 | [SPEC-STATE-009](specification.ja.md#spec-state-009) | 枠の中の状態を選ぶと、その枠の開始と終了にもボタンでつなげる。矢印は枠の中に書く |  |
 | 仕様 | [SPEC-STATE-005](specification.ja.md#spec-state-005) | 状態を消すと、つながる矢印とメモも消す。矢印を消しても、両端の状態は残す |  |
 | 仕様 | [SPEC-STATE-008](specification.ja.md#spec-state-008) | 本物の Mermaid で描いて確かめられる |  |
 

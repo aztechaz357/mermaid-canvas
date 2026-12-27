@@ -4,6 +4,7 @@ import { hasErrors } from '../application/diagram-parser.ts';
 import { isExpectedStateEdit } from '../application/state-edit-check.ts';
 import { END_ID, START_ID } from '../domain/graph.ts';
 import { type GraphOperation, planEdit } from '../domain/plan-edit.ts';
+import { frameMarks } from '../domain/state-edit.ts';
 import { applyEdits } from '../domain/text-edit.ts';
 import { mermaidParser } from './mermaid-parser.ts';
 
@@ -138,7 +139,18 @@ describe('IT-STEDIT 状態の文字を変え、足し、つなぐ', () => {
     ['位置', chart('A : 一'), { kind: 'moveNode', nodeId: 'A', to: { x: 1, y: 2 } } as const],
     ['終了からの矢印', chart('A --> [*]'), connect(END_ID, 'A')],
     ['開始への矢印', chart('[*] --> A'), connect('A', START_ID)],
-    ['入れ子の中の開始', chart('state O {', '  [*] --> A', '  B', '}'), connect('O_start', 'B')],
+    ['枠の開始から、枠の外', chart('state O {', '  A', '}', 'B'), connect('O_start', 'B')],
+    ['枠の外から、枠の終了', chart('state O {', '  A', '}', 'B'), connect('B', 'O_end')],
+    [
+      '枠の開始から、中の枠の中',
+      chart('state O {', '  state P {', '    A', '  }', '}'),
+      connect('O_start', 'A'),
+    ],
+    [
+      '-- で区切った枠の開始',
+      chart('state O {', '  [*] --> A', '  --', '  B', '}'),
+      connect('O_start', 'A'),
+    ],
     [
       '状態以外の形',
       chart('A'),
@@ -160,6 +172,32 @@ describe('IT-STEDIT 状態の文字を変え、足し、つなぐ', () => {
     expect(run(source, connect('B', 'A'))).toBe(chart('A --> B', 'B --> A'));
     expect(run(source, connect(START_ID, 'A'))).toBe(chart('A --> B', '[*] --> A'));
     expect(run(source, connect('B', END_ID))).toBe(chart('A --> B', 'B --> [*]'));
+  });
+
+  // @verifies SPEC-STATE-009
+  it.each([
+    ['開始', connect('P_start', 'A'), '[*] --> A'],
+    ['終了', connect('A', 'P_end'), 'A --> [*]'],
+  ])('枠の%sとつなぐと、直接入っている枠の中に書く', (_name, op, line) => {
+    const source = (...added: string[]) =>
+      chart('state O {', '  state P {', '    A', ...added, '  }', '  B', '}', 'A --> C');
+    expect(run(source(), op)).toBe(source(`    ${line}`));
+  });
+
+  // @verifies SPEC-STATE-009
+  it('枠の中にもうある開始からも、中の状態と枠へつなげる', () => {
+    const source = (...added: string[]) =>
+      chart('state O {', '  [*] --> A', '  state P {', '    B', '  }', ...added, '}');
+    expect(run(source(), connect('O_start', 'P'))).toBe(source('  [*] --> P'));
+  });
+
+  // @verifies SPEC-STATE-009
+  it('枠の開始と終了の ID は、書き足せる枠の中の状態にだけある', () => {
+    const marks = (id: string, ...lines: string[]) => frameMarks(graphOf(chart(...lines)), id);
+    expect(marks('A', 'state O {', '  A', '}')).toEqual({ start: 'O_start', end: 'O_end' });
+    expect(marks('A', 'A')).toBeNull();
+    expect(marks('A', 'state O {', '  A', '  --', '  B', '}')).toBeNull();
+    expect(marks('A', 'state O {', '  A', '}', 'O_start')).toBeNull();
   });
 
   it.each([
@@ -257,7 +295,10 @@ describe('IT-STANY どんな図でも、操作したところだけが変わる'
         const ops: (GraphOperation | null)[] = [
           rename(node.id, written),
           { kind: 'addNode', nodeId: 'N1', label: written, shape: 'rounded' },
-          connect(node.id, other.id),
+          connect(
+            m % 3 === 0 ? (frameMarks(graph, other.id)?.start ?? node.id) : node.id,
+            other.id,
+          ),
           edge ? { kind: 'relabelEdge', edgeId: edge.id, label: written } : null,
           remove(node.id),
           edge ? { kind: 'remove', nodeIds: [], edgeIds: [edge.id] } : null,

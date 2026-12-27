@@ -64,6 +64,25 @@ test('ST-STATE-03 選んだ状態を、開始と終了につなぐ', async ({ pa
   await expect(button(page, '開始からつなぐ')).toHaveCount(0);
 });
 
+// @verifies SPEC-STATE-009
+test('ST-STATE-07 枠の中の状態を、その枠の開始と終了につなぐ', async ({ page }) => {
+  await write(page, 'stateDiagram-v2\n  state O {\n    A --> B\n  }\n  B --> C');
+  await expect(edges(page)).toHaveCount(2);
+  await node(page, 'C').click();
+  await expect(button(page, '開始からつなぐ')).toBeVisible();
+  await expect(button(page, '枠の開始からつなぐ')).toHaveCount(0);
+  await node(page, 'A').click();
+  await button(page, '枠の開始からつなぐ').click();
+  await expect(node(page, 'O_start').locator('.shape-start')).toBeVisible();
+  await leaveBar(page);
+  await node(page, 'B').click();
+  await button(page, '枠の終了へつなぐ').click();
+  await expect(node(page, 'O_end').locator('.shape-end')).toBeVisible();
+  expect(await source(page)).toBe(
+    'stateDiagram-v2\n  state O {\n    A --> B\n    [*] --> A\n    B --> [*]\n  }\n  B --> C',
+  );
+});
+
 // @verifies SPEC-STATE-003 SPEC-STATE-005
 test('ST-STATE-04 文字を変え、消して、元に戻せる', async ({ page }) => {
   await node(page, 'Run').dblclick();

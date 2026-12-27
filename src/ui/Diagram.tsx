@@ -126,6 +126,7 @@ import type { RequirementOperation } from '../domain/requirement-edit.ts';
 import { boxHolding, isTitle, stepParticipant } from '../domain/sequence-box.ts';
 import type { MessagePlace } from '../domain/sequence-edit.ts';
 import { dividerAt, type WrapWord } from '../domain/sequence-frame.ts';
+import { frameMarks } from '../domain/state-edit.ts';
 import { laneOf } from '../domain/swimlane-edit.ts';
 import { type Text, text } from '../domain/text.ts';
 import type { TimelineOperation } from '../domain/timeline-edit.ts';
@@ -1852,6 +1853,7 @@ function Canvas({
     graph.nodes.some((n) => n.id === only.id && n.shape !== 'start' && n.shape !== 'end')
       ? only.id
       : null;
+  const onlyMarks = onlyState === null ? null : frameMarks(graph, onlyState);
   /** シーケンス図で、1 つだけ選んでいる参加者の番号。なければ -1 */
   const onlyPerson =
     graph.sequence && only?.kind === 'node' ? graph.nodes.findIndex((n) => n.id === only.id) : -1;
@@ -2933,6 +2935,34 @@ function Canvas({
                 >
                   {say(text('Connect to end', '終了へつなぐ'))}
                 </button>
+                {onlyMarks && (
+                  <>
+                    <button
+                      data-tip={say(
+                        text(
+                          'Draw an arrow from the start inside this frame to this state',
+                          'この枠の中の開始の丸から、この状態へ矢印を引く',
+                        ),
+                      )}
+                      type="button"
+                      onClick={() => onConnect(onlyMarks.start, onlyState)}
+                    >
+                      {say(text('Connect from frame start', '枠の開始からつなぐ'))}
+                    </button>
+                    <button
+                      data-tip={say(
+                        text(
+                          'Draw an arrow from this state to the end inside this frame',
+                          'この状態から、この枠の中の終了の丸へ矢印を引く',
+                        ),
+                      )}
+                      type="button"
+                      onClick={() => onConnect(onlyState, onlyMarks.end)}
+                    >
+                      {say(text('Connect to frame end', '枠の終了へつなぐ'))}
+                    </button>
+                  </>
+                )}
               </>
             )}
             {only && onlyPerson >= 0 && (
@@ -3303,7 +3333,7 @@ function Canvas({
   );
 }
 
-// @trace SPEC-VIEW-016 SPEC-VIEW-017 SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-CLASS-001 SPEC-CLASS-002 SPEC-CLASS-003 SPEC-CLASS-004 SPEC-CLASS-009 SPEC-CLASS-010 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-SEQ-010 SPEC-SEQ-011 SPEC-SEQ-012 SPEC-SEQ-013 SPEC-GROUP-001 SPEC-GROUP-002 SPEC-GROUP-003 SPEC-GROUP-004 SPEC-NOTE-001 SPEC-NOTE-002 SPEC-NOTE-003 SPEC-NOTE-004 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005 SPEC-MIND-002 SPEC-MIND-004 SPEC-GANTT-003 SPEC-GANTT-004
+// @trace SPEC-VIEW-016 SPEC-VIEW-017 SPEC-VIEW-008 SPEC-VIEW-009 SPEC-VIEW-015 SPEC-CLASS-001 SPEC-CLASS-002 SPEC-CLASS-003 SPEC-CLASS-004 SPEC-CLASS-009 SPEC-CLASS-010 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-STATE-009 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-SEQ-010 SPEC-SEQ-011 SPEC-SEQ-012 SPEC-SEQ-013 SPEC-GROUP-001 SPEC-GROUP-002 SPEC-GROUP-003 SPEC-GROUP-004 SPEC-NOTE-001 SPEC-NOTE-002 SPEC-NOTE-003 SPEC-NOTE-004 SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007 SPEC-EDIT-008 SPEC-EDIT-009 SPEC-MOVE-001 SPEC-MOVE-003 SPEC-MOVE-004 SPEC-MOVE-005 SPEC-MIND-002 SPEC-MIND-004 SPEC-GANTT-003 SPEC-GANTT-004
 export function Diagram(props: Props) {
   return (
     <ReactFlowProvider>

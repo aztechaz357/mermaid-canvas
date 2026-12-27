@@ -66,6 +66,10 @@ requirements:
             text:
               en: Dropping the line on empty space or on the node it started from does nothing
               ja: 何もない場所や、引き始めたノードの上で離したときは、何もしない
+          - id: SPEC-EDIT-025
+            text:
+              en: Lines can be dragged from the top, right, bottom and left of a node or frame in any direction of the diagram, and the code written is the same whichever side is used. Participants in a sequence diagram are the exception
+              ja: 図の向きに関係なく、ノードと枠の上下左右のどこからでも線を引け、どこから引いても書くコードは同じになる。シーケンス図の参加者は除く
       - id: REQ-EDIT-01-03
         text:
           en: Nodes and arrows can be deleted

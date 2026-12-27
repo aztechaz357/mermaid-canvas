@@ -52,7 +52,7 @@ test('ST-ER-02 エンティティを足して名前を入れ、つなぎ、表�
   await expect(node(page, 'N1')).toHaveText('店');
 
   await node(page, 'N1').hover();
-  const from = await centerOf(node(page, 'N1').locator('.source'));
+  const from = await centerOf(node(page, 'N1').locator('.react-flow__handle-bottom.source'));
   const to = await centerOf(node(page, 'CUSTOMER'));
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();

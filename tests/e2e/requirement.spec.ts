@@ -28,7 +28,7 @@ async function enter(page: Page, value: string) {
   await field.press('Enter');
 }
 async function drag(page: Page, from: string, to: string) {
-  await node(page, from).locator('.react-flow__handle.source').hover();
+  await node(page, from).locator('.react-flow__handle-bottom.source').hover();
   const target = await node(page, to).boundingBox();
   if (!target) throw new Error(`${to} が見えない`);
   await page.mouse.down();

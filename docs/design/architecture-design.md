@@ -575,6 +575,7 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - Writing a node inside a frame puts it in that frame, unless a frame that closes earlier already holds it. When that would happen, only the arrow is written just after or just before the frame. If it is neither the last nor the first arrow in the frame, the order would change, so the edit is refused with a reason.
 - `application/one-change-check.ts` compares the diagram after parsing it again. Whether `click` and similar statements refer to a node written before them does not change either.
 - `EdgeEnds.tsx` draws the dots instead of the reconnection feature of React Flow. React Flow takes fixed points on the nodes as the ends of a line, while these lines follow the calculated layout. The dots sit slightly back from the tips so that they do not cover the points on the nodes for drawing new lines.
+- `PullPoints` puts the points for drawing new lines on all four sides. Mermaid code does not record which side an arrow leaves from, so the side is not used, and the layout decides where the new line runs. The start, end and bar marks are small, so their points sit outside them, and the top point of a frame sits outside its border to stay clear of the title.
 
 ### 6.36 Kinds of arrows
 

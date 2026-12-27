@@ -40,11 +40,11 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 | Edit a block diagram | Select a box and click **Earlier** or **Later**. Use − and + by **Width** or **Columns**. Select a box in a nested grid to change its column count |
 | Edit a user journey | Click **Add task**. Select a task to move it left or right, choose a score from 0 to 5 or click **Actors** to edit comma-separated names |
 | Edit a timeline | Click **+ Period**, then select a period and click **+ Event**. Double-click a label to edit it. Use the direction buttons to reorder. Moving or deleting a period includes all its events. |
-| Edit a C4 container diagram | Select a boundary title to add an element inside. Drag from its right edge to connect. Select **Technology** or **Description** to edit a field. Double-click a name or relation label to change it. Click **Wrap in a frame** to add a boundary, and select its title to change its kind or remove only the frame |
+| Edit a C4 container diagram | Select a boundary title to add an element inside. Drag from any side of it to connect. Select **Technology** or **Description** to edit a field. Double-click a name or relation label to change it. Click **Wrap in a frame** to add a boundary, and select its title to change its kind or remove only the frame |
 | Edit a use case diagram | Click **+ Actor**, **+ Use case** or **+ Boundary**. Select a line to choose its kind under **Line**. Select an element to choose where it belongs under **Boundary** |
 | Edit a requirement diagram | Click **+ Requirement** or **+ Element**, and drag to connect them. Select a box to change its kind, ID, text, risk and verification method. Select a line to choose its **Relation** or reverse it |
 | Edit a swimlane diagram | Click **+ Lane**. Drag a node to another lane, or choose it under **Lane**. Select the title of a lane to move it with **Move lane earlier** and **Move lane later** |
-| Connect nodes | Drag from the dot on the edge of a node and drop on another node |
+| Connect nodes | Drag from the dot on any side of a node and drop on another node |
 | Move an arrow to another node | In a flowchart or swimlane diagram, select the arrow and drag the dot at either end onto another node. Its text and line stay. Escape cancels |
 | Change the kind of an arrow | In a flowchart or swimlane diagram, select the arrow and choose a solid, dotted or thick arrow, or no arrowhead, under **Line** |
 | Change the text | Double-click a node or an arrow |

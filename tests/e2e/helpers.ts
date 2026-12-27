@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 export const editor = (page: Page) => page.getByRole('textbox', { name: 'Mermaid の本文' });
 export const node = (page: Page, id: string) => page.locator(`.react-flow__node[data-id="${id}"]`);
@@ -8,6 +8,16 @@ export async function write(page: Page, source: string) {
   await editor(page).click();
   await page.keyboard.press('ControlOrMeta+A');
   await page.keyboard.insertText(source);
+}
+
+/** `target` の位置が落ち着くまで待つ。新しく出たものは、出た直後に、図の全体を収め直す動きでずれる */
+export async function settled(target: Locator) {
+  let last = '';
+  await expect(async () => {
+    const before = last;
+    last = JSON.stringify(await target.boundingBox());
+    expect(last).toBe(before);
+  }).toPass({ intervals: [50] });
 }
 
 /** 編集欄の本文。 */

@@ -13,9 +13,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 284 | 284 |
-| 実装済みの仕様 → 実装（制約を除く） | 277 | 277 |
-| テスト → 仕様 | 566 | 566 |
+| 実装済みの仕様 → テスト | 286 | 286 |
+| 実装済みの仕様 → 実装（制約を除く） | 279 | 279 |
+| テスト → 仕様 | 570 | 570 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -78,7 +78,7 @@
 | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | <a id="spec-edit-026"></a>**[SPEC-EDIT-026](specification.ja.md#spec-edit-026)** フローチャートの何もない所をダブルクリックすると、そこに文字の欄が出る。文字を確定すると、その場所を中心に四角のノードを足し、位置を本文に書く。位置を書けない図種は除く | [addNode](../../src/domain/plan-edit.ts)<br>[](../../src/ui/Diagram.tsx)<br>[noteAt](../../src/ui/use-diagram.ts) | [IT-ADDAT](test-spec.ja.md#it-addat)<br>[ST-STICKY-01](test-spec.ja.md#st-sticky-01)<br>[ST-STICKY-02](test-spec.ja.md#st-sticky-02)<br>[ST-STICKY-03](test-spec.ja.md#st-sticky-03)<br>[ST-STICKY-04](test-spec.ja.md#st-sticky-04)<br>[ST-STICKY-10](test-spec.ja.md#st-sticky-10)<br>[ST-STICKY-11](test-spec.ja.md#st-sticky-11)<br>[ST-VSCODE-65](test-spec.ja.md#st-vscode-65) | ✅ |
 | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | <a id="spec-edit-027"></a>**[SPEC-EDIT-027](specification.ja.md#spec-edit-027)** 枠の中の何もない所をダブルクリックすると、その場所のいちばん内側の枠に入るノードを足す | [addNode](../../src/domain/plan-edit.ts)<br>[](../../src/ui/Diagram.tsx) | [IT-ADDAT](test-spec.ja.md#it-addat)<br>[ST-STICKY-05](test-spec.ja.md#st-sticky-05)<br>[ST-VSCODE-65](test-spec.ja.md#st-vscode-65) | ✅ |
 | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | <a id="spec-edit-028"></a>**[SPEC-EDIT-028](specification.ja.md#spec-edit-028)** ノードと位置は 1 回で書き、1 回の「元に戻す」で一緒に消える。Escape を押すか、文字を入れずに確定したときは、本文も履歴も変えない | [](../../src/ui/Diagram.tsx)<br>[noteAt](../../src/ui/use-diagram.ts) | [ST-STICKY-07](test-spec.ja.md#st-sticky-07)<br>[ST-STICKY-08](test-spec.ja.md#st-sticky-08)<br>[ST-VSCODE-65](test-spec.ja.md#st-vscode-65) | ✅ |
-| [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | <a id="spec-edit-029"></a>**[SPEC-EDIT-029](specification.ja.md#spec-edit-029)** ダブルクリックで足しても、表示の位置と拡大率を変えず、続けて次を書ける | [keepsView](../../src/ui/Diagram.tsx) | [ST-STICKY-01](test-spec.ja.md#st-sticky-01)<br>[ST-STICKY-02](test-spec.ja.md#st-sticky-02)<br>[ST-STICKY-03](test-spec.ja.md#st-sticky-03) | ✅ |
+| [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | <a id="spec-edit-029"></a>**[SPEC-EDIT-029](specification.ja.md#spec-edit-029)** ダブルクリックで足しても、表示の位置と拡大率を変えず、続けて次を書ける | [keepsView](../../src/ui/Diagram.tsx) | [ST-STICKY-01](test-spec.ja.md#st-sticky-01)<br>[ST-STICKY-02](test-spec.ja.md#st-sticky-02)<br>[ST-STICKY-03](test-spec.ja.md#st-sticky-03)<br>[ST-VSCODE-68](test-spec.ja.md#st-vscode-68) | ✅ |
 | [REQ-EDIT-01-03](requirements-spec.ja.md#edit) | <a id="spec-edit-009"></a>**[SPEC-EDIT-009](specification.ja.md#spec-edit-009)** 選んだノードと矢印を、Delete・Backspace・ボタンで消す。Ctrl か Shift を押しながら選ぶと、まとめて消せる | [Diagram](../../src/ui/Diagram.tsx) | [ST-DELETE-01](test-spec.ja.md#st-delete-01)<br>[ST-DELETE-02](test-spec.ja.md#st-delete-02)<br>[ST-DELETE-03](test-spec.ja.md#st-delete-03)<br>[ST-DELETE-04](test-spec.ja.md#st-delete-04)<br>[ST-DELETE-05](test-spec.ja.md#st-delete-05)<br>[ST-RANGE-03](test-spec.ja.md#st-range-03) | ✅ |
 | [REQ-EDIT-01-03](requirements-spec.ja.md#edit) | <a id="spec-edit-010"></a>**[SPEC-EDIT-010](specification.ja.md#spec-edit-010)** ノードを消すと、つながる矢印と、それを指す書式なども消す。矢印を消しても、両端のノードは残す | [planRemoval](../../src/domain/remove.ts) | [IT-DELETE](test-spec.ja.md#it-delete)<br>[ST-DELETE-01](test-spec.ja.md#st-delete-01)<br>[ST-DELETE-02](test-spec.ja.md#st-delete-02)<br>[ST-VSCODE-05](test-spec.ja.md#st-vscode-05) | ✅ |
 | [REQ-EDIT-01-03](requirements-spec.ja.md#edit) | <a id="spec-edit-011"></a>**[SPEC-EDIT-011](specification.ja.md#spec-edit-011)** 文字を入力している間の Delete と Backspace では、図から消さない | [isTyping](../../src/ui/diagram-keys.ts) | [ST-DELETE-06](test-spec.ja.md#st-delete-06) | ✅ |
@@ -152,7 +152,7 @@
 | [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-003"></a>**[SPEC-VSC-003](specification.ja.md#spec-vsc-003)** 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない | [openDiagramOf](../../src/vscode/extension.ts) | [ST-VSCODE-07](test-spec.ja.md#st-vscode-07)<br>[ST-VSCODE-10](test-spec.ja.md#st-vscode-10)<br>[ST-VSCODE-22](test-spec.ja.md#st-vscode-22) | ✅ |
 | [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-004"></a>**[SPEC-VSC-004](specification.ja.md#spec-vsc-004)** コードを変えると、図に反映する | [viewEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-02](test-spec.ja.md#st-vscode-02) | ✅ |
 | [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-005"></a>**[SPEC-VSC-005](specification.ja.md#spec-vsc-005)** 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [hostEnd](../../src/application/document-link.ts)<br>[positionOf](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-03](test-spec.ja.md#st-vscode-03)<br>[ST-VSCODE-05](test-spec.ja.md#st-vscode-05)<br>[ST-VSCODE-08](test-spec.ja.md#st-vscode-08)<br>[ST-VSCODE-27](test-spec.ja.md#st-vscode-27)<br>[ST-VSCODE-28](test-spec.ja.md#st-vscode-28)<br>[ST-VSCODE-29](test-spec.ja.md#st-vscode-29)<br>[ST-VSCODE-30](test-spec.ja.md#st-vscode-30)<br>[ST-VSCODE-31](test-spec.ja.md#st-vscode-31)<br>[ST-VSCODE-32](test-spec.ja.md#st-vscode-32)<br>[ST-VSCODE-39](test-spec.ja.md#st-vscode-39)<br>[ST-VSCODE-49](test-spec.ja.md#st-vscode-49)<br>[ST-VSCODE-50](test-spec.ja.md#st-vscode-50)<br>[ST-VSCODE-51](test-spec.ja.md#st-vscode-51)<br>[ST-VSCODE-53](test-spec.ja.md#st-vscode-53)<br>[ST-VSCODE-54](test-spec.ja.md#st-vscode-54)<br>[ST-VSCODE-55](test-spec.ja.md#st-vscode-55)<br>[ST-VSCODE-56](test-spec.ja.md#st-vscode-56)<br>[ST-VSCODE-57](test-spec.ja.md#st-vscode-57)<br>[ST-VSCODE-58](test-spec.ja.md#st-vscode-58)<br>[ST-VSCODE-59](test-spec.ja.md#st-vscode-59)<br>[ST-VSCODE-60](test-spec.ja.md#st-vscode-60)<br>[ST-VSCODE-63](test-spec.ja.md#st-vscode-63)<br>[ST-VSCODE-64](test-spec.ja.md#st-vscode-64)<br>[ST-VSCODE-65](test-spec.ja.md#st-vscode-65)<br>[ST-VSCODE-66](test-spec.ja.md#st-vscode-66)<br>[ST-VSCODE-67](test-spec.ja.md#st-vscode-67) | ✅ |
-| [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-006"></a>**[SPEC-VSC-006](specification.ja.md#spec-vsc-006)** 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [hostEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx)<br>[](../../src/vscode/extension.ts) | [ST-VSCODE-04](test-spec.ja.md#st-vscode-04)<br>[ST-VSCODE-52](test-spec.ja.md#st-vscode-52) | ✅ |
+| [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-006"></a>**[SPEC-VSC-006](specification.ja.md#spec-vsc-006)** 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [hostEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx)<br>[](../../src/vscode/extension.ts) | [ST-VSCODE-04](test-spec.ja.md#st-vscode-04)<br>[ST-VSCODE-52](test-spec.ja.md#st-vscode-52)<br>[ST-VSCODE-68](test-spec.ja.md#st-vscode-68) | ✅ |
 | [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-007"></a>**[SPEC-VSC-007](specification.ja.md#spec-vsc-007)** 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [hostEnd](../../src/application/document-link.ts)<br>[EmbeddedApp](../../src/ui/EmbeddedApp.tsx) | [ST-VSCODE-06](test-spec.ja.md#st-vscode-06) | ✅ |
 | [REQ-VSC-01](requirements-spec.ja.md#vsc) | <a id="spec-vsc-008"></a>**[SPEC-VSC-008](specification.ja.md#spec-vsc-008)** 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [hostEnd](../../src/application/document-link.ts)<br>[viewEnd](../../src/application/document-link.ts) | [UT-LINK](test-spec.ja.md#ut-link) | ✅ |
 | [REQ-VSC-02](requirements-spec.ja.md#vsc) | <a id="spec-vsc-009"></a>**[SPEC-VSC-009](specification.ja.md#spec-vsc-009)** 見えている配置のまま、SVG と PNG を選んだ場所に保存する | [imageFileName](../../src/application/image-file.ts)<br>[useImages](../../src/ui/use-images.tsx)<br>[saveImage](../../src/vscode/extension.ts) | [ST-VSCODE-11](test-spec.ja.md#st-vscode-11)<br>[ST-VSCODE-12](test-spec.ja.md#st-vscode-12)<br>[UT-IMAGE](test-spec.ja.md#ut-image) | ✅ |
@@ -165,6 +165,8 @@
 | [REQ-VSC-04](requirements-spec.ja.md#vsc) | <a id="spec-vsc-017"></a>**[SPEC-VSC-017](specification.ja.md#spec-vsc-017)** 元に戻す・保存は、Markdown の文書のものを使う | [outerEdits](../../src/application/markdown-block.ts)<br>[blockDocument](../../src/application/markdown-link.ts) | [ST-VSCODE-24](test-spec.ja.md#st-vscode-24)<br>[ST-VSCODE-25](test-spec.ja.md#st-vscode-25)<br>[UT-MDLINK](test-spec.ja.md#ut-mdlink) | ✅ |
 | [REQ-VSC-05](requirements-spec.ja.md#vsc) | <a id="spec-vsc-018"></a>**[SPEC-VSC-018](specification.ja.md#spec-vsc-018)** 図で選ぶと、VS Code のエディタでコードを強調する。Markdown では、選んだブロックの中だけに付ける。図を閉じるか、開き直すと消す | [outerRanges](../../src/application/markdown-block.ts)<br>[rangesFor](../../src/application/source-document.ts)<br>[codeHighlighter](../../src/vscode/highlight.ts) | [ST-VSCODE-34](test-spec.ja.md#st-vscode-34)<br>[ST-VSCODE-35](test-spec.ja.md#st-vscode-35) | ✅ |
 | [REQ-VSC-05](requirements-spec.ja.md#vsc) | <a id="spec-vsc-019"></a>**[SPEC-VSC-019](specification.ja.md#spec-vsc-019)** VS Code のエディタでカーソルを動かすと、その所の要素を図で示す。Markdown では、開いているブロックの中にカーソルがあるときだけにする。図からの書き換えで動いたカーソルは、数えない | [isMovedInCode](../../src/application/document-link.ts)<br>[offsetOf](../../src/application/document-link.ts)<br>[innerOffset](../../src/application/markdown-block.ts)<br>[](../../src/vscode/extension.ts) | [ST-VSCODE-37](test-spec.ja.md#st-vscode-37)<br>[ST-VSCODE-38](test-spec.ja.md#st-vscode-38)<br>[ST-VSCODE-40](test-spec.ja.md#st-vscode-40) | ✅ |
+| [REQ-VSC-06](requirements-spec.ja.md#vsc) | <a id="spec-vsc-020"></a>**[SPEC-VSC-020](specification.ja.md#spec-vsc-020)** コマンド「新しいブレストの面」で、flowchart TD だけの新しい文書を図で開く。ファイルは作らない。コマンドの名前は表示言語に合わせる | [openNewBoard](../../src/vscode/extension.ts) | [ST-VSCODE-68](test-spec.ja.md#st-vscode-68)<br>[ST-VSCODE-69](test-spec.ja.md#st-vscode-69)<br>[ST-VSCODE-71](test-spec.ja.md#st-vscode-71) | ✅ |
+| [REQ-VSC-06](requirements-spec.ja.md#vsc) | <a id="spec-vsc-021"></a>**[SPEC-VSC-021](specification.ja.md#spec-vsc-021)** 面を保存すると保存先を選べ、やめても書いたものは残る。.mmd で保存した後は、コードと図を並べて出し、古いタブを残さない | [boardKeeper](../../src/vscode/extension.ts) | [ST-VSCODE-68](test-spec.ja.md#st-vscode-68)<br>[ST-VSCODE-69](test-spec.ja.md#st-vscode-69)<br>[ST-VSCODE-70](test-spec.ja.md#st-vscode-70) | ✅ |
 
 ### STATE — 状態遷移図
 
@@ -294,7 +296,7 @@
 
 | 要求 | 仕様 | 実装 | テスト | 状態 |
 |---|---|---|---|---|
-| [REQ-LANG-01](requirements-spec.ja.md#lang) | <a id="spec-lang-001"></a>**[SPEC-LANG-001](specification.ja.md#spec-lang-001)** 表示言語が日本語なら日本語、それ以外なら英語で、ボタン・知らせ・足す文字を出す。VS Code では VS Code の、ブラウザ版ではブラウザの言語に合わせる | [languageOf](../../src/domain/text.ts)<br>[useSay](../../src/ui/language.ts) | [ST-LANG-01](test-spec.ja.md#st-lang-01)<br>[ST-LANG-02](test-spec.ja.md#st-lang-02)<br>[ST-LANG-03](test-spec.ja.md#st-lang-03)<br>[ST-VSCODE-17](test-spec.ja.md#st-vscode-17)<br>[UT-LANG](test-spec.ja.md#ut-lang) | ✅ |
+| [REQ-LANG-01](requirements-spec.ja.md#lang) | <a id="spec-lang-001"></a>**[SPEC-LANG-001](specification.ja.md#spec-lang-001)** 表示言語が日本語なら日本語、それ以外なら英語で、ボタン・知らせ・足す文字を出す。VS Code では VS Code の、ブラウザ版ではブラウザの言語に合わせる | [languageOf](../../src/domain/text.ts)<br>[useSay](../../src/ui/language.ts) | [ST-LANG-01](test-spec.ja.md#st-lang-01)<br>[ST-LANG-02](test-spec.ja.md#st-lang-02)<br>[ST-LANG-03](test-spec.ja.md#st-lang-03)<br>[ST-VSCODE-17](test-spec.ja.md#st-vscode-17)<br>[ST-VSCODE-71](test-spec.ja.md#st-vscode-71)<br>[UT-LANG](test-spec.ja.md#ut-lang) | ✅ |
 | [REQ-LANG-01](requirements-spec.ja.md#lang) | <a id="spec-lang-002"></a>**[SPEC-LANG-002](specification.ja.md#spec-lang-002)** 読み上げと、吹き出しの文字も、同じ言語で出す | [useSay](../../src/ui/language.ts) | [ST-LANG-01](test-spec.ja.md#st-lang-01) | ✅ |
 | [REQ-LANG-01](requirements-spec.ja.md#lang) | <a id="spec-lang-003"></a>**[SPEC-LANG-003](specification.ja.md#spec-lang-003)** 画面に出す文字の片方の言語を書き忘れたら、検査を失敗させる | [text](../../src/domain/text.ts) | [SA-TEXT](test-spec.ja.md#sa-text) | ✅ |
 | [REQ-LANG-02](requirements-spec.ja.md#lang) | <a id="spec-lang-004"></a>**[SPEC-LANG-004](specification.ja.md#spec-lang-004)** 文書のサイトは英語で開き、どのページにも、もう一方の言語の同じページへのリンクがある | [layout](../../spec/tools/pages.ts) | [UT-PAGELANG](test-spec.ja.md#ut-pagelang) | ✅ |
@@ -490,7 +492,7 @@
 | [SPEC-EDIT-026](#spec-edit-026) |  |  |  |  |  |  |  |  | ● |  |  |  | ● |  |  |  | ● |  | 1 | 7 |  |
 | [SPEC-EDIT-027](#spec-edit-027) |  |  |  |  |  |  |  |  | ● |  |  |  | ● |  |  |  |  |  | 1 | 2 |  |
 | [SPEC-EDIT-028](#spec-edit-028) |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  | ● |  |  | 3 |  |
-| [SPEC-EDIT-029](#spec-edit-029) |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  | 3 |  |
+| [SPEC-EDIT-029](#spec-edit-029) |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  | 4 |  |
 | [SPEC-EDIT-009](#spec-edit-009) |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  | 6 |  |
 | [SPEC-EDIT-010](#spec-edit-010) |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  | 1 | 3 |  |
 | [SPEC-EDIT-011](#spec-edit-011) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  | 1 |  |
@@ -574,7 +576,7 @@
 | [SPEC-VSC-003](#spec-vsc-003) |  |  |  |  |  |  |  |  | ● |  |  |  |  | 3 |  |
 | [SPEC-VSC-004](#spec-vsc-004) |  | ● |  |  |  |  | ● |  |  |  |  |  |  | 1 |  |
 | [SPEC-VSC-005](#spec-vsc-005) |  | ● |  |  |  |  | ● |  |  |  |  |  |  | 26 |  |
-| [SPEC-VSC-006](#spec-vsc-006) |  | ● |  |  |  |  | ● |  | ● |  |  |  |  | 2 |  |
+| [SPEC-VSC-006](#spec-vsc-006) |  | ● |  |  |  |  | ● |  | ● |  |  |  |  | 3 |  |
 | [SPEC-VSC-007](#spec-vsc-007) |  | ● |  |  |  |  | ● |  |  |  |  |  |  | 1 |  |
 | [SPEC-VSC-008](#spec-vsc-008) |  | ● |  |  |  |  |  |  |  |  |  | 1 |  |  |  |
 | [SPEC-VSC-009](#spec-vsc-009) |  |  | ● |  |  |  |  | ● | ● |  |  | 1 |  | 2 |  |
@@ -587,6 +589,8 @@
 | [SPEC-VSC-017](#spec-vsc-017) |  |  |  | ● | ● |  |  |  |  |  |  | 1 |  | 2 |  |
 | [SPEC-VSC-018](#spec-vsc-018) |  |  |  | ● |  | ● |  |  |  | ● |  |  |  | 2 |  |
 | [SPEC-VSC-019](#spec-vsc-019) |  | ● |  | ● |  |  |  |  | ● |  |  |  |  | 3 |  |
+| [SPEC-VSC-020](#spec-vsc-020) |  |  |  |  |  |  |  |  | ● |  |  |  |  | 3 |  |
+| [SPEC-VSC-021](#spec-vsc-021) |  |  |  |  |  |  |  |  | ● |  |  |  |  | 3 |  |
 
 ### STATE — 状態遷移図
 
@@ -732,7 +736,7 @@
 
 | 仕様 | [languages.ts](../../spec/tools/languages.ts) | [pages.ts](../../spec/tools/pages.ts) | [text.ts](../../src/domain/text.ts) | [language.ts](../../src/ui/language.ts) | UT | IT | ST | SA |
 |---|---|---|---|---|---|---|---|---|
-| [SPEC-LANG-001](#spec-lang-001) |  |  | ● | ● | 1 |  | 4 |  |
+| [SPEC-LANG-001](#spec-lang-001) |  |  | ● | ● | 1 |  | 5 |  |
 | [SPEC-LANG-002](#spec-lang-002) |  |  |  | ● |  |  | 1 |  |
 | [SPEC-LANG-003](#spec-lang-003) |  |  | ● |  |  |  |  | 1 |
 | [SPEC-LANG-004](#spec-lang-004) |  | ● |  |  | 1 |  |  |  |
@@ -1029,6 +1033,6 @@
 | [src/ui/use-diagram.ts](../../src/ui/use-diagram.ts) | [SPEC-CLASS-006](#spec-class-006)、[SPEC-EDIT-012](#spec-edit-012)、[SPEC-EDIT-013](#spec-edit-013)、[SPEC-EDIT-024](#spec-edit-024)、[SPEC-EDIT-026](#spec-edit-026)、[SPEC-EDIT-028](#spec-edit-028)、[SPEC-GANTT-003](#spec-gantt-003)、[SPEC-GROUP-005](#spec-group-005)、[SPEC-MIND-002](#spec-mind-002)、[SPEC-MIND-011](#spec-mind-011)、[SPEC-MIND-012](#spec-mind-012)、[SPEC-MIND-015](#spec-mind-015)、[SPEC-SEQ-006](#spec-seq-006)、[SPEC-STATE-006](#spec-state-006)、[SPEC-VIEW-004](#spec-view-004)、[SPEC-VIEW-011](#spec-view-011)、[SPEC-VIEW-012](#spec-view-012)、[SPEC-VIEW-021](#spec-view-021)、[SPEC-VIEW-023](#spec-view-023)、[SPEC-VIEW-024](#spec-view-024)、[SPEC-VIEW-025](#spec-view-025) |
 | [src/ui/use-images.tsx](../../src/ui/use-images.tsx) | [SPEC-EXPORT-001](#spec-export-001)、[SPEC-EXPORT-003](#spec-export-003)、[SPEC-EXPORT-007](#spec-export-007)、[SPEC-EXPORT-009](#spec-export-009)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010) |
 | [src/ui/use-range.ts](../../src/ui/use-range.ts) | [SPEC-VIEW-036](#spec-view-036)、[SPEC-VIEW-037](#spec-view-037) |
-| [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001)、[SPEC-VSC-002](#spec-vsc-002)、[SPEC-VSC-003](#spec-vsc-003)、[SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010)、[SPEC-VSC-013](#spec-vsc-013)、[SPEC-VSC-014](#spec-vsc-014)、[SPEC-VSC-019](#spec-vsc-019) |
+| [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001)、[SPEC-VSC-002](#spec-vsc-002)、[SPEC-VSC-003](#spec-vsc-003)、[SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010)、[SPEC-VSC-013](#spec-vsc-013)、[SPEC-VSC-014](#spec-vsc-014)、[SPEC-VSC-019](#spec-vsc-019)、[SPEC-VSC-020](#spec-vsc-020)、[SPEC-VSC-021](#spec-vsc-021) |
 | [src/vscode/highlight.ts](../../src/vscode/highlight.ts) | [SPEC-VIEW-022](#spec-view-022)、[SPEC-VSC-018](#spec-vsc-018) |
 | [src/vscode/problems.ts](../../src/vscode/problems.ts) | [SPEC-VSC-011](#spec-vsc-011) |

@@ -23,6 +23,9 @@ const CODE = 'default';
 /** Markdown の、mermaid のブロックを開くコマンド */
 const OPEN_BLOCK = 'mermaidCanvas.openBlock';
 
+/** 図だけを書いたファイルの名前 */
+const DIAGRAM_FILE = /\.(mmd|mermaid)$/i;
+
 const isMarkdown = ({ languageId }: vscode.TextDocument) => languageId === 'markdown';
 
 /** 本文の変化を、後ろのものから順に、行の変化にする。 */
@@ -107,6 +110,11 @@ async function activatePanel(panel: vscode.WebviewPanel): Promise<void> {
   });
 }
 
+/** 新しい面の、はじめの本文 */
+const BLANK = 'flowchart TD\n';
+/** コマンドで開いた面。閉じるまで覚えておく */
+const newBoards = new WeakSet<vscode.TextDocument>();
+
 /** VS Code の文書。1 つの文書の改行は 1 種類なので、`\n` にそろえても行と桁は変わらない。 */
 function hostDocument(
   document: vscode.TextDocument,
@@ -157,6 +165,9 @@ function hostDocument(
     async undo() {
       await activatePanel(panel);
       await write(() => vscode.commands.executeCommand('undo'));
+      // 面の見出しは、利用者の操作ではないので、元に戻さない
+      if (newBoards.has(document) && getText() === '')
+        await write(() => vscode.commands.executeCommand('redo'));
     },
     async redo() {
       await activatePanel(panel);
@@ -248,7 +259,7 @@ async function openBeside(
 /** 利用者が見ているコードの右に、図も出す。 */
 async function openDiagramOf(tab: vscode.Tab) {
   const content = contentOf(tab);
-  if (content?.viewType !== CODE || !/\.(mmd|mermaid)$/i.test(content.uri.path)) return;
+  if (content?.viewType !== CODE || !DIAGRAM_FILE.test(content.uri.path)) return;
   const { uri } = content;
   // 利用者が図を同じ列に置いたなら、コードを隠さない
   const isDiagram = (other: vscode.Tab) => {
@@ -260,6 +271,116 @@ async function openDiagramOf(tab: vscode.Tab) {
   if (vscode.workspace.fs.isWritableFileSystem(content.uri.scheme) === false) return;
   const settings = vscode.workspace.getConfiguration('mermaidCanvas', content.uri);
   if (settings.get('openAutomatically')) await openBeside(content.uri, VIEW_TYPE, tab.group, true);
+}
+
+const isSameTab = (tab: vscode.Tab, uri: vscode.Uri, viewType: string) => {
+  const content = contentOf(tab);
+  return content?.viewType === viewType && content.uri.toString() === uri.toString();
+};
+
+// @trace SPEC-VSC-020
+/** 名前のない新しい文書を、図だけで開く。保存先は、保存するときに選ぶ。 */
+async function openNewBoard() {
+  const { all, activeTabGroup } = vscode.window.tabGroups;
+  const isDiagram = ({ activeTab }: vscode.TabGroup) =>
+    !!activeTab && contentOf(activeTab)?.viewType === VIEW_TYPE;
+  // 図の列は、並べて開いたコードの図のために空けておく
+  const group = isDiagram(activeTabGroup)
+    ? (all.find((g) => !isDiagram(g)) ?? activeTabGroup)
+    : activeTabGroup;
+  // 中身のある文書は、図の画面ができるより先に、VS Code がコードのタブで開くことがある。空のまま開いてから書く
+  const document = await vscode.workspace.openTextDocument({ language: 'mermaid' });
+  const { uri } = document;
+  await vscode.commands.executeCommand('vscode.openWith', uri, VIEW_TYPE, {
+    viewColumn: group.viewColumn,
+    preview: false,
+  });
+  newBoards.add(document);
+  const start = new vscode.WorkspaceEdit();
+  start.insert(uri, new vscode.Position(0, 0), BLANK);
+  await vscode.workspace.applyEdit(start);
+  // 図の画面の準備ができる前に開き終わると、カーソルがどこにもなくなり、キーが効かない
+  await vscode.commands.executeCommand('workbench.action.focusActiveEditorGroup');
+}
+
+/** 名前のない文書の図 */
+type Board = { readonly document: vscode.TextDocument; readonly panel: vscode.WebviewPanel };
+
+/** 置き換わったタブが閉じるのを待つ長さ。閉じないときに、図を開けないままにしないため */
+const REPLACE_TIMEOUT_MS = 1000;
+
+/** その列から、名前のない文書のタブがなくなるまで待つ。 */
+async function waitReplaced(uri: vscode.Uri, viewColumn: vscode.ViewColumn): Promise<void> {
+  const { tabGroups } = vscode.window;
+  const isLeft = () =>
+    tabGroups.all.some(
+      (g) =>
+        g.viewColumn === viewColumn &&
+        g.tabs.some((t) => isSameTab(t, uri, VIEW_TYPE) || isSameTab(t, uri, CODE)),
+    );
+  if (!isLeft()) return;
+  await new Promise<void>((resolve) => {
+    const finish = () => {
+      clearTimeout(timer);
+      listener.dispose();
+      resolve();
+    };
+    const timer = setTimeout(finish, REPLACE_TIMEOUT_MS);
+    const listener = tabGroups.onDidChangeTabs(() => {
+      if (!isLeft()) finish();
+    });
+  });
+}
+
+// @trace SPEC-VSC-021
+/**
+ * 名前のない文書を保存すると、VS Code は、保存したときに使っていたタブを、新しいファイルのコードに置き換える。
+ * 図が消えたままにならないよう、コードの隣に開き直す。
+ */
+function boardKeeper() {
+  const boards = new Set<Board>();
+  /** 保存したファイルごとの、元の文書と、図を使っていたか */
+  const saved = new Map<string, { from: vscode.Uri; wasActive: boolean }>();
+  // 保存するときに、行末の空白や最後の改行を整える設定がある
+  const inkOf = (document: vscode.TextDocument) => document.getText().replace(/\s+/g, '');
+  return {
+    add(board: Board) {
+      boards.add(board);
+      board.panel.onDidDispose(() => boards.delete(board));
+    },
+    /** 保存した知らせは、元の文書が閉じるより先に届く */
+    onSaved(document: vscode.TextDocument) {
+      if (document.isUntitled || !DIAGRAM_FILE.test(document.uri.path)) return;
+      const same = [...boards].filter((b) => inkOf(b.document) === inkOf(document));
+      const board = same.find((b) => b.panel.active) ?? same[0];
+      if (!board) return;
+      boards.delete(board);
+      const { document: from, panel } = board;
+      saved.set(document.uri.toString(), { from: from.uri, wasActive: panel.active });
+    },
+    isReopening: (tab: vscode.Tab) => saved.has(contentOf(tab)?.uri.toString() ?? ''),
+    async reopen(tab: vscode.Tab) {
+      const content = contentOf(tab);
+      const key = content?.uri.toString() ?? '';
+      const source = saved.get(key);
+      if (!content || content.viewType !== CODE || !source) return;
+      const { tabGroups } = vscode.window;
+      try {
+        await waitReplaced(source.from, tab.group.viewColumn);
+        const group = tabGroups.all.find((g) =>
+          g.tabs.some((t) => isSameTab(t, content.uri, CODE)),
+        );
+        if (!group) return;
+        await openBeside(content.uri, VIEW_TYPE, group, !source.wasActive);
+        const old = tabGroups.all.flatMap((g) =>
+          g.tabs.filter((t) => isSameTab(t, source.from, VIEW_TYPE)),
+        );
+        await tabGroups.close(old, true);
+      } finally {
+        saved.delete(key);
+      }
+    },
+  };
 }
 
 /**
@@ -306,15 +427,20 @@ export function activate(context: vscode.ExtensionContext): void {
   if (first) void openDiagramOf(first);
   const switchedTabs = frontWatcher();
   const highlighter = codeHighlighter();
+  const boards = boardKeeper();
   context.subscriptions.push(
     watchProblems(language),
     highlighter,
     tabGroups.onDidChangeTabs(({ opened }) => {
       // 図を閉じただけでは、コードのタブは替わらないので、開き直さない
-      for (const tab of new Set([...opened, ...switchedTabs()])) void openDiagramOf(tab);
+      for (const tab of opened) void boards.reopen(tab);
+      for (const tab of new Set([...opened, ...switchedTabs()]))
+        if (!boards.isReopening(tab)) void openDiagramOf(tab);
     }),
+    vscode.workspace.onDidSaveTextDocument(boards.onSaved),
     vscode.commands.registerCommand('mermaidCanvas.openDiagram', opener(VIEW_TYPE)),
     vscode.commands.registerCommand('mermaidCanvas.openCode', opener(CODE)),
+    vscode.commands.registerCommand('mermaidCanvas.newBoard', openNewBoard),
     vscode.commands.registerCommand(OPEN_BLOCK, openBlock),
     vscode.languages.registerCodeLensProvider({ language: 'markdown' }, blockLenses),
     // @trace SPEC-VSC-013
@@ -325,6 +451,7 @@ export function activate(context: vscode.ExtensionContext): void {
         const name = document.uri.path.split('/').at(-1);
         panel.title = say(text(`Diagram Editor: ${name}`, `図エディタ: ${name}`), language);
         webview.options = { enableScripts: true, localResourceRoots: [dist] };
+        if (document.isUntitled) boards.add({ document, panel });
         const key = document.uri.toString();
         const whole = hostDocument(document, panel, highlighter);
         // Markdown なら、選んだ 1 つのブロックだけを図にする

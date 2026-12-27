@@ -133,3 +133,20 @@ requirements:
         text:
           en: Moving the cursor in the VS Code editor marks the element in the diagram. In Markdown this happens only while the cursor is inside the open block. Edits made from the diagram do not count as moving the cursor
           ja: VS Code のエディタでカーソルを動かすと、その所の要素を図で示す。Markdown では、開いているブロックの中にカーソルがあるときだけにする。図からの書き換えで動いたカーソルは、数えない
+  - id: REQ-VSC-06
+    text:
+      en: Users can start writing notes in VS Code without making a file first
+      ja: VS Code で、ファイルを作らずに、すぐ付箋を書き始められること
+    reason:
+      en: Making a file and writing the first line before anything else gets in the way of jotting down ideas
+      ja: ファイルを作り、1 行目を書いてからでないと始められないと、思いつきを書き留める妨げになるため
+    status: implemented
+    specs:
+      - id: SPEC-VSC-020
+        text:
+          en: The command New Brainstorming Board opens a new document with only flowchart TD as a diagram. No file is made, and the name of the command follows the display language
+          ja: コマンド「新しいブレストの面」で、flowchart TD だけの新しい文書を図で開く。ファイルは作らない。コマンドの名前は表示言語に合わせる
+      - id: SPEC-VSC-021
+        text:
+          en: Saving the board asks where to save it, and canceling keeps what was written. After saving as .mmd, the code and the diagram are shown side by side, and no old tab is left
+          ja: 面を保存すると保存先を選べ、やめても書いたものは残る。.mmd で保存した後は、コードと図を並べて出し、古いタブを残さない

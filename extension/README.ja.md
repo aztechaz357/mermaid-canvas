@@ -8,6 +8,8 @@ Mermaid のフローチャート・状態遷移図・シーケンス図・クラ
 
 `.mmd` か `.mermaid` のファイルを開くと、右に図が出ます。自動で開きたくないときは、設定の `mermaidCanvas.openAutomatically` をオフにし、エディタの右上の「図エディタを横に開く」を使います。
 
+ファイルを作らずに始めるときは、コマンドパレットで「Mermaid Canvas: 新しいブレストの面」を選び、何もない所をダブルクリックして書きます。保存先は、Ctrl+S を押したときに選びます。
+
 Markdown の中の ` ```mermaid ` のブロックは、ブロックの上の「図エディタで開く」で右に図が開きます。図を変えると、そのブロックの中だけが字下げを保って変わります。1 つのファイルに図がいくつもあるので、自動では開きません。
 
 ![Markdown の mermaid のブロックの上の「図エディタで開く」を押すと右に図が開き、図を変えるとそのブロックだけが変わる様子](https://raw.githubusercontent.com/aztechaz357/mermaid-canvas/main/docs/images/markdown.ja.gif)

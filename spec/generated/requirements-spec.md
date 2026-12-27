@@ -19,7 +19,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 10 | Implemented |
-| [VSC VS Code extension](#vsc) | 5 | 19 | Implemented |
+| [VSC VS Code extension](#vsc) | 6 | 21 | Implemented |
 | [STATE State diagrams](#state) | 2 | 9 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 23 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 14 | Implemented |
@@ -375,6 +375,15 @@ Edit from both the code and the diagram inside VS Code.
 | Reason |  | The code and the diagram are side by side, but it is hard to see which line is which element |  |
 | Specification | [SPEC-VSC-018](specification.md#spec-vsc-018) | Selecting in the diagram highlights the code in the VS Code editor. In Markdown only the selected block is highlighted. The highlight disappears when the diagram is closed or rebuilt |  |
 | Specification | [SPEC-VSC-019](specification.md#spec-vsc-019) | Moving the cursor in the VS Code editor marks the element in the diagram. In Markdown this happens only while the cursor is inside the open block. Edits made from the diagram do not count as moving the cursor |  |
+
+### REQ-VSC-06 Users can start writing notes in VS Code without making a file first
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-VSC-06** | **Users can start writing notes in VS Code without making a file first** | ✅ Implemented |
+| Reason |  | Making a file and writing the first line before anything else gets in the way of jotting down ideas |  |
+| Specification | [SPEC-VSC-020](specification.md#spec-vsc-020) | The command New Brainstorming Board opens a new document with only flowchart TD as a diagram. No file is made, and the name of the command follows the display language |  |
+| Specification | [SPEC-VSC-021](specification.md#spec-vsc-021) | Saving the board asks where to save it, and canceling keeps what was written. After saving as .mmd, the code and the diagram are shown side by side, and no old tab is left |  |
 
 <a id="state"></a>
 

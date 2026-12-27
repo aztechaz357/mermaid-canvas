@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.52.0
+
+- New command **New Brainstorming Board**: start writing notes without making a file first. Run it from the Command Palette, double-click empty space and type. Choose where to save it when you press Ctrl+S, and the code and the diagram are then shown side by side
+
 ## 0.51.0
 
 - Move a flowchart node to another frame by dragging it. The frame it will go into is marked, and dropping it outside takes it out. Its text and arrows stay, and Escape cancels. If the node is written in two separate frames, nothing changes and the reason is shown

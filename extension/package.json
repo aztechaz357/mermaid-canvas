@@ -2,7 +2,7 @@
   "name": "mermaid-canvas",
   "displayName": "Mermaid Canvas",
   "description": "%description%",
-  "version": "0.51.0",
+  "version": "0.52.0",
   "publisher": "aztechaz357",
   "license": "MIT",
   "preview": true,
@@ -111,6 +111,11 @@
       }
     ],
     "commands": [
+      {
+        "command": "mermaidCanvas.newBoard",
+        "title": "%newBoard%",
+        "category": "Mermaid Canvas"
+      },
       {
         "command": "mermaidCanvas.openDiagram",
         "title": "%openDiagram%",

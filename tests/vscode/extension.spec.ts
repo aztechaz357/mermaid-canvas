@@ -39,6 +39,25 @@ async function rename(vscode: Workbench, id: string, label: string, display = no
   }).toPass({ timeout: 30_000 });
 }
 
+/**
+ * 図のボタンを押す。図の画面は入れ子の枠の中にあり、クリックがどこにも届かなくても、Playwright は成功とみなす。
+ * 届かなかったときだけ押し直す。届いたのに何も起きないのは不具合なので、押し直さない
+ */
+async function press(button: Locator) {
+  const clicks = await button.evaluateHandle((target) => {
+    const seen = { count: 0 };
+    const onClick = (event: Event) => {
+      if (event.target instanceof Node && target.contains(event.target)) seen.count++;
+    };
+    window.addEventListener('click', onClick, { capture: true });
+    return seen;
+  });
+  await expect(async () => {
+    await button.click();
+    expect(await clicks.evaluate(({ count }) => count), 'クリックが届いた回数').toBeGreaterThan(0);
+  }).toPass({ timeout: 10_000 });
+}
+
 async function expectSaved(vscode: Workbench, content: string) {
   await expect(async () => {
     await vscode.page.keyboard.press('Control+S');
@@ -356,10 +375,18 @@ test('ST-VSCODE-23 コードと図を同じ列に置いても、コードを見�
   await expect(fronts(vscode)).toHaveText(['sample.mmd']);
 });
 
+/**
+ * 保存先を選ぶ画面の、名前の欄。画面を閉じても、欄は前の名前が入ったまま隠れて残る。
+ * それを見て次の画面の準備ができたとみなすと、開く途中で書き換えることになり、1 つ上のフォルダに保存される
+ */
+const saveField = ({ page }: Workbench) =>
+  page.locator('.quick-input-widget input[type="text"]:visible');
+
 /** 保存先を選ぶ画面で、はじめに入っている名前のまま保存する。 */
-async function saveImage({ page, diagram, read }: Workbench, button: string, name: string) {
+async function saveImage(vscode: Workbench, button: string, name: string) {
+  const { diagram, read } = vscode;
   await diagram.getByRole('button', { name: button }).click();
-  const input = page.locator('.quick-input-widget input[type="text"]');
+  const input = saveField(vscode);
   await expect(input).toHaveValue(new RegExp(`[\\\\/]work[\\\\/]${name}$`));
   expect(read(name)).toBeNull();
   await input.press('Enter');
@@ -1100,8 +1127,15 @@ test.describe('矢印の種類', () => {
     const thick = vscode.diagram
       .getByRole('toolbar', { name: 'Actions for the selection' })
       .getByRole('button', { name: 'Thick arrow', exact: true });
-    await thick.click();
-    await expect(thick).toHaveAttribute('aria-pressed', 'true');
+    await press(thick);
+    // 書き換えが断られたときは、その理由が失敗の記録に残るようにする
+    await expect
+      .poll(async () =>
+        (await thick.getAttribute('aria-pressed')) === 'true'
+          ? '太線'
+          : `変わらない: ${await vscode.diagram.getByRole('status').innerText()}`,
+      )
+      .toBe('太線');
     await expectSaved(vscode, content.replace('-- はい -->', '== はい ==>'));
   });
 });
@@ -1721,8 +1755,9 @@ async function writeNote({ diagram }: Workbench, label: string) {
 }
 
 /** 保存先を選ぶ画面で、名前を `name` に変えて保存する */
-async function saveAs({ page, read }: Workbench, name: string) {
-  const input = page.locator('.quick-input-widget input[type="text"]');
+async function saveAs(vscode: Workbench, name: string) {
+  const { read } = vscode;
+  const input = saveField(vscode);
   await expect(input).toHaveValue(/[\\/]work[\\/][^\\/]+\.mmd$/);
   await input.fill((await input.inputValue()).replace(/[^\\/]*$/, name));
   await input.press('Enter');

@@ -13,8 +13,8 @@ Every test. Each name gives the condition and the expected result; the steps are
 | ID prefix | Level | What it checks | Tests |
 |---|---|---|---|
 | `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 172 |
-| `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 561 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 335 |
+| `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 564 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 347 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 20 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -70,6 +70,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ID | What it checks | Specifications | Test code |
 |---|---|---|---|
 | IT-ADD | **Adding a node**<br>• Writes … as …<br>• Checks repeated with different values<br>• Puts labels that contain symbols in quotes<br>• Refuses … | [SPEC-EDIT-005](traceability-matrix.md#spec-edit-005) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
+| IT-ADDAT | **Adding a node at a chosen spot**<br>• Checks repeated with different values<br>• Coordinates are whole numbers from 0<br>• Adds inside …, and writes the position at the end | [SPEC-EDIT-026](traceability-matrix.md#spec-edit-026)<br>[SPEC-EDIT-027](traceability-matrix.md#spec-edit-027)<br>[SPEC-EDIT-012](traceability-matrix.md#spec-edit-012) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
 | IT-APPEND | **Properties of the code after adding**<br>• The original diagram is unchanged and only the added part appears at the end | [SPEC-EDIT-005](traceability-matrix.md#spec-edit-005)<br>[SPEC-EDIT-007](traceability-matrix.md#spec-edit-007) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
 | IT-ARROWKIND | **Change the kind of an arrow**<br>• Keeps how the text is written and the length of …<br>• Puts text in quotes when it would be read as part of the arrow | [SPEC-EDIT-018](traceability-matrix.md#spec-edit-018) | [arrow-kind.test.ts](../../src/adapters/arrow-kind.test.ts) |
 | IT-ARROWKINDONE | **Change only the selected arrow**<br>• Changes one of several arrows between the same two nodes<br>• Changes only the middle of a chain<br>• Splits arrows grouped with & without changing the order<br>• Works in swimlane diagrams and inside frames<br>• Refuses with a reason when the kind cannot be changed safely<br>• Changes nothing but the kind of the selected arrow in random code, including colors and frames | [SPEC-EDIT-019](traceability-matrix.md#spec-edit-019) | [arrow-kind.test.ts](../../src/adapters/arrow-kind.test.ts) |
@@ -461,6 +462,17 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-STATE-04 | Text can be changed, deleted and restored | [SPEC-STATE-003](traceability-matrix.md#spec-state-003)<br>[SPEC-STATE-005](traceability-matrix.md#spec-state-005) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
 | ST-STATE-05 | Gives a reason for operations that are not possible and syntax that cannot be shown | [SPEC-STATE-006](traceability-matrix.md#spec-state-006)<br>[SPEC-STATE-007](traceability-matrix.md#spec-state-007) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
 | ST-STATE-06 | Exports an image and checks it with the real Mermaid | [SPEC-STATE-002](traceability-matrix.md#spec-state-002)<br>[SPEC-STATE-008](traceability-matrix.md#spec-state-008) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
+| ST-STICKY-01 | Double-clicking empty space lets you write there, and the diagram does not move | [SPEC-EDIT-026](traceability-matrix.md#spec-edit-026)<br>[SPEC-EDIT-029](traceability-matrix.md#spec-edit-029) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-02 | Double-clicking elsewhere while writing confirms the text and starts the next one | [SPEC-EDIT-026](traceability-matrix.md#spec-edit-026)<br>[SPEC-EDIT-029](traceability-matrix.md#spec-edit-029) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-03 | Several can be written in place even when the code is only a header | [SPEC-EDIT-026](traceability-matrix.md#spec-edit-026)<br>[SPEC-EDIT-029](traceability-matrix.md#spec-edit-029) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-04 | The first one stays in place right after opening an empty diagram | [SPEC-EDIT-026](traceability-matrix.md#spec-edit-026) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-05 | Double-clicking inside the outer frame puts the node in that frame | [SPEC-EDIT-027](traceability-matrix.md#spec-edit-027) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-06 | Double-clicking a node edits its text | [SPEC-EDIT-001](traceability-matrix.md#spec-edit-001) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-07 | One Ctrl+Z removes the added node together with its position | [SPEC-EDIT-028](traceability-matrix.md#spec-edit-028)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-08 | Escape, or confirming without text, leaves nothing and adds no history | [SPEC-EDIT-028](traceability-matrix.md#spec-edit-028) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-09 | While the code has an error, shows the reason instead of the field | [SPEC-EDIT-012](traceability-matrix.md#spec-edit-012) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-10 | Nothing happens in a state diagram, which cannot hold positions | [SPEC-EDIT-026](traceability-matrix.md#spec-edit-026) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-11 | A note just written can be connected right away | [SPEC-EDIT-026](traceability-matrix.md#spec-edit-026)<br>[SPEC-EDIT-007](traceability-matrix.md#spec-edit-007) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
 | ST-SWIMLANE-01 | Shows lanes in source order and turns them with the direction | [SPEC-SWIMLANE-001](traceability-matrix.md#spec-swimlane-001)<br>[SPEC-SWIMLANE-002](traceability-matrix.md#spec-swimlane-002) | [swimlane.spec.ts](../../tests/e2e/swimlane.spec.ts) |
 | ST-SWIMLANE-02 | Adds and names a lane, adds a node inside, reorders and undoes | [SPEC-SWIMLANE-003](traceability-matrix.md#spec-swimlane-003)<br>[SPEC-SWIMLANE-004](traceability-matrix.md#spec-swimlane-004) | [swimlane.spec.ts](../../tests/e2e/swimlane.spec.ts) |
 | ST-SWIMLANE-03 | Moves nodes to another lane with the select box and by dragging | [SPEC-SWIMLANE-005](traceability-matrix.md#spec-swimlane-005) | [swimlane.spec.ts](../../tests/e2e/swimlane.spec.ts) |
@@ -555,6 +567,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | ST-VSCODE-62 | Copies the image of the diagram without changing files or the code | [SPEC-EXPORT-009](traceability-matrix.md#spec-export-009) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-63 | Drags a participant out of a box and saves with comments and line endings kept | [SPEC-SEQ-023](traceability-matrix.md#spec-seq-023)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-64 | Dragging from the top edge of a node connects it and updates the code | [SPEC-EDIT-025](traceability-matrix.md#spec-edit-025)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-65 | Writes a note by double-clicking inside a frame, and saves with comments and line endings kept | [SPEC-EDIT-026](traceability-matrix.md#spec-edit-026)<br>[SPEC-EDIT-027](traceability-matrix.md#spec-edit-027)<br>[SPEC-EDIT-028](traceability-matrix.md#spec-edit-028)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## Static checks (SA)
 

@@ -14,7 +14,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
 | [VIEW Showing the diagram](#view) | 8 | 35 | Implemented |
-| [EDIT Editing from the diagram](#edit) | 2 | 25 | Implemented |
+| [EDIT Editing from the diagram](#edit) | 2 | 29 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
@@ -166,6 +166,10 @@ Turns operations in the diagram into changes to the code. Common to the browser 
 | 　　Specification | [SPEC-EDIT-007](specification.md#spec-edit-007) | Dragging a line from the edge of a node and dropping it on another node connects them with an arrow |  |
 | 　　Specification | [SPEC-EDIT-008](specification.md#spec-edit-008) | Dropping the line on empty space or on the node it started from does nothing |  |
 | 　　Specification | [SPEC-EDIT-025](specification.md#spec-edit-025) | Lines can be dragged from the top, right, bottom and left of a node or frame in any direction of the diagram, and the code written is the same whichever side is used. Participants in a sequence diagram are the exception |  |
+| 　　Specification | [SPEC-EDIT-026](specification.md#spec-edit-026) | Double-clicking empty space in a flowchart opens a text field there. Confirming the text adds a rectangle node with that text, centered on the spot, and writes its position in the code. Diagrams whose code cannot hold positions are the exception |  |
+| 　　Specification | [SPEC-EDIT-027](specification.md#spec-edit-027) | Double-clicking empty space inside a frame adds the node to the innermost frame at that spot |  |
+| 　　Specification | [SPEC-EDIT-028](specification.md#spec-edit-028) | The node and its position are written as one edit, so one undo removes both. Pressing Escape, or confirming without any text, changes neither the code nor the undo history |  |
+| 　　Specification | [SPEC-EDIT-029](specification.md#spec-edit-029) | Adding a node by double-clicking does not change the scroll position or zoom, so the next one can be written right away |  |
 | 　**Sub-requirement** | **REQ-EDIT-01-03** | **Nodes and arrows can be deleted** |  |
 | 　Reason |  | Finding and deleting every related line by hand is easy to get wrong |  |
 | 　　Specification | [SPEC-EDIT-009](specification.md#spec-edit-009) | Delete, Backspace or the button deletes the selected nodes and arrows. Selecting with Ctrl or Shift held deletes several at once |  |

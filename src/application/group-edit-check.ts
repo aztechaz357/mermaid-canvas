@@ -1,7 +1,7 @@
 import { AUTO_FRAME_ID } from '../domain/frame-connect.ts';
-import type { FlowGraph, Frame } from '../domain/graph.ts';
+import type { FlowGraph, Frame, Point } from '../domain/graph.ts';
 import { normalizeLabel } from '../domain/label.ts';
-import type { GraphOperation } from '../domain/plan-edit.ts';
+import { type GraphOperation, writablePoint } from '../domain/plan-edit.ts';
 
 type Fact = {
   id: string;
@@ -17,6 +17,8 @@ type Facts = {
   frames: Fact[];
 };
 
+const placeOf = (at: Point | null | undefined) => (at ? [at.x, at.y] : null);
+
 function factsOf({ nodes, edges, frames, state }: FlowGraph): Facts {
   const parents = new Map(frames.flatMap((f) => f.nodeIds.map((id) => [id, f.id])));
   // はじめの行は、入っている枠の ID
@@ -25,7 +27,7 @@ function factsOf({ nodes, edges, frames, state }: FlowGraph): Facts {
     nodes: nodes.map(({ id, label, shape, position }) => ({
       id,
       parent: parents.get(id) ?? null,
-      look: JSON.stringify([label, shape, position.value, traitOf(id)]),
+      look: JSON.stringify([label, shape, placeOf(position.value), traitOf(id)]),
     })),
     edges: edges.map(({ from, to, label, kind }) => ({
       from,
@@ -48,7 +50,12 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
       facts.nodes.push({
         id: op.nodeId,
         parent: op.parent ?? null,
-        look: JSON.stringify([normalizeLabel(op.label), op.shape, null, []]),
+        look: JSON.stringify([
+          normalizeLabel(op.label),
+          op.shape,
+          placeOf(op.at && writablePoint(op.at)),
+          [],
+        ]),
       });
       break;
     case 'wrapNodes': {

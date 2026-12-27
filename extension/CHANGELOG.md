@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.48.0
+
+- In flowcharts, double-click empty space to write a node right there, like a sticky note. Double-click somewhere else to go on with the next one. Inside a frame, the node goes into that frame. The view stays where it is, one undo removes the node and its position, and Escape leaves nothing behind
+
 ## 0.47.0
 
 - Lines can be dragged from all four sides of a node or frame to connect it. Before, only the side set by the direction of the diagram worked. The code written is the same whichever side you use. Participants in sequence diagrams work as before

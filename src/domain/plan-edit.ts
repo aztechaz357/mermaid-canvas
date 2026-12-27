@@ -69,6 +69,8 @@ export type GraphOperation =
       readonly shape: AddableShape;
       /** 中に足す枠の ID。なければ、いちばん外側に足す */
       readonly parent?: string;
+      /** フローチャートで、ノードの左上を置く位置。なければ自動で配置する */
+      readonly at?: Point;
     }
   /** 選んだノードを、新しい枠で囲む */
   | {
@@ -260,17 +262,25 @@ function relabelEdge(source: string, edge: FlowEdge, written: string): EditPlan 
   return accept({ range: place.range, insert: encodeLabel(label, quoted) });
 }
 
-function append(source: string, graph: FlowGraph, statement: string): EditPlan {
-  const edit = appendLine(source, graph, statement);
+function append(source: string, graph: FlowGraph, ...statements: string[]): EditPlan {
+  const edit = appendLine(source, graph, ...statements);
   return edit
     ? accept(edit)
     : refuse(text('The code has no flowchart header', 'フローチャートの見出しが本文にありません'));
 }
 
+/** 本文に書ける位置。Mermaid は負の位置を無視する。 */
+export const writablePoint = ({ x, y }: Point): Point => ({
+  x: Math.max(0, Math.round(x)),
+  y: Math.max(0, Math.round(y)),
+});
+const positionBlock = ({ x, y }: Point) => `@{ x: ${x}, y: ${y} }`;
+
+// @trace SPEC-EDIT-026 SPEC-EDIT-027
 function addNode(
   source: string,
   graph: FlowGraph,
-  { nodeId, label: written, shape, parent }: Extract<GraphOperation, { kind: 'addNode' }>,
+  { nodeId, label: written, shape, parent, at }: Extract<GraphOperation, { kind: 'addNode' }>,
 ): EditPlan {
   if ([...graph.nodes, ...graph.frames].some(({ id }) => id === nodeId)) {
     return refuse(text(`The ID ${nodeId} is already used`, `ID ${nodeId} は、もう使われています`));
@@ -289,9 +299,12 @@ function addNode(
     );
   const [open, close] = BRACKETS[shape];
   const line = nodeId + open + encodeLabel(label, false) + close;
-  return parent === undefined
-    ? append(source, graph, line)
-    : addInside(source, graph, parent, line);
+  const position = at ? [nodeId + positionBlock(writablePoint(at))] : [];
+  if (parent === undefined) return append(source, graph, line, ...position);
+  const inside = addInside(source, graph, parent, line);
+  if (!inside.ok || position.length === 0) return inside;
+  const outside = append(source, graph, ...position);
+  return outside.ok ? accept(...inside.edits, ...outside.edits) : outside;
 }
 
 function connect(source: string, graph: FlowGraph, from: string, to: string): EditPlan {
@@ -313,16 +326,12 @@ const mixedPosition = (id: string) =>
     `ノード ${id} の位置は、ほかの指定と一緒に書かれているので、コードで変えてください`,
   );
 
-/** Mermaid は負の位置を無視する。 */
-const toCoordinate = (n: number) => Math.max(0, Math.round(n));
-
 function moveNode(source: string, graph: FlowGraph, node: FlowNode, to: Point): EditPlan {
   const { value, blocks, mixed } = node.position;
   if (mixed) return refuse(mixedPosition(node.id));
-  const x = toCoordinate(to.x);
-  const y = toCoordinate(to.y);
-  if (value?.x === x && value.y === y) return accept();
-  const block = `@{ x: ${x}, y: ${y} }`;
+  const at = writablePoint(to);
+  if (value?.x === at.x && value.y === at.y) return accept();
+  const block = positionBlock(at);
   const last = blocks.at(-1);
   if (last) return accept({ range: last.range, insert: block });
   return append(source, graph, node.id + block);

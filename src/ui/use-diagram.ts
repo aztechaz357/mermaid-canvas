@@ -15,8 +15,8 @@ import type { C4BoundaryOperation } from '../domain/c4-boundary-edit.ts';
 import type { C4Macro } from '../domain/c4-edit.ts';
 import type { DirectionWord } from '../domain/direction.ts';
 import type { TaskState } from '../domain/gantt-edit.ts';
-import type { Activation, FlowGraph, Relation } from '../domain/graph.ts';
-import type { BracketShape } from '../domain/label.ts';
+import type { Activation, FlowGraph, Point, Relation } from '../domain/graph.ts';
+import { type BracketShape, normalizeLabel } from '../domain/label.ts';
 import type { MessageArrow } from '../domain/message-arrow.ts';
 import { foldBranches, openAbove, sameBranches, toggleFold } from '../domain/mindmap-fold.ts';
 import {
@@ -37,7 +37,7 @@ import { applyEdits } from '../domain/text-edit.ts';
 import { type TimelineOperation, timelinePosition } from '../domain/timeline-edit.ts';
 import { type ChosenKind, FIELD_OF, type LabelTarget } from './label-editing.ts';
 import { useSay } from './language.ts';
-import { measureGraph } from './measure.ts';
+import { measureGraph, plainNodeSize } from './measure.ts';
 
 /** 入力がこの時間止まったら、図を作り直す。配置は 300 ノードで 0.2 秒ほどかかる。 */
 const UPDATE_DELAY_MS = 150;
@@ -338,6 +338,28 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     return run({ kind: 'addNode', nodeId, label, shape, ...place }) ? nodeId : null;
   };
 
+  // @trace SPEC-EDIT-026 SPEC-EDIT-028
+  /** `center` を中心に置く、文字を書いたノード。名前と位置は、1 回で書く */
+  const noteAt = (written: string, center: Point, parent: string | null): GraphOperation => {
+    const label = normalizeLabel(written);
+    const { width, height } = plainNodeSize(label);
+    return {
+      ...{ kind: 'addNode', nodeId: newNodeId(document.getSource()), label, shape: 'rectangle' },
+      at: { x: center.x - width / 2, y: center.y - height / 2 },
+      ...(parent === null ? {} : { parent }),
+    };
+  };
+  /** 文字を書く前に、そこに足せるかを確かめる。足せなければ理由を出す */
+  const canAddAt = (center: Point, parent: string | null): boolean => {
+    const result = plan(noteAt('x', center, parent));
+    if (result.ok) setNotice(null);
+    else refuse(result.reason);
+    return result.ok;
+  };
+  /** 足したら `true`。文字がなければ、何もしない */
+  const onAddAt = (label: string, center: Point, parent: string | null): boolean =>
+    normalizeLabel(label) !== '' && run(noteAt(label, center, parent));
+
   // @trace SPEC-MIND-002
   /** 足した枝の ID を返す。足せなければ `null`。`target` が `null` なら根を足す */
   const onAddBranch = (target: string | null, place: 'child' | 'sibling'): string | null => {
@@ -580,6 +602,8 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       canEditLabel,
       onEditLabel,
       onAdd,
+      canAddAt,
+      onAddAt,
       onC4Boundary: (op: C4BoundaryOperation) => {
         run(op);
       },

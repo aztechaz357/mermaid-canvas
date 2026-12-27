@@ -19,6 +19,7 @@ import {
   useConnection,
   useOptionsStore,
   useReactFlow,
+  ViewportPortal,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import {
@@ -1349,6 +1350,10 @@ type Props = {
   readonly onC4Boundary: (op: C4BoundaryOperation) => void;
   readonly onAddC4: (macro: C4Macro, label: string, parent?: string) => string | null;
   readonly onAdd: (shape: AddableShape, parent?: string) => string | null;
+  /** その場所にノードを足せるか。`parent` は、中に足す枠。足せなければ理由を出す */
+  readonly canAddAt: (center: Point, parent: string | null) => boolean;
+  /** 足したら `true` */
+  readonly onAddAt: (label: string, center: Point, parent: string | null) => boolean;
   /** 足したメモの ID を返す。足せなければ `null`。`after` は、すぐ下に足すメッセージ */
   readonly onAddNote: (targets: readonly string[], after?: string) => string | null;
   /** 足した枝の ID を返す。足せなければ `null`。`target` が `null` なら根を足す */
@@ -1459,6 +1464,9 @@ const C4_ELEMENTS: readonly [C4Macro, Text, Text][] = [
   ['ContainerQueue', text('Queue', 'キュー'), text('Add queue', 'キューを足す')],
 ];
 
+/** 空の図を開いたときの、欄の左上の位置。負の位置は書けないので、左や上にも足せるように原点から離す */
+const EMPTY_VIEW = { x: -500, y: -500, zoom: 1 };
+
 /** 負の位置は本文に書けないので、そこへは動かさない。 */
 const NODE_EXTENT: CoordinateExtent = [
   [0, 0],
@@ -1485,6 +1493,8 @@ function Canvas({
   canEditLabel,
   onEditLabel,
   onAdd,
+  canAddAt,
+  onAddAt,
   onAddC4,
   onC4Boundary,
   onAddNote,
@@ -1609,8 +1619,16 @@ function Canvas({
   useLayoutEffect(() => setToolbarHeight(toolbar.current?.offsetHeight ?? 0));
   /** 見つけたものを、描き終えてから見に行く */
   const goToFound = useRef(false);
+  // @trace SPEC-EDIT-029
+  /** ダブルクリックで足した直後。収め直すと、足した場所が分からなくなる */
+  const keepsView = useRef(false);
+  /** 空の図では、収めるものがない。頼んでおくと、はじめの 1 つを足したときに動く */
+  const isEmpty = flow.nodes.length === 0;
+  const [wasEmpty] = useState(isEmpty);
   useEffect(() => {
-    if (goToFound.current) return;
+    const isKept = keepsView.current;
+    keepsView.current = false;
+    if (goToFound.current || isKept || isEmpty) return;
     void fitView(fitOptions(toolbar.current?.offsetHeight ?? 0, graph, pane.current));
   }, [contents, fitView]);
 
@@ -1700,6 +1718,30 @@ function Canvas({
     }),
     [target, onEditLabel],
   );
+
+  // @trace SPEC-EDIT-026 SPEC-EDIT-027 SPEC-EDIT-028
+  /** ダブルクリックした所に書いている、新しいノード。確定するまで本文には書かない */
+  const [draft, setDraft] = useState<{ center: Point; parent: string | null } | null>(null);
+  const startDraft = (event: ReactMouseEvent) => {
+    const isPane =
+      event.target instanceof Element && event.target.classList.contains('react-flow__pane');
+    // スイムレーン図とほかの図種には、位置を書けない
+    if (!isPane || !isFlowchart(graph) || graph.swimlane) return;
+    const center = screenToFlowPosition({ x: event.clientX, y: event.clientY });
+    // 枠は、外側から順に並んでいる
+    const around = graph.frames.findLast((f) =>
+      flow.nodes.some(
+        ({ id, type, position, width = 0, height = 0 }) =>
+          type === 'frame' && id === f.id && holds({ ...position, width, height }, center),
+      ),
+    );
+    const parent = around?.id ?? null;
+    if (canAddAt(center, parent)) setDraft({ center, parent });
+  };
+  const commitDraft = (label: string) => {
+    setDraft(null);
+    if (draft && onAddAt(label, draft.center, draft.parent)) keepsView.current = true;
+  };
 
   const members = useMemo(
     () =>
@@ -2334,14 +2376,30 @@ function Canvas({
         onEdgeClick={(event, { id }) => select(event, { kind: 'edge', id })}
         onPaneClick={leaveAll}
         zoomOnDoubleClick={false}
+        onDoubleClick={startDraft}
         onNodeDoubleClick={(_event, node) => {
           if (node.type !== 'lifeline' && !isLockedCaption(node)) startEditing(targetOf(node));
         }}
         onEdgeDoubleClick={(_event, { id }) => startEditing({ kind: 'edge', id })}
         minZoom={0.05}
-        fitView
+        defaultViewport={EMPTY_VIEW}
+        fitView={!wasEmpty}
         fitViewOptions={fitOptions(toolbarHeight, graph, pane.current)}
       >
+        {draft && (
+          <ViewportPortal>
+            <div
+              // 続けて別の所に書くときは、欄を作り直す
+              key={`${draft.center.x} ${draft.center.y}`}
+              className="draft-note shape shape-rectangle"
+              style={{
+                transform: `translate(-50%, -50%) translate(${draft.center.x}px, ${draft.center.y}px)`,
+              }}
+            >
+              <LabelField initialLabel="" onCommit={commitDraft} onCancel={() => setDraft(null)} />
+            </div>
+          </ViewportPortal>
+        )}
         {onlyArrow?.data && !dragging && !editing.target && (
           <EdgeEnds
             key={onlyArrow.id}

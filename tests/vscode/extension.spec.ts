@@ -1334,6 +1334,39 @@ test.describe('サブグラフ同士の矢印', () => {
   });
 });
 
+test.describe('付箋', () => {
+  const content = 'flowchart TD\r\n  subgraph S[不満]\r\n    A[甲]\r\n  end\r\n  %% メモ\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-EDIT-026 SPEC-EDIT-027 SPEC-EDIT-028 SPEC-VSC-005
+  test('ST-VSCODE-65 枠の中をダブルクリックして付箋を書き、コメントと改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram();
+    const { diagram, page, saved } = vscode;
+    const field = diagram.locator('.draft-note textarea');
+    // 図を開いた最後にカーソルがコードへ戻ると、欄が閉じる（openField と同じ理由）
+    await expect(async () => {
+      const frame = await node(vscode, 'S').boundingBox();
+      if (!frame) throw new Error('見えない');
+      if (!(await field.isVisible()))
+        await page.mouse.dblclick(frame.x + 8, frame.y + frame.height - 6);
+      await field.fill('検索が遅い', { timeout: 2_000 });
+      await field.press('Enter', { timeout: 2_000 });
+      await expect(node(vscode, 'N1')).toHaveText('検索が遅い', { timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
+    await expect(async () => {
+      await page.keyboard.press('Control+S');
+      await page.waitForTimeout(200);
+      expect(saved().replace(/x: \d+, y: \d+/, 'x: 1, y: 2')).toBe(
+        content
+          .replace('A[甲]\r\n', 'A[甲]\r\n    N1[検索が遅い]\r\n')
+          .replace('  end\r\n', '  end\r\n  N1@{ x: 1, y: 2 }\r\n'),
+      );
+    }).toPass({ timeout: 10_000 });
+  });
+});
+
 test.describe('ノードの色', () => {
   const content =
     'flowchart LR\r\n  A[甲]:::hot --> B{乙}\r\n  %% メモ\r\n  classDef hot fill:#123456,stroke-width:4px\r\n  style B stroke:#ff0000\r\n';

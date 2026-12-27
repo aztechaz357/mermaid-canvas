@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 172 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 561 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 335 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 564 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 347 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -70,6 +70,7 @@
 | ID | 確かめること | 検証する仕様 | テストコード |
 |---|---|---|---|
 | IT-ADD | **ノードを足す**<br>・… は … と書く<br>・値を変えて繰り返す確認<br>・記号を含むラベルは、引用符で囲む<br>・… は断る | [SPEC-EDIT-005](traceability-matrix.ja.md#spec-edit-005) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
+| IT-ADDAT | **場所を決めてノードを足す**<br>・値を変えて繰り返す確認<br>・座標は、0 以上の整数にする<br>・… の中に足し、位置は最後に書く | [SPEC-EDIT-026](traceability-matrix.ja.md#spec-edit-026)<br>[SPEC-EDIT-027](traceability-matrix.ja.md#spec-edit-027)<br>[SPEC-EDIT-012](traceability-matrix.ja.md#spec-edit-012) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
 | IT-APPEND | **足した後の本文の性質**<br>・もとの図はそのままで、足したものだけが最後に増える | [SPEC-EDIT-005](traceability-matrix.ja.md#spec-edit-005)<br>[SPEC-EDIT-007](traceability-matrix.ja.md#spec-edit-007) | [add-connect.test.ts](../../src/adapters/add-connect.test.ts) |
 | IT-ARROWKIND | **矢印の種類を変える**<br>・… の、文字の書き方と長さを保つ<br>・そのままでは記号と読み違える文字は、引用符で囲む | [SPEC-EDIT-018](traceability-matrix.ja.md#spec-edit-018) | [arrow-kind.test.ts](../../src/adapters/arrow-kind.test.ts) |
 | IT-ARROWKINDONE | **選んだ 1 本だけを変える**<br>・同じ 2 点間の複数の矢印から、1 本だけを変える<br>・つながった書き方の途中だけを変える<br>・& でまとめた矢印は、並び順を変えずに文を分ける<br>・スイムレーン図と枠の中でも変える<br>・安全に変えられないときは、理由を示して断る<br>・でたらめな本文でも、選んだ矢印の種類のほかは、色や枠も含めて変わらない | [SPEC-EDIT-019](traceability-matrix.ja.md#spec-edit-019) | [arrow-kind.test.ts](../../src/adapters/arrow-kind.test.ts) |
@@ -461,6 +462,17 @@
 | ST-STATE-04 | 文字を変え、消して、元に戻せる | [SPEC-STATE-003](traceability-matrix.ja.md#spec-state-003)<br>[SPEC-STATE-005](traceability-matrix.ja.md#spec-state-005) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
 | ST-STATE-05 | できない操作と、表示できない書き方は、理由を出す | [SPEC-STATE-006](traceability-matrix.ja.md#spec-state-006)<br>[SPEC-STATE-007](traceability-matrix.ja.md#spec-state-007) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
 | ST-STATE-06 | 画像に書き出し、本物の Mermaid で確かめる | [SPEC-STATE-002](traceability-matrix.ja.md#spec-state-002)<br>[SPEC-STATE-008](traceability-matrix.ja.md#spec-state-008) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
+| ST-STICKY-01 | 何もない所をダブルクリックすると、その場所に書け、図は動かない | [SPEC-EDIT-026](traceability-matrix.ja.md#spec-edit-026)<br>[SPEC-EDIT-029](traceability-matrix.ja.md#spec-edit-029) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-02 | 書いている途中で別の所をダブルクリックすると、確定して次を書ける | [SPEC-EDIT-026](traceability-matrix.ja.md#spec-edit-026)<br>[SPEC-EDIT-029](traceability-matrix.ja.md#spec-edit-029) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-03 | 見出しだけの本文でも、その場所に続けて書ける | [SPEC-EDIT-026](traceability-matrix.ja.md#spec-edit-026)<br>[SPEC-EDIT-029](traceability-matrix.ja.md#spec-edit-029) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-04 | 空の本文を開いた直後の、はじめの 1 枚も、その場所に残る | [SPEC-EDIT-026](traceability-matrix.ja.md#spec-edit-026) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-05 | 外の枠の中をダブルクリックすると、その枠に入る | [SPEC-EDIT-027](traceability-matrix.ja.md#spec-edit-027) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-06 | ノードの上のダブルクリックは、そのノードの文字の編集になる | [SPEC-EDIT-001](traceability-matrix.ja.md#spec-edit-001) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-07 | 1 回の Ctrl+Z で、足したノードと位置が一緒に消える | [SPEC-EDIT-028](traceability-matrix.ja.md#spec-edit-028)<br>[SPEC-HIST-001](traceability-matrix.ja.md#spec-hist-001) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-08 | Escape か、文字を入れない確定では、何も残らず、履歴も増えない | [SPEC-EDIT-028](traceability-matrix.ja.md#spec-edit-028) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-09 | 本文に誤りがある間は、欄を出さずに理由を出す | [SPEC-EDIT-012](traceability-matrix.ja.md#spec-edit-012) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-10 | 位置を書けない状態遷移図では、何も起きない | [SPEC-EDIT-026](traceability-matrix.ja.md#spec-edit-026) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
+| ST-STICKY-11 | 書いた付箋を、続けてつなげる | [SPEC-EDIT-026](traceability-matrix.ja.md#spec-edit-026)<br>[SPEC-EDIT-007](traceability-matrix.ja.md#spec-edit-007) | [sticky-note.spec.ts](../../tests/e2e/sticky-note.spec.ts) |
 | ST-SWIMLANE-01 | レーンを書いた順に帯で並べ、向きを変えると縦横が入れ替わる | [SPEC-SWIMLANE-001](traceability-matrix.ja.md#spec-swimlane-001)<br>[SPEC-SWIMLANE-002](traceability-matrix.ja.md#spec-swimlane-002) | [swimlane.spec.ts](../../tests/e2e/swimlane.spec.ts) |
 | ST-SWIMLANE-02 | レーンを足して名前を付け、中にノードを足し、並べ替えて元に戻す | [SPEC-SWIMLANE-003](traceability-matrix.ja.md#spec-swimlane-003)<br>[SPEC-SWIMLANE-004](traceability-matrix.ja.md#spec-swimlane-004) | [swimlane.spec.ts](../../tests/e2e/swimlane.spec.ts) |
 | ST-SWIMLANE-03 | 選択欄とドラッグで、ノードを別のレーンへ移す | [SPEC-SWIMLANE-005](traceability-matrix.ja.md#spec-swimlane-005) | [swimlane.spec.ts](../../tests/e2e/swimlane.spec.ts) |
@@ -555,6 +567,7 @@
 | ST-VSCODE-62 | 図の画像をコピーし、ファイルも本文も変えない | [SPEC-EXPORT-009](traceability-matrix.ja.md#spec-export-009) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-63 | 参加者をドラッグして囲みから出し、コメントと改行を保って保存する | [SPEC-SEQ-023](traceability-matrix.ja.md#spec-seq-023)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | ST-VSCODE-64 | ノードの上の端から引いてもつながり、コードに反映される | [SPEC-EDIT-025](traceability-matrix.ja.md#spec-edit-025)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| ST-VSCODE-65 | 枠の中をダブルクリックして付箋を書き、コメントと改行を保って保存する | [SPEC-EDIT-026](traceability-matrix.ja.md#spec-edit-026)<br>[SPEC-EDIT-027](traceability-matrix.ja.md#spec-edit-027)<br>[SPEC-EDIT-028](traceability-matrix.ja.md#spec-edit-028)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

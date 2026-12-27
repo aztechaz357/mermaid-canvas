@@ -13,9 +13,9 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 
 | Item | Total | Linked |
 |---|---|---|
-| Implemented specifications → tests | 287 | 287 |
-| Implemented specifications → code (constraints excluded) | 280 | 280 |
-| Tests → specifications | 576 | 576 |
+| Implemented specifications → tests | 288 | 288 |
+| Implemented specifications → code (constraints excluded) | 281 | 281 |
+| Tests → specifications | 580 | 580 |
 | Planned specifications | 0 | — |
 
 ## 2. Requirement → specification → code → test
@@ -260,10 +260,11 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-MIND-01](requirements-spec.md#mind) | <a id="spec-mind-008"></a>**[SPEC-MIND-008](specification.md#spec-mind-008)** The diagram can be exported as an image and checked by drawing it with the real Mermaid | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[toSvg](../../src/application/diagram-svg.ts) | [ST-MIND-07](test-spec.md#st-mind-07) | ✅ |
 | [REQ-MIND-02](requirements-spec.md#mind) | <a id="spec-mind-006"></a>**[SPEC-MIND-006](specification.md#spec-mind-006)** The width and characters of the indentation already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown | [isExpectedMindmapEdit](../../src/application/mindmap-edit-check.ts)<br>[planMindmapEdit](../../src/domain/mindmap-edit.ts) | [IT-MMADD](test-spec.md#it-mmadd)<br>[IT-MMANY](test-spec.md#it-mmany)<br>[IT-MMMOVE](test-spec.md#it-mmmove)<br>[IT-MMREMOVE](test-spec.md#it-mmremove)<br>[IT-MMRENAME](test-spec.md#it-mmrename)<br>[IT-MMSWAP](test-spec.md#it-mmswap)<br>[ST-MIND-02](test-spec.md#st-mind-02)<br>[ST-MIND-08](test-spec.md#st-mind-08) | ✅ |
 | [REQ-MIND-02](requirements-spec.md#mind) | <a id="spec-mind-007"></a>**[SPEC-MIND-007](specification.md#spec-mind-007)** A notice appears if there is something that cannot be shown yet, such as icons and the cloud, bang and hexagon shapes | [unsupportedNotes](../../src/application/diagram-view.ts) | [IT-MMHIDE](test-spec.md#it-mmhide)<br>[ST-MIND-01](test-spec.md#st-mind-01) | ✅ |
-| [REQ-MIND-03](requirements-spec.md#mind) | <a id="spec-mind-012"></a>**[SPEC-MIND-012](specification.md#spec-mind-012)** A button on each branch that has branches below hides them all, and shows them again. A collapsed branch shows how many are hidden, and the rest is laid out again. The code and the undo history do not change | [foldBranches](../../src/domain/mindmap-fold.ts)<br>[FoldButton](../../src/ui/Diagram.tsx)<br>[](../../src/ui/use-diagram.ts) | [IT-MMFOLD](test-spec.md#it-mmfold)<br>[IT-MMFOLDANY](test-spec.md#it-mmfoldany)<br>[IT-MMFOLDNO](test-spec.md#it-mmfoldno)<br>[ST-MIND-13](test-spec.md#st-mind-13)<br>[ST-VSCODE-60](test-spec.md#st-vscode-60) | ✅ |
+| [REQ-MIND-03](requirements-spec.md#mind) | <a id="spec-mind-012"></a>**[SPEC-MIND-012](specification.md#spec-mind-012)** A button on each branch that has branches below hides them all, and shows them again. A collapsed branch shows how many are hidden. The remaining branches and the view stay where they are. The code and the undo history do not change | [foldBranches](../../src/domain/mindmap-fold.ts)<br>[FoldButton](../../src/ui/Diagram.tsx)<br>[](../../src/ui/use-diagram.ts)<br>[arrange](../../src/ui/use-diagram.ts) | [IT-MMFOLD](test-spec.md#it-mmfold)<br>[IT-MMFOLDANY](test-spec.md#it-mmfoldany)<br>[IT-MMFOLDNO](test-spec.md#it-mmfoldno)<br>[ST-MIND-13](test-spec.md#st-mind-13)<br>[ST-MIND-18](test-spec.md#st-mind-18)<br>[ST-VSCODE-60](test-spec.md#st-vscode-60) | ✅ |
+| [REQ-MIND-03](requirements-spec.md#mind) | <a id="spec-mind-016"></a>**[SPEC-MIND-016](specification.md#spec-mind-016)** While collapsed branches leave gaps, a button closes the gaps and centers the diagram. Opening such a branch makes room for it again | [](../../src/domain/mindmap-fold.ts)<br>[onPack](../../src/ui/use-diagram.ts)<br>[arrange](../../src/ui/use-diagram.ts) | [IT-MMFOLDPACK](test-spec.md#it-mmfoldpack)<br>[ST-MIND-20](test-spec.md#st-mind-20) | ✅ |
 | [REQ-MIND-03](requirements-spec.md#mind) | <a id="spec-mind-013"></a>**[SPEC-MIND-013](specification.md#spec-mind-013)** Moving or deleting a collapsed branch also moves or deletes the hidden branches. It stays collapsed when its text is changed from the diagram, and opens when a branch is added or moved under it | [openAbove](../../src/domain/mindmap-fold.ts)<br>[sameBranches](../../src/domain/mindmap-fold.ts) | [IT-MMFOLDOPEN](test-spec.md#it-mmfoldopen)<br>[ST-MIND-14](test-spec.md#st-mind-14)<br>[ST-MIND-15](test-spec.md#st-mind-15)<br>[ST-VSCODE-60](test-spec.md#st-vscode-60) | ✅ |
 | [REQ-MIND-03](requirements-spec.md#mind) | <a id="spec-mind-014"></a>**[SPEC-MIND-014](specification.md#spec-mind-014)** Finding text also finds hidden branches, and opens the branches above the one being shown | [openAbove](../../src/domain/mindmap-fold.ts)<br>[show](../../src/ui/Diagram.tsx) | [IT-MMFOLDOPEN](test-spec.md#it-mmfoldopen)<br>[ST-MIND-16](test-spec.md#st-mind-16) | ✅ |
-| [REQ-MIND-03](requirements-spec.md#mind) | <a id="spec-mind-015"></a>**[SPEC-MIND-015](specification.md#spec-mind-015)** Images of the diagram as shown are exported with branches collapsed. Images drawn by Mermaid itself have all branches | [visiblePart](../../src/ui/use-diagram.ts) | [ST-MIND-17](test-spec.md#st-mind-17) | ✅ |
+| [REQ-MIND-03](requirements-spec.md#mind) | <a id="spec-mind-015"></a>**[SPEC-MIND-015](specification.md#spec-mind-015)** Images of the diagram as shown are exported with branches collapsed. Images drawn by Mermaid itself have all branches | [visiblePart](../../src/ui/use-diagram.ts) | [ST-MIND-17](test-spec.md#st-mind-17)<br>[ST-MIND-19](test-spec.md#st-mind-19) | ✅ |
 
 ### BLOCK — Block diagrams
 
@@ -695,10 +696,11 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-MIND-008](#spec-mind-008) |  | ● |  | ● |  |  |  |  |  |  |  |  |  |  | 1 |  |
 | [SPEC-MIND-006](#spec-mind-006) |  |  |  |  |  | ● | ● |  |  |  |  |  |  | 6 | 2 |  |
 | [SPEC-MIND-007](#spec-mind-007) |  |  |  |  | ● |  |  |  |  |  |  |  |  | 1 | 1 |  |
-| [SPEC-MIND-012](#spec-mind-012) |  |  |  |  |  |  |  | ● |  | ● |  | ● |  | 3 | 2 |  |
+| [SPEC-MIND-012](#spec-mind-012) |  |  |  |  |  |  |  | ● |  | ● |  | ● |  | 3 | 3 |  |
+| [SPEC-MIND-016](#spec-mind-016) |  |  |  |  |  |  |  | ● |  |  |  | ● |  | 1 | 1 |  |
 | [SPEC-MIND-013](#spec-mind-013) |  |  |  |  |  |  |  | ● |  |  |  |  |  | 1 | 3 |  |
 | [SPEC-MIND-014](#spec-mind-014) |  |  |  |  |  |  |  | ● |  | ● |  |  |  | 1 | 1 |  |
-| [SPEC-MIND-015](#spec-mind-015) |  |  |  |  |  |  |  |  |  |  |  | ● |  |  | 1 |  |
+| [SPEC-MIND-015](#spec-mind-015) |  |  |  |  |  |  |  |  |  |  |  | ● |  |  | 2 |  |
 
 ### BLOCK — Block diagrams
 
@@ -983,7 +985,7 @@ Look up which specifications a file affects before changing it.
 | [src/domain/label.ts](../../src/domain/label.ts) | [SPEC-CLASS-004](#spec-class-004), [SPEC-EDIT-001](#spec-edit-001), [SPEC-NOTE-003](#spec-note-003), [SPEC-SEQ-003](#spec-seq-003), [SPEC-STATE-003](#spec-state-003) |
 | [src/domain/message-arrow.ts](../../src/domain/message-arrow.ts) | [SPEC-SEQ-016](#spec-seq-016) |
 | [src/domain/mindmap-edit.ts](../../src/domain/mindmap-edit.ts) | [SPEC-MIND-002](#spec-mind-002), [SPEC-MIND-003](#spec-mind-003), [SPEC-MIND-004](#spec-mind-004), [SPEC-MIND-005](#spec-mind-005), [SPEC-MIND-006](#spec-mind-006), [SPEC-MIND-011](#spec-mind-011) |
-| [src/domain/mindmap-fold.ts](../../src/domain/mindmap-fold.ts) | [SPEC-MIND-012](#spec-mind-012), [SPEC-MIND-013](#spec-mind-013), [SPEC-MIND-014](#spec-mind-014) |
+| [src/domain/mindmap-fold.ts](../../src/domain/mindmap-fold.ts) | [SPEC-MIND-012](#spec-mind-012), [SPEC-MIND-013](#spec-mind-013), [SPEC-MIND-014](#spec-mind-014), [SPEC-MIND-016](#spec-mind-016) |
 | [src/domain/namespace-edit.ts](../../src/domain/namespace-edit.ts) | [SPEC-CLASS-012](#spec-class-012), [SPEC-CLASS-013](#spec-class-013), [SPEC-CLASS-014](#spec-class-014) |
 | [src/domain/node-place.ts](../../src/domain/node-place.ts) | [SPEC-GROUP-012](#spec-group-012), [SPEC-GROUP-013](#spec-group-013) |
 | [src/domain/node-shape.ts](../../src/domain/node-shape.ts) | [SPEC-EDIT-020](#spec-edit-020), [SPEC-EDIT-021](#spec-edit-021) |
@@ -1032,7 +1034,7 @@ Look up which specifications a file affects before changing it.
 | [src/ui/image-data.ts](../../src/ui/image-data.ts) | [SPEC-EXPORT-002](#spec-export-002), [SPEC-EXPORT-005](#spec-export-005), [SPEC-EXPORT-009](#spec-export-009) |
 | [src/ui/language.ts](../../src/ui/language.ts) | [SPEC-LANG-001](#spec-lang-001), [SPEC-LANG-002](#spec-lang-002) |
 | [src/ui/measure.ts](../../src/ui/measure.ts) | [SPEC-MIND-001](#spec-mind-001) |
-| [src/ui/use-diagram.ts](../../src/ui/use-diagram.ts) | [SPEC-CLASS-006](#spec-class-006), [SPEC-EDIT-012](#spec-edit-012), [SPEC-EDIT-013](#spec-edit-013), [SPEC-EDIT-024](#spec-edit-024), [SPEC-EDIT-026](#spec-edit-026), [SPEC-EDIT-028](#spec-edit-028), [SPEC-GANTT-003](#spec-gantt-003), [SPEC-GROUP-005](#spec-group-005), [SPEC-MIND-002](#spec-mind-002), [SPEC-MIND-011](#spec-mind-011), [SPEC-MIND-012](#spec-mind-012), [SPEC-MIND-015](#spec-mind-015), [SPEC-SEQ-006](#spec-seq-006), [SPEC-STATE-006](#spec-state-006), [SPEC-VIEW-004](#spec-view-004), [SPEC-VIEW-011](#spec-view-011), [SPEC-VIEW-012](#spec-view-012), [SPEC-VIEW-021](#spec-view-021), [SPEC-VIEW-023](#spec-view-023), [SPEC-VIEW-024](#spec-view-024), [SPEC-VIEW-025](#spec-view-025) |
+| [src/ui/use-diagram.ts](../../src/ui/use-diagram.ts) | [SPEC-CLASS-006](#spec-class-006), [SPEC-EDIT-012](#spec-edit-012), [SPEC-EDIT-013](#spec-edit-013), [SPEC-EDIT-024](#spec-edit-024), [SPEC-EDIT-026](#spec-edit-026), [SPEC-EDIT-028](#spec-edit-028), [SPEC-GANTT-003](#spec-gantt-003), [SPEC-GROUP-005](#spec-group-005), [SPEC-MIND-002](#spec-mind-002), [SPEC-MIND-011](#spec-mind-011), [SPEC-MIND-012](#spec-mind-012), [SPEC-MIND-015](#spec-mind-015), [SPEC-MIND-016](#spec-mind-016), [SPEC-SEQ-006](#spec-seq-006), [SPEC-STATE-006](#spec-state-006), [SPEC-VIEW-004](#spec-view-004), [SPEC-VIEW-011](#spec-view-011), [SPEC-VIEW-012](#spec-view-012), [SPEC-VIEW-021](#spec-view-021), [SPEC-VIEW-023](#spec-view-023), [SPEC-VIEW-024](#spec-view-024), [SPEC-VIEW-025](#spec-view-025) |
 | [src/ui/use-images.tsx](../../src/ui/use-images.tsx) | [SPEC-EXPORT-001](#spec-export-001), [SPEC-EXPORT-003](#spec-export-003), [SPEC-EXPORT-007](#spec-export-007), [SPEC-EXPORT-009](#spec-export-009), [SPEC-VSC-009](#spec-vsc-009), [SPEC-VSC-010](#spec-vsc-010) |
 | [src/ui/use-range.ts](../../src/ui/use-range.ts) | [SPEC-VIEW-036](#spec-view-036), [SPEC-VIEW-037](#spec-view-037) |
 | [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001), [SPEC-VSC-002](#spec-vsc-002), [SPEC-VSC-003](#spec-vsc-003), [SPEC-VSC-006](#spec-vsc-006), [SPEC-VSC-009](#spec-vsc-009), [SPEC-VSC-010](#spec-vsc-010), [SPEC-VSC-013](#spec-vsc-013), [SPEC-VSC-014](#spec-vsc-014), [SPEC-VSC-019](#spec-vsc-019), [SPEC-VSC-020](#spec-vsc-020), [SPEC-VSC-021](#spec-vsc-021) |

@@ -5,6 +5,19 @@ export type Fold = { readonly isClosed: boolean; readonly count: number };
 
 type Closed = ReadonlySet<string>;
 
+// @trace SPEC-MIND-016
+/** 閉じた枝と、そのうち、下の枝の場所を空けずに詰めたもの。`packed` は、いつも `closed` に含まれる。 */
+export type Folding = { readonly closed: Closed; readonly packed: Closed };
+
+export const ALL_OPEN: Folding = { closed: new Set(), packed: new Set() };
+
+/** 閉じた枝を替える。開いた枝は、次に閉じたときに動かないよう、詰めた枝からも外す。 */
+export function withClosed(now: Folding, closed: Closed): Folding {
+  if (closed === now.closed) return now;
+  const rest = [...now.packed].filter((id) => closed.has(id));
+  return { closed, packed: rest.length === now.packed.size ? now.packed : new Set(rest) };
+}
+
 // @trace SPEC-MIND-012
 /** 閉じた枝の下を除いた図と、下に枝のある枝ごとの開閉。本文の場所（`mindmap`）は、すべての枝のものを残す。 */
 export function foldBranches(

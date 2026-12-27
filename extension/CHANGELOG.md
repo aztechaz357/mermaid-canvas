@@ -2,10 +2,14 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
-## 0.54.0
+## 0.55.0
 
 - In sequence diagrams, dragging down along a participant's own lifeline now adds an activation with the message to self also where there is no activation bar. Until now only the message was added. Releasing below the last message works too. For only the message, select the participant and click **Message to self**
 - **Remove activation start** is now **Remove activation** and removes the start and the end in one step, whether the end is a `deactivate` line or the `-` of another message
+
+## 0.54.0
+
+- Collapsing or expanding a branch of a mind map no longer moves the other branches or the view. To close the gaps and center the diagram, click the new **Re-center** button at the top, shown while there is a gap to close
 
 ## 0.53.1
 

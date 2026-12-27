@@ -13,9 +13,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 287 | 287 |
-| 実装済みの仕様 → 実装（制約を除く） | 280 | 280 |
-| テスト → 仕様 | 576 | 576 |
+| 実装済みの仕様 → テスト | 288 | 288 |
+| 実装済みの仕様 → 実装（制約を除く） | 281 | 281 |
+| テスト → 仕様 | 580 | 580 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -260,10 +260,11 @@
 | [REQ-MIND-01](requirements-spec.ja.md#mind) | <a id="spec-mind-008"></a>**[SPEC-MIND-008](specification.ja.md#spec-mind-008)** 画像に書き出せ、本物の Mermaid で描いて確かめられる | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[toSvg](../../src/application/diagram-svg.ts) | [ST-MIND-07](test-spec.ja.md#st-mind-07) | ✅ |
 | [REQ-MIND-02](requirements-spec.ja.md#mind) | <a id="spec-mind-006"></a>**[SPEC-MIND-006](specification.ja.md#spec-mind-006)** 書いてある字下げの幅と文字を保つ。書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [isExpectedMindmapEdit](../../src/application/mindmap-edit-check.ts)<br>[planMindmapEdit](../../src/domain/mindmap-edit.ts) | [IT-MMADD](test-spec.ja.md#it-mmadd)<br>[IT-MMANY](test-spec.ja.md#it-mmany)<br>[IT-MMMOVE](test-spec.ja.md#it-mmmove)<br>[IT-MMREMOVE](test-spec.ja.md#it-mmremove)<br>[IT-MMRENAME](test-spec.ja.md#it-mmrename)<br>[IT-MMSWAP](test-spec.ja.md#it-mmswap)<br>[ST-MIND-02](test-spec.ja.md#st-mind-02)<br>[ST-MIND-08](test-spec.ja.md#st-mind-08) | ✅ |
 | [REQ-MIND-02](requirements-spec.ja.md#mind) | <a id="spec-mind-007"></a>**[SPEC-MIND-007](specification.ja.md#spec-mind-007)** アイコンや、雲・爆発・六角形の形など、まだ表示できないものがあれば知らせる | [unsupportedNotes](../../src/application/diagram-view.ts) | [IT-MMHIDE](test-spec.ja.md#it-mmhide)<br>[ST-MIND-01](test-spec.ja.md#st-mind-01) | ✅ |
-| [REQ-MIND-03](requirements-spec.ja.md#mind) | <a id="spec-mind-012"></a>**[SPEC-MIND-012](specification.ja.md#spec-mind-012)** 下に枝のある枝のボタンで、下の枝をすべて隠し、もう一度押すと元に戻せる。閉じた枝には隠れている数を出し、残りの枝を並べ直す。本文と、元に戻すの履歴は変わらない | [foldBranches](../../src/domain/mindmap-fold.ts)<br>[FoldButton](../../src/ui/Diagram.tsx)<br>[](../../src/ui/use-diagram.ts) | [IT-MMFOLD](test-spec.ja.md#it-mmfold)<br>[IT-MMFOLDANY](test-spec.ja.md#it-mmfoldany)<br>[IT-MMFOLDNO](test-spec.ja.md#it-mmfoldno)<br>[ST-MIND-13](test-spec.ja.md#st-mind-13)<br>[ST-VSCODE-60](test-spec.ja.md#st-vscode-60) | ✅ |
+| [REQ-MIND-03](requirements-spec.ja.md#mind) | <a id="spec-mind-012"></a>**[SPEC-MIND-012](specification.ja.md#spec-mind-012)** 下に枝のある枝のボタンで、下の枝をすべて隠し、もう一度押すと元に戻せる。閉じた枝には隠れている数を出す。残りの枝と表示は動かさない。本文と、元に戻すの履歴は変わらない | [foldBranches](../../src/domain/mindmap-fold.ts)<br>[FoldButton](../../src/ui/Diagram.tsx)<br>[](../../src/ui/use-diagram.ts)<br>[arrange](../../src/ui/use-diagram.ts) | [IT-MMFOLD](test-spec.ja.md#it-mmfold)<br>[IT-MMFOLDANY](test-spec.ja.md#it-mmfoldany)<br>[IT-MMFOLDNO](test-spec.ja.md#it-mmfoldno)<br>[ST-MIND-13](test-spec.ja.md#st-mind-13)<br>[ST-MIND-18](test-spec.ja.md#st-mind-18)<br>[ST-VSCODE-60](test-spec.ja.md#st-vscode-60) | ✅ |
+| [REQ-MIND-03](requirements-spec.ja.md#mind) | <a id="spec-mind-016"></a>**[SPEC-MIND-016](specification.ja.md#spec-mind-016)** 閉じた枝の下に場所が空いている間は、その場所を詰めて図を中央に寄せるボタンを出す。詰めた枝を開くと、また場所を空ける | [](../../src/domain/mindmap-fold.ts)<br>[onPack](../../src/ui/use-diagram.ts)<br>[arrange](../../src/ui/use-diagram.ts) | [IT-MMFOLDPACK](test-spec.ja.md#it-mmfoldpack)<br>[ST-MIND-20](test-spec.ja.md#st-mind-20) | ✅ |
 | [REQ-MIND-03](requirements-spec.ja.md#mind) | <a id="spec-mind-013"></a>**[SPEC-MIND-013](specification.ja.md#spec-mind-013)** 閉じた枝を移す・消すと、隠れている枝も一緒に移る・消える。図から文字を変えても閉じたままで、その下に枝を足すか移すと開く | [openAbove](../../src/domain/mindmap-fold.ts)<br>[sameBranches](../../src/domain/mindmap-fold.ts) | [IT-MMFOLDOPEN](test-spec.ja.md#it-mmfoldopen)<br>[ST-MIND-14](test-spec.ja.md#st-mind-14)<br>[ST-MIND-15](test-spec.ja.md#st-mind-15)<br>[ST-VSCODE-60](test-spec.ja.md#st-vscode-60) | ✅ |
 | [REQ-MIND-03](requirements-spec.ja.md#mind) | <a id="spec-mind-014"></a>**[SPEC-MIND-014](specification.ja.md#spec-mind-014)** 検索では隠れている枝も見つけ、見に行く枝が隠れていれば、その上の枝を開く | [openAbove](../../src/domain/mindmap-fold.ts)<br>[show](../../src/ui/Diagram.tsx) | [IT-MMFOLDOPEN](test-spec.ja.md#it-mmfoldopen)<br>[ST-MIND-16](test-spec.ja.md#st-mind-16) | ✅ |
-| [REQ-MIND-03](requirements-spec.ja.md#mind) | <a id="spec-mind-015"></a>**[SPEC-MIND-015](specification.ja.md#spec-mind-015)** 見えている配置の画像は閉じたまま書き出し、本物の Mermaid で描く画像にはすべての枝を出す | [visiblePart](../../src/ui/use-diagram.ts) | [ST-MIND-17](test-spec.ja.md#st-mind-17) | ✅ |
+| [REQ-MIND-03](requirements-spec.ja.md#mind) | <a id="spec-mind-015"></a>**[SPEC-MIND-015](specification.ja.md#spec-mind-015)** 見えている配置の画像は閉じたまま書き出し、本物の Mermaid で描く画像にはすべての枝を出す | [visiblePart](../../src/ui/use-diagram.ts) | [ST-MIND-17](test-spec.ja.md#st-mind-17)<br>[ST-MIND-19](test-spec.ja.md#st-mind-19) | ✅ |
 
 ### BLOCK — ブロック図
 
@@ -695,10 +696,11 @@
 | [SPEC-MIND-008](#spec-mind-008) |  | ● |  | ● |  |  |  |  |  |  |  |  |  |  | 1 |  |
 | [SPEC-MIND-006](#spec-mind-006) |  |  |  |  |  | ● | ● |  |  |  |  |  |  | 6 | 2 |  |
 | [SPEC-MIND-007](#spec-mind-007) |  |  |  |  | ● |  |  |  |  |  |  |  |  | 1 | 1 |  |
-| [SPEC-MIND-012](#spec-mind-012) |  |  |  |  |  |  |  | ● |  | ● |  | ● |  | 3 | 2 |  |
+| [SPEC-MIND-012](#spec-mind-012) |  |  |  |  |  |  |  | ● |  | ● |  | ● |  | 3 | 3 |  |
+| [SPEC-MIND-016](#spec-mind-016) |  |  |  |  |  |  |  | ● |  |  |  | ● |  | 1 | 1 |  |
 | [SPEC-MIND-013](#spec-mind-013) |  |  |  |  |  |  |  | ● |  |  |  |  |  | 1 | 3 |  |
 | [SPEC-MIND-014](#spec-mind-014) |  |  |  |  |  |  |  | ● |  | ● |  |  |  | 1 | 1 |  |
-| [SPEC-MIND-015](#spec-mind-015) |  |  |  |  |  |  |  |  |  |  |  | ● |  |  | 1 |  |
+| [SPEC-MIND-015](#spec-mind-015) |  |  |  |  |  |  |  |  |  |  |  | ● |  |  | 2 |  |
 
 ### BLOCK — ブロック図
 
@@ -983,7 +985,7 @@
 | [src/domain/label.ts](../../src/domain/label.ts) | [SPEC-CLASS-004](#spec-class-004)、[SPEC-EDIT-001](#spec-edit-001)、[SPEC-NOTE-003](#spec-note-003)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-STATE-003](#spec-state-003) |
 | [src/domain/message-arrow.ts](../../src/domain/message-arrow.ts) | [SPEC-SEQ-016](#spec-seq-016) |
 | [src/domain/mindmap-edit.ts](../../src/domain/mindmap-edit.ts) | [SPEC-MIND-002](#spec-mind-002)、[SPEC-MIND-003](#spec-mind-003)、[SPEC-MIND-004](#spec-mind-004)、[SPEC-MIND-005](#spec-mind-005)、[SPEC-MIND-006](#spec-mind-006)、[SPEC-MIND-011](#spec-mind-011) |
-| [src/domain/mindmap-fold.ts](../../src/domain/mindmap-fold.ts) | [SPEC-MIND-012](#spec-mind-012)、[SPEC-MIND-013](#spec-mind-013)、[SPEC-MIND-014](#spec-mind-014) |
+| [src/domain/mindmap-fold.ts](../../src/domain/mindmap-fold.ts) | [SPEC-MIND-012](#spec-mind-012)、[SPEC-MIND-013](#spec-mind-013)、[SPEC-MIND-014](#spec-mind-014)、[SPEC-MIND-016](#spec-mind-016) |
 | [src/domain/namespace-edit.ts](../../src/domain/namespace-edit.ts) | [SPEC-CLASS-012](#spec-class-012)、[SPEC-CLASS-013](#spec-class-013)、[SPEC-CLASS-014](#spec-class-014) |
 | [src/domain/node-place.ts](../../src/domain/node-place.ts) | [SPEC-GROUP-012](#spec-group-012)、[SPEC-GROUP-013](#spec-group-013) |
 | [src/domain/node-shape.ts](../../src/domain/node-shape.ts) | [SPEC-EDIT-020](#spec-edit-020)、[SPEC-EDIT-021](#spec-edit-021) |
@@ -1032,7 +1034,7 @@
 | [src/ui/image-data.ts](../../src/ui/image-data.ts) | [SPEC-EXPORT-002](#spec-export-002)、[SPEC-EXPORT-005](#spec-export-005)、[SPEC-EXPORT-009](#spec-export-009) |
 | [src/ui/language.ts](../../src/ui/language.ts) | [SPEC-LANG-001](#spec-lang-001)、[SPEC-LANG-002](#spec-lang-002) |
 | [src/ui/measure.ts](../../src/ui/measure.ts) | [SPEC-MIND-001](#spec-mind-001) |
-| [src/ui/use-diagram.ts](../../src/ui/use-diagram.ts) | [SPEC-CLASS-006](#spec-class-006)、[SPEC-EDIT-012](#spec-edit-012)、[SPEC-EDIT-013](#spec-edit-013)、[SPEC-EDIT-024](#spec-edit-024)、[SPEC-EDIT-026](#spec-edit-026)、[SPEC-EDIT-028](#spec-edit-028)、[SPEC-GANTT-003](#spec-gantt-003)、[SPEC-GROUP-005](#spec-group-005)、[SPEC-MIND-002](#spec-mind-002)、[SPEC-MIND-011](#spec-mind-011)、[SPEC-MIND-012](#spec-mind-012)、[SPEC-MIND-015](#spec-mind-015)、[SPEC-SEQ-006](#spec-seq-006)、[SPEC-STATE-006](#spec-state-006)、[SPEC-VIEW-004](#spec-view-004)、[SPEC-VIEW-011](#spec-view-011)、[SPEC-VIEW-012](#spec-view-012)、[SPEC-VIEW-021](#spec-view-021)、[SPEC-VIEW-023](#spec-view-023)、[SPEC-VIEW-024](#spec-view-024)、[SPEC-VIEW-025](#spec-view-025) |
+| [src/ui/use-diagram.ts](../../src/ui/use-diagram.ts) | [SPEC-CLASS-006](#spec-class-006)、[SPEC-EDIT-012](#spec-edit-012)、[SPEC-EDIT-013](#spec-edit-013)、[SPEC-EDIT-024](#spec-edit-024)、[SPEC-EDIT-026](#spec-edit-026)、[SPEC-EDIT-028](#spec-edit-028)、[SPEC-GANTT-003](#spec-gantt-003)、[SPEC-GROUP-005](#spec-group-005)、[SPEC-MIND-002](#spec-mind-002)、[SPEC-MIND-011](#spec-mind-011)、[SPEC-MIND-012](#spec-mind-012)、[SPEC-MIND-015](#spec-mind-015)、[SPEC-MIND-016](#spec-mind-016)、[SPEC-SEQ-006](#spec-seq-006)、[SPEC-STATE-006](#spec-state-006)、[SPEC-VIEW-004](#spec-view-004)、[SPEC-VIEW-011](#spec-view-011)、[SPEC-VIEW-012](#spec-view-012)、[SPEC-VIEW-021](#spec-view-021)、[SPEC-VIEW-023](#spec-view-023)、[SPEC-VIEW-024](#spec-view-024)、[SPEC-VIEW-025](#spec-view-025) |
 | [src/ui/use-images.tsx](../../src/ui/use-images.tsx) | [SPEC-EXPORT-001](#spec-export-001)、[SPEC-EXPORT-003](#spec-export-003)、[SPEC-EXPORT-007](#spec-export-007)、[SPEC-EXPORT-009](#spec-export-009)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010) |
 | [src/ui/use-range.ts](../../src/ui/use-range.ts) | [SPEC-VIEW-036](#spec-view-036)、[SPEC-VIEW-037](#spec-view-037) |
 | [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001)、[SPEC-VSC-002](#spec-vsc-002)、[SPEC-VSC-003](#spec-vsc-003)、[SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010)、[SPEC-VSC-013](#spec-vsc-013)、[SPEC-VSC-014](#spec-vsc-014)、[SPEC-VSC-019](#spec-vsc-019)、[SPEC-VSC-020](#spec-vsc-020)、[SPEC-VSC-021](#spec-vsc-021) |

@@ -98,7 +98,6 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
 
   const images = useImages({
     parser,
-    layoutEngine,
     renderer,
     document,
     visiblePart,

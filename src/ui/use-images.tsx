@@ -3,24 +3,21 @@ import { type DiagramParser, hasErrors } from '../application/diagram-parser.ts'
 import type { DiagramRenderer, RenderedDiagram } from '../application/diagram-renderer.ts';
 import { type SvgImage, toSvg } from '../application/diagram-svg.ts';
 import type { ImageFile, ImageFormat } from '../application/image-file.ts';
-import type { LayoutEngine } from '../application/layout-engine.ts';
 import { placeNodes, positionsOf } from '../application/placement.ts';
-import { layoutDiagram } from '../application/sequence-layout.ts';
 import type { SourceDocument } from '../application/source-document.ts';
 import type { FlowGraph } from '../domain/graph.ts';
 import { type Text, text } from '../domain/text.ts';
 import { copyImage } from './copy-image.ts';
 import { imageData, toPng } from './image-data.ts';
-import { measureGraph } from './measure.ts';
 import { Preview } from './Preview.tsx';
+import type { VisiblePart } from './use-diagram.ts';
 
 type Options = {
   readonly parser: DiagramParser;
-  readonly layoutEngine: LayoutEngine;
   readonly renderer: DiagramRenderer;
   readonly document: SourceDocument;
-  /** 図のうち、画面に見えている所 */
-  readonly visiblePart: (graph: FlowGraph) => FlowGraph;
+  /** 図のうち、画面に見えている所と、その配置 */
+  readonly visiblePart: (graph: FlowGraph) => VisiblePart;
   /** `null` を渡すと、出ている理由を消す */
   readonly setNotice: (notice: null) => void;
   /** 理由や結果を出す */
@@ -31,8 +28,7 @@ type Options = {
 // @trace SPEC-EXPORT-001 SPEC-EXPORT-003 SPEC-EXPORT-007 SPEC-EXPORT-009 SPEC-VSC-009 SPEC-VSC-010
 /** 図を画像にし、本物の Mermaid で確かめる。できた画像をどこに置くかによらない。 */
 export function useImages(options: Options) {
-  const { parser, layoutEngine, renderer, document, visiblePart, setNotice, refuse, onSave } =
-    options;
+  const { parser, renderer, document, visiblePart, setNotice, refuse, onSave } = options;
   const [preview, setPreview] = useState<RenderedDiagram | null>(null);
 
   const save = async (
@@ -79,9 +75,8 @@ export function useImages(options: Options) {
   const canvasImage = (): SvgImage | null => {
     const whole = drawable()?.graph;
     if (!whole) return null;
-    const graph = visiblePart(whole);
-    const sizes = measureGraph(graph);
-    const layout = placeNodes(graph, layoutDiagram(layoutEngine, graph, sizes), positionsOf(graph));
+    const { graph, sizes, layout: auto } = visiblePart(whole);
+    const layout = placeNodes(graph, auto, positionsOf(graph));
     const { fontFamily } = getComputedStyle(window.document.body);
     return toSvg(graph, layout, {
       fontFamily,

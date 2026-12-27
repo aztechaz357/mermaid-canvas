@@ -315,7 +315,7 @@ async function openFolding(page: Page) {
 }
 
 // @verifies SPEC-MIND-012
-test('ST-MIND-13 枝を閉じて下の枝を隠し、数を出して並べ直し、開くと元に戻る。本文は変わらない', async ({
+test('ST-MIND-13 枝を閉じて下の枝を隠し、数を出し、開くと元に戻る。本文は変わらない', async ({
   page,
 }) => {
   await openFolding(page);
@@ -354,6 +354,101 @@ test('ST-MIND-13 枝を閉じて下の枝を隠し、数を出して並べ直し
   await editor(page).click();
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(() => source(page)).toBe(SOURCE);
+});
+
+/** 見えている枝の、画面での位置 */
+const places = (page: Page) =>
+  page.locator('.react-flow__node').evaluateAll((all) =>
+    Object.fromEntries(
+      all.map((n) => {
+        const { x, y } = n.getBoundingClientRect();
+        return [n.getAttribute('data-id'), [Math.round(x), Math.round(y)]];
+      }),
+    ),
+  );
+const PACK = '中央に寄せる';
+
+/** 表示が動くとしたら少し遅れるので、待ってから確かめる */
+const settled = (page: Page) => page.waitForTimeout(400);
+async function openTall(page: Page) {
+  await write(
+    page,
+    'mindmap\n  root\n    A\n      B\n        D1\n        D2\n        D3\n      E\n      C',
+  );
+  await expect(edges(page)).toHaveCount(7);
+  await expect(node(page, 'n:D3')).toBeInViewport({ ratio: 0.99 });
+  await settled(page);
+}
+
+// @verifies SPEC-MIND-012
+test('ST-MIND-18 枝を開閉しても、残りの枝と表示は動かない', async ({ page }) => {
+  await openTall(page);
+  await expect(button(page, PACK)).toHaveCount(0);
+  const before = await places(page);
+  await fold(page, 'n:B').click();
+  await expect(edges(page)).toHaveCount(4);
+  await settled(page);
+  expect(before).toMatchObject(await places(page));
+  await fold(page, 'n:A').click();
+  await expect(edges(page)).toHaveCount(1);
+  await settled(page);
+  expect(before).toMatchObject(await places(page));
+  await fold(page, 'n:A').click();
+  await fold(page, 'n:B').click();
+  await expect(edges(page)).toHaveCount(7);
+  await settled(page);
+  expect(await places(page)).toEqual(before);
+});
+
+// @verifies SPEC-MIND-016
+test('ST-MIND-20 ボタンで空いた所を詰めて中央に寄せ、詰めた枝を開くと、また場所を空ける', async ({
+  page,
+}) => {
+  await openTall(page);
+  const before = await places(page);
+  /** 拡大率によらない、B と E の間 */
+  const gap = async () => {
+    const [b, e] = [await node(page, 'n:B').boundingBox(), await node(page, 'n:E').boundingBox()];
+    return b && e ? (e.y - b.y) / b.height : Number.NaN;
+  };
+  await fold(page, 'n:B').click();
+  await expect(edges(page)).toHaveCount(4);
+  const wide = await gap();
+  await button(page, PACK).click();
+  await expect(button(page, PACK)).toHaveCount(0);
+  await expect.poll(gap).toBeLessThan(wide - 0.5);
+  await settled(page);
+  const pane = await centerOf(page.locator('.react-flow'));
+  const [left, right] = [await centerOf(node(page, 'n:root')), await centerOf(node(page, 'n:C'))];
+  expect(Math.abs((left.x + right.x) / 2 - pane.x)).toBeLessThan(40);
+
+  // 詰めた後に別の枝を閉じても、動かない
+  const packed = await places(page);
+  await fold(page, 'n:A').click();
+  await expect(edges(page)).toHaveCount(1);
+  await settled(page);
+  expect(packed).toMatchObject(await places(page));
+  await fold(page, 'n:A').click();
+  await fold(page, 'n:B').click();
+  await expect(edges(page)).toHaveCount(7);
+  await expect.poll(() => places(page)).toEqual(before);
+});
+
+// @verifies SPEC-MIND-015
+test('ST-MIND-19 閉じた図を画像にすると、隠れた枝の分の余白は残さない', async ({ page }) => {
+  await openFolding(page);
+  const svgOf = async () => {
+    const downloading = page.waitForEvent('download');
+    await button(page, 'SVG で書き出す').click();
+    return readFile(await (await downloading).path(), 'utf8');
+  };
+  const widthOf = (svg: string) => Number(/<svg[^>]* width="([\d.]+)"/.exec(svg)?.[1]);
+  const open = widthOf(await svgOf());
+  await fold(page, 'n:A').click();
+  await expect(node(page, 'n:B')).toHaveCount(0);
+  const closed = widthOf(await svgOf());
+  expect(closed).toBeGreaterThan(0);
+  expect(closed).toBeLessThan(open);
 });
 
 // @verifies SPEC-MIND-013

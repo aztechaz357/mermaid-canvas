@@ -1336,8 +1336,12 @@ type Props = {
   readonly onFold: (id: string) => void;
   /** 枝が見えるように、その上の枝を開く */
   readonly onOpenAbove: (id: string) => void;
+  /** 閉じた枝の下に、詰められる場所が空いている */
+  readonly canPack: boolean;
+  /** 閉じた枝の下の場所を詰めて、並べ直す */
+  readonly onPack: () => void;
   readonly sizes: GraphSizes;
-  /** 利用者が決めた位置を反映する前の、自動配置 */
+  /** 利用者が決めた位置を反映する前の、自動配置。閉じた枝の下に空けてある場所も含む */
   readonly autoLayout: GraphLayout;
   /** 選んだものか、図が変わった。最後に選んだものが最後に来る */
   readonly onChoose: (targets: readonly LabelTarget[]) => void;
@@ -1494,6 +1498,8 @@ function Canvas({
   folds,
   onFold,
   onOpenAbove,
+  canPack,
+  onPack,
   sizes,
   autoLayout: standardLayout,
   onChoose,
@@ -1678,7 +1684,7 @@ function Canvas({
   };
   // @trace SPEC-MIND-014
   const show = (target: (typeof found)[number] | undefined) => {
-    // 隠れていれば、開いて並べ直してから見に行く
+    // 隠れていれば、開いてから見に行く
     goToFound.current = !!target && !target.center;
     if (target && !target.center) onOpenAbove(target.id);
     else goTo(target?.center);
@@ -2691,6 +2697,21 @@ function Canvas({
             >
               {say(text('Find', '検索'))}
             </button>
+            {/* @trace SPEC-MIND-016 */}
+            {canPack && (
+              <button
+                data-tip={say(
+                  text(
+                    'Close the gaps left by collapsed branches and center the diagram',
+                    '折りたたんで空いた所を詰め、図を中央に寄せる',
+                  ),
+                )}
+                type="button"
+                onClick={onPack}
+              >
+                {say(text('Re-center', '中央に寄せる'))}
+              </button>
+            )}
             {positions.size > 0 && (
               <button
                 data-tip={say(

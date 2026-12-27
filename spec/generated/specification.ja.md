@@ -257,10 +257,11 @@
 | <a id="spec-mind-008"></a>**[SPEC-MIND-008](traceability-matrix.ja.md#spec-mind-008)** | 画像に書き出せ、本物の Mermaid で描いて確かめられる | [REQ-MIND-01](requirements-spec.ja.md#mind) | 機能 | ST 1 | ✅ 実装済 |
 | <a id="spec-mind-006"></a>**[SPEC-MIND-006](traceability-matrix.ja.md#spec-mind-006)** | 書いてある字下げの幅と文字を保つ。書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-MIND-02](requirements-spec.ja.md#mind) | 機能 | IT 6、ST 2 | ✅ 実装済 |
 | <a id="spec-mind-007"></a>**[SPEC-MIND-007](traceability-matrix.ja.md#spec-mind-007)** | アイコンや、雲・爆発・六角形の形など、まだ表示できないものがあれば知らせる | [REQ-MIND-02](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 1 | ✅ 実装済 |
-| <a id="spec-mind-012"></a>**[SPEC-MIND-012](traceability-matrix.ja.md#spec-mind-012)** | 下に枝のある枝のボタンで、下の枝をすべて隠し、もう一度押すと元に戻せる。閉じた枝には隠れている数を出し、残りの枝を並べ直す。本文と、元に戻すの履歴は変わらない | [REQ-MIND-03](requirements-spec.ja.md#mind) | 機能 | IT 3、ST 2 | ✅ 実装済 |
+| <a id="spec-mind-012"></a>**[SPEC-MIND-012](traceability-matrix.ja.md#spec-mind-012)** | 下に枝のある枝のボタンで、下の枝をすべて隠し、もう一度押すと元に戻せる。閉じた枝には隠れている数を出す。残りの枝と表示は動かさない。本文と、元に戻すの履歴は変わらない | [REQ-MIND-03](requirements-spec.ja.md#mind) | 機能 | IT 3、ST 3 | ✅ 実装済 |
+| <a id="spec-mind-016"></a>**[SPEC-MIND-016](traceability-matrix.ja.md#spec-mind-016)** | 閉じた枝の下に場所が空いている間は、その場所を詰めて図を中央に寄せるボタンを出す。詰めた枝を開くと、また場所を空ける | [REQ-MIND-03](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-mind-013"></a>**[SPEC-MIND-013](traceability-matrix.ja.md#spec-mind-013)** | 閉じた枝を移す・消すと、隠れている枝も一緒に移る・消える。図から文字を変えても閉じたままで、その下に枝を足すか移すと開く | [REQ-MIND-03](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | <a id="spec-mind-014"></a>**[SPEC-MIND-014](traceability-matrix.ja.md#spec-mind-014)** | 検索では隠れている枝も見つけ、見に行く枝が隠れていれば、その上の枝を開く | [REQ-MIND-03](requirements-spec.ja.md#mind) | 機能 | IT 1、ST 1 | ✅ 実装済 |
-| <a id="spec-mind-015"></a>**[SPEC-MIND-015](traceability-matrix.ja.md#spec-mind-015)** | 見えている配置の画像は閉じたまま書き出し、本物の Mermaid で描く画像にはすべての枝を出す | [REQ-MIND-03](requirements-spec.ja.md#mind) | 機能 | ST 1 | ✅ 実装済 |
+| <a id="spec-mind-015"></a>**[SPEC-MIND-015](traceability-matrix.ja.md#spec-mind-015)** | 見えている配置の画像は閉じたまま書き出し、本物の Mermaid で描く画像にはすべての枝を出す | [REQ-MIND-03](requirements-spec.ja.md#mind) | 機能 | ST 2 | ✅ 実装済 |
 
 ## BLOCK — ブロック図
 

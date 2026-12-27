@@ -5,7 +5,7 @@ import { targetsAt } from '../application/code-target.ts';
 import { type DiagramParser, hasErrors } from '../application/diagram-parser.ts';
 import { nextView, unsupportedNotes } from '../application/diagram-view.ts';
 import { isExpectedEdit, isGroupEdit } from '../application/edit-check.ts';
-import type { LayoutEngine } from '../application/layout-engine.ts';
+import type { GraphLayout, GraphSizes, LayoutEngine } from '../application/layout-engine.ts';
 import { addedNoteId } from '../application/note-check.ts';
 import { movedMessageId } from '../application/sequence-edit-check.ts';
 import { layoutDiagram } from '../application/sequence-layout.ts';
@@ -18,7 +18,14 @@ import type { TaskState } from '../domain/gantt-edit.ts';
 import type { Activation, FlowGraph, Point, Relation } from '../domain/graph.ts';
 import { type BracketShape, normalizeLabel } from '../domain/label.ts';
 import type { MessageArrow } from '../domain/message-arrow.ts';
-import { foldBranches, openAbove, sameBranches, toggleFold } from '../domain/mindmap-fold.ts';
+import {
+  ALL_OPEN,
+  foldBranches,
+  openAbove,
+  sameBranches,
+  toggleFold,
+  withClosed,
+} from '../domain/mindmap-fold.ts';
 import {
   type AddableShape,
   type EditPlan,
@@ -105,7 +112,6 @@ function memberOf(nodes: FlowGraph['nodes'], id: string) {
 }
 
 const NOTHING: Pointed['targets'] = [];
-const ALL_OPEN: ReadonlySet<string> = new Set();
 
 /** 新しい枠と区切りの文字。 */
 const NEW_CONDITION = text('condition', '条件');
@@ -131,6 +137,22 @@ function newLabel(
   return state ? text('New state', '新しい状態') : text('New node', '新しいノード');
 }
 
+/** 画像にする図と、画面と同じ配置。 */
+export type VisiblePart = {
+  readonly graph: FlowGraph;
+  readonly sizes: GraphSizes;
+  readonly layout: GraphLayout;
+};
+
+/** 配置のうち、`graph` にあるものだけ。 */
+function layoutOf({ nodes, edges }: FlowGraph, layout: GraphLayout): GraphLayout {
+  const keep = <T>(places: ReadonlyMap<string, T>, items: readonly { readonly id: string }[]) => {
+    const ids = new Set(items.map(({ id }) => id));
+    return new Map([...places].filter(([id]) => ids.has(id)));
+  };
+  return { ...layout, nodes: keep(layout.nodes, nodes), edges: keep(layout.edges, edges) };
+}
+
 type Pointed = NonNullable<ReturnType<typeof targetsAt>>;
 
 type Options = {
@@ -151,7 +173,21 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
   }));
   // @trace SPEC-MIND-012
   /** マインドマップで閉じている枝。本文には書かない */
-  const [closed, setClosed] = useState(ALL_OPEN);
+  const [{ closed, packed }, setFolding] = useState(ALL_OPEN);
+  const setClosed = useCallback(
+    (change: (closed: ReadonlySet<string>) => ReadonlySet<string>) =>
+      setFolding((now) => withClosed(now, change(now.closed))),
+    [],
+  );
+  /** 名前や場所の変わった枝を、同じ順番の枝とみなして、開閉を残す */
+  const keepFolding = useCallback(
+    (before: FlowGraph, after: FlowGraph) =>
+      setFolding((now) => ({
+        closed: sameBranches(before, after, now.closed),
+        packed: sameBranches(before, after, now.packed),
+      })),
+    [],
+  );
   const say = useSay();
   const timer = useRef<number | undefined>(undefined);
   const [notice, setNotice] = useState<Text | null>(null);
@@ -184,7 +220,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     (source: string) => {
       window.clearTimeout(timer.current);
       setNotice(null);
-      setClosed(ALL_OPEN);
+      setFolding(ALL_OPEN);
       setCurrent({ source, drawn: source, view: nextView(null, parser.parse(source)) });
     },
     [parser],
@@ -271,15 +307,14 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       const { nodes, requirement } = before;
       if (!run(labelOperation(target, label))) return null;
       if (before.mindmap) {
-        const after = parser.parse(document.getSource()).graph;
-        setClosed((now) => sameBranches(before, after, now));
+        keepFolding(before, parser.parse(document.getSource()).graph);
       }
       if (!requirement || target.kind !== 'node') return null;
       // 要求図では名前が ID なので、同じ順番のものを、改名した後のものとみなす
       const at = nodes.findIndex((n) => n.id === target.id);
       return parser.parse(document.getSource()).graph.nodes[at]?.id ?? null;
     },
-    [run, parser, document],
+    [run, parser, document, keepFolding],
   );
   const onRemove = useCallback(
     (targets: readonly LabelTarget[]) => {
@@ -380,7 +415,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     if (!run({ kind: 'swapBranches', nodeIds: [a, b] })) return null;
     const after = parser.parse(document.getSource()).graph;
     // 下の枝は場所に残るので、開閉も場所に残す
-    setClosed((now) => sameBranches(before, after, now));
+    keepFolding(before, after);
     return [a, b].flatMap(
       (id) => after.nodes[before.nodes.findIndex((n) => n.id === id)]?.id ?? [],
     );
@@ -549,21 +584,35 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     document.highlight({ base: drawn, ranges, isNew: isNew && isChosen });
   }, [document, drawn, graph, chosen, pointed]);
   const { graph: shown, folds } = useMemo(() => foldBranches(graph, closed), [graph, closed]);
-  const onFold = useCallback((id: string) => setClosed((now) => toggleFold(now, id)), []);
+  const onFold = useCallback((id: string) => setClosed((now) => toggleFold(now, id)), [setClosed]);
+  // @trace SPEC-MIND-016
+  /** 閉じた枝の下に空けてある場所を詰める */
+  const onPack = useCallback(() => setFolding((now) => ({ ...now, packed: now.closed })), []);
+  const canPack = [...folds].some(([id, { isClosed }]) => isClosed && !packed.has(id));
   const onOpenAbove = useCallback(
     (id: string) => setClosed((now) => openAbove(graph, now, id)),
-    [graph],
+    [graph, setClosed],
+  );
+  // @trace SPEC-MIND-012 SPEC-MIND-016
+  /** 閉じても残りの枝が動かないように、詰めた枝の下だけを除いて並べる */
+  const arrange = useCallback(
+    (whole: FlowGraph) => {
+      const { graph: placed } = foldBranches(whole, packed);
+      const sizes = measureGraph(placed);
+      return { sizes, layout: layoutDiagram(layoutEngine, placed, sizes) };
+    },
+    [packed, layoutEngine],
   );
   // @trace SPEC-MIND-015
   const visiblePart = useCallback(
-    (whole: FlowGraph) => foldBranches(whole, closed).graph,
-    [closed],
+    (whole: FlowGraph): VisiblePart => {
+      const { graph: part } = foldBranches(whole, closed);
+      const { sizes, layout } = arrange(whole);
+      return { graph: part, sizes, layout: part === whole ? layout : layoutOf(part, layout) };
+    },
+    [closed, arrange],
   );
-  const sizes = useMemo(() => measureGraph(shown), [shown]);
-  const autoLayout = useMemo(
-    () => layoutDiagram(layoutEngine, shown, sizes),
-    [shown, sizes, layoutEngine],
-  );
+  const { sizes, layout: autoLayout } = useMemo(() => arrange(graph), [graph, arrange]);
 
   return {
     source,
@@ -576,7 +625,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     onCursor,
     reset,
     refuse,
-    /** 図のうち、閉じた枝の下を除いた所 */
+    /** 図のうち、閉じた枝の下を除いた所と、その配置 */
     visiblePart,
     /** 本文の誤りと、まだ正確に出せない要素。利用者に見せる文 */
     remarks: [
@@ -593,6 +642,8 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       folds,
       onFold,
       onOpenAbove,
+      canPack,
+      onPack,
       sizes,
       autoLayout,
       cursor,

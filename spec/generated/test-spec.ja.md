@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 180 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 561 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 335 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 564 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 336 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -201,7 +201,7 @@
 | <a id="it-sqwrap"></a>IT-SQWRAP | **枠で囲み、区切り、外す**<br>・値を変えて繰り返す確認<br>・離れたメッセージは、囲めない理由を返す<br>・… の中のメッセージの前に、… の区切りを入れる<br>・loop の中は区切れない<br>・枠を外すと、区切りもなくなり、中身は順に残る<br>・区切りだけを外す<br>・枠の文字を… | [SPEC-SEQ-013](traceability-matrix.ja.md#spec-seq-013)<br>[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | <a id="it-stany"></a>IT-STANY | **どんな図でも、操作したところだけが変わる**<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-STATE-006](traceability-matrix.ja.md#spec-state-006) | [state-diagram.test.ts](../../src/adapters/state-diagram.test.ts) |
 | <a id="it-stdelete"></a>IT-STDELETE | **状態と矢印を消す**<br>・状態を消す: …<br>・矢印だけを消すと、両端の状態は残る<br>・開始を消すと、そこからの矢印が消える | [SPEC-STATE-005](traceability-matrix.ja.md#spec-state-005)<br>[SPEC-STATE-006](traceability-matrix.ja.md#spec-state-006) | [state-diagram.test.ts](../../src/adapters/state-diagram.test.ts) |
-| <a id="it-stedit"></a>IT-STEDIT | **状態の文字を変え、足し、つなぐ**<br>・値を変えて繰り返す確認<br>・入れ子の中の状態でも、同じ枠の中に書く<br>・… は、理由を付けて断る<br>・状態を、最後に足す<br>・状態どうしと、開始・終了をつなぐ<br>・矢印の文字を… | [SPEC-STATE-003](traceability-matrix.ja.md#spec-state-003)<br>[SPEC-STATE-006](traceability-matrix.ja.md#spec-state-006) | [state-diagram.test.ts](../../src/adapters/state-diagram.test.ts) |
+| <a id="it-stedit"></a>IT-STEDIT | **状態の文字を変え、足し、つなぐ**<br>・値を変えて繰り返す確認<br>・入れ子の中の状態でも、同じ枠の中に書く<br>・… は、理由を付けて断る<br>・状態を、最後に足す<br>・状態どうしと、開始・終了をつなぐ<br>・枠の…とつなぐと、直接入っている枠の中に書く<br>・枠の中にもうある開始からも、中の状態と枠へつなげる<br>・枠の開始と終了の ID は、書き足せる枠の中の状態にだけある<br>・矢印の文字を… | [SPEC-STATE-003](traceability-matrix.ja.md#spec-state-003)<br>[SPEC-STATE-006](traceability-matrix.ja.md#spec-state-006) | [state-diagram.test.ts](../../src/adapters/state-diagram.test.ts) |
 | <a id="it-stread"></a>IT-STREAD | **状態遷移図を読む**<br>・状態・開始・終了と、矢印とその文字を読む<br>・… を、文字のない … にする<br>・入れ子の状態は、枠にする<br>・-- で区切った部分も、題のない枠にする<br>・… で始まる本文を、状態遷移図として読む<br>・誤りは、場所と理由を返す | [SPEC-STATE-001](traceability-matrix.ja.md#spec-state-001)<br>[SPEC-STATE-002](traceability-matrix.ja.md#spec-state-002) | [state-diagram.test.ts](../../src/adapters/state-diagram.test.ts) |
 | <a id="it-subgraph"></a>IT-SUBGRAPH | **サブグラフの枠**<br>・入れ子は、外側から書かれた順に並べ、題と向きを読む<br>・2 つの枠に書かれたノードは、片方だけに入る | [SPEC-VIEW-016](traceability-matrix.ja.md#spec-view-016) | [mermaid-parser.test.ts](../../src/adapters/mermaid-parser.test.ts) |
 | <a id="it-swimall"></a>IT-SWIMALL | **スイムレーン図に、できる操作をすべてかける**<br>・正しく書き換えるか理由を示して断り、コメントと改行を保つ | [SPEC-SWIMLANE-004](traceability-matrix.ja.md#spec-swimlane-004)<br>[SPEC-SWIMLANE-005](traceability-matrix.ja.md#spec-swimlane-005)<br>[SPEC-SWIMLANE-007](traceability-matrix.ja.md#spec-swimlane-007) | [swimlane.test.ts](../../src/adapters/swimlane.test.ts) |
@@ -465,6 +465,7 @@
 | <a id="st-state-04"></a>ST-STATE-04 | 文字を変え、消して、元に戻せる | [SPEC-STATE-003](traceability-matrix.ja.md#spec-state-003)<br>[SPEC-STATE-005](traceability-matrix.ja.md#spec-state-005) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
 | <a id="st-state-05"></a>ST-STATE-05 | できない操作と、表示できない書き方は、理由を出す | [SPEC-STATE-006](traceability-matrix.ja.md#spec-state-006)<br>[SPEC-STATE-007](traceability-matrix.ja.md#spec-state-007) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
 | <a id="st-state-06"></a>ST-STATE-06 | 画像に書き出し、本物の Mermaid で確かめる | [SPEC-STATE-002](traceability-matrix.ja.md#spec-state-002)<br>[SPEC-STATE-008](traceability-matrix.ja.md#spec-state-008) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
+| <a id="st-state-07"></a>ST-STATE-07 | 枠の中の状態を、その枠の開始と終了につなぐ | [SPEC-STATE-009](traceability-matrix.ja.md#spec-state-009) | [state.spec.ts](../../tests/e2e/state.spec.ts) |
 | <a id="st-swimlane-01"></a>ST-SWIMLANE-01 | レーンを書いた順に帯で並べ、向きを変えると縦横が入れ替わる | [SPEC-SWIMLANE-001](traceability-matrix.ja.md#spec-swimlane-001)<br>[SPEC-SWIMLANE-002](traceability-matrix.ja.md#spec-swimlane-002) | [swimlane.spec.ts](../../tests/e2e/swimlane.spec.ts) |
 | <a id="st-swimlane-02"></a>ST-SWIMLANE-02 | レーンを足して名前を付け、中にノードを足し、並べ替えて元に戻す | [SPEC-SWIMLANE-003](traceability-matrix.ja.md#spec-swimlane-003)<br>[SPEC-SWIMLANE-004](traceability-matrix.ja.md#spec-swimlane-004) | [swimlane.spec.ts](../../tests/e2e/swimlane.spec.ts) |
 | <a id="st-swimlane-03"></a>ST-SWIMLANE-03 | 選択欄とドラッグで、ノードを別のレーンへ移す | [SPEC-SWIMLANE-005](traceability-matrix.ja.md#spec-swimlane-005) | [swimlane.spec.ts](../../tests/e2e/swimlane.spec.ts) |

@@ -24,6 +24,22 @@ const insertAt = (at: number, insert: string): EditPlan =>
 
 const isPseudo = (node: FlowNode | undefined) => node?.shape === 'start' || node?.shape === 'end';
 
+/** 枠の中の `[*]` の ID。Mermaid の解析器の付け方に合わせる。 */
+const marksOf = (frameId: string) => ({ start: `${frameId}_start`, end: `${frameId}_end` });
+
+// @trace SPEC-STATE-009
+/** 状態を直接入れている枠の、開始と終了の ID。枠の中に書き足せなければ `null`。 */
+export function frameMarks(graph: FlowGraph, nodeId: string) {
+  const frame = graph.frames.find((f) => f.nodeIds.includes(nodeId));
+  if (!graph.state || !frame?.place) return null;
+  const marks = marksOf(frame.id);
+  // 同じ ID の、ふつうの状態があると区別できない
+  const isTaken = graph.nodes.some(
+    (n) => (n.id === marks.start || n.id === marks.end) && !isPseudo(n),
+  );
+  return isTaken ? null : marks;
+}
+
 function append(source: string, graph: FlowGraph, statement: string): EditPlan {
   const edit = appendLine(source, graph, statement);
   return edit
@@ -79,14 +95,31 @@ function connect(source: string, graph: FlowGraph, from: string, to: string): Ed
   // いちばん外側の開始と終了は、まだなくても書ける
   const isStart = from === START_ID && (!start || isPseudo(start));
   const isEnd = to === END_ID && (!end || isPseudo(end));
-  if ((isPseudo(start) && !isStart) || (isPseudo(end) && !isEnd)) {
-    return refuse(
-      text(
-        'Connect a start or end inside a nested state in the code',
-        '入れ子の中の開始と終了は、コードでつないでください',
-      ),
+  const frame = graph.frames.find(({ id }) => {
+    const marks = marksOf(id);
+    return (
+      (!isStart && from === marks.start && (!start || isPseudo(start))) ||
+      (!isEnd && to === marks.end && (!end || isPseudo(end)))
     );
+  });
+  if (frame) {
+    const marks = marksOf(frame.id);
+    const isInside = (id: string) =>
+      frame.nodeIds.includes(id) || graph.frames.some((f) => f.id === id && f.parent === frame.id);
+    if ((from !== marks.start && !isInside(from)) || (to !== marks.end && !isInside(to)))
+      return refuse(
+        text(
+          'The start and end of a frame can only be connected to what is directly inside the same frame',
+          '枠の開始と終了は、同じ枠のすぐ中にあるものとだけつなげます',
+        ),
+      );
+    const line = `${from === marks.start ? '[*]' : from} --> ${to === marks.end ? '[*]' : to}`;
+    return addInside(source, graph, frame.id, line);
   }
+  if ((isPseudo(start) && !isStart) || (isPseudo(end) && !isEnd))
+    return refuse(
+      text('Connect this start or end in the code', 'この開始と終了は、コードでつないでください'),
+    );
   if ((!start && !isStart) || (!end && !isEnd))
     return refuse(
       text('The state you are connecting is not in the code', 'つなぐ状態が本文にありません'),
@@ -144,7 +177,7 @@ function remove(
   return accept(...edits);
 }
 
-// @trace SPEC-STATE-003 SPEC-STATE-004 SPEC-STATE-005 SPEC-STATE-006
+// @trace SPEC-STATE-003 SPEC-STATE-004 SPEC-STATE-005 SPEC-STATE-006 SPEC-STATE-009
 /** 状態遷移図での操作を、本文の書き換えに変える。 */
 export function planStateEdit(
   source: string,

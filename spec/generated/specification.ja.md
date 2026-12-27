@@ -165,6 +165,7 @@
 | <a id="spec-state-002"></a>**[SPEC-STATE-002](traceability-matrix.ja.md#spec-state-002)** | 開始・終了・分岐（choice）・分割と合流（fork・join）を、それぞれの形で表示する | [REQ-STATE-01](requirements-spec.ja.md#state) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | <a id="spec-state-003"></a>**[SPEC-STATE-003](traceability-matrix.ja.md#spec-state-003)** | 図から状態を足し、つなぎ、状態と矢印の文字を変えられる | [REQ-STATE-01](requirements-spec.ja.md#state) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | <a id="spec-state-004"></a>**[SPEC-STATE-004](traceability-matrix.ja.md#spec-state-004)** | 選んだ状態を、ボタンで開始と終了につなげる | [REQ-STATE-01](requirements-spec.ja.md#state) | 機能 | ST 1 | ✅ 実装済 |
+| <a id="spec-state-009"></a>**[SPEC-STATE-009](traceability-matrix.ja.md#spec-state-009)** | 枠の中の状態を選ぶと、その枠の開始と終了にもボタンでつなげる。矢印は枠の中に書く | [REQ-STATE-01](requirements-spec.ja.md#state) | 機能 | ST 1 | ✅ 実装済 |
 | <a id="spec-state-005"></a>**[SPEC-STATE-005](traceability-matrix.ja.md#spec-state-005)** | 状態を消すと、つながる矢印とメモも消す。矢印を消しても、両端の状態は残す | [REQ-STATE-01](requirements-spec.ja.md#state) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-state-008"></a>**[SPEC-STATE-008](traceability-matrix.ja.md#spec-state-008)** | 本物の Mermaid で描いて確かめられる | [REQ-STATE-01](requirements-spec.ja.md#state) | 機能 | ST 1 | ✅ 実装済 |
 | <a id="spec-state-006"></a>**[SPEC-STATE-006](traceability-matrix.ja.md#spec-state-006)** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-STATE-02](requirements-spec.ja.md#state) | 機能 | IT 3、ST 1 | ✅ 実装済 |

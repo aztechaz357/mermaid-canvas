@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.48.0
+
+- In state diagrams, a state in a frame can be connected to the start and end of that frame. Select the state and click **Connect from frame start** or **Connect to frame end**. You can also drag a line from the start inside a frame to a state in the same frame
+
 ## 0.47.0
 
 - Lines can be dragged from all four sides of a node or frame to connect it. Before, only the side set by the direction of the diagram worked. The code written is the same whichever side you use. Participants in sequence diagrams work as before

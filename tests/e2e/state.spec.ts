@@ -38,7 +38,7 @@ test('ST-STATE-02 状態を足して文字を入れ、つなぎ、矢印に文�
   await expect(node(page, 'N1')).toHaveText('異常');
 
   await node(page, 'Run').hover();
-  const from = await centerOf(node(page, 'Run').locator('.source'));
+  const from = await centerOf(node(page, 'Run').locator('.react-flow__handle-bottom.source'));
   const to = await centerOf(node(page, 'N1'));
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();

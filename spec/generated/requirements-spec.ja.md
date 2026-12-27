@@ -14,7 +14,7 @@
 | 要求グループ | 要求 | 仕様 | 状態 |
 |---|---|---|---|
 | [VIEW 図の表示](#view) | 8 | 35 | 実装済 |
-| [EDIT 図からの編集](#edit) | 2 | 24 | 実装済 |
+| [EDIT 図からの編集](#edit) | 2 | 25 | 実装済 |
 | [MOVE 配置の調整](#move) | 1 | 6 | 実装済 |
 | [HIST 元に戻す](#hist) | 1 | 2 | 実装済 |
 | [FILE ファイルと下書き](#file) | 2 | 8 | 実装済 |
@@ -165,6 +165,7 @@ Mermaid の本文から、図を作って表示する。ブラウザ版と VS Co
 | 　　仕様 | [SPEC-EDIT-006](specification.ja.md#spec-edit-006) | 足すノードの ID は、本文のどこにも現れないものにする |  |
 | 　　仕様 | [SPEC-EDIT-007](specification.ja.md#spec-edit-007) | ノードの端から線を引き、別のノードの上で離すと矢印でつなぐ |  |
 | 　　仕様 | [SPEC-EDIT-008](specification.ja.md#spec-edit-008) | 何もない場所や、引き始めたノードの上で離したときは、何もしない |  |
+| 　　仕様 | [SPEC-EDIT-025](specification.ja.md#spec-edit-025) | 図の向きに関係なく、ノードと枠の上下左右のどこからでも線を引け、どこから引いても書くコードは同じになる。シーケンス図の参加者は除く |  |
 | 　**下位要求** | **REQ-EDIT-01-03** | **ノードと矢印を消せること** |  |
 | 　理由 |  | 関係する記述を手で探して消すのは、漏れやすいため |  |
 | 　　仕様 | [SPEC-EDIT-009](specification.ja.md#spec-edit-009) | 選んだノードと矢印を、Delete・Backspace・ボタンで消す。Ctrl か Shift を押しながら選ぶと、まとめて消せる |  |

@@ -256,6 +256,36 @@ const SIDES: Readonly<Record<Direction, readonly [Position, Position]>> = {
   RL: [Position.Right, Position.Left],
 };
 
+const ALL_SIDES = [Position.Top, Position.Right, Position.Bottom, Position.Left] as const;
+
+// @trace SPEC-EDIT-025
+/** 線を引き始める点。どの点から引いても、書くコードは同じになる。 */
+function PullPoints({
+  sides = ALL_SIDES,
+  title,
+  className = '',
+  isConnectable = true,
+}: {
+  readonly sides?: readonly Position[];
+  readonly title: Text;
+  readonly className?: string;
+  readonly isConnectable?: boolean;
+}) {
+  const say = useSay();
+  return sides.map((side) => (
+    <Handle
+      key={side}
+      id={side}
+      type="source"
+      position={side}
+      isConnectable={isConnectable}
+      isConnectableEnd={false}
+      className={className}
+      title={say(title)}
+    />
+  ));
+}
+
 /** 足せる形と、ボタンの文字、その説明。 */
 type Addable = readonly (readonly [AddableShape, name: Text, title: Text])[];
 const STATES: Addable = [['rounded', text('State', '状態'), text('Add a state', '状態を足す')]];
@@ -529,8 +559,14 @@ const pulledId = ({ id, type, data }: Pick<Node, 'id' | 'type' | 'data'>): strin
   type === 'lifeline' ? (data as LifelineNode['data']).nodeId : id;
 
 // @trace SPEC-SEQ-014
-function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<ShapeNode>) {
-  const say = useSay();
+function ShapeNodeView({
+  id,
+  data,
+  selected,
+  isConnectable,
+  width = 0,
+  height = 0,
+}: NodeProps<ShapeNode>) {
   const [inSide, outSide] = SIDES[data.direction];
   // つなぐ先を選んでいる間は、ノードのどこで離してもつながるように、受け口を全体に広げる
   const canReceive = useConnection((c) => c.inProgress && pulledId(c.fromNode) !== id);
@@ -621,11 +657,12 @@ function ShapeNodeView({ id, data, selected, width = 0, height = 0 }: NodeProps<
         !data.requirement &&
         data.shape !== 'entity' && <span style={{ color: data.paint?.color }}>{data.shown}</span>
       )}
-      <Handle
-        type="source"
-        position={outSide}
-        isConnectableEnd={false}
-        title={say(text('Drag to connect', '引いてつなぐ'))}
+      <PullPoints
+        // シーケンス図の線は縦の線から引くので、箱には 1 つだけ置く
+        {...(data.sequence ? { sides: [outSide] } : {})}
+        className={isMark(data.shape) ? 'outside' : ''}
+        isConnectable={isConnectable}
+        title={text('Drag to connect', '引いてつなぐ')}
       />
       <FoldButton id={id} />
     </div>
@@ -664,14 +701,13 @@ function FoldButton({ id }: { readonly id: string }) {
 
 // @trace SPEC-GROUP-006
 function FrameView({ id, data }: NodeProps<FrameNode>) {
-  const say = useSay();
   const { frame, index, box, direction, isSelected, related } = data;
   // 中のノードから引いているときなどは、つなげないので受けない
   const canReceive = useConnection(
     (c) => c.inProgress && related !== null && c.fromNode.id !== id && !related.has(c.fromNode.id),
   );
   const within = <T extends Box>(b: T): T => ({ ...b, x: b.x - box.x, y: b.y - box.y });
-  const [inSide, outSide] = SIDES[direction];
+  const [inSide] = SIDES[direction];
   const title = box.title && centerOf(within(box.title));
   return (
     <>
@@ -709,13 +745,10 @@ function FrameView({ id, data }: NodeProps<FrameNode>) {
         isConnectableStart={false}
         className={canReceive ? 'receiving' : ''}
       />
-      <Handle
-        type="source"
-        position={outSide}
+      <PullPoints
         isConnectable={related !== null}
-        isConnectableEnd={false}
         className={isSelected ? 'shown' : ''}
-        title={say(text('Drag to connect the frame', '引いて枠をつなぐ'))}
+        title={text('Drag to connect the frame', '引いて枠をつなぐ')}
       />
     </>
   );

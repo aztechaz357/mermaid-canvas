@@ -14,7 +14,7 @@ Every test. Each name gives the condition and the expected result; the steps are
 |---|---|---|---|
 | `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 180 |
 | `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 561 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 331 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 335 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 20 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -271,6 +271,8 @@ A test repeated with different values counts as one. Some tests generate many ra
 | <a id="st-connect-02"></a>ST-CONNECT-02 | With LR, the line is dragged from the right side | [SPEC-EDIT-007](traceability-matrix.md#spec-edit-007) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | <a id="st-connect-03"></a>ST-CONNECT-03 | Dropping on empty space or on the same node does nothing | [SPEC-EDIT-008](traceability-matrix.md#spec-edit-008) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | <a id="st-connect-04"></a>ST-CONNECT-04 | One Ctrl+Z returns to before connecting | [SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
+| <a id="st-connect-05"></a>ST-CONNECT-05 | Connects in the same way from any side, in any direction of the diagram | [SPEC-EDIT-007](traceability-matrix.md#spec-edit-007)<br>[SPEC-EDIT-025](traceability-matrix.md#spec-edit-025) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
+| <a id="st-connect-06"></a>ST-CONNECT-06 | On the small start mark, the points do not overlap and the mark itself can be selected | [SPEC-EDIT-025](traceability-matrix.md#spec-edit-025) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | <a id="st-container-01"></a>ST-CONTAINER-01 | Changes a name, technology and description inside a boundary and edits a relation label | [SPEC-C4-001](traceability-matrix.md#spec-c4-001)<br>[SPEC-C4-002](traceability-matrix.md#spec-c4-002)<br>[SPEC-C4-004](traceability-matrix.md#spec-c4-004)<br>[SPEC-C4-005](traceability-matrix.md#spec-c4-005) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
 | <a id="st-container-02"></a>ST-CONTAINER-02 | Adds a database inside a boundary, connects it, deletes it and undoes the deletion | [SPEC-C4-003](traceability-matrix.md#spec-c4-003)<br>[SPEC-C4-006](traceability-matrix.md#spec-c4-006) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
 | <a id="st-container-03"></a>ST-CONTAINER-03 | Reports a color setting and prevents deletion of its target | [SPEC-C4-006](traceability-matrix.md#spec-c4-006)<br>[SPEC-C4-007](traceability-matrix.md#spec-c4-007) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
@@ -361,6 +363,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | <a id="st-group-10"></a>ST-GROUP-10 | Drags a frame by its title with everything inside into another frame | [SPEC-GROUP-011](traceability-matrix.md#spec-group-011) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
 | <a id="st-group-11"></a>ST-GROUP-11 | Drags a frame out, and its title can still be selected and edited | [SPEC-GROUP-011](traceability-matrix.md#spec-group-011) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
 | <a id="st-group-12"></a>ST-GROUP-12 | Escape cancels dragging a frame, and a reason is shown when it cannot move | [SPEC-GROUP-005](traceability-matrix.md#spec-group-005)<br>[SPEC-GROUP-011](traceability-matrix.md#spec-group-011) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
+| <a id="st-group-13"></a>ST-GROUP-13 | Connects a frame when dragged from any of its sides | [SPEC-GROUP-006](traceability-matrix.md#spec-group-006)<br>[SPEC-EDIT-025](traceability-matrix.md#spec-edit-025) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
 | <a id="st-highlight-01"></a>ST-HIGHLIGHT-01 | Selecting a node, arrow or frame scrolls to its code and highlights it in the same color | [SPEC-VIEW-021](traceability-matrix.md#spec-view-021)<br>[SPEC-VIEW-022](traceability-matrix.md#spec-view-022) | [highlight.spec.ts](../../tests/e2e/highlight.spec.ts) |
 | <a id="st-highlight-02"></a>ST-HIGHLIGHT-02 | Selecting does not change the code, the cursor or the undo history | [SPEC-VIEW-023](traceability-matrix.md#spec-view-023) | [highlight.spec.ts](../../tests/e2e/highlight.spec.ts) |
 | <a id="st-highlight-03"></a>ST-HIGHLIGHT-03 | The highlight follows changes to the code and does not stay for removed elements | [SPEC-VIEW-021](traceability-matrix.md#spec-view-021)<br>[SPEC-VIEW-023](traceability-matrix.md#spec-view-023) | [highlight.spec.ts](../../tests/e2e/highlight.spec.ts) |
@@ -555,6 +558,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | <a id="st-vscode-61"></a>ST-VSCODE-61 | Draws from a lifeline to add a message partway, and saves with comments and line endings kept | [SPEC-SEQ-021](traceability-matrix.md#spec-seq-021)<br>[SPEC-SEQ-022](traceability-matrix.md#spec-seq-022) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-62"></a>ST-VSCODE-62 | Copies the image of the diagram without changing files or the code | [SPEC-EXPORT-009](traceability-matrix.md#spec-export-009) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-63"></a>ST-VSCODE-63 | Drags a participant out of a box and saves with comments and line endings kept | [SPEC-SEQ-023](traceability-matrix.md#spec-seq-023)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-64"></a>ST-VSCODE-64 | Dragging from the top edge of a node connects it and updates the code | [SPEC-EDIT-025](traceability-matrix.md#spec-edit-025)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## Static checks (SA)
 

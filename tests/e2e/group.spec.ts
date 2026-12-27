@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { edges, node, source, write } from './helpers.ts';
+import { edges, node, settled, source, write } from './helpers.ts';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const frames = (page: Page) => page.locator('.react-flow__node-frame');
@@ -91,8 +91,11 @@ test('ST-GROUP-03 外せない枠は、本文を変えずに理由を出す', as
 const PAIR =
   'flowchart LR\n  subgraph S[受付]\n    A\n  end\n  %% メモ\n  subgraph T[倉庫]\n    B\n  end';
 /** 枠の縁の、線を引く点 */
-const grip = (page: Page, id: string) => node(page, id).locator('.react-flow__handle.source');
+const grip = (page: Page, id: string, side = 'right') =>
+  node(page, id).locator(`.react-flow__handle-${side}.source`);
 async function drag(page: Page, from: Locator, to: Locator, at?: { x: number; y: number }) {
+  // 並び直す前に点に乗せると、押すときには点がそこにない
+  await settled(to);
   await from.hover();
   await page.mouse.down();
   const box = await to.boundingBox();
@@ -100,6 +103,17 @@ async function drag(page: Page, from: Locator, to: Locator, at?: { x: number; y:
   const [x, y] = at ? [at.x, at.y] : [box.width / 2, box.height / 2];
   await page.mouse.move(box.x + x, box.y + y, { steps: 8 });
   await page.mouse.up();
+}
+
+for (const side of ['top', 'right', 'bottom', 'left']) {
+  // @verifies SPEC-GROUP-006 SPEC-EDIT-025
+  test(`ST-GROUP-13 枠の ${side} から引いても、枠をつなげる`, async ({ page }) => {
+    await write(page, PAIR);
+    await title(page, 'S').click();
+    await expect(grip(page, 'S', side)).toHaveCSS('opacity', '1');
+    await drag(page, grip(page, 'S', side), title(page, 'T'));
+    await expect.poll(() => source(page)).toBe(`${PAIR}\n  S --> T`);
+  });
 }
 
 // @verifies SPEC-GROUP-006 SPEC-GROUP-007

@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 180 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 561 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 331 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 335 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -271,6 +271,8 @@
 | <a id="st-connect-02"></a>ST-CONNECT-02 | LR では、右端から引く | [SPEC-EDIT-007](traceability-matrix.ja.md#spec-edit-007) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | <a id="st-connect-03"></a>ST-CONNECT-03 | 何もない場所や自分の上で離すと、何も起きない | [SPEC-EDIT-008](traceability-matrix.ja.md#spec-edit-008) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | <a id="st-connect-04"></a>ST-CONNECT-04 | 1 回の Ctrl+Z で、つなぐ前に戻る | [SPEC-HIST-001](traceability-matrix.ja.md#spec-hist-001) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
+| <a id="st-connect-05"></a>ST-CONNECT-05 | TB で top から引いても、同じようにつながる | [SPEC-EDIT-007](traceability-matrix.ja.md#spec-edit-007)<br>[SPEC-EDIT-025](traceability-matrix.ja.md#spec-edit-025) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
+| <a id="st-connect-06"></a>ST-CONNECT-06 | 小さな開始の印でも、点は重ならず、印そのものを選べる | [SPEC-EDIT-025](traceability-matrix.ja.md#spec-edit-025) | [add-connect.spec.ts](../../tests/e2e/add-connect.spec.ts) |
 | <a id="st-container-01"></a>ST-CONTAINER-01 | 境界内の名前・技術・説明と関係の文字を変える | [SPEC-C4-001](traceability-matrix.ja.md#spec-c4-001)<br>[SPEC-C4-002](traceability-matrix.ja.md#spec-c4-002)<br>[SPEC-C4-004](traceability-matrix.ja.md#spec-c4-004)<br>[SPEC-C4-005](traceability-matrix.ja.md#spec-c4-005) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
 | <a id="st-container-02"></a>ST-CONTAINER-02 | 境界内にデータベースを足し、つないで消し、元に戻す | [SPEC-C4-003](traceability-matrix.ja.md#spec-c4-003)<br>[SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
 | <a id="st-container-03"></a>ST-CONTAINER-03 | 色の指定を知らせ、参照先の削除を断る | [SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006)<br>[SPEC-C4-007](traceability-matrix.ja.md#spec-c4-007) | [c4.spec.ts](../../tests/e2e/c4.spec.ts) |
@@ -361,6 +363,7 @@
 | <a id="st-group-10"></a>ST-GROUP-10 | 枠の題を引くと、中身ごと動き、別の枠の中へ入る | [SPEC-GROUP-011](traceability-matrix.ja.md#spec-group-011) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
 | <a id="st-group-11"></a>ST-GROUP-11 | 枠を外へ引いて出し、題の選択と書き換えもこれまでどおりできる | [SPEC-GROUP-011](traceability-matrix.ja.md#spec-group-011) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
 | <a id="st-group-12"></a>ST-GROUP-12 | 枠のドラッグを Escape でやめ、移せないときは理由を出す | [SPEC-GROUP-005](traceability-matrix.ja.md#spec-group-005)<br>[SPEC-GROUP-011](traceability-matrix.ja.md#spec-group-011) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
+| <a id="st-group-13"></a>ST-GROUP-13 | 枠の top から引いても、枠をつなげる | [SPEC-GROUP-006](traceability-matrix.ja.md#spec-group-006)<br>[SPEC-EDIT-025](traceability-matrix.ja.md#spec-edit-025) | [group.spec.ts](../../tests/e2e/group.spec.ts) |
 | <a id="st-highlight-01"></a>ST-HIGHLIGHT-01 | ノード・矢印・枠を選ぶと、コードのその所まで動いて同じ色で強調する | [SPEC-VIEW-021](traceability-matrix.ja.md#spec-view-021)<br>[SPEC-VIEW-022](traceability-matrix.ja.md#spec-view-022) | [highlight.spec.ts](../../tests/e2e/highlight.spec.ts) |
 | <a id="st-highlight-02"></a>ST-HIGHLIGHT-02 | 選んでも、本文・カーソル・元に戻す履歴は変わらない | [SPEC-VIEW-023](traceability-matrix.ja.md#spec-view-023) | [highlight.spec.ts](../../tests/e2e/highlight.spec.ts) |
 | <a id="st-highlight-03"></a>ST-HIGHLIGHT-03 | コードを変えると強調も動き、消えたものの強調は残らない | [SPEC-VIEW-021](traceability-matrix.ja.md#spec-view-021)<br>[SPEC-VIEW-023](traceability-matrix.ja.md#spec-view-023) | [highlight.spec.ts](../../tests/e2e/highlight.spec.ts) |
@@ -555,6 +558,7 @@
 | <a id="st-vscode-61"></a>ST-VSCODE-61 | 縦の線から引いて途中にメッセージを足し、コメントと改行を保って保存する | [SPEC-SEQ-021](traceability-matrix.ja.md#spec-seq-021)<br>[SPEC-SEQ-022](traceability-matrix.ja.md#spec-seq-022) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-62"></a>ST-VSCODE-62 | 図の画像をコピーし、ファイルも本文も変えない | [SPEC-EXPORT-009](traceability-matrix.ja.md#spec-export-009) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-63"></a>ST-VSCODE-63 | 参加者をドラッグして囲みから出し、コメントと改行を保って保存する | [SPEC-SEQ-023](traceability-matrix.ja.md#spec-seq-023)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-64"></a>ST-VSCODE-64 | ノードの上の端から引いてもつながり、コードに反映される | [SPEC-EDIT-025](traceability-matrix.ja.md#spec-edit-025)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

@@ -14,7 +14,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
 | [VIEW Showing the diagram](#view) | 8 | 35 | Implemented |
-| [EDIT Editing from the diagram](#edit) | 2 | 24 | Implemented |
+| [EDIT Editing from the diagram](#edit) | 2 | 25 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
@@ -165,6 +165,7 @@ Turns operations in the diagram into changes to the code. Common to the browser 
 | 　　Specification | [SPEC-EDIT-006](specification.md#spec-edit-006) | A new node gets an ID that appears nowhere in the code |  |
 | 　　Specification | [SPEC-EDIT-007](specification.md#spec-edit-007) | Dragging a line from the edge of a node and dropping it on another node connects them with an arrow |  |
 | 　　Specification | [SPEC-EDIT-008](specification.md#spec-edit-008) | Dropping the line on empty space or on the node it started from does nothing |  |
+| 　　Specification | [SPEC-EDIT-025](specification.md#spec-edit-025) | Lines can be dragged from the top, right, bottom and left of a node or frame in any direction of the diagram, and the code written is the same whichever side is used. Participants in a sequence diagram are the exception |  |
 | 　**Sub-requirement** | **REQ-EDIT-01-03** | **Nodes and arrows can be deleted** |  |
 | 　Reason |  | Finding and deleting every related line by hand is easy to get wrong |  |
 | 　　Specification | [SPEC-EDIT-009](specification.md#spec-edit-009) | Delete, Backspace or the button deletes the selected nodes and arrows. Selecting with Ctrl or Shift held deletes several at once |  |

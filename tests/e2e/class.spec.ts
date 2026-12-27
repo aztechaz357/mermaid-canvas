@@ -52,7 +52,7 @@ test('ST-CLASS-02 クラスを足して名前を入れ、つなぎ、表示名�
   await expect(node(page, 'N1')).toHaveText('猫');
 
   await node(page, 'N1').hover();
-  const from = await centerOf(node(page, 'N1').locator('.source'));
+  const from = await centerOf(node(page, 'N1').locator('.react-flow__handle-bottom.source'));
   const to = await centerOf(node(page, 'Animal'));
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();

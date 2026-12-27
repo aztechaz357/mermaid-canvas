@@ -20,7 +20,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 10 | Implemented |
 | [VSC VS Code extension](#vsc) | 5 | 19 | Implemented |
-| [STATE State diagrams](#state) | 2 | 8 | Implemented |
+| [STATE State diagrams](#state) | 2 | 9 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 23 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 14 | Implemented |
 | [ER ER diagrams](#er) | 2 | 10 | Implemented |
@@ -380,6 +380,7 @@ Edits state diagrams (stateDiagram-v2) on the same screen as flowcharts. Common 
 | Specification | [SPEC-STATE-002](specification.md#spec-state-002) | Start, end, choice, fork and join are shown in their own shapes |  |
 | Specification | [SPEC-STATE-003](specification.md#spec-state-003) | States can be added and connected from the diagram, and the text of states and arrows changed |  |
 | Specification | [SPEC-STATE-004](specification.md#spec-state-004) | A selected state can be connected to a start or an end with a button |  |
+| Specification | [SPEC-STATE-009](specification.md#spec-state-009) | A selected state in a frame can also be connected to the start or end of that frame with a button. The arrow is written inside the frame |  |
 | Specification | [SPEC-STATE-005](specification.md#spec-state-005) | Deleting a state also deletes its arrows and notes. Deleting an arrow keeps the states at both ends |  |
 | Specification | [SPEC-STATE-008](specification.md#spec-state-008) | The diagram can be checked by drawing it with the real Mermaid |  |
 

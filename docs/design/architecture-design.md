@@ -321,6 +321,7 @@ State diagrams are turned into the same graph model (`FlowGraph`) as flowcharts,
 - The frame and color of a state also depend on the order and place of the lines. The rewritten code is read back, and the operation is refused if it does not match the diagram it should produce. Frames and colors are gathered in `traits` and compared. Notes are compared separately (6.20).
 - The text of a state is rewritten on its description line if there is one. Otherwise `A : text` is added after the line where the state first appears, so that it stays in the same frame.
 - If deleting an arrow would also remove a state, a line with only `A` is kept. A start or end cannot be written without an arrow, so it disappears with its last one.
+- `[*]` inside a frame only comes from an arrow written between the `{ }` of that frame. Connecting to the start or end of a frame adds a line there. The other end must be directly inside the same frame, because naming something from elsewhere can change which frame a state belongs to. Frames divided with `--` are refused.
 - Mermaid has no syntax for positions in state diagrams, so nodes cannot be moved. Trying to do so shows the reason.
 - `<<choice>>` written after the arrows becomes an ordinary state in Mermaid. The result of the parser is followed and not corrected here.
 

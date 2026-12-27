@@ -34,6 +34,10 @@ requirements:
         text:
           en: A selected state can be connected to a start or an end with a button
           ja: 選んだ状態を、ボタンで開始と終了につなげる
+      - id: SPEC-STATE-009
+        text:
+          en: A selected state in a frame can also be connected to the start or end of that frame with a button. The arrow is written inside the frame
+          ja: 枠の中の状態を選ぶと、その枠の開始と終了にもボタンでつなげる。矢印は枠の中に書く
       - id: SPEC-STATE-005
         text:
           en: Deleting a state also deletes its arrows and notes. Deleting an arrow keeps the states at both ends

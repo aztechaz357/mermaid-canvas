@@ -1,4 +1,4 @@
-import { END_ID, type FlowGraph, START_ID } from '../domain/graph.ts';
+import type { FlowGraph } from '../domain/graph.ts';
 import { normalizeLabel } from '../domain/label.ts';
 import type { GraphOperation } from '../domain/plan-edit.ts';
 
@@ -31,11 +31,18 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
     case 'relabelEdge':
       for (const e of facts.edges) if (e.id === op.edgeId) e.label = normalizeLabel(op.label);
       break;
-    case 'connect':
-      if (op.from === START_ID && !nodes.has(START_ID)) nodes.set(START_ID, ['', 'start', '']);
-      if (op.to === END_ID && !nodes.has(END_ID)) nodes.set(END_ID, ['', 'end', '']);
+    case 'connect': {
+      const isFrame = (id: string) => before.frames.some((f) => f.id === id);
+      // まだない開始と終了は、つなぐと現れる。枠の中のものは、その枠に入る
+      const parentOf = (id: string, mark: string) =>
+        before.frames.find((f) => id === `${f.id}_${mark}`)?.id ?? '';
+      if (!nodes.has(op.from) && !isFrame(op.from))
+        nodes.set(op.from, ['', 'start', parentOf(op.from, 'start')]);
+      if (!nodes.has(op.to) && !isFrame(op.to))
+        nodes.set(op.to, ['', 'end', parentOf(op.to, 'end')]);
       facts.edges.push({ id: '', from: op.from, to: op.to, label: '' });
       break;
+    }
     case 'remove':
       for (const id of op.nodeIds) nodes.delete(id);
       facts.edges = facts.edges.filter(

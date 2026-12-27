@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 182 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 567 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 348 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 358 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -419,6 +419,15 @@
 | <a id="st-preview-03"></a>ST-PREVIEW-03 | 動かした位置が反映されないことを知らせる | [SPEC-EXPORT-006](traceability-matrix.ja.md#spec-export-006) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | <a id="st-preview-04"></a>ST-PREVIEW-04 | 本文に誤りがあれば、理由が出て開かない | [SPEC-EXPORT-007](traceability-matrix.ja.md#spec-export-007) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | <a id="st-preview-05"></a>ST-PREVIEW-05 | 開いている間のキーは、後ろの図に効かない | [SPEC-EXPORT-008](traceability-matrix.ja.md#spec-export-008) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
+| <a id="st-range-01"></a>ST-RANGE-01 | Shift を押しながら引くと、範囲が見え、少しでもかかったノードを選ぶ | [SPEC-VIEW-036](traceability-matrix.ja.md#spec-view-036)<br>[SPEC-VIEW-037](traceability-matrix.ja.md#spec-view-037) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-02"></a>ST-RANGE-02 | 選んだ後、そのまま枠で囲める | [SPEC-VIEW-036](traceability-matrix.ja.md#spec-view-036)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-03"></a>ST-RANGE-03 | 選んだ後、Delete でまとめて消せる | [SPEC-VIEW-036](traceability-matrix.ja.md#spec-view-036)<br>[SPEC-EDIT-009](traceability-matrix.ja.md#spec-edit-009) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-04"></a>ST-RANGE-04 | 前に選んだノードに足し、どれにもかからなければ選択を変えない | [SPEC-VIEW-036](traceability-matrix.ja.md#spec-view-036) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-05"></a>ST-RANGE-05 | Shift を押さないドラッグは、今と同じく画面を動かす | [SPEC-VIEW-037](traceability-matrix.ja.md#spec-view-037) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-06"></a>ST-RANGE-06 | 選ぶだけでは、本文も変更履歴も変わらない | [SPEC-VIEW-037](traceability-matrix.ja.md#spec-view-037)<br>[SPEC-HIST-001](traceability-matrix.ja.md#spec-hist-001) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-07"></a>ST-RANGE-07 | Escape でやめると、前の選択が残り、離しても何も選ばない | [SPEC-VIEW-037](traceability-matrix.ja.md#spec-view-037) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-08"></a>ST-RANGE-08 | 枠の中からも引け、枠は選ばずに、中のノードだけを選ぶ | [SPEC-VIEW-036](traceability-matrix.ja.md#spec-view-036) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-09"></a>ST-RANGE-09 | 状態遷移図でも、範囲で選べる | [SPEC-VIEW-036](traceability-matrix.ja.md#spec-view-036) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
 | <a id="st-reconnect-01"></a>ST-RECONNECT-01 | 矢印の先と始まりを別のノードへ引いて付け替え、元に戻してやり直す | [SPEC-EDIT-014](traceability-matrix.ja.md#spec-edit-014)<br>[SPEC-EDIT-015](traceability-matrix.ja.md#spec-edit-015) | [reconnect.spec.ts](../../tests/e2e/reconnect.spec.ts) |
 | <a id="st-reconnect-02"></a>ST-RECONNECT-02 | 何もない所や同じノードで離すか、Escape を押すと、何も変えない | [SPEC-EDIT-016](traceability-matrix.ja.md#spec-edit-016) | [reconnect.spec.ts](../../tests/e2e/reconnect.spec.ts) |
 | <a id="st-reconnect-03"></a>ST-RECONNECT-03 | 端の丸は、フローチャートの矢印を 1 本だけ選んだときに出る | [SPEC-EDIT-014](traceability-matrix.ja.md#spec-edit-014) | [reconnect.spec.ts](../../tests/e2e/reconnect.spec.ts) |
@@ -574,6 +583,7 @@
 | <a id="st-vscode-63"></a>ST-VSCODE-63 | 参加者をドラッグして囲みから出し、コメントと改行を保って保存する | [SPEC-SEQ-023](traceability-matrix.ja.md#spec-seq-023)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-64"></a>ST-VSCODE-64 | ノードの上の端から引いてもつながり、コードに反映される | [SPEC-EDIT-025](traceability-matrix.ja.md#spec-edit-025)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-65"></a>ST-VSCODE-65 | 枠の中をダブルクリックして付箋を書き、コメントと改行を保って保存する | [SPEC-EDIT-026](traceability-matrix.ja.md#spec-edit-026)<br>[SPEC-EDIT-027](traceability-matrix.ja.md#spec-edit-027)<br>[SPEC-EDIT-028](traceability-matrix.ja.md#spec-edit-028)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-66"></a>ST-VSCODE-66 | 範囲を引いて選んだノードを枠で囲み、コメントと改行を保って保存する | [SPEC-VIEW-036](traceability-matrix.ja.md#spec-view-036)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

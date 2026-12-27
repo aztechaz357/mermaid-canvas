@@ -234,3 +234,20 @@ requirements:
         text:
           en: Pointing at a button in these panels, or moving to it with the keyboard, shows a short description
           ja: 上の欄と、選んだものへの操作の欄のボタンにマウスを重ねるか、キーボードで移ると、何をするかの短い説明が出る
+  - id: REQ-VIEW-09
+    text:
+      en: Several nodes can be selected at once by dragging over them
+      ja: いくつものノードを、範囲を引いてまとめて選べること
+    reason:
+      en: Clicking many nodes one by one takes too long when grouping them
+      ja: 付箋のようにたくさんあるノードを分けるとき、1 つずつ選ぶのは手間がかかるため
+    status: implemented
+    specs:
+      - id: SPEC-VIEW-036
+        text:
+          en: Dragging from empty space with Shift held adds every node the area touches to the selection. Frames and arrows are not included. The nodes can then be wrapped in a frame or deleted right away
+          ja: 何もない所から Shift を押しながら引くと、範囲に少しでもかかったノードを、すべて選択に足す。枠と矢印は含めない。そのまま枠で囲んだり、消したりできる
+      - id: SPEC-VIEW-037
+        text:
+          en: The area is shown while dragging, and Escape cancels it, keeping the earlier selection. Neither the code nor the undo history changes. Dragging without Shift still moves the view
+          ja: 引いている間は範囲が見え、Escape でやめると、前の選択が残る。本文と変更履歴は変わらない。Shift を押さずに引くと、これまでどおり画面が動く

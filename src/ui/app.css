@@ -741,6 +741,21 @@ main .react-flow {
   field-sizing: content;
 }
 
+/* Shift を押しながら引いている範囲 */
+.range {
+  position: absolute;
+  z-index: 4;
+  box-sizing: border-box;
+  border: 1px solid var(--selected);
+  background: color-mix(in srgb, var(--selected) 12%, transparent);
+  pointer-events: none;
+}
+
+/* Shift を押しながら押しても、文字の選択を広げない */
+.react-flow__pane {
+  user-select: none;
+}
+
 /* ダブルクリックした所に書いている、新しいノード。できるノードと同じ大きさにする */
 .draft-note {
   position: absolute;

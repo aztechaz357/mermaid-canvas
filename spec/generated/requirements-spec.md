@@ -13,7 +13,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
-| [VIEW Showing the diagram](#view) | 8 | 35 | Implemented |
+| [VIEW Showing the diagram](#view) | 9 | 37 | Implemented |
 | [EDIT Editing from the diagram](#edit) | 2 | 29 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
@@ -139,6 +139,15 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Specification | [SPEC-VIEW-033](specification.md#spec-view-033) | The panel goes on the side that hides the least of the other elements and never leaves the diagram area or covers the buttons at the top. In a narrow area it goes at the bottom. While Shift or Ctrl is held, elements under it can be selected. Escape removes the selection |  |
 | Specification | [SPEC-VIEW-034](specification.md#spec-view-034) | The buttons that add nodes in a flowchart, and the choices of node shape and arrow, show a picture of the shape or line. The current one is marked |  |
 | Specification | [SPEC-VIEW-035](specification.md#spec-view-035) | Pointing at a button in these panels, or moving to it with the keyboard, shows a short description |  |
+
+### REQ-VIEW-09 Several nodes can be selected at once by dragging over them
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-VIEW-09** | **Several nodes can be selected at once by dragging over them** | ✅ Implemented |
+| Reason |  | Clicking many nodes one by one takes too long when grouping them |  |
+| Specification | [SPEC-VIEW-036](specification.md#spec-view-036) | Dragging from empty space with Shift held adds every node the area touches to the selection. Frames and arrows are not included. The nodes can then be wrapped in a frame or deleted right away |  |
+| Specification | [SPEC-VIEW-037](specification.md#spec-view-037) | The area is shown while dragging, and Escape cancels it, keeping the earlier selection. Neither the code nor the undo history changes. Dragging without Shift still moves the view |  |
 
 <a id="edit"></a>
 

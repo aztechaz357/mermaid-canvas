@@ -23,6 +23,7 @@ Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change th
 | Move a state in or out of a frame | In a state diagram, drag the state onto a frame. The frame it will go into is marked. Drop it outside the frames to take it out. Escape cancels |
 | Move a frame with everything inside | In a state diagram, drag the title of the frame onto another frame. Drop it outside the frames to take it out |
 | Connect subgraphs | In a flowchart, click the title of a frame and drag the dot on its edge onto another frame or node. You can also drag from a node onto a frame |
+| Select several nodes at once | Hold **Shift** and drag from empty space. Every node the area touches is added to the selection. Escape cancels |
 | Change what is selected | Select a node, arrow, frame or other element, and its actions appear next to it. While you hold **Shift**, elements under the panel can be selected too. Press Escape to close it. Point at a button for a short description |
 | Add a note | Select a state, class, participant or message and click **+ Note here** or **+ Note below**. In a class diagram, **+ Note** at the top adds one for the whole diagram |
 | Edit a sequence diagram | Click **+ Participant** or **+ Actor**. Select a message and click **Move up** or **Move down**; drag a participant sideways to reorder |

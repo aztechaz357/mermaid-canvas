@@ -30,6 +30,18 @@ async function pull(
   await page.mouse.up();
 }
 
+/** 図が `direction` の向きに並び直すまで待つ。待たずにつかむと、引いている途中でノードが動く */
+async function arranged(page: Page, direction: 'TB' | 'BT' | 'LR' | 'RL') {
+  await expect(async () => {
+    const [a, b] = [await pointOn(page, 'A'), await pointOn(page, 'B')];
+    const [dx, dy] = [b.x - a.x, b.y - a.y];
+    const isAcross = direction === 'LR' || direction === 'RL';
+    expect(Math.abs(dx) > Math.abs(dy) * 1.5).toBe(isAcross);
+    const isForward = direction === 'TB' || direction === 'LR';
+    expect(Math.sign(isAcross ? dx : dy)).toBe(isForward ? 1 : -1);
+  }).toPass();
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await write(page, 'flowchart TD\n  A[甲] --> B[乙]\n  A --> C[丙]');
@@ -83,6 +95,7 @@ test('ST-CONNECT-01 ノードの端から引いて、別のノードの上で離
 // @verifies SPEC-EDIT-007
 test('ST-CONNECT-02 LR では、右端から引く', async ({ page }) => {
   await write(page, 'flowchart LR\n  A[甲] --> B[乙]\n  A --> C[丙]');
+  await arranged(page, 'LR');
   await pull(page, 'B', 'right', () => pointOn(page, 'C'));
   await expect(edges(page)).toHaveCount(3);
   expect(await source(page)).toContain('\n  B --> C');
@@ -127,14 +140,12 @@ for (const [direction, side] of [
   }) => {
     const before = `flowchart ${direction}\n  A[甲] --> B[乙]\n  A --> C[丙]`;
     await write(page, before);
-    // 向きを変えた図に並び直すまでは、ノードがポインタの下から動く
-    await expect(async () => {
-      await node(page, 'B').hover();
-      for (const one of SIDES) {
-        const dot = node(page, 'B').locator(`.react-flow__handle-${one}.source`);
-        await expect(dot).toHaveCSS('opacity', '1', { timeout: 200 });
-      }
-    }).toPass();
+    await arranged(page, direction);
+    await node(page, 'B').hover();
+    for (const one of SIDES) {
+      const dot = node(page, 'B').locator(`.react-flow__handle-${one}.source`);
+      await expect(dot).toHaveCSS('opacity', '1');
+    }
     await pull(page, 'B', side, () => pointOn(page, 'C'));
     await expect(edges(page)).toHaveCount(3);
     expect(await source(page)).toBe(`${before}\n  B --> C`);

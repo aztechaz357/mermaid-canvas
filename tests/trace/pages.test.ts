@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { type Page, renderPage, siteLink } from '../../spec/tools/pages.ts';
+import { MATRIX_MARK } from '../../spec/tools/documents.ts';
+import { type Page, readResults, renderPage, siteLink } from '../../spec/tools/pages.ts';
 
 const page = (source: string, path: string): Page => ({ source, path, title: path, summary: '' });
 const design = page('docs/design/a.md', 'a.html');
@@ -70,5 +71,56 @@ describe('UT-PAGELANG 文書の言語を切り替える', () => {
     expect(html).toContain('href="../style.css"');
     expect(html).toContain('<a href="glossary.html#x">用語</a>');
     expect(html).toContain('<a href="a.html" aria-current="page">');
+  });
+});
+
+// @verifies SPEC-ARCH-009
+describe('UT-FACTS サイトにだけ出すもの', () => {
+  const facts = {
+    lines: new Map([['src/domain/a.ts run', 7]]),
+    results: new Map([
+      ['UT-A', 'passed'],
+      ['UT-B', 'skipped'],
+    ] as const),
+  };
+  const render = (markdown: string, to = design) => renderPage(markdown, to, pages, draw, facts);
+
+  it('実装のリンクを、宣言の行へ向ける', async () => {
+    const html = await render('[run](../../src/domain/a.ts) [a.ts](../../src/domain/a.ts)');
+    expect(html).toContain('/blob/main/src/domain/a.ts#L7">run</a>');
+    expect(html).toContain('/blob/main/src/domain/a.ts">a.ts</a>');
+  });
+
+  it('テストの番号の横に、ページの言語で結果を出す。結果のないものには何も付けない', async () => {
+    const markdown =
+      '| a |\n|---|\n| [UT-A](x.md#ut-a) |\n| <a id="ut-b"></a>UT-B |\n| [UT-C](x.md#ut-c) |\n';
+    const ja = await render(markdown, designJa);
+    expect(ja).toContain('UT-A</a> <span class="result passed">合格</span>');
+    expect(ja).toContain('</a>UT-B <span class="result skipped">飛ばした</span>');
+    expect(ja).toContain('UT-C</a></td>');
+    const en = await render(markdown);
+    expect(en).toContain('UT-A</a> <span class="result passed">Passed</span>');
+  });
+
+  it('同じ番号のテストが 1 つでも失敗か未実行なら、合格にしない', () => {
+    const resultOf = (...statuses: string[]) => {
+      const assertionResults = statuses.map((status) => ({ ancestorTitles: ['UT-A 題'], status }));
+      return readResults({ testResults: [{ assertionResults }] }).get('UT-A');
+    };
+    expect(resultOf('passed', 'passed')).toBe('passed');
+    expect(resultOf('passed', 'pending')).toBe('skipped');
+    expect(resultOf('failed', 'pending')).toBe('failed');
+  });
+});
+
+// @verifies SPEC-ARCH-008
+describe('UT-MATRIXPAGE サイトの、仕様とファイルの表', () => {
+  it('その表だけに、見出しを固定する印を付ける', async () => {
+    const markdown = `${MATRIX_MARK}\n\n| a |\n|---|\n| b |\n\n文\n\n| c |\n|---|\n| d |\n`;
+    const html = await renderPage(markdown, design, pages, draw);
+    expect(html.match(/<div class="[^"]*table[^"]*">/g)).toEqual([
+      '<div class="table matrix">',
+      '<div class="table">',
+    ]);
   });
 });

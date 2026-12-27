@@ -47,7 +47,7 @@ The terms used in the documents of this repository. When you start using a new t
 | DFD | Data flow diagram. Shows where data comes from, how it is processed and where it is stored |
 | USDM | A way of writing requirements as a hierarchy with their reasons and specifications |
 | Requirement / specification | Something a user can do / a behavior that fulfils it and can be checked |
-| XDDP | A process for changing existing software that uses a table of specifications and modules to find what a change affects |
+| XDDP | A process for changing existing software that uses a table of specifications and files to find what a change affects |
 | Traceability | Being able to follow the links between requirements, specifications, code and tests in either direction |
 | Coverage | How much of the code actually runs during the tests |
 | GitHub Pages | A GitHub feature that publishes a website from a repository |

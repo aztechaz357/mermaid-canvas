@@ -234,7 +234,6 @@
 "コマンドも図の画面も、日本語で出る": "Commands and the diagram are both in Japanese"
 "仕様書とマトリクスの中身": "Contents of the specification and the matrix"
 "仕様ごとに、上位の要求・定数・種別・検証の方法をまとめる": "Gives the requirement, constants, kind and verification of each specification"
-"仕様とモジュールの交わる所に、実装とテストの数を書く": "Writes the number of declarations and tests where a specification meets a module"
 "仕様の番号から、仕様書とマトリクスの同じ仕様へ移れる": "Specification IDs link to the same specification in the specification and the matrix"
 "英語でも、同じ中身を書く": "Writes the same content in English"
 "改行コードの維持": "Keeping line endings"
@@ -1225,3 +1224,16 @@ PNG の書き出しと同じ画像を、ファイルに保存せずにコピー�
 許可がない・使えない・渡せないときは、理由と PNG の保存を案内する: Shows the reason and saving as PNG when copying is not allowed, not supported or fails
 誤りのある本文・空の図・作れない画像は、コピーせずに理由を出す: Shows the reason without copying for code with errors, an empty diagram or an image that cannot be made
 図の画像をコピーし、ファイルも本文も変えない: Copies the image of the diagram without changing files or the code
+"仕様とファイルの表": "Table of specifications and files"
+"仕様とファイルの交わる所に、実装の印とテストの数を書く": "Marks the files that implement a specification, and counts its tests"
+"ほかのグループのファイルを、列に出さない": "Leaves out the files of other groups"
+"同じ名前のファイルは、場所まで書く": "Gives the full path of files with the same name"
+"テストの番号のリンク": "Links on test IDs"
+"マトリクスから、同じ言語のテスト仕様書の行へ移れる": "Leads from the matrix to the row in the test cases in the same language"
+"1 つの番号を分け合うテストでは、移る先を 1 つだけにする": "Has only one place to go when several tests share an ID"
+"サイトにだけ出すもの": "What only the site shows"
+"実装のリンクを、宣言の行へ向ける": "Points code links to the line of the declaration"
+"テストの番号の横に、ページの言語で結果を出す。結果のないものには何も付けない": "Shows the result next to a test ID in the language of the page, and nothing when there is no result"
+"同じ番号のテストが 1 つでも失敗か未実行なら、合格にしない": "Does not show a pass if any test with the same ID failed or did not run"
+"サイトの、仕様とファイルの表": "The table of specifications and files on the site"
+"その表だけに、見出しを固定する印を付ける": "Marks only that table to keep its headings in view"

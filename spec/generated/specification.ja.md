@@ -404,6 +404,8 @@
 | <a id="spec-arch-001"></a>**[SPEC-ARCH-001](traceability-matrix.ja.md#spec-arch-001)** | 層の依存は、設計書 6.2 の向きだけにする | [REQ-ARCH-01](requirements-spec.ja.md#arch) | 制約 | SA 1 | ✅ 実装済 |
 | <a id="spec-arch-002"></a>**[SPEC-ARCH-002](traceability-matrix.ja.md#spec-arch-002)** | つながりの抜けと食い違いを見つけたら、失敗させる | [REQ-ARCH-02](requirements-spec.ja.md#arch) | 機能 | UT 2 | ✅ 実装済 |
 | <a id="spec-arch-003"></a>**[SPEC-ARCH-003](traceability-matrix.ja.md#spec-arch-003)** | 要求仕様書・設計書・テスト仕様書・マトリクス・カバレッジを、1 つのサイトからたどれる | [REQ-ARCH-02](requirements-spec.ja.md#arch) | 機能 | UT 1 | ✅ 実装済 |
+| <a id="spec-arch-008"></a>**[SPEC-ARCH-008](traceability-matrix.ja.md#spec-arch-008)** | 仕様とファイルの対応を、要求グループごとの表にする。列は、そのグループに関係するファイルだけにする。サイトでは、表を動かしても、見出しの行と仕様の ID の列が残る | [REQ-ARCH-02](requirements-spec.ja.md#arch) | 機能 | UT 2 | ✅ 実装済 |
+| <a id="spec-arch-009"></a>**[SPEC-ARCH-009](traceability-matrix.ja.md#spec-arch-009)** | サイトでは、実装のリンクから宣言の行へ、テストの ID からテスト仕様書の行へ飛べ、Vitest のテストの ID の横に結果が出る | [REQ-ARCH-02](requirements-spec.ja.md#arch) | 機能 | UT 2 | ✅ 実装済 |
 | <a id="spec-arch-004"></a>**[SPEC-ARCH-004](traceability-matrix.ja.md#spec-arch-004)** | 拡張機能は MIT ライセンスで公開し、配るファイルに、その文と、同梱したライブラリのライセンスの文を入れる | [REQ-ARCH-03](requirements-spec.ja.md#arch) | 制約 | ST 1、SA 1 | ✅ 実装済 |
 | <a id="spec-arch-005"></a>**[SPEC-ARCH-005](traceability-matrix.ja.md#spec-arch-005)** | 説明に、アイコン・画面の画像・探すための語と、今の版の変更履歴をそろえる | [REQ-ARCH-03](requirements-spec.ja.md#arch) | 制約 | SA 1 | ✅ 実装済 |
 | <a id="spec-arch-006"></a>**[SPEC-ARCH-006](traceability-matrix.ja.md#spec-arch-006)** | 版のタグを push すると、検査した配布ファイルを Marketplace と GitHub Releases に出す。アクセス用の鍵は預けず、公開できる権限は公開する処理だけに渡す | [REQ-ARCH-04](requirements-spec.ja.md#arch) | 制約 | SA 1 | ✅ 実装済 |

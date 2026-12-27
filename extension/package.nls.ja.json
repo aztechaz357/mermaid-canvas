@@ -2,6 +2,7 @@
   "description": "Mermaid のフローチャート・状態遷移図・シーケンス図・クラス図・ER 図・マインドマップ・ガントチャート・ブロック図・ユーザージャーニー・タイムライン・C4 コンテナ図・ユースケース図・要求図・スイムレーン図を、コードと図の両方から編集します",
   "openAutomatically": ".mmd と .mermaid のファイルを開いたら、右に図も開く",
   "diagram": "Mermaid の図エディタ",
+  "newBoard": "新しいブレストの面",
   "openDiagram": "図エディタを横に開く",
   "openCode": "コードを横に開く",
   "openBlock": "図エディタで開く"

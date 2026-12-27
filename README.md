@@ -345,7 +345,7 @@ Install [Mermaid Canvas from the Marketplace](https://marketplace.visualstudio.c
 code --install-extension aztechaz357.mermaid-canvas
 ```
 
-Open a `.mmd` file and the diagram appears on the right. For ` ```mermaid ` in Markdown, click **Open in Diagram Editor** above the block.
+Open a `.mmd` file and the diagram appears on the right. To start without a file, run **Mermaid Canvas: New Brainstorming Board** from the Command Palette. For ` ```mermaid ` in Markdown, click **Open in Diagram Editor** above the block.
 
 ![Clicking Open in Diagram Editor above a mermaid block in Markdown opens its diagram on the right, and editing the diagram changes only that block](docs/images/markdown.gif)
 

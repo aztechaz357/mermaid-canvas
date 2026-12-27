@@ -1282,3 +1282,7 @@ PNG の書き出しと同じ画像を、ファイルに保存せずにコピー�
 "移した後の図が、SVG に出る": "The diagram after the move appears in the SVG"
 "位置を決めてあるノードは、離した所に残る": "A node with a position stays where it was dropped"
 "ノードを別の枠へ引いて移し、コメントと改行を保って保存し、元に戻す": "Drags a node to another frame, saves with comments and line endings kept, and undoes it"
+"コマンドで空の面を開き、付箋を書いて、保存先を選んで .mmd にする": "Opens an empty board with the command, writes a note, and saves it as .mmd at the chosen place"
+"図を自動で開く設定でも、保存した後の列は 2 つのままにする": "Keeps two columns after saving, also when diagrams open automatically"
+"面のコードを横に開いて書き、コードから保存しても、古い図を残さない": "Leaves no old diagram when the board is written and saved from its code"
+"空の面を開くコマンドの名前も、日本語で出る": "The command for an empty board is also named in Japanese"

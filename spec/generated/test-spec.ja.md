@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 182 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 573 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 367 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 371 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -594,6 +594,10 @@
 | <a id="st-vscode-65"></a>ST-VSCODE-65 | 枠の中をダブルクリックして付箋を書き、コメントと改行を保って保存する | [SPEC-EDIT-026](traceability-matrix.ja.md#spec-edit-026)<br>[SPEC-EDIT-027](traceability-matrix.ja.md#spec-edit-027)<br>[SPEC-EDIT-028](traceability-matrix.ja.md#spec-edit-028)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-66"></a>ST-VSCODE-66 | 範囲を引いて選んだノードを枠で囲み、コメントと改行を保って保存する | [SPEC-VIEW-036](traceability-matrix.ja.md#spec-view-036)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-67"></a>ST-VSCODE-67 | ノードを別の枠へ引いて移し、コメントと改行を保って保存し、元に戻す | [SPEC-GROUP-012](traceability-matrix.ja.md#spec-group-012)<br>[SPEC-GROUP-013](traceability-matrix.ja.md#spec-group-013)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-68"></a>ST-VSCODE-68 | コマンドで空の面を開き、付箋を書いて、保存先を選んで .mmd にする | [SPEC-VSC-020](traceability-matrix.ja.md#spec-vsc-020)<br>[SPEC-VSC-021](traceability-matrix.ja.md#spec-vsc-021)<br>[SPEC-VSC-006](traceability-matrix.ja.md#spec-vsc-006)<br>[SPEC-EDIT-029](traceability-matrix.ja.md#spec-edit-029) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-69"></a>ST-VSCODE-69 | 図を自動で開く設定でも、保存した後の列は 2 つのままにする | [SPEC-VSC-020](traceability-matrix.ja.md#spec-vsc-020)<br>[SPEC-VSC-021](traceability-matrix.ja.md#spec-vsc-021) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-70"></a>ST-VSCODE-70 | 面のコードを横に開いて書き、コードから保存しても、古い図を残さない | [SPEC-VSC-021](traceability-matrix.ja.md#spec-vsc-021) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-71"></a>ST-VSCODE-71 | 空の面を開くコマンドの名前も、日本語で出る | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001)<br>[SPEC-VSC-020](traceability-matrix.ja.md#spec-vsc-020) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

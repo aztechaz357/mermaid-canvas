@@ -686,6 +686,14 @@ test.describe('表示言語が日本語', () => {
     await expect(page.getByRole('button', { name: '図エディタを横に開く' })).toBeVisible();
     await expect(page.locator('.tab').last()).toHaveText('図エディタ: sample.mmd');
   });
+
+  // @verifies SPEC-LANG-001 SPEC-VSC-020
+  test('ST-VSCODE-71 空の面を開くコマンドの名前も、日本語で出る', async ({ vscode }) => {
+    const { page } = vscode;
+    await vscode.waitForDiagram('四角のノードを足す');
+    await runCommand(vscode, 'ブレスト', 'Mermaid Canvas: 新しいブレストの面');
+    await expect(page.getByRole('tab', { name: '図エディタ: Untitled-1' })).toBeVisible();
+  });
 });
 
 // @verifies SPEC-ARCH-004
@@ -1636,4 +1644,151 @@ test.describe('状態遷移図の枠の移動', () => {
     await page.keyboard.press('Control+Z');
     await expectSaved(vscode, content);
   });
+});
+
+/** コマンドパレットで `query` を探し、`title` のコマンドを動かす */
+async function runCommand({ page }: Workbench, query: string, title: string) {
+  const input = page.locator('.quick-input-widget input[type="text"]');
+  const row = page.locator('.quick-input-widget .monaco-list-row', { hasText: title }).first();
+  // 起動した直後は、開いた欄が閉じたり、拡張機能のコマンドがまだ載っていなかったりするので、開き直す
+  await expect(async () => {
+    if (await input.isVisible()) await page.keyboard.press('Escape');
+    await page.keyboard.press('F1');
+    await input.fill(`>${query}`, { timeout: 2_000 });
+    await row.click({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
+}
+
+/** 列ごとの、タブの名前。名前のない文書のタブには本文の 1 行目が見えるので、読み上げ用の名前を使う */
+const columns = ({ page }: Workbench) =>
+  page
+    .locator('.editor-group-container')
+    .evaluateAll((all) =>
+      all.map((g) =>
+        [...g.querySelectorAll('.tab')].map((t) =>
+          (t.getAttribute('aria-label') ?? '').replace(/, [^,]*\d+$/, ''),
+        ),
+      ),
+    );
+
+/** コマンドで空の面を開く */
+async function openBoard(vscode: Workbench) {
+  await runCommand(vscode, 'brainstorm', 'Mermaid Canvas: New Brainstorming Board');
+  await expect(vscode.page.getByRole('tab', { name: 'Diagram Editor: Untitled-1' })).toBeVisible({
+    timeout: 30_000,
+  });
+}
+
+/** 図の何もない所に、付箋を書く */
+async function writeNote({ diagram }: Workbench, label: string) {
+  const field = diagram.locator('.draft-note textarea');
+  await expect(async () => {
+    if (!(await field.isVisible()))
+      await diagram.locator('.react-flow__pane').dblclick({ position: { x: 200, y: 300 } });
+    await expect(field).toBeFocused({ timeout: 2_000 });
+  }).toPass({ timeout: 15_000 });
+  await field.fill(label);
+  await field.press('Enter');
+  await expect(diagram.locator('.react-flow__node')).toHaveText(label);
+}
+
+/** 保存先を選ぶ画面で、名前を `name` に変えて保存する */
+async function saveAs({ page, read }: Workbench, name: string) {
+  const input = page.locator('.quick-input-widget input[type="text"]');
+  await expect(input).toHaveValue(/[\\/]work[\\/][^\\/]+\.mmd$/);
+  await input.fill((await input.inputValue()).replace(/[^\\/]*$/, name));
+  await input.press('Enter');
+  await expect.poll(() => read(name)?.toString('utf8') ?? '').not.toBe('');
+}
+
+test.describe('新しいブレストの面', () => {
+  test.use({ settings: { 'mermaidCanvas.openAutomatically': false } });
+
+  // @verifies SPEC-VSC-020 SPEC-VSC-021 SPEC-VSC-006 SPEC-EDIT-029
+  test('ST-VSCODE-68 コマンドで空の面を開き、付箋を書いて、保存先を選んで .mmd にする', async ({
+    vscode,
+  }) => {
+    const { page, diagram, read } = vscode;
+    await openBoard(vscode);
+    // 裏でコードのタブが開くなら、少し遅れて開く
+    await page.waitForTimeout(1500);
+    expect(await columns(vscode)).toEqual([['sample.mmd', 'Diagram Editor: Untitled-1']]);
+    await writeNote(vscode, '思いつき');
+    await page.keyboard.press('Control+Z');
+    await expect(diagram.locator('.react-flow__node')).toHaveCount(0);
+    // 戻しすぎても、見出しは消えず、やり直せる
+    await page.keyboard.press('Control+Z');
+    await page.waitForTimeout(500);
+    await page.keyboard.press('Control+Y');
+    await expect(diagram.locator('.react-flow__node')).toHaveText('思いつき');
+
+    // 保存先を選ばずにやめても、書いたものは残る
+    const input = page.locator('.quick-input-widget input[type="text"]');
+    await page.keyboard.press('Control+S');
+    await expect(input).toHaveValue(/\.mmd$/);
+    await page.keyboard.press('Escape');
+    await expect(input).toBeHidden();
+    await expect(diagram.locator('.react-flow__node')).toHaveText('思いつき');
+
+    await diagram.locator('.react-flow__node').click();
+    await page.keyboard.press('Control+S');
+    await saveAs(vscode, 'ideas.mmd');
+    expect(read('ideas.mmd')?.toString('utf8')).toMatch(
+      /^flowchart TD\r?\n {2}N1\[思いつき\]\r?\n {2}N1@\{ x: \d+, y: \d+ \}\r?\n$/,
+    );
+    // 図は消えず、コードの隣に出て、そのまま続けられる
+    await expect
+      .poll(() => columns(vscode))
+      .toEqual([['sample.mmd', 'ideas.mmd'], ['Diagram Editor: ideas.mmd']]);
+    await expect(diagram.locator('.react-flow__node')).toHaveText('思いつき');
+    await diagram.locator('.react-flow__node').click();
+    await page.keyboard.press('Delete');
+    await page.keyboard.press('Control+S');
+    await expect.poll(() => read('ideas.mmd')?.toString('utf8').trim()).toBe('flowchart TD');
+  });
+});
+
+// @verifies SPEC-VSC-020 SPEC-VSC-021
+test('ST-VSCODE-69 図を自動で開く設定でも、保存した後の列は 2 つのままにする', async ({
+  vscode,
+}) => {
+  const { page } = vscode;
+  await vscode.waitForDiagram();
+  await openBoard(vscode);
+  await runCommand(vscode, 'File: Save', 'File: Save');
+  await saveAs(vscode, 'ideas.mmd');
+  const expected = [
+    ['sample.mmd', 'ideas.mmd'],
+    ['Diagram Editor: sample.mmd', 'Diagram Editor: ideas.mmd'],
+  ];
+  await expect.poll(() => columns(vscode)).toEqual(expected);
+  // 遅れて列が増えない
+  await page.waitForTimeout(1500);
+  expect(await columns(vscode)).toEqual(expected);
+});
+
+// @verifies SPEC-VSC-021
+test('ST-VSCODE-70 面のコードを横に開いて書き、コードから保存しても、古い図を残さない', async ({
+  vscode,
+}) => {
+  const { page, read } = vscode;
+  await vscode.waitForDiagram();
+  await openBoard(vscode);
+  await runCommand(vscode, 'Open Code to the Side', 'Mermaid Canvas: Open Code to the Side');
+  const line = page.locator('.monaco-editor .view-line', { hasText: 'flowchart TD' }).last();
+  await expect(line).toBeVisible();
+  await line.click();
+  await page.keyboard.press('Control+End');
+  await page.keyboard.insertText('  Q[字]');
+  await page.keyboard.press('Control+S');
+  await saveAs(vscode, 'ideas.mmd');
+  expect(read('ideas.mmd')?.toString('utf8')).toContain('  Q[字]');
+  await expect
+    .poll(async () => (await columns(vscode)).flat().sort())
+    .toEqual([
+      'Diagram Editor: ideas.mmd',
+      'Diagram Editor: sample.mmd',
+      'ideas.mmd',
+      'sample.mmd',
+    ]);
 });

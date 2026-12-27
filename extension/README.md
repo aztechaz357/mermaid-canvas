@@ -12,6 +12,8 @@ For a ` ```mermaid ` block in Markdown, click **Open in Diagram Editor** above t
 
 Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change the code and the diagram follows. Change the diagram and only the matching part of the code is rewritten. Save and undo work as they do for any other file.
 
+To start without a file, run **Mermaid Canvas: New Brainstorming Board** from the Command Palette, double-click empty space and type. Press Ctrl+S to choose where to save it.
+
 | To | Do this in the diagram |
 |---|---|
 | Add a node | Click **+ Rectangle**, **+ Rounded**, **+ Diamond**, **+ Circle** or **+ Cylinder** |

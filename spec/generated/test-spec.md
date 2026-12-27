@@ -14,7 +14,7 @@ Every test. Each name gives the condition and the expected result; the steps are
 |---|---|---|---|
 | `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 182 |
 | `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 573 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 367 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 371 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 20 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -594,6 +594,10 @@ A test repeated with different values counts as one. Some tests generate many ra
 | <a id="st-vscode-65"></a>ST-VSCODE-65 | Writes a note by double-clicking inside a frame, and saves with comments and line endings kept | [SPEC-EDIT-026](traceability-matrix.md#spec-edit-026)<br>[SPEC-EDIT-027](traceability-matrix.md#spec-edit-027)<br>[SPEC-EDIT-028](traceability-matrix.md#spec-edit-028)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-66"></a>ST-VSCODE-66 | Wraps nodes selected by dragging an area in a frame, and saves with comments and line endings kept | [SPEC-VIEW-036](traceability-matrix.md#spec-view-036)<br>[SPEC-GROUP-002](traceability-matrix.md#spec-group-002)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-67"></a>ST-VSCODE-67 | Drags a node to another frame, saves with comments and line endings kept, and undoes it | [SPEC-GROUP-012](traceability-matrix.md#spec-group-012)<br>[SPEC-GROUP-013](traceability-matrix.md#spec-group-013)<br>[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-68"></a>ST-VSCODE-68 | Opens an empty board with the command, writes a note, and saves it as .mmd at the chosen place | [SPEC-VSC-020](traceability-matrix.md#spec-vsc-020)<br>[SPEC-VSC-021](traceability-matrix.md#spec-vsc-021)<br>[SPEC-VSC-006](traceability-matrix.md#spec-vsc-006)<br>[SPEC-EDIT-029](traceability-matrix.md#spec-edit-029) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-69"></a>ST-VSCODE-69 | Keeps two columns after saving, also when diagrams open automatically | [SPEC-VSC-020](traceability-matrix.md#spec-vsc-020)<br>[SPEC-VSC-021](traceability-matrix.md#spec-vsc-021) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-70"></a>ST-VSCODE-70 | Leaves no old diagram when the board is written and saved from its code | [SPEC-VSC-021](traceability-matrix.md#spec-vsc-021) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-71"></a>ST-VSCODE-71 | The command for an empty board is also named in Japanese | [SPEC-LANG-001](traceability-matrix.md#spec-lang-001)<br>[SPEC-VSC-020](traceability-matrix.md#spec-vsc-020) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## Static checks (SA)
 

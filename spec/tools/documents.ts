@@ -14,6 +14,8 @@ const ISSUES = 'https://github.com/aztechaz357/mermaid-canvas/issues';
 
 /** 生成した文書の置き場所から、リポジトリの中のファイルへのリンク。 */
 const linkTo = (text: string, file: string) => `[${text}](../../${file})`;
+/** サイトで、見出しを固定する表の前に置く印。 */
+export const MATRIX_MARK = '<!-- matrix -->';
 const unique = (items: readonly string[]) => [...new Set(items)];
 const cell = (text: string) => text.replaceAll('|', '\\|').replaceAll('\n', ' ');
 const row = (...cells: string[]) => `| ${cells.map(cell).join(' | ')} |`;
@@ -60,6 +62,8 @@ function writerOf(language: Language) {
     /** 仕様の番号から、ほかの文書の同じ仕様へのリンク。 */
     specLink: (id: string, name: 'specification' | 'traceability-matrix') =>
       `[${id}](${file(name)}#${id.toLowerCase()})`,
+    /** テスト仕様書の、そのテストの行へのリンク。 */
+    testLink: (id: string) => `[${id}](${file('test-spec')}#${id.toLowerCase()})`,
     links: (...items: [title: string, path: string][]) =>
       items.map(([title, path]) => `[${title}](${file(path)})`).join(t(', ', '、')),
   };
@@ -288,7 +292,8 @@ export function specification(data: TraceData, language: Language): string {
   ].join('\n');
 }
 
-export function testSpec({ tests }: TraceData, language: Language): string {
+/** テスト仕様書。名前を `test` で始めると、テストの中で呼んだ所が Vitest の一覧に載ってしまう。 */
+export function casesSpec({ tests }: TraceData, language: Language): string {
   const w = writerOf(language);
   const { t } = w;
   const titles = titlesOf(w);
@@ -339,8 +344,11 @@ export function testSpec({ tests }: TraceData, language: Language): string {
           t('Specifications', '検証する仕様'),
           t('Test code', 'テストコード'),
         ],
-        of(level).map((one) => [
-          one.id,
+        // いくつかの行で分け合う ID は、はじめの行だけを移る先にする
+        of(level).map((one, i, all) => [
+          all.findIndex((o) => o.id === one.id) === i
+            ? `<a id="${one.id.toLowerCase()}"></a>${one.id}`
+            : one.id,
           one.details
             ? [
                 `**${one.title}**`,
@@ -356,8 +364,41 @@ export function testSpec({ tests }: TraceData, language: Language): string {
   ].join('\n');
 }
 
-const MODULES = ['domain', 'application', 'adapters', 'ui', 'vscode', 'spec'] as const;
-const moduleOf = (file: string) => file.replace(/^src\//, '').split('/')[0];
+/** ファイルの名前。同じ名前のものが並ぶときは、場所まで書いて見分ける。 */
+const labelsOf = (files: readonly string[]) => {
+  const nameOfFile = (file: string) => file.split('/').at(-1) ?? file;
+  return files.map((file) =>
+    files.filter((f) => nameOfFile(f) === nameOfFile(file)).length > 1 ? file : nameOfFile(file),
+  );
+};
+
+// @trace SPEC-ARCH-008
+/** 1 つのグループの、仕様とファイルの対応。関係するファイルだけを列にする。 */
+function filesTable(
+  specs: readonly Spec[],
+  { tests, code }: TraceData,
+  levels: readonly string[],
+  column: string,
+): string[] {
+  const ids = specs.map((s) => s.id);
+  const files = unique(
+    code.filter((c) => c.specs.some((id) => ids.includes(id))).map((c) => c.file),
+  ).sort();
+  const labels = labelsOf(files);
+  return table(
+    [column, ...files.map((file, i) => linkTo(labels[i] ?? file, file)), ...levels],
+    ids.map((id) => [
+      `[${id}](#${id.toLowerCase()})`,
+      ...files.map((file) =>
+        code.some((c) => c.file === file && c.specs.includes(id)) ? '●' : '',
+      ),
+      ...levels.map((level) => {
+        const found = tests.filter((t) => levelOf(t.id) === level && t.specs.includes(id));
+        return found.length > 0 ? String(unique(found.map((t) => t.id)).length) : '';
+      }),
+    ]),
+  );
+}
 
 export function traceabilityMatrix(data: TraceData, language: Language): string {
   const { groups, tests, code } = data;
@@ -370,8 +411,6 @@ export function traceabilityMatrix(data: TraceData, language: Language): string 
   const verifying = (id: string) => tests.filter((one) => one.specs.includes(id));
   const implementing = (id: string) => code.filter((c) => c.specs.includes(id));
   const levels = LEVELS.filter((l) => tests.some((one) => levelOf(one.id) === l));
-  const modules = MODULES.filter((m) => code.some((c) => moduleOf(c.file) === m));
-  const mark = (sign: string, n: number) => (n > 0 ? `${sign}${n}` : '');
   const files = unique(code.map((c) => c.file)).sort();
   const specColumn = t('Specification', '仕様');
   const related = w.links(
@@ -439,32 +478,24 @@ export function traceabilityMatrix(data: TraceData, language: Language): string 
             implementing(spec.id)
               .map((c) => linkTo(c.symbol, c.file))
               .join('<br>') || '—',
-            unique(verifying(spec.id).map((one) => linkTo(one.id, one.file))).join('<br>') || '—',
+            unique(verifying(spec.id).map((one) => w.testLink(one.id))).join('<br>') || '—',
             requirement.status === 'implemented' ? '✅' : w.status(requirement),
           ]),
       ),
     ]),
     '',
-    t('## 3. Specifications × modules (XDDP style)', '## 3. 仕様 × モジュール（XDDP 形式）'),
+    t('## 3. Specifications × files (XDDP style)', '## 3. 仕様 × ファイル（XDDP 形式）'),
     '',
     t(
-      '● is code and ○ is tests. The number counts tagged declarations or test IDs. To change a specification, read across its row for the modules it affects. To change a module, read down its column for the specifications to check again.',
-      '●は実装、○はテスト。数字は、印の付いた宣言とテストの ID の数。仕様を変えるときは行を横に見て影響するモジュールを、モジュールを変えるときは列を縦に見て確かめ直す仕様を探す。',
+      '● marks the files that implement a specification. The numbers count test IDs at each level. To change a specification, read across its row for the files it affects. To change a file, read down its column for the specifications to check again.',
+      '●は、仕様を実装しているファイル。数字は、テストの段階ごとの ID の数。仕様を変えるときは行を横に見て影響するファイルを、ファイルを変えるときは列を縦に見て確かめ直す仕様を探す。',
     ),
-    '',
-    ...table(
-      [specColumn, ...modules, ...levels],
-      done.map(({ spec }) => [
-        `[${spec.id}](#${spec.id.toLowerCase()})`,
-        ...modules.map((m) =>
-          mark('●', implementing(spec.id).filter((c) => moduleOf(c.file) === m).length),
-        ),
-        ...levels.map((level) => {
-          const ids = verifying(spec.id).map((one) => one.id);
-          return mark('○', unique(ids.filter((id) => levelOf(id) === level)).length);
-        }),
-      ]),
-    ),
+    ...groups.flatMap((g) => {
+      const specs = done.filter((p) => p.group === g).map((p) => p.spec);
+      if (specs.length === 0) return [];
+      const rows = filesTable(specs, data, levels, specColumn);
+      return ['', `### ${g.group} — ${g.title}`, '', MATRIX_MARK, '', ...rows];
+    }),
     '',
     t('## 4. Code → specification', '## 4. 実装 → 仕様'),
     '',

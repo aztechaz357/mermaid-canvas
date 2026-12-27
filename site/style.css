@@ -94,9 +94,79 @@ td a {
   white-space: nowrap;
 }
 
+/* 仕様とファイルの表。広く、長くなるので、表の中で動かし、見出しの行と ID の列を残す */
+.matrix {
+  overflow: auto;
+  width: fit-content;
+  max-width: 100%;
+  max-height: 80vh;
+  border: 1px solid var(--border);
+}
+
+.matrix table {
+  border-collapse: separate; /* 重ねると、固定した枠の線が消える */
+  border-spacing: 0;
+}
+
+.matrix th,
+.matrix td {
+  border-width: 0 1px 1px 0;
+}
+
 /* リンクで飛んだ先の行を目立たせる */
 tr:has(:target) td {
   background: #fff6d6;
+}
+
+.matrix th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  vertical-align: bottom;
+}
+
+.matrix th:not(:first-child) {
+  writing-mode: sideways-lr; /* 下から上へ読む。使えないブラウザでは、横書きになる */
+}
+
+.matrix td:not(:first-child) {
+  min-width: 36px;
+  text-align: center;
+}
+
+.matrix :is(th, td):first-child {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  background: var(--card);
+}
+
+.matrix th:first-child {
+  z-index: 2;
+  background: #eef0f5;
+}
+
+.matrix tbody tr:hover td {
+  background: #fff6d6;
+}
+
+.result {
+  padding: 0 6px;
+  border-radius: 3px;
+  color: #1c6b3a;
+  background: #e3f4e8;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.result.failed {
+  color: #a3231c;
+  background: #fbe6e4;
+}
+
+.result.skipped {
+  color: var(--muted);
+  background: #eceef3;
 }
 
 code {

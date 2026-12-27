@@ -1,12 +1,20 @@
 /** 使い方: `just site`。文書・カバレッジ・ブラウザ版を、`dist-site` に 1 つのサイトとしてまとめる。 */
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { mermaidRenderer } from '../../src/adapters/mermaid-renderer.ts';
 import { SUPPORTED_DIAGRAMS } from '../../src/domain/supported-diagrams.ts';
 import { LANGUAGES, type Language, say, type Text, text } from '../../src/domain/text.ts';
-import { COVERAGE, layout, type Page, pathFrom, renderPage } from './pages.ts';
+import {
+  COVERAGE,
+  type Facts,
+  layout,
+  type Page,
+  pathFrom,
+  readResults,
+  renderPage,
+} from './pages.ts';
+import { read, readImplementations, root } from './sources.ts';
 
-const root = resolve(import.meta.dirname, '../..');
 const out = join(root, 'dist-site');
 
 /** 拡張子を除いた元の文書、サイトでの名前、題、説明。 */
@@ -98,7 +106,6 @@ const pages = LANGUAGES.flatMap((language) =>
   ),
 );
 
-const read = (file: string) => readFileSync(join(root, file), 'utf8');
 const write = (file: string, content: string) => writeFileSync(join(out, file), content);
 
 type Ratio = { readonly covered: number; readonly total: number; readonly pct: number };
@@ -112,6 +119,11 @@ cpSync(join(root, 'coverage'), join(out, 'coverage'), { recursive: true });
 cpSync(join(root, 'dist'), join(out, 'app'), { recursive: true });
 cpSync(join(root, 'site/style.css'), join(out, 'style.css'));
 
+const facts: Facts = {
+  lines: new Map(readImplementations().map((c) => [`${c.file} ${c.symbol}`, c.line])),
+  results: readResults(JSON.parse(read('test-results/vitest.json'))),
+};
+
 let count = 0;
 const draw = async (source: string) => {
   const { svg } = await mermaidRenderer.render(source);
@@ -119,7 +131,7 @@ const draw = async (source: string) => {
   return svg.replaceAll('mermaid-diagram', `diagram-${++count}`);
 };
 for (const page of pages) {
-  write(page.path, await renderPage(read(page.source), page, pages, draw));
+  write(page.path, await renderPage(read(page.source), page, pages, draw, facts));
 }
 
 const entry = (href: string, title: string, summary: string) =>

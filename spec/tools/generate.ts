@@ -1,11 +1,11 @@
 /** 使い方: `node spec/tools/generate.ts`（`--check` なら書かずに、古くないかだけを調べる） */
 import { execFile } from 'node:child_process';
-import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { parse } from 'yaml';
 import { LANGUAGES, type Language } from '../../src/domain/text.ts';
-import { requirementsSpec, specification, testSpec, traceabilityMatrix } from './documents.ts';
+import { casesSpec, requirementsSpec, specification, traceabilityMatrix } from './documents.ts';
 import {
   findMissingWords,
   findShapeDifference,
@@ -14,6 +14,7 @@ import {
   TEST_NAMES,
   translateTests,
 } from './languages.ts';
+import { find, read, readImplementations, root } from './sources.ts';
 import {
   allSpecs,
   findProblems,
@@ -23,13 +24,7 @@ import {
   type TraceData,
 } from './trace.ts';
 
-const root = resolve(import.meta.dirname, '../..');
 const toPath = (file: string) => relative(root, file).replaceAll('\\', '/');
-const read = (file: string) => readFileSync(resolve(root, file), 'utf8');
-const find = (pattern: string) =>
-  globSync(pattern, { cwd: root })
-    .map((f) => f.replaceAll('\\', '/'))
-    .sort();
 
 /** テストの道具に一覧を出させる。名前をコードから読み取るより確か。 */
 async function list(tool: string, args: readonly string[]): Promise<string> {
@@ -100,26 +95,21 @@ async function playwrightCases(config: string): Promise<TestCase[]> {
   return [...cases.values()];
 }
 
-async function collect(): Promise<Omit<TraceData, 'groups'>> {
-  const code = [...find('src/**/*.{ts,tsx}'), ...find('spec/tools/*.ts')]
-    .filter((file) => !file.endsWith('.test.ts'))
-    .flatMap((file) =>
-      readTags(read(file), 'trace').map(({ symbol, specs }) => ({ symbol, file, specs })),
-    );
+async function readTests(): Promise<TestCase[]> {
   const found = await Promise.all([
     vitestCases(),
     playwrightCases('playwright.config.ts'),
     playwrightCases('playwright.vscode.config.ts'),
   ]);
-  const tests = found
+  return found
     .flat()
     .sort((a, b) => a.id.localeCompare(b.id, 'en') || a.file.localeCompare(b.file, 'en'));
-  return { tests, code };
 }
 
 const rawGroups: unknown[] = find('spec/usdm/*.yaml').map((file) => parse(read(file)));
 const groupsIn = (language: Language) => localize(rawGroups, language) as Group[];
-const { tests, code } = await collect();
+const code = readImplementations();
+const tests = await readTests();
 const translated = translateTests(tests, parse(read(TEST_NAMES)));
 const data: Record<Language, TraceData> = {
   en: { groups: groupsIn('en'), tests: translated.tests, code },
@@ -147,7 +137,7 @@ const isCheck = process.argv.includes('--check');
 for (const [name, make] of Object.entries({
   'requirements-spec': requirementsSpec,
   specification,
-  'test-spec': testSpec,
+  'test-spec': casesSpec,
   'traceability-matrix': traceabilityMatrix,
 })) {
   for (const language of LANGUAGES) {

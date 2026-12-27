@@ -37,6 +37,14 @@ requirements:
         text:
           en: Requirements, design documents, test cases, the matrix and coverage can all be reached from one site
           ja: 要求仕様書・設計書・テスト仕様書・マトリクス・カバレッジを、1 つのサイトからたどれる
+      - id: SPEC-ARCH-008
+        text:
+          en: Each group of requirements has a table of its specifications and only the files that implement them. On the site, the heading row and the specification column stay in view while the table scrolls
+          ja: 仕様とファイルの対応を、要求グループごとの表にする。列は、そのグループに関係するファイルだけにする。サイトでは、表を動かしても、見出しの行と仕様の ID の列が残る
+      - id: SPEC-ARCH-009
+        text:
+          en: "On the site, a code link opens the line of the declaration, a test ID opens its row in the test cases, and the result of each Vitest test is next to its ID"
+          ja: サイトでは、実装のリンクから宣言の行へ、テストの ID からテスト仕様書の行へ飛べ、Vitest のテストの ID の横に結果が出る
   - id: REQ-ARCH-03
     text:
       en: The extension can be distributed on the Marketplace

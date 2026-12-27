@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { edges, node, source, write } from './helpers.ts';
+import { edges, node, settled, source, write } from './helpers.ts';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const frames = (page: Page) => page.locator('.react-flow__node-frame');
@@ -94,6 +94,8 @@ const PAIR =
 const grip = (page: Page, id: string, side = 'right') =>
   node(page, id).locator(`.react-flow__handle-${side}.source`);
 async function drag(page: Page, from: Locator, to: Locator, at?: { x: number; y: number }) {
+  // 並び直す前に点に乗せると、押すときには点がそこにない
+  await settled(to);
   await from.hover();
   await page.mouse.down();
   const box = await to.boundingBox();

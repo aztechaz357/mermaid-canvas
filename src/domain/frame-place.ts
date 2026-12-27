@@ -1,6 +1,6 @@
 import { lineEndAt } from './append-line.ts';
 import { isWithin } from './frame-connect.ts';
-import type { FlowGraph, Frame, FramePlace, StateDetails, StateStatement } from './graph.ts';
+import type { FlowGraph, Frame, FramePlace, Point, StateDetails, StateStatement } from './graph.ts';
 import { IN_CODE, insertInside, MISSING } from './group-edit.ts';
 import type { EditPlan } from './plan-edit.ts';
 import { type Text, text } from './text.ts';
@@ -13,11 +13,13 @@ import {
   wholeLine,
 } from './text-edit.ts';
 
-/** 状態を、今ある枠の中へ移す。`frameId` が `null` なら、どの枠からも出す */
+/** 状態かノードを、今ある枠の中へ移す。`frameId` が `null` なら、どの枠からも出す */
 export type FrameMove = {
   readonly kind: 'placeInFrame';
   readonly nodeId: string;
   readonly frameId: string | null;
+  /** フローチャートで、位置を決めてあるノードを離した所。なければ、自動配置に任せる */
+  readonly at?: Point;
 };
 
 /** 枠を中身ごと、別の枠の中へ移す。`parent` が `null` なら、どの枠からも出す */

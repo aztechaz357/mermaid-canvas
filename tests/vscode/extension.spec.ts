@@ -1367,6 +1367,34 @@ test.describe('付箋', () => {
   });
 });
 
+test.describe('フローチャートの枠', () => {
+  const content =
+    'flowchart LR\r\n  subgraph S[甲]\r\n    A[付箋]\r\n    B\r\n  end\r\n  %% メモ\r\n  subgraph T[乙]\r\n    C\r\n  end\r\n  A --> C\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-GROUP-012 SPEC-GROUP-013 SPEC-VSC-005
+  test('ST-VSCODE-67 ノードを別の枠へ引いて移し、コメントと改行を保って保存し、元に戻す', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram();
+    const { diagram, page } = vscode;
+    const from = await centerOf(node(vscode, 'A'));
+    const to = await node(vscode, 'T').boundingBox();
+    if (!to) throw new Error('見えない');
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(to.x + 5, to.y + to.height - 5, { steps: 8 });
+    await expect(diagram.locator('.react-flow__node-frame.landing')).toHaveCount(1);
+    await page.mouse.up();
+    await expectSaved(
+      vscode,
+      content.replace('    A[付箋]\r\n', '').replace('    C\r\n', '    C\r\n    A[付箋]\r\n'),
+    );
+    await page.keyboard.press('Control+Z');
+    await expectSaved(vscode, content);
+  });
+});
+
 test.describe('範囲の選択', () => {
   const content = 'flowchart TD\r\n  A --> B[乙]\r\n  A --> C[丙]\r\n  %% メモ\r\n';
   test.use({ content });

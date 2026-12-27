@@ -29,7 +29,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [GANTT Gantt charts](#gantt) | 2 | 10 | Implemented |
 | [LANG Language](#lang) | 2 | 5 | Implemented |
 | [C4 C4 container diagrams](#c4) | 1 | 10 | Implemented |
-| [GROUP Frames of flowcharts and state diagrams](#group) | 3 | 11 | Implemented |
+| [GROUP Frames of flowcharts and state diagrams](#group) | 3 | 13 | Implemented |
 | [JOURNEY User journeys](#journey) | 1 | 8 | Implemented |
 | [NOTE Notes](#note) | 2 | 6 | Implemented |
 | [REQUIREMENT Requirement diagrams](#requirement) | 1 | 8 | Implemented |
@@ -230,7 +230,7 @@ Starts from the automatic layout and lets you place nodes yourself. Common to th
 | **Requirement** | **REQ-MOVE-01** | **Nodes can be placed by hand, and the same layout comes back later** | ✅ Implemented |
 | Reason |  | The automatic layout alone cannot always express the grouping or order you want |  |
 | Notes |  | Positions are written in the code with the Mermaid 13 syntax `A@{ x: 400, y: 300 }`, so the layout survives when only the code is passed on. |  |
-| Specification | [SPEC-MOVE-001](specification.md#spec-move-001) | Dragging and dropping a node writes its position in the code. Other nodes do not move |  |
+| Specification | [SPEC-MOVE-001](specification.md#spec-move-001) | Dragging and dropping a node writes its position in the code. Other nodes do not move. Moving it to another frame follows SPEC-GROUP-012 |  |
 | Specification | [SPEC-MOVE-002](specification.md#spec-move-002) | A node with a position in the code is shown at that position |  |
 | Specification | [SPEC-MOVE-003](specification.md#spec-move-003) | Connected arrows follow a node while it is being dragged |  |
 | Specification | [SPEC-MOVE-004](specification.md#spec-move-004) | A move shorter than `min_drag` (5 px) writes no position |  |
@@ -687,6 +687,8 @@ Makes, changes and removes subgraphs and nested states from the diagram. Common 
 | Specification | [SPEC-GROUP-009](specification.md#spec-group-009) | In a state diagram, dropping a state on an existing frame puts it inside. The innermost frame under the state is marked while dragging, and Escape cancels |  |
 | Specification | [SPEC-GROUP-010](specification.md#spec-group-010) | In a state diagram, a state inside a frame can be dragged to another frame or out of all frames. Its text, arrows, notes and colors stay |  |
 | Specification | [SPEC-GROUP-011](specification.md#spec-group-011) | In a state diagram, dragging a frame by its title moves it with everything inside, into another frame or out of its frame. It never goes into itself or a frame inside it |  |
+| Specification | [SPEC-GROUP-012](specification.md#spec-group-012) | In a flowchart, dropping a node on an existing frame puts it inside, and dropping it outside takes it out. The target is marked while dragging, and Escape cancels. Where frames overlap, the innermost frame is chosen, but a node stays in its own frame until its center leaves it. A node with a position gets the position where it was dropped, and other nodes are arranged automatically |  |
+| Specification | [SPEC-GROUP-013](specification.md#spec-group-013) | Moving a node to another frame keeps its ID, text and arrows and the order of the other statements. It is refused with a reason when the node is written in two separate frames, or when the numbers in linkStyle would mean other arrows |  |
 
 ### REQ-GROUP-02 Operating frames never breaks the code
 

@@ -64,7 +64,7 @@ import {
   noteLines,
   noteLook,
 } from '../application/note-shape.ts';
-import { liftFrame, placeNodes, positionsOf } from '../application/placement.ts';
+import { liftFrame, liftNode, placeNodes, positionsOf } from '../application/placement.ts';
 import { requirementColors } from '../application/requirement-box.ts';
 import {
   ARROW_HEAD,
@@ -1381,7 +1381,7 @@ type Props = {
   readonly onReverse: (edgeId: string) => string | null;
   /** ノードを別のレーンへ移す。`lane` が `null` なら、レーンの外へ出す */
   readonly onPlaceInNamespace: (nodeIds: readonly string[], namespace: string | null) => void;
-  readonly onPlaceInFrame: (nodeId: string, frameId: string | null) => void;
+  readonly onPlaceInFrame: (nodeId: string, frameId: string | null, at?: Point) => boolean;
   readonly onNestFrame: (frameId: string, parent: string | null) => void;
   readonly onPlaceInLane: (nodeIds: readonly string[], lane: string | null) => void;
   /** 動かした後のレーンの ID を返す。動かせなければ `null` */
@@ -1596,8 +1596,10 @@ function Canvas({
       const at = others.findLastIndex((n) => n.type === 'frame') + 1;
       return { ...moved, nodes: others.toSpliced(at, 0, ...moved.nodes.filter(isHeld)) };
     }
-    const shown = dragging ? new Map(positions).set(dragging.id, dragging.to) : positions;
-    return toFlow(graph, placeNodes(graph, autoLayout, shown), sizes);
+    const placed = dragging
+      ? liftNode(graph, autoLayout, positions, dragging)
+      : placeNodes(graph, autoLayout, positions);
+    return toFlow(graph, placed, sizes);
   }, [graph, sizes, autoLayout, positions, dragging, heldTask]);
 
   // 図の中身が変わったときだけ、全体を収め直す。動かすたびに収めると、動かした先が分からなくなる
@@ -1621,8 +1623,8 @@ function Canvas({
   useLayoutEffect(() => setToolbarHeight(toolbar.current?.offsetHeight ?? 0));
   /** 見つけたものを、描き終えてから見に行く */
   const goToFound = useRef(false);
-  // @trace SPEC-EDIT-029
-  /** ダブルクリックで足した直後。収め直すと、足した場所が分からなくなる */
+  // @trace SPEC-EDIT-029 SPEC-GROUP-012
+  /** ダブルクリックで足したか、枠を移した直後。収め直すと、その場所が分からなくなる */
   const keepsView = useRef(false);
   /** 空の図では、収めるものがない。頼んでおくと、はじめの 1 つを足したときに動く */
   const isEmpty = flow.nodes.length === 0;
@@ -2052,10 +2054,11 @@ function Canvas({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [canCancelPull, cancelConnection]);
-  // @trace SPEC-GROUP-009 SPEC-GROUP-011 SPEC-SEQ-023
-  /** 状態・枠・参加者のドラッグを、Escape でやめた。ボタンを離すまで、React Flow は動きを知らせてくる */
+  // @trace SPEC-GROUP-009 SPEC-GROUP-011 SPEC-GROUP-012 SPEC-SEQ-023
+  /** 状態・枠・ノード・参加者のドラッグを、Escape でやめた。ボタンを離すまで、React Flow は動きを知らせてくる */
   const isDragCancelled = useRef(false);
-  const canCancelDrag = !!graph.state || !!graph.sequence;
+  const canCancelDrag =
+    !!graph.state || !!graph.sequence || (isFlowchart(graph) && !graph.swimlane);
   useEffect(() => {
     if (!canCancelDrag) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -2066,23 +2069,38 @@ function Canvas({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [canCancelDrag]);
-  /** 状態か、枠の題をその位置で離すと入る、いちばん内側の枠の ID。枠の外なら `null` */
+  // @trace SPEC-GROUP-012
+  /** ノードをドラッグで枠へ出し入れできる図か。スイムレーン図は、レーンへ移す */
+  const hasOpenFrames = isFlowchart(graph) && !graph.swimlane && graph.frames.length > 0;
+  /** 決めた位置に合わせて囲み直した枠。つかんでいる間も、形は変えない */
+  const frameBoxes = useMemo(
+    () => (hasOpenFrames ? placeNodes(graph, autoLayout, positions).frames : autoLayout.frames),
+    [hasOpenFrames, graph, autoLayout, positions],
+  );
+  /** 状態・ノード・枠の題をその位置で離すと入る、いちばん内側の枠の ID。枠の外なら `null` */
   const frameAt = (id: string, to: Point): string | null => {
     const held = frameCaption(graph, autoLayout, id);
     const box = held?.box ?? autoLayout.nodes.get(id);
     if (!box) return null;
     const center = centerOf({ ...box, ...to });
-    // 枠は、外側から順に並んでいる
-    const frame = graph.frames.findLast((f) => {
+    const under = graph.frames.filter((f) => {
       // つかんだ枠と、その中の枠には入らない
       if (held && (f.id === held.frameId || isWithin(graph, f.id, held.frameId))) return false;
-      const around = autoLayout.frames.get(f.id);
+      const around = frameBoxes.get(f.id);
       return !!around && holds(around, center);
     });
+    // 位置を決めたノードがあると、となりの枠と重なることがある。今の枠から出るまでは、ほかへ移さない
+    const own = hasOpenFrames ? frameOf(graph, id) : null;
+    const isInOwn = under.some((f) => f.id === own);
+    // 枠は、外側から順に並んでいる
+    const frame = under.findLast(
+      (f) => !isInOwn || f.id === own || (own !== null && isWithin(graph, f.id, own)),
+    );
     return frame?.id ?? null;
   };
-  /** 今離すと状態が入る枠。今と同じ枠なら出さない */
-  const landing = graph.state && dragging ? frameAt(dragging.id, dragging.to) : null;
+  /** 今離すと状態かノードが入る枠。今と同じ枠なら出さない */
+  const landing =
+    (graph.state || hasOpenFrames) && dragging ? frameAt(dragging.id, dragging.to) : null;
   /** 状態か、題をつかんだ枠が、今入っている枠 */
   const currentFrame = (id: string) => {
     const held = frameCaption(graph, autoLayout, id);
@@ -2351,6 +2369,15 @@ function Canvas({
             const next = shiftedTo(id, position.x);
             if (next && next.start !== taskOf(id)?.start) onShiftTask(id, next.start);
             return;
+          }
+          if (hasOpenFrames) {
+            const frame = frameAt(id, position);
+            if (frame !== frameOf(graph, id)) {
+              // 所属が変わると、自動配置のノードはみな並び直す。位置を決めたノードだけ、離した所に置く
+              const at = positions.has(id) ? position : undefined;
+              if (onPlaceInFrame(id, frame, at) && at) keepsView.current = true;
+              return;
+            }
           }
           const lane = graph.swimlane && laneAt(id, position);
           if (lane !== undefined && lane !== laneOf(graph, id)) return onPlaceInLane([id], lane);

@@ -1178,7 +1178,7 @@ Shift を押している間は、欄の下の要素も選べ、数が出る: Whi
 1 行に書いた枠と、CRLF の本文でも移す: Moves states with a frame on one line and with CRLF
 色とメモは、状態に付いたまま残る: Keeps colors and notes attached to the state
 枠へ移せない状態と、でたらめな本文: States that cannot be moved to a frame, and random code
-フローチャートでは、理由を返す: Gives a reason in flowcharts
+スイムレーン図では、理由を返す: Gives a reason in swimlane diagrams
 今と同じ枠へ移すときは、何も書き換えない: Rewrites nothing when the state is already in the frame
 移した状態の枠のほかは変わらず、読み直してから断るのはまれ: Changes only the frame of the moved state and rarely refuses after reading back
 状態を枠の上へ引くと、入る枠が分かり、離すと中に入る: Marks the target frame while dragging a state and puts it inside on release
@@ -1269,3 +1269,16 @@ PNG の書き出しと同じ画像を、ファイルに保存せずにコピー�
 "枠の中からも引け、枠は選ばずに、中のノードだけを選ぶ": "Can start inside a frame, and selects only the nodes inside, not the frame"
 "状態遷移図でも、範囲で選べる": "An area can be selected in a state diagram too"
 "範囲を引いて選んだノードを枠で囲み、コメントと改行を保って保存する": "Wraps nodes selected by dragging an area in a frame, and saves with comments and line endings kept"
+"フローチャートのノードを、今ある枠へ入れ、外へ出す": "Moves flowchart nodes into existing frames and out of them"
+"…なら、理由を示して断る": "Refuses with a reason: …"
+"スイムレーン図では使わない": "Is not used in swimlane diagrams"
+"どんな図でも、断るか、狙いどおりに移し、続けて出せる": "For any diagram, either refuses or moves the node as intended, and it can be taken out again"
+"別の枠へ引くと移動先を示し、枠に入れ、1 回で元に戻る": "Dragging to another frame marks the target, puts the node inside, and one undo restores it"
+"重なった所では内側の枠に入れ、枠の外へも出せる": "Uses the inner frame where frames are nested, and nodes can leave all frames"
+"同じ枠の中で動かすと、これまでどおり位置だけを書く": "Moving inside the same frame only writes the position as before"
+"Escape でやめると、本文も位置も変わらない": "Escape leaves the code and the position unchanged"
+"2 つの枠に書かれたノードは移さず、理由を出す": "A node written in two frames is not moved, and the reason is shown"
+"重なった枠では、今の枠にいる間は移さない": "Where frames overlap, a node still in its own frame is not moved"
+"移した後の図が、SVG に出る": "The diagram after the move appears in the SVG"
+"位置を決めてあるノードは、離した所に残る": "A node with a position stays where it was dropped"
+"ノードを別の枠へ引いて移し、コメントと改行を保って保存し、元に戻す": "Drags a node to another frame, saves with comments and line endings kept, and undoes it"

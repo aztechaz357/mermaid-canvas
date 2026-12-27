@@ -151,6 +151,32 @@ export function placeNodes(
   return { nodes, edges, frames };
 }
 
+// @trace SPEC-GROUP-012
+/**
+ * つかんだノードだけを `to` に出した配置。離す所の枠が分かるように、枠の形は変えない。
+ * `positions` は、利用者が決めた位置。
+ */
+export function liftNode(
+  graph: FlowGraph,
+  auto: GraphLayout,
+  positions: ReadonlyMap<string, Point>,
+  { id, to }: { readonly id: string; readonly to: Point },
+): GraphLayout {
+  const still = placeNodes(graph, auto, positions);
+  if (still.frames.size === 0) return placeNodes(graph, auto, new Map(positions).set(id, to));
+  const { nodes, edges } = placeNodes(graph, auto, new Map(positions).set(id, to));
+  const connect = routeBetween(graph, { nodes, frames: still.frames });
+  const routes = new Map(edges);
+  // 枠につながる矢印は、伸びた枠ではなく、止まっている枠につなぐ
+  for (const edge of graph.edges) {
+    const route = still.edges.get(edge.id);
+    if (!route || !(still.frames.has(edge.from) || still.frames.has(edge.to))) continue;
+    const isHeld = edge.from === id || edge.to === id;
+    routes.set(edge.id, (isHeld && connect(edge, route.labelCenter !== null)) || route);
+  }
+  return { nodes, edges: routes, frames: still.frames };
+}
+
 // @trace SPEC-GROUP-011
 /** つかんだ枠を、中身ごと `by` だけずらした配置。外とつながる矢印と、ほかの枠はそのまま残す */
 export function liftFrame(

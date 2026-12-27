@@ -24,6 +24,7 @@ import { BRACKETS, encodeLabel, normalizeLabel } from './label.ts';
 import { type MessageArrowChange, planMessageArrow } from './message-arrow.ts';
 import { planMindmapEdit } from './mindmap-edit.ts';
 import type { NamespaceMove } from './namespace-edit.ts';
+import { planNodePlace } from './node-place.ts';
 import { type NodeShapeChange, planNodeShape } from './node-shape.ts';
 import { NO_NOTES, type NoteOperation } from './note-edit.ts';
 import { planReconnect, type Reconnection } from './reconnect.ts';
@@ -487,7 +488,13 @@ export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): 
       return refuse(
         text('This operation is for use case diagrams', 'ユースケース図で使う操作です'),
       );
-    case 'placeInFrame':
+    case 'placeInFrame': {
+      if (graph.swimlane) return refuse(ONLY_STATES);
+      const node = graph.nodes.find((n) => n.id === op.nodeId);
+      if (!node) return refuse(missingNode(op.nodeId));
+      const position = op.at ? moveNode(source, graph, node, op.at) : accept();
+      return position.ok ? planNodePlace(source, graph, op, position.edits) : position;
+    }
     case 'nestFrame':
       return refuse(ONLY_STATES);
     case 'placeInNamespace':

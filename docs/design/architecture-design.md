@@ -402,6 +402,14 @@ States can be dragged into existing frames and out of them (`domain/frame-place.
 - The move is refused when the frame refers to a frame around it, or when the target is written inside the frame.
 - While dragging a frame, the frame, its contents, inner arrows and notes shift together (`liftFrame` in `application/placement.ts`). The center of the title decides the target. The held frame and the frames inside it are skipped.
 
+Nodes of flowcharts can be dragged into existing frames and out of them too (`domain/node-place.ts`).
+
+- A node belongs to the subgraph that closes first among those it is written in, and statements outside every frame do not matter. So statements with the node are taken out of every frame except the target and the frames around it, and everything else stays as written. This also keeps the node from ending up in two frames.
+- A declaration in a frame that the node leaves moves to the target as written. An arrow moves to just after that frame, and nodes that stay get a line with only their ID.
+- A node written in two frames, neither inside the other, is refused, because it is not clear where it belongs. The move is also refused when `linkStyle` numbers would shift, or when the node would come after a `click` or `class` line that uses it.
+- Only nodes that already have a position get the position where they were dropped. Changing the frame rearranges the automatic layout, so fixing the others there would make them overlap unrelated nodes.
+- While dragging, the frames keep the shape they had (`liftNode` in `application/placement.ts`). If they grew with the node, it could never leave its frame.
+
 Frames of flowcharts can also be connected with arrows.
 
 - `domain/frame-connect.ts` decides the IDs written at the ends. A frame without an ID gets a new one in its header, with the title unchanged, and the arrow uses it. `subGraph0` is not used, because it changes when a frame is added.

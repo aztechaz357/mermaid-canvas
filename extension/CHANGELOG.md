@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.51.0
+
+- Move a flowchart node to another frame by dragging it. The frame it will go into is marked, and dropping it outside takes it out. Its text and arrows stay, and Escape cancels. If the node is written in two separate frames, nothing changes and the reason is shown
+- Dragging a node past the edge of its frame now takes it out, instead of making the frame larger
+
 ## 0.50.0
 
 - Select several nodes at once: hold **Shift** and drag from empty space. Every node the area touches is added to the selection, ready to be wrapped in a frame or deleted. Escape cancels. Dragging without Shift still moves the view

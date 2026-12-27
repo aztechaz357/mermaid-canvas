@@ -623,9 +623,8 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onPlaceInNamespace: (nodeIds: readonly string[], namespace: string | null) => {
         run({ kind: 'placeInNamespace', nodeIds, namespace });
       },
-      onPlaceInFrame: (nodeId: string, frameId: string | null) => {
-        run({ kind: 'placeInFrame', nodeId, frameId });
-      },
+      onPlaceInFrame: (nodeId: string, frameId: string | null, at?: Point) =>
+        run({ kind: 'placeInFrame', nodeId, frameId, ...(at ? { at } : {}) }),
       onNestFrame: (frameId: string, parent: string | null) => {
         run({ kind: 'nestFrame', frameId, parent });
       },

@@ -700,6 +700,7 @@ flowchart LR
 - 機能を足すときは、仕様を YAML に足し、印を付けたテストと実装を書き、`just trace` で文書を作り直す。まだ作っていない要求は `status: planned` と Issue の番号を書いておく。
 - 次のどれかがあると、`just trace-check`（`just all` に入っている）が失敗する: テストか実装のない仕様（計画中のものと、`kind: constraint` の実装を除く）、仕様に結び付かないテスト、存在しない仕様への参照、ID の重複や形の違い、英語か日本語が欠けた文、作り直していない文書。
 - カバレッジは Vitest で測れる `domain`・`application`・`adapters` だけ。`ui` はブラウザと VS Code のテストで確かめていて、数字には入らない。合格の基準にはしない。
+- サイトの入口は概要のページ（`spec/tools/overview.ts`）。動く画面は README と同じ `docs/images` の GIF を使う。色は見る人の明暗の設定に合わせる。
 - `main` に入るたびに、サイトを GitHub Pages に公開する（`.github/workflows/pages.yml`）。
 
 ## 8. 進め方とイシュー案

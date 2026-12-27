@@ -700,6 +700,7 @@ flowchart LR
 - To add a feature, add its specification to the YAML, write the tests and code with tags, and rebuild the documents with `just trace`. For requirements not built yet, write `status: planned` and the issue number.
 - `just trace-check` (part of `just all`) fails on any of these: a specification without a test or code (except planned ones, and the code for `kind: constraint`), a test linked to no specification, a reference to a specification that does not exist, a repeated or malformed ID, text missing in English or Japanese, and documents that have not been rebuilt.
 - Coverage only includes `domain`, `application` and `adapters`, which Vitest can measure. `ui` is checked by the browser and VS Code tests and is not in the number. It is not a pass criterion.
+- The site opens on an overview page (`spec/tools/overview.ts`). Its recordings are the same GIFs in `docs/images` that the README uses. Colors follow the light or dark setting of the reader.
 - Every merge to `main` publishes the site to GitHub Pages (`.github/workflows/pages.yml`).
 
 ## 8. Process and planned issues

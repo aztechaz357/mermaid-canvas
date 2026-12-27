@@ -36,7 +36,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [SWIMLANE Swimlane diagrams](#swimlane) | 1 | 8 | Implemented |
 | [TIMELINE Timelines](#timeline) | 1 | 8 | Implemented |
 | [USECASE Use case diagrams](#usecase) | 1 | 8 | Implemented |
-| [ARCH Structure and development](#arch) | 4 | 9 | Implemented |
+| [ARCH Structure and development](#arch) | 4 | 10 | Implemented |
 
 <a id="view"></a>
 
@@ -852,6 +852,7 @@ Constraints that keep the code easy to change.
 | Specification | [SPEC-ARCH-003](specification.md#spec-arch-003) | Requirements, design documents, test cases, the matrix and coverage can all be reached from one site |  |
 | Specification | [SPEC-ARCH-008](specification.md#spec-arch-008) | Each group of requirements has a table of its specifications and only the files that implement them. On the site, the heading row and the specification column stay in view while the table scrolls |  |
 | Specification | [SPEC-ARCH-009](specification.md#spec-arch-009) | On the site, a code link opens the line of the declaration, a test ID opens its row in the test cases, and the result of each Vitest test is next to its ID |  |
+| Specification | [SPEC-ARCH-010](specification.md#spec-arch-010) | The site opens on an overview that shows the editor in motion and leads to the extension, the browser version and every document |  |
 
 ### REQ-ARCH-03 The extension can be distributed on the Marketplace
 

@@ -36,7 +36,7 @@
 | [SWIMLANE スイムレーン図](#swimlane) | 1 | 8 | 実装済 |
 | [TIMELINE タイムライン](#timeline) | 1 | 8 | 実装済 |
 | [USECASE ユースケース図](#usecase) | 1 | 8 | 実装済 |
-| [ARCH 構造と開発](#arch) | 4 | 9 | 実装済 |
+| [ARCH 構造と開発](#arch) | 4 | 10 | 実装済 |
 
 <a id="view"></a>
 
@@ -852,6 +852,7 @@ ER 図（erDiagram）を、フローチャートと同じ画面で編集する�
 | 仕様 | [SPEC-ARCH-003](specification.ja.md#spec-arch-003) | 要求仕様書・設計書・テスト仕様書・マトリクス・カバレッジを、1 つのサイトからたどれる |  |
 | 仕様 | [SPEC-ARCH-008](specification.ja.md#spec-arch-008) | 仕様とファイルの対応を、要求グループごとの表にする。列は、そのグループに関係するファイルだけにする。サイトでは、表を動かしても、見出しの行と仕様の ID の列が残る |  |
 | 仕様 | [SPEC-ARCH-009](specification.ja.md#spec-arch-009) | サイトでは、実装のリンクから宣言の行へ、テストの ID からテスト仕様書の行へ飛べ、Vitest のテストの ID の横に結果が出る |  |
+| 仕様 | [SPEC-ARCH-010](specification.ja.md#spec-arch-010) | サイトは概要のページから始まる。エディタが動く様子を見せ、拡張機能・ブラウザ版・すべての文書へ進める |  |
 
 ### REQ-ARCH-03 拡張機能を、Marketplace で配れること
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MATRIX_MARK } from '../../spec/tools/documents.ts';
+import { OVERVIEW_IMAGES, overview } from '../../spec/tools/overview.ts';
 import { type Page, readResults, renderPage, siteLink } from '../../spec/tools/pages.ts';
 
 const page = (source: string, path: string): Page => ({ source, path, title: path, summary: '' });
@@ -42,6 +43,31 @@ describe('UT-PAGE 文書をサイトのページにする', () => {
     expect(en).toContain('<a href="coverage/index.html">Code coverage</a>');
     const ja = await renderPage('# 題\n', designJa, pages, draw);
     expect(ja).toContain('<a href="../coverage/index.html">カバレッジ</a>');
+  });
+});
+
+// @verifies SPEC-ARCH-010
+describe('UT-OVERVIEW サイトの入口になる、概要のページ', () => {
+  const coverage = { lines: 98.5, branches: 91 };
+
+  it('動く画面を見せ、拡張機能・ブラウザ版・文書へ、同じ言語で進める', () => {
+    const en = overview('en', pages, coverage);
+    const ja = overview('ja', pages, coverage);
+    expect(en).toContain('src="images/guide.gif"');
+    expect(ja).toContain('src="../images/guide.ja.gif"');
+    expect(en).toContain('href="app/index.html"');
+    expect(ja).toContain('href="../app/index.html"');
+    expect(ja).toContain('itemName=aztechaz357.mermaid-canvas"');
+    expect(ja).toContain('<dt><a href="glossary.html">');
+    expect(en).toContain('98.5% of lines and 91% of branches');
+    expect(en).toContain('<a href="index.html" aria-current="page">Overview</a>');
+    expect(en).toContain('href="ja/index.html">日本語</a>');
+  });
+
+  it('使う画像は、すべてサイトに写す', () => {
+    const html = overview('en', pages, coverage) + overview('ja', pages, coverage);
+    const used = [...html.matchAll(/images\/([^"]+)/g)].map(([, name]) => name);
+    expect(new Set(used)).toEqual(new Set(OVERVIEW_IMAGES));
   });
 });
 

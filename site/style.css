@@ -1,10 +1,15 @@
 :root {
-  --bg: #f7f8fa;
-  --card: #fff;
-  --text: #1f2430;
-  --muted: #5b6377;
-  --border: #d5d9e0;
-  --accent: #3d4da3;
+  color-scheme: light dark; /* 見る人の設定に合わせる */
+  --bg: light-dark(#f7f8fa, #12161c);
+  --card: light-dark(#fff, #1a1f27);
+  --text: light-dark(#1f2430, #e6e9ef);
+  --muted: light-dark(#5b6377, #9aa3b5);
+  --border: light-dark(#d5d9e0, #313844);
+  --accent: light-dark(#3d4da3, #a3b1ff);
+  --on-accent: light-dark(#fff, #12161c);
+  --heading: light-dark(#eef0f5, #242b36);
+  --code: light-dark(#eceef3, #272e39);
+  --mark: light-dark(#fff6d6, #453c1c);
 }
 
 * {
@@ -23,26 +28,66 @@ a {
   color: var(--accent);
 }
 
+/* ID は途中で折り返さない */
+td a {
+  white-space: nowrap;
+}
+
 body > header {
-  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 0 24px;
   border-bottom: 1px solid var(--border);
-  background: var(--card);
+}
+
+.brand {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
 }
 
 body > header nav {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
-  gap: 4px 20px;
+  gap: 0 20px;
+  font-size: 14px;
 }
 
-body > header [aria-current] {
-  color: var(--text);
-  font-weight: 600;
+body > header nav a {
+  padding: 12px 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
   text-decoration: none;
 }
 
-body > header .language {
-  margin-left: auto;
+body > header nav :is(a:hover, [aria-current]) {
+  color: var(--text);
+}
+
+body > header nav [aria-current] {
+  border-color: var(--accent);
+}
+
+.language {
+  display: flex;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.language > * {
+  padding: 4px 12px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.language [aria-current] {
+  color: var(--bg);
+  background: var(--text);
 }
 
 main {
@@ -85,12 +130,7 @@ td {
 }
 
 th {
-  background: #eef0f5;
-  white-space: nowrap;
-}
-
-/* ID は途中で折り返さない */
-td a {
+  background: var(--heading);
   white-space: nowrap;
 }
 
@@ -115,7 +155,7 @@ td a {
 
 /* リンクで飛んだ先の行を目立たせる */
 tr:has(:target) td {
-  background: #fff6d6;
+  background: var(--mark);
 }
 
 .matrix th {
@@ -143,36 +183,36 @@ tr:has(:target) td {
 
 .matrix th:first-child {
   z-index: 2;
-  background: #eef0f5;
+  background: var(--heading);
 }
 
 .matrix tbody tr:hover td {
-  background: #fff6d6;
+  background: var(--mark);
 }
 
 .result {
   padding: 0 6px;
   border-radius: 3px;
-  color: #1c6b3a;
-  background: #e3f4e8;
+  color: light-dark(#1c6b3a, #8fdcab);
+  background: light-dark(#e3f4e8, #1b3a28);
   font-size: 12px;
   white-space: nowrap;
 }
 
 .result.failed {
-  color: #a3231c;
-  background: #fbe6e4;
+  color: light-dark(#a3231c, #ffaca5);
+  background: light-dark(#fbe6e4, #4a2320);
 }
 
 .result.skipped {
   color: var(--muted);
-  background: #eceef3;
+  background: var(--code);
 }
 
 code {
   padding: 1px 4px;
   border-radius: 3px;
-  background: #eceef3;
+  background: var(--code);
   font-size: 0.92em;
 }
 
@@ -195,7 +235,7 @@ pre code {
   padding: 16px;
   border: 1px solid var(--border);
   border-radius: 6px;
-  background: var(--card);
+  background: #fff; /* 図は明るい地に合わせた色で描いてある */
 }
 
 .diagram svg {
@@ -261,8 +301,56 @@ pre code {
 
 .actions .primary {
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   background: var(--accent);
+}
+
+.overview {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 48px 0;
+}
+
+.overview h1 {
+  margin: 0;
+  font-size: clamp(30px, 4.6vw, 44px);
+  line-height: 1.3;
+  text-wrap: balance;
+  word-break: auto-phrase; /* 日本語を文節で折り返す */
+}
+
+.lead {
+  max-width: 44em;
+  margin: 16px 0 24px;
+  font-size: 18px;
+}
+
+.screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 32px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px 32px;
+  margin: 48px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.features h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.features p {
+  margin: 0;
+  color: var(--muted);
 }
 
 dl {
@@ -298,6 +386,29 @@ dd {
 }
 
 @media (max-width: 640px) {
+  body > header {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding-top: 12px;
+  }
+
+  /* 名前と言語の下で、横に動かす */
+  body > header nav {
+    overflow-x: auto;
+    flex: 0 0 100%;
+    flex-wrap: nowrap;
+    order: 1;
+    white-space: nowrap;
+  }
+
+  .overview {
+    padding: 16px 0;
+  }
+
+  .features {
+    grid-template-columns: 1fr;
+  }
+
   dl > div {
     grid-template-columns: 1fr;
   }

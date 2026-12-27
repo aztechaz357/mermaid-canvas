@@ -13,9 +13,9 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 
 | Item | Total | Linked |
 |---|---|---|
-| Implemented specifications → tests | 279 | 279 |
-| Implemented specifications → code (constraints excluded) | 272 | 272 |
-| Tests → specifications | 545 | 545 |
+| Implemented specifications → tests | 280 | 280 |
+| Implemented specifications → code (constraints excluded) | 273 | 273 |
+| Tests → specifications | 546 | 546 |
 | Planned specifications | 0 | — |
 
 ## 2. Requirement → specification → code → test
@@ -414,6 +414,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-ARCH-02](requirements-spec.md#arch) | <a id="spec-arch-003"></a>**[SPEC-ARCH-003](specification.md#spec-arch-003)** Requirements, design documents, test cases, the matrix and coverage can all be reached from one site | [renderPage](../../spec/tools/pages.ts) | [UT-PAGE](test-spec.md#ut-page) | ✅ |
 | [REQ-ARCH-02](requirements-spec.md#arch) | <a id="spec-arch-008"></a>**[SPEC-ARCH-008](specification.md#spec-arch-008)** Each group of requirements has a table of its specifications and only the files that implement them. On the site, the heading row and the specification column stay in view while the table scrolls | [filesTable](../../spec/tools/documents.ts) | [UT-MATRIX](test-spec.md#ut-matrix)<br>[UT-MATRIXPAGE](test-spec.md#ut-matrixpage) | ✅ |
 | [REQ-ARCH-02](requirements-spec.md#arch) | <a id="spec-arch-009"></a>**[SPEC-ARCH-009](specification.md#spec-arch-009)** On the site, a code link opens the line of the declaration, a test ID opens its row in the test cases, and the result of each Vitest test is next to its ID | [renderPage](../../spec/tools/pages.ts) | [UT-FACTS](test-spec.md#ut-facts)<br>[UT-TESTLINK](test-spec.md#ut-testlink) | ✅ |
+| [REQ-ARCH-02](requirements-spec.md#arch) | <a id="spec-arch-010"></a>**[SPEC-ARCH-010](specification.md#spec-arch-010)** The site opens on an overview that shows the editor in motion and leads to the extension, the browser version and every document | [overview](../../spec/tools/overview.ts) | [UT-OVERVIEW](test-spec.md#ut-overview) | ✅ |
 | [REQ-ARCH-03](requirements-spec.md#arch) | <a id="spec-arch-004"></a>**[SPEC-ARCH-004](specification.md#spec-arch-004)** The extension is released under the MIT License, and the distributed file includes its license text and those of the libraries in it | — | [SA-PACKAGE](test-spec.md#sa-package)<br>[ST-VSCODE-18](test-spec.md#st-vscode-18) | ✅ |
 | [REQ-ARCH-03](requirements-spec.md#arch) | <a id="spec-arch-005"></a>**[SPEC-ARCH-005](specification.md#spec-arch-005)** The listing has an icon, a screenshot, search keywords and a changelog for the current version | — | [SA-PACKAGE](test-spec.md#sa-package) | ✅ |
 | [REQ-ARCH-04](requirements-spec.md#arch) | <a id="spec-arch-006"></a>**[SPEC-ARCH-006](specification.md#spec-arch-006)** Pushing a version tag publishes the checked package on the Marketplace and on GitHub Releases. No access token is stored, and only the publishing job has the permission | — | [SA-RELEASE](test-spec.md#sa-release) | ✅ |
@@ -858,17 +859,18 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 
 <!-- matrix -->
 
-| Specification | [documents.ts](../../spec/tools/documents.ts) | [pages.ts](../../spec/tools/pages.ts) | [release.ts](../../spec/tools/release.ts) | [trace.ts](../../spec/tools/trace.ts) | UT | IT | ST | SA |
-|---|---|---|---|---|---|---|---|---|
-| [SPEC-ARCH-001](#spec-arch-001) |  |  |  |  |  |  |  | 1 |
-| [SPEC-ARCH-002](#spec-arch-002) |  |  |  | ● | 2 |  |  |  |
-| [SPEC-ARCH-003](#spec-arch-003) |  | ● |  |  | 1 |  |  |  |
-| [SPEC-ARCH-008](#spec-arch-008) | ● |  |  |  | 2 |  |  |  |
-| [SPEC-ARCH-009](#spec-arch-009) |  | ● |  |  | 2 |  |  |  |
-| [SPEC-ARCH-004](#spec-arch-004) |  |  |  |  |  |  | 1 | 1 |
-| [SPEC-ARCH-005](#spec-arch-005) |  |  |  |  |  |  |  | 1 |
-| [SPEC-ARCH-006](#spec-arch-006) |  |  |  |  |  |  |  | 1 |
-| [SPEC-ARCH-007](#spec-arch-007) |  |  | ● |  |  |  |  | 2 |
+| Specification | [documents.ts](../../spec/tools/documents.ts) | [overview.ts](../../spec/tools/overview.ts) | [pages.ts](../../spec/tools/pages.ts) | [release.ts](../../spec/tools/release.ts) | [trace.ts](../../spec/tools/trace.ts) | UT | IT | ST | SA |
+|---|---|---|---|---|---|---|---|---|---|
+| [SPEC-ARCH-001](#spec-arch-001) |  |  |  |  |  |  |  |  | 1 |
+| [SPEC-ARCH-002](#spec-arch-002) |  |  |  |  | ● | 2 |  |  |  |
+| [SPEC-ARCH-003](#spec-arch-003) |  |  | ● |  |  | 1 |  |  |  |
+| [SPEC-ARCH-008](#spec-arch-008) | ● |  |  |  |  | 2 |  |  |  |
+| [SPEC-ARCH-009](#spec-arch-009) |  |  | ● |  |  | 2 |  |  |  |
+| [SPEC-ARCH-010](#spec-arch-010) |  | ● |  |  |  | 1 |  |  |  |
+| [SPEC-ARCH-004](#spec-arch-004) |  |  |  |  |  |  |  | 1 | 1 |
+| [SPEC-ARCH-005](#spec-arch-005) |  |  |  |  |  |  |  |  | 1 |
+| [SPEC-ARCH-006](#spec-arch-006) |  |  |  |  |  |  |  |  | 1 |
+| [SPEC-ARCH-007](#spec-arch-007) |  |  |  | ● |  |  |  |  | 2 |
 
 ## 4. Code → specification
 
@@ -878,6 +880,7 @@ Look up which specifications a file affects before changing it.
 |---|---|
 | [spec/tools/documents.ts](../../spec/tools/documents.ts) | [SPEC-ARCH-008](#spec-arch-008) |
 | [spec/tools/languages.ts](../../spec/tools/languages.ts) | [SPEC-LANG-005](#spec-lang-005) |
+| [spec/tools/overview.ts](../../spec/tools/overview.ts) | [SPEC-ARCH-010](#spec-arch-010) |
 | [spec/tools/pages.ts](../../spec/tools/pages.ts) | [SPEC-ARCH-003](#spec-arch-003), [SPEC-ARCH-009](#spec-arch-009), [SPEC-LANG-004](#spec-lang-004) |
 | [spec/tools/release.ts](../../spec/tools/release.ts) | [SPEC-ARCH-007](#spec-arch-007) |
 | [spec/tools/trace.ts](../../spec/tools/trace.ts) | [SPEC-ARCH-002](#spec-arch-002) |

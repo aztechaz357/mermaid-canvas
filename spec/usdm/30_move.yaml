@@ -27,8 +27,8 @@ requirements:
     specs:
       - id: SPEC-MOVE-001
         text:
-          en: Dragging and dropping a node writes its position in the code. Other nodes do not move
-          ja: ノードをドラッグして離すと、その位置を本文に書く。ほかのノードは動かさない
+          en: Dragging and dropping a node writes its position in the code. Other nodes do not move. Moving it to another frame follows SPEC-GROUP-012
+          ja: ノードをドラッグして離すと、その位置を本文に書く。ほかのノードは動かさない。別の枠へ移すときは SPEC-GROUP-012 に従う
       - id: SPEC-MOVE-002
         text:
           en: A node with a position in the code is shown at that position

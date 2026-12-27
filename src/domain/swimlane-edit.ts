@@ -26,11 +26,11 @@ export const ONLY_LANES = text(
   'This operation is for swimlane diagrams',
   'スイムレーン図で使う操作です',
 );
-const IN_CODE = text(
-  'Change this lane in the code, because it is written in two or more places',
-  '2 か所以上に書いたレーンは、コードで変えてください',
+export const IN_CODE = text(
+  'Change this frame in the code, because it is written in two or more places',
+  '2 か所以上に書いた枠は、コードで変えてください',
 );
-const RENUMBERED = text(
+export const RENUMBERED = text(
   'This would change the order of the arrows, and the numbers in linkStyle would mean other arrows. Change it in the code',
   '矢印の順番が変わり、linkStyle の番号が別の矢印を指すようになります。コードで変えてください',
 );
@@ -52,7 +52,7 @@ const chainsOf = (graph: FlowGraph) =>
   graph.statements.filter((s): s is Chain => s.kind === 'chain');
 
 /** 文を動かしても、矢印の順番を番号で指す `linkStyle` に影響しないか。 */
-function keepsNumbers(graph: FlowGraph, placeOf: (at: number) => number): boolean {
+export function keepsNumbers(graph: FlowGraph, placeOf: (at: number) => number): boolean {
   if (!graph.statements.some((s) => s.kind === 'linkStyle')) return true;
   const places = graph.edges.map((e) => placeOf(e.arrowRange.start));
   return places.every((p, i) => i === 0 || (places[i - 1] ?? p) <= p);

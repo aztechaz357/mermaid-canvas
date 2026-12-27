@@ -162,8 +162,8 @@ describe('IT-FRAMEPLACENO 枠へ移せない状態と、でたらめな本文', 
     expect(edit(state(...lines), op)).toContain(reason);
   });
 
-  it('フローチャートでは、理由を返す', () => {
-    expect(edit('flowchart TD\n  subgraph S\n  A\n  end\n  B', place('B', 'S'))).toContain(
+  it('スイムレーン図では、理由を返す', () => {
+    expect(edit('swimlane TD\n  subgraph S\n  A\n  end\n  B', place('B', 'S'))).toContain(
       '状態遷移図',
     );
   });

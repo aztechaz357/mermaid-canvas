@@ -42,6 +42,15 @@ function factsOf({ nodes, edges, frames, state }: FlowGraph): Facts {
   };
 }
 
+/** ノードを、その位置に動かしたときの見た目。 */
+function lookAt(graph: FlowGraph, nodeId: string, at: Point): string {
+  const nodes = graph.nodes.map((n) => ({
+    ...n,
+    position: { ...n.position, value: writablePoint(at) },
+  }));
+  return factsOf({ ...graph, nodes }).nodes.find((n) => n.id === nodeId)?.look ?? '';
+}
+
 /** 操作をしたら、そうなるはずの図。 */
 function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
   const facts = factsOf(before);
@@ -72,7 +81,11 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts {
       break;
     }
     case 'placeInFrame':
-      for (const n of facts.nodes) if (n.id === op.nodeId) n.parent = op.frameId;
+      for (const n of facts.nodes) {
+        if (n.id !== op.nodeId) continue;
+        n.parent = op.frameId;
+        if (op.at) n.look = lookAt(before, op.nodeId, op.at);
+      }
       break;
     case 'nestFrame':
       for (const f of facts.frames) if (f.id === op.frameId) f.parent = op.parent;
@@ -133,8 +146,9 @@ export function isExpectedGroupEdit(
 ): boolean {
   const known = new Set(before.frames.map((f) => f.id));
   if (op.kind === 'wrapNodes') known.add(op.frameId);
-  // 枠の外へ出した矢印は、順番が変わる。状態遷移図には、矢印を番号で指す文がない
-  const hasOrder = op.kind !== 'placeInFrame' && op.kind !== 'nestFrame';
+  // 枠の外へ出した矢印は、順番が変わる。番号で矢印を指す文がなければ、見た目に関わらない
+  const isMove = op.kind === 'placeInFrame' || op.kind === 'nestFrame';
+  const hasOrder = !isMove || before.statements.some((s) => s.kind === 'linkStyle');
   return (
     before.direction === after.direction &&
     comparable(expectedAfter(before, op), known, hasOrder) ===

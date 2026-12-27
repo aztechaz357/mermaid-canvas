@@ -43,6 +43,14 @@ requirements:
         text:
           en: In a state diagram, dragging a frame by its title moves it with everything inside, into another frame or out of its frame. It never goes into itself or a frame inside it
           ja: 状態遷移図で、枠の題をドラッグすると、枠を中身ごと別の枠へ入れ、入っている枠の外へも出せる。自分とその中の枠には入らない
+      - id: SPEC-GROUP-012
+        text:
+          en: In a flowchart, dropping a node on an existing frame puts it inside, and dropping it outside takes it out. The target is marked while dragging, and Escape cancels. Where frames overlap, the innermost frame is chosen, but a node stays in its own frame until its center leaves it. A node with a position gets the position where it was dropped, and other nodes are arranged automatically
+          ja: フローチャートで、ノードを今ある枠の上へドラッグして離すと、その枠の中に入れ、枠の外で離すと外へ出す。ドラッグ中は入る枠を示し、Escape でやめられる。枠が重なる所では、いちばん内側の枠に入れる。ただし、中心が今の枠から出るまでは、ほかの枠へ移さない。位置を決めてあるノードには、離した位置を書く。ほかは自動で並べる
+      - id: SPEC-GROUP-013
+        text:
+          en: Moving a node to another frame keeps its ID, text and arrows and the order of the other statements. It is refused with a reason when the node is written in two separate frames, or when the numbers in linkStyle would mean other arrows
+          ja: ノードをほかの枠へ移しても、ID・文字・矢印と、関係のない文の順番は変わらない。別々の 2 つの枠に書かれていて所属を決められないときと、linkStyle の番号が別の矢印を指すようになるときは、理由を示して断る
   - id: REQ-GROUP-02
     text:
       en: Operating frames never breaks the code

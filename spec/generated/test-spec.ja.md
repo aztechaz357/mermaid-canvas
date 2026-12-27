@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 182 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 567 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 358 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 573 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 367 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -125,7 +125,7 @@
 | <a id="it-framenest"></a>IT-FRAMENEST | **枠を中身ごと、別の枠へ入れ、外へ出す**<br>・値を変えて繰り返す確認<br>・入れて出すと、もとの本文に戻る<br>・1 行に書いた枠と、CRLF の本文でも移す<br>・向きと色とメモは、枠に付いたまま残る | [SPEC-GROUP-011](traceability-matrix.ja.md#spec-group-011) | [frame-nest.test.ts](../../src/adapters/frame-nest.test.ts) |
 | <a id="it-framenestno"></a>IT-FRAMENESTNO | **移せない枠と、でたらめな本文**<br>・…ときは、理由を返す<br>・サブグラフでは、理由を返す<br>・今と同じ所へ移すときは、何も書き換えない<br>・移した枠の入る所のほかは変わらず、読み直してから断るのは一部だけ | [SPEC-GROUP-005](traceability-matrix.ja.md#spec-group-005)<br>[SPEC-GROUP-011](traceability-matrix.ja.md#spec-group-011) | [frame-nest.test.ts](../../src/adapters/frame-nest.test.ts) |
 | <a id="it-frameplace"></a>IT-FRAMEPLACE | **状態を、今ある枠へ入れ、外へ出す**<br>・値を変えて繰り返す確認<br>・入れて出すと、もとの本文に戻る<br>・1 行に書いた枠と、CRLF の本文でも移す<br>・色とメモは、状態に付いたまま残る | [SPEC-GROUP-009](traceability-matrix.ja.md#spec-group-009)<br>[SPEC-GROUP-010](traceability-matrix.ja.md#spec-group-010) | [frame-place.test.ts](../../src/adapters/frame-place.test.ts) |
-| <a id="it-frameplaceno"></a>IT-FRAMEPLACENO | **枠へ移せない状態と、でたらめな本文**<br>・…ときは、理由を返す<br>・フローチャートでは、理由を返す<br>・今と同じ枠へ移すときは、何も書き換えない<br>・移した状態の枠のほかは変わらず、読み直してから断るのはまれ | [SPEC-GROUP-005](traceability-matrix.ja.md#spec-group-005)<br>[SPEC-GROUP-009](traceability-matrix.ja.md#spec-group-009) | [frame-place.test.ts](../../src/adapters/frame-place.test.ts) |
+| <a id="it-frameplaceno"></a>IT-FRAMEPLACENO | **枠へ移せない状態と、でたらめな本文**<br>・…ときは、理由を返す<br>・スイムレーン図では、理由を返す<br>・今と同じ枠へ移すときは、何も書き換えない<br>・移した状態の枠のほかは変わらず、読み直してから断るのはまれ | [SPEC-GROUP-005](traceability-matrix.ja.md#spec-group-005)<br>[SPEC-GROUP-009](traceability-matrix.ja.md#spec-group-009) | [frame-place.test.ts](../../src/adapters/frame-place.test.ts) |
 | <a id="it-framerefuse"></a>IT-FRAMEREFUSE | **つなげない枠では、理由を出す**<br>・値を変えて繰り返す確認<br>・レーンはつながない<br>・別の枠が指された書き換えは、見つけて断る<br>・順番で決まる ID をほかの文が指していれば、ID を書き足した結果を断る | [SPEC-GROUP-008](traceability-matrix.ja.md#spec-group-008) | [frame-connect.test.ts](../../src/adapters/frame-connect.test.ts) |
 | <a id="it-gadate"></a>IT-GADATE | **タスクの始まりと長さを変える**<br>・長さで書いたタスクは、始まりの日だけを書き換える<br>・終わりの日で書いたタスクは、両方の日を書き換える<br>・始まりを書いていないタスクには、始まりの日を書き足す<br>・after で決めた始まりと、until で決めた終わりは変えられない<br>・長さは、もとの単位で書く<br>・長さを 0 にはできない<br>・休みの日を数えずに、引いた所までの長さにする<br>・終わりの日を含む書き方では、その日までにする<br>・ほかの日付の書式と時刻も、書いてあるとおりの書式で書く<br>・書けない日付の書式なら、理由を出す<br>・書式のない本文でも、日付を書き換えられる | [SPEC-GANTT-004](traceability-matrix.ja.md#spec-gantt-004)<br>[SPEC-GANTT-006](traceability-matrix.ja.md#spec-gantt-006) | [gantt.test.ts](../../src/adapters/gantt.test.ts) |
 | <a id="it-gadraw"></a>IT-GADRAW | **ガントチャートを本物の Mermaid で描く**<br>・記号を入れた名前が、そのまま描かれる | [SPEC-GANTT-008](traceability-matrix.ja.md#spec-gantt-008) | [gantt.test.ts](../../src/adapters/gantt.test.ts) |
@@ -156,6 +156,7 @@
 | <a id="it-mmswap"></a>IT-MMSWAP | **2 つの枝の場所を入れ替える**<br>・親と子を入れ替え、下の枝はもとの場所に残す<br>・同じ親の枝、離れた枝、根とも入れ替える<br>・形・アイコン・クラスは枝と一緒に移し、ほかのコメントは残す<br>・同じ名前の枝も、取り違えずに入れ替える<br>・同じ枝やない枝とは入れ替えず、ほかの所が変わる書き換えは見つけて断る | [SPEC-MIND-011](traceability-matrix.ja.md#spec-mind-011)<br>[SPEC-MIND-006](traceability-matrix.ja.md#spec-mind-006) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
 | <a id="it-move"></a>IT-MOVE | **ノードを動かす**<br>・値を変えて繰り返す確認<br>・整数に丸め、負の値は 0 にする（Mermaid は負の位置を無視する）<br>・同じ位置なら何も変えない<br>・… は断る<br>・形だけの指定があるノードも動かせる | [SPEC-MOVE-001](traceability-matrix.ja.md#spec-move-001) | [move-node.test.ts](../../src/adapters/move-node.test.ts) |
 | IT-MOVE | **動かしたときの性質**<br>・動かしたノードの位置だけが変わり、戻すと位置だけがなくなる | [SPEC-MOVE-001](traceability-matrix.ja.md#spec-move-001)<br>[SPEC-MOVE-005](traceability-matrix.ja.md#spec-move-005) | [move-node.test.ts](../../src/adapters/move-node.test.ts) |
+| <a id="it-nodeplace"></a>IT-NODEPLACE | **フローチャートのノードを、今ある枠へ入れ、外へ出す**<br>・値を変えて繰り返す確認<br>・入れて出すと、もとの本文に戻る<br>・1 行に書いた枠と、CRLF の本文でも移す<br>・…なら、理由を示して断る<br>・スイムレーン図では使わない<br>・どんな図でも、断るか、狙いどおりに移し、続けて出せる | [SPEC-GROUP-012](traceability-matrix.ja.md#spec-group-012)<br>[SPEC-GROUP-013](traceability-matrix.ja.md#spec-group-013) | [node-place.test.ts](../../src/adapters/node-place.test.ts) |
 | <a id="it-note"></a>IT-NOTE | **メモを読み取る**<br>・状態遷移図の、1 行と複数行のメモを読む<br>・枠の中の状態のメモは、同じ枠に入る<br>・シーケンス図のメモを、付いた参加者と一緒に読む<br>・クラス図の、クラスへのメモと全体へのメモを読む | [SPEC-NOTE-001](traceability-matrix.ja.md#spec-note-001) | [note.test.ts](../../src/adapters/note.test.ts) |
 | <a id="it-noteedit"></a>IT-NOTEEDIT | **メモを足し、変え、消す**<br>・…に、メモを足す<br>・枠の中の状態にも、枠にも、メモを足せる<br>・メッセージのすぐ下に、両方の参加者にかかるメモを足し、その ID を返す<br>・…の文字を、書き方を保って変える<br>・改行コードが CRLF でも、同じように変える<br>・複数行のメモの終わりと読まれる文字も、そのまま出るように書く<br>・変わっていなければ、書き換えない<br>・メモだけを消す。メモにしか現れない相手は残す | [SPEC-NOTE-002](traceability-matrix.ja.md#spec-note-002)<br>[SPEC-NOTE-003](traceability-matrix.ja.md#spec-note-003)<br>[SPEC-NOTE-004](traceability-matrix.ja.md#spec-note-004) | [note.test.ts](../../src/adapters/note.test.ts) |
 | <a id="it-noteno"></a>IT-NOTENO | **安全に書き換えられないメモは、理由を出す**<br>・…メモの文字は変えない<br>・空の文字、本文にない相手やメモ、フローチャートは断る | [SPEC-NOTE-005](traceability-matrix.ja.md#spec-note-005) | [note.test.ts](../../src/adapters/note.test.ts) |
@@ -410,6 +411,14 @@
 | <a id="st-move-08"></a>ST-MOVE-08 | クリックやダブルクリックだけでは、位置を書かない | [SPEC-MOVE-004](traceability-matrix.ja.md#spec-move-004) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
 | <a id="st-move-09"></a>ST-MOVE-09 | 本文に誤りがある間は動かせず、理由が出て元の場所に戻る | [SPEC-EDIT-012](traceability-matrix.ja.md#spec-edit-012) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
 | <a id="st-move-10"></a>ST-MOVE-10 | 動かしている間に、警告やエラーを出さない | [SPEC-VIEW-014](traceability-matrix.ja.md#spec-view-014) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
+| <a id="st-nodeframe-01"></a>ST-NODEFRAME-01 | 別の枠へ引くと移動先を示し、枠に入れ、1 回で元に戻る | [SPEC-GROUP-012](traceability-matrix.ja.md#spec-group-012)<br>[SPEC-GROUP-013](traceability-matrix.ja.md#spec-group-013)<br>[SPEC-HIST-001](traceability-matrix.ja.md#spec-hist-001) | [node-frame.spec.ts](../../tests/e2e/node-frame.spec.ts) |
+| <a id="st-nodeframe-02"></a>ST-NODEFRAME-02 | 重なった所では内側の枠に入れ、枠の外へも出せる | [SPEC-GROUP-012](traceability-matrix.ja.md#spec-group-012) | [node-frame.spec.ts](../../tests/e2e/node-frame.spec.ts) |
+| <a id="st-nodeframe-03"></a>ST-NODEFRAME-03 | 同じ枠の中で動かすと、これまでどおり位置だけを書く | [SPEC-GROUP-012](traceability-matrix.ja.md#spec-group-012)<br>[SPEC-MOVE-001](traceability-matrix.ja.md#spec-move-001) | [node-frame.spec.ts](../../tests/e2e/node-frame.spec.ts) |
+| <a id="st-nodeframe-04"></a>ST-NODEFRAME-04 | Escape でやめると、本文も位置も変わらない | [SPEC-GROUP-012](traceability-matrix.ja.md#spec-group-012) | [node-frame.spec.ts](../../tests/e2e/node-frame.spec.ts) |
+| <a id="st-nodeframe-05"></a>ST-NODEFRAME-05 | 2 つの枠に書かれたノードは移さず、理由を出す | [SPEC-GROUP-013](traceability-matrix.ja.md#spec-group-013) | [node-frame.spec.ts](../../tests/e2e/node-frame.spec.ts) |
+| <a id="st-nodeframe-06"></a>ST-NODEFRAME-06 | 重なった枠では、今の枠にいる間は移さない | [SPEC-GROUP-012](traceability-matrix.ja.md#spec-group-012) | [node-frame.spec.ts](../../tests/e2e/node-frame.spec.ts) |
+| <a id="st-nodeframe-07"></a>ST-NODEFRAME-07 | 移した後の図が、SVG に出る | [SPEC-GROUP-012](traceability-matrix.ja.md#spec-group-012)<br>[SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001) | [node-frame.spec.ts](../../tests/e2e/node-frame.spec.ts) |
+| <a id="st-nodeframe-08"></a>ST-NODEFRAME-08 | 位置を決めてあるノードは、離した所に残る | [SPEC-GROUP-012](traceability-matrix.ja.md#spec-group-012)<br>[SPEC-MOVE-001](traceability-matrix.ja.md#spec-move-001) | [node-frame.spec.ts](../../tests/e2e/node-frame.spec.ts) |
 | <a id="st-note-01"></a>ST-NOTE-01 | 状態にメモを付け、文字を変え、消す | [SPEC-NOTE-001](traceability-matrix.ja.md#spec-note-001)<br>[SPEC-NOTE-002](traceability-matrix.ja.md#spec-note-002)<br>[SPEC-NOTE-003](traceability-matrix.ja.md#spec-note-003)<br>[SPEC-NOTE-004](traceability-matrix.ja.md#spec-note-004) | [note.spec.ts](../../tests/e2e/note.spec.ts) |
 | <a id="st-note-02"></a>ST-NOTE-02 | シーケンス図で、選んだメッセージのすぐ下にメモを足す | [SPEC-NOTE-001](traceability-matrix.ja.md#spec-note-001)<br>[SPEC-NOTE-002](traceability-matrix.ja.md#spec-note-002) | [note.spec.ts](../../tests/e2e/note.spec.ts) |
 | <a id="st-note-03"></a>ST-NOTE-03 | クラス図にメモを足し、画像にも出す | [SPEC-NOTE-001](traceability-matrix.ja.md#spec-note-001)<br>[SPEC-NOTE-002](traceability-matrix.ja.md#spec-note-002)<br>[SPEC-NOTE-006](traceability-matrix.ja.md#spec-note-006) | [note.spec.ts](../../tests/e2e/note.spec.ts) |
@@ -584,6 +593,7 @@
 | <a id="st-vscode-64"></a>ST-VSCODE-64 | ノードの上の端から引いてもつながり、コードに反映される | [SPEC-EDIT-025](traceability-matrix.ja.md#spec-edit-025)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-65"></a>ST-VSCODE-65 | 枠の中をダブルクリックして付箋を書き、コメントと改行を保って保存する | [SPEC-EDIT-026](traceability-matrix.ja.md#spec-edit-026)<br>[SPEC-EDIT-027](traceability-matrix.ja.md#spec-edit-027)<br>[SPEC-EDIT-028](traceability-matrix.ja.md#spec-edit-028)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-66"></a>ST-VSCODE-66 | 範囲を引いて選んだノードを枠で囲み、コメントと改行を保って保存する | [SPEC-VIEW-036](traceability-matrix.ja.md#spec-view-036)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-67"></a>ST-VSCODE-67 | ノードを別の枠へ引いて移し、コメントと改行を保って保存し、元に戻す | [SPEC-GROUP-012](traceability-matrix.ja.md#spec-group-012)<br>[SPEC-GROUP-013](traceability-matrix.ja.md#spec-group-013)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

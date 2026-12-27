@@ -55,12 +55,12 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | **Requirement** | **REQ-VIEW-01** | **Changes to the code appear in the diagram** | ✅ Implemented |
 | Reason |  | To check what you write on the spot and notice mistakes quickly |  |
 | Notes |  | Covers flowcharts. State diagrams are in REQ-STATE-01 and sequence diagrams in REQ-SEQ-01. Other kinds of diagram are not handled. |  |
-| Specification | SPEC-VIEW-001 | In the browser, example code and its diagram are shown when there is no draft |  |
-| Specification | SPEC-VIEW-002 | Nodes, arrows and the position of each in the code are read from the code |  |
-| Specification | SPEC-VIEW-003 | Labels are read as the text Mermaid shows in the diagram, including character references and line breaks |  |
-| Specification | SPEC-VIEW-004 | The diagram is rebuilt when typing pauses for `update_delay` (150 ms) |  |
-| Specification | SPEC-VIEW-005 | The diagram does not change while Japanese input is being converted. It changes once the text is confirmed |  |
-| Specification | SPEC-VIEW-006 | Nodes are arranged in the direction given in the code (TB, TD, BT, LR or RL) |  |
+| Specification | [SPEC-VIEW-001](specification.md#spec-view-001) | In the browser, example code and its diagram are shown when there is no draft |  |
+| Specification | [SPEC-VIEW-002](specification.md#spec-view-002) | Nodes, arrows and the position of each in the code are read from the code |  |
+| Specification | [SPEC-VIEW-003](specification.md#spec-view-003) | Labels are read as the text Mermaid shows in the diagram, including character references and line breaks |  |
+| Specification | [SPEC-VIEW-004](specification.md#spec-view-004) | The diagram is rebuilt when typing pauses for `update_delay` (150 ms) |  |
+| Specification | [SPEC-VIEW-005](specification.md#spec-view-005) | The diagram does not change while Japanese input is being converted. It changes once the text is confirmed |  |
+| Specification | [SPEC-VIEW-006](specification.md#spec-view-006) | Nodes are arranged in the direction given in the code (TB, TD, BT, LR or RL) |  |
 
 ### REQ-VIEW-02 The diagram is laid out so that it is easy to read
 
@@ -68,13 +68,13 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 |---|---|---|---|
 | **Requirement** | **REQ-VIEW-02** | **The diagram is laid out so that it is easy to read** | ✅ Implemented |
 | Reason |  | So that the flow can be followed without placing anything by hand |  |
-| Specification | SPEC-VIEW-007 | Nodes are placed automatically without overlapping |  |
-| Specification | SPEC-VIEW-015 | Rectangles, rounded boxes, diamonds, circles and cylinders are drawn in their own shapes, and text stays inside them |  |
-| Specification | SPEC-VIEW-016 | Subgraphs and nested states are drawn as frames with their titles. Nodes, frames and arrows are placed with the standard layout of Mermaid |  |
-| Specification | SPEC-VIEW-017 | When a node is moved, the frames around it are fitted to their contents |  |
-| Specification | SPEC-VIEW-008 | Arrows are drawn as lines with rounded corners, with their text along the line |  |
-| Specification | SPEC-VIEW-009 | When nodes or arrows are added or removed, the view is fitted to show the whole diagram. Fitting, also with the button, never enlarges beyond the actual size and keeps clear of the buttons at the top |  |
-| Specification | SPEC-VIEW-010 | The diagram keeps a white background even when the OS uses a dark theme | Constraint |
+| Specification | [SPEC-VIEW-007](specification.md#spec-view-007) | Nodes are placed automatically without overlapping |  |
+| Specification | [SPEC-VIEW-015](specification.md#spec-view-015) | Rectangles, rounded boxes, diamonds, circles and cylinders are drawn in their own shapes, and text stays inside them |  |
+| Specification | [SPEC-VIEW-016](specification.md#spec-view-016) | Subgraphs and nested states are drawn as frames with their titles. Nodes, frames and arrows are placed with the standard layout of Mermaid |  |
+| Specification | [SPEC-VIEW-017](specification.md#spec-view-017) | When a node is moved, the frames around it are fitted to their contents |  |
+| Specification | [SPEC-VIEW-008](specification.md#spec-view-008) | Arrows are drawn as lines with rounded corners, with their text along the line |  |
+| Specification | [SPEC-VIEW-009](specification.md#spec-view-009) | When nodes or arrows are added or removed, the view is fitted to show the whole diagram. Fitting, also with the button, never enlarges beyond the actual size and keeps clear of the buttons at the top |  |
+| Specification | [SPEC-VIEW-010](specification.md#spec-view-010) | The diagram keeps a white background even when the OS uses a dark theme | Constraint |
 
 ### REQ-VIEW-03 When the code is unfinished or wrong, the diagram stays and the reason is shown
 
@@ -82,10 +82,10 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 |---|---|---|---|
 | **Requirement** | **REQ-VIEW-03** | **When the code is unfinished or wrong, the diagram stays and the reason is shown** | ✅ Implemented |
 | Reason |  | Code is normally invalid while it is being typed, and a diagram that disappears each time would be unusable |  |
-| Specification | SPEC-VIEW-011 | While there is an error, the last valid diagram is shown dimmed |  |
-| Specification | SPEC-VIEW-012 | The place and reason of an error are shown at the bottom of the screen. In the browser the code is also underlined |  |
-| Specification | SPEC-VIEW-013 | A notice appears if the diagram has something that cannot be shown exactly yet (other shapes or lines) |  |
-| Specification | SPEC-VIEW-014 | Showing and operating the diagram causes no internal warnings or exceptions | Constraint |
+| Specification | [SPEC-VIEW-011](specification.md#spec-view-011) | While there is an error, the last valid diagram is shown dimmed |  |
+| Specification | [SPEC-VIEW-012](specification.md#spec-view-012) | The place and reason of an error are shown at the bottom of the screen. In the browser the code is also underlined |  |
+| Specification | [SPEC-VIEW-013](specification.md#spec-view-013) | A notice appears if the diagram has something that cannot be shown exactly yet (other shapes or lines) |  |
+| Specification | [SPEC-VIEW-014](specification.md#spec-view-014) | Showing and operating the diagram causes no internal warnings or exceptions | Constraint |
 
 ### REQ-VIEW-04 An element can be found by its text, even in a large diagram
 
@@ -93,9 +93,9 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 |---|---|---|---|
 | **Requirement** | **REQ-VIEW-04** | **An element can be found by its text, even in a large diagram** | ✅ Implemented |
 | Reason |  | It is hard to find an element that is out of view, or to tell apart several with similar names |  |
-| Specification | SPEC-VIEW-018 | Nodes and arrows whose text contains the search text are found, nodes first, each in the order of the code. Upper and lower case, full and half width, and line breaks are not distinguished |  |
-| Specification | SPEC-VIEW-019 | Every match is highlighted and the number of matches and the current one are shown. Next and Previous bring a match to the center at a readable size and go around at the ends. A message appears if there is no match |  |
-| Specification | SPEC-VIEW-020 | Closing the search removes the highlights. Searching never changes the code, the selection or the undo history |  |
+| Specification | [SPEC-VIEW-018](specification.md#spec-view-018) | Nodes and arrows whose text contains the search text are found, nodes first, each in the order of the code. Upper and lower case, full and half width, and line breaks are not distinguished |  |
+| Specification | [SPEC-VIEW-019](specification.md#spec-view-019) | Every match is highlighted and the number of matches and the current one are shown. Next and Previous bring a match to the center at a readable size and go around at the ends. A message appears if there is no match |  |
+| Specification | [SPEC-VIEW-020](specification.md#spec-view-020) | Closing the search removes the highlights. Searching never changes the code, the selection or the undo history |  |
 
 ### REQ-VIEW-05 The code of what is selected in the diagram can be found at once
 
@@ -103,11 +103,11 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 |---|---|---|---|
 | **Requirement** | **REQ-VIEW-05** | **The code of what is selected in the diagram can be found at once** | ✅ Implemented |
 | Reason |  | In a large diagram it takes time to look for the line that describes an element |  |
-| Specification | SPEC-VIEW-021 | Selecting a node, arrow, frame, note or class member highlights its code and scrolls to it. If a node is written in several places, the place with its contents or name is used, or else the first one. With several selected, all are highlighted and the last one is scrolled to. Deselecting removes the highlight |  |
-| Specification | SPEC-VIEW-022 | The highlight in the code has the same color as the selection in the diagram, in both light and dark themes |  |
-| Specification | SPEC-VIEW-023 | Selecting never changes the code, the cursor or the undo history. The highlight follows changes to the code. If something is selected while the code has an error, nothing is highlighted, because the place may have shifted |  |
-| Specification | SPEC-VIEW-024 | The element at the cursor in the code is marked in the diagram, and its code is highlighted, both in the color of the selection. With several elements on a line, the one at the cursor is used, or else the nearest one. Comments, blank lines and lines without an element mark nothing. If the element is outside the view, the diagram moves to show it without changing the zoom |  |
-| Specification | SPEC-VIEW-025 | Whichever of the code and the diagram was used last decides the highlight. Moving the cursor or typing in the code deselects in the diagram. Selecting or clicking an empty place in the diagram removes the mark for the cursor. Nothing is marked while the code has an error |  |
+| Specification | [SPEC-VIEW-021](specification.md#spec-view-021) | Selecting a node, arrow, frame, note or class member highlights its code and scrolls to it. If a node is written in several places, the place with its contents or name is used, or else the first one. With several selected, all are highlighted and the last one is scrolled to. Deselecting removes the highlight |  |
+| Specification | [SPEC-VIEW-022](specification.md#spec-view-022) | The highlight in the code has the same color as the selection in the diagram, in both light and dark themes |  |
+| Specification | [SPEC-VIEW-023](specification.md#spec-view-023) | Selecting never changes the code, the cursor or the undo history. The highlight follows changes to the code. If something is selected while the code has an error, nothing is highlighted, because the place may have shifted |  |
+| Specification | [SPEC-VIEW-024](specification.md#spec-view-024) | The element at the cursor in the code is marked in the diagram, and its code is highlighted, both in the color of the selection. With several elements on a line, the one at the cursor is used, or else the nearest one. Comments, blank lines and lines without an element mark nothing. If the element is outside the view, the diagram moves to show it without changing the zoom |  |
+| Specification | [SPEC-VIEW-025](specification.md#spec-view-025) | Whichever of the code and the diagram was used last decides the highlight. Moving the cursor or typing in the code deselects in the diagram. Selecting or clicking an empty place in the diagram removes the mark for the cursor. Nothing is marked while the code has an error |  |
 
 ### REQ-VIEW-06 Colors written in the code of a flowchart or swimlane diagram appear in the diagram
 
@@ -115,8 +115,8 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 |---|---|---|---|
 | **Requirement** | **REQ-VIEW-06** | **Colors written in the code of a flowchart or swimlane diagram appear in the diagram** | ✅ Implemented |
 | Reason |  | Colors often carry meaning, such as a state or an owner. If they are missing, the diagram differs from the one Mermaid draws |  |
-| Specification | SPEC-VIEW-026 | The fill, border and text colors of nodes and frames come from classDef, class, ::: and style, and also appear in SVG and PNG files. The priority is the same as in Mermaid: classDef default, then classes in the order they were added, then style. If only the fill is set and the standard text would be hard to read on it, the text is black or white. Selecting stays visible, and showing colors never changes the code |  |
-| Specification | SPEC-VIEW-027 | Only hex colors, CSS color names, transparent and none are used. Other values, such as url(), var() and currentColor, are never applied or loaded, and the previous setting stays. A message lists these values, properties other than the three colors, and settings for arrows |  |
+| Specification | [SPEC-VIEW-026](specification.md#spec-view-026) | The fill, border and text colors of nodes and frames come from classDef, class, ::: and style, and also appear in SVG and PNG files. The priority is the same as in Mermaid: classDef default, then classes in the order they were added, then style. If only the fill is set and the standard text would be hard to read on it, the text is black or white. Selecting stays visible, and showing colors never changes the code |  |
+| Specification | [SPEC-VIEW-027](specification.md#spec-view-027) | Only hex colors, CSS color names, transparent and none are used. Other values, such as url(), var() and currentColor, are never applied or loaded, and the previous setting stays. A message lists these values, properties other than the three colors, and settings for arrows |  |
 
 ### REQ-VIEW-07 In a large diagram, the part on screen can be seen against the whole, and moved
 
@@ -124,9 +124,9 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 |---|---|---|---|
 | **Requirement** | **REQ-VIEW-07** | **In a large diagram, the part on screen can be seen against the whole, and moved** | ✅ Implemented |
 | Reason |  | When zoomed in, it is hard to tell where the view is, and moving far takes many drags |  |
-| Specification | SPEC-VIEW-028 | The minimap at the lower right shows the shapes and lines of the whole diagram and the part on screen, for every type of diagram. It follows zooming, moving and changes to the diagram. If the view is outside the diagram, both are shown |  |
-| Specification | SPEC-VIEW-029 | Clicking or dragging in the minimap brings that place to the center of the view. The zoom, the selection and the code do not change |  |
-| Specification | SPEC-VIEW-030 | A button next to the zoom buttons opens and closes the minimap. It is closed at first, and when closed nothing covers the diagram. It is never included in SVG or PNG files |  |
+| Specification | [SPEC-VIEW-028](specification.md#spec-view-028) | The minimap at the lower right shows the shapes and lines of the whole diagram and the part on screen, for every type of diagram. It follows zooming, moving and changes to the diagram. If the view is outside the diagram, both are shown |  |
+| Specification | [SPEC-VIEW-029](specification.md#spec-view-029) | Clicking or dragging in the minimap brings that place to the center of the view. The zoom, the selection and the code do not change |  |
+| Specification | [SPEC-VIEW-030](specification.md#spec-view-030) | A button next to the zoom buttons opens and closes the minimap. It is closed at first, and when closed nothing covers the diagram. It is never included in SVG or PNG files |  |
 
 ### REQ-VIEW-08 It is clear what can be done, and what more can be done after selecting something
 
@@ -134,11 +134,11 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 |---|---|---|---|
 | **Requirement** | **REQ-VIEW-08** | **It is clear what can be done, and what more can be done after selecting something** | ✅ Implemented |
 | Reason |  | When buttons for the selection were mixed into the row at the top, people did not notice them and could not tell what they applied to |  |
-| Specification | SPEC-VIEW-031 | The buttons at the top are separated into adding to the diagram and actions on the whole diagram. Selecting or deselecting does not add, remove or move them |  |
-| Specification | SPEC-VIEW-032 | Selecting something shows a panel next to it with what is selected and the actions for it. With several selected, the number is shown. Screen readers are told that it appeared. It is hidden while dragging, drawing a line or editing text, and closes when the selection is removed |  |
-| Specification | SPEC-VIEW-033 | The panel goes on the side that hides the least of the other elements and never leaves the diagram area or covers the buttons at the top. In a narrow area it goes at the bottom. While Shift or Ctrl is held, elements under it can be selected. Escape removes the selection |  |
-| Specification | SPEC-VIEW-034 | The buttons that add nodes in a flowchart, and the choices of node shape and arrow, show a picture of the shape or line. The current one is marked |  |
-| Specification | SPEC-VIEW-035 | Pointing at a button in these panels, or moving to it with the keyboard, shows a short description |  |
+| Specification | [SPEC-VIEW-031](specification.md#spec-view-031) | The buttons at the top are separated into adding to the diagram and actions on the whole diagram. Selecting or deselecting does not add, remove or move them |  |
+| Specification | [SPEC-VIEW-032](specification.md#spec-view-032) | Selecting something shows a panel next to it with what is selected and the actions for it. With several selected, the number is shown. Screen readers are told that it appeared. It is hidden while dragging, drawing a line or editing text, and closes when the selection is removed |  |
+| Specification | [SPEC-VIEW-033](specification.md#spec-view-033) | The panel goes on the side that hides the least of the other elements and never leaves the diagram area or covers the buttons at the top. In a narrow area it goes at the bottom. While Shift or Ctrl is held, elements under it can be selected. Escape removes the selection |  |
+| Specification | [SPEC-VIEW-034](specification.md#spec-view-034) | The buttons that add nodes in a flowchart, and the choices of node shape and arrow, show a picture of the shape or line. The current one is marked |  |
+| Specification | [SPEC-VIEW-035](specification.md#spec-view-035) | Pointing at a button in these panels, or moving to it with the keyboard, shows a short description |  |
 
 <a id="edit"></a>
 
@@ -155,40 +155,40 @@ Turns operations in the diagram into changes to the code. Common to the browser 
 | Notes |  | Only the part related to the operation is rewritten. Everything else (comments, formatting, unsupported syntax) stays exactly as it was. |  |
 | 　**Sub-requirement** | **REQ-EDIT-01-01** | **The text of nodes and arrows can be changed** |  |
 | 　Reason |  | It is the most common edit |  |
-| 　　Specification | SPEC-EDIT-001 | Double-clicking a node and changing its label rewrites only that label |  |
-| 　　Specification | SPEC-EDIT-002 | Enter or a click outside the field confirms, Shift+Enter adds a line break, and Escape cancels |  |
-| 　　Specification | SPEC-EDIT-003 | Enter during Japanese input conversion does not confirm the edit |  |
-| 　　Specification | SPEC-EDIT-004 | Double-clicking an arrow adds, changes or removes its text |  |
+| 　　Specification | [SPEC-EDIT-001](specification.md#spec-edit-001) | Double-clicking a node and changing its label rewrites only that label |  |
+| 　　Specification | [SPEC-EDIT-002](specification.md#spec-edit-002) | Enter or a click outside the field confirms, Shift+Enter adds a line break, and Escape cancels |  |
+| 　　Specification | [SPEC-EDIT-003](specification.md#spec-edit-003) | Enter during Japanese input conversion does not confirm the edit |  |
+| 　　Specification | [SPEC-EDIT-004](specification.md#spec-edit-004) | Double-clicking an arrow adds, changes or removes its text |  |
 | 　**Sub-requirement** | **REQ-EDIT-01-02** | **Nodes can be added and connected** |  |
 | 　Reason |  | These are the basic steps for making a new diagram |  |
-| 　　Specification | SPEC-EDIT-005 | A rectangle, rounded, diamond, circle or cylinder node can be added, and its label typed right away |  |
-| 　　Specification | SPEC-EDIT-006 | A new node gets an ID that appears nowhere in the code |  |
-| 　　Specification | SPEC-EDIT-007 | Dragging a line from the edge of a node and dropping it on another node connects them with an arrow |  |
-| 　　Specification | SPEC-EDIT-008 | Dropping the line on empty space or on the node it started from does nothing |  |
+| 　　Specification | [SPEC-EDIT-005](specification.md#spec-edit-005) | A rectangle, rounded, diamond, circle or cylinder node can be added, and its label typed right away |  |
+| 　　Specification | [SPEC-EDIT-006](specification.md#spec-edit-006) | A new node gets an ID that appears nowhere in the code |  |
+| 　　Specification | [SPEC-EDIT-007](specification.md#spec-edit-007) | Dragging a line from the edge of a node and dropping it on another node connects them with an arrow |  |
+| 　　Specification | [SPEC-EDIT-008](specification.md#spec-edit-008) | Dropping the line on empty space or on the node it started from does nothing |  |
 | 　**Sub-requirement** | **REQ-EDIT-01-03** | **Nodes and arrows can be deleted** |  |
 | 　Reason |  | Finding and deleting every related line by hand is easy to get wrong |  |
-| 　　Specification | SPEC-EDIT-009 | Delete, Backspace or the button deletes the selected nodes and arrows. Selecting with Ctrl or Shift held deletes several at once |  |
-| 　　Specification | SPEC-EDIT-010 | Deleting a node also deletes its arrows and the styles that refer to it. Deleting an arrow keeps the nodes at both ends |  |
-| 　　Specification | SPEC-EDIT-011 | Delete and Backspace while typing text do not delete anything from the diagram |  |
+| 　　Specification | [SPEC-EDIT-009](specification.md#spec-edit-009) | Delete, Backspace or the button deletes the selected nodes and arrows. Selecting with Ctrl or Shift held deletes several at once |  |
+| 　　Specification | [SPEC-EDIT-010](specification.md#spec-edit-010) | Deleting a node also deletes its arrows and the styles that refer to it. Deleting an arrow keeps the nodes at both ends |  |
+| 　　Specification | [SPEC-EDIT-011](specification.md#spec-edit-011) | Delete and Backspace while typing text do not delete anything from the diagram |  |
 | 　**Sub-requirement** | **REQ-EDIT-01-04** | **Either end of an arrow can be moved to another node** |  |
 | 　Reason |  | Deleting the arrow and drawing it again loses its text, kind and style |  |
-| 　　Specification | SPEC-EDIT-014 | Selecting one arrow in a flowchart or swimlane diagram shows a dot at each end. Dragging a dot onto another node changes that end of the arrow, and the arrow stays selected |  |
-| 　　Specification | SPEC-EDIT-015 | The kind and text of the arrow, the other arrows, the definitions and frames of the nodes, the order of the arrows and what linkStyle refers to are kept |  |
-| 　　Specification | SPEC-EDIT-016 | Dropping the dot on empty space or on the same node, or pressing Escape, changes nothing. An end that cannot be moved safely is refused with a reason |  |
+| 　　Specification | [SPEC-EDIT-014](specification.md#spec-edit-014) | Selecting one arrow in a flowchart or swimlane diagram shows a dot at each end. Dragging a dot onto another node changes that end of the arrow, and the arrow stays selected |  |
+| 　　Specification | [SPEC-EDIT-015](specification.md#spec-edit-015) | The kind and text of the arrow, the other arrows, the definitions and frames of the nodes, the order of the arrows and what linkStyle refers to are kept |  |
+| 　　Specification | [SPEC-EDIT-016](specification.md#spec-edit-016) | Dropping the dot on empty space or on the same node, or pressing Escape, changes nothing. An end that cannot be moved safely is refused with a reason |  |
 | 　**Sub-requirement** | **REQ-EDIT-01-05** | **The kind of an arrow in a flowchart can be seen and changed** |  |
 | 　Reason |  | Solid, dotted and thick lines are used to tell the roles of arrows apart |  |
-| 　　Specification | SPEC-EDIT-017 | Solid arrows (-->), dotted arrows (-.->), thick arrows (==>) and lines without an arrowhead (---, -.-, ===) are drawn differently in the diagram and in SVG and PNG images |  |
-| 　　Specification | SPEC-EDIT-018 | Selecting one arrow in a flowchart or swimlane diagram shows choices that change it to a solid, dotted or thick arrow or a line without an arrowhead. Both ends, the text and how it is written, the length, the order of the arrows and what linkStyle refers to are kept |  |
-| 　　Specification | SPEC-EDIT-019 | Only the selected arrow changes among several between the same two nodes, in a chain, or grouped with &. If it cannot be changed safely, the edit is refused with a reason |  |
+| 　　Specification | [SPEC-EDIT-017](specification.md#spec-edit-017) | Solid arrows (-->), dotted arrows (-.->), thick arrows (==>) and lines without an arrowhead (---, -.-, ===) are drawn differently in the diagram and in SVG and PNG images |  |
+| 　　Specification | [SPEC-EDIT-018](specification.md#spec-edit-018) | Selecting one arrow in a flowchart or swimlane diagram shows choices that change it to a solid, dotted or thick arrow or a line without an arrowhead. Both ends, the text and how it is written, the length, the order of the arrows and what linkStyle refers to are kept |  |
+| 　　Specification | [SPEC-EDIT-019](specification.md#spec-edit-019) | Only the selected arrow changes among several between the same two nodes, in a chain, or grouped with &. If it cannot be changed safely, the edit is refused with a reason |  |
 | 　**Sub-requirement** | **REQ-EDIT-01-06** | **The shape of an existing node in a flowchart can be changed** |  |
 | 　Reason |  | A step often turns out to be a decision or a database while the diagram is being drawn |  |
-| 　　Specification | SPEC-EDIT-020 | Selecting one node in a flowchart or swimlane diagram shows choices that change it to a rectangle, rounded rectangle, diamond, circle or cylinder. Its ID, label, arrows, position and styles are kept, and its arrows are drawn to the new outline |  |
-| 　　Specification | SPEC-EDIT-021 | If a node is written in several places, only the place that decides its shape changes. Labels that the new brackets would break are put in quotes. A node whose shape or label is written with @{ } is refused with a reason |  |
+| 　　Specification | [SPEC-EDIT-020](specification.md#spec-edit-020) | Selecting one node in a flowchart or swimlane diagram shows choices that change it to a rectangle, rounded rectangle, diamond, circle or cylinder. Its ID, label, arrows, position and styles are kept, and its arrows are drawn to the new outline |  |
+| 　　Specification | [SPEC-EDIT-021](specification.md#spec-edit-021) | If a node is written in several places, only the place that decides its shape changes. Labels that the new brackets would break are put in quotes. A node whose shape or label is written with @{ } is refused with a reason |  |
 | 　**Sub-requirement** | **REQ-EDIT-01-07** | **The direction of a flowchart can be changed** |  |
 | 　Reason |  | The best direction depends on where the diagram is placed, and finding the header in long code takes time |  |
-| 　　Specification | SPEC-EDIT-022 | In a flowchart or swimlane diagram, a select box at the top shows the current direction and changes it to TB, TD, BT, LR or RL. The nodes are arranged in the new direction on the canvas and in SVG and PNG files |  |
-| 　　Specification | SPEC-EDIT-023 | Only the direction in the header is rewritten. The keyword such as graph or flowchart, the directions inside subgraphs and everything else are kept. If the header has no direction, it is added |  |
-| 　　Specification | SPEC-EDIT-024 | When the direction changes, positions set by hand are kept, and a message says that those nodes did not move and how to arrange all nodes again |  |
+| 　　Specification | [SPEC-EDIT-022](specification.md#spec-edit-022) | In a flowchart or swimlane diagram, a select box at the top shows the current direction and changes it to TB, TD, BT, LR or RL. The nodes are arranged in the new direction on the canvas and in SVG and PNG files |  |
+| 　　Specification | [SPEC-EDIT-023](specification.md#spec-edit-023) | Only the direction in the header is rewritten. The keyword such as graph or flowchart, the directions inside subgraphs and everything else are kept. If the header has no direction, it is added |  |
+| 　　Specification | [SPEC-EDIT-024](specification.md#spec-edit-024) | When the direction changes, positions set by hand are kept, and a message says that those nodes did not move and how to arrange all nodes again |  |
 
 ### REQ-EDIT-02 Operating the diagram never breaks the code
 
@@ -196,8 +196,8 @@ Turns operations in the diagram into changes to the code. Common to the browser 
 |---|---|---|---|
 | **Requirement** | **REQ-EDIT-02** | **Operating the diagram never breaks the code** | ✅ Implemented |
 | Reason |  | Rewriting by guesswork would change the meaning of the diagram without the user noticing |  |
-| Specification | SPEC-EDIT-012 | While the code has an error, edits from the diagram are refused and the reason is shown |  |
-| Specification | SPEC-EDIT-013 | Code written in a way that cannot be rewritten safely is left alone and the reason is shown |  |
+| Specification | [SPEC-EDIT-012](specification.md#spec-edit-012) | While the code has an error, edits from the diagram are refused and the reason is shown |  |
+| Specification | [SPEC-EDIT-013](specification.md#spec-edit-013) | Code written in a way that cannot be rewritten safely is left alone and the reason is shown |  |
 
 <a id="move"></a>
 
@@ -216,12 +216,12 @@ Starts from the automatic layout and lets you place nodes yourself. Common to th
 | **Requirement** | **REQ-MOVE-01** | **Nodes can be placed by hand, and the same layout comes back later** | ✅ Implemented |
 | Reason |  | The automatic layout alone cannot always express the grouping or order you want |  |
 | Notes |  | Positions are written in the code with the Mermaid 13 syntax `A@{ x: 400, y: 300 }`, so the layout survives when only the code is passed on. |  |
-| Specification | SPEC-MOVE-001 | Dragging and dropping a node writes its position in the code. Other nodes do not move |  |
-| Specification | SPEC-MOVE-002 | A node with a position in the code is shown at that position |  |
-| Specification | SPEC-MOVE-003 | Connected arrows follow a node while it is being dragged |  |
-| Specification | SPEC-MOVE-004 | A move shorter than `min_drag` (5 px) writes no position |  |
-| Specification | SPEC-MOVE-005 | All positions can be removed to return to the automatic layout |  |
-| Specification | SPEC-MOVE-006 | Changing a label keeps the position, and deleting a node deletes its position |  |
+| Specification | [SPEC-MOVE-001](specification.md#spec-move-001) | Dragging and dropping a node writes its position in the code. Other nodes do not move |  |
+| Specification | [SPEC-MOVE-002](specification.md#spec-move-002) | A node with a position in the code is shown at that position |  |
+| Specification | [SPEC-MOVE-003](specification.md#spec-move-003) | Connected arrows follow a node while it is being dragged |  |
+| Specification | [SPEC-MOVE-004](specification.md#spec-move-004) | A move shorter than `min_drag` (5 px) writes no position |  |
+| Specification | [SPEC-MOVE-005](specification.md#spec-move-005) | All positions can be removed to return to the automatic layout |  |
+| Specification | [SPEC-MOVE-006](specification.md#spec-move-006) | Changing a label keeps the position, and deleting a node deletes its position |  |
 
 <a id="hist"></a>
 
@@ -235,8 +235,8 @@ Keeps code edits and diagram operations in one history. VS Code follows SPEC-VSC
 |---|---|---|---|
 | **Requirement** | **REQ-HIST-01** | **Code edits and diagram operations can be undone in the order they were made** | ✅ Implemented |
 | Reason |  | With two separate histories you could not predict which change would be undone |  |
-| Specification | SPEC-HIST-001 | Code edits and diagram operations are undone and redone one at a time in the order they were made, from either side |  |
-| Specification | SPEC-HIST-002 | While editing text in the diagram, undo works only inside that field |  |
+| Specification | [SPEC-HIST-001](specification.md#spec-hist-001) | Code edits and diagram operations are undone and redone one at a time in the order they were made, from either side |  |
+| Specification | [SPEC-HIST-002](specification.md#spec-hist-002) | While editing text in the diagram, undo works only inside that field |  |
 
 <a id="file"></a>
 
@@ -250,9 +250,9 @@ Reading and writing files in the browser, and protecting unsaved code. VS Code u
 |---|---|---|---|
 | **Requirement** | **REQ-FILE-01** | **Files on the computer can be opened and saved** | ✅ Implemented |
 | Reason |  | So that existing diagrams can be edited and kept in Git and similar tools |  |
-| Specification | SPEC-FILE-001 | An opened file is overwritten on save. A new diagram is saved to a chosen place |  |
-| Specification | SPEC-FILE-002 | Untouched lines are saved exactly as they were, including line endings and the BOM |  |
-| Specification | SPEC-FILE-003 | In browsers that cannot access files directly, saving downloads the file |  |
+| Specification | [SPEC-FILE-001](specification.md#spec-file-001) | An opened file is overwritten on save. A new diagram is saved to a chosen place |  |
+| Specification | [SPEC-FILE-002](specification.md#spec-file-002) | Untouched lines are saved exactly as they were, including line endings and the BOM |  |
+| Specification | [SPEC-FILE-003](specification.md#spec-file-003) | In browsers that cannot access files directly, saving downloads the file |  |
 
 ### REQ-FILE-02 Changes are not lost without the user noticing
 
@@ -260,11 +260,11 @@ Reading and writing files in the browser, and protecting unsaved code. VS Code u
 |---|---|---|---|
 | **Requirement** | **REQ-FILE-02** | **Changes are not lost without the user noticing** | ✅ Implemented |
 | Reason |  | To avoid having to redo work |  |
-| Specification | SPEC-FILE-004 | Unsaved changes are discarded only after asking |  |
-| Specification | SPEC-FILE-005 | A file changed elsewhere after it was opened is overwritten only after asking |  |
-| Specification | SPEC-FILE-006 | A file that is not UTF-8 is refused so that it is not damaged |  |
-| Specification | SPEC-FILE-007 | Opening another file leaves nothing of the previous diagram or its history |  |
-| Specification | SPEC-FILE-008 | Unsaved code survives a reload. The editor starts even if the draft is damaged |  |
+| Specification | [SPEC-FILE-004](specification.md#spec-file-004) | Unsaved changes are discarded only after asking |  |
+| Specification | [SPEC-FILE-005](specification.md#spec-file-005) | A file changed elsewhere after it was opened is overwritten only after asking |  |
+| Specification | [SPEC-FILE-006](specification.md#spec-file-006) | A file that is not UTF-8 is refused so that it is not damaged |  |
+| Specification | [SPEC-FILE-007](specification.md#spec-file-007) | Opening another file leaves nothing of the previous diagram or its history |  |
+| Specification | [SPEC-FILE-008](specification.md#spec-file-008) | Unsaved code survives a reload. The editor starts even if the draft is damaged |  |
 
 <a id="export"></a>
 
@@ -282,11 +282,11 @@ Turns the diagram into an image. How VS Code saves it is covered by REQ-VSC-02.
 |---|---|---|---|
 | **Requirement** | **REQ-EXPORT-01** | **The layout on the screen can be exported as an image** | ✅ Implemented |
 | Reason |  | So that a diagram with an adjusted layout can be used in documents |  |
-| Specification | SPEC-EXPORT-001 | The diagram of the current code is exported as SVG with the layout on the screen. Zoom and selection are not included |  |
-| Specification | SPEC-EXPORT-002 | PNG is exported at a resolution of `png_scale` (2 ×) relative to the SVG |  |
-| Specification | SPEC-EXPORT-003 | When the export is not possible, the reason is shown |  |
-| Specification | SPEC-EXPORT-009 | The whole diagram can be copied to the clipboard as the same image as the PNG export, without saving a file. A message tells that it was copied |  |
-| Specification | SPEC-EXPORT-010 | When the image cannot be copied because it is not allowed or not supported, the reason and saving as PNG instead are shown |  |
+| Specification | [SPEC-EXPORT-001](specification.md#spec-export-001) | The diagram of the current code is exported as SVG with the layout on the screen. Zoom and selection are not included |  |
+| Specification | [SPEC-EXPORT-002](specification.md#spec-export-002) | PNG is exported at a resolution of `png_scale` (2 ×) relative to the SVG |  |
+| Specification | [SPEC-EXPORT-003](specification.md#spec-export-003) | When the export is not possible, the reason is shown |  |
+| Specification | [SPEC-EXPORT-009](specification.md#spec-export-009) | The whole diagram can be copied to the clipboard as the same image as the PNG export, without saving a file. A message tells that it was copied |  |
+| Specification | [SPEC-EXPORT-010](specification.md#spec-export-010) | When the image cannot be copied because it is not allowed or not supported, the reason and saving as PNG instead are shown |  |
 
 ### REQ-EXPORT-02 The result in the real Mermaid can be checked
 
@@ -294,11 +294,11 @@ Turns the diagram into an image. How VS Code saves it is covered by REQ-VSC-02.
 |---|---|---|---|
 | **Requirement** | **REQ-EXPORT-02** | **The result in the real Mermaid can be checked** | ✅ Implemented |
 | Reason |  | What you see after pasting into GitHub and similar places does not match this editor exactly |  |
-| Specification | SPEC-EXPORT-004 | The current code is drawn with the real Mermaid and shown |  |
-| Specification | SPEC-EXPORT-005 | That diagram can be exported as SVG and PNG |  |
-| Specification | SPEC-EXPORT-006 | A notice appears when positions set by hand are not used |  |
-| Specification | SPEC-EXPORT-007 | If the code has an error, the preview does not open and the reason is shown |  |
-| Specification | SPEC-EXPORT-008 | Keys pressed while the preview is open do not affect the diagram behind it |  |
+| Specification | [SPEC-EXPORT-004](specification.md#spec-export-004) | The current code is drawn with the real Mermaid and shown |  |
+| Specification | [SPEC-EXPORT-005](specification.md#spec-export-005) | That diagram can be exported as SVG and PNG |  |
+| Specification | [SPEC-EXPORT-006](specification.md#spec-export-006) | A notice appears when positions set by hand are not used |  |
+| Specification | [SPEC-EXPORT-007](specification.md#spec-export-007) | If the code has an error, the preview does not open and the reason is shown |  |
+| Specification | [SPEC-EXPORT-008](specification.md#spec-export-008) | Keys pressed while the preview is open do not affect the diagram behind it |  |
 
 <a id="vsc"></a>
 
@@ -313,15 +313,15 @@ Edit from both the code and the diagram inside VS Code.
 | **Requirement** | **REQ-VSC-01** | **A .mmd file opened in VS Code can be edited from both the code and the diagram** | ✅ Implemented |
 | Reason |  | So that diagrams can be fixed without leaving the usual editor |  |
 | Notes |  | Editing, saving and undoing in the code use the features of VS Code as they are. |  |
-| Specification | SPEC-VSC-001 | Opening a .mmd or .mermaid file also opens the diagram in the column to the right. The cursor stays in the code |  |
-| Specification | SPEC-VSC-013 | The tab of the diagram is named Diagram Editor with the file name, so that it is not mistaken for the code |  |
-| Specification | SPEC-VSC-002 | When another file or tab is selected, its code is on the left and its diagram on the right |  |
-| Specification | SPEC-VSC-003 | There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again |  |
-| Specification | SPEC-VSC-004 | Changes to the code appear in the diagram |  |
-| Specification | SPEC-VSC-005 | Operating the diagram rewrites only the matching part of the code. Line endings do not change |  |
-| Specification | SPEC-VSC-006 | Diagram operations can also be undone and redone one at a time from the diagram |  |
-| Specification | SPEC-VSC-007 | Ctrl+S while typing text in the diagram saves that text too |  |
-| Specification | SPEC-VSC-008 | When a diagram operation crosses with a change to the code, it is refused instead of being written at an outdated position, and the diagram returns to the current code |  |
+| Specification | [SPEC-VSC-001](specification.md#spec-vsc-001) | Opening a .mmd or .mermaid file also opens the diagram in the column to the right. The cursor stays in the code |  |
+| Specification | [SPEC-VSC-013](specification.md#spec-vsc-013) | The tab of the diagram is named Diagram Editor with the file name, so that it is not mistaken for the code |  |
+| Specification | [SPEC-VSC-002](specification.md#spec-vsc-002) | When another file or tab is selected, its code is on the left and its diagram on the right |  |
+| Specification | [SPEC-VSC-003](specification.md#spec-vsc-003) | There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again |  |
+| Specification | [SPEC-VSC-004](specification.md#spec-vsc-004) | Changes to the code appear in the diagram |  |
+| Specification | [SPEC-VSC-005](specification.md#spec-vsc-005) | Operating the diagram rewrites only the matching part of the code. Line endings do not change |  |
+| Specification | [SPEC-VSC-006](specification.md#spec-vsc-006) | Diagram operations can also be undone and redone one at a time from the diagram |  |
+| Specification | [SPEC-VSC-007](specification.md#spec-vsc-007) | Ctrl+S while typing text in the diagram saves that text too |  |
+| Specification | [SPEC-VSC-008](specification.md#spec-vsc-008) | When a diagram operation crosses with a change to the code, it is refused instead of being written at an outdated position, and the diagram returns to the current code |  |
 
 ### REQ-VSC-02 In VS Code too, the diagram can be exported as an image and checked with the real Mermaid
 
@@ -329,8 +329,8 @@ Edit from both the code and the diagram inside VS Code.
 |---|---|---|---|
 | **Requirement** | **REQ-VSC-02** | **In VS Code too, the diagram can be exported as an image and checked with the real Mermaid** | ✅ Implemented |
 | Reason |  | So that there is no need to switch to the browser |  |
-| Specification | SPEC-VSC-009 | SVG and PNG are saved to a chosen place with the layout on the screen |  |
-| Specification | SPEC-VSC-010 | A diagram drawn by the real Mermaid is shown, and can be saved as SVG and PNG |  |
+| Specification | [SPEC-VSC-009](specification.md#spec-vsc-009) | SVG and PNG are saved to a chosen place with the layout on the screen |  |
+| Specification | [SPEC-VSC-010](specification.md#spec-vsc-010) | A diagram drawn by the real Mermaid is shown, and can be saved as SVG and PNG |  |
 
 ### REQ-VSC-03 Errors can also be noticed on the code side
 
@@ -338,8 +338,8 @@ Edit from both the code and the diagram inside VS Code.
 |---|---|---|---|
 | **Requirement** | **REQ-VSC-03** | **Errors can also be noticed on the code side** | ✅ Implemented |
 | Reason |  | So that the place of an error is clear even when looking only at the code |  |
-| Specification | SPEC-VSC-011 | Errors are underlined in the code and listed with their reason in Problems. They disappear when fixed or closed. This works without the diagram open |  |
-| Specification | SPEC-VSC-012 | A kind of diagram that cannot be shown is reported once as information, not as an error. Nothing is reported before anything is written |  |
+| Specification | [SPEC-VSC-011](specification.md#spec-vsc-011) | Errors are underlined in the code and listed with their reason in Problems. They disappear when fixed or closed. This works without the diagram open |  |
+| Specification | [SPEC-VSC-012](specification.md#spec-vsc-012) | A kind of diagram that cannot be shown is reported once as information, not as an error. Nothing is reported before anything is written |  |
 
 ### REQ-VSC-04 Mermaid written inside Markdown can also be edited from the diagram
 
@@ -348,10 +348,10 @@ Edit from both the code and the diagram inside VS Code.
 | **Requirement** | **REQ-VSC-04** | **Mermaid written inside Markdown can also be edited from the diagram** | ✅ Implemented |
 | Reason |  | Diagrams in design documents and READMEs are often written in Markdown, and copying them to another file is a burden |  |
 | Notes |  | A Markdown file has several diagrams, so the diagram is not opened automatically. |  |
-| Specification | SPEC-VSC-014 | Open in Diagram Editor appears above each mermaid block of Markdown. Clicking it opens the diagram of that block on the right |  |
-| Specification | SPEC-VSC-015 | Changing the diagram rewrites only the inside of that block, keeping its indentation. The text before and after and other blocks do not change |  |
-| Specification | SPEC-VSC-016 | The same block is followed when lines are added before it. If the block is gone, nothing is rewritten and the reason is shown |  |
-| Specification | SPEC-VSC-017 | Undo and save use those of the Markdown document |  |
+| Specification | [SPEC-VSC-014](specification.md#spec-vsc-014) | Open in Diagram Editor appears above each mermaid block of Markdown. Clicking it opens the diagram of that block on the right |  |
+| Specification | [SPEC-VSC-015](specification.md#spec-vsc-015) | Changing the diagram rewrites only the inside of that block, keeping its indentation. The text before and after and other blocks do not change |  |
+| Specification | [SPEC-VSC-016](specification.md#spec-vsc-016) | The same block is followed when lines are added before it. If the block is gone, nothing is rewritten and the reason is shown |  |
+| Specification | [SPEC-VSC-017](specification.md#spec-vsc-017) | Undo and save use those of the Markdown document |  |
 
 ### REQ-VSC-05 In VS Code too, the code of what is selected in the diagram can be found at once
 
@@ -359,8 +359,8 @@ Edit from both the code and the diagram inside VS Code.
 |---|---|---|---|
 | **Requirement** | **REQ-VSC-05** | **In VS Code too, the code of what is selected in the diagram can be found at once** | ✅ Implemented |
 | Reason |  | The code and the diagram are side by side, but it is hard to see which line is which element |  |
-| Specification | SPEC-VSC-018 | Selecting in the diagram highlights the code in the VS Code editor. In Markdown only the selected block is highlighted. The highlight disappears when the diagram is closed or rebuilt |  |
-| Specification | SPEC-VSC-019 | Moving the cursor in the VS Code editor marks the element in the diagram. In Markdown this happens only while the cursor is inside the open block. Edits made from the diagram do not count as moving the cursor |  |
+| Specification | [SPEC-VSC-018](specification.md#spec-vsc-018) | Selecting in the diagram highlights the code in the VS Code editor. In Markdown only the selected block is highlighted. The highlight disappears when the diagram is closed or rebuilt |  |
+| Specification | [SPEC-VSC-019](specification.md#spec-vsc-019) | Moving the cursor in the VS Code editor marks the element in the diagram. In Markdown this happens only while the cursor is inside the open block. Edits made from the diagram do not count as moving the cursor |  |
 
 <a id="state"></a>
 
@@ -375,12 +375,12 @@ Edits state diagrams (stateDiagram-v2) on the same screen as flowcharts. Common 
 | **Requirement** | **REQ-STATE-01** | **State diagrams can be edited from both the code and the diagram** | ✅ Implemented |
 | Reason |  | They are used as often as flowcharts when designing how a device or screen behaves |  |
 | Notes |  | Saving, undo and image export are the same as for flowcharts. |  |
-| Specification | SPEC-STATE-001 | States, arrows and arrow text are read from code that starts with stateDiagram or stateDiagram-v2 |  |
-| Specification | SPEC-STATE-002 | Start, end, choice, fork and join are shown in their own shapes |  |
-| Specification | SPEC-STATE-003 | States can be added and connected from the diagram, and the text of states and arrows changed |  |
-| Specification | SPEC-STATE-004 | A selected state can be connected to a start or an end with a button |  |
-| Specification | SPEC-STATE-005 | Deleting a state also deletes its arrows and notes. Deleting an arrow keeps the states at both ends |  |
-| Specification | SPEC-STATE-008 | The diagram can be checked by drawing it with the real Mermaid |  |
+| Specification | [SPEC-STATE-001](specification.md#spec-state-001) | States, arrows and arrow text are read from code that starts with stateDiagram or stateDiagram-v2 |  |
+| Specification | [SPEC-STATE-002](specification.md#spec-state-002) | Start, end, choice, fork and join are shown in their own shapes |  |
+| Specification | [SPEC-STATE-003](specification.md#spec-state-003) | States can be added and connected from the diagram, and the text of states and arrows changed |  |
+| Specification | [SPEC-STATE-004](specification.md#spec-state-004) | A selected state can be connected to a start or an end with a button |  |
+| Specification | [SPEC-STATE-005](specification.md#spec-state-005) | Deleting a state also deletes its arrows and notes. Deleting an arrow keeps the states at both ends |  |
+| Specification | [SPEC-STATE-008](specification.md#spec-state-008) | The diagram can be checked by drawing it with the real Mermaid |  |
 
 ### REQ-STATE-02 Operating a state diagram never breaks the code either
 
@@ -388,8 +388,8 @@ Edits state diagrams (stateDiagram-v2) on the same screen as flowcharts. Common 
 |---|---|---|---|
 | **Requirement** | **REQ-STATE-02** | **Operating a state diagram never breaks the code either** | ✅ Implemented |
 | Reason |  | One added line can change the meaning of the diagram: for example, the frame a state belongs to also depends on the order of the lines |  |
-| Specification | SPEC-STATE-006 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
-| Specification | SPEC-STATE-007 | A notice appears if there is something that cannot be shown yet, such as history states |  |
+| Specification | [SPEC-STATE-006](specification.md#spec-state-006) | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
+| Specification | [SPEC-STATE-007](specification.md#spec-state-007) | A notice appears if there is something that cannot be shown yet, such as history states |  |
 
 <a id="seq"></a>
 
@@ -404,27 +404,27 @@ Edits sequence diagrams (sequenceDiagram) as a series of participants and messag
 | **Requirement** | **REQ-SEQ-01** | **Sequence diagrams can be edited from both the code and the diagram** | ✅ Implemented |
 | Reason |  | They are often used when designing the exchanges between devices or screens |  |
 | Notes |  | Saving, undo and image export are the same as for flowcharts. |  |
-| Specification | SPEC-SEQ-001 | Participants and messages, including those inside frames, are read in code order from code that starts with sequenceDiagram |  |
-| Specification | SPEC-SEQ-002 | Participants are placed from the left and messages from the top, in order and without overlapping text |  |
-| Specification | SPEC-SEQ-003 | Participants and messages can be added from the diagram, and their names and text changed |  |
-| Specification | SPEC-SEQ-004 | Messages can be moved up and down, and participants left and right, from the diagram |  |
-| Specification | SPEC-SEQ-005 | Deleting a participant also deletes its messages. Deleting a message keeps the participants and their order |  |
-| Specification | SPEC-SEQ-008 | The diagram can be checked by drawing it with the real Mermaid |  |
-| Specification | SPEC-SEQ-009 | Message numbers set with autonumber are shown at the start of each line and counted as Mermaid does |  |
-| Specification | SPEC-SEQ-010 | Activations are shown as bars on the vertical line, stacked as Mermaid does, and lines connect to the edge of the bar |  |
-| Specification | SPEC-SEQ-011 | The start and end of an activation can be added to and removed from a message in the diagram. If an activation would end before it starts, the reason is shown |  |
-| Specification | SPEC-SEQ-012 | Frames such as alt and loop surround their messages and the participants involved, with the kind, the conditions and the dividers. Inner frames are smaller, and rect is shown as a background color |  |
-| Specification | SPEC-SEQ-013 | Selected messages can be wrapped in alt, opt or loop. Dividers can be added, conditions changed, and a frame or divider removed while keeping its messages |  |
-| Specification | SPEC-SEQ-014 | Assign the 12 default Mermaid 13 fill and stroke pairs to participant boxes, actors and databases from left to right, repeating from the 13th participant. Activation bars use their participant's colors even when nested. The canvas, SVG and PNG follow the same order after reordering |  |
-| Specification | SPEC-SEQ-015 | Solid and dotted lines, and the heads of ->>, -x and -) and no head, are drawn differently in the diagram and in SVG and PNG images, also for messages to self |  |
-| Specification | SPEC-SEQ-016 | Selecting one message shows a select box with its current kind, which changes it to ->>, -->>, ->, -->, -x, --x, -) or --). The sender, receiver, text, order, activation + and -, numbers and frames are kept |  |
-| Specification | SPEC-SEQ-017 | The title is shown above the diagram. A box is drawn around its participants from the first to the last, with its label and color, also in SVG and PNG images |  |
-| Specification | SPEC-SEQ-018 | The title can be added, changed by double-clicking it, and deleted |  |
-| Specification | SPEC-SEQ-019 | Selected participants next to each other can be put in a box. Its label can be changed, and the box can be removed while keeping the participants, messages, activations and notes |  |
-| Specification | SPEC-SEQ-020 | An edit that would break the edge of a box is refused with a reason, such as moving a participant that appears partway into a box, or putting separated or already boxed participants in a box |  |
-| Specification | SPEC-SEQ-021 | A message can be drawn from any height of a lifeline to the lifeline or head of another participant. While drawing, a horizontal line shows the height and the receiving participant is marked. Escape or releasing on an empty place changes nothing. Messages, text and notes over a lifeline can still be selected |  |
-| Specification | SPEC-SEQ-022 | A message drawn from a lifeline is added in the order that matches the height, also inside frames. The order of participants, other messages, frames, notes and activations are kept. If that is not possible, the reason is shown |  |
-| Specification | SPEC-SEQ-023 | Dragging a participant moves it within a box, into or out of a box, to another box, or past a box. The box it will go into is marked, and Escape cancels. The buttons cross the edge of a box one step at a time. Other participants, boxes and messages stay the same |  |
+| Specification | [SPEC-SEQ-001](specification.md#spec-seq-001) | Participants and messages, including those inside frames, are read in code order from code that starts with sequenceDiagram |  |
+| Specification | [SPEC-SEQ-002](specification.md#spec-seq-002) | Participants are placed from the left and messages from the top, in order and without overlapping text |  |
+| Specification | [SPEC-SEQ-003](specification.md#spec-seq-003) | Participants and messages can be added from the diagram, and their names and text changed |  |
+| Specification | [SPEC-SEQ-004](specification.md#spec-seq-004) | Messages can be moved up and down, and participants left and right, from the diagram |  |
+| Specification | [SPEC-SEQ-005](specification.md#spec-seq-005) | Deleting a participant also deletes its messages. Deleting a message keeps the participants and their order |  |
+| Specification | [SPEC-SEQ-008](specification.md#spec-seq-008) | The diagram can be checked by drawing it with the real Mermaid |  |
+| Specification | [SPEC-SEQ-009](specification.md#spec-seq-009) | Message numbers set with autonumber are shown at the start of each line and counted as Mermaid does |  |
+| Specification | [SPEC-SEQ-010](specification.md#spec-seq-010) | Activations are shown as bars on the vertical line, stacked as Mermaid does, and lines connect to the edge of the bar |  |
+| Specification | [SPEC-SEQ-011](specification.md#spec-seq-011) | The start and end of an activation can be added to and removed from a message in the diagram. If an activation would end before it starts, the reason is shown |  |
+| Specification | [SPEC-SEQ-012](specification.md#spec-seq-012) | Frames such as alt and loop surround their messages and the participants involved, with the kind, the conditions and the dividers. Inner frames are smaller, and rect is shown as a background color |  |
+| Specification | [SPEC-SEQ-013](specification.md#spec-seq-013) | Selected messages can be wrapped in alt, opt or loop. Dividers can be added, conditions changed, and a frame or divider removed while keeping its messages |  |
+| Specification | [SPEC-SEQ-014](specification.md#spec-seq-014) | Assign the 12 default Mermaid 13 fill and stroke pairs to participant boxes, actors and databases from left to right, repeating from the 13th participant. Activation bars use their participant's colors even when nested. The canvas, SVG and PNG follow the same order after reordering |  |
+| Specification | [SPEC-SEQ-015](specification.md#spec-seq-015) | Solid and dotted lines, and the heads of ->>, -x and -) and no head, are drawn differently in the diagram and in SVG and PNG images, also for messages to self |  |
+| Specification | [SPEC-SEQ-016](specification.md#spec-seq-016) | Selecting one message shows a select box with its current kind, which changes it to ->>, -->>, ->, -->, -x, --x, -) or --). The sender, receiver, text, order, activation + and -, numbers and frames are kept |  |
+| Specification | [SPEC-SEQ-017](specification.md#spec-seq-017) | The title is shown above the diagram. A box is drawn around its participants from the first to the last, with its label and color, also in SVG and PNG images |  |
+| Specification | [SPEC-SEQ-018](specification.md#spec-seq-018) | The title can be added, changed by double-clicking it, and deleted |  |
+| Specification | [SPEC-SEQ-019](specification.md#spec-seq-019) | Selected participants next to each other can be put in a box. Its label can be changed, and the box can be removed while keeping the participants, messages, activations and notes |  |
+| Specification | [SPEC-SEQ-020](specification.md#spec-seq-020) | An edit that would break the edge of a box is refused with a reason, such as moving a participant that appears partway into a box, or putting separated or already boxed participants in a box |  |
+| Specification | [SPEC-SEQ-021](specification.md#spec-seq-021) | A message can be drawn from any height of a lifeline to the lifeline or head of another participant. While drawing, a horizontal line shows the height and the receiving participant is marked. Escape or releasing on an empty place changes nothing. Messages, text and notes over a lifeline can still be selected |  |
+| Specification | [SPEC-SEQ-022](specification.md#spec-seq-022) | A message drawn from a lifeline is added in the order that matches the height, also inside frames. The order of participants, other messages, frames, notes and activations are kept. If that is not possible, the reason is shown |  |
+| Specification | [SPEC-SEQ-023](specification.md#spec-seq-023) | Dragging a participant moves it within a box, into or out of a box, to another box, or past a box. The box it will go into is marked, and Escape cancels. The buttons cross the edge of a box one step at a time. Other participants, boxes and messages stay the same |  |
 
 ### REQ-SEQ-02 Operating a sequence diagram never breaks the code either
 
@@ -432,8 +432,8 @@ Edits sequence diagrams (sequenceDiagram) as a series of participants and messag
 |---|---|---|---|
 | **Requirement** | **REQ-SEQ-02** | **Operating a sequence diagram never breaks the code either** | ✅ Implemented |
 | Reason |  | Moving one line can change the meaning of the diagram: for example, participants are ordered by where they first appear |  |
-| Specification | SPEC-SEQ-006 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
-| Specification | SPEC-SEQ-007 | A notice appears if there is something that cannot be shown as it is, such as participants that appear partway |  |
+| Specification | [SPEC-SEQ-006](specification.md#spec-seq-006) | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
+| Specification | [SPEC-SEQ-007](specification.md#spec-seq-007) | A notice appears if there is something that cannot be shown as it is, such as participants that appear partway |  |
 
 <a id="class"></a>
 
@@ -448,18 +448,18 @@ Edits class diagrams (classDiagram) on the same screen as flowcharts. Common to 
 | **Requirement** | **REQ-CLASS-01** | **Class diagrams can be edited from both the code and the diagram** | ✅ Implemented |
 | Reason |  | They are often used when designing how the parts of a program relate to each other |  |
 | Notes |  | Saving, undo and image export are the same as for flowcharts. Annotations such as <<interface>>, multiplicities and type parameters are changed in the code for now. |  |
-| Specification | SPEC-CLASS-001 | The name, annotation, type parameter, attributes and methods of a class are shown in a box with dividers |  |
-| Specification | SPEC-CLASS-002 | Lines are shown with the mark of their kind, multiplicities and text, and namespaces as frames |  |
-| Specification | SPEC-CLASS-003 | Classes can be added and connected from the diagram, and the name shown for a class changed |  |
-| Specification | SPEC-CLASS-004 | The text, kind and direction of a line can be changed |  |
-| Specification | SPEC-CLASS-005 | Deleting a class also deletes its lines and notes, and namespaces left empty. Deleting a line keeps the classes at both ends |  |
-| Specification | SPEC-CLASS-008 | The diagram can be exported as an image and checked by drawing it with the real Mermaid |  |
-| Specification | SPEC-CLASS-009 | Attributes and methods can be added, changed and deleted from the diagram, where they are written (inside class A { … } or in A : …) |  |
-| Specification | SPEC-CLASS-010 | The visibility (+, -, |  |
-| Specification | SPEC-CLASS-011 | The annotation (<<interface>>) and type parameter (A~T~) of a class, and the multiplicities at both ends of a line, can be added, changed and removed from the diagram |  |
-| Specification | SPEC-CLASS-012 | Selected classes can be put in a new namespace, moved into an existing namespace or out of it, and a class can be added inside a namespace. Lines, notes and members stay |  |
-| Specification | SPEC-CLASS-013 | The label of a namespace can be changed, and the frame can be removed while keeping the classes, lines and notes |  |
-| Specification | SPEC-CLASS-014 | Removing a namespace is refused with a reason if a namespace inside it would get a name already in use, or if a class in it is also written in another namespace |  |
+| Specification | [SPEC-CLASS-001](specification.md#spec-class-001) | The name, annotation, type parameter, attributes and methods of a class are shown in a box with dividers |  |
+| Specification | [SPEC-CLASS-002](specification.md#spec-class-002) | Lines are shown with the mark of their kind, multiplicities and text, and namespaces as frames |  |
+| Specification | [SPEC-CLASS-003](specification.md#spec-class-003) | Classes can be added and connected from the diagram, and the name shown for a class changed |  |
+| Specification | [SPEC-CLASS-004](specification.md#spec-class-004) | The text, kind and direction of a line can be changed |  |
+| Specification | [SPEC-CLASS-005](specification.md#spec-class-005) | Deleting a class also deletes its lines and notes, and namespaces left empty. Deleting a line keeps the classes at both ends |  |
+| Specification | [SPEC-CLASS-008](specification.md#spec-class-008) | The diagram can be exported as an image and checked by drawing it with the real Mermaid |  |
+| Specification | [SPEC-CLASS-009](specification.md#spec-class-009) | Attributes and methods can be added, changed and deleted from the diagram, where they are written (inside class A { … } or in A : …) |  |
+| Specification | [SPEC-CLASS-010](specification.md#spec-class-010) | The visibility (+, -, |  |
+| Specification | [SPEC-CLASS-011](specification.md#spec-class-011) | The annotation (<<interface>>) and type parameter (A~T~) of a class, and the multiplicities at both ends of a line, can be added, changed and removed from the diagram |  |
+| Specification | [SPEC-CLASS-012](specification.md#spec-class-012) | Selected classes can be put in a new namespace, moved into an existing namespace or out of it, and a class can be added inside a namespace. Lines, notes and members stay |  |
+| Specification | [SPEC-CLASS-013](specification.md#spec-class-013) | The label of a namespace can be changed, and the frame can be removed while keeping the classes, lines and notes |  |
+| Specification | [SPEC-CLASS-014](specification.md#spec-class-014) | Removing a namespace is refused with a reason if a namespace inside it would get a name already in use, or if a class in it is also written in another namespace |  |
 
 ### REQ-CLASS-02 Operating a class diagram never breaks the code either
 
@@ -467,8 +467,8 @@ Edits class diagrams (classDiagram) on the same screen as flowcharts. Common to 
 |---|---|---|---|
 | **Requirement** | **REQ-CLASS-02** | **Operating a class diagram never breaks the code either** | ✅ Implemented |
 | Reason |  | A class can be written in several places, so changing one of them can also change something else |  |
-| Specification | SPEC-CLASS-006 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
-| Specification | SPEC-CLASS-007 | A notice appears if there is something that cannot be shown yet, such as interfaces written with () |  |
+| Specification | [SPEC-CLASS-006](specification.md#spec-class-006) | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
+| Specification | [SPEC-CLASS-007](specification.md#spec-class-007) | A notice appears if there is something that cannot be shown yet, such as interfaces written with () |  |
 
 <a id="er"></a>
 
@@ -483,14 +483,14 @@ Edits entity relationship diagrams (erDiagram) on the same screen as flowcharts.
 | **Requirement** | **REQ-ER-01** | **ER diagrams can be edited from both the code and the diagram** | ✅ Implemented |
 | Reason |  | They are often used when designing the tables of a database |  |
 | Notes |  | Saving, undo and image export work as in flowcharts. Users can edit attribute rows directly in the table. |  |
-| Specification | SPEC-ER-001 | An entity is shown with a table of its attributes (type, name, keys and comment) |  |
-| Specification | SPEC-ER-002 | Relationships are shown with the cardinality mark at each end, a solid or dashed line and their text, and subgraphs as frames |  |
-| Specification | SPEC-ER-003 | Entities can be added and connected from the diagram, and the name shown for an entity changed |  |
-| Specification | SPEC-ER-004 | The text of a relationship, the cardinality at each end and whether the line is solid or dashed can be changed |  |
-| Specification | SPEC-ER-005 | Deleting an entity also deletes its relationships, and subgraphs left empty. Deleting a relationship keeps the entities at both ends |  |
-| Specification | SPEC-ER-009 | Users can add an attribute to an entity and double-click a row to edit its type, name, keys and comment |  |
-| Specification | SPEC-ER-010 | Users can reorder or delete selected attribute rows without changing the entity, comments or relationships |  |
-| Specification | SPEC-ER-008 | The diagram can be exported as an image and checked by drawing it with the real Mermaid |  |
+| Specification | [SPEC-ER-001](specification.md#spec-er-001) | An entity is shown with a table of its attributes (type, name, keys and comment) |  |
+| Specification | [SPEC-ER-002](specification.md#spec-er-002) | Relationships are shown with the cardinality mark at each end, a solid or dashed line and their text, and subgraphs as frames |  |
+| Specification | [SPEC-ER-003](specification.md#spec-er-003) | Entities can be added and connected from the diagram, and the name shown for an entity changed |  |
+| Specification | [SPEC-ER-004](specification.md#spec-er-004) | The text of a relationship, the cardinality at each end and whether the line is solid or dashed can be changed |  |
+| Specification | [SPEC-ER-005](specification.md#spec-er-005) | Deleting an entity also deletes its relationships, and subgraphs left empty. Deleting a relationship keeps the entities at both ends |  |
+| Specification | [SPEC-ER-009](specification.md#spec-er-009) | Users can add an attribute to an entity and double-click a row to edit its type, name, keys and comment |  |
+| Specification | [SPEC-ER-010](specification.md#spec-er-010) | Users can reorder or delete selected attribute rows without changing the entity, comments or relationships |  |
+| Specification | [SPEC-ER-008](specification.md#spec-er-008) | The diagram can be exported as an image and checked by drawing it with the real Mermaid |  |
 
 ### REQ-ER-02 Operating an ER diagram never breaks the code either
 
@@ -498,8 +498,8 @@ Edits entity relationship diagrams (erDiagram) on the same screen as flowcharts.
 |---|---|---|---|
 | **Requirement** | **REQ-ER-02** | **Operating an ER diagram never breaks the code either** | ✅ Implemented |
 | Reason |  | An entity can be written in several places, so changing one of them can also change something else |  |
-| Specification | SPEC-ER-006 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
-| Specification | SPEC-ER-007 | A notice appears if there is something that cannot be shown yet |  |
+| Specification | [SPEC-ER-006](specification.md#spec-er-006) | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
+| Specification | [SPEC-ER-007](specification.md#spec-er-007) | A notice appears if there is something that cannot be shown yet |  |
 
 <a id="mind"></a>
 
@@ -514,15 +514,15 @@ Edits mind maps (mindmap) on the same screen as flowcharts. Common to the browse
 | **Requirement** | **REQ-MIND-01** | **Mind maps can be edited from both the code and the diagram** | ✅ Implemented |
 | Reason |  | They are often used to sort out ideas, and branches are easier to arrange in the diagram than by indenting the code |  |
 | Notes |  | Saving, undo and image export are the same as for flowcharts. Parents and children are written by indentation, so the operations are on branches instead of lines. |  |
-| Specification | SPEC-MIND-001 | The root and branches are laid out as in Mermaid, the root in the middle and branches on both sides, with their shapes (rectangle, rounded, circle) |  |
-| Specification | SPEC-MIND-002 | A child can be added under the selected branch, and a sibling next to it. With no node, the root can be added |  |
-| Specification | SPEC-MIND-003 | The text of a branch can be changed |  |
-| Specification | SPEC-MIND-004 | A branch can be moved under another branch together with the branches below it, by dropping it on that branch or drawing a line from it. The root cannot be moved, and a branch cannot be moved under itself |  |
-| Specification | SPEC-MIND-009 | Drawing a line from a branch and releasing it on an empty place adds a new branch as its last child, and its name can be typed at once |  |
-| Specification | SPEC-MIND-010 | While drawing, a new branch is shown at the end of the line where releasing would add one. Nothing is added or moved after a very short drag, after Escape, or on the same branch or a button |  |
-| Specification | SPEC-MIND-011 | Two selected branches, such as a parent and its child, can be swapped. The text, shape, icon and classes move with each branch, the branches below stay where they were, and the two stay selected |  |
-| Specification | SPEC-MIND-005 | Deleting a branch also deletes the branches below it. The root cannot be deleted |  |
-| Specification | SPEC-MIND-008 | The diagram can be exported as an image and checked by drawing it with the real Mermaid |  |
+| Specification | [SPEC-MIND-001](specification.md#spec-mind-001) | The root and branches are laid out as in Mermaid, the root in the middle and branches on both sides, with their shapes (rectangle, rounded, circle) |  |
+| Specification | [SPEC-MIND-002](specification.md#spec-mind-002) | A child can be added under the selected branch, and a sibling next to it. With no node, the root can be added |  |
+| Specification | [SPEC-MIND-003](specification.md#spec-mind-003) | The text of a branch can be changed |  |
+| Specification | [SPEC-MIND-004](specification.md#spec-mind-004) | A branch can be moved under another branch together with the branches below it, by dropping it on that branch or drawing a line from it. The root cannot be moved, and a branch cannot be moved under itself |  |
+| Specification | [SPEC-MIND-009](specification.md#spec-mind-009) | Drawing a line from a branch and releasing it on an empty place adds a new branch as its last child, and its name can be typed at once |  |
+| Specification | [SPEC-MIND-010](specification.md#spec-mind-010) | While drawing, a new branch is shown at the end of the line where releasing would add one. Nothing is added or moved after a very short drag, after Escape, or on the same branch or a button |  |
+| Specification | [SPEC-MIND-011](specification.md#spec-mind-011) | Two selected branches, such as a parent and its child, can be swapped. The text, shape, icon and classes move with each branch, the branches below stay where they were, and the two stay selected |  |
+| Specification | [SPEC-MIND-005](specification.md#spec-mind-005) | Deleting a branch also deletes the branches below it. The root cannot be deleted |  |
+| Specification | [SPEC-MIND-008](specification.md#spec-mind-008) | The diagram can be exported as an image and checked by drawing it with the real Mermaid |  |
 
 ### REQ-MIND-02 Operating a mind map never breaks the code either
 
@@ -530,8 +530,8 @@ Edits mind maps (mindmap) on the same screen as flowcharts. Common to the browse
 |---|---|---|---|
 | **Requirement** | **REQ-MIND-02** | **Operating a mind map never breaks the code either** | ✅ Implemented |
 | Reason |  | Parents are decided by indentation, so a wrong indent moves other branches too |  |
-| Specification | SPEC-MIND-006 | The width and characters of the indentation already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown |  |
-| Specification | SPEC-MIND-007 | A notice appears if there is something that cannot be shown yet, such as icons and the cloud, bang and hexagon shapes |  |
+| Specification | [SPEC-MIND-006](specification.md#spec-mind-006) | The width and characters of the indentation already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown |  |
+| Specification | [SPEC-MIND-007](specification.md#spec-mind-007) | A notice appears if there is something that cannot be shown yet, such as icons and the cloud, bang and hexagon shapes |  |
 
 ### REQ-MIND-03 Branches of a mind map can be collapsed on the screen only
 
@@ -539,10 +539,10 @@ Edits mind maps (mindmap) on the same screen as flowcharts. Common to the browse
 |---|---|---|---|
 | **Requirement** | **REQ-MIND-03** | **Branches of a mind map can be collapsed on the screen only** | ✅ Implemented |
 | Reason |  | In a large mind map, it is easier to read only the branches of interest. Mermaid has no syntax for this, so the code must stay as it is |  |
-| Specification | SPEC-MIND-012 | A button on each branch that has branches below hides them all, and shows them again. A collapsed branch shows how many are hidden, and the rest is laid out again. The code and the undo history do not change |  |
-| Specification | SPEC-MIND-013 | Moving or deleting a collapsed branch also moves or deletes the hidden branches. It stays collapsed when its text is changed from the diagram, and opens when a branch is added or moved under it |  |
-| Specification | SPEC-MIND-014 | Finding text also finds hidden branches, and opens the branches above the one being shown |  |
-| Specification | SPEC-MIND-015 | Images of the diagram as shown are exported with branches collapsed. Images drawn by Mermaid itself have all branches |  |
+| Specification | [SPEC-MIND-012](specification.md#spec-mind-012) | A button on each branch that has branches below hides them all, and shows them again. A collapsed branch shows how many are hidden, and the rest is laid out again. The code and the undo history do not change |  |
+| Specification | [SPEC-MIND-013](specification.md#spec-mind-013) | Moving or deleting a collapsed branch also moves or deletes the hidden branches. It stays collapsed when its text is changed from the diagram, and opens when a branch is added or moved under it |  |
+| Specification | [SPEC-MIND-014](specification.md#spec-mind-014) | Finding text also finds hidden branches, and opens the branches above the one being shown |  |
+| Specification | [SPEC-MIND-015](specification.md#spec-mind-015) | Images of the diagram as shown are exported with branches collapsed. Images drawn by Mermaid itself have all branches |  |
 
 <a id="block"></a>
 
@@ -556,12 +556,12 @@ Edit block and block-beta diagrams in the browser and in VS Code.
 |---|---|---|---|
 | **Requirement** | **REQ-BLOCK-01** | **Users can edit a block diagram in the code and on the canvas** | ✅ Implemented |
 | Reason |  | Users need to see how boxes line up as they change the grid |  |
-| Specification | SPEC-BLOCK-001 | Each grid lays out boxes and nested blocks in source order using columns, column spans and space counts |  |
-| Specification | SPEC-BLOCK-002 | Rectangles, rounded rectangles, diamonds, circles, cylinders and labeled solid or dotted links are shown |  |
-| Specification | SPEC-BLOCK-003 | Users can add and connect boxes, edit box and link labels and frame titles, and delete boxes and links |  |
-| Specification | SPEC-BLOCK-004 | Users can swap a box with a neighbor or space and change its width in columns |  |
-| Specification | SPEC-BLOCK-005 | Users can change the column count of the outer grid and each nested grid independently |  |
-| Specification | SPEC-BLOCK-008 | Users can export the diagram to SVG and PNG and preview it in Mermaid |  |
+| Specification | [SPEC-BLOCK-001](specification.md#spec-block-001) | Each grid lays out boxes and nested blocks in source order using columns, column spans and space counts |  |
+| Specification | [SPEC-BLOCK-002](specification.md#spec-block-002) | Rectangles, rounded rectangles, diamonds, circles, cylinders and labeled solid or dotted links are shown |  |
+| Specification | [SPEC-BLOCK-003](specification.md#spec-block-003) | Users can add and connect boxes, edit box and link labels and frame titles, and delete boxes and links |  |
+| Specification | [SPEC-BLOCK-004](specification.md#spec-block-004) | Users can swap a box with a neighbor or space and change its width in columns |  |
+| Specification | [SPEC-BLOCK-005](specification.md#spec-block-005) | Users can change the column count of the outer grid and each nested grid independently |  |
+| Specification | [SPEC-BLOCK-008](specification.md#spec-block-008) | Users can export the diagram to SVG and PNG and preview it in Mermaid |  |
 
 ### REQ-BLOCK-02 Canvas edits preserve unrelated code and report limitations
 
@@ -569,8 +569,8 @@ Edit block and block-beta diagrams in the browser and in VS Code.
 |---|---|---|---|
 | **Requirement** | **REQ-BLOCK-02** | **Canvas edits preserve unrelated code and report limitations** | ✅ Implemented |
 | Reason |  | A box can be mentioned in several places and share a line with other boxes |  |
-| Specification | SPEC-BLOCK-006 | Only affected ranges change. The editor parses the result again and explains any refusal without modifying the source |  |
-| Specification | SPEC-BLOCK-007 | The editor reports unsupported shapes, links, colors and Markdown formatting |  |
+| Specification | [SPEC-BLOCK-006](specification.md#spec-block-006) | Only affected ranges change. The editor parses the result again and explains any refusal without modifying the source |  |
+| Specification | [SPEC-BLOCK-007](specification.md#spec-block-007) | The editor reports unsupported shapes, links, colors and Markdown formatting |  |
 
 <a id="gantt"></a>
 
@@ -585,14 +585,14 @@ Edits Gantt charts (gantt) on the same screen as flowcharts. Common to the brows
 | **Requirement** | **REQ-GANTT-01** | **Gantt charts can be edited from both the code and the diagram** | ✅ Implemented |
 | Reason |  | Dates are easier to adjust by dragging bars than by counting days in the code |  |
 | Notes |  | Saving, undo and image export are the same as for flowcharts. The chart has dates and lengths instead of lines, so the operations are on bars. |  |
-| Specification | SPEC-GANTT-001 | The date axis, sections, task bars and milestones are shown with the same dates as Mermaid |  |
-| Specification | SPEC-GANTT-002 | Tasks marked done, active and crit can be told apart |  |
-| Specification | SPEC-GANTT-010 | Selecting a task shows whether it is done, active and crit, and each state can be added or removed on its own. The other tags, the ID, dates, length and dependencies are kept, and the same tag is never written twice |  |
-| Specification | SPEC-GANTT-003 | Tasks can be added, renamed, deleted and moved up or down. A task that another task or a click refers to cannot be deleted |  |
-| Specification | SPEC-GANTT-004 | Dragging a bar changes its start, and dragging its right edge changes its length. A start written with after and an end written with until cannot be dragged |  |
-| Specification | SPEC-GANTT-005 | A task whose start is written with after moves along with the task before it |  |
-| Specification | SPEC-GANTT-009 | The chart is laid out to the width of the pane, so text keeps its size in a narrow pane. Axis labels do not overlap, and exported images do not depend on the pane |  |
-| Specification | SPEC-GANTT-008 | The chart can be exported as an image and checked by drawing it with the real Mermaid |  |
+| Specification | [SPEC-GANTT-001](specification.md#spec-gantt-001) | The date axis, sections, task bars and milestones are shown with the same dates as Mermaid |  |
+| Specification | [SPEC-GANTT-002](specification.md#spec-gantt-002) | Tasks marked done, active and crit can be told apart |  |
+| Specification | [SPEC-GANTT-010](specification.md#spec-gantt-010) | Selecting a task shows whether it is done, active and crit, and each state can be added or removed on its own. The other tags, the ID, dates, length and dependencies are kept, and the same tag is never written twice |  |
+| Specification | [SPEC-GANTT-003](specification.md#spec-gantt-003) | Tasks can be added, renamed, deleted and moved up or down. A task that another task or a click refers to cannot be deleted |  |
+| Specification | [SPEC-GANTT-004](specification.md#spec-gantt-004) | Dragging a bar changes its start, and dragging its right edge changes its length. A start written with after and an end written with until cannot be dragged |  |
+| Specification | [SPEC-GANTT-005](specification.md#spec-gantt-005) | A task whose start is written with after moves along with the task before it |  |
+| Specification | [SPEC-GANTT-009](specification.md#spec-gantt-009) | The chart is laid out to the width of the pane, so text keeps its size in a narrow pane. Axis labels do not overlap, and exported images do not depend on the pane |  |
+| Specification | [SPEC-GANTT-008](specification.md#spec-gantt-008) | The chart can be exported as an image and checked by drawing it with the real Mermaid |  |
 
 ### REQ-GANTT-02 Operating a Gantt chart never breaks the code either
 
@@ -600,8 +600,8 @@ Edits Gantt charts (gantt) on the same screen as flowcharts. Common to the brows
 |---|---|---|---|
 | **Requirement** | **REQ-GANTT-02** | **Operating a Gantt chart never breaks the code either** | ✅ Implemented |
 | Reason |  | Dates have many ways of writing, and tasks refer to each other |  |
-| Specification | SPEC-GANTT-006 | The date format and duration unit already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown |  |
-| Specification | SPEC-GANTT-007 | A notice appears if there is something that cannot be shown yet, such as links and the compact display |  |
+| Specification | [SPEC-GANTT-006](specification.md#spec-gantt-006) | The date format and duration unit already written are kept. The rewritten code is read back, and if anything other than the operation changed, the code is left alone and the reason is shown |  |
+| Specification | [SPEC-GANTT-007](specification.md#spec-gantt-007) | A notice appears if there is something that cannot be shown yet, such as links and the compact display |  |
 
 <a id="lang"></a>
 
@@ -616,9 +616,9 @@ Shows the screen and the documents in English or Japanese.
 | **Requirement** | **REQ-LANG-01** | **Users of English and Japanese can each use the editor in their own language** | ✅ Implemented |
 | Reason |  | Once it is on the Marketplace, people who do not read Japanese will use it too |  |
 | Notes |  | Error descriptions that come from Mermaid stay in English. |  |
-| Specification | SPEC-LANG-001 | Buttons, notices and added text are in Japanese when the display language is Japanese, and in English otherwise. VS Code follows its display language, and the browser version follows the browser |  |
-| Specification | SPEC-LANG-002 | Text for screen readers and tooltips uses the same language |  |
-| Specification | SPEC-LANG-003 | The checks fail if text on the screen is missing in either language | Constraint |
+| Specification | [SPEC-LANG-001](specification.md#spec-lang-001) | Buttons, notices and added text are in Japanese when the display language is Japanese, and in English otherwise. VS Code follows its display language, and the browser version follows the browser |  |
+| Specification | [SPEC-LANG-002](specification.md#spec-lang-002) | Text for screen readers and tooltips uses the same language |  |
+| Specification | [SPEC-LANG-003](specification.md#spec-lang-003) | The checks fail if text on the screen is missing in either language | Constraint |
 
 ### REQ-LANG-02 The documents can be read in both English and Japanese
 
@@ -627,8 +627,8 @@ Shows the screen and the documents in English or Japanese.
 | **Requirement** | **REQ-LANG-02** | **The documents can be read in both English and Japanese** | ✅ Implemented |
 | Reason |  | So that people who found the extension on the Marketplace can learn how it behaves and is tested |  |
 | Notes |  | Coverage reports and the steps in the test code are outside this requirement. |  |
-| Specification | SPEC-LANG-004 | The document site opens in English, and every page has a link to the same page in the other language |  |
-| Specification | SPEC-LANG-005 | The traceability check fails if a requirement, specification, test name or handwritten document is missing in either language |  |
+| Specification | [SPEC-LANG-004](specification.md#spec-lang-004) | The document site opens in English, and every page has a link to the same page in the other language |  |
+| Specification | [SPEC-LANG-005](specification.md#spec-lang-005) | The traceability check fails if a requirement, specification, test name or handwritten document is missing in either language |  |
 
 <a id="c4"></a>
 
@@ -642,16 +642,16 @@ Edit C4Container diagrams in the browser and in VS Code.
 |---|---|---|---|
 | **Requirement** | **REQ-C4-01** | **Users can edit a C4 container diagram in the code and on the canvas** | ✅ Implemented |
 | Reason |  | Users need to see what runs inside each system and how people and containers interact |  |
-| Specification | SPEC-C4-001 | People, systems, containers, databases and queues show their names, types, technologies and descriptions |  |
-| Specification | SPEC-C4-002 | Boundaries enclose their members and Rel arrows show the label and technology |  |
-| Specification | SPEC-C4-003 | Users can add elements inside or outside a boundary, connect them and delete elements or relations |  |
-| Specification | SPEC-C4-004 | Users can change an element name, technology and description, including omitted fields |  |
-| Specification | SPEC-C4-005 | Users can edit the selected relation label without changing the technology |  |
-| Specification | SPEC-C4-006 | Edits preserve other arguments, whitespace, comments and line endings. Unsafe edits leave the source intact and explain why |  |
-| Specification | SPEC-C4-007 | The editor reports omitted styles, layout settings, extra fields and relationships that cannot be drawn faithfully |  |
-| Specification | SPEC-C4-008 | Users can export SVG and PNG images and preview the source in Mermaid |  |
-| Specification | SPEC-C4-009 | Users can wrap selected elements of the same boundary in a new boundary, name it, rename it and choose its kind (Boundary, Enterprise_Boundary, System_Boundary or Container_Boundary) |  |
-| Specification | SPEC-C4-010 | Users can remove only a boundary and keep its elements, relations and comments. A clashing alias, or a relation or style that refers to the boundary, is refused with the line |  |
+| Specification | [SPEC-C4-001](specification.md#spec-c4-001) | People, systems, containers, databases and queues show their names, types, technologies and descriptions |  |
+| Specification | [SPEC-C4-002](specification.md#spec-c4-002) | Boundaries enclose their members and Rel arrows show the label and technology |  |
+| Specification | [SPEC-C4-003](specification.md#spec-c4-003) | Users can add elements inside or outside a boundary, connect them and delete elements or relations |  |
+| Specification | [SPEC-C4-004](specification.md#spec-c4-004) | Users can change an element name, technology and description, including omitted fields |  |
+| Specification | [SPEC-C4-005](specification.md#spec-c4-005) | Users can edit the selected relation label without changing the technology |  |
+| Specification | [SPEC-C4-006](specification.md#spec-c4-006) | Edits preserve other arguments, whitespace, comments and line endings. Unsafe edits leave the source intact and explain why |  |
+| Specification | [SPEC-C4-007](specification.md#spec-c4-007) | The editor reports omitted styles, layout settings, extra fields and relationships that cannot be drawn faithfully |  |
+| Specification | [SPEC-C4-008](specification.md#spec-c4-008) | Users can export SVG and PNG images and preview the source in Mermaid |  |
+| Specification | [SPEC-C4-009](specification.md#spec-c4-009) | Users can wrap selected elements of the same boundary in a new boundary, name it, rename it and choose its kind (Boundary, Enterprise_Boundary, System_Boundary or Container_Boundary) |  |
+| Specification | [SPEC-C4-010](specification.md#spec-c4-010) | Users can remove only a boundary and keep its elements, relations and comments. A clashing alias, or a relation or style that refers to the boundary, is refused with the line |  |
 
 <a id="group"></a>
 
@@ -665,13 +665,13 @@ Makes, changes and removes subgraphs and nested states from the diagram. Common 
 |---|---|---|---|
 | **Requirement** | **REQ-GROUP-01** | **Subgraphs and nested states can be edited from the diagram** | ✅ Implemented |
 | Reason |  | When frames are shown but cannot be made from the diagram, people do not know how to add one |  |
-| Specification | SPEC-GROUP-001 | When a frame is selected, nodes and states are added inside it |  |
-| Specification | SPEC-GROUP-002 | Any number of selected nodes or states can be wrapped in a new frame, also inside another frame |  |
-| Specification | SPEC-GROUP-003 | Only the frame can be removed. What is inside stays |  |
-| Specification | SPEC-GROUP-004 | The title of a frame can be changed in the diagram |  |
-| Specification | SPEC-GROUP-009 | In a state diagram, dropping a state on an existing frame puts it inside. The innermost frame under the state is marked while dragging, and Escape cancels |  |
-| Specification | SPEC-GROUP-010 | In a state diagram, a state inside a frame can be dragged to another frame or out of all frames. Its text, arrows, notes and colors stay |  |
-| Specification | SPEC-GROUP-011 | In a state diagram, dragging a frame by its title moves it with everything inside, into another frame or out of its frame. It never goes into itself or a frame inside it |  |
+| Specification | [SPEC-GROUP-001](specification.md#spec-group-001) | When a frame is selected, nodes and states are added inside it |  |
+| Specification | [SPEC-GROUP-002](specification.md#spec-group-002) | Any number of selected nodes or states can be wrapped in a new frame, also inside another frame |  |
+| Specification | [SPEC-GROUP-003](specification.md#spec-group-003) | Only the frame can be removed. What is inside stays |  |
+| Specification | [SPEC-GROUP-004](specification.md#spec-group-004) | The title of a frame can be changed in the diagram |  |
+| Specification | [SPEC-GROUP-009](specification.md#spec-group-009) | In a state diagram, dropping a state on an existing frame puts it inside. The innermost frame under the state is marked while dragging, and Escape cancels |  |
+| Specification | [SPEC-GROUP-010](specification.md#spec-group-010) | In a state diagram, a state inside a frame can be dragged to another frame or out of all frames. Its text, arrows, notes and colors stay |  |
+| Specification | [SPEC-GROUP-011](specification.md#spec-group-011) | In a state diagram, dragging a frame by its title moves it with everything inside, into another frame or out of its frame. It never goes into itself or a frame inside it |  |
 
 ### REQ-GROUP-02 Operating frames never breaks the code
 
@@ -679,7 +679,7 @@ Makes, changes and removes subgraphs and nested states from the diagram. Common 
 |---|---|---|---|
 | **Requirement** | **REQ-GROUP-02** | **Operating frames never breaks the code** | ✅ Implemented |
 | Reason |  | A node written in two frames belongs to only one of them, so one line can change the meaning of the diagram |  |
-| Specification | SPEC-GROUP-005 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
+| Specification | [SPEC-GROUP-005](specification.md#spec-group-005) | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
 
 ### REQ-GROUP-03 Subgraphs can be connected with arrows from the diagram
 
@@ -687,9 +687,9 @@ Makes, changes and removes subgraphs and nested states from the diagram. Common 
 |---|---|---|---|
 | **Requirement** | **REQ-GROUP-03** | **Subgraphs can be connected with arrows from the diagram** | ✅ Implemented |
 | Reason |  | Frames are often used to show the relation between groups, and it is hard to tell which ID to write in the code |  |
-| Specification | SPEC-GROUP-006 | In a flowchart, dragging from the edge of a frame to another frame or a node, or from a node to a frame, connects them with an arrow using the ID of the frame. A frame without an ID gets one, and its title stays the same |  |
-| Specification | SPEC-GROUP-007 | The text of an arrow attached to a frame can be changed, and only the line can be deleted. The frame and what is inside stay, and no line with only the ID of the frame is left |  |
-| Specification | SPEC-GROUP-008 | When it is not clear which frame is meant, or a frame would be connected to something inside it, the code is left alone and the reason is shown |  |
+| Specification | [SPEC-GROUP-006](specification.md#spec-group-006) | In a flowchart, dragging from the edge of a frame to another frame or a node, or from a node to a frame, connects them with an arrow using the ID of the frame. A frame without an ID gets one, and its title stays the same |  |
+| Specification | [SPEC-GROUP-007](specification.md#spec-group-007) | The text of an arrow attached to a frame can be changed, and only the line can be deleted. The frame and what is inside stay, and no line with only the ID of the frame is left |  |
+| Specification | [SPEC-GROUP-008](specification.md#spec-group-008) | When it is not clear which frame is meant, or a frame would be connected to something inside it, the code is left alone and the reason is shown |  |
 
 <a id="journey"></a>
 
@@ -703,14 +703,14 @@ Edit user journeys in the browser and in VS Code.
 |---|---|---|---|
 | **Requirement** | **REQ-JOURNEY-01** | **Users can edit a user journey in the code and on the canvas** | ✅ Implemented |
 | Reason |  | Users need to compare satisfaction across tasks and see who takes part in each task |  |
-| Specification | SPEC-JOURNEY-001 | The canvas shows the title, sections, tasks, scores and participants in source order |  |
-| Specification | SPEC-JOURNEY-002 | Each section has its own band and higher scores place the face higher |  |
-| Specification | SPEC-JOURNEY-003 | Users can add tasks with an initial score of 3, rename, reorder and delete them |  |
-| Specification | SPEC-JOURNEY-004 | Users can select an integer score from 0 to 5 for a task |  |
-| Specification | SPEC-JOURNEY-005 | Users can edit comma-separated names and clear the field to remove all participants |  |
-| Specification | SPEC-JOURNEY-006 | An edit preserves the rest of the source including comments and line endings. Unsafe edits leave the source intact and explain why |  |
-| Specification | SPEC-JOURNEY-007 | The editor reports invalid scores, ambiguous fields and accessibility descriptions omitted from the canvas |  |
-| Specification | SPEC-JOURNEY-008 | Users can export SVG and PNG images and preview the source in Mermaid |  |
+| Specification | [SPEC-JOURNEY-001](specification.md#spec-journey-001) | The canvas shows the title, sections, tasks, scores and participants in source order |  |
+| Specification | [SPEC-JOURNEY-002](specification.md#spec-journey-002) | Each section has its own band and higher scores place the face higher |  |
+| Specification | [SPEC-JOURNEY-003](specification.md#spec-journey-003) | Users can add tasks with an initial score of 3, rename, reorder and delete them |  |
+| Specification | [SPEC-JOURNEY-004](specification.md#spec-journey-004) | Users can select an integer score from 0 to 5 for a task |  |
+| Specification | [SPEC-JOURNEY-005](specification.md#spec-journey-005) | Users can edit comma-separated names and clear the field to remove all participants |  |
+| Specification | [SPEC-JOURNEY-006](specification.md#spec-journey-006) | An edit preserves the rest of the source including comments and line endings. Unsafe edits leave the source intact and explain why |  |
+| Specification | [SPEC-JOURNEY-007](specification.md#spec-journey-007) | The editor reports invalid scores, ambiguous fields and accessibility descriptions omitted from the canvas |  |
+| Specification | [SPEC-JOURNEY-008](specification.md#spec-journey-008) | Users can export SVG and PNG images and preview the source in Mermaid |  |
 
 <a id="note"></a>
 
@@ -724,11 +724,11 @@ Shows and edits the notes of state, sequence and class diagrams. Common to the b
 |---|---|---|---|
 | **Requirement** | **REQ-NOTE-01** | **Notes can be read and edited in the diagram** | ✅ Implemented |
 | Reason |  | When the diagram leaves out the notes, people have to read the code to learn what they say |  |
-| Specification | SPEC-NOTE-001 | Notes are shown in the same places and colors as in Mermaid. Long notes of state diagrams are wrapped |  |
-| Specification | SPEC-NOTE-002 | A note can be added to the selected state, class or participant, below the selected message, and to a whole class diagram |  |
-| Specification | SPEC-NOTE-003 | The text of a note can be changed in the diagram. A note written over several lines stays that way |  |
-| Specification | SPEC-NOTE-004 | Only the note can be deleted. The states, classes and participants it is attached to stay |  |
-| Specification | SPEC-NOTE-006 | Notes also appear in exported images |  |
+| Specification | [SPEC-NOTE-001](specification.md#spec-note-001) | Notes are shown in the same places and colors as in Mermaid. Long notes of state diagrams are wrapped |  |
+| Specification | [SPEC-NOTE-002](specification.md#spec-note-002) | A note can be added to the selected state, class or participant, below the selected message, and to a whole class diagram |  |
+| Specification | [SPEC-NOTE-003](specification.md#spec-note-003) | The text of a note can be changed in the diagram. A note written over several lines stays that way |  |
+| Specification | [SPEC-NOTE-004](specification.md#spec-note-004) | Only the note can be deleted. The states, classes and participants it is attached to stay |  |
+| Specification | [SPEC-NOTE-006](specification.md#spec-note-006) | Notes also appear in exported images |  |
 
 ### REQ-NOTE-02 Operating notes never breaks the code
 
@@ -736,7 +736,7 @@ Shows and edits the notes of state, sequence and class diagrams. Common to the b
 |---|---|---|---|
 | **Requirement** | **REQ-NOTE-02** | **Operating notes never breaks the code** | ✅ Implemented |
 | Reason |  | A symbol in a note can be read as the end of the statement, so one character can change the diagram |  |
-| Specification | SPEC-NOTE-005 | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
+| Specification | [SPEC-NOTE-005](specification.md#spec-note-005) | The rewritten code is read back. If anything other than the operation changed, the code is left alone and the reason is shown |  |
 
 <a id="requirement"></a>
 
@@ -750,14 +750,14 @@ Edit requirement diagrams (requirementDiagram) in the browser and in VS Code.
 |---|---|---|---|
 | **Requirement** | **REQ-REQUIREMENT-01** | **Users can edit a requirement diagram in the code and on the canvas** | ✅ Implemented |
 | Reason |  | Users need to see which design satisfies a requirement and which test verifies it while they work on them |  |
-| Specification | SPEC-REQUIREMENT-001 | Requirements of the six kinds and elements look different, and show their ID, text, risk, verification method, type and document reference |  |
-| Specification | SPEC-REQUIREMENT-002 | The seven kinds of relations are drawn with their name and direction. Contains is a solid line with a circled plus at the start, and the others are dotted arrows |  |
-| Specification | SPEC-REQUIREMENT-003 | Users can add, rename and delete requirements and elements. Renaming changes the name in every relation and style. A name that is already used is refused |  |
-| Specification | SPEC-REQUIREMENT-004 | Users can change the kind of a requirement and set or clear each field |  |
-| Specification | SPEC-REQUIREMENT-005 | Users can connect items, change the kind of a relation, reverse it and delete it |  |
-| Specification | SPEC-REQUIREMENT-006 | Edits preserve all other code, comments and line endings. Deleting something that a style, a relation not on the canvas or another definition uses is refused with the name and the line |  |
-| Specification | SPEC-REQUIREMENT-007 | The editor reports styles, Markdown and descriptions that it does not show, and keeps them in the code |  |
-| Specification | SPEC-REQUIREMENT-008 | Users can export SVG and PNG images and preview the source in Mermaid |  |
+| Specification | [SPEC-REQUIREMENT-001](specification.md#spec-requirement-001) | Requirements of the six kinds and elements look different, and show their ID, text, risk, verification method, type and document reference |  |
+| Specification | [SPEC-REQUIREMENT-002](specification.md#spec-requirement-002) | The seven kinds of relations are drawn with their name and direction. Contains is a solid line with a circled plus at the start, and the others are dotted arrows |  |
+| Specification | [SPEC-REQUIREMENT-003](specification.md#spec-requirement-003) | Users can add, rename and delete requirements and elements. Renaming changes the name in every relation and style. A name that is already used is refused |  |
+| Specification | [SPEC-REQUIREMENT-004](specification.md#spec-requirement-004) | Users can change the kind of a requirement and set or clear each field |  |
+| Specification | [SPEC-REQUIREMENT-005](specification.md#spec-requirement-005) | Users can connect items, change the kind of a relation, reverse it and delete it |  |
+| Specification | [SPEC-REQUIREMENT-006](specification.md#spec-requirement-006) | Edits preserve all other code, comments and line endings. Deleting something that a style, a relation not on the canvas or another definition uses is refused with the name and the line |  |
+| Specification | [SPEC-REQUIREMENT-007](specification.md#spec-requirement-007) | The editor reports styles, Markdown and descriptions that it does not show, and keeps them in the code |  |
+| Specification | [SPEC-REQUIREMENT-008](specification.md#spec-requirement-008) | Users can export SVG and PNG images and preview the source in Mermaid |  |
 
 <a id="swimlane"></a>
 
@@ -771,14 +771,14 @@ Edit swimlane diagrams (swimlane) in the browser and in VS Code.
 |---|---|---|---|
 | **Requirement** | **REQ-SWIMLANE-01** | **Users can edit a swimlane diagram in the code and on the canvas** | ✅ Implemented |
 | Reason |  | Users need to work out who does which step while arranging the flow of work |  |
-| Specification | SPEC-SWIMLANE-001 | The outermost subgraphs of swimlane and swimlane-beta are drawn as lanes in the order they are written, empty ones included. Subgraphs inside them are ordinary frames, and nodes outside every lane share a lane with no title |  |
-| Specification | SPEC-SWIMLANE-002 | Lanes are rows for LR and RL and columns for TB, TD and BT. The text of an arrow between lanes can be edited in every direction |  |
-| Specification | SPEC-SWIMLANE-003 | Users can add and rename lanes and add nodes inside them. Removing a lane keeps its nodes and arrows |  |
-| Specification | SPEC-SWIMLANE-004 | Users can move a lane one place earlier or later. It is refused with a reason when that would change which lane a node belongs to or which arrow a linkStyle number means |  |
-| Specification | SPEC-SWIMLANE-005 | Users can move nodes to another lane, or out of every lane, by dragging or with a select box. Arrows, labels and the lanes of all other nodes stay the same |  |
-| Specification | SPEC-SWIMLANE-006 | A node written in two lanes belongs to the first one, as in Mermaid, and the editor says so. It also reports positions and directions inside a subgraph, which are not used |  |
-| Specification | SPEC-SWIMLANE-007 | Edits preserve all other code, comments and line endings. An edit whose result cannot be confirmed is refused with a reason |  |
-| Specification | SPEC-SWIMLANE-008 | Users can export SVG and PNG images and preview the source in Mermaid with its lanes |  |
+| Specification | [SPEC-SWIMLANE-001](specification.md#spec-swimlane-001) | The outermost subgraphs of swimlane and swimlane-beta are drawn as lanes in the order they are written, empty ones included. Subgraphs inside them are ordinary frames, and nodes outside every lane share a lane with no title |  |
+| Specification | [SPEC-SWIMLANE-002](specification.md#spec-swimlane-002) | Lanes are rows for LR and RL and columns for TB, TD and BT. The text of an arrow between lanes can be edited in every direction |  |
+| Specification | [SPEC-SWIMLANE-003](specification.md#spec-swimlane-003) | Users can add and rename lanes and add nodes inside them. Removing a lane keeps its nodes and arrows |  |
+| Specification | [SPEC-SWIMLANE-004](specification.md#spec-swimlane-004) | Users can move a lane one place earlier or later. It is refused with a reason when that would change which lane a node belongs to or which arrow a linkStyle number means |  |
+| Specification | [SPEC-SWIMLANE-005](specification.md#spec-swimlane-005) | Users can move nodes to another lane, or out of every lane, by dragging or with a select box. Arrows, labels and the lanes of all other nodes stay the same |  |
+| Specification | [SPEC-SWIMLANE-006](specification.md#spec-swimlane-006) | A node written in two lanes belongs to the first one, as in Mermaid, and the editor says so. It also reports positions and directions inside a subgraph, which are not used |  |
+| Specification | [SPEC-SWIMLANE-007](specification.md#spec-swimlane-007) | Edits preserve all other code, comments and line endings. An edit whose result cannot be confirmed is refused with a reason |  |
+| Specification | [SPEC-SWIMLANE-008](specification.md#spec-swimlane-008) | Users can export SVG and PNG images and preview the source in Mermaid with its lanes |  |
 
 <a id="timeline"></a>
 
@@ -792,14 +792,14 @@ Edit Mermaid timelines in the browser and in VS Code.
 |---|---|---|---|
 | **Requirement** | **REQ-TIMELINE-01** | **Users can edit a timeline in the code and on the canvas** | ✅ Implemented |
 | Reason |  | Users need to see when events happened and revise their order while preserving the original source |  |
-| Specification | SPEC-TIMELINE-001 | Show the title, sections, periods and events in source order. An event on a continuation line belongs to the preceding period |  |
-| Specification | SPEC-TIMELINE-002 | Keep repeated section names separate. Periods run left to right by default and top to bottom for TD. Events run perpendicular to the time axis |  |
-| Specification | SPEC-TIMELINE-003 | Add a period at the end or after the selected period, rename it and delete it with its events |  |
-| Specification | SPEC-TIMELINE-004 | Add an event to a period or after a selected event, rename it and remove selected events |  |
-| Specification | SPEC-TIMELINE-005 | Swap adjacent periods with their events, including across sections. Reorder events within their period |  |
-| Specification | SPEC-TIMELINE-006 | Preserve unrelated text, spacing, comments and line endings. Reparse and refuse unsafe changes with a reason |  |
-| Specification | SPEC-TIMELINE-007 | Report omitted accessibility descriptions, rendering settings, repeated titles, HTML formatting and ambiguous labels |  |
-| Specification | SPEC-TIMELINE-008 | Export the canvas as SVG or PNG and preview the source in Mermaid |  |
+| Specification | [SPEC-TIMELINE-001](specification.md#spec-timeline-001) | Show the title, sections, periods and events in source order. An event on a continuation line belongs to the preceding period |  |
+| Specification | [SPEC-TIMELINE-002](specification.md#spec-timeline-002) | Keep repeated section names separate. Periods run left to right by default and top to bottom for TD. Events run perpendicular to the time axis |  |
+| Specification | [SPEC-TIMELINE-003](specification.md#spec-timeline-003) | Add a period at the end or after the selected period, rename it and delete it with its events |  |
+| Specification | [SPEC-TIMELINE-004](specification.md#spec-timeline-004) | Add an event to a period or after a selected event, rename it and remove selected events |  |
+| Specification | [SPEC-TIMELINE-005](specification.md#spec-timeline-005) | Swap adjacent periods with their events, including across sections. Reorder events within their period |  |
+| Specification | [SPEC-TIMELINE-006](specification.md#spec-timeline-006) | Preserve unrelated text, spacing, comments and line endings. Reparse and refuse unsafe changes with a reason |  |
+| Specification | [SPEC-TIMELINE-007](specification.md#spec-timeline-007) | Report omitted accessibility descriptions, rendering settings, repeated titles, HTML formatting and ambiguous labels |  |
+| Specification | [SPEC-TIMELINE-008](specification.md#spec-timeline-008) | Export the canvas as SVG or PNG and preview the source in Mermaid |  |
 
 <a id="usecase"></a>
 
@@ -813,14 +813,14 @@ Edit use case diagrams (usecase) in the browser and in VS Code.
 |---|---|---|---|
 | **Requirement** | **REQ-USECASE-01** | **Users can edit a use case diagram in the code and on the canvas** | ✅ Implemented |
 | Reason |  | Users need to work out who uses the system for what, and what is inside the system |  |
-| Specification | SPEC-USECASE-001 | Actors, elliptical and rectangular use cases and system boundaries look different. An endpoint without a declaration is an elliptical use case |  |
-| Specification | SPEC-USECASE-002 | Associations, include, extend and generalization are drawn with different lines, ends and labels |  |
-| Specification | SPEC-USECASE-003 | Users can add actors and use cases inside or outside a boundary, rename them without changing their IDs, and delete them with their lines |  |
-| Specification | SPEC-USECASE-004 | Users can connect elements, change the kind and the text of a line and delete it. Kinds that Mermaid does not allow between the two elements are refused with a reason |  |
-| Specification | SPEC-USECASE-005 | Users can add and rename a boundary, move elements in and out of it, and remove only the frame. Boundaries stay one level deep and hold no lines |  |
-| Specification | SPEC-USECASE-006 | Edits preserve all other code, comments and line endings. Deleting something that a note, a style or another statement refers to is refused with the name and the line |  |
-| Specification | SPEC-USECASE-007 | The editor reports actor types, stereotypes, notes, JSON nodes, styles and other settings that it does not show, and keeps them in the code |  |
-| Specification | SPEC-USECASE-008 | Users can export SVG and PNG images and preview the source in Mermaid |  |
+| Specification | [SPEC-USECASE-001](specification.md#spec-usecase-001) | Actors, elliptical and rectangular use cases and system boundaries look different. An endpoint without a declaration is an elliptical use case |  |
+| Specification | [SPEC-USECASE-002](specification.md#spec-usecase-002) | Associations, include, extend and generalization are drawn with different lines, ends and labels |  |
+| Specification | [SPEC-USECASE-003](specification.md#spec-usecase-003) | Users can add actors and use cases inside or outside a boundary, rename them without changing their IDs, and delete them with their lines |  |
+| Specification | [SPEC-USECASE-004](specification.md#spec-usecase-004) | Users can connect elements, change the kind and the text of a line and delete it. Kinds that Mermaid does not allow between the two elements are refused with a reason |  |
+| Specification | [SPEC-USECASE-005](specification.md#spec-usecase-005) | Users can add and rename a boundary, move elements in and out of it, and remove only the frame. Boundaries stay one level deep and hold no lines |  |
+| Specification | [SPEC-USECASE-006](specification.md#spec-usecase-006) | Edits preserve all other code, comments and line endings. Deleting something that a note, a style or another statement refers to is refused with the name and the line |  |
+| Specification | [SPEC-USECASE-007](specification.md#spec-usecase-007) | The editor reports actor types, stereotypes, notes, JSON nodes, styles and other settings that it does not show, and keeps them in the code |  |
+| Specification | [SPEC-USECASE-008](specification.md#spec-usecase-008) | Users can export SVG and PNG images and preview the source in Mermaid |  |
 
 <a id="arch"></a>
 
@@ -834,7 +834,7 @@ Constraints that keep the code easy to change.
 |---|---|---|---|
 | **Requirement** | **REQ-ARCH-01** | **Outside libraries and the place it runs can be replaced without affecting the rest** | ✅ Implemented |
 | Reason |  | The libraries in use are updated quickly, and it runs in two places: the browser and VS Code |  |
-| Specification | SPEC-ARCH-001 | Layers depend on each other only in the directions given in section 6.2 of the architecture document | Constraint |
+| Specification | [SPEC-ARCH-001](specification.md#spec-arch-001) | Layers depend on each other only in the directions given in section 6.2 of the architecture document | Constraint |
 
 ### REQ-ARCH-02 The links between requirements, specifications, code and tests can be followed at any time
 
@@ -842,8 +842,8 @@ Constraints that keep the code easy to change.
 |---|---|---|---|
 | **Requirement** | **REQ-ARCH-02** | **The links between requirements, specifications, code and tests can be followed at any time** | ✅ Implemented |
 | Reason |  | So that specifications nobody checks and tests with no purpose are noticed |  |
-| Specification | SPEC-ARCH-002 | Missing or inconsistent links are found and make the check fail |  |
-| Specification | SPEC-ARCH-003 | Requirements, design documents, test cases, the matrix and coverage can all be reached from one site |  |
+| Specification | [SPEC-ARCH-002](specification.md#spec-arch-002) | Missing or inconsistent links are found and make the check fail |  |
+| Specification | [SPEC-ARCH-003](specification.md#spec-arch-003) | Requirements, design documents, test cases, the matrix and coverage can all be reached from one site |  |
 
 ### REQ-ARCH-03 The extension can be distributed on the Marketplace
 
@@ -851,8 +851,8 @@ Constraints that keep the code easy to change.
 |---|---|---|---|
 | **Requirement** | **REQ-ARCH-03** | **The extension can be distributed on the Marketplace** | ✅ Implemented |
 | Reason |  | So that people can find and install it from VS Code without building it themselves |  |
-| Specification | SPEC-ARCH-004 | The extension is released under the MIT License, and the distributed file includes its license text and those of the libraries in it | Constraint |
-| Specification | SPEC-ARCH-005 | The listing has an icon, a screenshot, search keywords and a changelog for the current version | Constraint |
+| Specification | [SPEC-ARCH-004](specification.md#spec-arch-004) | The extension is released under the MIT License, and the distributed file includes its license text and those of the libraries in it | Constraint |
+| Specification | [SPEC-ARCH-005](specification.md#spec-arch-005) | The listing has an icon, a screenshot, search keywords and a changelog for the current version | Constraint |
 
 ### REQ-ARCH-04 A new version can be published just by adding a tag
 
@@ -860,5 +860,5 @@ Constraints that keep the code easy to change.
 |---|---|---|---|
 | **Requirement** | **REQ-ARCH-04** | **A new version can be published just by adding a tag** | ✅ Implemented |
 | Reason |  | So that publishing does not depend on steps done by hand, and only a checked package is published |  |
-| Specification | SPEC-ARCH-006 | Pushing a version tag publishes the checked package on the Marketplace and on GitHub Releases. No access token is stored, and only the publishing job has the permission | Constraint |
-| Specification | SPEC-ARCH-007 | Publishing stops if the tag differs from the version, a changelog lacks the version, or the commit is not in main |  |
+| Specification | [SPEC-ARCH-006](specification.md#spec-arch-006) | Pushing a version tag publishes the checked package on the Marketplace and on GitHub Releases. No access token is stored, and only the publishing job has the permission | Constraint |
+| Specification | [SPEC-ARCH-007](specification.md#spec-arch-007) | Publishing stops if the tag differs from the version, a changelog lacks the version, or the commit is not in main |  |

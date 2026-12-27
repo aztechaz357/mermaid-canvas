@@ -1,4 +1,4 @@
-import { endsTooSoon, openTurns, withActivation } from './activation.ts';
+import { depthAt, endsTooSoon, openTurns, withActivation } from './activation.ts';
 import { appendLine, lineEndAt } from './append-line.ts';
 import { ONLY_MEMBERS, ONLY_RELATIONS } from './class-edit.ts';
 import type { FlowEdge, FlowGraph, FlowNode, SequenceDetails, SequenceStatement } from './graph.ts';
@@ -28,6 +28,7 @@ type Statements = readonly SequenceStatement[];
 type SetActivation = Extract<GraphOperation, { kind: 'setActivation' }>;
 type Remove = Extract<GraphOperation, { kind: 'remove' }>;
 type MoveParticipant = Extract<GraphOperation, { kind: 'moveParticipant' }>;
+type Connect = Extract<GraphOperation, { kind: 'connect' }>;
 export type MoveMessage = Extract<GraphOperation, { kind: 'moveMessage' }>;
 
 /**
@@ -271,26 +272,34 @@ function insertMessage(
   source: string,
   graph: FlowGraph,
   statements: Statements,
-  { index, parent, above }: Slot,
+  slot: Slot,
   ends: readonly string[],
-  message: string,
+  messages: readonly string[],
 ): EditPlan {
   // ここではじめて現れる参加者で並びが変わるなら、先に宣言して保つ
   const order = graph.nodes.map((n) => n.id);
-  const known = orderOf(statements.slice(0, index));
+  const known = orderOf(statements.slice(0, slot.index));
   const last = Math.max(...ends.map((id) => order.indexOf(id)));
   const added = order.slice(0, last + 1).filter((id) => !known.includes(id));
   const arrived = [...new Set(ends)].filter((id) => !known.includes(id));
   const declared = isSame(added, arrived) ? [] : added;
   if (declared.some((id) => boxAround(statements, id) !== null)) return refuse(ABOVE_BOX);
-  const lines = [...declared.map(declare), message];
+  return accept(insertLines(source, statements, slot, [...declared.map(declare), ...messages]));
+}
 
+/** 続いた行を、途中に足す。字下げは、となりの文に合わせる。 */
+function insertLines(
+  source: string,
+  statements: Statements,
+  { index, parent, above }: Slot,
+  lines: readonly string[],
+): TextEdit {
   const next = statements[index]?.parent === parent ? statements[index] : undefined;
   const lineEnd = above === null ? null : lineEndAt(source, above);
   if (next && (lineEnd === null || next.range.start < lineEnd)) {
     const { start } = next.range;
     const separator = eolOf(source) + indentAt(source, start);
-    return accept(insertAt(start, lines.map((line) => line + separator).join('')));
+    return insertAt(start, lines.map((line) => line + separator).join(''));
   }
   const holder = statements.find((s) => s.key !== null && s.key === parent);
   const beside = next ?? statements.slice(0, index).findLast((s) => s.parent === parent);
@@ -298,7 +307,36 @@ function insertMessage(
     ? indentAt(source, beside.range.start)
     : `${indentAt(source, holder?.range.start ?? 0)}  `;
   const insert = lines.map((line) => eolOf(source) + indent + line).join('');
-  return accept(insertAt(lineEnd ?? source.length, insert));
+  return insertAt(lineEnd ?? source.length, insert);
+}
+
+// @trace SPEC-SEQ-024
+/** 自分へのメッセージに重ねる活性の終わり。活性の途中でなければ `null`。活性や枠と食い違えば、断る理由を返す。 */
+export function nestedEnd(
+  statements: Statements,
+  start: Slot | null,
+  { from: id, until }: Connect,
+): Slot | Text | null {
+  if (until === undefined || !start || depthAt(statements, id, start.index) === 0) return null;
+  const end = until && resolvePlace(statements, until);
+  if (end === undefined) return MISSING_MESSAGE;
+  const inside = statements.slice(start.index, end?.index);
+  // 外側の活性がここで終わるか、間で始まった活性がまだ終わっていないと、終わりの組が入れ替わる
+  if (
+    !end ||
+    endsTooSoon(inside.map((s) => ({ ...s, turns: s.turns.filter((t) => t.id === id) }))) ||
+    openTurns(inside, id) !== 0
+  )
+    return text(
+      `The activation cannot overlap another activation of ${id} partway. End it inside the same activation`,
+      `${id} の別の活性と、途中で重なってしまいます。同じ活性の中で終わるように引いてください`,
+    );
+  if (end.parent !== start.parent)
+    return text(
+      'An activation cannot cross the edge of a frame here. Start and end it in the same frame',
+      '枠の境目をまたぐ活性は足せません。同じ枠の中で引いてください',
+    );
+  return end;
 }
 
 function moveMessage(source: string, statements: Statements, op: MoveMessage): EditPlan {
@@ -479,12 +517,18 @@ export function planSequenceEdit(
           ),
         );
       const label = encodeSequenceLabel(normalizeLabel(op.label ?? ''));
-      const message = `${op.from}->>${op.to}: ${label}`.trimEnd();
       const at = op.place === undefined ? null : resolvePlace(statements, op.place);
       if (at === undefined) return refuse(MISSING_MESSAGE);
-      return at
-        ? insertMessage(source, graph, statements, at, [op.from, op.to], message)
-        : append(message);
+      const end = nestedEnd(statements, at, op);
+      if (end && 'en' in end) return refuse(end);
+      const message = `${op.from}->>${end ? '+' : ''}${op.to}: ${label}`.trimEnd();
+      if (!at) return append(message);
+      const closing = `deactivate ${op.from}`;
+      const isTogether = end?.index === at.index;
+      const lines = isTogether ? [message, closing] : [message];
+      const added = insertMessage(source, graph, statements, at, [op.from, op.to], lines);
+      if (!added.ok || !end || isTogether) return added;
+      return accept(...added.edits, insertLines(source, statements, end, [closing]));
     }
     case 'addNote':
       return addNote(source, graph, statements, op);

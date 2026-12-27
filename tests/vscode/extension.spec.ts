@@ -1167,6 +1167,34 @@ test.describe('ライフラインから引くメッセージ', () => {
   });
 });
 
+test.describe('自分のライフラインの上を引く', () => {
+  const content = 'sequenceDiagram\r\n  A->>+B: 頼む\r\n  %% メモ\r\n  B-->>-A: 返す\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-SEQ-024
+  test('ST-VSCODE-72 自分の縦の線を引いて重なる活性を足し、コメントと改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Add a participant');
+    const { page, diagram } = vscode;
+    const { x } = await centerOf(node(vscode, 'B'));
+    const first = await diagram.locator('.edge-label', { hasText: '頼む' }).boundingBox();
+    const second = await diagram.locator('.edge-label', { hasText: '返す' }).boundingBox();
+    if (!first || !second) throw new Error('見えない');
+    const [top, bottom] = [first.y + first.height + 12, second.y + second.height - 4];
+    await page.mouse.move(x, top);
+    await page.mouse.down();
+    await page.mouse.move(x, bottom, { steps: 10 });
+    await expect(diagram.locator('.pulled-activation')).toHaveCount(1);
+    await page.mouse.up();
+    await expect(diagram.locator('.react-flow__edge')).toHaveCount(3);
+    await expectSaved(
+      vscode,
+      content.replace('頼む\r\n', '頼む\r\n  B->>+B: New message\r\n  deactivate B\r\n'),
+    );
+  });
+});
+
 test.describe('参加者の囲みと題', () => {
   const content =
     'sequenceDiagram\r\n  A->>+B: 頼む\r\n  %% メモ\r\n  B->>C: 調べる\r\n  B-->>-A: 返す\r\n';

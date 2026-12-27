@@ -21,7 +21,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 10 | Implemented |
 | [VSC VS Code extension](#vsc) | 6 | 21 | Implemented |
 | [STATE State diagrams](#state) | 2 | 9 | Implemented |
-| [SEQ Sequence diagrams](#seq) | 2 | 23 | Implemented |
+| [SEQ Sequence diagrams](#seq) | 2 | 24 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 14 | Implemented |
 | [ER ER diagrams](#er) | 2 | 10 | Implemented |
 | [MIND Mind maps](#mind) | 3 | 15 | Implemented |
@@ -449,6 +449,7 @@ Edits sequence diagrams (sequenceDiagram) as a series of participants and messag
 | Specification | [SPEC-SEQ-021](specification.md#spec-seq-021) | A message can be drawn from any height of a lifeline to the lifeline or head of another participant. While drawing, a horizontal line shows the height and the receiving participant is marked. Escape or releasing on an empty place changes nothing. Messages, text and notes over a lifeline can still be selected |  |
 | Specification | [SPEC-SEQ-022](specification.md#spec-seq-022) | A message drawn from a lifeline is added in the order that matches the height, also inside frames. The order of participants, other messages, frames, notes and activations are kept. If that is not possible, the reason is shown |  |
 | Specification | [SPEC-SEQ-023](specification.md#spec-seq-023) | Dragging a participant moves it within a box, into or out of a box, to another box, or past a box. The box it will go into is marked, and Escape cancels. The buttons cross the edge of a box one step at a time. Other participants, boxes and messages stay the same |  |
+| Specification | [SPEC-SEQ-024](specification.md#spec-seq-024) | Dragging along the same lifeline adds a message to self at the upper height. If an activation of that participant is open there, a nested activation is added in the same step and ends at the lower height, around the messages between. What will be added is shown while dragging. A short drag or Escape changes nothing. If it would overlap another activation partway or cross the edge of a frame, the reason is shown |  |
 
 ### REQ-SEQ-02 Operating a sequence diagram never breaks the code either
 

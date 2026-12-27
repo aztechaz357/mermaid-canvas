@@ -102,6 +102,10 @@ requirements:
         text:
           en: Dragging a participant moves it within a box, into or out of a box, to another box, or past a box. The box it will go into is marked, and Escape cancels. The buttons cross the edge of a box one step at a time. Other participants, boxes and messages stay the same
           ja: 参加者をドラッグして、囲みの中で入れ替え、囲みに入れ、外へ出し、別の囲みへ移し、囲みを越えて動かせる。離すと入る囲みに印を出し、Escape でやめられる。ボタンでも、境目を 1 段ずつ越えられる。ほかの参加者・囲み・メッセージは変わらない
+      - id: SPEC-SEQ-024
+        text:
+          en: Dragging along the same lifeline adds a message to self at the upper height. If an activation of that participant is open there, a nested activation is added in the same step and ends at the lower height, around the messages between. What will be added is shown while dragging. A short drag or Escape changes nothing. If it would overlap another activation partway or cross the edge of a frame, the reason is shown
+          ja: 同じライフラインの上を引くと、上の高さに、自分へのメッセージを足す。そこがその参加者の活性の途中なら、重なる活性も 1 回の操作で足し、間のメッセージを囲んで、下の高さで終える。引いている間は、足されるものが見える。短く動かしただけのときと Escape では、何も変えない。別の活性と途中で重なるか、枠の境目をまたぐなら、理由を出す
   - id: REQ-SEQ-02
     text:
       en: Operating a sequence diagram never breaks the code either

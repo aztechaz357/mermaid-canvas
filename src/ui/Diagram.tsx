@@ -83,7 +83,7 @@ import {
   shownTitle,
   tabPath,
 } from '../application/sequence-frame-shape.ts';
-import { messagePlaceAt } from '../application/sequence-layout.ts';
+import { activationDepthAt, messagePlaceAt, selfPull } from '../application/sequence-layout.ts';
 import { NUMBER_RADIUS, numberFont } from '../application/sequence-number.ts';
 import { LINE_HEIGHT, textLines } from '../application/text-lines.ts';
 import type { ArrowKind } from '../domain/arrow-kind.ts';
@@ -810,10 +810,13 @@ function LifelinesView({ data }: NodeProps<LifelinesNode>) {
   );
 }
 
-// @trace SPEC-SEQ-021
+// @trace SPEC-SEQ-021 SPEC-SEQ-024
 function LifelineView({ data: { nodeId } }: NodeProps<LifelineNode>) {
   const say = useSay();
-  const canReceive = useConnection((c) => c.inProgress && pulledId(c.fromNode) !== nodeId);
+  // 同じ縦の線の上でも離せる。箱から引いたときは、ほかの参加者だけ
+  const canReceive = useConnection(
+    (c) => c.inProgress && (c.fromNode.type === 'lifeline' || pulledId(c.fromNode) !== nodeId),
+  );
   return (
     <>
       <Handle
@@ -1387,7 +1390,12 @@ type Props = {
   /** 動かした後のレーンの ID を返す。動かせなければ `null` */
   readonly onMoveLane: (frameId: string, by: -1 | 1) => string | null;
   /** `place` は、シーケンス図でメッセージを足す場所。なければ最後に足す */
-  readonly onConnect: (from: string, to: string, place?: MessagePlace) => void;
+  readonly onConnect: (
+    from: string,
+    to: string,
+    place?: MessagePlace,
+    until?: MessagePlace | null,
+  ) => void;
   /** シーケンス図のメッセージの矢印の種類を変える */
   readonly onSetMessageArrow: (edgeId: string, arrow: MessageArrow) => void;
   /** フローチャートのノードの形を変える */
@@ -2165,6 +2173,19 @@ function Canvas({
       const isInside = at.x >= x && at.x <= x + width && at.y >= y && at.y <= y + height;
       return isInside ? [{ id, x, y, width, height }] : [];
     })[0];
+  // @trace SPEC-SEQ-024
+  /** 自分のライフラインの上で離したら、自分へのメッセージと、活性の途中なら重なる活性を足す。 */
+  const pullOnSelf = (event: MouseEvent | TouchEvent, node: Pick<Node, 'id' | 'type' | 'data'>) => {
+    const slots = autoLayout.sequence?.slots;
+    const end = 'changedTouches' in event ? event.changedTouches[0] : event;
+    if (isPullCancelled.current || !slots || !end || pullHeight === null) return;
+    const { y } = screenToFlowPosition({ x: end.clientX, y: end.clientY });
+    const pulled = selfPull(pullHeight, y);
+    if (!pulled) return;
+    const id = pulledId(node);
+    const until = messagePlaceAt(slots, pulled.bottom) ?? null;
+    onConnect(id, id, messagePlaceAt(slots, pulled.top), until);
+  };
   const connectedId = (id: string) => {
     const drawn = flow.nodes.find((n) => n.id === id);
     return drawn ? pulledId(drawn) : id;
@@ -2321,6 +2342,7 @@ function Canvas({
         folds,
         fold: onFold,
         pullHeight,
+        activationDepth: (id, y) => activationDepthAt(graph, autoLayout, id, y),
       }}
     >
       <ReactFlow
@@ -2401,12 +2423,15 @@ function Canvas({
         }}
         onConnect={({ source, target }) => {
           if (isPullCancelled.current) return;
+          // 同じ縦の線の上で離したときは、離した高さも要るので `onConnectEnd` で足す
+          if (source === target && pullHeight !== null) return;
           const slots = autoLayout.sequence?.slots;
           const place =
             slots && pullHeight !== null ? messagePlaceAt(slots, pullHeight) : undefined;
           onConnect(connectedId(source), connectedId(target), place);
         }}
-        onConnectEnd={(_event, { from, fromNode, to, toNode }) => {
+        onConnectEnd={(event, { from, fromNode, to, toNode, isValid }) => {
+          if (isValid && fromNode && fromNode === toNode) pullOnSelf(event, fromNode);
           if (!isMindmap || isPullCancelled.current || toNode || !from || !fromNode || !to) return;
           if (sprouts(from, to)) addBranch(fromNode.id, 'child');
         }}

@@ -546,3 +546,89 @@ test('ST-SEQ-21 縦の線に重なる文字とメモは、これまでどおり�
   await page.locator('.react-flow__node-note').click();
   await expect(page.locator('.react-flow__node-note')).toHaveClass(/selected/);
 });
+
+const NESTED = 'sequenceDiagram\n  A->>+I: 頼む\n  I->>B: 調べる\n  %% メモ\n  I-->>-A: 返す';
+const pulledBar = (page: Page) => page.locator('.pulled-activation');
+
+// @verifies SPEC-SEQ-024
+test('ST-SEQ-25 活性の途中から自分の縦の線を引いて、メッセージと重なる活性を足し、元に戻す', async ({
+  page,
+}) => {
+  await write(page, NESTED);
+  await expect(edges(page)).toHaveCount(3);
+  await expect(label(page, '返す')).toBeInViewport({ ratio: 0.99 });
+  const bars = page.locator('.lifelines > rect');
+  await expect(bars).toHaveCount(1);
+  const top = await onLifeline(page, 'I', (await lineOf(page, '頼む')) + 8);
+  const bottom = await onLifeline(page, 'I', (await lineOf(page, '調べる')) + 8);
+
+  await pull(page, top, bottom);
+  const shown = await pulledBar(page).boundingBox();
+  expect(Math.abs((shown?.y ?? 0) - top.y)).toBeLessThan(5);
+  expect(Math.abs((shown?.y ?? 0) + (shown?.height ?? 0) - bottom.y)).toBeLessThan(5);
+  await expect(page.locator('.react-flow__connection-path')).toHaveCount(1);
+  await page.mouse.up();
+  const added = NESTED.replace('頼む\n', '頼む\n  I->>+I: 新しいメッセージ\n').replace(
+    '調べる\n',
+    '調べる\n  deactivate I\n',
+  );
+  await expect.poll(() => source(page)).toBe(added);
+  await expect(bars).toHaveCount(2);
+  await expect(page.getByRole('status')).toHaveText('');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => source(page)).toBe(NESTED);
+  await expect(bars).toHaveCount(1);
+
+  // 上へ引いても同じ
+  await expect(label(page, '返す')).toBeInViewport({ ratio: 0.99 });
+  await pull(
+    page,
+    await onLifeline(page, 'I', (await lineOf(page, '調べる')) + 8),
+    await onLifeline(page, 'I', (await lineOf(page, '頼む')) + 8),
+  );
+  await page.mouse.up();
+  await expect.poll(() => source(page)).toBe(added);
+});
+
+// @verifies SPEC-SEQ-024
+test('ST-SEQ-26 活性のない所では、自分へのメッセージだけを足す', async ({ page }) => {
+  await write(page, NESTED);
+  await expect(edges(page)).toHaveCount(3);
+  await expect(label(page, '返す')).toBeInViewport({ ratio: 0.99 });
+  const y = await lineOf(page, '頼む');
+  await pull(page, await onLifeline(page, 'A', y + 14), await onLifeline(page, 'A', y + 40));
+  await expect(page.locator('.react-flow__connection-path')).toHaveCount(1);
+  await expect(pulledBar(page)).toHaveCount(0);
+  await page.mouse.up();
+  await expect
+    .poll(() => source(page))
+    .toBe(NESTED.replace('頼む\n', '頼む\n  A->>A: 新しいメッセージ\n'));
+});
+
+// @verifies SPEC-SEQ-024
+test('ST-SEQ-27 短く動かすか Escape でやめると何も変えず、外側の活性より下で離すと理由を出す', async ({
+  page,
+}) => {
+  const written = `${NESTED}\n  A->>I: 次`;
+  await write(page, written);
+  await expect(edges(page)).toHaveCount(4);
+  await expect(label(page, '次')).toBeInViewport({ ratio: 0.99 });
+  const top = await onLifeline(page, 'I', (await lineOf(page, '頼む')) + 8);
+  await pull(page, top, { x: top.x + 4, y: top.y + 3 });
+  await expect(pulledBar(page)).toHaveCount(0);
+  await page.mouse.up();
+
+  const below = await onLifeline(page, 'I', (await lineOf(page, '次')) + 8);
+  await pull(page, top, below);
+  await expect(pulledBar(page)).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(pulledBar(page)).toHaveCount(0);
+  await page.mouse.up();
+  expect(await source(page)).toBe(written);
+  await expect(page.getByRole('status')).toHaveText('');
+
+  await pull(page, top, below);
+  await page.mouse.up();
+  await expect(page.getByRole('status')).toContainText('別の活性と、途中で重なって');
+  expect(await source(page)).toBe(written);
+});

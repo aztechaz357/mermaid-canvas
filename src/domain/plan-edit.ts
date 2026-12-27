@@ -135,6 +135,8 @@ export type GraphOperation =
       readonly label?: string;
       /** シーケンス図で、足す場所。なければ最後に足す */
       readonly place?: MessagePlace;
+      /** シーケンス図で、自分へのメッセージに重ねる活性の終わり。`null` なら最後。活性の途中でなければ付けない */
+      readonly until?: MessagePlace | null;
     }
   /** クラス図で、線の種類と向きを変える */
   | { readonly kind: 'setRelation'; readonly edgeId: string; readonly relation: Relation }

@@ -452,6 +452,12 @@ main .react-flow {
   opacity: 1;
 }
 
+/* 自分のライフラインの上を引いている間、足される活性の帯 */
+.pulled-activation {
+  fill: rgb(74 91 176 / 25%);
+  stroke: #4a5bb0;
+}
+
 /* つなぐ先を選んでいる間だけ、受け口をノードや枠の全体に広げる */
 .react-flow__node-frame .react-flow__handle.receiving,
 .react-flow__node-lifeline .react-flow__handle.receiving,

@@ -1,7 +1,7 @@
-import { barsIn } from '../domain/activation.ts';
+import { barsIn, depthAt } from '../domain/activation.ts';
 import type { FlowEdge, FlowGraph, Note, SequenceStatement } from '../domain/graph.ts';
 import { isBox, TITLE_KEY } from '../domain/sequence-box.ts';
-import type { MessagePlace } from '../domain/sequence-edit.ts';
+import { type MessagePlace, resolvePlace } from '../domain/sequence-edit.ts';
 import { layoutGantt } from './gantt-layout.ts';
 import { layoutJourney } from './journey-layout.ts';
 import type {
@@ -27,12 +27,12 @@ const COLUMN_GAP = 40;
 const LABEL_MARGIN = 16;
 const ROW_GAP = 18;
 /** 自分へのメッセージの、折り返しの大きさ。 */
-const LOOP = { width: 36, height: 24 };
+export const LOOP = { width: 36, height: 24 };
 /** 折り返しと、その文字の間隔。 */
 const LOOP_GAP = 6;
 
 /** 活性の帯の幅と、いちばん短い長さ。 */
-const BAR = { width: 10, height: 18 };
+export const BAR = { width: 10, height: 18 };
 /** 短い帯を、最後の線から上に伸ばす長さ。 */
 const BAR_LEAD = 6;
 
@@ -369,6 +369,29 @@ export function messagePlaceAt(slots: readonly MessageSlot[], y: number): Messag
   const at = slots.findLastIndex((s) => s.y <= y);
   if (at === slots.length - 1) return undefined;
   return slots[at]?.place ?? 'top';
+}
+
+/** これより短く引いたときは、押しただけと同じにする。 */
+const MIN_PULL = 10;
+
+// @trace SPEC-SEQ-024
+/** 自分のライフラインの上を引いた範囲。上へ引いても、上を始まりにする。短すぎれば `null`。 */
+export function selfPull(from: number, to: number): { top: number; bottom: number } | null {
+  if (Math.abs(to - from) < MIN_PULL) return null;
+  return { top: Math.min(from, to), bottom: Math.max(from, to) };
+}
+
+/** その高さから足すとき、続いている参加者の活性の数。 */
+export function activationDepthAt(
+  { sequence }: FlowGraph,
+  layout: GraphLayout,
+  id: string,
+  y: number,
+): number {
+  const statements = sequence?.statements ?? [];
+  const place = messagePlaceAt(layout.sequence?.slots ?? [], y);
+  const slot = place && resolvePlace(statements, place);
+  return slot ? depthAt(statements, id, slot.index) : 0;
 }
 
 /** 大きさを決めている途中の枠。 */

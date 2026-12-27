@@ -690,13 +690,17 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       onSetMember: (memberId: string, written: string) => {
         run({ kind: 'editMember', memberId, text: written });
       },
-      onConnect: (from: string, to: string, place?: MessagePlace) => {
+      onConnect: (from: string, to: string, place?: MessagePlace, until?: MessagePlace | null) => {
         const label = say(
           current.view.graph.c4
             ? text('New relation', '新しい関係')
             : text('New message', '新しいメッセージ'),
         );
-        run({ kind: 'connect', from, to, label, ...(place ? { place } : {}) });
+        run({
+          ...{ kind: 'connect', from, to, label },
+          ...(place ? { place } : {}),
+          ...(until === undefined ? {} : { until }),
+        });
       },
     },
   };

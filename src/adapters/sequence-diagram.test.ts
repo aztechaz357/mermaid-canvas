@@ -225,6 +225,79 @@ describe('IT-SQINSERT メッセージを途中に足す', () => {
   });
 });
 
+// @verifies SPEC-SEQ-024 SPEC-SEQ-006
+describe('IT-SQSELF 自分へのメッセージと、重なる活性を足す', () => {
+  const place = (source: string, label: string): MessagePlace => ({
+    id: graphOf(source).edges.find((e) => e.label === label)?.id ?? 'ない',
+    side: 'after',
+  });
+  const pull = (id: string, from: MessagePlace | null, until: MessagePlace | null) =>
+    ({
+      ...({ kind: 'connect', from: id, to: id, label: '新', until } as const),
+      ...(from ? { place: from } : {}),
+    }) as const;
+  const refusal = (source: string, op: GraphOperation) => {
+    const plan = planEdit(source, graphOf(source), op);
+    return plan.ok ? null : plan.reason.ja;
+  };
+
+  it('活性の途中なら、重なる活性も足す', () => {
+    const source = chart('A->>+I: 1', '%% メモ', 'I-->>-A: 2');
+    const at = place(source, '1');
+    expect(attempt(source, pull('I', at, at))).toBe(
+      chart('A->>+I: 1', 'I->>+I: 新', 'deactivate I', '%% メモ', 'I-->>-A: 2'),
+    );
+  });
+
+  it('間にあるメッセージ・メモ・枠を、囲むように付ける', () => {
+    const source = chart(
+      ...['A->>+I: 1', 'I->>B: 2', 'Note over I: m', 'loop x', '  I->>+I: 3', '  I->>-B: 4', 'end'],
+      ...['B->>I: 5', 'I-->>-A: 6'],
+    ).replaceAll('\n', '\r\n');
+    expect(attempt(source, pull('I', place(source, '1'), place(source, '5')))).toBe(
+      source
+        .replace('  I->>B: 2', '  I->>+I: 新\r\n  I->>B: 2')
+        .replace('B->>I: 5\r\n', 'B->>I: 5\r\n  deactivate I\r\n'),
+    );
+  });
+
+  it('枠の中だけでも足し、字下げをそろえる', () => {
+    const source = chart('activate I', 'loop x', '  I->>B: 1', '  I->>B: 2', 'end', 'deactivate I');
+    expect(attempt(source, pull('I', place(source, '1'), place(source, '2')))).toBe(
+      chart(
+        ...['activate I', 'loop x', '  I->>B: 1', '  I->>+I: 新', '  I->>B: 2', '  deactivate I'],
+        ...['end', 'deactivate I'],
+      ),
+    );
+  });
+
+  it('活性のない所と、終わりのない活性の中では、メッセージだけを足す', () => {
+    const source = chart('A->>+I: 1', 'I-->>-A: 2', 'A->>I: 3');
+    expect(attempt(source, pull('I', place(source, '2'), place(source, '3')))).toBe(
+      chart('A->>+I: 1', 'I-->>-A: 2', 'I->>I: 新', 'A->>I: 3'),
+    );
+    expect(attempt(source, pull('I', 'top', null))).toBe(
+      chart('participant A', 'participant I', 'I->>I: 新', 'A->>+I: 1', 'I-->>-A: 2', 'A->>I: 3'),
+    );
+    expect(attempt(source, pull('I', null, null))).toBe(`${source}  I->>I: 新\n`);
+    const open = chart('A->>+I: 1', 'I->>A: 2');
+    expect(attempt(open, pull('I', place(open, '1'), place(open, '2')))).toBe(
+      chart('A->>+I: 1', 'I->>I: 新', 'I->>A: 2'),
+    );
+  });
+
+  it('外側の活性が先に終わる、間で始まった活性が残る、枠の境目をまたぐときは、理由を出して断る', () => {
+    const outer = chart('A->>+I: 1', 'I-->>-A: 2', 'A->>I: 3');
+    expect(refusal(outer, pull('I', place(outer, '1'), place(outer, '3')))).toContain('活性');
+    expect(refusal(outer, pull('I', place(outer, '1'), null))).toContain('活性');
+    const inner = chart('A->>+I: 1', 'A->>+I: 2', 'I->>-A: 3', 'I->>-A: 4');
+    expect(refusal(inner, pull('I', place(inner, '1'), place(inner, '2')))).toContain('活性');
+    const framed = chart('A->>+I: 1', 'loop x', '  I->>A: 2', 'end', 'I-->>-A: 3');
+    expect(refusal(framed, pull('I', place(framed, '1'), place(framed, '2')))).toContain('枠');
+    expect(refusal(outer, pull('I', place(outer, '1'), place(outer, 'ない')))).not.toBeNull();
+  });
+});
+
 // @verifies SPEC-SEQ-004 SPEC-SEQ-006
 describe('IT-SQMOVE 順番を変える', () => {
   it('メッセージを、上と下へ 1 つ動かす', () => {
@@ -445,7 +518,7 @@ describe('IT-SQANY どんな図でも、操作したところだけが変わる'
     let accepted = 0;
     let refused = 0;
     await fc.assert(
-      fc.property(source, fc.nat(), fc.nat(), fc.nat(18), label, (text, n, m, kind, written) => {
+      fc.property(source, fc.nat(), fc.nat(), fc.nat(19), label, (text, n, m, kind, written) => {
         const before = mermaidParser.parse(text);
         fc.pre(!hasErrors(before));
         const { graph } = before;
@@ -495,6 +568,10 @@ describe('IT-SQANY どんな図でも、操作したところだけが変わる'
             ? { kind: 'setMessageArrow', edgeId: edge.id, arrow: ARROWS[m % 8]?.[0] ?? 'arrow' }
             : null,
           connectAt(node.id, other.id, places[(n + m) % places.length] ?? 'top'),
+          {
+            ...connectAt(node.id, node.id, places[n % places.length] ?? 'top'),
+            until: places[(n % places.length) + (m % 3)] ?? null,
+          },
         ];
         const op = ops[kind];
         if (!op) return;

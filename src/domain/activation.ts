@@ -25,6 +25,14 @@ export function barsIn(statements: readonly SequenceStatement[]): ActivationSpan
   return bars;
 }
 
+/** `index` 番目の文の前で続いている、参加者の活性の数。終わりのない活性は、図に出ないので数えない。 */
+export const depthAt = (
+  statements: readonly SequenceStatement[],
+  id: string,
+  index: number,
+): number =>
+  barsIn(statements).filter((b) => b.id === id && b.start < index && (b.end ?? -1) >= index).length;
+
 /** 始まる前に終わる活性がある参加者。なければ `undefined`。 */
 export function endsTooSoon(statements: readonly SequenceStatement[]): string | undefined {
   const open = new Map<string, number>();

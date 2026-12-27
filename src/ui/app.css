@@ -216,9 +216,13 @@ footer p {
 }
 
 /* 枠から出る矢印と重ならないように、引く点は縁の内側に置く */
-.react-flow__node-frame .source.react-flow__handle-top,
 .react-flow__node-frame .source.react-flow__handle-bottom {
   transform: translate(-50%, 0);
+}
+
+/* 上の縁の内側には題があるので、外側に置く */
+.react-flow__node-frame .source.react-flow__handle-top {
+  transform: translate(-50%, -100%);
 }
 
 .react-flow__node-frame .source.react-flow__handle-left,
@@ -407,6 +411,23 @@ main .react-flow {
   border: 2px solid #fff;
   background: #4a5bb0;
   opacity: 0;
+}
+
+/* 開始・終了・バーは小さいので、点どうしが重ならず、印もつかめるように、外側に置く */
+.shape .react-flow__handle-top.outside {
+  transform: translate(-50%, -100%);
+}
+
+.shape .react-flow__handle-right.outside {
+  transform: translate(100%, -50%);
+}
+
+.shape .react-flow__handle-bottom.outside {
+  transform: translate(-50%, 100%);
+}
+
+.shape .react-flow__handle-left.outside {
+  transform: translate(-100%, -50%);
 }
 
 /* 参加者の縦の線の、線を引ける所 */

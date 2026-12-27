@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.47.0
+
+- Lines can be dragged from all four sides of a node or frame to connect it. Before, only the side set by the direction of the diagram worked. The code written is the same whichever side you use. Participants in sequence diagrams work as before
+
 ## 0.46.0
 
 - In sequence diagrams, drag a participant into a box, out of it or to another box. You can also move it past a box. The box it will go into is marked while you drag. Escape cancels. **Move left** and **Move right** also cross the edge of a box

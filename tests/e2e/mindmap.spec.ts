@@ -128,7 +128,7 @@ test('ST-MIND-07 SVG に書き出し、本物の Mermaid でも描ける', async
 /** 枝の縁の点をつかむ。離すのは呼び出し側 */
 async function grab(page: Page, id: string) {
   await node(page, id).hover();
-  const at = await centerOf(node(page, id).locator('.react-flow__handle.source'));
+  const at = await centerOf(node(page, id).locator('.react-flow__handle-bottom.source'));
   await page.mouse.move(at.x, at.y);
   await page.mouse.down();
   return at;

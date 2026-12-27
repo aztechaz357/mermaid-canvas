@@ -202,6 +202,25 @@ test('ST-VSCODE-52 キーが図に届いていれば、コードの列が使用�
   await expectSaved(vscode, original);
 });
 
+// @verifies SPEC-EDIT-025 SPEC-VSC-005
+test('ST-VSCODE-64 ノードの上の端から引いてもつながり、コードに反映される', async ({ vscode }) => {
+  const { page, diagram } = vscode;
+  await vscode.waitForDiagram();
+  await node(vscode, 'B').hover();
+  const from = await centerOf(node(vscode, 'B').locator('.react-flow__handle-top.source'));
+  const to = await centerOf(node(vscode, 'A'));
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 10 });
+  await page.mouse.up();
+  await expect(diagram.locator('.react-flow__edge')).toHaveCount(2);
+  await expect(async () => {
+    await page.keyboard.press('Control+S');
+    await page.waitForTimeout(200);
+    expect(vscode.saved()).toContain('\n  B --> A');
+  }).toPass({ timeout: 10_000 });
+});
+
 // @verifies SPEC-VSC-005 SPEC-MOVE-001 SPEC-EDIT-010
 test('ST-VSCODE-05 足す・つなぐ・動かす・消す操作が、コードに反映される', async ({ vscode }) => {
   const { page, diagram } = vscode;
@@ -212,7 +231,7 @@ test('ST-VSCODE-05 足す・つなぐ・動かす・消す操作が、コード�
   await expect(node(vscode, 'N1')).toHaveText('丙');
 
   await node(vscode, 'B').hover();
-  const from = await centerOf(node(vscode, 'B').locator('.source'));
+  const from = await centerOf(node(vscode, 'B').locator('.react-flow__handle-bottom.source'));
   const to = await centerOf(node(vscode, 'N1'));
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
@@ -1303,7 +1322,7 @@ test.describe('サブグラフ同士の矢印', () => {
   }) => {
     await vscode.waitForDiagram();
     const { page } = vscode;
-    const from = await centerOf(node(vscode, 'S').locator('.react-flow__handle.source'));
+    const from = await centerOf(node(vscode, 'S').locator('.react-flow__handle-right.source'));
     const to = await node(vscode, 'subGraph1').boundingBox();
     if (!to) throw new Error('見えない');
     await page.mouse.move(from.x, from.y);
@@ -1407,7 +1426,7 @@ test.describe('マインドマップの枝', () => {
     await vscode.waitForDiagram('Export SVG');
     const { diagram, page } = vscode;
     await node(vscode, 'n:A').hover();
-    const from = await centerOf(node(vscode, 'n:A').locator('.react-flow__handle.source'));
+    const from = await centerOf(node(vscode, 'n:A').locator('.react-flow__handle-bottom.source'));
     await page.mouse.move(from.x, from.y);
     await page.mouse.down();
     await page.mouse.move(from.x + 10, from.y + 120, { steps: 8 });

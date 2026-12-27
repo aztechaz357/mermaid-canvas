@@ -12,7 +12,7 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 170 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 172 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 561 |
 | `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 331 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
@@ -30,7 +30,7 @@
 | UT-CLVIS | **属性と操作の、公開範囲・抽象・静的の記号**<br>・… の記号を読む<br>・… の公開範囲を … にする<br>・… の抽象・静的を … にする | [SPEC-CLASS-010](traceability-matrix.ja.md#spec-class-010) | [class-member.test.ts](../../src/domain/class-member.test.ts) |
 | UT-CODERANGE | **選んだものに対応する本文の範囲**<br>・フローチャートでは、名前を書いた所、矢印、枠の見出しを返す<br>・同じ名前でも、ID と出現の順で区別する<br>・いくつも選んだら、最後に選んだものを先頭にして返す<br>・状態遷移図とシーケンス図では、文の全体か、枠の見出しを返す<br>・クラス図と ER 図では、中身を書いた文を返し、属性はその行だけを返す<br>・ほかの図でも、項目を書いた所を返す | [SPEC-VIEW-021](traceability-matrix.ja.md#spec-view-021)<br>[SPEC-VIEW-022](traceability-matrix.ja.md#spec-view-022) | [code-ranges.test.ts](../../src/adapters/code-ranges.test.ts) |
 | UT-CODETARGET | **カーソルの位置に対応する要素**<br>・1 行にいくつもあるときは、カーソルのある所で区別する<br>・1 つの矢印の記述が何本も兼ねるなら、すべて返す<br>・コメント・空行・要素のない行では、何も返さない<br>・枠の見出しでは枠、中の行ではその行の要素を返す<br>・状態遷移図とシーケンス図でも、名前と文を区別する<br>・クラス図と ER 図では、属性の行と箱を区別する<br>・ほかの図でも、項目を区別する | [SPEC-VIEW-024](traceability-matrix.ja.md#spec-view-024) | [code-target.test.ts](../../src/adapters/code-target.test.ts) |
-| UT-DOC | **仕様書とマトリクスの中身**<br>・仕様ごとに、上位の要求・定数・種別・検証の方法をまとめる<br>・仕様とモジュールの交わる所に、実装とテストの数を書く<br>・英語でも、同じ中身を書く | [SPEC-ARCH-002](traceability-matrix.ja.md#spec-arch-002) | [documents.test.ts](../../tests/trace/documents.test.ts) |
+| UT-DOC | **仕様書とマトリクスの中身**<br>・仕様ごとに、上位の要求・定数・種別・検証の方法をまとめる<br>・仕様とモジュールの交わる所に、実装とテストの数を書く<br>・仕様の番号から、仕様書とマトリクスの同じ仕様へ移れる<br>・英語でも、同じ中身を書く | [SPEC-ARCH-002](traceability-matrix.ja.md#spec-arch-002) | [documents.test.ts](../../tests/trace/documents.test.ts) |
 | UT-EOL | **改行コードの維持**<br>・編集欄では \\n にそろえ、BOM を外す<br>・値を変えて繰り返す確認<br>・触っていなければ、元と完全に一致する<br>・何を書いても、本文は変わらない | [SPEC-FILE-002](traceability-matrix.ja.md#spec-file-002) | [line-endings.test.ts](../../src/application/line-endings.test.ts) |
 | UT-ERBOX | **エンティティの箱の中の並び**<br>・書かれている列だけを、型・名前・キー・説明の順に並べる<br>・名前の下に、属性を 1 行ずつ、列の幅をそろえて並べる<br>・属性がなければ、名前だけの箱にする | [SPEC-ER-001](traceability-matrix.ja.md#spec-er-001) | [entity-box.test.ts](../../src/application/entity-box.test.ts) |
 | UT-ERSVG | **ER 図の SVG**<br>・エンティティの名前と属性の表、線の両端の数の記号を書く | [SPEC-ER-001](traceability-matrix.ja.md#spec-er-001)<br>[SPEC-ER-002](traceability-matrix.ja.md#spec-er-002)<br>[SPEC-ER-008](traceability-matrix.ja.md#spec-er-008) | [diagram-svg.test.ts](../../src/application/diagram-svg.test.ts) |
@@ -48,7 +48,7 @@
 | UT-MINIMAP | **ミニマップに出す範囲と、押した場所を決める**<br>・移動と拡大率から、画面に見えている範囲を求める<br>・図のすべてと見えている範囲を、縦横比を変えずに収める<br>・ミニマップの中の場所を、図の中の場所に直す<br>・外まで引いても、ミニマップの端で止める | [SPEC-VIEW-028](traceability-matrix.ja.md#spec-view-028)<br>[SPEC-VIEW-029](traceability-matrix.ja.md#spec-view-029) | [minimap.test.ts](../../src/application/minimap.test.ts) |
 | UT-NOTE | **まだ正確に表示できない要素**<br>・なければ空<br>・ほかの形・ほかの線を知らせる | [SPEC-VIEW-013](traceability-matrix.ja.md#spec-view-013) | [diagram-view.test.ts](../../src/application/diagram-view.test.ts) |
 | UT-NOTEWRAP | **長いメモの折り返し**<br>・… を … にする | [SPEC-NOTE-001](traceability-matrix.ja.md#spec-note-001) | [note.test.ts](../../src/adapters/note.test.ts) |
-| UT-PAGE | **文書をサイトのページにする**<br>・…へのリンクを、サイトで開ける先にする<br>・図を描き、見出しから目次を作る | [SPEC-ARCH-003](traceability-matrix.ja.md#spec-arch-003) | [pages.test.ts](../../tests/trace/pages.test.ts) |
+| UT-PAGE | **文書をサイトのページにする**<br>・…へのリンクを、サイトで開ける先にする<br>・図を描き、見出しから目次を作る<br>・どのページの上の並びからも、カバレッジを開ける | [SPEC-ARCH-003](traceability-matrix.ja.md#spec-arch-003) | [pages.test.ts](../../tests/trace/pages.test.ts) |
 | UT-PAGELANG | **文書の言語を切り替える**<br>・英語のページから、同じページの日本語版へ移れる<br>・日本語のページからも戻れ、文書の間のリンクは同じ言語の中でつながる | [SPEC-LANG-004](traceability-matrix.ja.md#spec-lang-004) | [pages.test.ts](../../tests/trace/pages.test.ts) |
 | UT-PATH | **折れ線を、角の丸い線にする**<br>・2 点なら直線<br>・途中の点は、角だけを丸める<br>・短い線では、となりの角と重ならない<br>・滑らかな線では、途中の点を曲線の制御点にする<br>・矢印の先を付ける線は、先の分だけ短くする<br>・点がなければ空 | [SPEC-VIEW-008](traceability-matrix.ja.md#spec-view-008) | [route-path.test.ts](../../src/application/route-path.test.ts) |
 | UT-PLACE | **決めた位置への配置**<br>・決めた位置がなければ、自動配置のまま<br>・決めたノードだけが動き、関係のない矢印は変わらない<br>・動いたノードの矢印は、両端のノードの辺を結び、文字は線の中ほどに置く<br>・両端が同じだけ動いたら、線の形を保つ<br>・ひし形では、外枠ではなく辺で止まる<br>・丸では、外枠ではなく縁で止まる<br>・同じ組を結ぶ矢印は、向きが逆でも重ならない<br>・ぴったり重ねても、計算できない値にならない | [SPEC-MOVE-002](traceability-matrix.ja.md#spec-move-002)<br>[SPEC-MOVE-003](traceability-matrix.ja.md#spec-move-003) | [placement.test.ts](../../src/application/placement.test.ts) |

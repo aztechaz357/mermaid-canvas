@@ -1,6 +1,7 @@
 /** Markdown の文書を、サイトのページにする。ファイルの読み書きはしない。 */
 import { posix } from 'node:path';
 import { Marked, type Tokens } from 'marked';
+import { text } from '../../src/domain/text.ts';
 
 export type Page = {
   readonly source: string;
@@ -31,6 +32,12 @@ export function siteLink(href: string, from: Page, pages: readonly Page[]): stri
   return page ? pathFrom(from.path, page.path) + target.hash : `${BLOB}/${file}${target.hash}`;
 }
 
+/** テストのカバレッジ。文書ではなく、Vitest が作るページ。 */
+export const COVERAGE = {
+  path: 'coverage/index.html',
+  title: text('Code coverage', 'カバレッジ'),
+} as const;
+
 type Heading = { readonly id: string; readonly text: string; readonly depth: number };
 
 const contentsOf = (headings: readonly Heading[], title: string) =>
@@ -52,7 +59,8 @@ export function layout(
 ): string {
   const ja = isJapanese(path);
   const home = { path: ja ? `${JA}index.html` : 'index.html', title: 'mermaid-canvas' };
-  const links = [home, ...pages.filter((p) => isJapanese(p.path) === ja)].map(
+  const coverage = { path: COVERAGE.path, title: COVERAGE.title[ja ? 'ja' : 'en'] };
+  const links = [home, ...pages.filter((p) => isJapanese(p.path) === ja), coverage].map(
     (p) =>
       `<a href="${pathFrom(path, p.path)}"${p.path === path ? ' aria-current="page"' : ''}>${escapeHtml(p.title)}</a>`,
   );

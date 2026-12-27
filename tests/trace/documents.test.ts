@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { specification, traceabilityMatrix } from '../../spec/tools/documents.ts';
+import { requirementsSpec, specification, traceabilityMatrix } from '../../spec/tools/documents.ts';
 import type { TraceData } from '../../spec/tools/trace.ts';
 
 const data: TraceData = {
@@ -39,7 +39,7 @@ const data: TraceData = {
 describe('UT-DOC 仕様書とマトリクスの中身', () => {
   it('仕様ごとに、上位の要求・定数・種別・検証の方法をまとめる', () => {
     const lines = specification(data, 'ja').split('\n');
-    const of = (id: string) => lines.find((l) => l.includes(`**${id}**`));
+    const of = (id: string) => lines.find((l) => l.includes(`[${id}]`));
     expect(of('SPEC-X-001')).toContain('`limit`（5 px）より短ければ断る');
     expect(of('SPEC-X-001')).toContain('REQ-X-01');
     expect(of('SPEC-X-001')).toContain('| 機能 | UT 1、ST 1 |');
@@ -53,10 +53,22 @@ describe('UT-DOC 仕様書とマトリクスの中身', () => {
     expect(lines).toContain('| [SPEC-X-002](#spec-x-002) |  |  |  |  | ○1 |');
   });
 
+  it('仕様の番号から、仕様書とマトリクスの同じ仕様へ移れる', () => {
+    const toSpecification = '[SPEC-X-001](specification.ja.md#spec-x-001)';
+    expect(requirementsSpec(data, 'ja')).toContain(`| ${toSpecification} |`);
+    expect(traceabilityMatrix(data, 'ja')).toContain(
+      `<a id="spec-x-001"></a>**${toSpecification}**`,
+    );
+    expect(specification(data, 'ja')).toContain(
+      '<a id="spec-x-001"></a>**[SPEC-X-001](traceability-matrix.ja.md#spec-x-001)**',
+    );
+    expect(traceabilityMatrix(data, 'en')).toContain('(specification.md#spec-x-001)');
+  });
+
   it('英語でも、同じ中身を書く', () => {
     const line = specification(data, 'en')
       .split('\n')
-      .find((l) => l.includes('**SPEC-X-001**'));
+      .find((l) => l.includes('[SPEC-X-001]'));
     expect(line).toContain('| Functional | UT 1, ST 1 |');
     expect(traceabilityMatrix(data, 'en').split('\n')).toContain(
       '| Specification | domain | ui | UT | ST | SA |',

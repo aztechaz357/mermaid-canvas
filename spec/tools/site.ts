@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { mermaidRenderer } from '../../src/adapters/mermaid-renderer.ts';
 import { SUPPORTED_DIAGRAMS } from '../../src/domain/supported-diagrams.ts';
 import { LANGUAGES, type Language, say, type Text, text } from '../../src/domain/text.ts';
-import { layout, type Page, pathFrom, renderPage } from './pages.ts';
+import { COVERAGE, layout, type Page, pathFrom, renderPage } from './pages.ts';
 
 const root = resolve(import.meta.dirname, '../..');
 const out = join(root, 'dist-site');
@@ -150,7 +150,7 @@ ${pages
   .filter((p) => p.path.startsWith('ja/') === (language === 'ja'))
   .map((p) => entry(to(p.path), p.title, p.summary))
   .join('\n')}
-${entry(to('coverage/index.html'), t('Code coverage', 'カバレッジ'), coverage)}
+${entry(to(COVERAGE.path), COVERAGE.title[language], coverage)}
 </dl>`;
   write(index, layout('mermaid-canvas', body, pages, index));
 }

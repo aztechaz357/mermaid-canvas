@@ -35,6 +35,13 @@ describe('UT-PAGE 文書をサイトのページにする', () => {
     expect(html).toContain('a &lt; b');
     expect(html).toContain('<a href="a.html" aria-current="page">');
   });
+
+  it('どのページの上の並びからも、カバレッジを開ける', async () => {
+    const en = await renderPage('# T\n', design, pages, draw);
+    expect(en).toContain('<a href="coverage/index.html">Code coverage</a>');
+    const ja = await renderPage('# 題\n', designJa, pages, draw);
+    expect(ja).toContain('<a href="../coverage/index.html">カバレッジ</a>');
+  });
 });
 
 // @verifies SPEC-LANG-004

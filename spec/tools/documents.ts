@@ -57,6 +57,9 @@ function writerOf(language: Language) {
           ? written.replace(name, `\`${name}\` (${value})`)
           : written.replace(`${name} `, `\`${name}\`（${value}）`);
       }, text),
+    /** 仕様の番号から、ほかの文書の同じ仕様へのリンク。 */
+    specLink: (id: string, name: 'specification' | 'traceability-matrix') =>
+      `[${id}](${file(name)}#${id.toLowerCase()})`,
     links: (...items: [title: string, path: string][]) =>
       items.map(([title, path]) => `[${title}](${file(path)})`).join(t(', ', '、')),
   };
@@ -117,7 +120,7 @@ export function requirementsSpec({ groups }: TraceData, language: Language): str
       const specs = (list: readonly Spec[] = [], indent = '') =>
         list.map((s) => [
           `${indent}${t('Specification', '仕様')}`,
-          s.id,
+          w.specLink(s.id, 'specification'),
           w.text(s, g),
           s.kind ? t('Constraint', '制約') : '',
         ]);
@@ -272,7 +275,7 @@ export function specification(data: TraceData, language: Language): string {
           t('Status', '状態'),
         ],
         allSpecs([g]).map(({ spec, requirement, parentId }) => [
-          `**${spec.id}**`,
+          `<a id="${spec.id.toLowerCase()}"></a>**${w.specLink(spec.id, 'traceability-matrix')}**`,
           w.text(spec, g),
           `[${parentId}](${w.file('requirements-spec')}#${anchorOf(g)})`,
           spec.kind ? t('Constraint', '制約') : t('Functional', '機能'),
@@ -294,7 +297,7 @@ export function testSpec({ tests }: TraceData, language: Language): string {
   const size = (one: TestCase) => one.details?.length ?? 1;
   const total = (list: readonly TestCase[]) => list.reduce((n, one) => n + size(one), 0);
   const specLinks = (ids: readonly string[]) =>
-    ids.map((id) => `[${id}](${w.file('traceability-matrix')}#${id.toLowerCase()})`).join('<br>');
+    ids.map((id) => w.specLink(id, 'traceability-matrix')).join('<br>');
   const testDesign = `[${titles.testDesign}](${w.file(TEST_DESIGN)})`;
   const related = w.links(
     [titles.requirements, 'requirements-spec'],
@@ -432,7 +435,7 @@ export function traceabilityMatrix(data: TraceData, language: Language): string 
           .filter((p) => p.group === g)
           .map(({ spec, requirement, parentId }) => [
             `[${parentId}](${w.file('requirements-spec')}#${anchorOf(g)})`,
-            `<a id="${spec.id.toLowerCase()}"></a>**${spec.id}** ${w.text(spec, g)}`,
+            `<a id="${spec.id.toLowerCase()}"></a>**${w.specLink(spec.id, 'specification')}** ${w.text(spec, g)}`,
             implementing(spec.id)
               .map((c) => linkTo(c.symbol, c.file))
               .join('<br>') || '—',

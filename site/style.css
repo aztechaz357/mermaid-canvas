@@ -94,6 +94,11 @@ td a {
   white-space: nowrap;
 }
 
+/* リンクで飛んだ先の行を目立たせる */
+tr:has(:target) td {
+  background: #fff6d6;
+}
+
 code {
   padding: 1px 4px;
   border-radius: 3px;

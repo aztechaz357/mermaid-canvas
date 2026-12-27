@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <title>Open code</title>
+  <rect width="16" height="16" rx="3.2" fill="#3d4da3" />
+  <g fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 5.2L2.4 8 5 10.8M11 5.2L13.6 8 11 10.8" stroke="#fff" />
+    <path d="M9 4L7 12" stroke="#c9d1f5" />
+  </g>
+</svg>

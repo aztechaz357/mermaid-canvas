@@ -52,4 +52,18 @@ describe('SA-PACKAGE Marketplace に出すもの', () => {
       expect.arrayContaining(['dist', 'CHANGELOG.md', manifest.icon, 'package.nls.ja.json']),
     );
   });
+
+  it('ボタンのアイコンは、明るいテーマと暗いテーマの分があり、配るファイルに入る', () => {
+    const icons = manifest.contributes.commands.flatMap((command: { icon?: object }) =>
+      command.icon ? [command.icon] : [],
+    );
+    expect(icons).toHaveLength(2);
+    for (const { light, dark } of icons) {
+      expect(light).not.toBe(dark);
+      for (const file of [light, dark]) {
+        expect(existsSync(`extension/${file}`), file).toBe(true);
+        expect(manifest.files).toContain(file.split('/')[0]);
+      }
+    }
+  });
 });

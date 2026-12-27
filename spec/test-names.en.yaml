@@ -1228,6 +1228,21 @@ PNG の書き出しと同じ画像を、ファイルに保存せずにコピー�
 許可がない・使えない・渡せないときは、理由と PNG の保存を案内する: Shows the reason and saving as PNG when copying is not allowed, not supported or fails
 誤りのある本文・空の図・作れない画像は、コピーせずに理由を出す: Shows the reason without copying for code with errors, an empty diagram or an image that cannot be made
 図の画像をコピーし、ファイルも本文も変えない: Copies the image of the diagram without changing files or the code
+"場所を決めてノードを足す": "Adding a node at a chosen spot"
+"座標は、0 以上の整数にする": "Coordinates are whole numbers from 0"
+"… の中に足し、位置は最後に書く": "Adds inside …, and writes the position at the end"
+"何もない所をダブルクリックすると、その場所に書け、図は動かない": "Double-clicking empty space lets you write there, and the diagram does not move"
+"書いている途中で別の所をダブルクリックすると、確定して次を書ける": "Double-clicking elsewhere while writing confirms the text and starts the next one"
+"見出しだけの本文でも、その場所に続けて書ける": "Several can be written in place even when the code is only a header"
+"空の本文を開いた直後の、はじめの 1 枚も、その場所に残る": "The first one stays in place right after opening an empty diagram"
+"外の枠の中をダブルクリックすると、その枠に入る": "Double-clicking inside the outer frame puts the node in that frame"
+"ノードの上のダブルクリックは、そのノードの文字の編集になる": "Double-clicking a node edits its text"
+"1 回の Ctrl+Z で、足したノードと位置が一緒に消える": "One Ctrl+Z removes the added node together with its position"
+"Escape か、文字を入れない確定では、何も残らず、履歴も増えない": "Escape, or confirming without text, leaves nothing and adds no history"
+"本文に誤りがある間は、欄を出さずに理由を出す": "While the code has an error, shows the reason instead of the field"
+"位置を書けない状態遷移図では、何も起きない": "Nothing happens in a state diagram, which cannot hold positions"
+"書いた付箋を、続けてつなげる": "A note just written can be connected right away"
+"枠の中をダブルクリックして付箋を書き、コメントと改行を保って保存する": "Writes a note by double-clicking inside a frame, and saves with comments and line endings kept"
 "仕様とファイルの表": "Table of specifications and files"
 "仕様とファイルの交わる所に、実装の印とテストの数を書く": "Marks the files that implement a specification, and counts its tests"
 "ほかのグループのファイルを、列に出さない": "Leaves out the files of other groups"

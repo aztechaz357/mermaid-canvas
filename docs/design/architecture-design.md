@@ -196,6 +196,9 @@ Arrow text follows the same rules, with these differences.
 - Indentation follows the last statement and line endings follow the code.
 - A new ID is the first of `N1`, `N2` … that appears nowhere in the code. Names used in `style` and similar are avoided too.
 - Connecting a node to itself is not accepted, because it is hard to tell from a mistake. It can be written in the code.
+- A node added by double-clicking empty space is kept in the screen until its text is confirmed, and then written with its position as one edit. Cancelling therefore leaves nothing in the code or the undo history. The position is computed from the size of the confirmed text, so that the center stays on the spot.
+- The new node takes part in the automatic layout like any other, so that dragging a node later does not move the others. In a few diagrams, such as when it is added to a frame next to another frame, nodes without a position can therefore shift, as they do with the buttons.
+- The view is not fitted again after such an addition. An empty diagram opens 500 away from the origin, for the same reason as the automatic layout (6.9).
 
 ### 6.9 Moving nodes
 

@@ -741,6 +741,17 @@ main .react-flow {
   field-sizing: content;
 }
 
+/* ダブルクリックした所に書いている、新しいノード。できるノードと同じ大きさにする */
+.draft-note {
+  position: absolute;
+  z-index: 1002;
+  width: max-content;
+  min-width: 152px;
+  height: auto;
+  padding: 7px 0;
+  pointer-events: all;
+}
+
 .caption .label-field {
   width: 120px;
 }

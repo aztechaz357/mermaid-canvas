@@ -51,6 +51,14 @@ function branchSize(graph: FlowGraph, node: FlowNode): Size {
   return { width: text.width + 40, height: text.height + 20 };
 }
 
+/** 文字の上下左右に余白を取った、四角いノード */
+const boxSize = (text: Size, minText: number): Size => ({
+  width: Math.max(MIN_WIDTH, Math.max(text.width, minText) + 32),
+  height: text.height + 20,
+});
+/** フローチャートの四角いノードの大きさ */
+export const plainNodeSize = (label: string): Size => boxSize(textSize(label), MIN_TEXT);
+
 function nodeSize(graph: FlowGraph, node: FlowNode): Size {
   const { direction, sequence } = graph;
   if (graph.mindmap) return branchSize(graph, node);
@@ -105,7 +113,8 @@ function nodeSize(graph: FlowGraph, node: FlowNode): Size {
   }
   // 円柱は、文字を真ん中に置いたまま、上下の丸みの分だけ高くする
   const rims = shape === 'cylinder' ? CYLINDER_RIM * 2 : 0;
-  return { width: Math.max(MIN_WIDTH, wide + 32), height: text.height + 20 + rims };
+  const box = boxSize(text, sequence ? 0 : MIN_TEXT);
+  return { ...box, height: box.height + rims };
 }
 
 /** 多重度の大きさ。線からの間は、配置の計算が空ける */

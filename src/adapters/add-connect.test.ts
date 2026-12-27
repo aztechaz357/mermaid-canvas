@@ -1,5 +1,6 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { isExpectedEdit } from '../application/edit-check.ts';
 import {
   type GraphOperation,
   newNodeId,
@@ -84,6 +85,57 @@ describe('IT-ADD ノードを足す', () => {
     ['空のラベル', add('N1', ' ')],
   ])('%s は断る', (_name, op) => {
     expect(run('flowchart TD\n  subgraph S\n    A\n  end\n', op)).toEqual(refused);
+  });
+});
+
+// @verifies SPEC-EDIT-026 SPEC-EDIT-027 SPEC-EDIT-012
+describe('IT-ADDAT 場所を決めてノードを足す', () => {
+  const addAt = (x: number, y: number, parent?: string) => ({
+    ...{ ...add('N1'), at: { x, y } },
+    ...(parent === undefined ? {} : { parent }),
+  });
+
+  it.each([
+    [
+      '名前の次の行に、位置を書く',
+      'flowchart TD\n  A --> B\n',
+      'flowchart TD\n  A --> B\n  N1[新規]\n  N1@{ x: 400, y: 300 }\n',
+    ],
+    ['見出しだけでもよい', 'flowchart TD', 'flowchart TD\n  N1[新規]\n  N1@{ x: 400, y: 300 }'],
+    [
+      '改行コードとコメントを保つ',
+      'flowchart TD\r\n\tA\r\n\r\n%% 終わり\r\n',
+      'flowchart TD\r\n\tA\r\n\tN1[新規]\r\n\tN1@{ x: 400, y: 300 }\r\n\r\n%% 終わり\r\n',
+    ],
+  ])('%s', (_name, before, after) => {
+    expect(run(before, addAt(400, 300))).toBe(after);
+  });
+
+  it('座標は、0 以上の整数にする', () => {
+    expect(run('flowchart TD\n  A\n', addAt(-12.5, 20.6))).toContain('N1@{ x: 0, y: 21 }');
+  });
+
+  it.each([
+    [
+      '外の枠',
+      'S',
+      'flowchart TD\n  subgraph S\n    subgraph T\n      A\n    end\n    N1[新規]\n  end\n  N1@{ x: 400, y: 300 }\n',
+    ],
+    [
+      '入れ子の枠',
+      'T',
+      'flowchart TD\n  subgraph S\n    subgraph T\n      A\n      N1[新規]\n    end\n  end\n  N1@{ x: 400, y: 300 }\n',
+    ],
+  ])('%s の中に足し、位置は最後に書く', (_name, parent, after) => {
+    const before = 'flowchart TD\n  subgraph S\n    subgraph T\n      A\n    end\n  end\n';
+    const op = addAt(400, 300.4, parent);
+    expect(run(before, op)).toBe(after);
+    const [was, now] = [before, after].map((s) => mermaidParser.parse(s).graph);
+    if (!was || !now) throw new Error('読めない');
+    expect(now.nodes.at(-1)?.position.value).toEqual({ x: 400, y: 300 });
+    expect(isExpectedEdit(was, now, op)).toBe(true);
+    // 頼んだ場所と違えば、書き換えない
+    expect(isExpectedEdit(was, now, addAt(1, 1, parent))).toBe(false);
   });
 });
 

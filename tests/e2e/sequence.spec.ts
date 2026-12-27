@@ -183,8 +183,10 @@ test('ST-SEQ-08 活性の帯を出し、図から始まりと終わりを付け�
   await expect(page.locator('.lifelines rect')).toHaveCount(1);
   await expect(page.getByRole('status')).toHaveText('');
   await button(page, '活性の終わりを外す').click();
+  await expect(page.locator('.lifelines rect')).toHaveCount(0);
+  await button(page, '活性を終える').click();
   await label(page, '頼む').click();
-  await button(page, '活性の始まりを外す').click();
+  await button(page, '活性を外す').click();
   await expect.poll(() => source(page)).toBe(text);
   await expect(page.locator('.lifelines rect')).toHaveCount(0);
 });
@@ -590,19 +592,32 @@ test('ST-SEQ-25 活性の途中から自分の縦の線を引いて、メッセ�
   await expect.poll(() => source(page)).toBe(added);
 });
 
-// @verifies SPEC-SEQ-024
-test('ST-SEQ-26 活性のない所では、自分へのメッセージだけを足す', async ({ page }) => {
+// @verifies SPEC-SEQ-024 SPEC-SEQ-011
+test('ST-SEQ-26 活性のない所でも、自分へのメッセージと活性を足し、活性だけを外す', async ({
+  page,
+}) => {
   await write(page, NESTED);
   await expect(edges(page)).toHaveCount(3);
   await expect(label(page, '返す')).toBeInViewport({ ratio: 0.99 });
   const y = await lineOf(page, '頼む');
   await pull(page, await onLifeline(page, 'A', y + 14), await onLifeline(page, 'A', y + 40));
   await expect(page.locator('.react-flow__connection-path')).toHaveCount(1);
-  await expect(pulledBar(page)).toHaveCount(0);
+  await expect(pulledBar(page)).toHaveCount(1);
   await page.mouse.up();
-  await expect
-    .poll(() => source(page))
-    .toBe(NESTED.replace('頼む\n', '頼む\n  A->>A: 新しいメッセージ\n'));
+  const added = (sign: string, end: string) =>
+    NESTED.replace('頼む\n', `頼む\n  A->>${sign}A: 新しいメッセージ\n${end}`);
+  await expect.poll(() => source(page)).toBe(added('+', '  deactivate A\n'));
+  const bars = page.locator('.lifelines > rect');
+  await expect(bars).toHaveCount(2);
+  await expect(page.getByRole('status')).toHaveText('');
+
+  await page.keyboard.press('Escape');
+  await label(page, '新しいメッセージ').click();
+  await button(page, '活性を外す').click();
+  await expect.poll(() => source(page)).toBe(added('', ''));
+  await expect(bars).toHaveCount(1);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => source(page)).toBe(added('+', '  deactivate A\n'));
 });
 
 // @verifies SPEC-SEQ-024

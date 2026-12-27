@@ -33,6 +33,15 @@ export const depthAt = (
 ): number =>
   barsIn(statements).filter((b) => b.id === id && b.start < index && (b.end ?? -1) >= index).length;
 
+/** メッセージで始まる活性を、終えている文。始めていないか、終わりがなければ `undefined`。 */
+export function endOfStarted(
+  statements: readonly SequenceStatement[],
+  edgeId: string,
+): SequenceStatement | undefined {
+  const start = statements.findIndex((s) => s.edgeId === edgeId);
+  return statements[barsIn(statements).find((b) => b.start === start)?.end ?? -1];
+}
+
 /** 始まる前に終わる活性がある参加者。なければ `undefined`。 */
 export function endsTooSoon(statements: readonly SequenceStatement[]): string | undefined {
   const open = new Map<string, number>();

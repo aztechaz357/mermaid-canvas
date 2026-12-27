@@ -1436,11 +1436,7 @@ type Props = {
 
 /** 活性の種類と、付けるボタン、外すボタンの文字。 */
 const ACTIVATIONS: readonly (readonly [Activation, Text, Text])[] = [
-  [
-    'start',
-    text('Start activation', '活性を始める'),
-    text('Remove activation start', '活性の始まりを外す'),
-  ],
+  ['start', text('Start activation', '活性を始める'), text('Remove activation', '活性を外す')],
   [
     'end',
     text('End activation', '活性を終える'),
@@ -2174,7 +2170,7 @@ function Canvas({
       return isInside ? [{ id, x, y, width, height }] : [];
     })[0];
   // @trace SPEC-SEQ-024
-  /** 自分のライフラインの上で離したら、自分へのメッセージと、活性の途中なら重なる活性を足す。 */
+  /** 自分のライフラインの上で離したら、自分へのメッセージと活性を足す。 */
   const pullOnSelf = (event: MouseEvent | TouchEvent, node: Pick<Node, 'id' | 'type' | 'data'>) => {
     const slots = autoLayout.sequence?.slots;
     const end = 'changedTouches' in event ? event.changedTouches[0] : event;

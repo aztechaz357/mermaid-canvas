@@ -1,4 +1,4 @@
-import { depthAt, endsTooSoon, openTurns, withActivation } from './activation.ts';
+import { endOfStarted, endsTooSoon, openTurns, withActivation } from './activation.ts';
 import { appendLine, lineEndAt } from './append-line.ts';
 import { ONLY_MEMBERS, ONLY_RELATIONS } from './class-edit.ts';
 import type { FlowEdge, FlowGraph, FlowNode, SequenceDetails, SequenceStatement } from './graph.ts';
@@ -75,6 +75,7 @@ function activationProblem(statements: Statements): Text | null {
 }
 
 // @trace SPEC-SEQ-011
+/** 活性の始まりか終わりを付け外しする。始まりを外すときは、組になる終わりも外す。 */
 function setActivation(
   source: string,
   graph: FlowGraph,
@@ -85,14 +86,23 @@ function setActivation(
   if (!edge) return refuse(MISSING_MESSAGE);
   if ((edge.activation ?? null) === activation) return accept();
   const [id, by] = activation === 'start' ? [edge.to, 1] : [edge.from, -1];
-  const after = statements.map((s) =>
-    s.edgeId === edgeId ? { ...s, turns: activation ? [{ id, by }] : [] } : s,
-  );
+  const closing = activation === null ? endOfStarted(statements, edgeId) : undefined;
+  const after = statements.map((s) => {
+    if (s === closing) return { ...s, turns: [] };
+    return s.edgeId === edgeId ? { ...s, turns: activation ? [{ id, by }] : [] } : s;
+  });
   const problem = activationProblem(after);
   if (problem) return refuse(problem);
-  const { start, end } = edge.arrowRange;
-  const sign = withActivation(source.slice(start, end), edge.activation !== undefined, activation);
-  return accept({ range: edge.arrowRange, insert: sign });
+  const resign = ({ arrowRange: range, activation: now }: FlowEdge, next: typeof activation) => ({
+    range,
+    insert: withActivation(source.slice(range.start, range.end), now !== undefined, next),
+  });
+  if (!closing) return accept(resign(edge, activation));
+  const closer = graph.edges.find((e) => e.id === closing.edgeId);
+  return accept(
+    resign(edge, null),
+    closer ? resign(closer, null) : deleteStatement(source, closing.range),
+  );
 }
 
 type Reordered = {
@@ -189,8 +199,8 @@ function remove(source: string, graph: FlowGraph, statements: Statements, op: Re
   if (ids.filter(isLeft).some(isUneven)) {
     return refuse(
       text(
-        'This would leave an activation with only its start or only its end. Remove the start and end of the activation first, or delete both messages together',
-        '活性の始まりと終わりの片方だけが残ります。先に活性の始まりと終わりを外すか、両方のメッセージを一緒に消してください',
+        'This would leave an activation with only its start or only its end. Remove the activation first, or delete both messages together',
+        '活性の始まりと終わりの片方だけが残ります。先に活性を外すか、両方のメッセージを一緒に消してください',
       ),
     );
   }
@@ -311,19 +321,21 @@ function insertLines(
 }
 
 // @trace SPEC-SEQ-024
-/** 自分へのメッセージに重ねる活性の終わり。活性の途中でなければ `null`。活性や枠と食い違えば、断る理由を返す。 */
-export function nestedEnd(
+/**
+ * 自分へのメッセージと一緒に足す活性の終わり。`slot` が `null` なら、本文の最後。
+ * 活性を足さないなら `null`。ほかの活性や枠と食い違えば、断る理由を返す。
+ */
+export function pulledEnd(
   statements: Statements,
   start: Slot | null,
   { from: id, until }: Connect,
-): Slot | Text | null {
-  if (until === undefined || !start || depthAt(statements, id, start.index) === 0) return null;
+): { readonly slot: Slot | null } | Text | null {
+  if (until === undefined) return null;
   const end = until && resolvePlace(statements, until);
   if (end === undefined) return MISSING_MESSAGE;
-  const inside = statements.slice(start.index, end?.index);
+  const inside = statements.slice(start?.index ?? statements.length, end?.index);
   // 外側の活性がここで終わるか、間で始まった活性がまだ終わっていないと、終わりの組が入れ替わる
   if (
-    !end ||
     endsTooSoon(inside.map((s) => ({ ...s, turns: s.turns.filter((t) => t.id === id) }))) ||
     openTurns(inside, id) !== 0
   )
@@ -331,12 +343,12 @@ export function nestedEnd(
       `The activation cannot overlap another activation of ${id} partway. End it inside the same activation`,
       `${id} の別の活性と、途中で重なってしまいます。同じ活性の中で終わるように引いてください`,
     );
-  if (end.parent !== start.parent)
+  if ((end?.parent ?? '') !== (start?.parent ?? ''))
     return text(
       'An activation cannot cross the edge of a frame here. Start and end it in the same frame',
       '枠の境目をまたぐ活性は足せません。同じ枠の中で引いてください',
     );
-  return end;
+  return { slot: end };
 }
 
 function moveMessage(source: string, statements: Statements, op: MoveMessage): EditPlan {
@@ -470,8 +482,8 @@ export function planSequenceEdit(
   op: GraphOperation,
 ): EditPlan {
   const { statements } = details;
-  const append = (line: string): EditPlan => {
-    const edit = appendLine(source, graph, line);
+  const append = (...lines: readonly string[]): EditPlan => {
+    const edit = appendLine(source, graph, ...lines);
     return edit
       ? accept(edit)
       : refuse(
@@ -519,16 +531,20 @@ export function planSequenceEdit(
       const label = encodeSequenceLabel(normalizeLabel(op.label ?? ''));
       const at = op.place === undefined ? null : resolvePlace(statements, op.place);
       if (at === undefined) return refuse(MISSING_MESSAGE);
-      const end = nestedEnd(statements, at, op);
+      const end = pulledEnd(statements, at, op);
       if (end && 'en' in end) return refuse(end);
       const message = `${op.from}->>${end ? '+' : ''}${op.to}: ${label}`.trimEnd();
-      if (!at) return append(message);
       const closing = `deactivate ${op.from}`;
-      const isTogether = end?.index === at.index;
+      const last = statements.length;
+      const isTogether = end !== null && (end.slot?.index ?? last) === (at?.index ?? last);
       const lines = isTogether ? [message, closing] : [message];
+      if (!at) return append(...lines);
       const added = insertMessage(source, graph, statements, at, [op.from, op.to], lines);
       if (!added.ok || !end || isTogether) return added;
-      return accept(...added.edits, insertLines(source, statements, end, [closing]));
+      const closed = end.slot
+        ? accept(insertLines(source, statements, end.slot, [closing]))
+        : append(closing);
+      return closed.ok ? accept(...added.edits, ...closed.edits) : closed;
     }
     case 'addNote':
       return addNote(source, graph, statements, op);

@@ -226,7 +226,7 @@ describe('IT-SQINSERT メッセージを途中に足す', () => {
 });
 
 // @verifies SPEC-SEQ-024 SPEC-SEQ-006
-describe('IT-SQSELF 自分へのメッセージと、重なる活性を足す', () => {
+describe('IT-SQSELF 自分へのメッセージと、活性を足す', () => {
   const place = (source: string, label: string): MessagePlace => ({
     id: graphOf(source).edges.find((e) => e.label === label)?.id ?? 'ない',
     side: 'after',
@@ -271,19 +271,34 @@ describe('IT-SQSELF 自分へのメッセージと、重なる活性を足す', 
     );
   });
 
-  it('活性のない所と、終わりのない活性の中では、メッセージだけを足す', () => {
-    const source = chart('A->>+I: 1', 'I-->>-A: 2', 'A->>I: 3');
+  it('活性のない所と、終わりのない活性の中でも、活性を足す', () => {
+    const source = chart('A->>+I: 1', 'I-->>-A: 2', 'A->>I: 3', 'I->>A: 4');
     expect(attempt(source, pull('I', place(source, '2'), place(source, '3')))).toBe(
-      chart('A->>+I: 1', 'I-->>-A: 2', 'I->>I: 新', 'A->>I: 3'),
+      chart('A->>+I: 1', 'I-->>-A: 2', 'I->>+I: 新', 'A->>I: 3', 'deactivate I', 'I->>A: 4'),
     );
-    expect(attempt(source, pull('I', 'top', null))).toBe(
-      chart('participant A', 'participant I', 'I->>I: 新', 'A->>+I: 1', 'I-->>-A: 2', 'A->>I: 3'),
+    expect(attempt(source, pull('A', 'top', place(source, '2')))).toBe(
+      chart(...['A->>+A: 新', 'A->>+I: 1', 'I-->>-A: 2', 'deactivate A', 'A->>I: 3', 'I->>A: 4']),
     );
-    expect(attempt(source, pull('I', null, null))).toBe(`${source}  I->>I: 新\n`);
-    const open = chart('A->>+I: 1', 'I->>A: 2');
+    const open = chart('A->>+I: 1', 'I->>A: 2', 'A->>I: 3');
     expect(attempt(open, pull('I', place(open, '1'), place(open, '2')))).toBe(
-      chart('A->>+I: 1', 'I->>I: 新', 'I->>A: 2'),
+      chart('A->>+I: 1', 'I->>+I: 新', 'I->>A: 2', 'deactivate I', 'A->>I: 3'),
     );
+  });
+
+  it('最後のメッセージより下で離すと、本文の最後で活性を終える', () => {
+    const source = chart('A->>I: 1', 'I->>A: 2', '%% メモ');
+    expect(attempt(source, pull('I', place(source, '1'), null))).toBe(
+      chart('A->>I: 1', 'I->>+I: 新', 'I->>A: 2', 'deactivate I', '%% メモ'),
+    );
+    const added = chart('A->>I: 1', 'I->>A: 2', 'I->>+I: 新', 'deactivate I', '%% メモ');
+    expect(attempt(source, pull('I', null, null))).toBe(added);
+    expect(attempt(source, pull('I', place(source, '2'), null))).toBe(added);
+    const empty = chart('participant I');
+    expect(attempt(empty, pull('I', null, null))).toBe(
+      chart('participant I', 'I->>+I: 新', 'deactivate I'),
+    );
+    const crlf = source.replaceAll('\n', '\r\n');
+    expect(attempt(crlf, pull('I', null, null))).toBe(added.replaceAll('\n', '\r\n'));
   });
 
   it('外側の活性が先に終わる、間で始まった活性が残る、枠の境目をまたぐときは、理由を出して断る', () => {
@@ -294,6 +309,9 @@ describe('IT-SQSELF 自分へのメッセージと、重なる活性を足す', 
     expect(refusal(inner, pull('I', place(inner, '1'), place(inner, '2')))).toContain('活性');
     const framed = chart('A->>+I: 1', 'loop x', '  I->>A: 2', 'end', 'I-->>-A: 3');
     expect(refusal(framed, pull('I', place(framed, '1'), place(framed, '2')))).toContain('枠');
+    const plain = chart('A->>I: 1', 'loop x', '  I->>A: 2', 'end', 'I-->>A: 3');
+    expect(refusal(plain, pull('I', place(plain, '1'), place(plain, '2')))).toContain('枠');
+    expect(refusal(plain, pull('I', place(plain, '2'), null))).toContain('枠');
     expect(refusal(outer, pull('I', place(outer, '1'), place(outer, 'ない')))).not.toBeNull();
   });
 });
@@ -662,6 +680,34 @@ describe('IT-SQACT 活性の始まりと終わり', () => {
     ['始まりを付ける', ['A->>B: 1'], 0, 'start', ['A->>+B: 1']],
     ['終わりを付ける', ['A->>+B: 1', 'B-->>A: 2'], 1, 'end', ['A->>+B: 1', 'B-->>-A: 2']],
     ['始まりを外す', ['A->>+B: 1'], 0, null, ['A->>B: 1']],
+    [
+      '始まりを外すと、組の終わりの行も消す',
+      ['A->>+A: 1', 'A->>B: 2', '%% メモ', 'deactivate A', 'B->>A: 3'],
+      0,
+      null,
+      ['A->>A: 1', 'A->>B: 2', '%% メモ', 'B->>A: 3'],
+    ],
+    [
+      '始まりを外すと、組の終わりの - も外す',
+      ['A->>+B: 1', 'B-->>-A: 2'],
+      0,
+      null,
+      ['A->>B: 1', 'B-->>A: 2'],
+    ],
+    [
+      '重なった内側だけを外す',
+      ['A->>+B: 1', 'B->>+B: 2', 'deactivate B', 'B-->>-A: 3'],
+      1,
+      null,
+      ['A->>+B: 1', 'B->>B: 2', 'B-->>-A: 3'],
+    ],
+    [
+      '重なった外側だけを外す',
+      ['A->>+B: 1', 'B->>+B: 2', 'deactivate B', 'B-->>-A: 3'],
+      0,
+      null,
+      ['A->>B: 1', 'B->>+B: 2', 'deactivate B', 'B-->>A: 3'],
+    ],
     ['終わりを外す', ['activate B', 'B--)-A: 2'], 0, null, ['activate B', 'B--)A: 2']],
     ['離れた + も外す', ['A ->> + B: 1'], 0, null, ['A ->> B: 1']],
     [
@@ -679,7 +725,6 @@ describe('IT-SQACT 活性の始まりと終わり', () => {
 
   it.each([
     ['始まっていない活性を終える', ['A->>B: 1'], (s: string) => set(s, 0, 'end')],
-    ['終わりが残る始まりを外す', ['A->>+B: 1', 'B->>-A: 2'], (s: string) => set(s, 0, null)],
     [
       '始まりを、終わりより下へ動かす',
       ['A->>+B: 1', 'B->>-A: 2'],

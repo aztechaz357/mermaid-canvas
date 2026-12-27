@@ -26,15 +26,13 @@ export function MessageLine(props: ConnectionLineComponentProps) {
           className="react-flow__connection-path"
           d={`M${edge},${top} h${LOOP.width} v${LOOP.height} h${-LOOP.width}`}
         />
-        {depth > 0 && (
-          <rect
-            className="pulled-activation"
-            x={edge - BAR.width / 2}
-            y={top}
-            width={BAR.width}
-            height={bottom - top}
-          />
-        )}
+        <rect
+          className="pulled-activation"
+          x={edge - BAR.width / 2}
+          y={top}
+          width={BAR.width}
+          height={bottom - top}
+        />
       </>
     );
   }

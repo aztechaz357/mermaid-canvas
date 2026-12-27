@@ -52,8 +52,8 @@ requirements:
           ja: 活性を、縦の線の上の帯として、Mermaid と同じ重ね方で表示し、矢印を帯の縁につなぐ
       - id: SPEC-SEQ-011
         text:
-          en: The start and end of an activation can be added to and removed from a message in the diagram. If an activation would end before it starts, the reason is shown
-          ja: 図からメッセージに、活性の始まりと終わりを付け外しできる。始まる前に終わる活性ができるなら、理由を出す
+          en: The start and end of an activation can be added to and removed from a message in the diagram. Removing the start also removes its paired end in the same step, whether it is written as `-` or `deactivate`. If an activation would end before it starts, the reason is shown
+          ja: 図からメッセージに、活性の始まりと終わりを付け外しできる。始まりを外すと、組になる終わりも、`-` でも `deactivate` の行でも、1 回の操作で外す。始まる前に終わる活性ができるなら、理由を出す
       - id: SPEC-SEQ-012
         text:
           en: Frames such as alt and loop surround their messages and the participants involved, with the kind, the conditions and the dividers. Inner frames are smaller, and rect is shown as a background color
@@ -104,8 +104,8 @@ requirements:
           ja: 参加者をドラッグして、囲みの中で入れ替え、囲みに入れ、外へ出し、別の囲みへ移し、囲みを越えて動かせる。離すと入る囲みに印を出し、Escape でやめられる。ボタンでも、境目を 1 段ずつ越えられる。ほかの参加者・囲み・メッセージは変わらない
       - id: SPEC-SEQ-024
         text:
-          en: Dragging along the same lifeline adds a message to self at the upper height. If an activation of that participant is open there, a nested activation is added in the same step and ends at the lower height, around the messages between. What will be added is shown while dragging. A short drag or Escape changes nothing. If it would overlap another activation partway or cross the edge of a frame, the reason is shown
-          ja: 同じライフラインの上を引くと、上の高さに、自分へのメッセージを足す。そこがその参加者の活性の途中なら、重なる活性も 1 回の操作で足し、間のメッセージを囲んで、下の高さで終える。引いている間は、足されるものが見える。短く動かしただけのときと Escape では、何も変えない。別の活性と途中で重なるか、枠の境目をまたぐなら、理由を出す
+          en: Dragging along the same lifeline adds a message to self at the upper height, with an activation that ends at the lower height, around the messages between, in the same step. If an activation of that participant is open there, the new one is nested in it. What will be added is shown while dragging. A short drag or Escape changes nothing. If it would overlap another activation partway or cross the edge of a frame, the reason is shown
+          ja: 同じライフラインの上を引くと、上の高さに、自分へのメッセージと、間のメッセージを囲んで下の高さで終わる活性を、1 回の操作で足す。そこがその参加者の活性の途中なら、その上に重ねる。引いている間は、足されるものが見える。短く動かしただけのときと Escape では、何も変えない。別の活性と途中で重なるか、枠の境目をまたぐなら、理由を出す
   - id: REQ-SEQ-02
     text:
       en: Operating a sequence diagram never breaks the code either

@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.53.1
+
+- The editor title buttons that open the diagram or the code to the side now have colored icons that match the extension's icon, so they are easier to tell from other buttons. They suit both light and dark themes
+
 ## 0.53.0
 
 - In sequence diagrams, drag down along a participant's own lifeline to add a message to self. From inside an activation bar, a nested activation is added with it and ends where you release, around the messages between. What will be added is shown while you drag, one undo removes it all, and Escape cancels

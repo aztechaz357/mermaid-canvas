@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <title>Open diagram</title>
+  <rect width="16" height="16" rx="3.2" fill="#3d4da3" />
+  <path d="M2 4.5h3.5M2 8h2.5M2 11.5h3.5" fill="none" stroke="#c9d1f5" stroke-width="1.2" stroke-linecap="round" />
+  <path d="M10.75 4v8" stroke="#fff" stroke-width="1" />
+  <g fill="#fff">
+    <rect x="8" y="2" width="5.5" height="3" rx=".6" />
+    <path d="M10.75 5.7L13.6 8l-2.85 2.3L7.9 8z" />
+    <rect x="8" y="11" width="5.5" height="3" rx="1.5" />
+  </g>
+</svg>

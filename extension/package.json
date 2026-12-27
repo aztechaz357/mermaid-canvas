@@ -2,7 +2,7 @@
   "name": "mermaid-canvas",
   "displayName": "Mermaid Canvas",
   "description": "%description%",
-  "version": "0.53.0",
+  "version": "0.53.1",
   "publisher": "aztechaz357",
   "license": "MIT",
   "preview": true,
@@ -54,6 +54,7 @@
   "files": [
     "dist",
     "icon.png",
+    "icons",
     "LICENSE",
     "CHANGELOG.md",
     "CHANGELOG.ja.md",
@@ -120,13 +121,19 @@
         "command": "mermaidCanvas.openDiagram",
         "title": "%openDiagram%",
         "category": "Mermaid Canvas",
-        "icon": "$(type-hierarchy)"
+        "icon": {
+          "light": "icons/diagram-light.svg",
+          "dark": "icons/diagram-dark.svg"
+        }
       },
       {
         "command": "mermaidCanvas.openCode",
         "title": "%openCode%",
         "category": "Mermaid Canvas",
-        "icon": "$(code)"
+        "icon": {
+          "light": "icons/code-light.svg",
+          "dark": "icons/code-dark.svg"
+        }
       },
       {
         "command": "mermaidCanvas.openBlock",

@@ -328,6 +328,7 @@
 "説明の画像は、公開先からも見える場所にあり、ファイルもある": "Images in the description exist and can be seen from the Marketplace"
 "探すための語と、問い合わせ先がある": "There are search keywords and a place to report problems"
 "配るファイルに、変更履歴とアイコンと日本語の文言を含める": "The distributed files include the changelog, the icon and the Japanese text"
+"ボタンのアイコンは、明るいテーマと暗いテーマの分があり、配るファイルに入る": "Button icons have light and dark versions, and both are in the distributed files"
 "MIT ライセンスの文が、リポジトリと配るファイルの両方にある": "The MIT license text is in both the repository and the distributed files"
 "コードに出す誤り": "Errors shown in the code"
 "正しい本文には、何も出さない": "Reports nothing for correct code"

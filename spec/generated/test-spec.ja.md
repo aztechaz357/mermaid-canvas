@@ -12,9 +12,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 182 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 573 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 371 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 184 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 578 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 375 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 20 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -64,6 +64,7 @@
 | <a id="ut-sqlayout"></a>UT-SQLAYOUT | **シーケンス図の配置**<br>・参加者を左から順に、重ねずに並べる<br>・メッセージを上から順に、文字が重ならないように並べる<br>・長い文字は、両端の線の間に収まる<br>・SVG に、縦の線と、線の種類を描く | [SPEC-SEQ-002](traceability-matrix.ja.md#spec-seq-002) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | <a id="ut-sqnum"></a>UT-SQNUM | **番号の丸**<br>・続けて送っても、丸どうしと、参加者の箱に重ならない<br>・SVG に、丸と番号を描き、画像の中に収める<br>・桁が多いほど、文字を小さくする | [SPEC-SEQ-009](traceability-matrix.ja.md#spec-seq-009) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | <a id="ut-sqplace"></a>UT-SQPLACE | **高さから、メッセージを足す場所を決める**<br>・上にあるメッセージ・メモ・枠の、すぐ下か中になる。最後なら本文の最後に足す | [SPEC-SEQ-022](traceability-matrix.ja.md#spec-seq-022) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
+| <a id="ut-sqself"></a>UT-SQSELF | **自分のライフラインの上を引いた範囲**<br>・上へ引いても上が始まりになり、短ければ何もしない<br>・その高さで続いている活性の数が分かる。終わりのない活性は数えない | [SPEC-SEQ-024](traceability-matrix.ja.md#spec-seq-024) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | <a id="ut-svg"></a>UT-SVG | **見たままの SVG**<br>・図がちょうど収まる大きさに、余白を付ける<br>・はみ出した線と文字も収める<br>・端数のある位置でも、欠けない整数の大きさにする<br>・形ごとに描き分ける<br>・記号を、壊れない形で書く<br>・XML に書けない文字を除く<br>・改行を、行に分けて書く<br>・矢印の先と、点線を付ける<br>・… の線を、太さ・点線・先で描き分ける<br>・… のメッセージの先を描き分ける<br>・枠と題を、ノードより後ろに描き、はみ出さないようにする<br>・ノードがなければ、大きさのない図にしない | [SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001) | [diagram-svg.test.ts](../../src/application/diagram-svg.test.ts) |
 | <a id="ut-testlink"></a>UT-TESTLINK | **テストの番号のリンク**<br>・マトリクスから、同じ言語のテスト仕様書の行へ移れる<br>・1 つの番号を分け合うテストでは、移る先を 1 つだけにする | [SPEC-ARCH-009](traceability-matrix.ja.md#spec-arch-009) | [documents.test.ts](../../tests/trace/documents.test.ts) |
 | <a id="ut-trace"></a>UT-TRACE | **要求・仕様・テストのつながりの検査**<br>・そろっていれば、何も言わない<br>・…を見つける<br>・ブラウザのテストの番号が重なっていれば見つける<br>・まだ作っていない仕様には、実装もテストも求めない<br>・制約には、実装の印を求めない<br>・印を、すぐ後ろの宣言と結び付ける | [SPEC-ARCH-002](traceability-matrix.ja.md#spec-arch-002) | [trace.test.ts](../../tests/trace/trace.test.ts) |
@@ -200,6 +201,7 @@
 | <a id="it-sqmove"></a>IT-SQMOVE | **順番を変える**<br>・メッセージを、上と下へ 1 つ動かす<br>・参加者の並びが変わるときは、先に宣言を足して保つ<br>・loop などは、まとめて飛び越える<br>・… へは動かさない<br>・宣言が並んでいれば、行を入れ替える<br>・同じ参加者の宣言が … と重なっても、宣言の順を保つ<br>・間のメッセージで使っている参加者は、先頭でまとめて宣言する<br>・宣言がなければ、先頭に足す。後ろの宣言は先頭に移す | [SPEC-SEQ-004](traceability-matrix.ja.md#spec-seq-004)<br>[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | <a id="it-sqnum"></a>IT-SQNUM | **メッセージの番号**<br>・… の番号が、本物の Mermaid と同じになる<br>・メッセージを消すと、番号を付け直す<br>・番号は、まだ出せないものに挙げない | [SPEC-SEQ-009](traceability-matrix.ja.md#spec-seq-009) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | <a id="it-sqread"></a>IT-SQREAD | **シーケンス図を読む**<br>・参加者を現れた順に、メッセージを本文の順に読む<br>・枠の中のメッセージも順に読み、まだ出せないものを挙げる<br>・誤りは、場所と理由を返す | [SPEC-SEQ-001](traceability-matrix.ja.md#spec-seq-001)<br>[SPEC-SEQ-002](traceability-matrix.ja.md#spec-seq-002) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
+| <a id="it-sqself"></a>IT-SQSELF | **自分へのメッセージと、重なる活性を足す**<br>・活性の途中なら、重なる活性も足す<br>・間にあるメッセージ・メモ・枠を、囲むように付ける<br>・枠の中だけでも足し、字下げをそろえる<br>・活性のない所と、終わりのない活性の中では、メッセージだけを足す<br>・外側の活性が先に終わる、間で始まった活性が残る、枠の境目をまたぐときは、理由を出して断る | [SPEC-SEQ-024](traceability-matrix.ja.md#spec-seq-024)<br>[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | <a id="it-sqtitle"></a>IT-SQTITLE | **題を足し、変え、消す**<br>・はじめの文の前に足す<br>・出ている題だけを変え、空にするか消すと、題がすべてなくなる | [SPEC-SEQ-018](traceability-matrix.ja.md#spec-seq-018) | [sequence-box.test.ts](../../src/adapters/sequence-box.test.ts) |
 | <a id="it-sqwrap"></a>IT-SQWRAP | **枠で囲み、区切り、外す**<br>・値を変えて繰り返す確認<br>・離れたメッセージは、囲めない理由を返す<br>・… の中のメッセージの前に、… の区切りを入れる<br>・loop の中は区切れない<br>・枠を外すと、区切りもなくなり、中身は順に残る<br>・区切りだけを外す<br>・枠の文字を… | [SPEC-SEQ-013](traceability-matrix.ja.md#spec-seq-013)<br>[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006) | [sequence-diagram.test.ts](../../src/adapters/sequence-diagram.test.ts) |
 | <a id="it-stany"></a>IT-STANY | **どんな図でも、操作したところだけが変わる**<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-STATE-006](traceability-matrix.ja.md#spec-state-006) | [state-diagram.test.ts](../../src/adapters/state-diagram.test.ts) |
@@ -475,6 +477,9 @@
 | <a id="st-seq-22"></a>ST-SEQ-22 | 参加者をドラッグして、囲みの中で入れ替え、外へ出し、別の囲みへ入れる | [SPEC-SEQ-023](traceability-matrix.ja.md#spec-seq-023) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | <a id="st-seq-23"></a>ST-SEQ-23 | 囲みを越えて反対側へ動かし、Escape ではやめられる | [SPEC-SEQ-023](traceability-matrix.ja.md#spec-seq-023) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | <a id="st-seq-24"></a>ST-SEQ-24 | 左へ・右へのボタンで、囲みの境目を越える | [SPEC-SEQ-023](traceability-matrix.ja.md#spec-seq-023) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
+| <a id="st-seq-25"></a>ST-SEQ-25 | 活性の途中から自分の縦の線を引いて、メッセージと重なる活性を足し、元に戻す | [SPEC-SEQ-024](traceability-matrix.ja.md#spec-seq-024) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
+| <a id="st-seq-26"></a>ST-SEQ-26 | 活性のない所では、自分へのメッセージだけを足す | [SPEC-SEQ-024](traceability-matrix.ja.md#spec-seq-024) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
+| <a id="st-seq-27"></a>ST-SEQ-27 | 短く動かすか Escape でやめると何も変えず、外側の活性より下で離すと理由を出す | [SPEC-SEQ-024](traceability-matrix.ja.md#spec-seq-024) | [sequence.spec.ts](../../tests/e2e/sequence.spec.ts) |
 | <a id="st-shape-01"></a>ST-SHAPE-01 | 選んだノードの形を続けて変え、矢印をつなぎ直し、元に戻してやり直す | [SPEC-EDIT-020](traceability-matrix.ja.md#spec-edit-020)<br>[SPEC-EDIT-021](traceability-matrix.ja.md#spec-edit-021) | [node-shape.spec.ts](../../tests/e2e/node-shape.spec.ts) |
 | <a id="st-shape-02"></a>ST-SHAPE-02 | 変えた形が、SVG に出る | [SPEC-EDIT-020](traceability-matrix.ja.md#spec-edit-020) | [node-shape.spec.ts](../../tests/e2e/node-shape.spec.ts) |
 | <a id="st-shape-03"></a>ST-SHAPE-03 | 図から選べない形は名前を出し、断るときは本文を変えない | [SPEC-EDIT-020](traceability-matrix.ja.md#spec-edit-020)<br>[SPEC-EDIT-021](traceability-matrix.ja.md#spec-edit-021) | [node-shape.spec.ts](../../tests/e2e/node-shape.spec.ts) |
@@ -598,6 +603,7 @@
 | <a id="st-vscode-69"></a>ST-VSCODE-69 | 図を自動で開く設定でも、保存した後の列は 2 つのままにする | [SPEC-VSC-020](traceability-matrix.ja.md#spec-vsc-020)<br>[SPEC-VSC-021](traceability-matrix.ja.md#spec-vsc-021) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-70"></a>ST-VSCODE-70 | 面のコードを横に開いて書き、コードから保存しても、古い図を残さない | [SPEC-VSC-021](traceability-matrix.ja.md#spec-vsc-021) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-71"></a>ST-VSCODE-71 | 空の面を開くコマンドの名前も、日本語で出る | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001)<br>[SPEC-VSC-020](traceability-matrix.ja.md#spec-vsc-020) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-72"></a>ST-VSCODE-72 | 自分の縦の線を引いて重なる活性を足し、コメントと改行を保って保存する | [SPEC-SEQ-024](traceability-matrix.ja.md#spec-seq-024) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

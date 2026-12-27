@@ -3,7 +3,7 @@ import { mermaidParser } from '../adapters/mermaid-parser.ts';
 import { mermaidRenderer } from '../adapters/mermaid-renderer.ts';
 import { toSvg } from './diagram-svg.ts';
 import { rectColor } from './sequence-frame-shape.ts';
-import { layoutSequence, messagePlaceAt } from './sequence-layout.ts';
+import { activationDepthAt, layoutSequence, messagePlaceAt, selfPull } from './sequence-layout.ts';
 import { NUMBER_RADIUS, numberFont } from './sequence-number.ts';
 
 const layoutOf = (...lines: string[]) => {
@@ -162,6 +162,33 @@ describe('UT-SQPLACE 高さから、メッセージを足す場所を決める',
   });
 });
 
+// @verifies SPEC-SEQ-024
+describe('UT-SQSELF 自分のライフラインの上を引いた範囲', () => {
+  it('上へ引いても上が始まりになり、短ければ何もしない', () => {
+    expect(selfPull(10, 50)).toEqual({ top: 10, bottom: 50 });
+    expect(selfPull(50, 10)).toEqual({ top: 10, bottom: 50 });
+    expect(selfPull(10, 10)).toBeNull();
+    expect(selfPull(10, 15)).toBeNull();
+    expect(selfPull(15, 10)).toBeNull();
+  });
+
+  it('その高さで続いている活性の数が分かる。終わりのない活性は数えない', () => {
+    const { graph, layout } = layoutOf(
+      ...['A->>+B: 1', 'B->>+B: 2', 'deactivate B', 'B-->>-A: 3', 'A->>+B: 4', 'A->>B: 5'],
+    );
+    const line = (i: number) =>
+      (layout.edges.get(graph.edges[i]?.id ?? '')?.points.at(-1)?.y ?? 0) + 1;
+    const depthOf = (id: string, y: number) => activationDepthAt(graph, layout, id, y);
+    expect([0, line(0), line(1), line(2), line(3), line(4)].map((y) => depthOf('B', y))).toEqual([
+      0, 1, 1, 0, 0, 0,
+    ]);
+    expect(depthOf('A', line(0))).toBe(0);
+    const nested = layoutOf('A->>+B: 1', 'A->>+B: 2', 'B->>-A: 3', 'B->>-A: 4');
+    const second = nested.layout.edges.get(nested.graph.edges[1]?.id ?? '')?.points[0]?.y ?? 0;
+    expect(activationDepthAt(nested.graph, nested.layout, 'B', second + 1)).toBe(2);
+  });
+});
+
 // @verifies SPEC-SEQ-009
 describe('UT-SQNUM 番号の丸', () => {
   const { graph, sizes, layout } = layoutOf(
@@ -211,6 +238,7 @@ describe('UT-SQACT 活性の帯', () => {
     [['activate A', 'A->>B: 1', 'deactivate A', 'A->>B: 2']],
     [['A->>+B: 1', 'A->>+B: 2', 'B-->>-A: 3']],
     [['A->>+B: 1', 'loop x', '  B->>+C: 2', '  C-->>-B: 3', 'end', 'B-->>-A: 4']],
+    [['A->>+B: 1', 'B->>+B: 2', 'deactivate B', 'B-->>-A: 3']],
     [['A->>+B: 1']],
   ])('%j の帯の数・重なり・持ち主が、本物の Mermaid と同じになる', async (lines) => {
     const { bars, centers, graph } = barsOf(...lines);

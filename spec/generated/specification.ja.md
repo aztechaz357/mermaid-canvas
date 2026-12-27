@@ -204,7 +204,8 @@
 | <a id="spec-seq-021"></a>**[SPEC-SEQ-021](traceability-matrix.ja.md#spec-seq-021)** | ライフラインのどの高さからでも、別の参加者のライフラインか箱まで引いて、メッセージを足せる。引いている間は、その高さに横の線が出て、受け取る参加者に印が付く。Escape を押すか何もない所で離すと、何も変えない。ライフラインに重なるメッセージ・文字・メモは、そのまま選べる | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | ST 4 | ✅ 実装済 |
 | <a id="spec-seq-022"></a>**[SPEC-SEQ-022](traceability-matrix.ja.md#spec-seq-022)** | ライフラインから引いたメッセージは、枠の中も含めて、引き始めた高さに合う順番に足す。参加者の並び、ほかのメッセージ、枠、メモ、活性を保つ。保てないときは理由を出す | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、IT 1、ST 2 | ✅ 実装済 |
 | <a id="spec-seq-023"></a>**[SPEC-SEQ-023](traceability-matrix.ja.md#spec-seq-023)** | 参加者をドラッグして、囲みの中で入れ替え、囲みに入れ、外へ出し、別の囲みへ移し、囲みを越えて動かせる。離すと入る囲みに印を出し、Escape でやめられる。ボタンでも、境目を 1 段ずつ越えられる。ほかの参加者・囲み・メッセージは変わらない | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 5 | ✅ 実装済 |
-| <a id="spec-seq-006"></a>**[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006)** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | IT 8、ST 1 | ✅ 実装済 |
+| <a id="spec-seq-024"></a>**[SPEC-SEQ-024](traceability-matrix.ja.md#spec-seq-024)** | 同じライフラインの上を引くと、上の高さに、自分へのメッセージを足す。そこがその参加者の活性の途中なら、重なる活性も 1 回の操作で足し、間のメッセージを囲んで、下の高さで終える。引いている間は、足されるものが見える。短く動かしただけのときと Escape では、何も変えない。別の活性と途中で重なるか、枠の境目をまたぐなら、理由を出す | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、IT 1、ST 4 | ✅ 実装済 |
+| <a id="spec-seq-006"></a>**[SPEC-SEQ-006](traceability-matrix.ja.md#spec-seq-006)** | 書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | IT 9、ST 1 | ✅ 実装済 |
 | <a id="spec-seq-007"></a>**[SPEC-SEQ-007](traceability-matrix.ja.md#spec-seq-007)** | 途中で現れる参加者など、そのまま表示できないものがあれば知らせる | [REQ-SEQ-02](requirements-spec.ja.md#seq) | 機能 | ST 1 | ✅ 実装済 |
 
 ## CLASS — クラス図

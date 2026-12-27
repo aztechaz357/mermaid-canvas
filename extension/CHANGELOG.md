@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.53.0
+
+- In sequence diagrams, drag down along a participant's own lifeline to add a message to self. From inside an activation bar, a nested activation is added with it and ends where you release, around the messages between. What will be added is shown while you drag, one undo removes it all, and Escape cancels
+
 ## 0.52.0
 
 - New command **New Brainstorming Board**: start writing notes without making a file first. Run it from the Command Palette, double-click empty space and type. Choose where to save it when you press Ctrl+S, and the code and the diagram are then shown side by side

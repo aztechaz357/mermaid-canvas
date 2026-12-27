@@ -7,6 +7,7 @@ import { isBox, isTitle, planBox, TITLE_KEY } from '../domain/sequence-box.ts';
 import {
   isRemoved,
   type MoveMessage,
+  nestedEnd,
   reorderMessage,
   reorderParticipant,
   resolvePlace,
@@ -152,18 +153,31 @@ function expectedAfter(before: FlowGraph, op: GraphOperation): Facts | null {
     case 'connect': {
       const ids = [op.from, op.to];
       const at = op.place && resolvePlace(statements, op.place);
+      const end = nestedEnd(statements, at ?? null, op);
+      if (end && 'en' in end) return null;
       const message = {
         kind: 'message',
         key: null,
         parent: placesOf(statements).get(at?.parent ?? '') ?? '',
-        rest: '->>',
+        rest: end ? '->>+' : '->>',
         edgeId: null,
         noteId: null,
       } as const;
-      const index = at
-        ? factsOf(before, statements.slice(0, at.index)).statements.length
-        : Infinity;
+      const factAt = (index: number) =>
+        factsOf(before, statements.slice(0, index)).statements.length;
+      const index = at ? factAt(at.index) : Infinity;
       const label = normalizeLabel(op.label ?? '');
+      // 後ろから足すので、番号はずれない
+      if (end) {
+        const closing = {
+          ...message,
+          kind: 'activation',
+          rest: `deactivate ${op.from}`,
+          ids: [op.from],
+          label: '',
+        };
+        facts.statements.splice(factAt(end.index), 0, closing as Fact);
+      }
       facts.statements.splice(index, 0, { ...message, ids, label });
       break;
     }

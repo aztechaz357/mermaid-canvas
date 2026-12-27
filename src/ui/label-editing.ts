@@ -58,6 +58,8 @@ type LabelEditing = {
   readonly fold?: (id: string) => void;
   /** シーケンス図で、参加者の縦の線から引き始めた高さ。箱から引いていれば `null` */
   readonly pullHeight?: number | null;
+  /** シーケンス図で、その高さで続いている参加者の活性の数。0 なら活性の途中ではない */
+  readonly activationDepth?: (id: string, y: number) => number;
 };
 
 /** 図の中のノードと矢印に、どれを編集中かを伝える。 */

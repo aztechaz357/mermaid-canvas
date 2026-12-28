@@ -15,7 +15,7 @@
 |---|---|---|
 | 実装済みの仕様 → テスト | 305 | 305 |
 | 実装済みの仕様 → 実装（制約を除く） | 298 | 298 |
-| テスト → 仕様 | 616 | 616 |
+| テスト → 仕様 | 617 | 617 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -69,7 +69,7 @@
 | [REQ-VIEW-11](requirements-spec.ja.md#view) | <a id="spec-view-042"></a>**[SPEC-VIEW-042](specification.ja.md#spec-view-042)** 「流れに揃える」で切り替える。「分岐を角に揃える」とは別に選べ、両方をオンにもできる。はじめはオフで、選んだほうは開き直しても残る。本文と変更履歴は変わらない | [localSettings](../../src/adapters/local-settings.ts) | [ST-FLOW-01](test-spec.ja.md#st-flow-01) | ✅ |
 | [REQ-VIEW-12](requirements-spec.ja.md#view) | <a id="spec-view-044"></a>**[SPEC-VIEW-044](specification.ja.md#spec-view-044)** 図の上の「プレゼン」で、プレゼンモードに入る。要素を押すと強調し、別の要素を押すと強調が移り、何もない所を押すと消える。選んだものへの操作の欄、「足す」と「図全体」の欄、線を引く点、矢印の端のつまみは出さない | [findButton](../../src/ui/Diagram.tsx) | [ST-PRESENT-01](test-spec.ja.md#st-present-01)<br>[ST-VSCODE-77](test-spec.ja.md#st-vscode-77) | ✅ |
 | [REQ-VIEW-12](requirements-spec.ja.md#view) | <a id="spec-view-045"></a>**[SPEC-VIEW-045](specification.ja.md#spec-view-045)** プレゼンモードでは、どの図種でも、図からの操作で本文が変わらない。ドラッグ、ダブルクリック、Delete、線を引く操作、図での元に戻す・やり直すも含む | [](../../src/ui/use-diagram.ts) | [ST-PRESENT-01](test-spec.ja.md#st-present-01)<br>[ST-PRESENT-02](test-spec.ja.md#st-present-02)<br>[ST-PRESENT-03](test-spec.ja.md#st-present-03)<br>[ST-PRESENT-04](test-spec.ja.md#st-present-04)<br>[ST-PRESENT-05](test-spec.ja.md#st-present-05)<br>[ST-PRESENT-08](test-spec.ja.md#st-present-08)<br>[ST-PRESENT-09](test-spec.ja.md#st-present-09)<br>[ST-PRESENT-10](test-spec.ja.md#st-present-10)<br>[ST-PRESENT-11](test-spec.ja.md#st-present-11)<br>[ST-VSCODE-77](test-spec.ja.md#st-vscode-77) | ✅ |
-| [REQ-VIEW-12](requirements-spec.ja.md#view) | <a id="spec-view-046"></a>**[SPEC-VIEW-046](specification.ja.md#spec-view-046)** プレゼンモードでも、拡大・縮小、画面の移動、文字の検索が使える。入るときに、見えている所は動かない。Escape か「終わる」で、編集できる状態に戻る。検索の欄の Escape は、検索だけを閉じる | [](../../src/ui/Diagram.tsx) | [ST-PRESENT-06](test-spec.ja.md#st-present-06) | ✅ |
+| [REQ-VIEW-12](requirements-spec.ja.md#view) | <a id="spec-view-046"></a>**[SPEC-VIEW-046](specification.ja.md#spec-view-046)** プレゼンモードでも、拡大・縮小、画面の移動、文字の検索が使える。入るときに、見えている所は動かない。Escape か「終わる」で、編集できる状態に戻る。その間にコードを変えて図が収め直されていても、戻ってきた上の欄は図を隠さない。検索の欄の Escape は、検索だけを閉じる | [](../../src/ui/Diagram.tsx)<br>[](../../src/ui/Diagram.tsx) | [ST-PRESENT-06](test-spec.ja.md#st-present-06)<br>[ST-PRESENT-12](test-spec.ja.md#st-present-12) | ✅ |
 | [REQ-VIEW-12](requirements-spec.ja.md#view) | <a id="spec-view-047"></a>**[SPEC-VIEW-047](specification.ja.md#spec-view-047)** プレゼンモードでも、コードを書き換えると図に反映する。モードは覚えず、開き直すと、いつも編集できる状態で開く | [](../../src/ui/use-diagram.ts) | [ST-PRESENT-07](test-spec.ja.md#st-present-07)<br>[ST-VSCODE-77](test-spec.ja.md#st-vscode-77) | ✅ |
 | [REQ-VIEW-13](requirements-spec.ja.md#view) | <a id="spec-view-048"></a>**[SPEC-VIEW-048](specification.ja.md#spec-view-048)** 線のジャンプをオンにすると、交わる 2 本の線の片方が、円弧で相手を飛び越える。横に近いほうの線が飛び越え、同じなら後に書いた線が飛び越える。曲がり角や矢印の先に近くて場所がなければ、円弧を小さくするか、相手が飛び越える。近くに並ぶ線は、1 つの円弧でまとめて飛び越える。どちらにも場所がなければ、そのまま交わらせる | [lineJumps](../../src/application/line-jumps.ts)<br>[routePath](../../src/application/route-path.ts) | [ST-JUMP-01](test-spec.ja.md#st-jump-01)<br>[UT-JUMP](test-spec.ja.md#ut-jump) | ✅ |
 | [REQ-VIEW-13](requirements-spec.ja.md#view) | <a id="spec-view-049"></a>**[SPEC-VIEW-049](specification.ja.md#spec-view-049)** 「線のジャンプ」で切り替える。はじめはオフで、選んだほうは開き直しても残る。ノードを 2 本以上の線でつなぐ図で出し、シーケンス図とマインドマップでは出さない。本文は変わらず、SVG と PNG にも、画面と同じ円弧が出る | [localSettings](../../src/adapters/local-settings.ts) | [ST-JUMP-01](test-spec.ja.md#st-jump-01)<br>[ST-JUMP-02](test-spec.ja.md#st-jump-02) | ✅ |
@@ -500,7 +500,7 @@
 | [SPEC-VIEW-042](#spec-view-042) |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |
 | [SPEC-VIEW-044](#spec-view-044) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | 2 |  |
 | [SPEC-VIEW-045](#spec-view-045) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  | 10 |  |
-| [SPEC-VIEW-046](#spec-view-046) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | 1 |  |
+| [SPEC-VIEW-046](#spec-view-046) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | 2 |  |
 | [SPEC-VIEW-047](#spec-view-047) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  | 2 |  |
 | [SPEC-VIEW-048](#spec-view-048) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  | 1 |  |
 | [SPEC-VIEW-049](#spec-view-049) |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |

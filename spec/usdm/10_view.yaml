@@ -315,8 +315,8 @@ requirements:
           ja: プレゼンモードでは、どの図種でも、図からの操作で本文が変わらない。ドラッグ、ダブルクリック、Delete、線を引く操作、図での元に戻す・やり直すも含む
       - id: SPEC-VIEW-046
         text:
-          en: In presentation mode, zooming, moving the view and finding text work. The view does not move when the mode starts. Escape or the button End goes back to editing. Escape in the search box closes only the search
-          ja: プレゼンモードでも、拡大・縮小、画面の移動、文字の検索が使える。入るときに、見えている所は動かない。Escape か「終わる」で、編集できる状態に戻る。検索の欄の Escape は、検索だけを閉じる
+          en: In presentation mode, zooming, moving the view and finding text work. The view does not move when the mode starts. Escape or the button End goes back to editing, and the buttons that return do not cover a diagram that was fitted to the screen in the meantime. Escape in the search box closes only the search
+          ja: プレゼンモードでも、拡大・縮小、画面の移動、文字の検索が使える。入るときに、見えている所は動かない。Escape か「終わる」で、編集できる状態に戻る。その間にコードを変えて図が収め直されていても、戻ってきた上の欄は図を隠さない。検索の欄の Escape は、検索だけを閉じる
       - id: SPEC-VIEW-047
         text:
           en: Changes to the code appear in the diagram also in presentation mode. The mode is not remembered, and a diagram always opens ready for editing

@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 195 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 609 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 407 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 408 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 21 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -455,6 +455,7 @@
 | <a id="st-present-09"></a>ST-PRESENT-09 | クラス図と要求図を、図のどの操作でも変えない | [SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
 | <a id="st-present-10"></a>ST-PRESENT-10 | マインドマップとガントチャートを、図のどの操作でも変えない | [SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
 | <a id="st-present-11"></a>ST-PRESENT-11 | ジャーニーとタイムラインを、図のどの操作でも変えない | [SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-12"></a>ST-PRESENT-12 | 低い画面でコードを変えてから終わっても、上の欄が図を隠さない | [SPEC-VIEW-046](traceability-matrix.ja.md#spec-view-046) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
 | <a id="st-preview-01"></a>ST-PREVIEW-01 | 本物の Mermaid で描いた図を見て、閉じられる | [SPEC-EXPORT-004](traceability-matrix.ja.md#spec-export-004) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | <a id="st-preview-02"></a>ST-PREVIEW-02 | 入力した直後の本文で描き、SVG と PNG に書き出す | [SPEC-EXPORT-005](traceability-matrix.ja.md#spec-export-005) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | <a id="st-preview-03"></a>ST-PREVIEW-03 | 動かした位置が反映されないことを知らせる | [SPEC-EXPORT-006](traceability-matrix.ja.md#spec-export-006) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |

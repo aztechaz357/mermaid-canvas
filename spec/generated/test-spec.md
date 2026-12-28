@@ -14,7 +14,7 @@ Every test. Each name gives the condition and the expected result; the steps are
 |---|---|---|---|
 | `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 195 |
 | `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 609 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 407 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 408 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 21 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -455,6 +455,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | <a id="st-present-09"></a>ST-PRESENT-09 | No operation in the diagram changes class and requirement diagrams | [SPEC-VIEW-045](traceability-matrix.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
 | <a id="st-present-10"></a>ST-PRESENT-10 | No operation in the diagram changes mind maps and Gantt charts | [SPEC-VIEW-045](traceability-matrix.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
 | <a id="st-present-11"></a>ST-PRESENT-11 | No operation in the diagram changes user journeys and timelines | [SPEC-VIEW-045](traceability-matrix.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-12"></a>ST-PRESENT-12 | On a short screen, the buttons do not cover the diagram after changing the code and ending | [SPEC-VIEW-046](traceability-matrix.md#spec-view-046) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
 | <a id="st-preview-01"></a>ST-PREVIEW-01 | The diagram drawn by the real Mermaid can be viewed and closed | [SPEC-EXPORT-004](traceability-matrix.md#spec-export-004) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | <a id="st-preview-02"></a>ST-PREVIEW-02 | Draws the code right after typing and exports it as SVG and PNG | [SPEC-EXPORT-005](traceability-matrix.md#spec-export-005) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | <a id="st-preview-03"></a>ST-PREVIEW-03 | Tells you that moved positions are not used | [SPEC-EXPORT-006](traceability-matrix.md#spec-export-006) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |

@@ -1382,3 +1382,4 @@ C4 図とユースケース図を、図のどの操作でも変えない: "No op
 "押すと横の線が円弧で飛び越え、本文は変わらず、SVG にも出て、開き直しても残る": "Clicking makes the horizontal line jump in an arc, keeps the code, shows it in the SVG file and is kept after reloading"
 "クラス図でも使え、シーケンス図ではボタンを出さない": "Works in class diagrams and shows no button in sequence diagrams"
 "線のジャンプのボタンで、設定が変わる": "The button for line jumps changes the setting"
+"低い画面でコードを変えてから終わっても、上の欄が図を隠さない": "On a short screen, the buttons do not cover the diagram after changing the code and ending"

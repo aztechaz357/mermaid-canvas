@@ -244,3 +244,23 @@ test('ST-PRESENT-07 コードを書き換えると図に反映し、開き直す
   await expect(node(page, 'D')).toHaveText('丁');
   await expect(adding(page)).toBeVisible();
 });
+
+// @verifies SPEC-VIEW-046
+test('ST-PRESENT-12 低い画面でコードを変えてから終わっても、上の欄が図を隠さない', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 780, height: 500 });
+  await write(page, 'flowchart TD\n  A --> B');
+  await settled(node(page, 'B'));
+  await page.getByRole('button', { name: 'プレゼン', exact: true }).click();
+  await write(page, 'flowchart TD\n  A --> B\n  B --> C');
+  await settled(node(page, 'C'));
+  await page.getByRole('button', { name: '終わる' }).click();
+  await expect(page.getByRole('button', { name: '線のジャンプ' })).toBeVisible();
+  const [bar, a] = [
+    await page.locator('.react-flow__panel.toolbar').boundingBox(),
+    await node(page, 'A').boundingBox(),
+  ];
+  if (!bar || !a) throw new Error('見えない');
+  expect(a.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+});

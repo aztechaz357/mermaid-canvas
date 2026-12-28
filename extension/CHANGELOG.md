@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.61.0
+
+- When a node, a mind map branch or a note contains a URL such as `https://…`, a **↗** now appears at its upper right. Click it to open the page in your web browser
+
 ## 0.60.0
 
 - Added a presentation mode for explaining a diagram to others. Click **Present** above the diagram, and what you click is only highlighted in orange: no panel appears, and nothing can be edited from the diagram. Zooming, moving the view and finding text still work, and changes to the code still appear. Press Escape or click **End** to go back to editing

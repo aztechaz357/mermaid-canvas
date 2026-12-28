@@ -561,6 +561,44 @@ main .react-flow {
   color: #fff;
 }
 
+/* 文字の中の URL を開く印。開閉のボタンと重ならないように、右上の角に出す */
+.links {
+  position: absolute;
+  top: -11px;
+  right: -11px;
+  display: flex;
+  gap: 2px;
+}
+
+.links a {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #4a5bb0;
+  border-radius: 10px;
+  background: #fff;
+  color: #4a5bb0;
+}
+
+.links svg {
+  position: static;
+  width: 12px;
+  height: 12px;
+}
+
+.links path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.links a:hover,
+.links a:focus-visible {
+  background: #4a5bb0;
+  color: #fff;
+}
+
 .sprout-box {
   fill: #fff;
   stroke: #4a5bb0;

@@ -68,6 +68,8 @@
 | <a id="spec-view-045"></a>**[SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045)** | プレゼンモードでは、どの図種でも、図からの操作で本文が変わらない。ドラッグ、ダブルクリック、Delete、線を引く操作、図での元に戻す・やり直すも含む | [REQ-VIEW-12](requirements-spec.ja.md#view) | 機能 | ST 10 | ✅ 実装済 |
 | <a id="spec-view-046"></a>**[SPEC-VIEW-046](traceability-matrix.ja.md#spec-view-046)** | プレゼンモードでも、拡大・縮小、画面の移動、文字の検索が使える。入るときに、見えている所は動かない。Escape か「終わる」で、編集できる状態に戻る。検索の欄の Escape は、検索だけを閉じる | [REQ-VIEW-12](requirements-spec.ja.md#view) | 機能 | ST 1 | ✅ 実装済 |
 | <a id="spec-view-047"></a>**[SPEC-VIEW-047](traceability-matrix.ja.md#spec-view-047)** | プレゼンモードでも、コードを書き換えると図に反映する。モードは覚えず、開き直すと、いつも編集できる状態で開く | [REQ-VIEW-12](requirements-spec.ja.md#view) | 機能 | ST 2 | ✅ 実装済 |
+| <a id="spec-view-050"></a>**[SPEC-VIEW-050](traceability-matrix.ja.md#spec-view-050)** | ノード・マインドマップの枝・メモの文字に http か https の URL があると、右上に、URL ごとの印を出す。前後の文や句読点は URL に含めず、ほかの種類のアドレスには印を出さない | [REQ-VIEW-14](requirements-spec.ja.md#view) | 機能 | UT 1、ST 2 | ✅ 実装済 |
+| <a id="spec-view-051"></a>**[SPEC-VIEW-051](traceability-matrix.ja.md#spec-view-051)** | 印を押すと、ブラウザ版では別のタブで、VS Code では Web ブラウザで開く。選択と本文は変わらない。文字の所は、これまでどおり、押すと選び、ダブルクリックで書き換える | [REQ-VIEW-14](requirements-spec.ja.md#view) | 機能 | ST 3 | ✅ 実装済 |
 
 ## EDIT — 図からの編集
 

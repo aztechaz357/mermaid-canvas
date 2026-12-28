@@ -13,9 +13,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 302 | 302 |
-| 実装済みの仕様 → 実装（制約を除く） | 295 | 295 |
-| テスト → 仕様 | 612 | 612 |
+| 実装済みの仕様 → テスト | 304 | 304 |
+| 実装済みの仕様 → 実装（制約を除く） | 297 | 297 |
+| テスト → 仕様 | 617 | 617 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -71,6 +71,8 @@
 | [REQ-VIEW-12](requirements-spec.ja.md#view) | <a id="spec-view-045"></a>**[SPEC-VIEW-045](specification.ja.md#spec-view-045)** プレゼンモードでは、どの図種でも、図からの操作で本文が変わらない。ドラッグ、ダブルクリック、Delete、線を引く操作、図での元に戻す・やり直すも含む | [](../../src/ui/use-diagram.ts) | [ST-PRESENT-01](test-spec.ja.md#st-present-01)<br>[ST-PRESENT-02](test-spec.ja.md#st-present-02)<br>[ST-PRESENT-03](test-spec.ja.md#st-present-03)<br>[ST-PRESENT-04](test-spec.ja.md#st-present-04)<br>[ST-PRESENT-05](test-spec.ja.md#st-present-05)<br>[ST-PRESENT-08](test-spec.ja.md#st-present-08)<br>[ST-PRESENT-09](test-spec.ja.md#st-present-09)<br>[ST-PRESENT-10](test-spec.ja.md#st-present-10)<br>[ST-PRESENT-11](test-spec.ja.md#st-present-11)<br>[ST-VSCODE-77](test-spec.ja.md#st-vscode-77) | ✅ |
 | [REQ-VIEW-12](requirements-spec.ja.md#view) | <a id="spec-view-046"></a>**[SPEC-VIEW-046](specification.ja.md#spec-view-046)** プレゼンモードでも、拡大・縮小、画面の移動、文字の検索が使える。入るときに、見えている所は動かない。Escape か「終わる」で、編集できる状態に戻る。検索の欄の Escape は、検索だけを閉じる | [](../../src/ui/Diagram.tsx) | [ST-PRESENT-06](test-spec.ja.md#st-present-06) | ✅ |
 | [REQ-VIEW-12](requirements-spec.ja.md#view) | <a id="spec-view-047"></a>**[SPEC-VIEW-047](specification.ja.md#spec-view-047)** プレゼンモードでも、コードを書き換えると図に反映する。モードは覚えず、開き直すと、いつも編集できる状態で開く | [](../../src/ui/use-diagram.ts) | [ST-PRESENT-07](test-spec.ja.md#st-present-07)<br>[ST-VSCODE-77](test-spec.ja.md#st-vscode-77) | ✅ |
+| [REQ-VIEW-14](requirements-spec.ja.md#view) | <a id="spec-view-050"></a>**[SPEC-VIEW-050](specification.ja.md#spec-view-050)** ノード・マインドマップの枝・メモの文字に http か https の URL があると、右上に、URL ごとの印を出す。前後の文や句読点は URL に含めず、ほかの種類のアドレスには印を出さない | [linksIn](../../src/domain/links.ts)<br>[LinkMarks](../../src/ui/Diagram.tsx) | [ST-URL-01](test-spec.ja.md#st-url-01)<br>[ST-URL-02](test-spec.ja.md#st-url-02)<br>[UT-URL](test-spec.ja.md#ut-url) | ✅ |
+| [REQ-VIEW-14](requirements-spec.ja.md#view) | <a id="spec-view-051"></a>**[SPEC-VIEW-051](specification.ja.md#spec-view-051)** 印を押すと、ブラウザ版では別のタブで、VS Code では Web ブラウザで開く。選択と本文は変わらない。文字の所は、これまでどおり、押すと選び、ダブルクリックで書き換える | [LinkMarks](../../src/ui/Diagram.tsx) | [ST-URL-01](test-spec.ja.md#st-url-01)<br>[ST-URL-03](test-spec.ja.md#st-url-03)<br>[ST-VSCODE-79](test-spec.ja.md#st-vscode-79) | ✅ |
 
 ### EDIT — 図からの編集
 
@@ -450,55 +452,57 @@
 
 <!-- matrix -->
 
-| 仕様 | [local-range-use.ts](../../src/adapters/local-range-use.ts) | [local-settings.ts](../../src/adapters/local-settings.ts) | [mermaid-layout.ts](../../src/adapters/mermaid-layout.ts) | [mermaid-parser.ts](../../src/adapters/mermaid-parser.ts) | [node-paint.ts](../../src/adapters/node-paint.ts) | [bar-place.ts](../../src/application/bar-place.ts) | [code-ranges.ts](../../src/application/code-ranges.ts) | [code-target.ts](../../src/application/code-target.ts) | [decision-corners.ts](../../src/application/decision-corners.ts) | [decision-layout.ts](../../src/application/decision-layout.ts) | [decision-lines.ts](../../src/application/decision-lines.ts) | [diagram-view.ts](../../src/application/diagram-view.ts) | [edit-check.ts](../../src/application/edit-check.ts) | [find-text.ts](../../src/application/find-text.ts) | [frame-shape.ts](../../src/application/frame-shape.ts) | [geometry.ts](../../src/application/geometry.ts) | [minimap.ts](../../src/application/minimap.ts) | [placement.ts](../../src/application/placement.ts) | [right-angle-route.ts](../../src/application/right-angle-route.ts) | [route-path.ts](../../src/application/route-path.ts) | [selection-name.ts](../../src/application/selection-name.ts) | [source-document.ts](../../src/application/source-document.ts) | [App.tsx](../../src/ui/App.tsx) | [CodeEditor.tsx](../../src/ui/CodeEditor.tsx) | [Diagram.tsx](../../src/ui/Diagram.tsx) | [FindBar.tsx](../../src/ui/FindBar.tsx) | [Minimap.tsx](../../src/ui/Minimap.tsx) | [PickSet.tsx](../../src/ui/PickSet.tsx) | [SelectionBar.tsx](../../src/ui/SelectionBar.tsx) | [Tips.tsx](../../src/ui/Tips.tsx) | [use-diagram.ts](../../src/ui/use-diagram.ts) | [use-range.ts](../../src/ui/use-range.ts) | [highlight.ts](../../src/vscode/highlight.ts) | UT | IT | ST | SA |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [SPEC-VIEW-001](#spec-view-001) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |
-| [SPEC-VIEW-002](#spec-view-002) |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |
-| [SPEC-VIEW-003](#spec-view-003) |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |
-| [SPEC-VIEW-004](#spec-view-004) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  | 1 |  |
-| [SPEC-VIEW-005](#spec-view-005) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  | 1 |  |
-| [SPEC-VIEW-006](#spec-view-006) |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 | 1 |  |
-| [SPEC-VIEW-007](#spec-view-007) |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |
-| [SPEC-VIEW-015](#spec-view-015) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | 2 |  |
-| [SPEC-VIEW-016](#spec-view-016) |  |  | ● |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  | 3 | 1 |  |
-| [SPEC-VIEW-017](#spec-view-017) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  | 1 |  | 1 |  |
-| [SPEC-VIEW-008](#spec-view-008) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  | ● |  |  |  |  |  |  |  |  | 2 |  |  |  |
-| [SPEC-VIEW-009](#spec-view-009) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | 2 |  |
-| [SPEC-VIEW-010](#spec-view-010) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |
-| [SPEC-VIEW-011](#spec-view-011) |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  | 1 |  | 2 |  |
-| [SPEC-VIEW-012](#spec-view-012) |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  | ● |  |  |  | 1 | 1 |  |
-| [SPEC-VIEW-013](#spec-view-013) |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  | 1 |  |
-| [SPEC-VIEW-014](#spec-view-014) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |
-| [SPEC-VIEW-018](#spec-view-018) |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  | 1 |  | 3 |  |
-| [SPEC-VIEW-019](#spec-view-019) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  | 4 |  |
-| [SPEC-VIEW-020](#spec-view-020) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  | 3 |  |
-| [SPEC-VIEW-021](#spec-view-021) |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  | ● |  |  | 1 |  | 3 |  |
-| [SPEC-VIEW-022](#spec-view-022) |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● | 1 |  | 4 |  |
-| [SPEC-VIEW-023](#spec-view-023) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  | ● |  |  |  |  |  |  | ● |  |  |  |  | 3 |  |
-| [SPEC-VIEW-024](#spec-view-024) |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  | ● |  |  | 1 |  | 4 |  |
-| [SPEC-VIEW-025](#spec-view-025) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  | ● |  |  |  |  | 4 |  |
-| [SPEC-VIEW-026](#spec-view-026) |  |  |  |  | ● |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 | 4 |  |
-| [SPEC-VIEW-027](#spec-view-027) |  |  |  |  | ● |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 | 2 |  |
-| [SPEC-VIEW-028](#spec-view-028) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  | ● |  | ● |  |  |  |  |  |  | 1 |  | 3 |  |
-| [SPEC-VIEW-029](#spec-view-029) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  | 1 |  | 2 |  |
-| [SPEC-VIEW-030](#spec-view-030) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  | 3 |  |
-| [SPEC-VIEW-031](#spec-view-031) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | 5 |  |
-| [SPEC-VIEW-032](#spec-view-032) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  | ● |  |  |  | ● |  |  |  |  |  | 1 | 6 |  |
-| [SPEC-VIEW-033](#spec-view-033) |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  | ● |  |  |  |  | 1 |  | 5 |  |
-| [SPEC-VIEW-034](#spec-view-034) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  | 3 |  |
-| [SPEC-VIEW-035](#spec-view-035) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  | 1 |  |
-| [SPEC-VIEW-036](#spec-view-036) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  | ● |  |  |  | 7 |  |
-| [SPEC-VIEW-037](#spec-view-037) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  | 4 |  |
-| [SPEC-VIEW-043](#spec-view-043) | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 5 |  |
-| [SPEC-VIEW-038](#spec-view-038) |  |  |  |  |  |  |  |  | ● | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 | 3 |  |
-| [SPEC-VIEW-039](#spec-view-039) |  |  |  |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 | 2 |  |
-| [SPEC-VIEW-040](#spec-view-040) |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |
-| [SPEC-VIEW-041](#spec-view-041) |  |  |  |  |  |  |  |  | ● | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 | 1 |  |
-| [SPEC-VIEW-042](#spec-view-042) |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |
-| [SPEC-VIEW-044](#spec-view-044) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | 2 |  |
-| [SPEC-VIEW-045](#spec-view-045) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  | 10 |  |
-| [SPEC-VIEW-046](#spec-view-046) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | 1 |  |
-| [SPEC-VIEW-047](#spec-view-047) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  | 2 |  |
+| 仕様 | [local-range-use.ts](../../src/adapters/local-range-use.ts) | [local-settings.ts](../../src/adapters/local-settings.ts) | [mermaid-layout.ts](../../src/adapters/mermaid-layout.ts) | [mermaid-parser.ts](../../src/adapters/mermaid-parser.ts) | [node-paint.ts](../../src/adapters/node-paint.ts) | [bar-place.ts](../../src/application/bar-place.ts) | [code-ranges.ts](../../src/application/code-ranges.ts) | [code-target.ts](../../src/application/code-target.ts) | [decision-corners.ts](../../src/application/decision-corners.ts) | [decision-layout.ts](../../src/application/decision-layout.ts) | [decision-lines.ts](../../src/application/decision-lines.ts) | [diagram-view.ts](../../src/application/diagram-view.ts) | [edit-check.ts](../../src/application/edit-check.ts) | [find-text.ts](../../src/application/find-text.ts) | [frame-shape.ts](../../src/application/frame-shape.ts) | [geometry.ts](../../src/application/geometry.ts) | [minimap.ts](../../src/application/minimap.ts) | [placement.ts](../../src/application/placement.ts) | [right-angle-route.ts](../../src/application/right-angle-route.ts) | [route-path.ts](../../src/application/route-path.ts) | [selection-name.ts](../../src/application/selection-name.ts) | [source-document.ts](../../src/application/source-document.ts) | [links.ts](../../src/domain/links.ts) | [App.tsx](../../src/ui/App.tsx) | [CodeEditor.tsx](../../src/ui/CodeEditor.tsx) | [Diagram.tsx](../../src/ui/Diagram.tsx) | [FindBar.tsx](../../src/ui/FindBar.tsx) | [Minimap.tsx](../../src/ui/Minimap.tsx) | [PickSet.tsx](../../src/ui/PickSet.tsx) | [SelectionBar.tsx](../../src/ui/SelectionBar.tsx) | [Tips.tsx](../../src/ui/Tips.tsx) | [use-diagram.ts](../../src/ui/use-diagram.ts) | [use-range.ts](../../src/ui/use-range.ts) | [highlight.ts](../../src/vscode/highlight.ts) | UT | IT | ST | SA |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [SPEC-VIEW-001](#spec-view-001) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |
+| [SPEC-VIEW-002](#spec-view-002) |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |
+| [SPEC-VIEW-003](#spec-view-003) |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |
+| [SPEC-VIEW-004](#spec-view-004) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  | 1 |  |
+| [SPEC-VIEW-005](#spec-view-005) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  | 1 |  |
+| [SPEC-VIEW-006](#spec-view-006) |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 | 1 |  |
+| [SPEC-VIEW-007](#spec-view-007) |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |
+| [SPEC-VIEW-015](#spec-view-015) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | 2 |  |
+| [SPEC-VIEW-016](#spec-view-016) |  |  | ● |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  | 3 | 1 |  |
+| [SPEC-VIEW-017](#spec-view-017) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  | 1 |  | 1 |  |
+| [SPEC-VIEW-008](#spec-view-008) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  | ● |  |  |  |  |  |  |  |  | 2 |  |  |  |
+| [SPEC-VIEW-009](#spec-view-009) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | 2 |  |
+| [SPEC-VIEW-010](#spec-view-010) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |
+| [SPEC-VIEW-011](#spec-view-011) |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  | 1 |  | 2 |  |
+| [SPEC-VIEW-012](#spec-view-012) |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  | ● |  |  |  | 1 | 1 |  |
+| [SPEC-VIEW-013](#spec-view-013) |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  | 1 |  |
+| [SPEC-VIEW-014](#spec-view-014) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |
+| [SPEC-VIEW-018](#spec-view-018) |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  | 1 |  | 3 |  |
+| [SPEC-VIEW-019](#spec-view-019) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  | 4 |  |
+| [SPEC-VIEW-020](#spec-view-020) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  | 3 |  |
+| [SPEC-VIEW-021](#spec-view-021) |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  | ● |  |  | 1 |  | 3 |  |
+| [SPEC-VIEW-022](#spec-view-022) |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● | 1 |  | 4 |  |
+| [SPEC-VIEW-023](#spec-view-023) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  | ● |  |  |  |  |  |  | ● |  |  |  |  | 3 |  |
+| [SPEC-VIEW-024](#spec-view-024) |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  | ● |  |  | 1 |  | 4 |  |
+| [SPEC-VIEW-025](#spec-view-025) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  | ● |  |  |  |  | 4 |  |
+| [SPEC-VIEW-026](#spec-view-026) |  |  |  |  | ● |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 4 | 4 |  |
+| [SPEC-VIEW-027](#spec-view-027) |  |  |  |  | ● |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 | 2 |  |
+| [SPEC-VIEW-028](#spec-view-028) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  | ● |  | ● |  |  |  |  |  |  | 1 |  | 3 |  |
+| [SPEC-VIEW-029](#spec-view-029) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  | 1 |  | 2 |  |
+| [SPEC-VIEW-030](#spec-view-030) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  | 3 |  |
+| [SPEC-VIEW-031](#spec-view-031) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | 5 |  |
+| [SPEC-VIEW-032](#spec-view-032) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  | ● |  |  |  | ● |  |  |  |  |  | 1 | 6 |  |
+| [SPEC-VIEW-033](#spec-view-033) |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  | ● |  |  |  |  | 1 |  | 5 |  |
+| [SPEC-VIEW-034](#spec-view-034) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  | 3 |  |
+| [SPEC-VIEW-035](#spec-view-035) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  | 1 |  |
+| [SPEC-VIEW-036](#spec-view-036) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  | ● |  |  |  | 7 |  |
+| [SPEC-VIEW-037](#spec-view-037) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  | 4 |  |
+| [SPEC-VIEW-043](#spec-view-043) | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 5 |  |
+| [SPEC-VIEW-038](#spec-view-038) |  |  |  |  |  |  |  |  | ● | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 | 3 |  |
+| [SPEC-VIEW-039](#spec-view-039) |  |  |  |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 | 2 |  |
+| [SPEC-VIEW-040](#spec-view-040) |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |
+| [SPEC-VIEW-041](#spec-view-041) |  |  |  |  |  |  |  |  | ● | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 | 1 |  |
+| [SPEC-VIEW-042](#spec-view-042) |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |
+| [SPEC-VIEW-044](#spec-view-044) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | 2 |  |
+| [SPEC-VIEW-045](#spec-view-045) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  | 10 |  |
+| [SPEC-VIEW-046](#spec-view-046) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | 1 |  |
+| [SPEC-VIEW-047](#spec-view-047) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  | 2 |  |
+| [SPEC-VIEW-050](#spec-view-050) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  | ● |  |  |  |  |  |  |  |  | 1 |  | 2 |  |
+| [SPEC-VIEW-051](#spec-view-051) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | 3 |  |
 
 ### EDIT — 図からの編集
 
@@ -1017,6 +1021,7 @@
 | [src/domain/group-edit.ts](../../src/domain/group-edit.ts) | [SPEC-GROUP-001](#spec-group-001)、[SPEC-GROUP-002](#spec-group-002)、[SPEC-GROUP-003](#spec-group-003)、[SPEC-GROUP-004](#spec-group-004)、[SPEC-GROUP-005](#spec-group-005) |
 | [src/domain/journey-edit.ts](../../src/domain/journey-edit.ts) | [SPEC-JOURNEY-003](#spec-journey-003)、[SPEC-JOURNEY-004](#spec-journey-004)、[SPEC-JOURNEY-005](#spec-journey-005)、[SPEC-JOURNEY-006](#spec-journey-006) |
 | [src/domain/label.ts](../../src/domain/label.ts) | [SPEC-CLASS-004](#spec-class-004)、[SPEC-EDIT-001](#spec-edit-001)、[SPEC-NOTE-003](#spec-note-003)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-STATE-003](#spec-state-003) |
+| [src/domain/links.ts](../../src/domain/links.ts) | [SPEC-VIEW-050](#spec-view-050) |
 | [src/domain/message-arrow.ts](../../src/domain/message-arrow.ts) | [SPEC-SEQ-016](#spec-seq-016) |
 | [src/domain/mindmap-edit.ts](../../src/domain/mindmap-edit.ts) | [SPEC-MIND-002](#spec-mind-002)、[SPEC-MIND-003](#spec-mind-003)、[SPEC-MIND-004](#spec-mind-004)、[SPEC-MIND-005](#spec-mind-005)、[SPEC-MIND-006](#spec-mind-006)、[SPEC-MIND-011](#spec-mind-011) |
 | [src/domain/mindmap-fold.ts](../../src/domain/mindmap-fold.ts) | [SPEC-MIND-012](#spec-mind-012)、[SPEC-MIND-013](#spec-mind-013)、[SPEC-MIND-014](#spec-mind-014)、[SPEC-MIND-016](#spec-mind-016) |
@@ -1041,7 +1046,7 @@
 | [src/ui/BranchLine.tsx](../../src/ui/BranchLine.tsx) | [SPEC-MIND-009](#spec-mind-009)、[SPEC-MIND-010](#spec-mind-010) |
 | [src/ui/C4BoundaryTools.tsx](../../src/ui/C4BoundaryTools.tsx) | [SPEC-C4-009](#spec-c4-009) |
 | [src/ui/CodeEditor.tsx](../../src/ui/CodeEditor.tsx) | [SPEC-HIST-001](#spec-hist-001)、[SPEC-VIEW-005](#spec-view-005)、[SPEC-VIEW-012](#spec-view-012)、[SPEC-VIEW-021](#spec-view-021)、[SPEC-VIEW-023](#spec-view-023) |
-| [src/ui/Diagram.tsx](../../src/ui/Diagram.tsx) | [SPEC-BLOCK-004](#spec-block-004)、[SPEC-BLOCK-005](#spec-block-005)、[SPEC-CLASS-001](#spec-class-001)、[SPEC-CLASS-002](#spec-class-002)、[SPEC-CLASS-003](#spec-class-003)、[SPEC-CLASS-004](#spec-class-004)、[SPEC-CLASS-009](#spec-class-009)、[SPEC-CLASS-010](#spec-class-010)、[SPEC-CLASS-011](#spec-class-011)、[SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-004](#spec-edit-004)、[SPEC-EDIT-005](#spec-edit-005)、[SPEC-EDIT-007](#spec-edit-007)、[SPEC-EDIT-008](#spec-edit-008)、[SPEC-EDIT-009](#spec-edit-009)、[SPEC-EDIT-025](#spec-edit-025)、[SPEC-EDIT-026](#spec-edit-026)、[SPEC-EDIT-027](#spec-edit-027)、[SPEC-EDIT-028](#spec-edit-028)、[SPEC-EDIT-029](#spec-edit-029)、[SPEC-ER-009](#spec-er-009)、[SPEC-ER-010](#spec-er-010)、[SPEC-GANTT-003](#spec-gantt-003)、[SPEC-GANTT-004](#spec-gantt-004)、[SPEC-GROUP-001](#spec-group-001)、[SPEC-GROUP-002](#spec-group-002)、[SPEC-GROUP-003](#spec-group-003)、[SPEC-GROUP-004](#spec-group-004)、[SPEC-GROUP-006](#spec-group-006)、[SPEC-GROUP-009](#spec-group-009)、[SPEC-GROUP-011](#spec-group-011)、[SPEC-GROUP-012](#spec-group-012)、[SPEC-MIND-002](#spec-mind-002)、[SPEC-MIND-004](#spec-mind-004)、[SPEC-MIND-009](#spec-mind-009)、[SPEC-MIND-010](#spec-mind-010)、[SPEC-MIND-012](#spec-mind-012)、[SPEC-MIND-014](#spec-mind-014)、[SPEC-MOVE-001](#spec-move-001)、[SPEC-MOVE-003](#spec-move-003)、[SPEC-MOVE-004](#spec-move-004)、[SPEC-MOVE-005](#spec-move-005)、[SPEC-NOTE-001](#spec-note-001)、[SPEC-NOTE-002](#spec-note-002)、[SPEC-NOTE-003](#spec-note-003)、[SPEC-NOTE-004](#spec-note-004)、[SPEC-SEQ-002](#spec-seq-002)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-SEQ-010](#spec-seq-010)、[SPEC-SEQ-011](#spec-seq-011)、[SPEC-SEQ-012](#spec-seq-012)、[SPEC-SEQ-013](#spec-seq-013)、[SPEC-SEQ-014](#spec-seq-014)、[SPEC-SEQ-017](#spec-seq-017)、[SPEC-SEQ-021](#spec-seq-021)、[SPEC-SEQ-023](#spec-seq-023)、[SPEC-SEQ-024](#spec-seq-024)、[SPEC-STATE-002](#spec-state-002)、[SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-004](#spec-state-004)、[SPEC-STATE-009](#spec-state-009)、[SPEC-SWIMLANE-005](#spec-swimlane-005)、[SPEC-VIEW-008](#spec-view-008)、[SPEC-VIEW-009](#spec-view-009)、[SPEC-VIEW-015](#spec-view-015)、[SPEC-VIEW-016](#spec-view-016)、[SPEC-VIEW-017](#spec-view-017)、[SPEC-VIEW-018](#spec-view-018)、[SPEC-VIEW-019](#spec-view-019)、[SPEC-VIEW-020](#spec-view-020)、[SPEC-VIEW-024](#spec-view-024)、[SPEC-VIEW-025](#spec-view-025)、[SPEC-VIEW-028](#spec-view-028)、[SPEC-VIEW-031](#spec-view-031)、[SPEC-VIEW-032](#spec-view-032)、[SPEC-VIEW-033](#spec-view-033)、[SPEC-VIEW-036](#spec-view-036)、[SPEC-VIEW-044](#spec-view-044)、[SPEC-VIEW-046](#spec-view-046) |
+| [src/ui/Diagram.tsx](../../src/ui/Diagram.tsx) | [SPEC-BLOCK-004](#spec-block-004)、[SPEC-BLOCK-005](#spec-block-005)、[SPEC-CLASS-001](#spec-class-001)、[SPEC-CLASS-002](#spec-class-002)、[SPEC-CLASS-003](#spec-class-003)、[SPEC-CLASS-004](#spec-class-004)、[SPEC-CLASS-009](#spec-class-009)、[SPEC-CLASS-010](#spec-class-010)、[SPEC-CLASS-011](#spec-class-011)、[SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-004](#spec-edit-004)、[SPEC-EDIT-005](#spec-edit-005)、[SPEC-EDIT-007](#spec-edit-007)、[SPEC-EDIT-008](#spec-edit-008)、[SPEC-EDIT-009](#spec-edit-009)、[SPEC-EDIT-025](#spec-edit-025)、[SPEC-EDIT-026](#spec-edit-026)、[SPEC-EDIT-027](#spec-edit-027)、[SPEC-EDIT-028](#spec-edit-028)、[SPEC-EDIT-029](#spec-edit-029)、[SPEC-ER-009](#spec-er-009)、[SPEC-ER-010](#spec-er-010)、[SPEC-GANTT-003](#spec-gantt-003)、[SPEC-GANTT-004](#spec-gantt-004)、[SPEC-GROUP-001](#spec-group-001)、[SPEC-GROUP-002](#spec-group-002)、[SPEC-GROUP-003](#spec-group-003)、[SPEC-GROUP-004](#spec-group-004)、[SPEC-GROUP-006](#spec-group-006)、[SPEC-GROUP-009](#spec-group-009)、[SPEC-GROUP-011](#spec-group-011)、[SPEC-GROUP-012](#spec-group-012)、[SPEC-MIND-002](#spec-mind-002)、[SPEC-MIND-004](#spec-mind-004)、[SPEC-MIND-009](#spec-mind-009)、[SPEC-MIND-010](#spec-mind-010)、[SPEC-MIND-012](#spec-mind-012)、[SPEC-MIND-014](#spec-mind-014)、[SPEC-MOVE-001](#spec-move-001)、[SPEC-MOVE-003](#spec-move-003)、[SPEC-MOVE-004](#spec-move-004)、[SPEC-MOVE-005](#spec-move-005)、[SPEC-NOTE-001](#spec-note-001)、[SPEC-NOTE-002](#spec-note-002)、[SPEC-NOTE-003](#spec-note-003)、[SPEC-NOTE-004](#spec-note-004)、[SPEC-SEQ-002](#spec-seq-002)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-SEQ-010](#spec-seq-010)、[SPEC-SEQ-011](#spec-seq-011)、[SPEC-SEQ-012](#spec-seq-012)、[SPEC-SEQ-013](#spec-seq-013)、[SPEC-SEQ-014](#spec-seq-014)、[SPEC-SEQ-017](#spec-seq-017)、[SPEC-SEQ-021](#spec-seq-021)、[SPEC-SEQ-023](#spec-seq-023)、[SPEC-SEQ-024](#spec-seq-024)、[SPEC-STATE-002](#spec-state-002)、[SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-004](#spec-state-004)、[SPEC-STATE-009](#spec-state-009)、[SPEC-SWIMLANE-005](#spec-swimlane-005)、[SPEC-VIEW-008](#spec-view-008)、[SPEC-VIEW-009](#spec-view-009)、[SPEC-VIEW-015](#spec-view-015)、[SPEC-VIEW-016](#spec-view-016)、[SPEC-VIEW-017](#spec-view-017)、[SPEC-VIEW-018](#spec-view-018)、[SPEC-VIEW-019](#spec-view-019)、[SPEC-VIEW-020](#spec-view-020)、[SPEC-VIEW-024](#spec-view-024)、[SPEC-VIEW-025](#spec-view-025)、[SPEC-VIEW-028](#spec-view-028)、[SPEC-VIEW-031](#spec-view-031)、[SPEC-VIEW-032](#spec-view-032)、[SPEC-VIEW-033](#spec-view-033)、[SPEC-VIEW-036](#spec-view-036)、[SPEC-VIEW-044](#spec-view-044)、[SPEC-VIEW-046](#spec-view-046)、[SPEC-VIEW-050](#spec-view-050)、[SPEC-VIEW-051](#spec-view-051) |
 | [src/ui/EdgeEnds.tsx](../../src/ui/EdgeEnds.tsx) | [SPEC-EDIT-014](#spec-edit-014)、[SPEC-EDIT-016](#spec-edit-016) |
 | [src/ui/EmbeddedApp.tsx](../../src/ui/EmbeddedApp.tsx) | [SPEC-VSC-004](#spec-vsc-004)、[SPEC-VSC-005](#spec-vsc-005)、[SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-007](#spec-vsc-007)、[SPEC-VSC-023](#spec-vsc-023)、[SPEC-VSC-025](#spec-vsc-025) |
 | [src/ui/FindBar.tsx](../../src/ui/FindBar.tsx) | [SPEC-VIEW-019](#spec-view-019)、[SPEC-VIEW-020](#spec-view-020) |

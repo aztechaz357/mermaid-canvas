@@ -13,7 +13,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
-| [VIEW Showing the diagram](#view) | 12 | 47 | Implemented |
+| [VIEW Showing the diagram](#view) | 13 | 49 | Implemented |
 | [EDIT Editing from the diagram](#edit) | 2 | 29 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
@@ -180,6 +180,16 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Specification | [SPEC-VIEW-045](specification.md#spec-view-045) | In presentation mode, nothing done in the diagram changes the code, in every type of diagram. This includes dragging, double-clicking, Delete, drawing lines, and undo and redo from the diagram |  |
 | Specification | [SPEC-VIEW-046](specification.md#spec-view-046) | In presentation mode, zooming, moving the view and finding text work. The view does not move when the mode starts. Escape or the button End goes back to editing. Escape in the search box closes only the search |  |
 | Specification | [SPEC-VIEW-047](specification.md#spec-view-047) | Changes to the code appear in the diagram also in presentation mode. The mode is not remembered, and a diagram always opens ready for editing |  |
+
+### REQ-VIEW-14 Web pages written in the diagram can be opened from it
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-VIEW-14** | **Web pages written in the diagram can be opened from it** | ✅ Implemented |
+| Reason |  | Copying the URL out of the code to look at a reference interrupts reading the diagram |  |
+| Notes |  | Mind maps have no syntax for links, so a URL in the text is the link. Links set with click are not included. |  |
+| Specification | [SPEC-VIEW-050](specification.md#spec-view-050) | A node, a mind map branch or a note whose text contains http or https URLs shows a mark for each at its upper right. Text and punctuation around a URL are not part of it, and other kinds of address get no mark |  |
+| Specification | [SPEC-VIEW-051](specification.md#spec-view-051) | Clicking the mark opens the page in a new tab, or from VS Code in the web browser. The selection and the code do not change. Clicking the text still selects, and double-clicking still edits it |  |
 
 <a id="edit"></a>
 

@@ -321,3 +321,23 @@ requirements:
         text:
           en: Changes to the code appear in the diagram also in presentation mode. The mode is not remembered, and a diagram always opens ready for editing
           ja: プレゼンモードでも、コードを書き換えると図に反映する。モードは覚えず、開き直すと、いつも編集できる状態で開く
+  - id: REQ-VIEW-14
+    text:
+      en: Web pages written in the diagram can be opened from it
+      ja: 図に書いた Web ページを、図から開けること
+    reason:
+      en: Copying the URL out of the code to look at a reference interrupts reading the diagram
+      ja: 参考のページを見るたびに、コードから URL を写すのは、図を読む妨げになるため
+    description:
+      en: Mind maps have no syntax for links, so a URL in the text is the link. Links set with click are not included.
+      ja: マインドマップにはリンクの構文がないので、文字の中の URL をそのままリンクとする。click で付けたリンクは対象にしない。
+    status: implemented
+    specs:
+      - id: SPEC-VIEW-050
+        text:
+          en: A node, a mind map branch or a note whose text contains http or https URLs shows a mark for each at its upper right. Text and punctuation around a URL are not part of it, and other kinds of address get no mark
+          ja: ノード・マインドマップの枝・メモの文字に http か https の URL があると、右上に、URL ごとの印を出す。前後の文や句読点は URL に含めず、ほかの種類のアドレスには印を出さない
+      - id: SPEC-VIEW-051
+        text:
+          en: Clicking the mark opens the page in a new tab, or from VS Code in the web browser. The selection and the code do not change. Clicking the text still selects, and double-clicking still edits it
+          ja: 印を押すと、ブラウザ版では別のタブで、VS Code では Web ブラウザで開く。選択と本文は変わらない。文字の所は、これまでどおり、押すと選び、ダブルクリックで書き換える

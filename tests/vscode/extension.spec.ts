@@ -1993,3 +1993,25 @@ test('ST-VSCODE-70 面のコードを横に開いて書き、コードから保�
       'sample.mmd',
     ]);
 });
+
+test.describe('文字の中の URL を開く', () => {
+  const content = 'mindmap\r\n  Root\r\n    ["https://example.com/a?tab=b"]\r\n';
+  // 信頼済みのフォルダでは、尋ねずに本物のブラウザで開く。テストで外へつながないように、いつも尋ねさせる
+  test.use({
+    content,
+    settings: { 'workbench.trustedDomains.promptInTrustedWorkspace': true },
+  });
+
+  // @verifies SPEC-VIEW-051
+  test('ST-VSCODE-79 図の URL の印を押すと、外のブラウザで開くかを VS Code が尋ねる', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram('Export SVG');
+    const { diagram, page } = vscode;
+    await diagram.getByRole('link', { name: 'Open https://example.com/a?tab=b' }).click();
+    const dialog = page.getByRole('dialog').filter({ hasText: 'external website' });
+    await expect(dialog).toContainText('https://example.com/a?tab=b');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    expect(vscode.saved()).toBe(content);
+  });
+});

@@ -122,6 +122,7 @@ import {
   START_ID,
 } from '../domain/graph.ts';
 import type { BracketShape } from '../domain/label.ts';
+import { linksIn } from '../domain/links.ts';
 import type { MessageArrow } from '../domain/message-arrow.ts';
 import type { Fold } from '../domain/mindmap-fold.ts';
 import { type AddableShape, isFlowchart } from '../domain/plan-edit.ts';
@@ -671,9 +672,37 @@ function ShapeNodeView({
         title={text('Drag to connect', '引いてつなぐ')}
       />
       <FoldButton id={id} />
+      <LinkMarks label={data.label} />
     </div>
   );
 }
+
+// @trace SPEC-VIEW-050 SPEC-VIEW-051
+/** 文字の中の URL を開く印。文字を押すと選べるままにするので、文字とは別に、右上の角へ出す。 */
+function LinkMarks({ label }: { readonly label: string }) {
+  const say = useSay();
+  const links = linksIn(label);
+  if (links.length === 0) return null;
+  return (
+    <div className="links nodrag nopan">
+      {links.map((url) => {
+        const name = say(text(`Open ${url}`, `${url} を開く`));
+        // VS Code は、図の画面の一番外に届いた、リンクのクリックを見て開く。伝わるのを止めない
+        return (
+          <a key={url} href={url} target="_blank" rel="noreferrer" title={name}>
+            <svg role="img" aria-label={name} viewBox="0 0 12 12">
+              <path d="M3 9 9 3M4.5 3H9V7.5" />
+            </svg>
+          </a>
+        );
+      })}
+    </div>
+  );
+}
+
+/** リンクの印を押したか。そうなら、選択や編集をしない */
+const isOnLink = ({ target }: ReactMouseEvent) =>
+  target instanceof Element && target.closest('.links') !== null;
 
 // @trace SPEC-MIND-012
 /** マインドマップの、枝の下を閉じるか開くボタン。下に枝がなければ出さない。 */
@@ -891,6 +920,7 @@ function NoteView({ id, data: { label, note, look }, selected }: NodeProps<NoteN
           onCancel={cancel}
         />
       )}
+      <LinkMarks label={label} />
     </div>
   );
 }
@@ -2490,6 +2520,7 @@ function Canvas({
         elementsSelectable={false}
         selectionKeyCode={null}
         onNodeClick={(event, node) => {
+          if (isOnLink(event)) return;
           if (node.type === 'lifeline') leaveAll();
           else if (!isLockedCaption(node)) select(event, targetOf(node));
         }}
@@ -2497,7 +2528,8 @@ function Canvas({
         onPaneClick={leaveAll}
         zoomOnDoubleClick={false}
         onDoubleClick={startDraft}
-        onNodeDoubleClick={(_event, node) => {
+        onNodeDoubleClick={(event, node) => {
+          if (isOnLink(event)) return;
           if (node.type !== 'lifeline' && !isLockedCaption(node)) startEditing(targetOf(node));
         }}
         onEdgeDoubleClick={(_event, { id }) => startEditing({ kind: 'edge', id })}

@@ -12,9 +12,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 188 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 190 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 608 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 404 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 408 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 21 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -69,6 +69,7 @@
 | <a id="ut-svg"></a>UT-SVG | **見たままの SVG**<br>・図がちょうど収まる大きさに、余白を付ける<br>・はみ出した線と文字も収める<br>・端数のある位置でも、欠けない整数の大きさにする<br>・形ごとに描き分ける<br>・記号を、壊れない形で書く<br>・XML に書けない文字を除く<br>・改行を、行に分けて書く<br>・矢印の先と、点線を付ける<br>・… の線を、太さ・点線・先で描き分ける<br>・… のメッセージの先を描き分ける<br>・枠と題を、ノードより後ろに描き、はみ出さないようにする<br>・ノードがなければ、大きさのない図にしない | [SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001) | [diagram-svg.test.ts](../../src/application/diagram-svg.test.ts) |
 | <a id="ut-testlink"></a>UT-TESTLINK | **テストの番号のリンク**<br>・マトリクスから、同じ言語のテスト仕様書の行へ移れる<br>・1 つの番号を分け合うテストでは、移る先を 1 つだけにする | [SPEC-ARCH-009](traceability-matrix.ja.md#spec-arch-009) | [documents.test.ts](../../tests/trace/documents.test.ts) |
 | <a id="ut-trace"></a>UT-TRACE | **要求・仕様・テストのつながりの検査**<br>・そろっていれば、何も言わない<br>・…を見つける<br>・ブラウザのテストの番号が重なっていれば見つける<br>・まだ作っていない仕様には、実装もテストも求めない<br>・制約には、実装の印を求めない<br>・印を、すぐ後ろの宣言と結び付ける | [SPEC-ARCH-002](traceability-matrix.ja.md#spec-arch-002) | [trace.test.ts](../../tests/trace/trace.test.ts) |
+| <a id="ut-url"></a>UT-URL | **文字の中の URL**<br>・文字の中の URL を、前後の文と分けて見つける: …<br>・http と https の URL でなければ、リンクにしない: … | [SPEC-VIEW-050](traceability-matrix.ja.md#spec-view-050) | [links.test.ts](../../src/domain/links.test.ts) |
 | <a id="ut-view"></a>UT-VIEW | **本文の変化と図の状態**<br>・正しい本文なら、その図を出す<br>・誤りがある間は、直近の正しい図を残し、誤りも返す<br>・誤りを直すと、新しい図に替わる<br>・警告だけなら、図を替える<br>・最初から誤りがあるときは、読めた部分を出す | [SPEC-VIEW-011](traceability-matrix.ja.md#spec-view-011) | [diagram-view.test.ts](../../src/application/diagram-view.test.ts) |
 | <a id="ut-viewsettings"></a>UT-VIEWSETTINGS | **見せ方の設定を図の画面へ送る**<br>・図を描く前に、本文より先に届き、変えるとまた届く<br>・図の画面で選び直し、… | [SPEC-VSC-022](traceability-matrix.ja.md#spec-vsc-022) | [document-link.test.ts](../../src/application/document-link.test.ts) |
 | <a id="ut-words"></a>UT-WORDS | **文書の英語と日本語**<br>・組になった文から、片方の言語を選ぶ<br>・…を見つける<br>・そろっていれば、何も言わない<br>・テストの名前を英語にし、訳のないものと、使わない訳を見つける<br>・値の入る場所の記号を、名前から除く<br>・英語版と日本語版で、見出し・表・箇条書き・図の並びが違う場所を見つける<br>・切り替えの「日本語」は、英語版に残っていてよい | [SPEC-LANG-005](traceability-matrix.ja.md#spec-lang-005) | [languages.test.ts](../../tests/trace/languages.test.ts) |
@@ -548,6 +549,9 @@
 | <a id="st-undo-03"></a>ST-UNDO-03 | すぐに続けた図の操作も、1 つずつ戻る | [SPEC-HIST-001](traceability-matrix.ja.md#spec-hist-001) | [undo.spec.ts](../../tests/e2e/undo.spec.ts) |
 | <a id="st-undo-04"></a>ST-UNDO-04 | 図の文字を編集している間は、その欄の中だけで戻る | [SPEC-HIST-002](traceability-matrix.ja.md#spec-hist-002) | [undo.spec.ts](../../tests/e2e/undo.spec.ts) |
 | <a id="st-undo-05"></a>ST-UNDO-05 | コードの側で戻しても、二重には戻らない | [SPEC-HIST-001](traceability-matrix.ja.md#spec-hist-001) | [undo.spec.ts](../../tests/e2e/undo.spec.ts) |
+| <a id="st-url-01"></a>ST-URL-01 | 枝に書いた URL の印を押すと、別のタブで開き、選択も本文も変わらない | [SPEC-VIEW-050](traceability-matrix.ja.md#spec-view-050)<br>[SPEC-VIEW-051](traceability-matrix.ja.md#spec-view-051) | [open-link.spec.ts](../../tests/e2e/open-link.spec.ts) |
+| <a id="st-url-02"></a>ST-URL-02 | ノードとメモに出し、URL のないものと、http と https のほかには出さない | [SPEC-VIEW-050](traceability-matrix.ja.md#spec-view-050) | [open-link.spec.ts](../../tests/e2e/open-link.spec.ts) |
+| <a id="st-url-03"></a>ST-URL-03 | URL の文字の所は、これまでどおり、押すと選び、ダブルクリックで書き換えられる | [SPEC-VIEW-051](traceability-matrix.ja.md#spec-view-051) | [open-link.spec.ts](../../tests/e2e/open-link.spec.ts) |
 | <a id="st-usecase-01"></a>ST-USECASE-01 | アクター・楕円・四角・境界・関係を区別して表示する | [SPEC-USECASE-001](traceability-matrix.ja.md#spec-usecase-001)<br>[SPEC-USECASE-002](traceability-matrix.ja.md#spec-usecase-002) | [usecase.spec.ts](../../tests/e2e/usecase.spec.ts) |
 | <a id="st-usecase-02"></a>ST-USECASE-02 | 足して名前を付け、つないで種類を変え、消して元に戻す | [SPEC-USECASE-003](traceability-matrix.ja.md#spec-usecase-003)<br>[SPEC-USECASE-004](traceability-matrix.ja.md#spec-usecase-004) | [usecase.spec.ts](../../tests/e2e/usecase.spec.ts) |
 | <a id="st-usecase-03"></a>ST-USECASE-03 | 境界を足して名前を付け、要素を出し入れし、枠だけ外す | [SPEC-USECASE-005](traceability-matrix.ja.md#spec-usecase-005) | [usecase.spec.ts](../../tests/e2e/usecase.spec.ts) |
@@ -640,6 +644,7 @@
 | <a id="st-vscode-75"></a>ST-VSCODE-75 | 流れに揃えるボタンは、分岐の設定を変えずに、自分の設定だけを変える | [SPEC-VSC-024](traceability-matrix.ja.md#spec-vsc-024) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-76"></a>ST-VSCODE-76 | 範囲で選ぶと案内が消え、図を開き直しても出ない | [SPEC-VSC-025](traceability-matrix.ja.md#spec-vsc-025)<br>[SPEC-VIEW-043](traceability-matrix.ja.md#spec-view-043) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-77"></a>ST-VSCODE-77 | 押したものだけを強調し、図からは変えられず、Escape で編集に戻る | [SPEC-VIEW-044](traceability-matrix.ja.md#spec-view-044)<br>[SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045)<br>[SPEC-VIEW-047](traceability-matrix.ja.md#spec-view-047) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-79"></a>ST-VSCODE-79 | 図の URL の印を押すと、外のブラウザで開くかを VS Code が尋ねる | [SPEC-VIEW-051](traceability-matrix.ja.md#spec-view-051) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

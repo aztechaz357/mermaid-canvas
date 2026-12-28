@@ -54,5 +54,5 @@ requirements:
           ja: 操作した箇所だけを書き換えて読み直す。安全に変更できない場合は本文を保ち、理由を示す
       - id: SPEC-BLOCK-007
         text:
-          en: The editor reports unsupported shapes, links, colors and Markdown formatting
-          ja: 未対応の形・線・色・Markdown の装飾があれば知らせる
+          en: The editor reports unsupported shapes, links and Markdown formatting
+          ja: 未対応の形・線・Markdown の装飾があれば知らせる

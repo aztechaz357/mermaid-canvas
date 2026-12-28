@@ -41,7 +41,7 @@ import { hasDecisions, isAlignable } from '../application/decision-corners.ts';
 import { finishLines } from '../application/decision-layout.ts';
 import { entityCells } from '../application/entity-box.ts';
 import { findText } from '../application/find-text.ts';
-import { frameRects, NODE_FILL, NODE_STROKE, paletteColors } from '../application/frame-shape.ts';
+import { boxColors, frameRects, NODE_FILL, NODE_STROKE } from '../application/frame-shape.ts';
 import { layoutGantt, moveTime, timeOf } from '../application/gantt-layout.ts';
 import { actorPath, centerOf, cylinderPath } from '../application/geometry.ts';
 import { FORMATS, type ImageFormat } from '../application/image-file.ts';
@@ -68,7 +68,6 @@ import {
   noteLook,
 } from '../application/note-shape.ts';
 import { liftFrame, liftNode, placeNodes, positionsOf } from '../application/placement.ts';
-import { requirementColors } from '../application/requirement-box.ts';
 import {
   ARROW_HEAD,
   endMarks,
@@ -198,7 +197,6 @@ type ShapeNode = Node<
     attributes: readonly EntityAttribute[] | undefined;
     attributeRows: readonly AttributeRow[] | undefined;
     paint: Paint | undefined;
-    index: number;
   },
   'shape'
 >;
@@ -226,7 +224,6 @@ type NoteNode = Node<{ label: string; note: NoteBox; look: NoteLook }, 'note'>;
 type FrameNode = Node<
   {
     frame: Frame;
-    index: number;
     box: FrameBox;
     direction: Direction;
     isSelected: boolean;
@@ -413,7 +410,7 @@ function EntityRowsView({
     attributes,
     entityWidths(attributes),
   );
-  const { stroke } = paletteColors(data.index);
+  const { stroke } = boxColors(data.paint);
   const top = dividers[0] ?? height;
   const columns = columnLines.length + 1;
   return (
@@ -434,7 +431,14 @@ function EntityRowsView({
           <line key={x} x1={x} x2={x} y1={top} y2={height} stroke={stroke} />
         ))}
         {title.map((t) => (
-          <text key={t.y} className="bold" x={width / 2} y={t.y + 14 * 0.35} textAnchor="middle">
+          <text
+            key={t.y}
+            className="bold"
+            style={{ fill: data.paint?.color }}
+            x={width / 2}
+            y={t.y + 14 * 0.35}
+            textAnchor="middle"
+          >
             {t.text}
           </text>
         ))}
@@ -495,12 +499,13 @@ function ClassRowsView({ id, data, box, width }: ClassRowsProps) {
     <>
       <svg className="class-rows" role="img" aria-label={label}>
         {dividers.map((y) => (
-          <line key={y} x1={0} x2={width} y1={y} y2={y} stroke={paletteColors(data.index).stroke} />
+          <line key={y} x1={0} x2={width} y1={y} y2={y} stroke={boxColors(data.paint).stroke} />
         ))}
         {rows.map(({ text, y, align, look, member }) => {
           const shown = (
             <text
               className={look}
+              style={{ fill: data.paint?.color }}
               x={align === 'middle' ? width / 2 : CLASS_PADDING}
               y={y + 14 * 0.35}
               textAnchor={align}
@@ -579,12 +584,8 @@ function ShapeNodeView({
   // つなぐ先を選んでいる間は、ノードのどこで離してもつながるように、受け口を全体に広げる
   const canReceive = useConnection((c) => c.inProgress && pulledId(c.fromNode) !== id);
   const { target, commit, cancel } = useContext(LabelEditingContext);
-  const colors = data.requirement
-    ? requirementColors(data.requirement)
-    : data.sequence || data.classBox || data.shape === 'entity'
-      ? paletteColors(data.index)
-      : undefined;
-  const paint = colors ?? data.paint;
+  // 標準の色は app.css にあるので、本文で指定した色だけを重ねる
+  const { paint } = data;
   // 形を線で描くものは、箱ではなく線に色を付ける
   const hasPath = ['actor', 'cylinder', 'diamond'].includes(data.shape);
   const pathStyle = { fill: paint?.fill, stroke: paint?.stroke };
@@ -593,18 +594,18 @@ function ShapeNodeView({
       className={`shape shape-${data.shape}${selected ? ' selected' : ''}`}
       // 名前を編集する欄を、名前の行に重ねる。種類があれば、名前は 2 行目になる
       style={
-        paint && !hasPath
-          ? {
+        hasPath
+          ? undefined
+          : {
               paddingTop:
                 data.classBox?.annotation || data.requirement
                   ? 27
                   : data.classBox || data.shape === 'entity'
                     ? 7
                     : undefined,
-              background: paint.fill,
-              borderColor: paint.stroke,
+              background: paint?.fill,
+              borderColor: paint?.stroke,
             }
-          : undefined
       }
     >
       {data.shape === 'diamond' && (
@@ -631,7 +632,13 @@ function ShapeNodeView({
       )}
       {data.classBox && <ClassRowsView id={id} data={data} box={data.classBox} width={width} />}
       {data.requirement && (
-        <RequirementRows id={id} label={data.label} box={data.requirement} width={width} />
+        <RequirementRows
+          id={id}
+          label={data.label}
+          box={data.requirement}
+          width={width}
+          paint={paint}
+        />
       )}
       {data.shape === 'entity' && <EntityRowsView data={data} width={width} />}
       {data.classBox &&
@@ -663,7 +670,7 @@ function ShapeNodeView({
       ) : (
         !data.classBox &&
         !data.requirement &&
-        data.shape !== 'entity' && <span style={{ color: data.paint?.color }}>{data.shown}</span>
+        data.shape !== 'entity' && <span style={{ color: paint?.color }}>{data.shown}</span>
       )}
       <PullPoints
         // シーケンス図の線は縦の線から引くので、箱には 1 つだけ置く
@@ -737,7 +744,7 @@ function FoldButton({ id }: { readonly id: string }) {
 
 // @trace SPEC-GROUP-006
 function FrameView({ id, data }: NodeProps<FrameNode>) {
-  const { frame, index, box, direction, isSelected, related } = data;
+  const { frame, box, direction, isSelected, related } = data;
   // 中のノードから引いているときなどは、つなげないので受けない
   const canReceive = useConnection(
     (c) => c.inProgress && related !== null && c.fromNode.id !== id && !related.has(c.fromNode.id),
@@ -753,7 +760,7 @@ function FrameView({ id, data }: NodeProps<FrameNode>) {
         aria-label={frame.title || frame.id}
         aria-hidden={frame.id === LOOSE_LANE.id}
       >
-        {frameRects(frame.kind, index, box, frame.paint).map((r) => {
+        {frameRects(frame.kind, box, frame.paint).map((r) => {
           const { x, y, width, height } = within(r);
           return (
             <rect
@@ -824,8 +831,8 @@ function LifelinesView({ data }: NodeProps<LifelinesNode>) {
       {data.lifelines.map(({ x, top, bottom }) => (
         <line key={x} x1={x} x2={x} y1={top} y2={bottom} />
       ))}
-      {data.bars.map(({ participantIndex, ...bar }) => (
-        <rect key={`${bar.x} ${bar.y}`} {...bar} {...paletteColors(participantIndex)} />
+      {data.bars.map((bar) => (
+        <rect key={`${bar.x} ${bar.y}`} {...bar} {...boxColors()} />
       ))}
       {data.frames
         .filter((f) => f.word !== 'rect')
@@ -1153,18 +1160,18 @@ function toFlow(
 ) {
   const drawn = layout.looseLane ? [...graph.frames, LOOSE_LANE] : graph.frames;
   const canConnect = isFlowchart(graph) && !graph.swimlane;
-  const frames = drawn.flatMap((frame, index): FrameNode[] => {
+  const frames = drawn.flatMap((frame): FrameNode[] => {
     const box = frame === LOOSE_LANE ? layout.looseLane : layout.frames.get(frame.id);
     if (!box) return [];
     const { x, y, width, height } = box;
     const size = { width, height };
     const related = canConnect ? relatedTo(graph, frame.id) : null;
-    const data = { frame, index, box, direction: graph.direction, isSelected: false, related };
+    const data = { frame, box, direction: graph.direction, isSelected: false, related };
     return [
       { id: frame.id, type: 'frame', position: { x, y }, ...size, measured: size, data, ...BEHIND },
     ];
   });
-  const shapes = graph.nodes.flatMap((n, index): ShapeNode[] => {
+  const shapes = graph.nodes.flatMap((n): ShapeNode[] => {
     const box = graph.gantt || graph.journey || graph.timeline ? undefined : layout.nodes.get(n.id);
     if (!box) return [];
     const { x, y, width, height } = box;
@@ -1181,7 +1188,6 @@ function toFlow(
       classBox,
       requirement,
       attributes,
-      index,
       direction: graph.direction,
     };
     // 大きさは計算済みなので、React Flow に測り直させない

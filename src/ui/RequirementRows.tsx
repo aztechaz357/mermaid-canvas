@@ -1,8 +1,9 @@
 import { useContext } from 'react';
 import { CLASS_PADDING } from '../application/class-box.ts';
-import { requirementColors, requirementRows } from '../application/requirement-box.ts';
+import { boxColors } from '../application/frame-shape.ts';
+import { requirementRows } from '../application/requirement-box.ts';
 import { LINE_HEIGHT } from '../application/text-lines.ts';
-import type { RequirementBox } from '../domain/graph.ts';
+import type { Paint, RequirementBox } from '../domain/graph.ts';
 import { LabelField } from './LabelField.tsx';
 import { FIELD_OF, LabelEditingContext, type LabelTarget } from './label-editing.ts';
 
@@ -11,11 +12,12 @@ type Props = {
   readonly label: string;
   readonly box: RequirementBox;
   readonly width: number;
+  readonly paint: Paint | undefined;
 };
 
 // @trace SPEC-REQUIREMENT-001 SPEC-REQUIREMENT-004
 /** 要求か要素の箱の中身。文字で書く項目の行は、ダブルクリックで書き換える */
-export function RequirementRows({ id, label, box, width }: Props) {
+export function RequirementRows({ id, label, box, width, paint }: Props) {
   const { target, commit, cancel, edit } = useContext(LabelEditingContext);
   const { rows, dividers, height } = requirementRows({ label }, box);
   const active = target?.id === id ? target : null;
@@ -27,12 +29,13 @@ export function RequirementRows({ id, label, box, width }: Props) {
     <>
       <svg className="class-rows" role="img" aria-label={label}>
         {dividers.map((y) => (
-          <line key={y} x1={0} x2={width} y1={y} y2={y} stroke={requirementColors(box).stroke} />
+          <line key={y} x1={0} x2={width} y1={y} y2={y} stroke={boxColors(paint).stroke} />
         ))}
         {rows.map(({ text, y, align, look, field }) => {
           const shown = (
             <text
               className={look}
+              style={{ fill: paint?.color }}
               x={align === 'middle' ? width / 2 : CLASS_PADDING}
               y={y + 14 * 0.35}
               textAnchor={align}

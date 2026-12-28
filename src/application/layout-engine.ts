@@ -2,7 +2,7 @@ import type { FlowGraph, Point } from '../domain/graph.ts';
 import type { MessagePlace } from '../domain/sequence-edit.ts';
 
 /** 活性の帯と、色を決める参加者の列番号。 */
-export type ActivationBar = Box & { readonly participantIndex: number };
+export type ActivationBar = Box;
 
 import type { JourneyLayout } from './journey-layout.ts';
 import type { Side } from './right-angle-route.ts';

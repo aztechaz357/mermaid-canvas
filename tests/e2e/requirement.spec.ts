@@ -64,7 +64,7 @@ test('ST-REQ-01 要求と要素の中身と、関係の種類と向きを表示�
     node(page, id)
       .locator('.shape')
       .evaluate((e) => getComputedStyle(e).borderColor);
-  expect(await color('auth')).not.toBe(await color('ログイン'));
+  expect(await color('auth')).toBe(await color('ログイン'));
   await expect(page.locator('.edge-label')).toHaveText(['«satisfies»', '«verifies»']);
   const design = await node(page, 'auth').boundingBox();
   const wanted = await node(page, 'ログイン').boundingBox();
@@ -124,7 +124,10 @@ test('ST-REQ-03 項目を書き換え、足し、消す', async ({ page }) => {
 test('ST-REQ-04 ぶつかる名前と、使われているものの削除を、行を示して断る', async ({ page }) => {
   const styled = `${code}\n  style auth fill:#f00`;
   await write(page, styled);
-  await expect(page.getByText('色の指定は出ません')).toBeVisible();
+  await expect(node(page, 'auth').locator('.shape')).toHaveCSS(
+    'background-color',
+    'rgb(255, 0, 0)',
+  );
   await node(page, 'auth').dblclick({ position: { x: 6, y: 6 } });
   await enter(page, 'loginTest');
   await expect(page.getByText('「loginTest」という名前は、13 行目で使われています')).toBeVisible();

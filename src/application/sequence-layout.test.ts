@@ -26,51 +26,22 @@ const layoutOf = (...lines: string[]) => {
 
 // @verifies SPEC-SEQ-014
 describe('UT-SQCOLOR シーケンス図の参加者の色', () => {
-  const colors = (svg: string) =>
-    Array.from(svg.matchAll(/fill="(#[0-9a-f]{6})" stroke="(#[0-9a-f]{6})"/gi), (m) =>
-      m.slice(1, 3),
-    );
-
-  async function render(lines: string[]) {
-    const { graph, layout, sizes } = layoutOf(...lines);
-    const { svg } = await mermaidRenderer.render(`sequenceDiagram\n${lines.join('\n')}`);
-    return {
-      real: svg,
-      exported: toSvg(graph, layout, { fontFamily: 'x', edgeLabels: sizes.edgeLabels }).svg,
-    };
-  }
-
-  it('箱・人・データベースの塗りと線が、色が一巡した後も本物の Mermaid と同じになる', async () => {
-    const { real, exported } = await render([
+  it('箱・人・データベースと、入れ子の活性の帯が、すべて同じ標準の色になる', () => {
+    const { graph, layout, sizes } = layoutOf(
       'participant A',
       'actor B',
       'participant C@{ "type": "database" }',
-      ...Array.from({ length: 10 }, (_, i) => `participant P${i}`),
-      'A->>B: 1',
-    ]);
-    const expected = colors(
-      real.match(/<g class="(?:actor-man )?actor-top"[^>]*><[^>]+>/g)?.join('') ?? '',
-    );
-    expect(expected).toHaveLength(13);
-    expect(colors(exported)).toEqual(expected);
-  });
-
-  it('入れ子と明示的な活性の帯の色が本物の Mermaid と同じになる', async () => {
-    const { real, exported } = await render([
-      'participant A',
-      'actor B',
       'A->>+B: 1',
       'B->>+B: 2',
       'B-->>-B: 3',
-      'activate A',
       'B-->>-A: 4',
-      'deactivate A',
-    ]);
-    const expected = colors(real.match(/<rect class="activation\d+"[^>]*>/g)?.join('') ?? '');
-    expect(expected).toHaveLength(3);
-    expect(colors(exported.match(/<rect [^>]*width="10"[^>]*>/g)?.join('') ?? '')).toEqual(
-      expected,
     );
+    const { svg } = toSvg(graph, layout, { fontFamily: 'x', edgeLabels: sizes.edgeLabels });
+    const colors = Array.from(
+      svg.matchAll(/fill="(#[0-9a-f]{6})" stroke="(#[0-9a-f]{6})"/gi),
+      (m) => `${m[1]} ${m[2]}`,
+    );
+    expect(colors).toEqual(Array(5).fill('#f0f1fe #6a6fdc'));
   });
 });
 

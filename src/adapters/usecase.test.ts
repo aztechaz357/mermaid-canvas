@@ -101,7 +101,7 @@ describe('IT-USECASEREAD ユースケース図を読む', () => {
     expect(notes('A <<Rec>>')).toEqual([expect.stringContaining('<<')]);
     expect(notes('A', 'note for A "x"')).toEqual([expect.stringContaining('メモ')]);
     expect(notes('json P@{ "a": 1 }', 'A --> P')).toEqual([expect.stringContaining('JSON')]);
-    expect(notes('A', 'style A fill:#f00')).toEqual([expect.stringContaining('色')]);
+    expect(notes('A', 'style A fill:#f00')).toEqual([]);
     expect(notes('systemBoundary s@{ type: package }', '  A', 'end')).toEqual([
       expect.stringContaining('package'),
     ]);

@@ -1,9 +1,10 @@
 import type { TimelineDetails, TimelineItem, TimelinePeriod } from '../domain/graph.ts';
+import { NODE_FILL, NODE_STROKE } from './frame-shape.ts';
 import { centerOf } from './geometry.ts';
 import type { JourneyDrawing } from './journey-layout.ts';
 import type { Box, GraphLayout, GraphSizes, Size } from './layout-engine.ts';
 
-type Band = { box: Box; label: string; color: string };
+type Band = { box: Box; label: string };
 export type TimelineCard = Band & { id: string; event: boolean };
 export type TimelineLayout = {
   size: Size;
@@ -15,7 +16,7 @@ export type TimelineLayout = {
   connectors: string[];
 };
 
-const colors = ['#52469e', '#10736e', '#9c4b25', '#286199', '#973d67', '#4b7033'];
+const ink = '#24243c';
 const gap = 16;
 
 // @trace SPEC-TIMELINE-001 SPEC-TIMELINE-002
@@ -49,20 +50,17 @@ export function layoutTimeline(details: TimelineDetails, sizes: GraphSizes): Gra
     connectors: string[] = [];
   let u = 0,
     extent = periods.length ? axisAt + 12 : band;
-  for (const [i, group] of groups.entries()) {
-    const color = colors[i % colors.length] ?? '#52469e';
+  for (const group of groups) {
     const lengths = group.periods.map((p) =>
       p.events.reduce((n, e) => Math.max(n, along(e.label)), Math.max(min, along(p.label))),
     );
     const natural = lengths.reduce((n, l) => n + l + gap, 0) - gap;
     const length = Math.max(min, natural, along(group.label ?? ''));
     const extra = (length - natural) / Math.max(1, lengths.length);
-    if (group.label !== null)
-      sections.push({ box: box(u, 0, length, band), label: group.label, color });
+    if (group.label !== null) sections.push({ box: box(u, 0, length, band), label: group.label });
     const end = u + length;
     for (const [j, p] of group.periods.entries()) {
       const width = (lengths[j] ?? min) + extra;
-      const paint = details.sections.length ? color : (colors[j % colors.length] ?? color);
       const place = (item: TimelineItem, v: number, h: number) => {
         const bounds = box(u, v, width, h);
         nodes.set(item.id, bounds);
@@ -70,7 +68,6 @@ export function layoutTimeline(details: TimelineDetails, sizes: GraphSizes): Gra
           id: item.id,
           label: item.label,
           box: bounds,
-          color: paint,
           event: item !== p,
         });
       };
@@ -110,20 +107,17 @@ export function drawTimeline<T>(chart: TimelineLayout, draw: JourneyDrawing<T>) 
   const parts: T[] = [];
   if (chart.title)
     parts.push(
-      draw.text(chart.title, { x: chart.size.width / 2, y: chart.titleHeight / 2 }, 18, '#24243c'),
+      draw.text(chart.title, { x: chart.size.width / 2, y: chart.titleHeight / 2 }, 18, ink),
     );
-  for (const { box, label, color } of chart.sections)
-    parts.push(draw.rect(box, color, color), draw.text(label, centerOf(box), 14, '#fff'));
+  for (const { box, label } of chart.sections)
+    parts.push(draw.rect(box, NODE_FILL, NODE_STROKE), draw.text(label, centerOf(box), 14, ink));
   for (const path of chart.connectors) parts.push(draw.path(path, '#8289a4', true));
   if (chart.axis) parts.push(draw.path(chart.axis, '#333755', false));
   return parts;
 }
-export function drawTimelineCard<T>(
-  { box, label, color, event }: TimelineCard,
-  draw: JourneyDrawing<T>,
-) {
+export function drawTimelineCard<T>({ box, label, event }: TimelineCard, draw: JourneyDrawing<T>) {
   return [
-    draw.rect(box, event ? '#fff' : color, color),
-    draw.text(label, centerOf(box), 14, event ? '#24243c' : '#fff'),
+    draw.rect(box, event ? '#fff' : NODE_FILL, NODE_STROKE),
+    draw.text(label, centerOf(box), 14, ink),
   ];
 }

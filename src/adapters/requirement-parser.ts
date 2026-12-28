@@ -13,6 +13,7 @@ import type {
 } from '../domain/graph.ts';
 import { type Text, text } from '../domain/text.ts';
 import { copyRange, lockedLabel, toPlainLabel } from './mermaid-text.ts';
+import { paintReader } from './node-paint.ts';
 
 type Result = ReturnType<typeof parseRequirement>;
 type Statement = Result['ast']['children'][number];
@@ -120,12 +121,14 @@ export function parseRequirementDiagram(source: string) {
     })),
   ];
   const nodeIds = new Map(boxes.map(({ box, id }) => [box.ast, id]));
+  const colors = paintReader(model.classes);
   const nodes = boxes.map(
     ({ box, id, shape, requirement }): FlowNode => ({
       id,
       label: toPlainLabel(box.name),
       shape,
       requirement,
+      ...colors.paint(box.classes, box.styles),
       labelPlace: lockedLabel(isMarkdown(source, box.nameRange), box.name) ?? {
         kind: 'written',
         range: copyRange(box.nameRange),
@@ -195,11 +198,6 @@ export function parseRequirementDiagram(source: string) {
   const hidden = (
     [
       [
-        model.classes.length > 0 ||
-          all.some((b) => b.styles.length > 0 || b.classes.some((c) => c !== 'default')),
-        text('Custom colors are not shown', '色の指定は出ません'),
-      ],
-      [
         all.some((b) => b.markdown?.length),
         text('Markdown text is shown as plain text', 'Markdown の文字は、飾らずに出ます'),
       ],
@@ -221,6 +219,7 @@ export function parseRequirementDiagram(source: string) {
     edges,
     frames: [],
     statements: [],
+    ...colors.unpainted(),
     requirement: {
       statements,
       traits: Object.fromEntries(

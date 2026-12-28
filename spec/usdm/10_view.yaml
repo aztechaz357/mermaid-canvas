@@ -169,21 +169,25 @@ requirements:
           ja: コードと図の、後から操作したほうに合わせる。コードでカーソルを動かすか打つと、図の選択を外す。図で選ぶか、何もない所を押すと、カーソルの所の印を消す。本文に誤りがある間は、何も示さない
   - id: REQ-VIEW-06
     text:
-      en: Colors written in the code of a flowchart or swimlane diagram appear in the diagram
-      ja: フローチャートとスイムレーン図のコードに書いた色が、図にも出ること
+      en: Diagrams use one standard color, and only the colors written in the code change it
+      ja: 図は標準の色で描き、コードに書いた色だけが変わること
     reason:
-      en: Colors often carry meaning, such as a state or an owner. If they are missing, the diagram differs from the one Mermaid draws
-      ja: 色で状態や担当を表すことが多く、出ないと、Mermaid で描いた図と違って見えるため
+      en: Colors often carry meaning, such as a state or an owner. Colors that nobody chose look as if they meant something, and hide the ones that do
+      ja: 色で状態や担当を表すことが多い。指定していない色が付くと、意味があるように見え、指定した色も目立たなくなるため
     status: implemented
     specs:
       - id: SPEC-VIEW-026
         text:
-          en: "The fill, border and text colors of nodes and frames come from classDef, class, ::: and style, and also appear in SVG and PNG files. The priority is the same as in Mermaid: classDef default, then classes in the order they were added, then style. If only the fill is set and the standard text would be hard to read on it, the text is black or white. Selecting stays visible, and showing colors never changes the code"
-          ja: ノードと枠の塗り・線・文字の色を、classDef・class・:::・style から読み、SVG と PNG にも出す。優先順位は Mermaid と同じで、classDef default、付けた順のクラス、style の順に強い。塗りだけを指定し、標準の文字が読みにくくなるときは、文字を黒か白にする。選んだことは色を付けても分かり、色を出すために本文を変えない
+          en: "The fill, border and text colors of nodes and frames come from classDef, class, ::: and style (UpdateElementStyle in C4) in every diagram whose syntax has them, and also appear in SVG and PNG files. The priority is the same as in Mermaid: classDef default, then classes in the order they were added, then style. If only the fill is set and the standard text would be hard to read on it, the text is black or white. Selecting stays visible, and showing colors never changes the code"
+          ja: 色の書き方がある図では、どの図でも、ノードと枠の塗り・線・文字の色を、classDef・class・:::・style（C4 では UpdateElementStyle）から読み、SVG と PNG にも出す。優先順位は Mermaid と同じで、classDef default、付けた順のクラス、style の順に強い。塗りだけを指定し、標準の文字が読みにくくなるときは、文字を黒か白にする。選んだことは色を付けても分かり、色を出すために本文を変えない
       - id: SPEC-VIEW-027
         text:
           en: Only hex colors, CSS color names, transparent and none are used. Other values, such as url(), var() and currentColor, are never applied or loaded, and the previous setting stays. A message lists these values, properties other than the three colors, and settings for arrows
           ja: 使う色は、16 進数、CSS の色の名前、transparent、none だけにする。url()・var()・currentColor などの値は、図に当てることも読みに行くこともせず、その前の指定を残す。使えない値、3 つの色のほかの指定、矢印の見た目の指定は、図に出ないことを知らせる
+      - id: SPEC-VIEW-052
+        text:
+          en: Without a color in the code, all boxes have the same standard color in every kind of diagram, and so do all frames of the same kind. The order and the kind of an element do not change its color. The canvas, SVG and PNG are the same. Only states written in the code, such as done and crit in Gantt charts, have their own colors
+          ja: コードに色の指定がなければ、どの図でも、箱はすべて同じ標準の色、同じ種類の枠も同じ色で描く。要素の順番や種類では色を変えない。画面・SVG・PNG で同じ。ガントチャートの done や crit のように、コードに書いた状態だけは、色で見分ける
   - id: REQ-VIEW-07
     text:
       en: In a large diagram, the part on screen can be seen against the whole, and moved

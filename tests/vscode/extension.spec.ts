@@ -631,19 +631,19 @@ test.describe('シーケンス図の配色', () => {
   });
 
   // @verifies SPEC-SEQ-014 SPEC-VSC-005
-  test('ST-VSCODE-31 人と箱を順に色分けし、活性の帯を箱と同じ色にする', async ({ vscode }) => {
+  test('ST-VSCODE-31 人・箱・活性の帯を、同じ標準の色にする', async ({ vscode }) => {
     await vscode.waitForDiagram('Add a participant');
     await expect(node(vscode, 'U').locator('.shape-actor path')).toHaveCSS(
       'fill',
-      'rgb(253, 244, 255)',
+      'rgb(240, 241, 254)',
     );
     await expect(node(vscode, 'S').locator('.shape')).toHaveCSS(
       'background-color',
-      'rgb(240, 253, 250)',
+      'rgb(240, 241, 254)',
     );
     await expect(vscode.diagram.locator('.lifelines > rect')).toHaveCSS(
       'fill',
-      'rgb(240, 253, 250)',
+      'rgb(240, 241, 254)',
     );
   });
 });

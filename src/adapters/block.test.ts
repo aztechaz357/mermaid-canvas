@@ -49,7 +49,7 @@ describe('IT-BLOCKREAD ブロック図を読む', () => {
       }
     }
   });
-  it('線の種類と文字を読み、色や未対応の形を知らせる', () => {
+  it('線の種類と文字を読み、未対応の形を知らせ、指定した色を使う', () => {
     const graph = graphOf(
       'block\nA[("DB")] B{{"six"}}\nA -- "go" --> B\nB -.- A\nstyle A fill:red',
     );
@@ -58,11 +58,7 @@ describe('IT-BLOCKREAD ブロック図を読む', () => {
       { kind: 'arrow', label: 'go' },
       { kind: 'dottedLine', label: '' },
     ]);
-    expect(
-      unsupportedNotes(graph)
-        .map((n) => n.ja)
-        .join(''),
-    ).toMatch(/色/);
+    expect(graph.nodes[0]?.paint).toMatchObject({ fill: 'red' });
     expect(
       unsupportedNotes(graph)
         .map((n) => n.ja)

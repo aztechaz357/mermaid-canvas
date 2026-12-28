@@ -13,6 +13,7 @@ import type {
 } from '../domain/graph.ts';
 import { type Text, text } from '../domain/text.ts';
 import { copyRange, lockedLabel, toPlainLabel } from './mermaid-text.ts';
+import { paintReader } from './node-paint.ts';
 
 type Item = Result['ast']['children'][number];
 type Block = Result['model']['blocks'][number];
@@ -86,6 +87,7 @@ export function parseBlockDiagram(source: string) {
     }
   }
   index(ast.children);
+  const colors = paintReader(model.classDefs);
   let formatted = false;
   function grid(
     parent: string | null,
@@ -151,6 +153,7 @@ export function parseBlockDiagram(source: string) {
           nodeIds: b.children
             .filter((c) => c.type !== 'space' && c.type !== 'composite')
             .map((c) => c.id),
+          ...colors.paint(b.classes, b.styles),
         });
         const title: LabelPlace =
           !composite?.nameRange || all.filter((m) => m.type === 'Composite' || m.shape).length !== 1
@@ -175,6 +178,7 @@ export function parseBlockDiagram(source: string) {
         id,
         label,
         shape: shapes[b.type] ?? 'other',
+        ...colors.paint(b.classes, b.styles),
         labelPlace: place,
         position: { value: null, blocks: [], mixed: false },
         mentions: [],
@@ -206,10 +210,6 @@ export function parseBlockDiagram(source: string) {
           : labelPlace(source, s.range, label, !!e.markdown),
     });
   }
-  if (settings.length)
-    hidden.push(
-      text('Colors set with style or class are not shown', 'style や class で付けた色は出ません'),
-    );
   if (formatted)
     hidden.push(text('Markdown is shown as plain text', 'Markdown の文字は、飾らずに出ます'));
   if (nodes.some((n) => n.shape === 'other'))
@@ -229,6 +229,7 @@ export function parseBlockDiagram(source: string) {
     frames,
     edges,
     statements: [],
+    ...colors.unpainted(),
     block: { grids, parts, settings, references, hidden },
     header,
     lastStatement: ast.children.at(-1)?.range ?? null,

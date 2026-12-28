@@ -2,7 +2,7 @@ import type { FlowEdge, FlowGraph, FlowNode, Frame, Paint, Point } from '../doma
 import { c4Caption } from './c4-caption.ts';
 import { CLASS_PADDING, type ClassRow, classRows } from './class-box.ts';
 import { entityCells } from './entity-box.ts';
-import { frameRects, NODE_FILL, NODE_STROKE, paletteColors } from './frame-shape.ts';
+import { boxColors, frameRects, NODE_FILL, NODE_STROKE } from './frame-shape.ts';
 import {
   BAND_FILLS,
   barLook,
@@ -33,7 +33,7 @@ import {
   noteLines,
   noteLook,
 } from './note-shape.ts';
-import { requirementColors, requirementRows } from './requirement-box.ts';
+import { requirementRows } from './requirement-box.ts';
 import {
   ARROW_HEAD,
   endMarks,
@@ -103,8 +103,9 @@ const journeySvg: JourneyDrawing<string> = {
 function writeShape(
   { x, y, width, height }: Box,
   shape: FlowNode['shape'],
-  { fill = NODE_FILL, stroke = NODE_STROKE }: Paint = {},
+  written: Paint = {},
 ): string {
+  const { fill, stroke } = boxColors(written);
   const paint = `fill="${fill}" stroke="${stroke}" ${strokeWidth}`;
   if (shape === 'diamond') {
     const [cx, cy] = [x + width / 2, y + height / 2];
@@ -127,7 +128,7 @@ function writeShape(
     return circle(r, ring) + circle(r - 4, `fill="${INK}"`);
   }
   if (shape === 'bar') {
-    return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="2" fill="${INK}"/>`;
+    return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="2" fill="${written.fill ?? INK}"/>`;
   }
   if (shape === 'actor') return `<path d="${actorPath(inner)}" ${paint}/>`;
   if (shape === 'cylinder') return `<path d="${cylinderPath(inner)}" ${paint}/>`;
@@ -161,11 +162,9 @@ type Rows = {
 };
 
 /** 行と区切りの線のある箱。 */
-function writeRows(
-  box: Box,
-  { rows, dividers }: Rows,
-  { fill, stroke }: { readonly fill: string; readonly stroke: string },
-): string {
+function writeRows(box: Box, { rows, dividers }: Rows, paint: Paint | undefined): string {
+  const { fill, stroke } = boxColors(paint);
+  const ink = paint?.color ? ` fill="${paint.color}"` : '';
   const lines = dividers.map((y) => {
     const at = `y1="${box.y + y}" y2="${box.y + y}"`;
     return `<line x1="${box.x}" x2="${box.x + box.width}" ${at} stroke="${stroke}"/>`;
@@ -174,7 +173,7 @@ function writeRows(
     const x = align === 'middle' ? box.x + box.width / 2 : box.x + CLASS_PADDING;
     const place = `x="${x}" y="${box.y + y + NODE_FONT * 0.35}" font-size="${NODE_FONT}"`;
     const style = `text-anchor="${align}"${LOOKS[look]} xml:space="preserve"`;
-    return `<text ${place} ${style}>${escapeXml(text)}</text>`;
+    return `<text ${place}${ink} ${style}>${escapeXml(text)}</text>`;
   });
   const half = BORDER / 2;
   const place = `x="${box.x + half}" y="${box.y + half}"`;
@@ -183,8 +182,9 @@ function writeRows(
   return rect + lines.join('') + texts.join('');
 }
 
-function writeEntity(box: Box, node: FlowNode, widths: readonly number[], index: number): string {
-  const { fill, stroke } = paletteColors(index);
+function writeEntity(box: Box, node: FlowNode, widths: readonly number[]): string {
+  const { fill, stroke } = boxColors(node.paint);
+  const ink = node.paint?.color ? ` fill="${node.paint.color}"` : '';
   const { title, cells, dividers, columnLines, height } = entityCells(
     node.label,
     node.attributes ?? [],
@@ -206,7 +206,7 @@ function writeEntity(box: Box, node: FlowNode, widths: readonly number[], index:
     ...columnLines.map((x) => line(x, top, x, height)),
     `<rect ${place} ${size} fill="none" stroke="${stroke}" ${strokeWidth}/>`,
     ...title.map((t) =>
-      text(box.x + box.width / 2, t.y, t.text, 'text-anchor="middle" font-weight="700"'),
+      text(box.x + box.width / 2, t.y, t.text, `text-anchor="middle" font-weight="700"${ink}`),
     ),
     ...cells.map((c) => text(box.x + c.x, c.y, c.text, 'text-anchor="start"')),
   ].join('');
@@ -218,10 +218,9 @@ function labelBox(center: Point, { width, height }: Size): Box {
 
 function writeFrame(
   { kind, title, paint }: Pick<Frame, 'kind' | 'title' | 'paint'>,
-  index: number,
   frame: FrameBox,
 ): string {
-  const rects = frameRects(kind, index, frame, paint).map((r) => {
+  const rects = frameRects(kind, frame, paint).map((r) => {
     const place = `x="${r.x}" y="${r.y}" width="${r.width}" height="${r.height}" rx="${r.radius}"`;
     const dash = r.dash ? ' stroke-dasharray="4 4"' : '';
     return `<rect ${place} fill="${r.fill}" stroke="${r.stroke}" stroke-width="${r.strokeWidth}"${dash}/>`;
@@ -404,7 +403,7 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
   for (const bar of layout.sequence?.bars ?? []) {
     const { x, y, width, height } = bar;
     covered.push(bar);
-    const { fill, stroke } = paletteColors(bar.participantIndex);
+    const { fill, stroke } = boxColors();
     parts.push(
       `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}" stroke="${stroke}"/>`,
     );
@@ -412,13 +411,13 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
   parts.push(...frames.map(writeSequenceFrame));
   if (layout.looseLane) {
     covered.push(layout.looseLane);
-    parts.push(writeFrame({ kind: 'lane', title: '' }, graph.frames.length, layout.looseLane));
+    parts.push(writeFrame({ kind: 'lane', title: '' }, layout.looseLane));
   }
-  graph.frames.forEach((frame, i) => {
+  graph.frames.forEach((frame) => {
     const box = layout.frames.get(frame.id);
     if (!box) return;
     covered.push(box);
-    parts.push(writeFrame(frame, i, box));
+    parts.push(writeFrame(frame, box));
   });
   const jumps = layout.hasJumps ? lineJumps(layout.edges) : null;
   for (const edge of graph.edges) {
@@ -433,7 +432,7 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     }
     parts.push(writeEdge(edge, route, label, !graph.sequence, jumps?.get(edge.id)));
   }
-  for (const [i, node] of graph.nodes.entries()) {
+  for (const node of graph.nodes) {
     if (layout.journey || layout.timeline) continue;
     const { id, label, shape, classBox, requirement } = node;
     const box = layout.nodes.get(id);
@@ -446,16 +445,15 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
       continue;
     }
     if (shape === 'entity') {
-      parts.push(writeEntity(box, node, style.entityWidths?.get(id) ?? [], i));
+      parts.push(writeEntity(box, node, style.entityWidths?.get(id) ?? []));
       continue;
     }
     if (requirement) {
-      const colors = requirementColors(requirement);
-      parts.push(writeRows(box, requirementRows(node, requirement), colors));
+      parts.push(writeRows(box, requirementRows(node, requirement), node.paint));
       continue;
     }
     if (classBox) {
-      parts.push(writeRows(box, classRows(label, classBox), paletteColors(i)));
+      parts.push(writeRows(box, classRows(label, classBox), node.paint));
       continue;
     }
     // 人の名前は、絵の下に書く
@@ -463,7 +461,7 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     const place = { ...box, y: box.y + drop, height: box.height - drop };
     const shown = style.nodeTexts?.get(id) ?? c4Caption(node);
     parts.push(
-      writeShape(box, shape, graph.sequence ? paletteColors(i) : node.paint) +
+      writeShape(box, shape, node.paint) +
         writeText(shown, centerOf(place), NODE_FONT, node.paint?.color),
     );
   }

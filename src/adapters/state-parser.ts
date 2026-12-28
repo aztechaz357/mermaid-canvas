@@ -31,6 +31,7 @@ import {
   toNoteLabel,
   toPlainLabel,
 } from './mermaid-text.ts';
+import { paintReader } from './node-paint.ts';
 
 type Result = ReturnType<typeof parseState>;
 type StateNode = Result['model']['states'][number];
@@ -307,6 +308,7 @@ function toGraph(source: string, result: Result): FlowGraph {
   const notes = toNotes(source, result);
   const statements = readStatements(source, result, notes);
   const composites = Map.groupBy(compositesIn(ast.children), (s) => s.name);
+  const colors = paintReader(model.classes);
   const isFrame = (s: (typeof model.states)[number]) => s.kind === 'composite';
   const nodesIn = (id: string) =>
     model.states.filter((s) => !isFrame(s) && s.parent === id).map((s) => s.id);
@@ -323,6 +325,7 @@ function toGraph(source: string, result: Result): FlowGraph {
         // 向きを書かない入れ子は、Mermaid では上から下になる
         direction: s.dir ?? 'TB',
         ...(place ? { place } : {}),
+        ...colors.paint(s.classes, s.styles),
       };
     }),
     ...model.regions.map(
@@ -350,6 +353,8 @@ function toGraph(source: string, result: Result): FlowGraph {
             ? toPlainLabel(title ? s.descriptions.join('\n') : s.id)
             : '',
         shape,
+        // 開始と終了の印は、いつも同じ色で描く
+        ...(shape === 'start' || shape === 'end' ? {} : colors.paint(s.classes, s.styles)),
         labelPlace: toLabelPlace(source, s, statements),
         position: { value: null, blocks: [], mixed: false },
         mentions: statements
@@ -395,6 +400,7 @@ function toGraph(source: string, result: Result): FlowGraph {
     frames,
     statements: [],
     notes: [...notes.values()],
+    ...colors.unpainted(),
     state: {
       statements,
       traits: Object.fromEntries(

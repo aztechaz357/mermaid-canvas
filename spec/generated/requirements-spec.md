@@ -13,7 +13,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
-| [VIEW Showing the diagram](#view) | 14 | 51 | Implemented |
+| [VIEW Showing the diagram](#view) | 14 | 52 | Implemented |
 | [EDIT Editing from the diagram](#edit) | 2 | 29 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
@@ -109,14 +109,15 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Specification | [SPEC-VIEW-024](specification.md#spec-view-024) | The element at the cursor in the code is marked in the diagram, and its code is highlighted, both in the color of the selection. With several elements on a line, the one at the cursor is used, or else the nearest one. Comments, blank lines and lines without an element mark nothing. If the element is outside the view, the diagram moves to show it without changing the zoom |  |
 | Specification | [SPEC-VIEW-025](specification.md#spec-view-025) | Whichever of the code and the diagram was used last decides the highlight. Moving the cursor or typing in the code deselects in the diagram. Selecting or clicking an empty place in the diagram removes the mark for the cursor. Nothing is marked while the code has an error |  |
 
-### REQ-VIEW-06 Colors written in the code of a flowchart or swimlane diagram appear in the diagram
+### REQ-VIEW-06 Diagrams use one standard color, and only the colors written in the code change it
 
 | Type | ID | Content | Status |
 |---|---|---|---|
-| **Requirement** | **REQ-VIEW-06** | **Colors written in the code of a flowchart or swimlane diagram appear in the diagram** | ✅ Implemented |
-| Reason |  | Colors often carry meaning, such as a state or an owner. If they are missing, the diagram differs from the one Mermaid draws |  |
-| Specification | [SPEC-VIEW-026](specification.md#spec-view-026) | The fill, border and text colors of nodes and frames come from classDef, class, ::: and style, and also appear in SVG and PNG files. The priority is the same as in Mermaid: classDef default, then classes in the order they were added, then style. If only the fill is set and the standard text would be hard to read on it, the text is black or white. Selecting stays visible, and showing colors never changes the code |  |
+| **Requirement** | **REQ-VIEW-06** | **Diagrams use one standard color, and only the colors written in the code change it** | ✅ Implemented |
+| Reason |  | Colors often carry meaning, such as a state or an owner. Colors that nobody chose look as if they meant something, and hide the ones that do |  |
+| Specification | [SPEC-VIEW-026](specification.md#spec-view-026) | The fill, border and text colors of nodes and frames come from classDef, class, ::: and style (UpdateElementStyle in C4) in every diagram whose syntax has them, and also appear in SVG and PNG files. The priority is the same as in Mermaid: classDef default, then classes in the order they were added, then style. If only the fill is set and the standard text would be hard to read on it, the text is black or white. Selecting stays visible, and showing colors never changes the code |  |
 | Specification | [SPEC-VIEW-027](specification.md#spec-view-027) | Only hex colors, CSS color names, transparent and none are used. Other values, such as url(), var() and currentColor, are never applied or loaded, and the previous setting stays. A message lists these values, properties other than the three colors, and settings for arrows |  |
+| Specification | [SPEC-VIEW-052](specification.md#spec-view-052) | Without a color in the code, all boxes have the same standard color in every kind of diagram, and so do all frames of the same kind. The order and the kind of an element do not change its color. The canvas, SVG and PNG are the same. Only states written in the code, such as done and crit in Gantt charts, have their own colors |  |
 
 ### REQ-VIEW-07 In a large diagram, the part on screen can be seen against the whole, and moved
 
@@ -502,7 +503,7 @@ Edits sequence diagrams (sequenceDiagram) as a series of participants and messag
 | Specification | [SPEC-SEQ-011](specification.md#spec-seq-011) | The start and end of an activation can be added to and removed from a message in the diagram. Removing the start also removes its paired end in the same step, whether it is written as `-` or `deactivate`. If an activation would end before it starts, the reason is shown |  |
 | Specification | [SPEC-SEQ-012](specification.md#spec-seq-012) | Frames such as alt and loop surround their messages and the participants involved, with the kind, the conditions and the dividers. Inner frames are smaller, and rect is shown as a background color |  |
 | Specification | [SPEC-SEQ-013](specification.md#spec-seq-013) | Selected messages can be wrapped in alt, opt or loop. Dividers can be added, conditions changed, and a frame or divider removed while keeping its messages |  |
-| Specification | [SPEC-SEQ-014](specification.md#spec-seq-014) | Assign the 12 default Mermaid 13 fill and stroke pairs to participant boxes, actors and databases from left to right, repeating from the 13th participant. Activation bars use their participant's colors even when nested. The canvas, SVG and PNG follow the same order after reordering |  |
+| Specification | [SPEC-SEQ-014](specification.md#spec-seq-014) | Participant boxes, actors, databases and activation bars all have the same standard color, on the canvas and in SVG and PNG files. Moving or nesting them does not change it. Mermaid has no syntax for the color of a participant |  |
 | Specification | [SPEC-SEQ-015](specification.md#spec-seq-015) | Solid and dotted lines, and the heads of ->>, -x and -) and no head, are drawn differently in the diagram and in SVG and PNG images, also for messages to self |  |
 | Specification | [SPEC-SEQ-016](specification.md#spec-seq-016) | Selecting one message shows a select box with its current kind, which changes it to ->>, -->>, ->, -->, -x, --x, -) or --). The sender, receiver, text, order, activation + and -, numbers and frames are kept |  |
 | Specification | [SPEC-SEQ-017](specification.md#spec-seq-017) | The title is shown above the diagram. A box is drawn around its participants from the first to the last, with its label and color, also in SVG and PNG images |  |
@@ -659,7 +660,7 @@ Edit block and block-beta diagrams in the browser and in VS Code.
 | **Requirement** | **REQ-BLOCK-02** | **Canvas edits preserve unrelated code and report limitations** | ✅ Implemented |
 | Reason |  | A box can be mentioned in several places and share a line with other boxes |  |
 | Specification | [SPEC-BLOCK-006](specification.md#spec-block-006) | Only affected ranges change. The editor parses the result again and explains any refusal without modifying the source |  |
-| Specification | [SPEC-BLOCK-007](specification.md#spec-block-007) | The editor reports unsupported shapes, links, colors and Markdown formatting |  |
+| Specification | [SPEC-BLOCK-007](specification.md#spec-block-007) | The editor reports unsupported shapes, links and Markdown formatting |  |
 
 <a id="gantt"></a>
 
@@ -737,7 +738,7 @@ Edit C4Container diagrams in the browser and in VS Code.
 | Specification | [SPEC-C4-004](specification.md#spec-c4-004) | Users can change an element name, technology and description, including omitted fields |  |
 | Specification | [SPEC-C4-005](specification.md#spec-c4-005) | Users can edit the selected relation label without changing the technology |  |
 | Specification | [SPEC-C4-006](specification.md#spec-c4-006) | Edits preserve other arguments, whitespace, comments and line endings. Unsafe edits leave the source intact and explain why |  |
-| Specification | [SPEC-C4-007](specification.md#spec-c4-007) | The editor reports omitted styles, layout settings, extra fields and relationships that cannot be drawn faithfully |  |
+| Specification | [SPEC-C4-007](specification.md#spec-c4-007) | The editor reports omitted line styles, layout settings, extra fields and relationships that cannot be drawn faithfully |  |
 | Specification | [SPEC-C4-008](specification.md#spec-c4-008) | Users can export SVG and PNG images and preview the source in Mermaid |  |
 | Specification | [SPEC-C4-009](specification.md#spec-c4-009) | Users can wrap selected elements of the same boundary in a new boundary, name it, rename it and choose its kind (Boundary, Enterprise_Boundary, System_Boundary or Container_Boundary) |  |
 | Specification | [SPEC-C4-010](specification.md#spec-c4-010) | Users can remove only a boundary and keep its elements, relations and comments. A clashing alias, or a relation or style that refers to the boundary, is refused with the line |  |
@@ -847,7 +848,7 @@ Edit requirement diagrams (requirementDiagram) in the browser and in VS Code.
 | Specification | [SPEC-REQUIREMENT-004](specification.md#spec-requirement-004) | Users can change the kind of a requirement and set or clear each field |  |
 | Specification | [SPEC-REQUIREMENT-005](specification.md#spec-requirement-005) | Users can connect items, change the kind of a relation, reverse it and delete it |  |
 | Specification | [SPEC-REQUIREMENT-006](specification.md#spec-requirement-006) | Edits preserve all other code, comments and line endings. Deleting something that a style, a relation not on the canvas or another definition uses is refused with the name and the line |  |
-| Specification | [SPEC-REQUIREMENT-007](specification.md#spec-requirement-007) | The editor reports styles, Markdown and descriptions that it does not show, and keeps them in the code |  |
+| Specification | [SPEC-REQUIREMENT-007](specification.md#spec-requirement-007) | The editor reports Markdown and descriptions that it does not show, and keeps them in the code |  |
 | Specification | [SPEC-REQUIREMENT-008](specification.md#spec-requirement-008) | Users can export SVG and PNG images and preview the source in Mermaid |  |
 
 <a id="swimlane"></a>
@@ -910,7 +911,7 @@ Edit use case diagrams (usecase) in the browser and in VS Code.
 | Specification | [SPEC-USECASE-004](specification.md#spec-usecase-004) | Users can connect elements, change the kind and the text of a line and delete it. Kinds that Mermaid does not allow between the two elements are refused with a reason |  |
 | Specification | [SPEC-USECASE-005](specification.md#spec-usecase-005) | Users can add and rename a boundary, move elements in and out of it, and remove only the frame. Boundaries stay one level deep and hold no lines |  |
 | Specification | [SPEC-USECASE-006](specification.md#spec-usecase-006) | Edits preserve all other code, comments and line endings. Deleting something that a note, a style or another statement refers to is refused with the name and the line |  |
-| Specification | [SPEC-USECASE-007](specification.md#spec-usecase-007) | The editor reports actor types, stereotypes, notes, JSON nodes, styles and other settings that it does not show, and keeps them in the code |  |
+| Specification | [SPEC-USECASE-007](specification.md#spec-usecase-007) | The editor reports actor types, stereotypes, notes, JSON nodes and other settings that it does not show, and keeps them in the code |  |
 | Specification | [SPEC-USECASE-008](specification.md#spec-usecase-008) | Users can export SVG and PNG images and preview the source in Mermaid |  |
 
 <a id="arch"></a>

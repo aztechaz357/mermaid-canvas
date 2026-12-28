@@ -1,12 +1,13 @@
 import type { JourneyDetails, JourneyTask, Point } from '../domain/graph.ts';
+import { NODE_FILL, NODE_STROKE } from './frame-shape.ts';
 import { centerOf } from './geometry.ts';
 import type { Box, GraphLayout, GraphSizes, Size } from './layout-engine.ts';
 
-type Band = { readonly box: Box; readonly title: string; readonly color: string };
+type Band = { readonly box: Box; readonly title: string };
 export type JourneyCard = Band & {
   readonly id: string;
   readonly nameAt: Point;
-  readonly people: readonly { name: string; at: Point; color: string; dot: number }[];
+  readonly people: readonly { name: string; at: Point; dot: number }[];
   readonly face: Point;
   readonly score: string;
   readonly mouth: string;
@@ -20,8 +21,6 @@ export type JourneyLayout = {
   readonly axis: string;
 };
 
-const colors = ['#6959ad', '#127c79', '#ad5b30', '#336eaa', '#a04875', '#577632'];
-const color = (i: number) => colors[i % colors.length] ?? '#6959ad';
 const gap = 16;
 const step = 26;
 
@@ -64,9 +63,8 @@ export function layoutJourney(details: JourneyDetails, sizes: GraphSizes): Graph
   const nodes = new Map<string, Box>();
   const sections: Band[] = [];
   const cards: JourneyCard[] = [];
-  const people = new Map<string, string>();
   let x = 0;
-  for (const [i, group] of groups.entries()) {
+  for (const group of groups) {
     const widths = group.tasks.map((t) =>
       t.actors.reduce(
         (w, a) => Math.max(w, measure(a).width + 48),
@@ -81,7 +79,6 @@ export function layoutJourney(details: JourneyDetails, sizes: GraphSizes): Graph
       sections.push({
         box: { x, y: titleHeight, width, height: bandHeight },
         title: group.title,
-        color: color(i),
       });
     for (const [j, task] of group.tasks.entries()) {
       const box = { x, y: top, width: (widths[j] ?? 0) + extra, height };
@@ -93,16 +90,14 @@ export function layoutJourney(details: JourneyDetails, sizes: GraphSizes): Graph
       let y = top + nameHeight;
       const actors = task.actors.map((name) => {
         const size = measure(name);
-        if (!people.has(name)) people.set(name, color(people.size));
         const at = { x: cx + 8, y: y + size.height / 2 };
         y += size.height;
-        return { name, at, color: people.get(name) ?? color(0), dot: at.x - size.width / 2 - 10 };
+        return { name, at, dot: at.x - size.width / 2 - 10 };
       });
       cards.push({
         id: task.id,
         title: task.title,
         box,
-        color: color(i),
         nameAt: { x: cx, y: top + nameHeight / 2 },
         people: actors,
         face,
@@ -137,12 +132,12 @@ export function drawJourney<T>(chart: JourneyLayout, draw: JourneyDrawing<T>) {
   const pieces = [draw.text(chart.title, chart.titleAt, 18, ink)];
   for (const section of chart.sections) {
     pieces.push(
-      draw.rect(section.box, section.color, section.color),
-      draw.text(section.title, centerOf(section.box), 14, '#fff'),
+      draw.rect(section.box, NODE_FILL, NODE_STROKE),
+      draw.text(section.title, centerOf(section.box), 14, ink),
     );
   }
   if (chart.axis) pieces.push(draw.path(chart.axis, ink, false));
-  for (const { box, face, score, mouth, color } of chart.cards) {
+  for (const { box, face, score, mouth } of chart.cards) {
     const x = centerOf(box).x;
     pieces.push(
       draw.path(`M${x} ${box.y + box.height} V${face.y - 14}`, '#99a0b5', true),
@@ -150,19 +145,19 @@ export function drawJourney<T>(chart: JourneyLayout, draw: JourneyDrawing<T>) {
       draw.circle(face.x - 5, face.y - 4, 1.8, ink),
       draw.circle(face.x + 5, face.y - 4, 1.8, ink),
       draw.path(mouth, ink, false),
-      draw.text(score, { x: face.x + 32, y: face.y }, 15, color),
+      draw.text(score, { x: face.x + 32, y: face.y }, 15, ink),
     );
   }
   return pieces;
 }
 export function drawCard<T>(card: JourneyCard, draw: JourneyDrawing<T>) {
   const pieces = [
-    draw.rect(card.box, '#fafaff', card.color),
+    draw.rect(card.box, '#fff', NODE_STROKE),
     draw.text(card.title, card.nameAt, 14, ink),
   ];
   for (const actor of card.people) {
     pieces.push(
-      draw.circle(actor.dot, actor.at.y, 4, actor.color),
+      draw.circle(actor.dot, actor.at.y, 4, NODE_STROKE),
       draw.text(actor.name, actor.at, 13, ink),
     );
   }

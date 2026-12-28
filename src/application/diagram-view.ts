@@ -43,6 +43,10 @@ const HIDDEN: Readonly<Record<SequenceFeature, Text>> = {
 // @trace SPEC-VIEW-013 SPEC-STATE-007 SPEC-SEQ-007 SPEC-CLASS-007 SPEC-ER-007 SPEC-MIND-007 SPEC-GANTT-007 SPEC-VIEW-027
 /** まだ正確に表示できない要素の説明。 */
 export function unsupportedNotes(graph: FlowGraph): Text[] {
+  return [...(graph.unpainted ?? []), ...notesOfKind(graph)];
+}
+
+function notesOfKind(graph: FlowGraph): Text[] {
   // @trace SPEC-BLOCK-007
   if (graph.block) return [...graph.block.hidden];
   if (graph.usecase) return [...graph.usecase.hidden];
@@ -50,7 +54,7 @@ export function unsupportedNotes(graph: FlowGraph): Text[] {
   if (graph.c4) return [...graph.c4.hidden];
   if (graph.timeline) return [...graph.timeline.hidden];
   if (graph.journey) return [...graph.journey.hidden];
-  const notes: Text[] = [...(graph.swimlane?.hidden ?? []), ...(graph.unpainted ?? [])];
+  const notes: Text[] = [...(graph.swimlane?.hidden ?? [])];
   if (graph.sequence) {
     notes.push(...graph.sequence.hidden.map((feature) => HIDDEN[feature]));
     if (graph.nodes.some((n) => n.shape === 'other')) {

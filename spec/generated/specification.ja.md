@@ -46,8 +46,9 @@
 | <a id="spec-view-023"></a>**[SPEC-VIEW-023](traceability-matrix.ja.md#spec-view-023)** | 選んでも、本文・カーソル・元に戻す履歴は変えない。本文を変えると、強調も一緒に動く。本文に誤りがある間に選んだものは、場所がずれているかもしれないので強調しない | [REQ-VIEW-05](requirements-spec.ja.md#view) | 機能 | ST 3 | ✅ 実装済 |
 | <a id="spec-view-024"></a>**[SPEC-VIEW-024](traceability-matrix.ja.md#spec-view-024)** | コードのカーソルの所にある要素を図で示し、その記述も強調する。どちらも、選んだものと同じ色にする。1 行にいくつもあれば、カーソルのある所か、いちばん近いものにする。コメント・空行・要素のない行では、何も示さない。要素が画面の外にあれば、大きさは変えずに、見える所まで図を動かす | [REQ-VIEW-05](requirements-spec.ja.md#view) | 機能 | UT 1、ST 4 | ✅ 実装済 |
 | <a id="spec-view-025"></a>**[SPEC-VIEW-025](traceability-matrix.ja.md#spec-view-025)** | コードと図の、後から操作したほうに合わせる。コードでカーソルを動かすか打つと、図の選択を外す。図で選ぶか、何もない所を押すと、カーソルの所の印を消す。本文に誤りがある間は、何も示さない | [REQ-VIEW-05](requirements-spec.ja.md#view) | 機能 | ST 4 | ✅ 実装済 |
-| <a id="spec-view-026"></a>**[SPEC-VIEW-026](traceability-matrix.ja.md#spec-view-026)** | ノードと枠の塗り・線・文字の色を、classDef・class・:::・style から読み、SVG と PNG にも出す。優先順位は Mermaid と同じで、classDef default、付けた順のクラス、style の順に強い。塗りだけを指定し、標準の文字が読みにくくなるときは、文字を黒か白にする。選んだことは色を付けても分かり、色を出すために本文を変えない | [REQ-VIEW-06](requirements-spec.ja.md#view) | 機能 | IT 4、ST 4 | ✅ 実装済 |
-| <a id="spec-view-027"></a>**[SPEC-VIEW-027](traceability-matrix.ja.md#spec-view-027)** | 使う色は、16 進数、CSS の色の名前、transparent、none だけにする。url()・var()・currentColor などの値は、図に当てることも読みに行くこともせず、その前の指定を残す。使えない値、3 つの色のほかの指定、矢印の見た目の指定は、図に出ないことを知らせる | [REQ-VIEW-06](requirements-spec.ja.md#view) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| <a id="spec-view-026"></a>**[SPEC-VIEW-026](traceability-matrix.ja.md#spec-view-026)** | 色の書き方がある図では、どの図でも、ノードと枠の塗り・線・文字の色を、classDef・class・:::・style（C4 では UpdateElementStyle）から読み、SVG と PNG にも出す。優先順位は Mermaid と同じで、classDef default、付けた順のクラス、style の順に強い。塗りだけを指定し、標準の文字が読みにくくなるときは、文字を黒か白にする。選んだことは色を付けても分かり、色を出すために本文を変えない | [REQ-VIEW-06](requirements-spec.ja.md#view) | 機能 | IT 6、ST 4 | ✅ 実装済 |
+| <a id="spec-view-027"></a>**[SPEC-VIEW-027](traceability-matrix.ja.md#spec-view-027)** | 使う色は、16 進数、CSS の色の名前、transparent、none だけにする。url()・var()・currentColor などの値は、図に当てることも読みに行くこともせず、その前の指定を残す。使えない値、3 つの色のほかの指定、矢印の見た目の指定は、図に出ないことを知らせる | [REQ-VIEW-06](requirements-spec.ja.md#view) | 機能 | IT 2、ST 2 | ✅ 実装済 |
+| <a id="spec-view-052"></a>**[SPEC-VIEW-052](traceability-matrix.ja.md#spec-view-052)** | コードに色の指定がなければ、どの図でも、箱はすべて同じ標準の色、同じ種類の枠も同じ色で描く。要素の順番や種類では色を変えない。画面・SVG・PNG で同じ。ガントチャートの done や crit のように、コードに書いた状態だけは、色で見分ける | [REQ-VIEW-06](requirements-spec.ja.md#view) | 機能 | IT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-view-028"></a>**[SPEC-VIEW-028](traceability-matrix.ja.md#spec-view-028)** | 右下のミニマップに、図全体の形と線、今見えている範囲を縮めて出す。どの図種でも出し、ズーム・移動・図の変更に追従する。図の外を見ているときは、両方が入るようにする | [REQ-VIEW-07](requirements-spec.ja.md#view) | 機能 | UT 1、ST 3 | ✅ 実装済 |
 | <a id="spec-view-029"></a>**[SPEC-VIEW-029](traceability-matrix.ja.md#spec-view-029)** | ミニマップを押すか引くと、その場所を図の中央に出す。拡大率・選択・本文は変えない | [REQ-VIEW-07](requirements-spec.ja.md#view) | 機能 | UT 1、ST 2 | ✅ 実装済 |
 | <a id="spec-view-030"></a>**[SPEC-VIEW-030](traceability-matrix.ja.md#spec-view-030)** | ズームのボタンに並ぶボタンで、ミニマップを開閉する。はじめは閉じておき、閉じている間は図に何も重ねない。SVG と PNG には含めない | [REQ-VIEW-07](requirements-spec.ja.md#view) | 機能 | ST 3 | ✅ 実装済 |
@@ -213,7 +214,7 @@
 | <a id="spec-seq-011"></a>**[SPEC-SEQ-011](traceability-matrix.ja.md#spec-seq-011)** | 図からメッセージに、活性の始まりと終わりを付け外しできる。始まりを外すと、組になる終わりも、`-` でも `deactivate` の行でも、1 回の操作で外す。始まる前に終わる活性ができるなら、理由を出す | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | <a id="spec-seq-012"></a>**[SPEC-SEQ-012](traceability-matrix.ja.md#spec-seq-012)** | alt や loop などの枠を、中のメッセージと関係する参加者を囲み、種類・条件・区切りを付けて表示する。入れ子の内側ほど小さくし、rect は背景の色で表示する | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、IT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-seq-013"></a>**[SPEC-SEQ-013](traceability-matrix.ja.md#spec-seq-013)** | 図で選んだメッセージを alt・opt・loop で囲める。区切りを足し、条件の文字を変え、中身を残して枠や区切りだけを外せる | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | IT 1、ST 1 | ✅ 実装済 |
-| <a id="spec-seq-014"></a>**[SPEC-SEQ-014](traceability-matrix.ja.md#spec-seq-014)** | 参加者の箱・人・データベースに左から Mermaid 13 標準の塗りと線の色を割り当て、13 人目から 12 色を繰り返す。活性の帯は入れ子でも持ち主の色にする。並べ替えた後も画面・SVG・PNG で同じ順に色を付ける | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、ST 3 | ✅ 実装済 |
+| <a id="spec-seq-014"></a>**[SPEC-SEQ-014](traceability-matrix.ja.md#spec-seq-014)** | 参加者の箱・人・データベースと活性の帯を、画面・SVG・PNG で、すべて同じ標準の色にする。並べ替えや入れ子でも変えない。Mermaid には、参加者の色の書き方がない | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、IT 1、ST 3 | ✅ 実装済 |
 | <a id="spec-seq-015"></a>**[SPEC-SEQ-015](traceability-matrix.ja.md#spec-seq-015)** | 実線と破線、->>・-x・-) の先と、先のない線を、図と SVG・PNG で描き分ける。自分へのメッセージも同じ | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | ST 2 | ✅ 実装済 |
 | <a id="spec-seq-016"></a>**[SPEC-SEQ-016](traceability-matrix.ja.md#spec-seq-016)** | メッセージを 1 つ選ぶと、今の種類を示す欄が出て、->>、-->>、->、-->、-x、--x、-)、--) に変えられる。送り手と受け手、文字、順番、活性の + と -、番号、枠を保つ | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | ST 3 | ✅ 実装済 |
 | <a id="spec-seq-017"></a>**[SPEC-SEQ-017](traceability-matrix.ja.md#spec-seq-017)** | 題を図の上に表示する。box は、はじめの参加者から終わりの参加者までを囲み、見出しと色を付けて表示する。SVG・PNG も同じ | [REQ-SEQ-01](requirements-spec.ja.md#seq) | 機能 | UT 1、IT 1、ST 2 | ✅ 実装済 |
@@ -293,7 +294,7 @@
 | <a id="spec-block-005"></a>**[SPEC-BLOCK-005](traceability-matrix.ja.md#spec-block-005)** | 外側と入れ子の列数を個別に変更できる | [REQ-BLOCK-01](requirements-spec.ja.md#block) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-block-008"></a>**[SPEC-BLOCK-008](traceability-matrix.ja.md#spec-block-008)** | SVG と PNG に書き出し、本物の Mermaid で描いて確かめられる | [REQ-BLOCK-01](requirements-spec.ja.md#block) | 機能 | ST 2 | ✅ 実装済 |
 | <a id="spec-block-006"></a>**[SPEC-BLOCK-006](traceability-matrix.ja.md#spec-block-006)** | 操作した箇所だけを書き換えて読み直す。安全に変更できない場合は本文を保ち、理由を示す | [REQ-BLOCK-02](requirements-spec.ja.md#block) | 機能 | IT 1、ST 3 | ✅ 実装済 |
-| <a id="spec-block-007"></a>**[SPEC-BLOCK-007](traceability-matrix.ja.md#spec-block-007)** | 未対応の形・線・色・Markdown の装飾があれば知らせる | [REQ-BLOCK-02](requirements-spec.ja.md#block) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-block-007"></a>**[SPEC-BLOCK-007](traceability-matrix.ja.md#spec-block-007)** | 未対応の形・線・Markdown の装飾があれば知らせる | [REQ-BLOCK-02](requirements-spec.ja.md#block) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 
 ## GANTT — ガントチャート
 
@@ -330,7 +331,7 @@
 | <a id="spec-c4-004"></a>**[SPEC-C4-004](traceability-matrix.ja.md#spec-c4-004)** | 要素の名前・技術・説明を変え、省かれた技術や説明も足せる | [REQ-C4-01](requirements-spec.ja.md#c4) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | <a id="spec-c4-005"></a>**[SPEC-C4-005](traceability-matrix.ja.md#spec-c4-005)** | 関係の技術を保ったまま選んだ線の文字を変えられる | [REQ-C4-01](requirements-spec.ja.md#c4) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-c4-006"></a>**[SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006)** | ほかの引数・空白・コメント・改行を保ち、安全に書き換えられないときは本文を変えず理由を示す | [REQ-C4-01](requirements-spec.ja.md#c4) | 機能 | IT 5、ST 5 | ✅ 実装済 |
-| <a id="spec-c4-007"></a>**[SPEC-C4-007](traceability-matrix.ja.md#spec-c4-007)** | 図に反映しない色・配置の指定や追加の欄、正確に表示できない関係を知らせる | [REQ-C4-01](requirements-spec.ja.md#c4) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-c4-007"></a>**[SPEC-C4-007](traceability-matrix.ja.md#spec-c4-007)** | 図に反映しない線の色・配置の指定や追加の欄、正確に表示できない関係を知らせる | [REQ-C4-01](requirements-spec.ja.md#c4) | 機能 | IT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-c4-008"></a>**[SPEC-C4-008](traceability-matrix.ja.md#spec-c4-008)** | SVG・PNG に書き出し、元の本文を Mermaid で確認できる | [REQ-C4-01](requirements-spec.ja.md#c4) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | <a id="spec-c4-009"></a>**[SPEC-C4-009](traceability-matrix.ja.md#spec-c4-009)** | 同じ境界にある要素を選び、新しい境界で囲んで名前を付けられる。境界の名前と種類（Boundary・Enterprise_Boundary・System_Boundary・Container_Boundary）を変えられる | [REQ-C4-01](requirements-spec.ja.md#c4) | 機能 | IT 3、ST 3 | ✅ 実装済 |
 | <a id="spec-c4-010"></a>**[SPEC-C4-010](traceability-matrix.ja.md#spec-c4-010)** | 境界だけを外し、中の要素・関係・コメントを残せる。別名がぶつかるときと、境界を指す関係や色の指定があるときは、行を示して断る | [REQ-C4-01](requirements-spec.ja.md#c4) | 機能 | IT 3、ST 2 | ✅ 実装済 |
@@ -387,7 +388,7 @@
 | <a id="spec-requirement-004"></a>**[SPEC-REQUIREMENT-004](traceability-matrix.ja.md#spec-requirement-004)** | 要求の種類を変え、それぞれの項目を書き、消せる | [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | <a id="spec-requirement-005"></a>**[SPEC-REQUIREMENT-005](traceability-matrix.ja.md#spec-requirement-005)** | 要求や要素をつなぎ、関係の種類を変え、向きを逆にし、消せる | [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | 機能 | IT 2、ST 2 | ✅ 実装済 |
 | <a id="spec-requirement-006"></a>**[SPEC-REQUIREMENT-006](traceability-matrix.ja.md#spec-requirement-006)** | ほかの本文・コメント・改行を保つ。色の指定や、図に出ていない関係、別の定義が残るものを消すときは、対象と行を示して断る | [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | 機能 | IT 4、ST 4 | ✅ 実装済 |
-| <a id="spec-requirement-007"></a>**[SPEC-REQUIREMENT-007](traceability-matrix.ja.md#spec-requirement-007)** | 色、Markdown の飾り、読み上げ用の説明など、図に出ない指定を知らせ、本文に残す | [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-requirement-007"></a>**[SPEC-REQUIREMENT-007](traceability-matrix.ja.md#spec-requirement-007)** | Markdown の飾り、読み上げ用の説明など、図に出ない指定を知らせ、本文に残す | [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-requirement-008"></a>**[SPEC-REQUIREMENT-008](traceability-matrix.ja.md#spec-requirement-008)** | SVG・PNG に書き出し、元の本文を Mermaid で確認できる | [REQ-REQUIREMENT-01](requirements-spec.ja.md#requirement) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 
 ## SWIMLANE — スイムレーン図
@@ -426,7 +427,7 @@
 | <a id="spec-usecase-004"></a>**[SPEC-USECASE-004](traceability-matrix.ja.md#spec-usecase-004)** | 要素をつなぎ、線の種類と文字を変え、消せる。両端の組み合わせで使えない種類は、理由を示して断る | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | <a id="spec-usecase-005"></a>**[SPEC-USECASE-005](traceability-matrix.ja.md#spec-usecase-005)** | 境界を足し、題を変え、要素を出し入れし、枠だけを外せる。境界は 1 段だけにし、中に線を書かない | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | <a id="spec-usecase-006"></a>**[SPEC-USECASE-006](traceability-matrix.ja.md#spec-usecase-006)** | ほかの本文・コメント・改行を保つ。メモや色などが指しているものを消すときは、対象と行を示して断る | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | 機能 | IT 4、ST 2 | ✅ 実装済 |
-| <a id="spec-usecase-007"></a>**[SPEC-USECASE-007](traceability-matrix.ja.md#spec-usecase-007)** | アクターの種類、<<...>>、メモ、JSON ノード、色など、図に出ない指定を知らせ、本文に残す | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-usecase-007"></a>**[SPEC-USECASE-007](traceability-matrix.ja.md#spec-usecase-007)** | アクターの種類、<<...>>、メモ、JSON ノードなど、図に出ない指定を知らせ、本文に残す | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | 機能 | IT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-usecase-008"></a>**[SPEC-USECASE-008](traceability-matrix.ja.md#spec-usecase-008)** | SVG・PNG に書き出し、元の本文を Mermaid で確認できる | [REQ-USECASE-01](requirements-spec.ja.md#usecase) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 
 ## ARCH — 構造と開発

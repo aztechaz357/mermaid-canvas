@@ -41,8 +41,8 @@ requirements:
           ja: ほかの本文・コメント・改行を保つ。色の指定や、図に出ていない関係、別の定義が残るものを消すときは、対象と行を示して断る
       - id: SPEC-REQUIREMENT-007
         text:
-          en: The editor reports styles, Markdown and descriptions that it does not show, and keeps them in the code
-          ja: 色、Markdown の飾り、読み上げ用の説明など、図に出ない指定を知らせ、本文に残す
+          en: The editor reports Markdown and descriptions that it does not show, and keeps them in the code
+          ja: Markdown の飾り、読み上げ用の説明など、図に出ない指定を知らせ、本文に残す
       - id: SPEC-REQUIREMENT-008
         text:
           en: Users can export SVG and PNG images and preview the source in Mermaid

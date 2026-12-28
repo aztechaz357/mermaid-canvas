@@ -65,12 +65,12 @@ describe('IT-CONTAINERREAD C4 コンテナ図を読む', () => {
     for (const word of ['客', '販売', '購入する', '在庫', 'SQL', '開く', 'HTTPS', 'MQ'])
       expect(svg).toContain(word);
   });
-  it('色や配置の指定を省くときに知らせる', () => {
+  it('線の色や配置の指定を省くときに知らせる', () => {
     expect(
-      unsupportedNotes(parse(`${code}  UpdateElementStyle(web, $bgColor="red")`))
+      unsupportedNotes(parse(`${code}  UpdateLayoutConfig($c4ShapeInRow="2")`))
         .map((t) => t.ja)
         .join(''),
-    ).toContain('色');
+    ).toContain('配置');
   });
 });
 // @verifies SPEC-C4-003 SPEC-C4-004 SPEC-C4-005 SPEC-C4-006

@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { browserFiles } from './adapters/browser-files.ts';
 import { localDrafts } from './adapters/local-drafts.ts';
+import { localRangeUse } from './adapters/local-range-use.ts';
 import { localSettings } from './adapters/local-settings.ts';
 import { mermaidLayout } from './adapters/mermaid-layout.ts';
 import { mermaidParser } from './adapters/mermaid-parser.ts';
@@ -26,6 +27,7 @@ createRoot(root).render(
         files={browserFiles}
         drafts={localDrafts}
         settingsStore={localSettings}
+        rangeUse={localRangeUse}
       />
     </LanguageContext>
   </StrictMode>,

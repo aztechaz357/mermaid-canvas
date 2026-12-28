@@ -228,7 +228,9 @@ test('ST-BAR-07 マウスを重ねるかキーボードで移ると、短い説�
   await node(page, 'A').click();
   await expect(tip).toHaveCount(0);
   await button(page, '枠で囲む').hover();
-  await expect(tip).toHaveText('選んだノードを、題の付いた枠で囲む');
+  await expect(tip).toHaveText(
+    '選んだノードを、題の付いた枠で囲む。Shift を押しながらドラッグすると、まとめて選べる',
+  );
   await page.keyboard.press('Tab');
   await button(page, '削除').focus();
   await expect(tip).toHaveText('選んだものを図から消す（Delete）');

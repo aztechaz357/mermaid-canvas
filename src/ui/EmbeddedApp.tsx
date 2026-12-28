@@ -30,6 +30,9 @@ type Props = {
   /** はじめの設定。後の変化は `onSettings` で届く */
   readonly initialSettings: ViewSettings;
   readonly onSettings: (settings: ViewSettings) => void;
+  /** 前に、範囲を引いて選んだことがある */
+  readonly initialRangeUsed: boolean;
+  readonly onRangeUsed: () => void;
   readonly onSave: () => void;
   readonly onSaveImage: (image: ImageFile) => void;
   readonly onHistory: (action: 'undo' | 'redo') => void;
@@ -42,9 +45,10 @@ type Props = {
 export function EmbeddedApp(props: Props) {
   const { parser, layoutEngine, renderer, document, onSave, onSaveImage, onHistory, onReady } =
     props;
-  const { onSettings } = props;
+  const { onSettings, onRangeUsed } = props;
   const say = useSay();
   const [settings, setSettings] = useState(props.initialSettings);
+  const [isRangeUsed, setIsRangeUsed] = useState(props.initialRangeUsed);
   const initialSource = useRef(document.getSource()).current;
   const { stale, notice, setNotice, updateSoon, onCursor, refuse, visiblePart, remarks, diagram } =
     useDiagram({
@@ -111,10 +115,19 @@ export function EmbeddedApp(props: Props) {
     },
   };
 
+  // @trace SPEC-VSC-025
+  const rangeUse = {
+    isUsed: isRangeUsed,
+    onUsed: () => {
+      setIsRangeUsed(true);
+      onRangeUsed();
+    },
+  };
+
   return (
     <main className="embedded">
       <section aria-label={say(text('Diagram', '図'))} data-stale={stale}>
-        <Diagram {...diagram} {...images.actions} view={view} />
+        <Diagram {...diagram} {...images.actions} view={view} rangeUse={rangeUse} />
       </section>
       {images.preview}
       <Messages messages={[...(notice ? [notice] : []), ...remarks]} />

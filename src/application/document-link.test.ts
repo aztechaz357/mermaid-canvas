@@ -376,3 +376,49 @@ describe('UT-VIEWSETTINGS 見せ方の設定を図の画面へ送る', () => {
     expect(log).toEqual([canSave]);
   });
 });
+
+// @verifies SPEC-VSC-025
+describe('UT-RANGEUSE 範囲で選んだことを、文書を持つ側に残す', () => {
+  const document: HostDocument = {
+    getText: () => '本文',
+    replace: async () => true,
+    highlight: () => {},
+    save: async () => {},
+    saveImage: async () => {},
+    undo: async () => {},
+    redo: async () => {},
+  };
+  const open = (log: string[], rangeUse: { isUsed(): boolean; markUsed(): Promise<void> }) => {
+    const host = hostEnd(document, (message) => view.receive(message), undefined, rangeUse);
+    const view = viewEnd(host.receive, {
+      onText: (text) => log.push(text),
+      onRefused: () => {},
+      onCursor: () => {},
+      onRangeUsed: () => log.push('使った'),
+    });
+    return view;
+  };
+
+  it('使うと残り、次に開いた図には、本文より先に届く', async () => {
+    let isUsed = false;
+    const rangeUse = {
+      isUsed: () => isUsed,
+      markUsed: async () => {
+        isUsed = true;
+      },
+    };
+    const first: string[] = [];
+    const view = open(first, rangeUse);
+    view.start();
+    await settle();
+    expect(first).toEqual(['本文']);
+    view.markRangeUsed();
+    await settle();
+    expect(isUsed).toBe(true);
+
+    const second: string[] = [];
+    open(second, rangeUse).start();
+    await settle();
+    expect(second).toEqual(['使った', '本文']);
+  });
+});

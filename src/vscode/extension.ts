@@ -30,6 +30,9 @@ const VIEW_SETTINGS = {
   toFlow: 'mermaidCanvas.alignToFlow',
 } as const satisfies Record<keyof ViewSettings, string>;
 
+/** 範囲を引いて選んだことがあるかを、VS Code に残すときの名前 */
+const RANGE_USED = 'rangeUsed';
+
 /** 図だけを書いたファイルの名前 */
 const DIAGRAM_FILE = /\.(mmd|mermaid)$/i;
 
@@ -516,6 +519,11 @@ export function activate(context: vscode.ExtensionContext): void {
           {
             get: () => viewSettings(document.uri),
             set: (settings) => saveViewSettings(document.uri, settings),
+          },
+          // @trace SPEC-VSC-025
+          {
+            isUsed: () => context.globalState.get(RANGE_USED) === true,
+            markUsed: async () => context.globalState.update(RANGE_USED, true),
           },
         );
         if (block)

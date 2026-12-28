@@ -13,13 +13,13 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
-| [VIEW Showing the diagram](#view) | 11 | 42 | Implemented |
+| [VIEW Showing the diagram](#view) | 11 | 43 | Implemented |
 | [EDIT Editing from the diagram](#edit) | 2 | 29 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 10 | Implemented |
-| [VSC VS Code extension](#vsc) | 7 | 24 | Implemented |
+| [VSC VS Code extension](#vsc) | 7 | 25 | Implemented |
 | [STATE State diagrams](#state) | 2 | 9 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 24 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 14 | Implemented |
@@ -148,6 +148,7 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Reason |  | Clicking many nodes one by one takes too long when grouping them |  |
 | Specification | [SPEC-VIEW-036](specification.md#spec-view-036) | Dragging from empty space with Shift held adds every node the area touches to the selection. Frames and arrows are not included. The nodes can then be wrapped in a frame or deleted right away |  |
 | Specification | [SPEC-VIEW-037](specification.md#spec-view-037) | The area is shown while dragging, and Escape cancels it, keeping the earlier selection. Neither the code nor the undo history changes. Dragging without Shift still moves the view |  |
+| Specification | [SPEC-VIEW-043](specification.md#spec-view-043) | While just one node that can be wrapped in a frame is selected and the diagram has other nodes, the panel says that holding Shift and dragging selects several at once. Once nodes have been selected that way it no longer appears, also after reloading. The description of Wrap in a frame always says it. The code and the undo history do not change |  |
 
 ### REQ-VIEW-10 The way into a decision and the ways out of it can be told apart at a glance
 
@@ -351,6 +352,7 @@ Edit from both the code and the diagram inside VS Code.
 | Specification | [SPEC-VSC-013](specification.md#spec-vsc-013) | The tab of the diagram is named Diagram Editor with the file name, so that it is not mistaken for the code |  |
 | Specification | [SPEC-VSC-002](specification.md#spec-vsc-002) | When another file or tab is selected, its code is on the left and its diagram on the right |  |
 | Specification | [SPEC-VSC-003](specification.md#spec-vsc-003) | There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again |  |
+| Specification | [SPEC-VSC-025](specification.md#spec-vsc-025) | VS Code remembers that nodes have been selected by dragging with Shift held, so diagrams opened later no longer explain it |  |
 | Specification | [SPEC-VSC-004](specification.md#spec-vsc-004) | Changes to the code appear in the diagram |  |
 | Specification | [SPEC-VSC-005](specification.md#spec-vsc-005) | Operating the diagram rewrites only the matching part of the code. Line endings do not change |  |
 | Specification | [SPEC-VSC-006](specification.md#spec-vsc-006) | Diagram operations can also be undone and redone one at a time from the diagram |  |

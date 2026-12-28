@@ -1535,13 +1535,9 @@ test.describe('範囲の選択', () => {
   const content = 'flowchart TD\r\n  A --> B[乙]\r\n  A --> C[丙]\r\n  %% メモ\r\n';
   test.use({ content });
 
-  // @verifies SPEC-VIEW-036 SPEC-GROUP-002 SPEC-VSC-005
-  test('ST-VSCODE-66 範囲を引いて選んだノードを枠で囲み、コメントと改行を保って保存する', async ({
-    vscode,
-  }) => {
-    await vscode.waitForDiagram();
-    const { diagram, page } = vscode;
-    const wrap = diagram.getByRole('button', { name: 'Wrap in a frame', exact: true });
+  /** B と C を、範囲を引いて選ぶ */
+  async function pullRange(vscode: Workbench) {
+    const { page } = vscode;
     await expect(async () => {
       const b = await node(vscode, 'B').boundingBox();
       const c = await node(vscode, 'C').boundingBox();
@@ -1555,6 +1551,16 @@ test.describe('範囲の選択', () => {
       await expect(node(vscode, 'B').locator('.selected')).toBeVisible({ timeout: 1_000 });
       await expect(node(vscode, 'C').locator('.selected')).toBeVisible({ timeout: 1_000 });
     }).toPass({ timeout: 20_000 });
+  }
+
+  // @verifies SPEC-VIEW-036 SPEC-GROUP-002 SPEC-VSC-005
+  test('ST-VSCODE-66 範囲を引いて選んだノードを枠で囲み、コメントと改行を保って保存する', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram();
+    const { diagram } = vscode;
+    const wrap = diagram.getByRole('button', { name: 'Wrap in a frame', exact: true });
+    await pullRange(vscode);
     await wrap.click();
     await diagram.locator('.react-flow textarea').press('Enter');
     await expectSaved(
@@ -1564,6 +1570,31 @@ test.describe('範囲の選択', () => {
         '  subgraph N1[New group]\r\n    B\r\n    C\r\n  end\r\n  %% メモ',
       ),
     );
+  });
+
+  // @verifies SPEC-VSC-025 SPEC-VIEW-043
+  test('ST-VSCODE-76 範囲で選ぶと案内が消え、図を開き直しても出ない', async ({ vscode }) => {
+    await vscode.waitForDiagram();
+    const { diagram, page } = vscode;
+    const hint = diagram.getByText('Hold Shift and drag to select several at once');
+    const wrap = diagram.getByRole('button', { name: 'Wrap in a frame', exact: true });
+    await node(vscode, 'A').click();
+    await expect(hint).toBeVisible();
+    await page.keyboard.press('Escape');
+    await pullRange(vscode);
+    await page.keyboard.press('Escape');
+    await node(vscode, 'A').click();
+    await expect(wrap).toBeVisible();
+    await expect(hint).toHaveCount(0);
+
+    await runCommand(vscode, 'Developer: Reload Webviews', 'Developer: Reload Webviews');
+    // 読み込み直すと、何も選んでいない図に戻る
+    await expect(wrap).toHaveCount(0);
+    await expect(node(vscode, 'A')).toBeVisible();
+    await node(vscode, 'A').click();
+    await expect(wrap).toBeVisible();
+    await expect(hint).toHaveCount(0);
+    expect(vscode.saved()).toBe(content);
   });
 });
 

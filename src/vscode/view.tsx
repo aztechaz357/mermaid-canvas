@@ -18,6 +18,7 @@ const vscode = acquireVsCodeApi();
 let events: EmbeddedEvents | null = null;
 let isShown = false;
 let settings = USUAL_VIEW;
+let isRangeUsed = false;
 
 const link = viewEnd((message) => vscode.postMessage(message), {
   onText: (source) => events?.onText(source),
@@ -26,6 +27,9 @@ const link = viewEnd((message) => vscode.postMessage(message), {
   onSettings: (next) => {
     settings = next;
     events?.onSettings(next);
+  },
+  onRangeUsed: () => {
+    isRangeUsed = true;
   },
 });
 
@@ -37,7 +41,7 @@ const applyHistory = (action: 'undo' | 'redo') => link[action]();
 
 window.addEventListener('message', ({ data }: MessageEvent<ToView>) => {
   link.receive(data);
-  if (isShown || data.type === 'cursor' || data.type === 'settings') return;
+  if (isShown || (data.type !== 'text' && data.type !== 'answer')) return;
   // 最初の本文が届いてから描く。空の図を一瞬見せない
   isShown = true;
   createRoot(root).render(
@@ -50,6 +54,8 @@ window.addEventListener('message', ({ data }: MessageEvent<ToView>) => {
           document={link}
           initialSettings={settings}
           onSettings={link.saveSettings}
+          initialRangeUsed={isRangeUsed}
+          onRangeUsed={link.markRangeUsed}
           onSave={link.save}
           onSaveImage={link.saveImage}
           onHistory={applyHistory}

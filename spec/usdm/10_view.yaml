@@ -251,6 +251,10 @@ requirements:
         text:
           en: The area is shown while dragging, and Escape cancels it, keeping the earlier selection. Neither the code nor the undo history changes. Dragging without Shift still moves the view
           ja: 引いている間は範囲が見え、Escape でやめると、前の選択が残る。本文と変更履歴は変わらない。Shift を押さずに引くと、これまでどおり画面が動く
+      - id: SPEC-VIEW-043
+        text:
+          en: While just one node that can be wrapped in a frame is selected and the diagram has other nodes, the panel says that holding Shift and dragging selects several at once. Once nodes have been selected that way it no longer appears, also after reloading. The description of Wrap in a frame always says it. The code and the undo history do not change
+          ja: 枠で囲めるノードを 1 つだけ選び、図にほかのノードもあるとき、操作の欄に、Shift を押しながらドラッグするとまとめて選べることを出す。一度でもそうして選ぶと、開き直しても出さない。「枠で囲む」の説明には、いつも出す。本文と変更履歴は変わらない
   - id: REQ-VIEW-10
     text:
       en: The way into a decision and the ways out of it can be told apart at a glance

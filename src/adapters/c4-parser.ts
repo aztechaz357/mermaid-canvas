@@ -13,6 +13,7 @@ import type {
 } from '../domain/graph.ts';
 import { type Text, text } from '../domain/text.ts';
 import { copyRange, toPlainLabel } from './mermaid-text.ts';
+import { paintReader } from './node-paint.ts';
 
 export function detectContainer(source: string) {
   return /^C4Container\b/.test(source.slice(diagramStart(source, preprocess(source))));
@@ -56,6 +57,19 @@ function item(
     descr: toPlainLabel(fields.descr ?? ''),
   };
 }
+/** `UpdateElementStyle` の、色の引数。名前を書かなければ、この順に並ぶ */
+const COLOR_ORDER = ['bgColor', 'fontColor', 'borderColor'];
+const COLORS: Readonly<Record<string, string>> = {
+  bgColor: 'fill',
+  fontColor: 'color',
+  borderColor: 'stroke',
+};
+/** `UpdateElementStyle` で付けた色を、ほかの図と同じ書き方にする。 */
+const stylesOf = (e: { bgColor?: string; borderColor?: string; fontColor?: string }) => [
+  ...(e.bgColor ? [`fill:${e.bgColor}`] : []),
+  ...(e.borderColor ? [`stroke:${e.borderColor}`] : []),
+  ...(e.fontColor ? [`color:${e.fontColor}`] : []),
+];
 function labelPlace({ places, locked }: Pick<C4Item, 'places' | 'locked'>): LabelPlace {
   return places.label && !locked
     ? { kind: 'written', range: places.label }
@@ -108,12 +122,19 @@ export function parseContainer(source: string) {
   const styledRelations: { from: string; to: string }[] = [];
   const settings = [model.title ?? '', model.accTitle, model.accDescr];
   const hidden: Text[] = [];
+  const colors = paintReader();
   let styles = false,
     extras = false,
     relations = false;
   for (const s of statements) {
     if (s.type === 'Style') {
-      styles = true;
+      for (const [i, { name, value }] of s.args.entries()) {
+        if (i === 0 && !name) continue;
+        const property = /Element/i.test(s.macro) && COLORS[name ?? COLOR_ORDER[i - 1] ?? ''];
+        // 使えない値は図のモデルに残らないので、ここで読んで知らせる
+        if (property) colors.paint([], value ? [`${property}:${value}`] : []);
+        else styles ||= name !== 'elementName';
+      }
       settings.push(source.slice(s.range.start, s.range.end));
       const [a, b] = s.args;
       if (a && /Element/i.test(s.macro)) refer(s.range, a.value);
@@ -156,6 +177,7 @@ export function parseContainer(source: string) {
       parent: frameIds[b.parent] ?? null,
       direction: null,
       nodeIds: model.elements.filter((e) => e.parent === i).map((e) => e.alias),
+      ...colors.paint([], stylesOf(b)),
     });
     boundaries.push({
       id,
@@ -185,6 +207,7 @@ export function parseContainer(source: string) {
       id: e.alias,
       shape,
       label: toPlainLabel(e.label),
+      ...colors.paint([], stylesOf(e)),
       labelPlace: labelPlace(c4),
       c4,
       position: { value: null, blocks: [], mixed: false },
@@ -216,7 +239,9 @@ export function parseContainer(source: string) {
     extras ||= !!(e.extra.length || e.sprite || e.tags || e.link);
   }
   if (styles || model.direction)
-    hidden.push(text('Custom colors and layout are omitted', '色や配置の指定は反映されません'));
+    hidden.push(
+      text('Colors of lines and layout settings are omitted', '線の色や配置の指定は反映されません'),
+    );
   if (model.title || model.accTitle || model.accDescr)
     hidden.push(
       text(
@@ -250,6 +275,7 @@ export function parseContainer(source: string) {
     edges,
     frames,
     statements: [],
+    ...colors.unpainted(),
     header: header ? copyRange(header.range) : null,
     lastStatement: last && last !== header ? copyRange(last.range) : null,
     c4: {

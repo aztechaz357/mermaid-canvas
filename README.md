@@ -97,7 +97,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Nested states | ✅ | ✅ Wrapping states, adding states inside, changing the title and removing only the frame. Drag a state or a frame to put it in an existing frame or take it out. Frames split with `--` only in the code |
 | Notes `note left of`, `note right of` | ✅ | ✅ Adding to the selected state, changing the text and deleting. Moving to the other side only in the code |
 | Node positions | — | ❌ Mermaid has no syntax for them in state diagrams |
-| Colors (`style`, `classDef`, `class`) | ❌ | ❌ Kept in the code |
+| Colors (`style`, `classDef`, `class`, `:::`) | ✅ Same as in flowcharts | ❌ Kept in the code |
 
 ### Sequence diagram syntax
 
@@ -109,7 +109,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | `loop`, `alt`, `opt`, `par`, `critical`, `break` | ✅ With conditions and dividers (`else`, `and`, `option`) | ✅ Wrapping messages in `alt`, `opt` or `loop`, adding dividers, changing conditions and removing only the frame. Other kinds of frames are added in the code |
 | `rect` | ✅ | ⚠️ The messages inside. The color and the `rect` itself only in the code |
 | Activation (`activate`, `+`, `-`) | ✅ Activations with no end are not shown, as in Mermaid | ✅ Starts and ends can be added to and removed from messages. Removing a start also removes its end. Drag along the same lifeline to add a message to self with an activation, nested if one is open there. Edits that would break a pair are refused |
-| Participant colors | ✅ | Boxes, actors and databases use Mermaid 13's 12 default colors from left to right, starting over at participant 13. Activation bars follow their participant's color, including in SVG and PNG exports. |
+| Participant colors | ✅ All in the same standard color. Mermaid has no syntax for the color of a participant | |
 | Numbers (`autonumber`, `autonumber 10 5`, `autonumber off`) | ✅ | ⚠️ Renumbered when messages move. How they are numbered is changed in the code |
 | Notes `Note over`, `Note left of`, `Note right of` | ✅ | ✅ Adding below the selected message or to a participant, changing the text and deleting. Changing the place only in the code |
 | `box` | ✅ With its label and color. Boxes with no participants, or only ones that appear earlier, are not shown, as in Mermaid | ✅ Select participants next to each other and click **Wrap in box**. Double-click the label to change it. **Remove frame only** keeps what is inside. Drag a participant into, out of or between boxes. The color only in the code |
@@ -128,7 +128,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Interfaces written with `()--` | ⚠️ As a dashed rectangle | ⚠️ Can only be deleted |
 | Notes `note for`, `note` | ✅ | ✅ Adding to the selected class or the whole diagram, changing the text and deleting |
 | Node positions | — | ❌ Mermaid has no syntax for them in class diagrams |
-| Colors (`style`, `classDef`, `cssClass`) | ❌ | ❌ Kept in the code |
+| Colors (`style`, `classDef`, `cssClass`, `:::`) | ✅ Same as in flowcharts | ❌ Kept in the code |
 
 ### ER diagram syntax
 
@@ -140,7 +140,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | `subgraph` | ✅ | ⚠️ The entities inside can be edited. The frame itself only in the code |
 | Relationships to a `subgraph` | ❌ | ❌ Kept in the code |
 | Node positions | — | ❌ Mermaid has no syntax for them in ER diagrams |
-| Colors (`style`, `classDef`, `class`) | ❌ | ❌ Kept in the code |
+| Colors (`style`, `classDef`, `class`, `:::`) | ✅ Same as in flowcharts | ❌ Kept in the code |
 
 Click the entity name and choose **+ Attribute** to append `string attribute` and open the editor. Double-click an existing row to edit it. Enter one attribute per line, such as `int customer_id PK, FK "Customer number"`. Press Enter to save or Escape to cancel typing. Use Undo to reverse the addition itself.
 
@@ -163,7 +163,7 @@ block-beta
 - `A["Intake"]:2` spans two columns. Select a box and click **Earlier** or **Later** to swap it with a neighbor, including a space. Use − and + by **Width** to change its span. `space:2` leaves two cells empty.
 - Use − and + by **Columns** to change the column count. Select a box inside a frame to change just that grid. Select the top of a frame and click a shape button to add a box inside.
 - Drag from the right edge of a box to another box to connect them. Double-click a box, link or named frame title to edit its text. Select a box or link and press Delete to remove it.
-- The canvas shows rectangles, rounded rectangles, circles, diamonds, cylinders and solid or dotted links. It uses dashed outlines for other shapes and links and omits colors and Markdown formatting. Use **Preview in Mermaid** to check the original rendering.
+- The canvas shows rectangles, rounded rectangles, circles, diamonds, cylinders and solid or dotted links. It uses dashed outlines for other shapes and links and omits Markdown formatting. Set colors with `style` and `classDef` as in flowcharts. Use **Preview in Mermaid** to check the original rendering.
 - Add frames and spaces in the code. Also use the code to resize or reorder boxes declared in a link. The editor explains when an edit is unsafe, such as deleting a box referenced by a style.
 
 ### Timeline syntax
@@ -208,7 +208,7 @@ C4Container
 - Select elements and click **Wrap in a frame** to put them in a new boundary (`System_Boundary`). Only elements of the same boundary can be wrapped together. Double-click a boundary title to rename it, or select it to choose its **Boundary kind** (`Boundary`, `Enterprise_Boundary`, `System_Boundary` or `Container_Boundary`). Deployment nodes such as `Deployment_Node` and `Node` can only be renamed.
 - Select a boundary title and click **Remove frame only** to keep its elements, relations and comments. If a relation or `UpdateElementStyle` refers to the boundary, the change is refused and the line is shown.
 - Edit relation technologies, and move elements to another boundary, in the code. If duplicate definitions, references or comments make an edit unsafe, the editor explains why and keeps the source intact.
-- The canvas uses automatic layout and omits custom styles, layout settings, the diagram title and relations to boundaries. Directional and bidirectional relations appear as ordinary arrows. Preview the source in Mermaid or export the canvas to SVG or PNG.
+- The canvas uses automatic layout and shows the colors of `UpdateElementStyle`. It omits line styles, layout settings, the diagram title and relations to boundaries. Directional and bidirectional relations appear as ordinary arrows. Preview the source in Mermaid or export the canvas to SVG or PNG.
 
 ### Use case syntax
 
@@ -238,7 +238,7 @@ usecase
 | `-->`, `<--`, `--`, `--o`, `o--`, `--x`, `x--` | ✅ | ✅ Drag to connect. Select a line and choose its kind under **Line**. Double-click to change its text |
 | `..> : include`, `..> : extend` | ✅ Dotted line with a label | ✅ Only between use cases, and without text of your own |
 | `--\|>` | ✅ White triangle | ✅ Only between two actors or two use cases |
-| `@{ type: … }`, `@{ business: true }`, `<<name>>`, `note for`, `json`, colors | ❌ The editor tells you what is not shown | ❌ Stays in the code |
+| `@{ type: … }`, `@{ business: true }`, `<<name>>`, `note for`, `json` | ❌ The editor tells you what is not shown | ❌ Stays in the code |
 
 Elements that a note, a style, a JSON node or another statement refers to cannot be deleted until you change that line in the code. The message names the line. Positions are always automatic.
 
@@ -266,12 +266,13 @@ requirementDiagram
 | Syntax | On the canvas | Editing on the canvas |
 |---|---|---|
 | `requirement name { … }` and the other five kinds such as `functionalRequirement` | ✅ A box with the kind, name and fields | ✅ Add with **+ Requirement**. Select it and choose its **Kind**. Double-click to rename |
-| `element name { … }` | ✅ A box in a different color | ✅ Add with **+ Element** |
+| `element name { … }` | ✅ A box like that of a requirement | ✅ Add with **+ Element** |
 | `id`, `text`, `type`, `docref` | ✅ | ✅ Select the box and click **ID**, **Text**, **Type** or **Document reference**, or double-click the line in the box. Empty text removes the field |
 | `risk`, `verifymethod` | ✅ | ✅ Select the box and choose **Risk** or **Verification** |
 | `a - satisfies -> b`, `b <- satisfies - a`, and `contains`, `copies`, `derives`, `verifies`, `refines`, `traces` | ✅ `contains` is a solid line with a circled plus, the others are dotted arrows | ✅ Drag to connect, then choose the **Relation** or click **Reverse**. A line from an element to a requirement starts as `satisfies`, others as `traces` |
 | Markdown text | ⚠️ Shown as plain text | ❌ Change it in the code |
-| Colors (`style`, `classDef`, `class`, `:::`), titles and accessibility descriptions | ❌ A notice tells you | ❌ Kept in the code |
+| Colors (`style`, `classDef`, `class`, `:::`) | ✅ Same as in flowcharts | ❌ Kept in the code |
+| Titles and accessibility descriptions | ❌ A notice tells you | ❌ Kept in the code |
 
 In requirement diagrams the name is also the identifier. Renaming changes the name in every relation and style too, and a name that is already used is refused. Deleting a requirement or an element also deletes its relations. If a style or a relation that is not on the canvas still uses it, the deletion is refused and the line is shown. Positions are always automatic. Only `requirementDiagram` is supported, not `.sysml` files of SysML v2.
 

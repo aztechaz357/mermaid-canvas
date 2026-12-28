@@ -64,8 +64,8 @@ requirements:
           ja: 図で選んだメッセージを alt・opt・loop で囲める。区切りを足し、条件の文字を変え、中身を残して枠や区切りだけを外せる
       - id: SPEC-SEQ-014
         text:
-          en: Assign the 12 default Mermaid 13 fill and stroke pairs to participant boxes, actors and databases from left to right, repeating from the 13th participant. Activation bars use their participant's colors even when nested. The canvas, SVG and PNG follow the same order after reordering
-          ja: 参加者の箱・人・データベースに左から Mermaid 13 標準の塗りと線の色を割り当て、13 人目から 12 色を繰り返す。活性の帯は入れ子でも持ち主の色にする。並べ替えた後も画面・SVG・PNG で同じ順に色を付ける
+          en: Participant boxes, actors, databases and activation bars all have the same standard color, on the canvas and in SVG and PNG files. Moving or nesting them does not change it. Mermaid has no syntax for the color of a participant
+          ja: 参加者の箱・人・データベースと活性の帯を、画面・SVG・PNG で、すべて同じ標準の色にする。並べ替えや入れ子でも変えない。Mermaid には、参加者の色の書き方がない
       - id: SPEC-SEQ-015
         text:
           en: Solid and dotted lines, and the heads of ->>, -x and -) and no head, are drawn differently in the diagram and in SVG and PNG images, also for messages to self

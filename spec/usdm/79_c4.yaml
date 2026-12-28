@@ -41,8 +41,8 @@ requirements:
           ja: ほかの引数・空白・コメント・改行を保ち、安全に書き換えられないときは本文を変えず理由を示す
       - id: SPEC-C4-007
         text:
-          en: The editor reports omitted styles, layout settings, extra fields and relationships that cannot be drawn faithfully
-          ja: 図に反映しない色・配置の指定や追加の欄、正確に表示できない関係を知らせる
+          en: The editor reports omitted line styles, layout settings, extra fields and relationships that cannot be drawn faithfully
+          ja: 図に反映しない線の色・配置の指定や追加の欄、正確に表示できない関係を知らせる
       - id: SPEC-C4-008
         text:
           en: Users can export SVG and PNG images and preview the source in Mermaid

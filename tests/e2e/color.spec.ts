@@ -136,3 +136,33 @@ test('ST-COLOR-04 色として使えない値と、色のほかの指定を知�
   expect(await source(page)).toBe(outside);
   expect(requests.filter((url) => url.includes('example.com'))).toEqual([]);
 });
+
+// @verifies SPEC-VIEW-052
+test('ST-COLOR-05 色を指定しない箱は同じ標準の色で、指定した箱だけ色が変わる', async ({ page }) => {
+  const standard = ['rgb(240, 241, 254)', 'rgb(106, 111, 220)'];
+  const box = async (id: string) => {
+    const shape = node(page, id).locator('.shape');
+    return [await css(shape, 'background-color'), await css(shape, 'border-top-color')];
+  };
+  const kinds = [
+    ['classDiagram', 'class A', 'class B', 'class C'],
+    ['erDiagram', 'A', 'B', 'C'],
+    ['stateDiagram-v2', 'A', 'B', 'C'],
+    ['requirementDiagram', 'requirement A {\n}', 'element B {\n}', 'element C {\n}'],
+  ];
+  for (const [header, ...boxes] of kinds) {
+    const plain = [header, ...boxes].join('\n');
+    await write(page, plain);
+    await expect(page.locator('.react-flow__node .shape')).toHaveCount(3);
+    for (const id of ['A', 'B', 'C']) await expect.poll(() => box(id), header).toEqual(standard);
+    await write(page, `${plain}\nstyle C fill:#112233,stroke:#445566`);
+    await expect.poll(() => box('C'), header).toEqual(['rgb(17, 34, 51)', 'rgb(68, 85, 102)']);
+    expect(
+      await css(
+        node(page, 'C').locator('text, span').first(),
+        header === 'stateDiagram-v2' ? 'color' : 'fill',
+      ),
+    ).toBe('rgb(255, 255, 255)');
+    for (const id of ['A', 'B']) expect(await box(id), header).toEqual(standard);
+  }
+});

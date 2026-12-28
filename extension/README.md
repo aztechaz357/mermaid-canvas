@@ -47,7 +47,6 @@ It is plain text, so you can diff it in Git, search it, paste it into Markdown o
 | Add a message to self with an activation | Drag down along a participant's own lifeline. The activation ends where you release, and is nested if you start inside a bar. For only the message, select the participant and click **Message to self** |
 | Remove an activation | Select the message that starts it and click **Remove activation**. Its start and end are removed together and the message stays |
 | Change the arrow of a message | Select the message and choose a solid or dotted line and its head (arrow, none, cross or async) under **Arrow** |
-| Follow a participant in a sequence diagram | Look for activation bars in the participant's color. Colors follow Mermaid 13's default order and update when you move participants, including in SVG and PNG exports. |
 | Add conditions and loops to a sequence diagram | Select messages (**Shift**+click for more) and click **Wrap in alt**, **opt** or **loop**. Double-click the condition to change it |
 | Group participants in a sequence diagram | Select participants next to each other (**Shift**+click) and click **Wrap in box**. Double-click the label to change it. Drag a participant into or out of a box. Click **Add a title** at the top for a title |
 | Edit a class diagram | Click **+ Class**. Select a line and click **Inheritance**, **Aggregation** and so on to change its kind. Select a class and click **+ Attribute** or **+ Method** to add one. Select a row to change its visibility, abstract, static and order. Annotations, type parameters and multiplicities also have buttons. Double-click the «…» row to change the annotation |
@@ -74,7 +73,7 @@ It is plain text, so you can diff it in Git, search it, paste it into Markdown o
 | Make crossing lines jump | Click **Line jumps** above the diagram, or change `mermaidCanvas.lineJumps` in the settings. Where lines cross, one of them becomes an arc. The code does not change |
 | Go back to automatic layout | Click **Reset layout** |
 | Delete | Select and press Delete |
-| Color nodes and frames | In the code of a flowchart or swimlane diagram, write `style A fill:#fdd,stroke:red` or a `classDef`. The colors appear in the diagram and in SVG and PNG files |
+| Color nodes and frames | Boxes have the same standard color in every diagram. To change it, write `style A fill:#fdd,stroke:red` or a `classDef` in the code (`UpdateElementStyle` in C4). Diagrams for which Mermaid has no such syntax, such as sequence diagrams, cannot be colored. The colors appear in the diagram and in SVG and PNG files |
 | See the code of an element | Select a node, an arrow or a frame. Its code is highlighted in the same color and scrolled into view |
 | See the element of the code | Put the cursor on its code. The element is marked in the diagram and moved into view |
 | Look over a large diagram | Click the minimap button at the lower left. The whole diagram and the part on screen appear at the lower right. Click or drag there to move |

@@ -59,7 +59,7 @@ test('ST-BLOCK-02 線の文字を変え、箱を足してつなぎ、消す', as
   await page.keyboard.press('Delete');
   await expect.poll(() => source(page)).toBe(renamed);
   await write(page, `${renamed}\n  style A fill:red`);
-  await expect(page.getByRole('status')).toContainText('色');
+  await expect(node(page, 'A').locator('.shape')).toHaveCSS('background-color', 'rgb(255, 0, 0)');
   await node(page, 'A').click();
   await page.keyboard.press('Delete');
   await expect(page.getByRole('status')).toContainText('コードで確認');

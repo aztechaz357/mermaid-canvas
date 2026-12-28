@@ -65,11 +65,11 @@ test('ST-CONTAINER-02 境界内にデータベースを足し、つないで消�
   await expect(db).toContainText('在庫');
 });
 // @verifies SPEC-C4-006 SPEC-C4-007
-test('ST-CONTAINER-03 色の指定を知らせ、参照先の削除を断る', async ({ page }) => {
+test('ST-CONTAINER-03 指定した色を図に出し、参照先の削除を断る', async ({ page }) => {
   const styled = `${code}\n  UpdateElementStyle(web, $bgColor="red")`;
   await write(page, styled);
   const status = page.getByRole('status');
-  await expect(status).toContainText('色');
+  await expect(node(page, 'web').locator('.shape')).toHaveCSS('background-color', 'rgb(255, 0, 0)');
   await node(page, 'web').click();
   await page.keyboard.press('Delete');
   await expect(status).toContainText('コードで確認');

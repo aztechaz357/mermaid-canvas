@@ -117,8 +117,8 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 
 ### 4.8 Sequence diagram colors
 
-- UT-SQCOLOR compares exported fills and strokes with Mermaid 13 for 13 participants, including an actor and a database. It also checks nested activations and explicit `activate` statements.
-- ST-SEQ-10 moves a participant and checks the new colors on the canvas. ST-VSCODE-31 checks an actor, a box and an activation bar in the extension.
+- UT-SQCOLOR checks that boxes, an actor, a database and nested activation bars have the same standard color in the exported SVG.
+- ST-SEQ-10 moves a participant and checks that the colors on the canvas stay the same. ST-VSCODE-31 checks an actor, a box and an activation bar in the extension.
 - IT-SQBOXMOVE compares the full code after moving participants into, out of, between and past boxes, and the reasons for refusals. ST-SEQ-22 to 24 cover the mark on the target box, undo, Escape and the buttons. ST-VSCODE-63 saves the file and compares its full contents.
 - ST-EXPORT-08 compares the SVG fills and the RGB values of PNG pixels inside both boxes and the activation bar.
 
@@ -175,6 +175,8 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 
 - IT-COLOR and IT-COLORNOTE compare the colors for each way of writing, the priority, the values that are not used and the messages.
 - IT-COLORSAME compares with the colors in the SVG drawn by the real Mermaid, for 300 random mixes of kinds, orders and overlaps of settings.
+- IT-COLORPLAIN checks that 14 diagrams without color settings only use the standard colors. IT-COLORKINDS compares the colors of every diagram that has a syntax for them with the real Mermaid. ST-COLOR-05 checks the canvas.
+- In ER and use case diagrams, Mermaid does not change the text color on a dark fill, but the editor makes it readable. The editor also shows the text color of a C4 boundary, which Mermaid ignores.
 - IT-COLORSVG and ST-COLOR-01 to 04 cover the colors of every shape and frame, the mark for the selection, SVG and PNG, and that nothing is loaded from outside. ST-VSCODE-53 saves the file and compares its full contents.
 
 ### 4.17 Minimap

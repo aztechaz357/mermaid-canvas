@@ -15,6 +15,7 @@ import type {
   Range,
 } from '../domain/graph.ts';
 import { copyRange, lockedLabel, toPlainLabel } from './mermaid-text.ts';
+import { paintReader } from './node-paint.ts';
 
 type Result = ReturnType<typeof parseEr>;
 type Statement = Result['ast']['children'][number];
@@ -195,6 +196,7 @@ function toGraph(source: string, result: Result): FlowGraph {
   const subgraphs = new Set(model.subgraphs.map((s) => s.name));
   const parentOf = (name: string) =>
     model.subgraphs.find((s) => s.members.includes(name))?.name ?? null;
+  const colors = paintReader(model.classes);
   // 同じ名前の subgraph を何か所にも書くと、図では 1 つの枠になる
   const byName = Map.groupBy(model.subgraphs, (s) => s.name);
   const frames = outerFirst(
@@ -207,6 +209,10 @@ function toGraph(source: string, result: Result): FlowGraph {
         parent: parent === null ? null : subgraphId(parent),
         nodeIds: all.flatMap((s) => s.members).filter((m) => !subgraphs.has(m)),
         direction: null,
+        ...colors.paint(
+          all.flatMap((s) => s.classes),
+          all.flatMap((s) => s.styles),
+        ),
       };
     }),
   );
@@ -218,6 +224,7 @@ function toGraph(source: string, result: Result): FlowGraph {
       labelPlace: toLabelPlace(source, e, statements),
       position: NOWHERE,
       mentions: mentions.filter((m) => m.id === e.name),
+      ...colors.paint(['default', ...e.classes], e.styles),
       attributes: e.attributes.map(toAttribute),
       attributeRows: e.attributes.flatMap((a, i) => {
         const range = ranges.get(a.id);
@@ -243,6 +250,7 @@ function toGraph(source: string, result: Result): FlowGraph {
     edges: toEdges(source, result),
     frames,
     statements: [],
+    ...colors.unpainted(),
     er: {
       statements,
       traits: Object.fromEntries(model.entities.map((e) => [e.name, traitOf(e)])),

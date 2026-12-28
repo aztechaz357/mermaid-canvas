@@ -320,7 +320,7 @@ export function layoutSequence(graph: FlowGraph, sizes: GraphSizes): GraphLayout
   }
   const bars = spans.map((b) => {
     const [start, end] = [ends[b.start] ?? top, ends[b.end ?? -1] ?? top];
-    const place = { x: barX(b), width: BAR.width, participantIndex: columns.get(b.id) ?? 0 };
+    const place = { x: barX(b), width: BAR.width };
     // すぐに終わる活性も見えるようにする
     if (end - start < BAR.height) return { ...place, y: end - BAR_LEAD, height: BAR.height };
     return { ...place, y: start, height: end - start };

@@ -117,7 +117,7 @@ describe('IT-REQREAD 要求図を読む', () => {
     expect(edges.map((e) => [e.from, e.to])).toEqual([['b', 'a']]);
   });
 
-  it('図に出ない色・Markdown・説明を知らせる', () => {
+  it('図に出ない指定・Markdown・説明を知らせる', () => {
     const notes = (source: string) =>
       unsupportedNotes(parse(source)).map((n) => (typeof n === 'string' ? n : n.ja));
     expect(notes(LOGIN)).toEqual([]);
@@ -127,10 +127,10 @@ describe('IT-REQREAD 要求図を読む', () => {
         'requirement a:::hot {',
         '  text: "`**強い**`"',
         '}',
-        'classDef hot fill:#f00',
+        'classDef hot fill:#f00,stroke-width:4px',
       ),
     ).join('\n');
-    for (const part of ['色', 'Markdown', '説明']) expect(text).toContain(part);
+    for (const part of ['stroke-width', 'Markdown', '説明']) expect(text).toContain(part);
   });
 });
 

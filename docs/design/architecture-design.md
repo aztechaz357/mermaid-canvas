@@ -167,7 +167,7 @@ Some parts of the Mermaid parse result are hard to use as they are. `adapters` a
 - Arrows follow the routes found by the layout, with only the corners rounded. Arrows between the same pair and arrows to the same node do not overlap.
 - The padding and spacing given to the layout are the standard values of Mermaid. IT-SAME checks that nodes of the same size are placed where the real Mermaid places them.
 - Sizes are measured with the font on the screen, so the diagram can differ from Mermaid by the difference in fonts. Long text is not wrapped.
-- Subgraphs and nested states are drawn as frames behind their contents. The colors are the standard palette of Mermaid, in order.
+- Subgraphs and nested states are drawn as frames behind their contents. They all have the same standard color, and only the colors set in the code change it (6.42).
 - When a node is moved, frames are fitted again with the same padding as in the automatic layout. The arrows of a moved node go straight to the other end.
 - If something cannot be shown exactly yet (other shapes, other lines), a notice appears at the bottom of the screen. Nothing is left out silently.
 
@@ -358,7 +358,7 @@ Participants are nodes and messages are arrows in the same graph model (`FlowGra
 - Messages move one step at a time within the same frame. If the neighbor is a frame such as `loop`, it is jumped over as a whole. Messages do not move in or out of a frame, because that changes the meaning.
 - Reordering participants swaps the declaration lines when all are declared. If any is not, all are declared together at the top.
 - The check compares the order of participants, and the order of statements including frames, notes and activations, with what the operation should produce. For activations it also checks that the difference between starts and ends of each participant does not change.
-- The canvas and SVG writer call `paletteColors` with the participant's column index. Each activation bar stores its owner's `participantIndex` so nesting only affects position. PNG is rasterized from the SVG.
+- Participants and activation bars have the same standard color as the boxes of other diagrams (6.42). Nesting only affects position. PNG is rasterized from the SVG.
 - Numbers of `autonumber` are worked out while reading, counted as Mermaid does, and kept in `number` of the arrow. Counting goes on while they are hidden. The layout widens the rows so that the circles do not overlap.
 - `domain/activation.ts` works out the activation bars by pairing starts and ends in the order of statements. An end closes the activation that started last. Activations with no end are not drawn, and a notice is shown. The layout puts the ends of arrows on the edge of the bars.
 - Frames such as `alt` are kept as statements: the word, the text and the range of the header line in `frame`, and the frame around a statement in `parent`. While placing messages from the top, the layout widens every open frame to fit its contents, outer frames by more.
@@ -653,7 +653,8 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 
 ### 6.42 Colors of nodes and frames
 
-- `adapters/node-paint.ts` works out the fill, border and text colors from `style`, `classDef`, `class` and `:::` in flowcharts and swimlane diagrams. `classDef default`, `classDef node`, the classes in the order they were added and `style` are applied in this order, and the last one wins.
+- The standard colors come from `boxColors` and `frameRects` in `application/frame-shape.ts`. Boxes on the canvas use the same values in `app.css`. The palette of Mermaid 13, which changes the color by order, is not used, because colors without a meaning stand out.
+- `paintReader` in `adapters/node-paint.ts` is used by the parser of every diagram that has a syntax for colors. It works out the fill, border and text colors from `style`, `classDef`, `class` and `:::`. The classes in the order they were added and then `style` are applied, and the last one wins. What `classDef default` reaches differs by diagram, so each parser follows Mermaid. `UpdateElementStyle` in C4 is turned into the same form first.
 - The allowed values are decided here: hex colors, the names in `domain/css-colors.ts`, `transparent` and `none`, all in lower case. `url()` and `var()` do not pass, so they never reach the canvas or the SVG, and nothing is loaded from outside.
 - If only the fill is set, the text color is worked out as Mermaid does. If the contrast with the standard text is below 4.5, black or white is used, whichever reads better.
 - The result goes into `paint` of `FlowNode` and `Frame`. Nothing is added to a diagram without colors. The canvas and the SVG only replace the standard colors with it. The mark for the selection is drawn separately, around the node or on the border of the frame.

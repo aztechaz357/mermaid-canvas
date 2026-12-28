@@ -41,8 +41,8 @@ requirements:
           ja: ほかの本文・コメント・改行を保つ。メモや色などが指しているものを消すときは、対象と行を示して断る
       - id: SPEC-USECASE-007
         text:
-          en: The editor reports actor types, stereotypes, notes, JSON nodes, styles and other settings that it does not show, and keeps them in the code
-          ja: アクターの種類、<<...>>、メモ、JSON ノード、色など、図に出ない指定を知らせ、本文に残す
+          en: The editor reports actor types, stereotypes, notes, JSON nodes and other settings that it does not show, and keeps them in the code
+          ja: アクターの種類、<<...>>、メモ、JSON ノードなど、図に出ない指定を知らせ、本文に残す
       - id: SPEC-USECASE-008
         text:
           en: Users can export SVG and PNG images and preview the source in Mermaid

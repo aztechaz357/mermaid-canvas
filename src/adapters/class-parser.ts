@@ -20,6 +20,7 @@ import type {
 import { namespaceId } from '../domain/namespace-edit.ts';
 import { text } from '../domain/text.ts';
 import { copyRange, lockedLabel, lockedNote, toNoteLabel, toPlainLabel } from './mermaid-text.ts';
+import { paintReader } from './node-paint.ts';
 
 type Result = ReturnType<typeof parseClass>;
 type Statement = Result['ast']['children'][number];
@@ -376,6 +377,7 @@ function toGraph(source: string, result: Result): FlowGraph {
       }),
     ),
   );
+  const colors = paintReader(model.styleClasses);
   const classes = model.classes.map(
     (c): FlowNode => ({
       id: c.id,
@@ -385,6 +387,7 @@ function toGraph(source: string, result: Result): FlowGraph {
       position: NOWHERE,
       mentions: mentionsOf(c.id),
       classBox: toBox(c, lines),
+      ...colors.paint(c.classes, c.styles),
     }),
   );
   const interfaces = model.interfaces.map((i): FlowNode => {
@@ -413,6 +416,7 @@ function toGraph(source: string, result: Result): FlowGraph {
     frames,
     statements: [],
     notes: [...notes.values()],
+    ...colors.unpainted(),
     classes: {
       statements,
       traits: Object.fromEntries(model.classes.map((c) => [c.id, toTrait(c)])),

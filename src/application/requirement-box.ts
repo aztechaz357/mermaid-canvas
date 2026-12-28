@@ -1,6 +1,5 @@
 import type { FlowNode, RequirementBox, RequirementField } from '../domain/graph.ts';
 import { CLASS_PADDING, type ClassRow } from './class-box.ts';
-import { paletteColors } from './frame-shape.ts';
 import { LINE_HEIGHT } from './text-lines.ts';
 
 /** 箱の中の 1 行。項目の行なら、その項目を持つ */
@@ -25,10 +24,6 @@ const FIELDS: readonly (readonly [RequirementField, string])[] = [
   ['docRef', 'Doc Ref'],
 ];
 const capitalize = (word: string) => word.slice(0, 1).toUpperCase() + word.slice(1);
-
-/** 要求と要素を、色でも区別する */
-export const requirementColors = ({ kind }: RequirementBox) =>
-  paletteColors(kind === 'element' ? 1 : 8);
 
 // @trace SPEC-REQUIREMENT-001
 /** 要求か要素の箱の中の、文字と区切りの線の場所。 */

@@ -295,7 +295,7 @@ function toPlace(source: string, { name, title, range, children }: Subgraph): Fr
 function toFrames(
   source: string,
   { model: { subgraphs, swimlane }, ast }: FlowParseResult,
-  paintOf: ReturnType<typeof paintReader>['frame'],
+  paintOf: (id: string) => Pick<Frame, 'paint'>,
 ): Frame[] {
   const written = Map.groupBy(subgraphsIn(ast.children), (s) => s.name);
   const ids = new Set(subgraphs.map((s) => s.id));
@@ -405,7 +405,13 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
   // サブグラフを矢印でつなぐと、Mermaid はノードの一覧にも入れる
   const isSubgraph = new Set(model.subgraphs.map((s) => s.id));
 
-  const paint = paintReader(model);
+  const colors = paintReader(model.classes);
+  const vertexOf = new Map(model.vertices.map((v) => [v.id, v]));
+  /** `style` や矢印に枠の名前を書くと、ノードの一覧にも入り、そちらの指定が使われる */
+  const framePaint = (id: string) => {
+    const own = vertexOf.get(id) ?? model.subgraphs.find((s) => s.id === id);
+    return colors.paint(own?.classes ?? [], vertexOf.get(id)?.styles);
+  };
   const nodes = model.vertices
     .filter((v) => !isSubgraph.has(v.id))
     .map((v): FlowNode => {
@@ -414,7 +420,8 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
         id: v.id,
         label: toPlainLabel(v.text),
         shape: v.type === undefined ? 'rectangle' : (SHAPES[v.type] ?? 'other'),
-        ...paint.node(v.id),
+        // すべてのノードに、`default` と `node` のクラスが先に付く
+        ...colors.paint(['default', 'node', ...(v.classes ?? [])], v.styles),
         shapePlace: toShapePlace(source, written),
         labelPlace: toLabelPlace(source, written, v.text),
         // スイムレーン図では、位置の指定は使われない
@@ -446,12 +453,13 @@ function toGraph(source: string, { model, ast }: FlowParseResult): FlowGraph {
 
   const header = ast.children.find((s) => s.type === 'Header');
   const lastStatement = ast.children.findLast((s) => s.type !== 'Header');
-  const frames = toFrames(source, { model, ast } as FlowParseResult, paint.frame);
-  const unpainted = paint.hidden();
+  const frames = toFrames(source, { model, ast } as FlowParseResult, framePaint);
   const place = header && directionPlace(source, header.range);
   return {
     ...(model.swimlane ? { swimlane: { hidden: hiddenInLanes(model, nodes, frames) } } : {}),
-    ...(unpainted.length > 0 ? { unpainted } : {}),
+    ...colors.unpainted(
+      !!model.defaultStyle || model.edges.some((e) => e.style?.length || e.classes?.length),
+    ),
     direction: toDirection(model.direction),
     ...(place ? { directionPlace: place } : {}),
     nodes,

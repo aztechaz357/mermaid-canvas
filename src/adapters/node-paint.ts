@@ -1,5 +1,4 @@
 import { contrastRatio, parseColor } from '@mermaid-js/core/theme';
-import type { FlowParseResult } from '@mermaid-js/diagram-flowchart/language';
 import { CSS_COLORS } from '../domain/css-colors.ts';
 import type { Paint } from '../domain/graph.ts';
 import { type Text, text } from '../domain/text.ts';
@@ -29,19 +28,19 @@ function inkOn(fill: string): string | undefined {
   return black >= white ? '#000000' : '#ffffff';
 }
 
+/** 名前のある見た目の指定（`classDef`） */
+type StyleClass = { readonly styles: readonly string[] } & (
+  | { readonly id: string }
+  | { readonly name: string }
+);
+
 // @trace SPEC-VIEW-026 SPEC-VIEW-027
 /**
- * `style`・`classDef`・`class`・`:::` で付けた色を読む。許した色だけを使い、
- * ほかの指定は `hidden` に集めて知らせる。
+ * どの図でも、`style`・`classDef`・`class`・`:::` で付けた色をここで読む。許した色だけを使い、
+ * ほかの指定は `unpainted` に集めて知らせる。
  */
-export function paintReader({
-  classes,
-  vertices,
-  subgraphs,
-  edges,
-  defaultStyle,
-}: FlowParseResult['model']) {
-  const styles = new Map(classes.map((c) => [c.id, c.styles]));
+export function paintReader(classes: readonly StyleClass[] = []) {
+  const styles = new Map(classes.map((c) => ['id' in c ? c.id : c.name, c.styles]));
   const values = new Set<string>();
   const properties = new Set<string>();
 
@@ -68,52 +67,42 @@ export function paintReader({
     if (ink) paint.color = ink;
     return Object.keys(paint).length > 0 ? paint : undefined;
   };
-  const inClasses = (names: readonly string[]) => names.flatMap((name) => styles.get(name) ?? []);
-  const vertexOf = new Map(vertices.map((v) => [v.id, v]));
-  const paintOf = (paint: Paint | undefined) => (paint ? { paint } : {});
 
   return {
-    /** すべてのノードに、`default` と `node` のクラスが先に付く */
-    node: (id: string) => {
-      const vertex = vertexOf.get(id);
-      const names = ['default', 'node', ...(vertex?.classes ?? [])];
-      return paintOf(read([...inClasses(names), ...(vertex?.styles ?? [])]));
+    /** 付けた順のクラス、`styles` の順に重ねる。色の指定がなければ、何も足さない */
+    paint: (names: readonly string[], own: readonly string[] = []) => {
+      const paint = read([...names.flatMap((name) => styles.get(name) ?? []), ...own]);
+      return paint ? { paint } : {};
     },
-    /** `style` や矢印に枠の名前を書くと、ノードの一覧にも入り、そちらの指定が使われる */
-    frame: (id: string) => {
-      const vertex = vertexOf.get(id);
-      const names = vertex?.classes ?? subgraphs.find((s) => s.id === id)?.classes ?? [];
-      return paintOf(read([...inClasses(names), ...(vertex?.styles ?? [])]));
-    },
-    /** 読んだもののうち、図に出せない指定の説明 */
-    hidden: (): Text[] => {
-      const [value, property] = [[...values], [...properties]];
-      return [
-        ...(value.length > 0
-          ? [
-              text(
-                `Values that cannot be used as a color are not shown: ${value.join(', ')}`,
-                `色として使えない指定は、図に出ません: ${value.join(', ')}`,
-              ),
-            ]
-          : []),
-        ...(property.length > 0
-          ? [
-              text(
-                `Styles other than the fill, border and text colors are not shown: ${property.join(', ')}`,
-                `塗り・線・文字の色のほかの指定は、図に出ません: ${property.join(', ')}`,
-              ),
-            ]
-          : []),
-        ...(defaultStyle || edges.some((e) => e.style?.length || e.classes?.length)
-          ? [
-              text(
-                'Colors and widths of arrows (such as linkStyle) are not shown',
-                '矢印の色や太さ（linkStyle など）は、図に出ません',
-              ),
-            ]
-          : []),
-      ];
+    /** 読んだもののうち、図に出せない指定の説明。`hasLineStyles` は、線の見た目の指定があるか */
+    unpainted: (hasLineStyles = false): { readonly unpainted?: readonly Text[] } => {
+      const unpainted: Text[] = [];
+      if (values.size > 0) {
+        const list = [...values].join(', ');
+        unpainted.push(
+          text(
+            `Values that cannot be used as a color are not shown: ${list}`,
+            `色として使えない指定は、図に出ません: ${list}`,
+          ),
+        );
+      }
+      if (properties.size > 0) {
+        const list = [...properties].join(', ');
+        unpainted.push(
+          text(
+            `Styles other than the fill, border and text colors are not shown: ${list}`,
+            `塗り・線・文字の色のほかの指定は、図に出ません: ${list}`,
+          ),
+        );
+      }
+      if (hasLineStyles)
+        unpainted.push(
+          text(
+            'Colors and widths of arrows (such as linkStyle) are not shown',
+            '矢印の色や太さ（linkStyle など）は、図に出ません',
+          ),
+        );
+      return unpainted.length > 0 ? { unpainted } : {};
     },
   };
 }

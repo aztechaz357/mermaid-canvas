@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.63.0
+
+- Diagrams without color settings are no longer colorful. Boxes and frames have the same standard color in every diagram. This changes class, ER, sequence and requirement diagrams, user journeys and timelines, which used a different color by order or kind, and frames such as subgraphs and lanes. SVG and PNG files are the same
+- Colors set in the code now also appear in class, ER, state, requirement, block, use case and C4 container diagrams. Write them with `style` or `classDef` as in flowcharts, or with `UpdateElementStyle` in C4
+
 ## 0.62.0
 
 - When a node, a mind map branch or a note contains a URL such as `https://…`, a **↗** now appears at its upper right. Click it to open the page in your web browser

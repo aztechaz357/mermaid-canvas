@@ -21,6 +21,7 @@ import type {
 } from '../domain/graph.ts';
 import { type Text, text } from '../domain/text.ts';
 import { copyRange, lockedLabel, toPlainLabel } from './mermaid-text.ts';
+import { paintReader } from './node-paint.ts';
 
 export function detectUsecase(source: string): boolean {
   return detect(source.slice(diagramStart(source, preprocess(source))));
@@ -176,6 +177,7 @@ export function parseUsecaseDiagram(source: string) {
   // 本文に現れた順に並べる
   const order = [...mentions.keys()];
   elements.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  const colors = paintReader(model.classDefs);
   const nodes = elements.map((e): FlowNode => {
     const own = mentions.get(e.id) ?? [];
     const named = own.find((m) => m.label);
@@ -187,6 +189,7 @@ export function parseUsecaseDiagram(source: string) {
       id: e.id,
       label: toPlainLabel(e.label),
       shape: e.look,
+      ...colors.paint(['default', ...e.classes], e.styles),
       labelPlace: lockedLabel(e.labelType === 'markdown', e.label) ?? place,
       position: { value: null, blocks: [], mixed: false },
       mentions: own.map((m) => ({ range: m.range, idRange: m.name })),
@@ -242,12 +245,12 @@ export function parseUsecaseDiagram(source: string) {
       nodeIds: b.members,
       direction: null,
       ...(place ? { place } : {}),
+      ...colors.paint(['default', ...b.classes], b.styles),
     };
   });
 
   const { actors, useCases, relationships } = model;
-  const styled = [...actors, ...useCases, ...model.boundaries, ...relationships];
-  const labelled = [...styled, ...model.notes];
+  const labelled = [...actors, ...useCases, ...model.boundaries, ...relationships, ...model.notes];
   const hidden = (
     [
       [
@@ -281,10 +284,8 @@ export function parseUsecaseDiagram(source: string) {
         ),
       ],
       [
-        model.classDefs.length > 0 ||
-          styled.some((e) => e.classes.length > 0 || e.styles.length > 0) ||
-          relationships.some((r) => r.animate),
-        text('Custom colors and animations are not shown', '色や動きの指定は出ません'),
+        relationships.some((r) => r.animate),
+        text('Animations are not shown', '動きの指定は出ません'),
       ],
       [
         labelled.some((e) => e.labelType === 'markdown'),
@@ -310,6 +311,7 @@ export function parseUsecaseDiagram(source: string) {
     statements: [],
     header: header ? copyRange(header.range) : null,
     lastStatement: last && last !== header ? copyRange(last.range) : null,
+    ...colors.unpainted(relationships.some((r) => r.classes.length > 0 || r.styles.length > 0)),
     usecase: {
       statements,
       settings,

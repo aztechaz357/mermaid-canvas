@@ -13,6 +13,40 @@ An editor for Mermaid diagrams that lets you work in the code and in the diagram
 
 ![Typing a line of code adds a box to the diagram. Renaming a box and drawing a line in the diagram update the code](docs/images/guide.gif)
 
+## Brainstorming
+
+Scatter notes, sort them into frames, and you end up with a **structured text file**. Notes are flowchart nodes and groups are `subgraph`s, so you never have to write the code yourself.
+
+![Five notes are written on a blank board, wrapped in two frames and sorted again. After saving, the groups are in the code as subgraphs](docs/images/brainstorm.gif)
+
+1. Run **Mermaid Canvas: New Brainstorming Board** from the Command Palette. A blank board opens without making a file
+2. Double-click empty space and write whatever comes to mind. Enter finishes a note, and double-clicking somewhere else starts the next one
+3. Hold **Shift** and drag from empty space to select several notes, click **Wrap in a frame** and name the group
+4. Drag a note to another frame to sort it again. Drop it outside the frames to take it out of its group
+5. Press Ctrl+S and choose where to save. Save it as `.mmd`, and the code and the diagram are shown side by side
+
+This is what the file contains.
+
+```mermaid
+flowchart TD
+  N1[Search is slow]
+  N2[Dark theme]
+  N3[Text is too small]
+  N4[Share as image]
+  N5[Too many alerts]
+  subgraph N6[Problems]
+    N1
+    N3
+    N5
+  end
+  subgraph N7[Wishes]
+    N2
+    N4
+  end
+```
+
+It is plain text, so you can diff it in Git, search it, paste it into Markdown or hand it to an AI to take the ideas further. The position of each note is kept in a line such as `N1@{ x: 712, y: 740 }`. **Reset layout** removes those lines but keeps the groups, as in the example above.
+
 ## Supported diagrams
 
 | Diagram | Status |
@@ -345,7 +379,7 @@ Install [Mermaid Canvas from the Marketplace](https://marketplace.visualstudio.c
 code --install-extension aztechaz357.mermaid-canvas
 ```
 
-Open a `.mmd` file and the diagram appears on the right. To start without a file, run **Mermaid Canvas: New Brainstorming Board** from the Command Palette. For ` ```mermaid ` in Markdown, click **Open in Diagram Editor** above the block.
+Open a `.mmd` file and the diagram appears on the right. To start without a file, run **Mermaid Canvas: New Brainstorming Board** from the Command Palette ([how to use it](#brainstorming)). For ` ```mermaid ` in Markdown, click **Open in Diagram Editor** above the block.
 
 ![Clicking Open in Diagram Editor above a mermaid block in Markdown opens its diagram on the right, and editing the diagram changes only that block](docs/images/markdown.gif)
 

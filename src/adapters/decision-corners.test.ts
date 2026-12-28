@@ -22,7 +22,7 @@ const sizesOf = (graph: FlowGraph): GraphSizes => ({
 });
 
 /** 角に揃えた配置。`corner` は、`A-B` の形で書いた矢印の、分岐 `id` の側の角 */
-const CORNERS: ViewSettings = { toCorners: true, toFlow: false };
+const CORNERS: ViewSettings = { toCorners: true, toFlow: false, hasJumps: false };
 
 function draw(source: string, settings = CORNERS) {
   const outcome = mermaidParser.parse(source);

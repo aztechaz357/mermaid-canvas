@@ -79,7 +79,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | Arrows `-->`, `-.->`, `==>`, `---` and their text | ✅ | ✅ Select one and choose its kind under **Line**, or drag the dot at either end to move that end to another node. New arrows are `-->` |
 | `-.-`, `===` | ✅ | ✅ Can be changed to one of the four above under **Line** |
 | Other lines, such as `--o`, `--x` and `<-->` | ⚠️ As a dashed arrow | ✅ Can be changed to one of the four above under **Line** |
-| Direction (`TB`, `TD`, `BT`, `LR`, `RL`) | ✅ **Align to flow** makes lines come into each step only at the top and leave only at the bottom | ✅ Change it under **Direction** at the top. A `direction` inside a subgraph is kept |
+| Direction (`TB`, `TD`, `BT`, `LR`, `RL`) | ✅ **Align to flow** makes lines come into each step only at the top and leave only at the bottom. **Line jumps** draws an arc where lines cross | ✅ Change it under **Direction** at the top. A `direction` inside a subgraph is kept |
 | Subgraphs | ✅ | ✅ Wrapping nodes, adding nodes inside, changing the title and removing only the frame. Drag a node to put it in an existing frame or take it out. Select the title of a frame and drag the dot on its edge to connect it to another frame or node |
 | Colors of nodes and frames (`fill`, `stroke` and `color` in `style`, `classDef`, `class`, `:::`) | ✅ Hex colors such as `#abc` and color names such as `red`, with the same priority as Mermaid. If only the fill is set, the text gets a readable color | ❌ Kept in the code |
 | Other styles such as `stroke-width`, and `linkStyle` | ❌ A message says they are not shown | ❌ Kept in the code |

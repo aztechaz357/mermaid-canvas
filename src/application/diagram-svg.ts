@@ -24,6 +24,7 @@ import type {
   SequenceFrameBox,
   Size,
 } from './layout-engine.ts';
+import { lineJumps } from './line-jumps.ts';
 import {
   NOTE_FILL,
   NOTE_INK,
@@ -38,6 +39,7 @@ import {
   endMarks,
   HEAD_PATHS,
   type HeadShape,
+  type LineJump,
   lineStyle,
   middleOf,
   routePath,
@@ -316,12 +318,13 @@ function writeEdge(
   route: EdgeRoute,
   label: Box | null,
   hasBorder: boolean,
+  jumps: readonly LineJump[] | undefined,
 ): string {
   const style = lineStyle(edge.kind);
   const dash = style.dash ? ' stroke-dasharray="4 4"' : '';
   const head = style.head ? ` marker-end="url(#${style.head})"` : '';
   const { relation } = edge;
-  const path = routePath(route, style.head !== null, relation);
+  const path = routePath(route, style.head !== null, relation, jumps);
   const marks = (relation ? endMarks(route, relation) : []).map(
     (m) =>
       `<path d="${m.path}" fill="${m.hollow ? '#fff' : LINE}" stroke="${LINE}" stroke-width="${m.hollow ? 2 : 1}"/>`,
@@ -417,6 +420,7 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     covered.push(box);
     parts.push(writeFrame(frame, i, box));
   });
+  const jumps = layout.hasJumps ? lineJumps(layout.edges) : null;
   for (const edge of graph.edges) {
     const route = layout.edges.get(edge.id);
     if (!route) continue;
@@ -427,7 +431,7 @@ export function toSvg(graph: FlowGraph, layout: GraphLayout, style: SvgStyle): S
     if (route.badge) {
       covered.push(labelBox(route.badge, { width: NUMBER_RADIUS * 2, height: NUMBER_RADIUS * 2 }));
     }
-    parts.push(writeEdge(edge, route, label, !graph.sequence));
+    parts.push(writeEdge(edge, route, label, !graph.sequence, jumps?.get(edge.id)));
   }
   for (const [i, node] of graph.nodes.entries()) {
     if (layout.journey || layout.timeline) continue;

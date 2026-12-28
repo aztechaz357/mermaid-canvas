@@ -2,7 +2,7 @@ import { USUAL_VIEW, type ViewSettingsStore } from '../application/view-settings
 
 const KEY = 'mermaid-canvas:view';
 
-// @trace SPEC-VIEW-040 SPEC-VIEW-042
+// @trace SPEC-VIEW-040 SPEC-VIEW-042 SPEC-VIEW-049
 /** ブラウザの中に、図の見せ方の設定を残す。 */
 export const localSettings: ViewSettingsStore = {
   load() {
@@ -12,6 +12,7 @@ export const localSettings: ViewSettingsStore = {
       return {
         toCorners: 'toCorners' in value && value.toCorners === true,
         toFlow: 'toFlow' in value && value.toFlow === true,
+        hasJumps: 'hasJumps' in value && value.hasJumps === true,
       };
     } catch {
       return USUAL_VIEW;

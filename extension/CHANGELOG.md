@@ -2,6 +2,12 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.61.0
+
+- Added **Line jumps**: where lines cross, one of them jumps over the other in an arc. Click the button above the diagram, or change `mermaidCanvas.lineJumps` in the settings. It is not used in sequence diagrams, mindmaps and diagrams without connecting lines. SVG and PNG files show the arcs too. It is off at first and does not change the code
+- With **Align to flow**, lines into the same box overlap less often. With **Align decisions**, a line from a corner goes straight down without an extra bend if its target is close
+- Fixed: after changing the code in presentation mode on a short screen, the buttons above covered part of the diagram when you went back to editing
+
 ## 0.60.0
 
 - Added a presentation mode for explaining a diagram to others. Click **Present** above the diagram, and what you click is only highlighted in orange: no panel appears, and nothing can be edited from the diagram. Zooming, moving the view and finding text still work, and changes to the code still appear. Press Escape or click **End** to go back to editing

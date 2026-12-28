@@ -12,9 +12,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 188 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 608 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 404 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 195 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 609 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 408 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 21 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -38,6 +38,7 @@
 | <a id="ut-find"></a>UT-FIND | **図の中の文字を探す**<br>・ノードの名前と矢印の文字を、一部の文字で探す<br>・大文字と小文字、全角と半角、改行の違いを気にせずに探す<br>・何も入れていないか、空白だけなら、何も見つけない | [SPEC-VIEW-018](traceability-matrix.ja.md#spec-view-018) | [find-text.test.ts](../../src/application/find-text.test.ts) |
 | <a id="ut-frame"></a>UT-FRAME | **動かしたときの枠**<br>・中身を動かすと、同じ余白で囲み直し、外の枠も広がる<br>・中身に関係のない移動では、変わらない<br>・中身を寄せても、題より狭くならない<br>・枠につないだ矢印も、動いた枠の縁に引き直す | [SPEC-VIEW-017](traceability-matrix.ja.md#spec-view-017) | [placement.test.ts](../../src/application/placement.test.ts) |
 | <a id="ut-image"></a>UT-IMAGE | **画像のファイル名**<br>・値を変えて繰り返す確認 | [SPEC-EXPORT-001](traceability-matrix.ja.md#spec-export-001)<br>[SPEC-EXPORT-005](traceability-matrix.ja.md#spec-export-005)<br>[SPEC-VSC-009](traceability-matrix.ja.md#spec-vsc-009)<br>[SPEC-VSC-010](traceability-matrix.ja.md#spec-vsc-010) | [image-file.test.ts](../../src/application/image-file.test.ts) |
+| <a id="ut-jump"></a>UT-JUMP | **線のジャンプ**<br>・横の線が、書いた順によらず、上へふくらんで縦の線を飛び越える<br>・右から左へ進む線も、上へふくらむ<br>・まっすぐな途中に点があっても、そこを飛び越える<br>・近い線は、1 つの円弧でまとめて飛び越える<br>・横の線の曲がり角や矢印の先に近ければ、縦の線が飛び越える<br>・斜めの線と曲線も飛び越え、曲線の曲がった所では、相手が飛び越える<br>・触れるだけの線、重なる線、離れた線は、飛び越えない | [SPEC-VIEW-048](traceability-matrix.ja.md#spec-view-048) | [line-jumps.test.ts](../../src/application/line-jumps.test.ts) |
 | <a id="ut-lang"></a>UT-LANG | **言語を選ぶ**<br>・表示言語 … なら …<br>・組から選び、Mermaid が返す文は、そのまま出す | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001) | [text.test.ts](../../src/domain/text.test.ts) |
 | <a id="ut-liftframe"></a>UT-LIFTFRAME | **つかんだ枠のずらし方**<br>・枠と中身と中の矢印とメモだけをずらし、外とつながる矢印は残す | [SPEC-GROUP-011](traceability-matrix.ja.md#spec-group-011) | [placement.test.ts](../../src/application/placement.test.ts) |
 | <a id="ut-link"></a>UT-LINK | **図の画面と、外にある文書をつなぐ**<br>・始めると本文が届き、文書が変わると届き直す<br>・図からの書き換えは、画面ではすぐに、文書には届いたときに反映される<br>・返事を待たずに続けて書き換えても、すべて順に入る<br>・強調は、もとの本文が今の本文と同じときだけ、文書に付ける<br>・カーソルの位置は、そのときの本文と一緒に届き、図の本文は変えない<br>・行と桁は、本文の先頭からの文字数に戻せる<br>・図の画面が開き直されたら、前の強調を消す<br>・続けて届いた 2 つの書き換えを、1 つずつ順に行う<br>・先に本文が変わっていたら、古い位置で書き換えずに断る<br>・書き換えられない文書なら、断って元の本文に戻す<br>・書き換えた直後の保存は、書き換えの後に行う<br>・書き換えた直後に元に戻すと、書き換えの後に行う<br>・画像の保存先を選んでいる間も、書き換えは待たせない<br>・コードと図の編集がどう重なっても、最後は同じ本文になり、図の書き換えは狙った本文にだけ入る<br>・コードのカーソルを利用者が動かしたかを見分ける: …<br>・… 文字目を、行と桁にする | [SPEC-VSC-008](traceability-matrix.ja.md#spec-vsc-008) | [document-link.test.ts](../../src/application/document-link.test.ts) |
@@ -122,7 +123,7 @@
 | <a id="it-erread"></a>IT-ERREAD | **ER 図を読む**<br>・エンティティの名前と、属性の表を読む<br>・… の線と、両端の数を読む<br>・線の文字を読む<br>・subgraph を枠にする | [SPEC-ER-001](traceability-matrix.ja.md#spec-er-001)<br>[SPEC-ER-002](traceability-matrix.ja.md#spec-er-002) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
 | <a id="it-errefuse"></a>IT-ERREFUSE | **ER 図で、できないこと**<br>・… は、理由を返す<br>・操作したところ以外も変わった図は、見分ける<br>・誤りのある本文を、誤りと判断する | [SPEC-ER-006](traceability-matrix.ja.md#spec-er-006) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
 | <a id="it-erremove"></a>IT-ERREMOVE | **ER 図から消す**<br>・エンティティを消すと、線と色の指定も消し、つながっていたエンティティは残す<br>・線を消しても、両端のエンティティは残す<br>・色の指定より前に現れなくなるエンティティは、名前を残す<br>・中のエンティティがなくなった subgraph は、一緒に消す | [SPEC-ER-005](traceability-matrix.ja.md#spec-er-005) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
-| <a id="it-flow"></a>IT-FLOW | **処理の線の向き**<br>・… では、戻る線も含めて、どの線も…になる<br>・自分に戻る線も、下から出て上に入る<br>・分岐のひし形には、どの側からも付けられる<br>・分岐を角に揃えるのと、一緒に使える<br>・状態遷移図でも揃える<br>・上をほかのノードがふさいでいても、間を抜けて上に入る<br>・位置を決めたノードは動かず、行き先が上にあっても、下から出て上に入る<br>・スイムレーン図は、今の描き方のまま<br>・流れ…を揃えたどんな図でも、端は決まった側に付き、線はほかのノードを横切らない | [SPEC-VIEW-041](traceability-matrix.ja.md#spec-view-041) | [flow-lines.test.ts](../../src/adapters/flow-lines.test.ts) |
+| <a id="it-flow"></a>IT-FLOW | **処理の線の向き**<br>・… では、戻る線も含めて、どの線も…になる<br>・自分に戻る線も、下から出て上に入る<br>・分岐のひし形には、どの側からも付けられる<br>・分岐を角に揃えるのと、一緒に使える<br>・同じ側に集まる線は重ならず、角から出た線はまっすぐ下りる<br>・状態遷移図でも揃える<br>・上をほかのノードがふさいでいても、間を抜けて上に入る<br>・位置を決めたノードは動かず、行き先が上にあっても、下から出て上に入る<br>・スイムレーン図は、今の描き方のまま<br>・流れ…を揃えたどんな図でも、端は決まった側に付き、線はほかのノードを横切らない | [SPEC-VIEW-041](traceability-matrix.ja.md#spec-view-041) | [flow-lines.test.ts](../../src/adapters/flow-lines.test.ts) |
 | <a id="it-frame"></a>IT-FRAME | **枠の配置**<br>・枠は、中のノードと中の枠と題を囲み、外のノードを囲まない<br>・枠の中だけの向きに並ぶ<br>・枠につないだ矢印は、枠の縁で止まる<br>・… でも失敗しない | [SPEC-VIEW-016](traceability-matrix.ja.md#spec-view-016) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
 | <a id="it-frameall"></a>IT-FRAMEALL | **枠とノードを、すべての組でつなぐ**<br>・… の本文で、つなぐか理由を出し、もとの行を保つ | [SPEC-GROUP-006](traceability-matrix.ja.md#spec-group-006)<br>[SPEC-GROUP-008](traceability-matrix.ja.md#spec-group-008) | [frame-connect.test.ts](../../src/adapters/frame-connect.test.ts) |
 | <a id="it-frameconnect"></a>IT-FRAMECONNECT | **サブグラフの枠を矢印でつなぐ**<br>・… へ、ID を使った 1 行を最後に足す<br>・題が同じ枠でも、ID で区別する<br>・入れ子の内側と外側を区別し、内側の枠はほかの枠に入ったままになる<br>・ID のない枠には、題を変えずに ID を書き足す<br>・1 語だけの題は、そのまま ID として使う<br>・図から作った矢印を、本物の Mermaid で描く | [SPEC-GROUP-006](traceability-matrix.ja.md#spec-group-006) | [frame-connect.test.ts](../../src/adapters/frame-connect.test.ts) |
@@ -389,6 +390,8 @@
 | <a id="st-journey-03"></a>ST-JOURNEY-03 | 表示できない欄を知らせ、変更を断って本文を保つ | [SPEC-JOURNEY-006](traceability-matrix.ja.md#spec-journey-006)<br>[SPEC-JOURNEY-007](traceability-matrix.ja.md#spec-journey-007) | [journey.spec.ts](../../tests/e2e/journey.spec.ts) |
 | <a id="st-journey-04"></a>ST-JOURNEY-04 | SVG と PNG に書き出す | [SPEC-JOURNEY-008](traceability-matrix.ja.md#spec-journey-008) | [journey.spec.ts](../../tests/e2e/journey.spec.ts) |
 | <a id="st-journey-05"></a>ST-JOURNEY-05 | 本物の Mermaid で描いて確かめる | [SPEC-JOURNEY-008](traceability-matrix.ja.md#spec-journey-008) | [journey.spec.ts](../../tests/e2e/journey.spec.ts) |
+| <a id="st-jump-01"></a>ST-JUMP-01 | 押すと横の線が円弧で飛び越え、本文は変わらず、SVG にも出て、開き直しても残る | [SPEC-VIEW-048](traceability-matrix.ja.md#spec-view-048)<br>[SPEC-VIEW-049](traceability-matrix.ja.md#spec-view-049) | [line-jumps.spec.ts](../../tests/e2e/line-jumps.spec.ts) |
+| <a id="st-jump-02"></a>ST-JUMP-02 | クラス図でも使え、シーケンス図ではボタンを出さない | [SPEC-VIEW-049](traceability-matrix.ja.md#spec-view-049) | [line-jumps.spec.ts](../../tests/e2e/line-jumps.spec.ts) |
 | <a id="st-lang-01"></a>ST-LANG-01 | はじめの図も、どの種類の図のボタンも英語で出る | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001)<br>[SPEC-LANG-002](traceability-matrix.ja.md#spec-lang-002) | [language.spec.ts](../../tests/e2e/language.spec.ts) |
 | <a id="st-lang-02"></a>ST-LANG-02 | 断る理由と、本文に足す文字も英語になる | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001) | [language.spec.ts](../../tests/e2e/language.spec.ts) |
 | <a id="st-lang-03"></a>ST-LANG-03 | 日本語のブラウザでは、日本語で出る | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001) | [language.spec.ts](../../tests/e2e/language.spec.ts) |
@@ -452,6 +455,7 @@
 | <a id="st-present-09"></a>ST-PRESENT-09 | クラス図と要求図を、図のどの操作でも変えない | [SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
 | <a id="st-present-10"></a>ST-PRESENT-10 | マインドマップとガントチャートを、図のどの操作でも変えない | [SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
 | <a id="st-present-11"></a>ST-PRESENT-11 | ジャーニーとタイムラインを、図のどの操作でも変えない | [SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-12"></a>ST-PRESENT-12 | 低い画面でコードを変えてから終わっても、上の欄が図を隠さない | [SPEC-VIEW-046](traceability-matrix.ja.md#spec-view-046) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
 | <a id="st-preview-01"></a>ST-PREVIEW-01 | 本物の Mermaid で描いた図を見て、閉じられる | [SPEC-EXPORT-004](traceability-matrix.ja.md#spec-export-004) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | <a id="st-preview-02"></a>ST-PREVIEW-02 | 入力した直後の本文で描き、SVG と PNG に書き出す | [SPEC-EXPORT-005](traceability-matrix.ja.md#spec-export-005) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | <a id="st-preview-03"></a>ST-PREVIEW-03 | 動かした位置が反映されないことを知らせる | [SPEC-EXPORT-006](traceability-matrix.ja.md#spec-export-006) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
@@ -640,6 +644,7 @@
 | <a id="st-vscode-75"></a>ST-VSCODE-75 | 流れに揃えるボタンは、分岐の設定を変えずに、自分の設定だけを変える | [SPEC-VSC-024](traceability-matrix.ja.md#spec-vsc-024) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-76"></a>ST-VSCODE-76 | 範囲で選ぶと案内が消え、図を開き直しても出ない | [SPEC-VSC-025](traceability-matrix.ja.md#spec-vsc-025)<br>[SPEC-VIEW-043](traceability-matrix.ja.md#spec-view-043) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-77"></a>ST-VSCODE-77 | 押したものだけを強調し、図からは変えられず、Escape で編集に戻る | [SPEC-VIEW-044](traceability-matrix.ja.md#spec-view-044)<br>[SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045)<br>[SPEC-VIEW-047](traceability-matrix.ja.md#spec-view-047) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-78"></a>ST-VSCODE-78 | 線のジャンプのボタンで、設定が変わる | [SPEC-VSC-026](traceability-matrix.ja.md#spec-vsc-026) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

@@ -290,8 +290,8 @@ requirements:
     specs:
       - id: SPEC-VIEW-041
         text:
-          en: When lines are aligned to the flow, in flowcharts and state diagrams they come into a step only at the top and leave only at the bottom, including lines that lead back and lines from a step to itself. Other directions turn with the flow. Decisions and frames can be attached to on any side. Lines go around other nodes, and nodes placed by hand do not move. Only where nodes are so close that there is no way through can a line attach to another side
-          ja: 流れに揃えると、フローチャートと状態遷移図で、処理には上からだけ入り、下からだけ出る線にする。前へ戻る線と、自分に戻る線も同じにする。ほかの向きでは、流れに合わせて回す。分岐と枠には、どの側からも付けられる。線はほかのノードをよけ、手で位置を決めたノードは動かない。ノードどうしが近すぎて通り道がないときだけは、ほかの側に付くことがある
+          en: When lines are aligned to the flow, in flowcharts and state diagrams they come into a step only at the top and leave only at the bottom, including lines that lead back and lines from a step to itself. Other directions turn with the flow. Decisions and frames can be attached to on any side. Lines go around other nodes, and nodes placed by hand do not move. Lines that meet on the same side turn at different heights where there is room. Only where nodes are so close that there is no way through can a line attach to another side
+          ja: 流れに揃えると、フローチャートと状態遷移図で、処理には上からだけ入り、下からだけ出る線にする。前へ戻る線と、自分に戻る線も同じにする。ほかの向きでは、流れに合わせて回す。分岐と枠には、どの側からも付けられる。線はほかのノードをよけ、手で位置を決めたノードは動かない。同じ側に集まる線は、場所があれば、曲がる高さをずらして重ねない。ノードどうしが近すぎて通り道がないときだけは、ほかの側に付くことがある
       - id: SPEC-VIEW-042
         text:
           en: The button Align to flow turns this on and off separately from Align decisions, and both can be on. It is off at first, and the choice is kept after reloading. The code and the undo history do not change
@@ -315,9 +315,26 @@ requirements:
           ja: プレゼンモードでは、どの図種でも、図からの操作で本文が変わらない。ドラッグ、ダブルクリック、Delete、線を引く操作、図での元に戻す・やり直すも含む
       - id: SPEC-VIEW-046
         text:
-          en: In presentation mode, zooming, moving the view and finding text work. The view does not move when the mode starts. Escape or the button End goes back to editing. Escape in the search box closes only the search
-          ja: プレゼンモードでも、拡大・縮小、画面の移動、文字の検索が使える。入るときに、見えている所は動かない。Escape か「終わる」で、編集できる状態に戻る。検索の欄の Escape は、検索だけを閉じる
+          en: In presentation mode, zooming, moving the view and finding text work. The view does not move when the mode starts. Escape or the button End goes back to editing, and the buttons that return do not cover a diagram that was fitted to the screen in the meantime. Escape in the search box closes only the search
+          ja: プレゼンモードでも、拡大・縮小、画面の移動、文字の検索が使える。入るときに、見えている所は動かない。Escape か「終わる」で、編集できる状態に戻る。その間にコードを変えて図が収め直されていても、戻ってきた上の欄は図を隠さない。検索の欄の Escape は、検索だけを閉じる
       - id: SPEC-VIEW-047
         text:
           en: Changes to the code appear in the diagram also in presentation mode. The mode is not remembered, and a diagram always opens ready for editing
           ja: プレゼンモードでも、コードを書き換えると図に反映する。モードは覚えず、開き直すと、いつも編集できる状態で開く
+  - id: REQ-VIEW-13
+    text:
+      en: Where lines cross, it is clear which line goes where
+      ja: 線が交わっていても、それぞれの線の行き先が分かること
+    reason:
+      en: Two crossing lines look the same as lines that branch or meet at that point
+      ja: 交わっただけの線が、そこで分かれたり合流したりする線と見分けにくいため
+    status: implemented
+    specs:
+      - id: SPEC-VIEW-048
+        text:
+          en: With line jumps, one of two crossing lines goes over the other in an arc. The more horizontal line jumps, and if they are equal, the one written later. If there is no room at a corner or an arrowhead, the arc gets smaller or the other line jumps. Lines close to each other are jumped over in one arc. Where neither line has room, they cross as before
+          ja: 線のジャンプをオンにすると、交わる 2 本の線の片方が、円弧で相手を飛び越える。横に近いほうの線が飛び越え、同じなら後に書いた線が飛び越える。曲がり角や矢印の先に近くて場所がなければ、円弧を小さくするか、相手が飛び越える。近くに並ぶ線は、1 つの円弧でまとめて飛び越える。どちらにも場所がなければ、そのまま交わらせる
+      - id: SPEC-VIEW-049
+        text:
+          en: The button Line jumps turns this on and off. It is off at first, and the choice is kept after reloading. It is shown for diagrams whose nodes are connected by two or more lines, but not for sequence diagrams and mindmaps. The code does not change, and SVG and PNG files show the arcs as on the screen
+          ja: 「線のジャンプ」で切り替える。はじめはオフで、選んだほうは開き直しても残る。ノードを 2 本以上の線でつなぐ図で出し、シーケンス図とマインドマップでは出さない。本文は変わらず、SVG と PNG にも、画面と同じ円弧が出る

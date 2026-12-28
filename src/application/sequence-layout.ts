@@ -18,6 +18,7 @@ import type {
   SequenceFrameBox,
   Size,
 } from './layout-engine.ts';
+import { canJump } from './line-jumps.ts';
 import { notePadding } from './note-shape.ts';
 import { NUMBER_RADIUS } from './sequence-number.ts';
 import { layoutTimeline } from './timeline-layout.ts';
@@ -447,8 +448,10 @@ export function layoutDiagram(
   if (graph.journey) return layoutJourney(graph.journey, sizes);
   if (graph.gantt) return layoutGantt(graph, graph.gantt, sizes);
   if (graph.sequence) return layoutSequence(graph, sizes);
-  const { toCorners, toFlow } = settings;
-  return toCorners || toFlow
-    ? alignedLayout(engine, graph, sizes, settings)
-    : engine.layout(graph, sizes);
+  const { toCorners, toFlow, hasJumps } = settings;
+  const layout =
+    toCorners || toFlow
+      ? alignedLayout(engine, graph, sizes, settings)
+      : engine.layout(graph, sizes);
+  return hasJumps && canJump(graph) ? { ...layout, hasJumps } : layout;
 }

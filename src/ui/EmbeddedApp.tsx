@@ -102,19 +102,19 @@ export function EmbeddedApp(props: Props) {
   }, [onSave, onHistory]);
 
   // @trace SPEC-VSC-023
-  const corners = {
-    isOn: settings.toCorners,
-    onChange: (toCorners: boolean) => {
+  const view = {
+    settings,
+    onChange: (next: ViewSettings) => {
       // 設定を書く間も待たせない。書けなければ、もとの設定が届く
-      setSettings({ toCorners });
-      onSettings({ toCorners });
+      setSettings(next);
+      onSettings(next);
     },
   };
 
   return (
     <main className="embedded">
       <section aria-label={say(text('Diagram', '図'))} data-stale={stale}>
-        <Diagram {...diagram} {...images.actions} corners={corners} />
+        <Diagram {...diagram} {...images.actions} view={view} />
       </section>
       {images.preview}
       <Messages messages={[...(notice ? [notice] : []), ...remarks]} />

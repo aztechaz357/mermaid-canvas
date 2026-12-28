@@ -61,6 +61,8 @@
 | <a id="spec-view-038"></a>**[SPEC-VIEW-038](traceability-matrix.ja.md#spec-view-038)** | 分岐を角に揃えると、フローチャートのひし形と状態遷移図の choice で、線が角に付く。下向きの図では、上から入り、先へ進む出口のうち先に書いたものが下、もう 1 本が右から出て、戻り線は左に入る。ほかの向きでは流れに合わせて回し、横向きの図のもう 1 本の出口は、上と下の近いほうを使う。3 本目の出口は、残った角を使う。出口が 1 本か 4 本以上のもの、自分に戻る線のあるもの、戻り線の角が残らないものは、もとの描き方のままにする | [REQ-VIEW-10](requirements-spec.ja.md#view) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | <a id="spec-view-039"></a>**[SPEC-VIEW-039](traceability-matrix.ja.md#spec-view-039)** | 分岐を角に揃えると、まっすぐ進む出口の行き先を、場所があれば、ひし形の真下（横向きなら真横）に置く。ノードは重ならず、手で位置を決めたノードは動かない。線は、ノードを横切らないように引き直す。そう引けない分岐は、もとの線のままにする | [REQ-VIEW-10](requirements-spec.ja.md#view) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | <a id="spec-view-040"></a>**[SPEC-VIEW-040](traceability-matrix.ja.md#spec-view-040)** | ブラウザ版では「分岐を角に揃える」で切り替える。はじめはオフで、選んだほうは開き直しても残る。本文と変更履歴は変わらない。SVG と PNG には、画面と同じ線が出る | [REQ-VIEW-10](requirements-spec.ja.md#view) | 機能 | ST 3 | ✅ 実装済 |
+| <a id="spec-view-041"></a>**[SPEC-VIEW-041](traceability-matrix.ja.md#spec-view-041)** | 流れに揃えると、フローチャートと状態遷移図で、処理には上からだけ入り、下からだけ出る線にする。前へ戻る線と、自分に戻る線も同じにする。ほかの向きでは、流れに合わせて回す。分岐と枠には、どの側からも付けられる。線はほかのノードをよけ、手で位置を決めたノードは動かない。ノードどうしが近すぎて通り道がないときだけは、ほかの側に付くことがある | [REQ-VIEW-11](requirements-spec.ja.md#view) | 機能 | IT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-view-042"></a>**[SPEC-VIEW-042](traceability-matrix.ja.md#spec-view-042)** | 「流れに揃える」で切り替える。「分岐を角に揃える」とは別に選べ、両方をオンにもできる。はじめはオフで、選んだほうは開き直しても残る。本文と変更履歴は変わらない | [REQ-VIEW-11](requirements-spec.ja.md#view) | 機能 | ST 1 | ✅ 実装済 |
 
 ## EDIT — 図からの編集
 
@@ -169,6 +171,7 @@
 | <a id="spec-vsc-021"></a>**[SPEC-VSC-021](traceability-matrix.ja.md#spec-vsc-021)** | 面を保存すると保存先を選べ、やめても書いたものは残る。.mmd で保存した後は、コードと図を並べて出し、古いタブを残さない | [REQ-VSC-06](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | <a id="spec-vsc-022"></a>**[SPEC-VSC-022](traceability-matrix.ja.md#spec-vsc-022)** | 設定 mermaidCanvas.alignDecisions をオンにすると、分岐の線を角に揃える。はじめはオフ。変えると、開いている図にもすぐ反映する | [REQ-VSC-07](requirements-spec.ja.md#vsc) | 機能 | UT 1、ST 2 | ✅ 実装済 |
 | <a id="spec-vsc-023"></a>**[SPEC-VSC-023](traceability-matrix.ja.md#spec-vsc-023)** | 図の上の「分岐を角に揃える」で、設定 mermaidCanvas.alignDecisions を切り替える。ワークスペースに設定があればそれを、なければ利用者の設定を書き換える。書けなければ理由を出し、図をもとに戻す | [REQ-VSC-07](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
+| <a id="spec-vsc-024"></a>**[SPEC-VSC-024](traceability-matrix.ja.md#spec-vsc-024)** | 設定 mermaidCanvas.alignToFlow をオンにすると、線を流れに揃える。はじめはオフ。分岐の設定と同じく、図の上の「流れに揃える」でも切り替えられる | [REQ-VSC-07](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 
 ## STATE — 状態遷移図
 

@@ -24,8 +24,11 @@ const CODE = 'default';
 /** Markdown の、mermaid のブロックを開くコマンド */
 const OPEN_BLOCK = 'mermaidCanvas.openBlock';
 
-/** 分岐の線を角に揃える設定 */
-const ALIGN_DECISIONS = 'mermaidCanvas.alignDecisions';
+/** 図の見せ方の設定の、VS Code での名前 */
+const VIEW_SETTINGS = {
+  toCorners: 'mermaidCanvas.alignDecisions',
+  toFlow: 'mermaidCanvas.alignToFlow',
+} as const satisfies Record<keyof ViewSettings, string>;
 
 /** 図だけを書いたファイルの名前 */
 const DIAGRAM_FILE = /\.(mmd|mermaid)$/i;
@@ -180,16 +183,25 @@ function hostDocument(
   };
 }
 
-// @trace SPEC-VSC-022
-const viewSettings = (uri: vscode.Uri): ViewSettings => ({
-  toCorners: vscode.workspace.getConfiguration(undefined, uri).get(ALIGN_DECISIONS) === true,
-});
-
-// @trace SPEC-VSC-023
-/** 今効いている所の設定を書き換える。どこにも書いていなければ、利用者の設定に書く。 */
-async function saveViewSettings(uri: vscode.Uri, { toCorners }: ViewSettings) {
+// @trace SPEC-VSC-022 SPEC-VSC-024
+function viewSettings(uri: vscode.Uri): ViewSettings {
   const config = vscode.workspace.getConfiguration(undefined, uri);
-  const now = config.inspect(ALIGN_DECISIONS);
+  const isOn = (key: keyof ViewSettings) => config.get(VIEW_SETTINGS[key]) === true;
+  return { toCorners: isOn('toCorners'), toFlow: isOn('toFlow') };
+}
+
+// @trace SPEC-VSC-023 SPEC-VSC-024
+/** 選び直した設定だけを書き換える。 */
+async function saveViewSettings(uri: vscode.Uri, next: ViewSettings) {
+  const now = viewSettings(uri);
+  for (const key of ['toCorners', 'toFlow'] as const)
+    if (next[key] !== now[key]) await saveSetting(uri, VIEW_SETTINGS[key], next[key]);
+}
+
+/** 今効いている所の設定を書き換える。どこにも書いていなければ、利用者の設定に書く。 */
+async function saveSetting(uri: vscode.Uri, name: string, value: boolean) {
+  const config = vscode.workspace.getConfiguration(undefined, uri);
+  const now = config.inspect(name);
   const { ConfigurationTarget: Target } = vscode;
   const target =
     now?.workspaceFolderValue !== undefined
@@ -198,13 +210,13 @@ async function saveViewSettings(uri: vscode.Uri, { toCorners }: ViewSettings) {
         ? Target.Workspace
         : Target.Global;
   try {
-    await config.update(ALIGN_DECISIONS, toCorners, target);
+    await config.update(name, value, target);
   } catch {
     void vscode.window.showWarningMessage(
       say(
         text(
-          `Could not change the setting ${ALIGN_DECISIONS}. Check that settings.json is saved and has no errors`,
-          `設定 ${ALIGN_DECISIONS} を変えられませんでした。settings.json に、保存していない変更や誤りがないか確かめてください`,
+          `Could not change the setting ${name}. Check that settings.json is saved and has no errors`,
+          `設定 ${name} を変えられませんでした。settings.json に、保存していない変更や誤りがないか確かめてください`,
         ),
         language,
       ),
@@ -519,7 +531,9 @@ export function activate(context: vscode.ExtensionContext): void {
             host.changed();
           }),
           vscode.workspace.onDidChangeConfiguration((event) => {
-            if (event.affectsConfiguration(ALIGN_DECISIONS, document.uri)) host.settingsChanged();
+            const names = Object.values(VIEW_SETTINGS);
+            if (names.some((name) => event.affectsConfiguration(name, document.uri)))
+              host.settingsChanged();
           }),
           // @trace SPEC-VSC-019
           vscode.window.onDidChangeTextEditorSelection(({ textEditor, selections, kind }) => {

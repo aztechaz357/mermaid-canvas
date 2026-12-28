@@ -5,13 +5,15 @@ import {
   directionAt,
   edgeSides,
   FLOWS,
-  hasDecisions,
+  isAlignable,
+  returnSides,
 } from './decision-corners.ts';
-import { drawToCorners, redraw } from './decision-lines.ts';
+import { drawAligned, redraw } from './decision-lines.ts';
 import { centerOf } from './geometry.ts';
 import type { Box, EdgeRoute, GraphLayout, GraphSizes, LayoutEngine } from './layout-engine.ts';
 import { placeFrames, routeBetween } from './placement.ts';
 import { crossesBox, segmentsOf } from './right-angle-route.ts';
+import type { ViewSettings } from './view-settings.ts';
 
 /** となりのノードとの間。線を 1 本通せる広さ */
 const GAP = 40;
@@ -327,28 +329,33 @@ export function straighten(
   return { ...placed, edges };
 }
 
-// @trace SPEC-VIEW-038 SPEC-VIEW-039
-/** 分岐のひし形の角に線を揃えるときの、自動配置。線は、位置が決まった後に `finishLines` で引く。 */
-export function layoutToCorners(
+// @trace SPEC-VIEW-038 SPEC-VIEW-039 SPEC-VIEW-041
+/** 線の付き方を揃えるときの、自動配置。線は、位置が決まった後に `finishLines` で引く。 */
+export function alignedLayout(
   engine: LayoutEngine,
   graph: FlowGraph,
   sizes: GraphSizes,
+  { toCorners, toFlow }: ViewSettings,
 ): GraphLayout {
   const usual = engine.layout(graph, sizes);
-  if (!hasDecisions(graph)) return usual;
-  const decisions = decisionsOf(graph, usual);
-  if (decisions.length === 0) return { ...usual, toCorners: true };
-  const auto = engine.layout(graph, sizes, edgeSides(graph, decisions));
-  return { ...straighten(graph, auto, sizes, decisions), toCorners: true };
+  if (!isAlignable(graph)) return usual;
+  const decisions = toCorners ? decisionsOf(graph, usual) : [];
+  const sides = new Map(toFlow ? returnSides(graph, usual) : []);
+  for (const [id, ends] of edgeSides(graph, decisions))
+    sides.set(id, { ...sides.get(id), ...ends });
+  const auto = sides.size > 0 ? engine.layout(graph, sizes, sides) : usual;
+  const placed = decisions.length > 0 ? straighten(graph, auto, sizes, decisions) : auto;
+  return { ...placed, toCorners, toFlow };
 }
 
-// @trace SPEC-VIEW-038
-/** 利用者が決めた位置まで反映した配置で、分岐の線を引く。揃えない配置なら何も変えない。 */
+// @trace SPEC-VIEW-038 SPEC-VIEW-041
+/** 利用者が決めた位置まで反映した配置で、線を引く。揃えない配置なら何も変えない。 */
 export function finishLines(
   graph: FlowGraph,
-  { toCorners }: GraphLayout,
+  { toCorners = false, toFlow = false }: GraphLayout,
   placed: GraphLayout,
   sizes: GraphSizes,
 ): GraphLayout {
-  return toCorners ? drawToCorners(graph, placed, sizes) : placed;
+  if (!toCorners && !toFlow) return placed;
+  return drawAligned(graph, placed, sizes, { toCorners, toFlow });
 }

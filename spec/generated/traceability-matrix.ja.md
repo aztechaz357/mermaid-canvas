@@ -13,9 +13,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 293 | 293 |
-| 実装済みの仕様 → 実装（制約を除く） | 286 | 286 |
-| テスト → 仕様 | 591 | 591 |
+| 実装済みの仕様 → テスト | 296 | 296 |
+| 実装済みの仕様 → 実装（制約を除く） | 289 | 289 |
+| テスト → 仕様 | 594 | 594 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -61,9 +61,11 @@
 | [REQ-VIEW-08](requirements-spec.ja.md#view) | <a id="spec-view-035"></a>**[SPEC-VIEW-035](specification.ja.md#spec-view-035)** 上の欄と、選んだものへの操作の欄のボタンにマウスを重ねるか、キーボードで移ると、何をするかの短い説明が出る | [Tips](../../src/ui/Tips.tsx) | [ST-BAR-07](test-spec.ja.md#st-bar-07) | ✅ |
 | [REQ-VIEW-09](requirements-spec.ja.md#view) | <a id="spec-view-036"></a>**[SPEC-VIEW-036](specification.ja.md#spec-view-036)** 何もない所から Shift を押しながら引くと、範囲に少しでもかかったノードを、すべて選択に足す。枠と矢印は含めない。そのまま枠で囲んだり、消したりできる | [range](../../src/ui/Diagram.tsx)<br>[useRange](../../src/ui/use-range.ts) | [ST-RANGE-01](test-spec.ja.md#st-range-01)<br>[ST-RANGE-02](test-spec.ja.md#st-range-02)<br>[ST-RANGE-03](test-spec.ja.md#st-range-03)<br>[ST-RANGE-04](test-spec.ja.md#st-range-04)<br>[ST-RANGE-08](test-spec.ja.md#st-range-08)<br>[ST-RANGE-09](test-spec.ja.md#st-range-09)<br>[ST-VSCODE-66](test-spec.ja.md#st-vscode-66) | ✅ |
 | [REQ-VIEW-09](requirements-spec.ja.md#view) | <a id="spec-view-037"></a>**[SPEC-VIEW-037](specification.ja.md#spec-view-037)** 引いている間は範囲が見え、Escape でやめると、前の選択が残る。本文と変更履歴は変わらない。Shift を押さずに引くと、これまでどおり画面が動く | [useRange](../../src/ui/use-range.ts) | [ST-RANGE-01](test-spec.ja.md#st-range-01)<br>[ST-RANGE-05](test-spec.ja.md#st-range-05)<br>[ST-RANGE-06](test-spec.ja.md#st-range-06)<br>[ST-RANGE-07](test-spec.ja.md#st-range-07) | ✅ |
-| [REQ-VIEW-10](requirements-spec.ja.md#view) | <a id="spec-view-038"></a>**[SPEC-VIEW-038](specification.ja.md#spec-view-038)** 分岐を角に揃えると、フローチャートのひし形と状態遷移図の choice で、線が角に付く。下向きの図では、上から入り、先へ進む出口のうち先に書いたものが下、もう 1 本が右から出て、戻り線は左に入る。ほかの向きでは流れに合わせて回し、横向きの図のもう 1 本の出口は、上と下の近いほうを使う。3 本目の出口は、残った角を使う。出口が 1 本か 4 本以上のもの、自分に戻る線のあるもの、戻り線の角が残らないものは、もとの描き方のままにする | [decisionsOf](../../src/application/decision-corners.ts)<br>[layoutToCorners](../../src/application/decision-layout.ts)<br>[finishLines](../../src/application/decision-layout.ts)<br>[drawToCorners](../../src/application/decision-lines.ts) | [IT-CORNER](test-spec.ja.md#it-corner)<br>[ST-CORNER-01](test-spec.ja.md#st-corner-01)<br>[ST-CORNER-02](test-spec.ja.md#st-corner-02)<br>[ST-CORNER-04](test-spec.ja.md#st-corner-04) | ✅ |
-| [REQ-VIEW-10](requirements-spec.ja.md#view) | <a id="spec-view-039"></a>**[SPEC-VIEW-039](specification.ja.md#spec-view-039)** 分岐を角に揃えると、まっすぐ進む出口の行き先を、場所があれば、ひし形の真下（横向きなら真横）に置く。ノードは重ならず、手で位置を決めたノードは動かない。線は、ノードを横切らないように引き直す。そう引けない分岐は、もとの線のままにする | [straighten](../../src/application/decision-layout.ts)<br>[layoutToCorners](../../src/application/decision-layout.ts)<br>[drawToCorners](../../src/application/decision-lines.ts)<br>[rightAngleRoute](../../src/application/right-angle-route.ts) | [IT-STRAIGHT](test-spec.ja.md#it-straight)<br>[ST-CORNER-01](test-spec.ja.md#st-corner-01)<br>[ST-CORNER-02](test-spec.ja.md#st-corner-02) | ✅ |
+| [REQ-VIEW-10](requirements-spec.ja.md#view) | <a id="spec-view-038"></a>**[SPEC-VIEW-038](specification.ja.md#spec-view-038)** 分岐を角に揃えると、フローチャートのひし形と状態遷移図の choice で、線が角に付く。下向きの図では、上から入り、先へ進む出口のうち先に書いたものが下、もう 1 本が右から出て、戻り線は左に入る。ほかの向きでは流れに合わせて回し、横向きの図のもう 1 本の出口は、上と下の近いほうを使う。3 本目の出口は、残った角を使う。出口が 1 本か 4 本以上のもの、自分に戻る線のあるもの、戻り線の角が残らないものは、もとの描き方のままにする | [decisionsOf](../../src/application/decision-corners.ts)<br>[alignedLayout](../../src/application/decision-layout.ts)<br>[finishLines](../../src/application/decision-layout.ts)<br>[drawAligned](../../src/application/decision-lines.ts) | [IT-CORNER](test-spec.ja.md#it-corner)<br>[ST-CORNER-01](test-spec.ja.md#st-corner-01)<br>[ST-CORNER-02](test-spec.ja.md#st-corner-02)<br>[ST-CORNER-04](test-spec.ja.md#st-corner-04) | ✅ |
+| [REQ-VIEW-10](requirements-spec.ja.md#view) | <a id="spec-view-039"></a>**[SPEC-VIEW-039](specification.ja.md#spec-view-039)** 分岐を角に揃えると、まっすぐ進む出口の行き先を、場所があれば、ひし形の真下（横向きなら真横）に置く。ノードは重ならず、手で位置を決めたノードは動かない。線は、ノードを横切らないように引き直す。そう引けない分岐は、もとの線のままにする | [straighten](../../src/application/decision-layout.ts)<br>[alignedLayout](../../src/application/decision-layout.ts)<br>[drawAligned](../../src/application/decision-lines.ts)<br>[rightAngleRoute](../../src/application/right-angle-route.ts) | [IT-STRAIGHT](test-spec.ja.md#it-straight)<br>[ST-CORNER-01](test-spec.ja.md#st-corner-01)<br>[ST-CORNER-02](test-spec.ja.md#st-corner-02) | ✅ |
 | [REQ-VIEW-10](requirements-spec.ja.md#view) | <a id="spec-view-040"></a>**[SPEC-VIEW-040](specification.ja.md#spec-view-040)** ブラウザ版では「分岐を角に揃える」で切り替える。はじめはオフで、選んだほうは開き直しても残る。本文と変更履歴は変わらない。SVG と PNG には、画面と同じ線が出る | [localSettings](../../src/adapters/local-settings.ts) | [ST-CORNER-01](test-spec.ja.md#st-corner-01)<br>[ST-CORNER-03](test-spec.ja.md#st-corner-03)<br>[ST-CORNER-04](test-spec.ja.md#st-corner-04) | ✅ |
+| [REQ-VIEW-11](requirements-spec.ja.md#view) | <a id="spec-view-041"></a>**[SPEC-VIEW-041](specification.ja.md#spec-view-041)** 流れに揃えると、フローチャートと状態遷移図で、処理には上からだけ入り、下からだけ出る線にする。前へ戻る線と、自分に戻る線も同じにする。ほかの向きでは、流れに合わせて回す。分岐と枠には、どの側からも付けられる。線はほかのノードをよけ、手で位置を決めたノードは動かない。ノードどうしが近すぎて通り道がないときだけは、ほかの側に付くことがある | [flowSide](../../src/application/decision-corners.ts)<br>[alignedLayout](../../src/application/decision-layout.ts)<br>[finishLines](../../src/application/decision-layout.ts)<br>[drawAligned](../../src/application/decision-lines.ts) | [IT-FLOW](test-spec.ja.md#it-flow)<br>[ST-FLOW-01](test-spec.ja.md#st-flow-01) | ✅ |
+| [REQ-VIEW-11](requirements-spec.ja.md#view) | <a id="spec-view-042"></a>**[SPEC-VIEW-042](specification.ja.md#spec-view-042)** 「流れに揃える」で切り替える。「分岐を角に揃える」とは別に選べ、両方をオンにもできる。はじめはオフで、選んだほうは開き直しても残る。本文と変更履歴は変わらない | [localSettings](../../src/adapters/local-settings.ts) | [ST-FLOW-01](test-spec.ja.md#st-flow-01) | ✅ |
 
 ### EDIT — 図からの編集
 
@@ -171,7 +173,8 @@
 | [REQ-VSC-06](requirements-spec.ja.md#vsc) | <a id="spec-vsc-020"></a>**[SPEC-VSC-020](specification.ja.md#spec-vsc-020)** コマンド「新しいブレストの面」で、flowchart TD だけの新しい文書を図で開く。ファイルは作らない。コマンドの名前は表示言語に合わせる | [openNewBoard](../../src/vscode/extension.ts) | [ST-VSCODE-68](test-spec.ja.md#st-vscode-68)<br>[ST-VSCODE-69](test-spec.ja.md#st-vscode-69)<br>[ST-VSCODE-71](test-spec.ja.md#st-vscode-71) | ✅ |
 | [REQ-VSC-06](requirements-spec.ja.md#vsc) | <a id="spec-vsc-021"></a>**[SPEC-VSC-021](specification.ja.md#spec-vsc-021)** 面を保存すると保存先を選べ、やめても書いたものは残る。.mmd で保存した後は、コードと図を並べて出し、古いタブを残さない | [boardKeeper](../../src/vscode/extension.ts) | [ST-VSCODE-68](test-spec.ja.md#st-vscode-68)<br>[ST-VSCODE-69](test-spec.ja.md#st-vscode-69)<br>[ST-VSCODE-70](test-spec.ja.md#st-vscode-70) | ✅ |
 | [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-022"></a>**[SPEC-VSC-022](specification.ja.md#spec-vsc-022)** 設定 mermaidCanvas.alignDecisions をオンにすると、分岐の線を角に揃える。はじめはオフ。変えると、開いている図にもすぐ反映する | [viewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-73](test-spec.ja.md#st-vscode-73)<br>[ST-VSCODE-74](test-spec.ja.md#st-vscode-74)<br>[UT-VIEWSETTINGS](test-spec.ja.md#ut-viewsettings) | ✅ |
-| [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-023"></a>**[SPEC-VSC-023](specification.ja.md#spec-vsc-023)** 図の上の「分岐を角に揃える」で、設定 mermaidCanvas.alignDecisions を切り替える。ワークスペースに設定があればそれを、なければ利用者の設定を書き換える。書けなければ理由を出し、図をもとに戻す | [corners](../../src/ui/EmbeddedApp.tsx)<br>[saveViewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-74](test-spec.ja.md#st-vscode-74) | ✅ |
+| [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-023"></a>**[SPEC-VSC-023](specification.ja.md#spec-vsc-023)** 図の上の「分岐を角に揃える」で、設定 mermaidCanvas.alignDecisions を切り替える。ワークスペースに設定があればそれを、なければ利用者の設定を書き換える。書けなければ理由を出し、図をもとに戻す | [view](../../src/ui/EmbeddedApp.tsx)<br>[saveViewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-74](test-spec.ja.md#st-vscode-74) | ✅ |
+| [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-024"></a>**[SPEC-VSC-024](specification.ja.md#spec-vsc-024)** 設定 mermaidCanvas.alignToFlow をオンにすると、線を流れに揃える。はじめはオフ。分岐の設定と同じく、図の上の「流れに揃える」でも切り替えられる | [viewSettings](../../src/vscode/extension.ts)<br>[saveViewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-75](test-spec.ja.md#st-vscode-75) | ✅ |
 
 ### STATE — 状態遷移図
 
@@ -483,6 +486,8 @@
 | [SPEC-VIEW-038](#spec-view-038) |  |  |  |  |  |  |  | ● | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 | 3 |  |
 | [SPEC-VIEW-039](#spec-view-039) |  |  |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 | 2 |  |
 | [SPEC-VIEW-040](#spec-view-040) | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |
+| [SPEC-VIEW-041](#spec-view-041) |  |  |  |  |  |  |  | ● | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 | 1 |  |
+| [SPEC-VIEW-042](#spec-view-042) | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |
 
 ### EDIT — 図からの編集
 
@@ -603,6 +608,7 @@
 | [SPEC-VSC-021](#spec-vsc-021) |  |  |  |  |  |  |  |  | ● |  |  |  |  | 3 |  |
 | [SPEC-VSC-022](#spec-vsc-022) |  |  |  |  |  |  |  |  | ● |  |  | 1 |  | 2 |  |
 | [SPEC-VSC-023](#spec-vsc-023) |  |  |  |  |  |  | ● |  | ● |  |  |  |  | 1 |  |
+| [SPEC-VSC-024](#spec-vsc-024) |  |  |  |  |  |  |  |  | ● |  |  |  |  | 1 |  |
 
 ### STATE — 状態遷移図
 
@@ -918,7 +924,7 @@
 | [src/adapters/gantt-parser.ts](../../src/adapters/gantt-parser.ts) | [SPEC-GANTT-001](#spec-gantt-001)、[SPEC-GANTT-002](#spec-gantt-002)、[SPEC-GANTT-005](#spec-gantt-005) |
 | [src/adapters/journey-parser.ts](../../src/adapters/journey-parser.ts) | [SPEC-JOURNEY-001](#spec-journey-001)、[SPEC-JOURNEY-007](#spec-journey-007) |
 | [src/adapters/local-drafts.ts](../../src/adapters/local-drafts.ts) | [SPEC-FILE-008](#spec-file-008) |
-| [src/adapters/local-settings.ts](../../src/adapters/local-settings.ts) | [SPEC-VIEW-040](#spec-view-040) |
+| [src/adapters/local-settings.ts](../../src/adapters/local-settings.ts) | [SPEC-VIEW-040](#spec-view-040)、[SPEC-VIEW-042](#spec-view-042) |
 | [src/adapters/mermaid-layout.ts](../../src/adapters/mermaid-layout.ts) | [SPEC-CLASS-002](#spec-class-002)、[SPEC-MIND-001](#spec-mind-001)、[SPEC-NOTE-001](#spec-note-001)、[SPEC-SWIMLANE-001](#spec-swimlane-001)、[SPEC-SWIMLANE-002](#spec-swimlane-002)、[SPEC-VIEW-006](#spec-view-006)、[SPEC-VIEW-007](#spec-view-007)、[SPEC-VIEW-016](#spec-view-016) |
 | [src/adapters/mermaid-parser.ts](../../src/adapters/mermaid-parser.ts) | [SPEC-EDIT-017](#spec-edit-017)、[SPEC-EDIT-021](#spec-edit-021)、[SPEC-MOVE-002](#spec-move-002)、[SPEC-SWIMLANE-006](#spec-swimlane-006)、[SPEC-VIEW-002](#spec-view-002)、[SPEC-VIEW-003](#spec-view-003)、[SPEC-VIEW-006](#spec-view-006)、[SPEC-VIEW-012](#spec-view-012) |
 | [src/adapters/mermaid-renderer.ts](../../src/adapters/mermaid-renderer.ts) | [SPEC-BLOCK-008](#spec-block-008)、[SPEC-C4-008](#spec-c4-008)、[SPEC-CLASS-008](#spec-class-008)、[SPEC-ER-008](#spec-er-008)、[SPEC-EXPORT-004](#spec-export-004)、[SPEC-EXPORT-006](#spec-export-006)、[SPEC-GANTT-008](#spec-gantt-008)、[SPEC-JOURNEY-008](#spec-journey-008)、[SPEC-MIND-008](#spec-mind-008)、[SPEC-REQUIREMENT-008](#spec-requirement-008)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-STATE-008](#spec-state-008)、[SPEC-SWIMLANE-008](#spec-swimlane-008)、[SPEC-TIMELINE-008](#spec-timeline-008)、[SPEC-USECASE-008](#spec-usecase-008) |
@@ -940,9 +946,9 @@
 | [src/application/code-ranges.ts](../../src/application/code-ranges.ts) | [SPEC-VIEW-021](#spec-view-021)、[SPEC-VIEW-022](#spec-view-022) |
 | [src/application/code-target.ts](../../src/application/code-target.ts) | [SPEC-VIEW-024](#spec-view-024) |
 | [src/application/connect-check.ts](../../src/application/connect-check.ts) | [SPEC-GROUP-008](#spec-group-008) |
-| [src/application/decision-corners.ts](../../src/application/decision-corners.ts) | [SPEC-VIEW-038](#spec-view-038) |
-| [src/application/decision-layout.ts](../../src/application/decision-layout.ts) | [SPEC-VIEW-038](#spec-view-038)、[SPEC-VIEW-039](#spec-view-039) |
-| [src/application/decision-lines.ts](../../src/application/decision-lines.ts) | [SPEC-VIEW-038](#spec-view-038)、[SPEC-VIEW-039](#spec-view-039) |
+| [src/application/decision-corners.ts](../../src/application/decision-corners.ts) | [SPEC-VIEW-038](#spec-view-038)、[SPEC-VIEW-041](#spec-view-041) |
+| [src/application/decision-layout.ts](../../src/application/decision-layout.ts) | [SPEC-VIEW-038](#spec-view-038)、[SPEC-VIEW-039](#spec-view-039)、[SPEC-VIEW-041](#spec-view-041) |
+| [src/application/decision-lines.ts](../../src/application/decision-lines.ts) | [SPEC-VIEW-038](#spec-view-038)、[SPEC-VIEW-039](#spec-view-039)、[SPEC-VIEW-041](#spec-view-041) |
 | [src/application/diagram-svg.ts](../../src/application/diagram-svg.ts) | [SPEC-CLASS-008](#spec-class-008)、[SPEC-ER-008](#spec-er-008)、[SPEC-EXPORT-001](#spec-export-001)、[SPEC-GANTT-008](#spec-gantt-008)、[SPEC-JOURNEY-008](#spec-journey-008)、[SPEC-MIND-008](#spec-mind-008)、[SPEC-NOTE-006](#spec-note-006)、[SPEC-SEQ-014](#spec-seq-014)、[SPEC-SEQ-017](#spec-seq-017)、[SPEC-TIMELINE-008](#spec-timeline-008) |
 | [src/application/diagram-view.ts](../../src/application/diagram-view.ts) | [SPEC-BLOCK-007](#spec-block-007)、[SPEC-CLASS-007](#spec-class-007)、[SPEC-ER-007](#spec-er-007)、[SPEC-GANTT-007](#spec-gantt-007)、[SPEC-MIND-007](#spec-mind-007)、[SPEC-SEQ-007](#spec-seq-007)、[SPEC-STATE-007](#spec-state-007)、[SPEC-VIEW-011](#spec-view-011)、[SPEC-VIEW-013](#spec-view-013)、[SPEC-VIEW-027](#spec-view-027) |
 | [src/application/document-link.ts](../../src/application/document-link.ts) | [SPEC-VSC-004](#spec-vsc-004)、[SPEC-VSC-005](#spec-vsc-005)、[SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-007](#spec-vsc-007)、[SPEC-VSC-008](#spec-vsc-008)、[SPEC-VSC-019](#spec-vsc-019) |
@@ -1052,6 +1058,6 @@
 | [src/ui/use-diagram.ts](../../src/ui/use-diagram.ts) | [SPEC-CLASS-006](#spec-class-006)、[SPEC-EDIT-012](#spec-edit-012)、[SPEC-EDIT-013](#spec-edit-013)、[SPEC-EDIT-024](#spec-edit-024)、[SPEC-EDIT-026](#spec-edit-026)、[SPEC-EDIT-028](#spec-edit-028)、[SPEC-GANTT-003](#spec-gantt-003)、[SPEC-GROUP-005](#spec-group-005)、[SPEC-MIND-002](#spec-mind-002)、[SPEC-MIND-011](#spec-mind-011)、[SPEC-MIND-012](#spec-mind-012)、[SPEC-MIND-013](#spec-mind-013)、[SPEC-MIND-015](#spec-mind-015)、[SPEC-MIND-016](#spec-mind-016)、[SPEC-SEQ-006](#spec-seq-006)、[SPEC-STATE-006](#spec-state-006)、[SPEC-VIEW-004](#spec-view-004)、[SPEC-VIEW-011](#spec-view-011)、[SPEC-VIEW-012](#spec-view-012)、[SPEC-VIEW-021](#spec-view-021)、[SPEC-VIEW-023](#spec-view-023)、[SPEC-VIEW-024](#spec-view-024)、[SPEC-VIEW-025](#spec-view-025) |
 | [src/ui/use-images.tsx](../../src/ui/use-images.tsx) | [SPEC-EXPORT-001](#spec-export-001)、[SPEC-EXPORT-003](#spec-export-003)、[SPEC-EXPORT-007](#spec-export-007)、[SPEC-EXPORT-009](#spec-export-009)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010) |
 | [src/ui/use-range.ts](../../src/ui/use-range.ts) | [SPEC-VIEW-036](#spec-view-036)、[SPEC-VIEW-037](#spec-view-037) |
-| [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001)、[SPEC-VSC-002](#spec-vsc-002)、[SPEC-VSC-003](#spec-vsc-003)、[SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010)、[SPEC-VSC-013](#spec-vsc-013)、[SPEC-VSC-014](#spec-vsc-014)、[SPEC-VSC-019](#spec-vsc-019)、[SPEC-VSC-020](#spec-vsc-020)、[SPEC-VSC-021](#spec-vsc-021)、[SPEC-VSC-022](#spec-vsc-022)、[SPEC-VSC-023](#spec-vsc-023) |
+| [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001)、[SPEC-VSC-002](#spec-vsc-002)、[SPEC-VSC-003](#spec-vsc-003)、[SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010)、[SPEC-VSC-013](#spec-vsc-013)、[SPEC-VSC-014](#spec-vsc-014)、[SPEC-VSC-019](#spec-vsc-019)、[SPEC-VSC-020](#spec-vsc-020)、[SPEC-VSC-021](#spec-vsc-021)、[SPEC-VSC-022](#spec-vsc-022)、[SPEC-VSC-023](#spec-vsc-023)、[SPEC-VSC-024](#spec-vsc-024) |
 | [src/vscode/highlight.ts](../../src/vscode/highlight.ts) | [SPEC-VIEW-022](#spec-view-022)、[SPEC-VSC-018](#spec-vsc-018) |
 | [src/vscode/problems.ts](../../src/vscode/problems.ts) | [SPEC-VSC-011](#spec-vsc-011) |

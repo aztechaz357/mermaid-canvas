@@ -11,7 +11,7 @@ import { imageFileName } from '../application/image-file.ts';
 import type { LayoutEngine } from '../application/layout-engine.ts';
 import { restoreEndings, toEditorText } from '../application/line-endings.ts';
 import type { SourceDocument } from '../application/source-document.ts';
-import type { ViewSettingsStore } from '../application/view-settings.ts';
+import type { ViewSettings, ViewSettingsStore } from '../application/view-settings.ts';
 import { text } from '../domain/text.ts';
 import { download } from './download.ts';
 import { FileBar } from './FileBar.tsx';
@@ -224,11 +224,11 @@ export function App({ parser, layoutEngine, renderer, files, drafts, settingsSto
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [update]);
 
-  const corners = {
-    isOn: settings.toCorners,
-    onChange: (toCorners: boolean) => {
-      settingsStore.save({ toCorners });
-      setSettings({ toCorners });
+  const view = {
+    settings,
+    onChange: (next: ViewSettings) => {
+      settingsStore.save(next);
+      setSettings(next);
     },
   };
 
@@ -267,7 +267,7 @@ export function App({ parser, layoutEngine, renderer, files, drafts, settingsSto
         />
       </section>
       <section aria-label={say(text('Diagram', '図'))} data-stale={stale}>
-        <Diagram {...rest.diagram} {...images.actions} corners={corners} />
+        <Diagram {...rest.diagram} {...images.actions} view={view} />
       </section>
       {images.preview}
       <Messages messages={messages} />

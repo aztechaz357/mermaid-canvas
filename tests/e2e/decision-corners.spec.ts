@@ -122,3 +122,50 @@ test('ST-CORNER-04 状態遷移図の choice でも使え、分岐のない図�
   await expect(node(page, 'E')).toBeVisible();
   await expect(align(page)).toHaveCount(0);
 });
+
+// @verifies SPEC-VIEW-041 SPEC-VIEW-042
+test('ST-FLOW-01 流れに揃えると戻る線も下から出て上に入り、分岐とは別に残り、もう一度押すと戻る', async ({
+  page,
+}) => {
+  const flow = page.getByRole('button', { name: '流れに揃える' });
+  const loop = 'flowchart TD\n  A --> B\n  B --> C\n  C --> A';
+  await write(page, loop);
+  await expect(node(page, 'C')).toHaveText('C');
+  await expect(node(page, 'D')).toHaveCount(0);
+  await expect(align(page)).toHaveCount(0);
+  await settled(node(page, 'C'));
+
+  /** 戻る線 C → A の両端の、C の下と A の上からの離れ具合 */
+  const gaps = async () => {
+    const path = edges(page).nth(2).locator('.react-flow__edge-path');
+    const [start = 0, end = 0] = await path.evaluate((element) => {
+      if (!(element instanceof SVGPathElement)) throw new Error('線ではない');
+      const matrix = element.getScreenCTM();
+      if (!matrix) throw new Error('見えない');
+      return [0, element.getTotalLength()].map(
+        (at) => element.getPointAtLength(at).y * matrix.d + matrix.f,
+      );
+    });
+    const [a, c] = [await node(page, 'A').boundingBox(), await node(page, 'C').boundingBox()];
+    if (!a || !c) throw new Error('見えない');
+    return Math.max(Math.abs(start - c.y - c.height), Math.abs(end - a.y));
+  };
+  expect(await gaps()).toBeGreaterThan(20);
+  await flow.click();
+  await expect(flow).toHaveAttribute('aria-pressed', 'true');
+  // 終わりの側は、矢印の先の分だけ短い
+  await expect.poll(gaps).toBeLessThan(20);
+  expect(await source(page)).toBe(loop);
+
+  await write(page, SOURCE);
+  await expect(align(page)).toHaveAttribute('aria-pressed', 'false');
+  await align(page).click();
+  await expect.poll(() => corners(page)).toEqual(['上', '下', '右', '左']);
+  await page.reload();
+  await expect(align(page)).toHaveAttribute('aria-pressed', 'true');
+  await expect(flow).toHaveAttribute('aria-pressed', 'true');
+
+  await flow.click();
+  await expect(flow).toHaveAttribute('aria-pressed', 'false');
+  await expect(align(page)).toHaveAttribute('aria-pressed', 'true');
+});

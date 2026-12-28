@@ -3,7 +3,13 @@ import type { Box, Point } from './layout-engine.ts';
 export type Side = 'top' | 'right' | 'bottom' | 'left';
 
 /** 線の端の候補。`cost` が小さいものほど選ばれやすい */
-export type LineEnd = { readonly at: Point; readonly side: Side; readonly cost: number };
+export type LineEnd = {
+  readonly at: Point;
+  readonly side: Side;
+  readonly cost: number;
+  /** 曲がらずに進む長さ。なければ、いつもの長さ */
+  readonly run?: number;
+};
 
 /** 図の中の、すでに引いた線 */
 export type DrawnLine = { readonly points: readonly Point[] };
@@ -15,6 +21,8 @@ export type Surroundings = {
   readonly avoid: readonly Box[];
   /** できれば重ねず、交わらせない線 */
   readonly lines: readonly DrawnLine[];
+  /** 線の両端の箱。端のほかは、できればすぐ横を通らない */
+  readonly own?: readonly Box[];
   /** いくつもの線が集まる点。ここに付く線どうしは、重なってよい */
   readonly shared: readonly Point[];
 };
@@ -107,12 +115,17 @@ function passes(points: readonly Point[], box: Box, margin?: number): boolean {
   return false;
 }
 
+/** 両端の箱から出入りする所のほかで、箱のすぐ横を通るか */
+export const hugs = (points: readonly Point[], box: Box): boolean =>
+  passes(points.slice(1, -1), box, NEAR.distance);
+
 /** 引く所の近くにあるものだけにした、まわりのもの */
 type Nearby = {
   readonly boxes: readonly Box[];
   readonly avoid: readonly Box[];
   readonly segments: readonly { readonly area: Box; readonly of: readonly Point[] }[];
   readonly shared: readonly Point[];
+  readonly own: readonly Box[];
 };
 
 const areaOf = ([a, b]: Segment): Box => ({
@@ -185,6 +198,7 @@ function nearby(region: Segment, around: Surroundings): Nearby {
       return isNear(area) ? segments.filter((s) => isNear(s.area)) : [];
     }),
     shared: around.shared,
+    own: around.own ?? [],
   };
 }
 
@@ -213,6 +227,7 @@ function clash(
   for (const box of around.boxes)
     if (passes(points, box, NEAR.distance) && !isEnd(box)) cost += NEAR.cost;
   for (const box of around.avoid) if (passes(points, box)) cost += NEAR.cost;
+  for (const box of around.own) if (hugs(points, box)) cost += NEAR.cost;
   const meeting = around.shared.filter((p) => isAtEnd(p, points));
   const [from, to] = cornersOf(points);
   for (const { area, of } of around.segments) {
@@ -251,7 +266,7 @@ const isSameSegment = (a: Nearby['segments'][number], b: Nearby['segments'][numb
     isSamePoint(a.of[0], b.of[0]) &&
     isSamePoint(a.of.at(-1), b.of.at(-1)));
 const isSameEnd = (a: LineEnd, b: LineEnd) =>
-  a.side === b.side && a.cost === b.cost && isSamePoint(a.at, b.at);
+  a.side === b.side && a.cost === b.cost && a.run === b.run && isSamePoint(a.at, b.at);
 
 /** 前に引いたときと、線の形を決めるものがすべて同じか */
 const isRepeated = (a: Attempt, { starts, ends, near }: Omit<Attempt, 'points'>) =>
@@ -260,6 +275,7 @@ const isRepeated = (a: Attempt, { starts, ends, near }: Omit<Attempt, 'points'>)
   isEach(a.near.boxes, near.boxes, isSameBox) &&
   isEach(a.near.avoid, near.avoid, isSameBox) &&
   isEach(a.near.segments, near.segments, isSameSegment) &&
+  isEach(a.near.own, near.own, isSameBox) &&
   isEach(a.near.shared, near.shared, isSamePoint);
 
 /** 線を曲げる場所の候補。 */
@@ -285,10 +301,11 @@ const step = (p: Point, side: Side, length: number): Point => ({
 
 /** 2 つの端を結ぶ、`limit` より短くなりうる線の候補を、少なくともかかる長さの短い順に並べる。 */
 function linesBetween(start: LineEnd, end: LineEnd, boxes: readonly Box[], limit: number) {
-  const a = step(start.at, start.side, LEAVE);
-  const b = step(end.at, end.side, ARRIVE);
+  const [leave, arrive] = [start.run ?? LEAVE, end.run ?? ARRIVE];
+  const a = step(start.at, start.side, leave);
+  const b = step(end.at, end.side, arrive);
   const between = (from: number, to: number, via: number) =>
-    LEAVE + ARRIVE + Math.abs(from - via) + Math.abs(to - via);
+    leave + arrive + Math.abs(from - via) + Math.abs(to - via);
   const lanes = lanesOf(a, b, boxes);
   const [across, down] = [Math.abs(a.x - b.x), Math.abs(a.y - b.y)];
   const lines: { readonly least: number; readonly corners: readonly Point[] }[] = [];

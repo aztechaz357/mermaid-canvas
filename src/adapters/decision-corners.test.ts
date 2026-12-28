@@ -1,10 +1,11 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { decisionsOf } from '../application/decision-corners.ts';
-import { finishLines, layoutToCorners } from '../application/decision-layout.ts';
+import { alignedLayout, finishLines } from '../application/decision-layout.ts';
 import { hasErrors } from '../application/diagram-parser.ts';
 import type { Box, GraphLayout, GraphSizes, Point } from '../application/layout-engine.ts';
 import { placeNodes, positionsOf } from '../application/placement.ts';
+import type { ViewSettings } from '../application/view-settings.ts';
 import type { FlowGraph } from '../domain/graph.ts';
 import { mermaidLayout } from './mermaid-layout.ts';
 import { mermaidParser } from './mermaid-parser.ts';
@@ -21,12 +22,14 @@ const sizesOf = (graph: FlowGraph): GraphSizes => ({
 });
 
 /** 角に揃えた配置。`corner` は、`A-B` の形で書いた矢印の、分岐 `id` の側の角 */
-function draw(source: string) {
+const CORNERS: ViewSettings = { toCorners: true, toFlow: false };
+
+function draw(source: string, settings = CORNERS) {
   const outcome = mermaidParser.parse(source);
   const { graph } = outcome;
   expect(hasErrors(outcome)).toBe(false);
   const sizes = sizesOf(graph);
-  const auto = layoutToCorners(mermaidLayout, graph, sizes);
+  const auto = alignedLayout(mermaidLayout, graph, sizes, settings);
   const layout = finishLines(graph, auto, placeNodes(graph, auto, positionsOf(graph)), sizes);
   const box = (id: string): Box => {
     const found = layout.nodes.get(id);

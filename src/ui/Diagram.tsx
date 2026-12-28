@@ -37,7 +37,7 @@ import { isNarrow } from '../application/bar-place.ts';
 import { c4Caption } from '../application/c4-caption.ts';
 import { CLASS_PADDING, classRows } from '../application/class-box.ts';
 import type { Target } from '../application/code-ranges.ts';
-import { hasDecisions } from '../application/decision-corners.ts';
+import { hasDecisions, isAlignable } from '../application/decision-corners.ts';
 import { finishLines } from '../application/decision-layout.ts';
 import { entityCells } from '../application/entity-box.ts';
 import { findText } from '../application/find-text.ts';
@@ -88,6 +88,7 @@ import {
 import { activationDepthAt, messagePlaceAt, selfPull } from '../application/sequence-layout.ts';
 import { NUMBER_RADIUS, numberFont } from '../application/sequence-number.ts';
 import { LINE_HEIGHT, textLines } from '../application/text-lines.ts';
+import type { ViewSettings } from '../application/view-settings.ts';
 import type { ArrowKind } from '../domain/arrow-kind.ts';
 import type { BlockOperation } from '../domain/block-edit.ts';
 import type { C4BoundaryOperation } from '../domain/c4-boundary-edit.ts';
@@ -1342,8 +1343,11 @@ type Props = {
   readonly canPack: boolean;
   /** 閉じた枝の下の場所を詰めて、並べ直す */
   readonly onPack: () => void;
-  /** 分岐の線を角に揃えるか */
-  readonly corners: { readonly isOn: boolean; readonly onChange: (isOn: boolean) => void };
+  /** 図の見せ方と、その切り替え */
+  readonly view: {
+    readonly settings: ViewSettings;
+    readonly onChange: (settings: ViewSettings) => void;
+  };
   readonly sizes: GraphSizes;
   /** 利用者が決めた位置を反映する前の、自動配置。閉じた枝の下に空けてある場所も含む */
   readonly autoLayout: GraphLayout;
@@ -1500,7 +1504,7 @@ function Canvas({
   onOpenAbove,
   canPack,
   onPack,
-  corners,
+  view,
   sizes,
   autoLayout: standardLayout,
   onChoose,
@@ -2720,10 +2724,28 @@ function Canvas({
                     '分岐の線を、ひし形の角に揃えて描く。コードは変わらず、Mermaid 本体での見え方も変わらない',
                   ),
                 )}
-                aria-pressed={corners.isOn}
-                onClick={() => corners.onChange(!corners.isOn)}
+                aria-pressed={view.settings.toCorners}
+                onClick={() =>
+                  view.onChange({ ...view.settings, toCorners: !view.settings.toCorners })
+                }
               >
                 {say(text('Align decisions', '分岐を角に揃える'))}
+              </button>
+            )}
+            {/* @trace SPEC-VIEW-042 */}
+            {isAlignable(graph) && graph.edges.length > 0 && (
+              <button
+                type="button"
+                data-tip={say(
+                  text(
+                    'Lines come into each step only at the top and leave only at the bottom (left and right in a sideways diagram). The code does not change, and Mermaid itself draws them as before',
+                    '処理の箱には、上からだけ入り、下からだけ出る線にする（横向きの図では、左から右）。コードは変わらず、Mermaid 本体での見え方も変わらない',
+                  ),
+                )}
+                aria-pressed={view.settings.toFlow}
+                onClick={() => view.onChange({ ...view.settings, toFlow: !view.settings.toFlow })}
+              >
+                {say(text('Align to flow', '流れに揃える'))}
               </button>
             )}
             {/* @trace SPEC-MIND-016 */}

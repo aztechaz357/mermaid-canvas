@@ -131,7 +131,9 @@ export type GraphLayout = {
   readonly journey?: JourneyLayout;
   readonly timeline?: TimelineLayout;
   /** 分岐のひし形につながる線を、角に揃える */
-  readonly toCorners?: true;
+  readonly toCorners?: boolean;
+  /** 処理の線を、流れの向きに揃えて引き直す配置 */
+  readonly toFlow?: boolean;
   /** シーケンス図のときだけある。`size` は左上を原点とした、図の全体 */
   readonly sequence?: {
     readonly lifelines: readonly Lifeline[];

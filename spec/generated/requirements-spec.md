@@ -13,13 +13,13 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
-| [VIEW Showing the diagram](#view) | 10 | 40 | Implemented |
+| [VIEW Showing the diagram](#view) | 11 | 42 | Implemented |
 | [EDIT Editing from the diagram](#edit) | 2 | 29 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 10 | Implemented |
-| [VSC VS Code extension](#vsc) | 7 | 23 | Implemented |
+| [VSC VS Code extension](#vsc) | 7 | 24 | Implemented |
 | [STATE State diagrams](#state) | 2 | 9 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 24 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 14 | Implemented |
@@ -159,6 +159,15 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Specification | [SPEC-VIEW-038](specification.md#spec-view-038) | When decisions are aligned, lines attach to the corners of diamonds in flowcharts and of choices in state diagrams. Going down, lines come in at the top, the first exit written that leads onward leaves at the bottom, the other at the right, and lines coming back enter at the left. Other directions turn with the flow, and going sideways the other exit uses the top or bottom, whichever is nearer. A third exit takes the corner that is left. Diamonds with one exit or more than three, with a line to themselves, or with no corner left for lines coming back are drawn as before |  |
 | Specification | [SPEC-VIEW-039](specification.md#spec-view-039) | When decisions are aligned, the node after the exit that goes straight on is placed right below the diamond (or right beside it) where there is room. Nodes do not overlap, nodes placed by hand do not move, and the lines are drawn again without crossing nodes. A decision whose lines cannot be drawn that way keeps its lines |  |
 | Specification | [SPEC-VIEW-040](specification.md#spec-view-040) | The button Align decisions turns this on and off in the browser, and it is off at first. The choice is kept after reloading. The code and the undo history do not change. SVG and PNG files show the lines as on the screen |  |
+
+### REQ-VIEW-11 The flow can be followed in one direction through every step
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-VIEW-11** | **The flow can be followed in one direction through every step** | ✅ Implemented |
+| Reason |  | Mermaid attaches lines that lead back to the other side of a step, so the way in and the way out get mixed up |  |
+| Specification | [SPEC-VIEW-041](specification.md#spec-view-041) | When lines are aligned to the flow, in flowcharts and state diagrams they come into a step only at the top and leave only at the bottom, including lines that lead back and lines from a step to itself. Other directions turn with the flow. Decisions and frames can be attached to on any side. Lines go around other nodes, and nodes placed by hand do not move. Only where nodes are so close that there is no way through can a line attach to another side |  |
+| Specification | [SPEC-VIEW-042](specification.md#spec-view-042) | The button Align to flow turns this on and off separately from Align decisions, and both can be on. It is off at first, and the choice is kept after reloading. The code and the undo history do not change |  |
 
 <a id="edit"></a>
 
@@ -404,6 +413,7 @@ Edit from both the code and the diagram inside VS Code.
 | Reason |  | So that every diagram opens the same way, and a project can share the choice |  |
 | Specification | [SPEC-VSC-022](specification.md#spec-vsc-022) | The setting mermaidCanvas.alignDecisions, off at first, aligns the lines of decisions to the corners. Changing it updates open diagrams right away |  |
 | Specification | [SPEC-VSC-023](specification.md#spec-vsc-023) | The button Align decisions on the diagram changes the setting mermaidCanvas.alignDecisions. If the workspace has the setting, that one is changed, and otherwise the user setting. If it cannot be written, a message says so and the diagram goes back |  |
+| Specification | [SPEC-VSC-024](specification.md#spec-vsc-024) | The setting mermaidCanvas.alignToFlow, off at first, aligns lines to the flow. It is changed with Align to flow on the diagram in the same way as the setting for decisions |  |
 
 <a id="state"></a>
 

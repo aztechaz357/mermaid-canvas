@@ -6,12 +6,14 @@ import {
   edgeSides,
   edgesOf,
   FLOWS,
+  flowSide,
   shapesOf,
 } from './decision-corners.ts';
 import { centerOf, edgeInset } from './geometry.ts';
 import type { Box, EdgeRoute, GraphLayout, GraphSizes, Point, Size } from './layout-engine.ts';
 import {
   crossesBox,
+  hugs,
   type LineEnd,
   linesNear,
   rightAngleRoute,
@@ -19,6 +21,7 @@ import {
   type Surroundings,
   segmentsOf,
 } from './right-angle-route.ts';
+import type { ViewSettings } from './view-settings.ts';
 
 type Which = 'source' | 'target';
 type Routes = ReadonlyMap<string, EdgeRoute>;
@@ -28,6 +31,8 @@ const SIDES: readonly Side[] = ['top', 'right', 'bottom', 'left'];
 const STRAIGHT_SIDED: readonly NodeShape[] = ['rectangle', 'rounded', 'cylinder', 'other'];
 /** 箱の角から、線の端まで空ける長さ */
 const CORNER_ROOM = 12;
+/** となりの箱より先まで出てから曲がるときの、箱との間 */
+const BEYOND = 14;
 /** 同じ辺に付く線どうしが近すぎるとみなす間 */
 const CROWDED = 8;
 
@@ -60,7 +65,21 @@ type Scene = {
   readonly shapes: ReadonlyMap<string, NodeShape>;
 };
 
-/** 分岐でない側の、線の端の候補。 */
+/** 並んだ箱のほうが先まで出ていて、すぐ曲がると当たるときに、曲がらずに進む長さ。なければ `null` */
+function runPast({ nodes }: GraphLayout, box: Box, side: Side): number | null {
+  // 箱の縁から、`side` の向きに進んだ長さで比べる
+  const spanOf = (o: Box): readonly [number, number] => {
+    if (side === 'top') return [box.y - o.y - o.height, box.y - o.y];
+    if (side === 'left') return [box.x - o.x - o.width, box.x - o.x];
+    const [edge, start, size] =
+      side === 'bottom' ? [box.y + box.height, o.y, o.height] : [box.x + box.width, o.x, o.width];
+    return [start - edge, start - edge + size];
+  };
+  const far = [...nodes.values()].map(spanOf).filter(([near, end]) => near < 0 && end > 1);
+  return far.length > 0 ? Math.max(...far.map(([, end]) => end)) + BEYOND : null;
+}
+
+/** 分岐でない側の、線の端の候補。`only` があれば、その側だけに付ける */
 function endsOn(
   { graph, layout, shapes }: Scene,
   edge: FlowEdge,
@@ -68,6 +87,7 @@ function endsOn(
   toward: Point,
   routes: Routes,
   own: EdgeRoute | undefined,
+  only: Side | null = null,
 ): LineEnd[] {
   const id = which === 'source' ? edge.from : edge.to;
   const box = boxOf(layout, id);
@@ -86,14 +106,24 @@ function endsOn(
     others.some((p) => p && Math.hypot(p.x - at.x, p.y - at.y) < CROWDED) ? 120 : 0;
 
   const ends: LineEnd[] = [];
-  const add = (at: Point, side: Side, cost: number) =>
-    ends.push({ at, side, cost: cost + crowd(at) });
+  const run = only && runPast(layout, box, only);
+  const add = (at: Point, side: Side, cost: number) => {
+    const end = { at, side, cost: cost + crowd(at) };
+    ends.push(end);
+    if (run) ends.push({ ...end, run });
+  };
   const now = own && endNow(own, which);
-  if (now) add(now.at, now.side, costOf(now.side) - 10);
-  for (const side of SIDES) {
+  if (now && (!only || isOnSide(box, only, now))) add(now.at, now.side, costOf(now.side) - 10);
+  for (const side of only ? [only] : SIDES) {
     add(onSide(box, shape, side), side, costOf(side));
     if (!STRAIGHT_SIDED.includes(shape)) continue;
     const isUpright = side === 'top' || side === 'bottom';
+    // 1 つの側に集まるので、何本かが並べるようにする
+    if (only)
+      for (const part of [0.25, 0.75]) {
+        const along = isUpright ? box.x + box.width * part : box.y + box.height * part;
+        add(onSide(box, shape, side, along), side, costOf(side) + 5);
+      }
     const [at, low, size] = isUpright
       ? [toward.x, box.x, box.width]
       : [toward.y, box.y, box.height];
@@ -191,27 +221,53 @@ const boxAround = (at: Point, { width, height }: Size): Box => ({
   height,
 });
 
-// @trace SPEC-VIEW-038 SPEC-VIEW-039
+/** `side` に、箱の角から離れて付いているか。 */
+function isOnSide(box: Box, side: Side, now: { at: Point; side: Side } | null): boolean {
+  if (now?.side !== side) return false;
+  const [at, low, size] =
+    side === 'top' || side === 'bottom'
+      ? [now.at.x, box.x, box.width]
+      : [now.at.y, box.y, box.height];
+  return at > low + CROWDED && at < low + size - CROWDED;
+}
+
+/** 流れに揃えたとき、もう正しい側に付いている線か。 */
+function isInFlow({ graph, layout }: Scene, edge: FlowEdge, route: EdgeRoute): boolean {
+  return (['source', 'target'] as const).every((which) => {
+    const id = which === 'source' ? edge.from : edge.to;
+    const side = flowSide(graph, id, which);
+    const box = layout.nodes.get(id);
+    if (!side || !box) return true;
+    return isOnSide(box, side, endNow(route, which)) && !hugs(route.points, box);
+  });
+}
+
+// @trace SPEC-VIEW-038 SPEC-VIEW-039 SPEC-VIEW-041
 /**
- * 分岐のひし形につながる線を、角から角へ引き直す。ノードと枠は動かさない。
- * ほかのノードを横切らずに引けない分岐は、もとの線のまま残す。
+ * 線の付き方を揃えて引き直す。ノードと枠は動かさない。
+ * ほかのノードを横切らずに引けない線は、もとのまま残す。
  */
-export function drawToCorners(
+export function drawAligned(
   graph: FlowGraph,
   layout: GraphLayout,
   { edgeLabels }: Pick<GraphSizes, 'edgeLabels'>,
+  { toCorners, toFlow }: ViewSettings,
 ): GraphLayout {
   const scene: Scene = { graph, layout, shapes: shapesOf(graph) };
   const skipped = new Set<string>();
   for (;;) {
-    const decisions = decisionsOf(graph, layout, skipped);
-    if (decisions.length === 0) return layout;
+    const decisions = toCorners ? decisionsOf(graph, layout, skipped) : [];
     const sides = edgeSides(graph, decisions);
     const mains = new Set(decisions.map((d) => d.main.id));
-    // まっすぐ進む線を先に引き、ほかの線によけさせる
+    // まっすぐ進む線、分岐の線の順に先に引き、ほかの線によけさせる
+    const orderOf = ({ id }: FlowEdge) => (mains.has(id) ? 0 : sides.has(id) ? 1 : 2);
     const targets = graph.edges
-      .filter((e) => sides.has(e.id) && layout.edges.has(e.id))
-      .sort((a, b) => Number(mains.has(b.id)) - Number(mains.has(a.id)));
+      .filter((e) => {
+        const route = layout.edges.get(e.id);
+        return route && (sides.has(e.id) || (toFlow && !isInFlow(scene, e, route)));
+      })
+      .sort((a, b) => orderOf(a) - orderOf(b));
+    if (targets.length === 0) return layout;
     const routes = new Map(layout.edges);
     for (const e of targets) routes.delete(e.id);
     let failed = false;
@@ -226,17 +282,27 @@ export function drawToCorners(
       const old = layout.edges.get(edge.id);
       const starts = source ? fixed(from, source) : null;
       const ends = target ? fixed(to, target) : null;
-      const points = rightAngleRoute(
-        edge,
-        starts ?? endsOn(scene, edge, 'source', ends?.[0]?.at ?? centerOf(to), routes, old),
-        ends ?? endsOn(scene, edge, 'target', starts?.[0]?.at ?? centerOf(from), routes, old),
-        surroundings(
-          scene,
+      const shared = [...(starts ?? []), ...(ends ?? [])].map(({ at }) => at);
+      const around = {
+        ...surroundings(scene, edge, routes, shared),
+        ...(toFlow ? { own: [from, to] } : {}),
+      };
+      const [toward, back] = [ends?.[0]?.at ?? centerOf(to), starts?.[0]?.at ?? centerOf(from)];
+      const draw = (leave: Side | null, enter: Side | null) =>
+        rightAngleRoute(
           edge,
-          routes,
-          [...(starts ?? []), ...(ends ?? [])].map(({ at }) => at),
-        ),
-      );
+          starts ?? endsOn(scene, edge, 'source', toward, routes, old, leave),
+          ends ?? endsOn(scene, edge, 'target', back, routes, old, enter),
+          around,
+        );
+      const leave = toFlow ? flowSide(graph, edge.from, 'source') : null;
+      const enter = toFlow ? flowSide(graph, edge.to, 'target') : null;
+      // 流れに揃えて引けない線は、ノードを横切るよりは、横に付ける
+      const points = draw(leave, enter) ?? (leave || enter ? draw(null, null) : null);
+      if (!points && old && !sides.has(edge.id)) {
+        routes.set(edge.id, old);
+        continue;
+      }
       if (!points) {
         for (const { id } of decisions) if (id === edge.from || id === edge.to) skipped.add(id);
         failed = true;

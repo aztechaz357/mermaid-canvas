@@ -271,6 +271,7 @@
 "どのページの上の並びからも、カバレッジを開ける": "Opens code coverage from the links at the top of every page"
 "サイトの入口になる、概要のページ": "The overview page that opens the site"
 "動く画面を見せ、拡張機能・ブラウザ版・文書へ、同じ言語で進める": "Shows the editor in motion and leads to the extension, the browser version and the documents in the same language"
+"ブレストの流れを見せ、手順を書いた README の節へ、同じ言語で進める": "Shows brainstorming in motion and leads to its steps in the README in the same language"
 "使う画像は、すべてサイトに写す": "Copies every image it uses to the site"
 "文書の言語を切り替える": "Switching the language of the documents"
 "英語のページから、同じページの日本語版へ移れる": "An English page leads to the Japanese version of the same page"

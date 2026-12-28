@@ -30,6 +30,8 @@ export type Workbench = {
   readonly page: Page;
   /** 拡張機能の、図の画面 */
   readonly diagram: FrameLocator;
+  /** 利用者の設定のファイルの中身。`change` を渡すと、先に書き換える */
+  readonly userSettings: (change?: (now: string) => string) => string;
   /** 保存したファイルの中身そのもの */
   readonly saved: () => string;
   /** 本物のクリップボードにある画像の、幅と高さ */
@@ -107,7 +109,7 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
     writeFileSync(join(root, 'work', 'other.mmd'), 'flowchart TD\n  Z[別の図]\n');
     writeFileSync(
       join(root, 'user', 'User', 'settings.json'),
-      JSON.stringify({ ...SETTINGS, ...settings }),
+      JSON.stringify({ ...SETTINGS, ...settings }, null, 2),
     );
     if (displayLanguage !== 'en') addLanguagePack(join(root, 'user'), displayLanguage);
     // VS Code の中から動かすと、この印のせいで画面のない Node.js として起動してしまう
@@ -137,6 +139,11 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
         page,
         diagram,
         saved: () => readFileSync(file, 'utf8'),
+        userSettings: (change) => {
+          const path = join(root, 'user', 'User', 'settings.json');
+          if (change) writeFileSync(path, change(readFileSync(path, 'utf8')));
+          return readFileSync(path, 'utf8');
+        },
         clipboardImageSize: () =>
           app.evaluate(({ clipboard }) => {
             const { width, height } = clipboard.readImage().getSize();

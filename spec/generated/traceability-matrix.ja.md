@@ -13,9 +13,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 292 | 292 |
-| 実装済みの仕様 → 実装（制約を除く） | 285 | 285 |
-| テスト → 仕様 | 590 | 590 |
+| 実装済みの仕様 → テスト | 293 | 293 |
+| 実装済みの仕様 → 実装（制約を除く） | 286 | 286 |
+| テスト → 仕様 | 591 | 591 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -170,7 +170,8 @@
 | [REQ-VSC-05](requirements-spec.ja.md#vsc) | <a id="spec-vsc-019"></a>**[SPEC-VSC-019](specification.ja.md#spec-vsc-019)** VS Code のエディタでカーソルを動かすと、その所の要素を図で示す。Markdown では、開いているブロックの中にカーソルがあるときだけにする。図からの書き換えで動いたカーソルは、数えない | [isMovedInCode](../../src/application/document-link.ts)<br>[offsetOf](../../src/application/document-link.ts)<br>[innerOffset](../../src/application/markdown-block.ts)<br>[](../../src/vscode/extension.ts) | [ST-VSCODE-37](test-spec.ja.md#st-vscode-37)<br>[ST-VSCODE-38](test-spec.ja.md#st-vscode-38)<br>[ST-VSCODE-40](test-spec.ja.md#st-vscode-40) | ✅ |
 | [REQ-VSC-06](requirements-spec.ja.md#vsc) | <a id="spec-vsc-020"></a>**[SPEC-VSC-020](specification.ja.md#spec-vsc-020)** コマンド「新しいブレストの面」で、flowchart TD だけの新しい文書を図で開く。ファイルは作らない。コマンドの名前は表示言語に合わせる | [openNewBoard](../../src/vscode/extension.ts) | [ST-VSCODE-68](test-spec.ja.md#st-vscode-68)<br>[ST-VSCODE-69](test-spec.ja.md#st-vscode-69)<br>[ST-VSCODE-71](test-spec.ja.md#st-vscode-71) | ✅ |
 | [REQ-VSC-06](requirements-spec.ja.md#vsc) | <a id="spec-vsc-021"></a>**[SPEC-VSC-021](specification.ja.md#spec-vsc-021)** 面を保存すると保存先を選べ、やめても書いたものは残る。.mmd で保存した後は、コードと図を並べて出し、古いタブを残さない | [boardKeeper](../../src/vscode/extension.ts) | [ST-VSCODE-68](test-spec.ja.md#st-vscode-68)<br>[ST-VSCODE-69](test-spec.ja.md#st-vscode-69)<br>[ST-VSCODE-70](test-spec.ja.md#st-vscode-70) | ✅ |
-| [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-022"></a>**[SPEC-VSC-022](specification.ja.md#spec-vsc-022)** 設定 mermaidCanvas.alignDecisions をオンにすると、分岐の線を角に揃える。はじめはオフ。変えると、開いている図にもすぐ反映する | [viewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-73](test-spec.ja.md#st-vscode-73)<br>[UT-VIEWSETTINGS](test-spec.ja.md#ut-viewsettings) | ✅ |
+| [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-022"></a>**[SPEC-VSC-022](specification.ja.md#spec-vsc-022)** 設定 mermaidCanvas.alignDecisions をオンにすると、分岐の線を角に揃える。はじめはオフ。変えると、開いている図にもすぐ反映する | [viewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-73](test-spec.ja.md#st-vscode-73)<br>[ST-VSCODE-74](test-spec.ja.md#st-vscode-74)<br>[UT-VIEWSETTINGS](test-spec.ja.md#ut-viewsettings) | ✅ |
+| [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-023"></a>**[SPEC-VSC-023](specification.ja.md#spec-vsc-023)** 図の上の「分岐を角に揃える」で、設定 mermaidCanvas.alignDecisions を切り替える。ワークスペースに設定があればそれを、なければ利用者の設定を書き換える。書けなければ理由を出し、図をもとに戻す | [corners](../../src/ui/EmbeddedApp.tsx)<br>[saveViewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-74](test-spec.ja.md#st-vscode-74) | ✅ |
 
 ### STATE — 状態遷移図
 
@@ -600,7 +601,8 @@
 | [SPEC-VSC-019](#spec-vsc-019) |  | ● |  | ● |  |  |  |  | ● |  |  |  |  | 3 |  |
 | [SPEC-VSC-020](#spec-vsc-020) |  |  |  |  |  |  |  |  | ● |  |  |  |  | 3 |  |
 | [SPEC-VSC-021](#spec-vsc-021) |  |  |  |  |  |  |  |  | ● |  |  |  |  | 3 |  |
-| [SPEC-VSC-022](#spec-vsc-022) |  |  |  |  |  |  |  |  | ● |  |  | 1 |  | 1 |  |
+| [SPEC-VSC-022](#spec-vsc-022) |  |  |  |  |  |  |  |  | ● |  |  | 1 |  | 2 |  |
+| [SPEC-VSC-023](#spec-vsc-023) |  |  |  |  |  |  | ● |  | ● |  |  |  |  | 1 |  |
 
 ### STATE — 状態遷移図
 
@@ -1022,7 +1024,7 @@
 | [src/ui/CodeEditor.tsx](../../src/ui/CodeEditor.tsx) | [SPEC-HIST-001](#spec-hist-001)、[SPEC-VIEW-005](#spec-view-005)、[SPEC-VIEW-012](#spec-view-012)、[SPEC-VIEW-021](#spec-view-021)、[SPEC-VIEW-023](#spec-view-023) |
 | [src/ui/Diagram.tsx](../../src/ui/Diagram.tsx) | [SPEC-BLOCK-004](#spec-block-004)、[SPEC-BLOCK-005](#spec-block-005)、[SPEC-CLASS-001](#spec-class-001)、[SPEC-CLASS-002](#spec-class-002)、[SPEC-CLASS-003](#spec-class-003)、[SPEC-CLASS-004](#spec-class-004)、[SPEC-CLASS-009](#spec-class-009)、[SPEC-CLASS-010](#spec-class-010)、[SPEC-CLASS-011](#spec-class-011)、[SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-004](#spec-edit-004)、[SPEC-EDIT-005](#spec-edit-005)、[SPEC-EDIT-007](#spec-edit-007)、[SPEC-EDIT-008](#spec-edit-008)、[SPEC-EDIT-009](#spec-edit-009)、[SPEC-EDIT-025](#spec-edit-025)、[SPEC-EDIT-026](#spec-edit-026)、[SPEC-EDIT-027](#spec-edit-027)、[SPEC-EDIT-028](#spec-edit-028)、[SPEC-EDIT-029](#spec-edit-029)、[SPEC-ER-009](#spec-er-009)、[SPEC-ER-010](#spec-er-010)、[SPEC-GANTT-003](#spec-gantt-003)、[SPEC-GANTT-004](#spec-gantt-004)、[SPEC-GROUP-001](#spec-group-001)、[SPEC-GROUP-002](#spec-group-002)、[SPEC-GROUP-003](#spec-group-003)、[SPEC-GROUP-004](#spec-group-004)、[SPEC-GROUP-006](#spec-group-006)、[SPEC-GROUP-009](#spec-group-009)、[SPEC-GROUP-011](#spec-group-011)、[SPEC-GROUP-012](#spec-group-012)、[SPEC-MIND-002](#spec-mind-002)、[SPEC-MIND-004](#spec-mind-004)、[SPEC-MIND-009](#spec-mind-009)、[SPEC-MIND-010](#spec-mind-010)、[SPEC-MIND-012](#spec-mind-012)、[SPEC-MIND-014](#spec-mind-014)、[SPEC-MOVE-001](#spec-move-001)、[SPEC-MOVE-003](#spec-move-003)、[SPEC-MOVE-004](#spec-move-004)、[SPEC-MOVE-005](#spec-move-005)、[SPEC-NOTE-001](#spec-note-001)、[SPEC-NOTE-002](#spec-note-002)、[SPEC-NOTE-003](#spec-note-003)、[SPEC-NOTE-004](#spec-note-004)、[SPEC-SEQ-002](#spec-seq-002)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-SEQ-010](#spec-seq-010)、[SPEC-SEQ-011](#spec-seq-011)、[SPEC-SEQ-012](#spec-seq-012)、[SPEC-SEQ-013](#spec-seq-013)、[SPEC-SEQ-014](#spec-seq-014)、[SPEC-SEQ-017](#spec-seq-017)、[SPEC-SEQ-021](#spec-seq-021)、[SPEC-SEQ-023](#spec-seq-023)、[SPEC-SEQ-024](#spec-seq-024)、[SPEC-STATE-002](#spec-state-002)、[SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-004](#spec-state-004)、[SPEC-STATE-009](#spec-state-009)、[SPEC-SWIMLANE-005](#spec-swimlane-005)、[SPEC-VIEW-008](#spec-view-008)、[SPEC-VIEW-009](#spec-view-009)、[SPEC-VIEW-015](#spec-view-015)、[SPEC-VIEW-016](#spec-view-016)、[SPEC-VIEW-017](#spec-view-017)、[SPEC-VIEW-018](#spec-view-018)、[SPEC-VIEW-019](#spec-view-019)、[SPEC-VIEW-020](#spec-view-020)、[SPEC-VIEW-024](#spec-view-024)、[SPEC-VIEW-025](#spec-view-025)、[SPEC-VIEW-028](#spec-view-028)、[SPEC-VIEW-031](#spec-view-031)、[SPEC-VIEW-032](#spec-view-032)、[SPEC-VIEW-033](#spec-view-033)、[SPEC-VIEW-036](#spec-view-036) |
 | [src/ui/EdgeEnds.tsx](../../src/ui/EdgeEnds.tsx) | [SPEC-EDIT-014](#spec-edit-014)、[SPEC-EDIT-016](#spec-edit-016) |
-| [src/ui/EmbeddedApp.tsx](../../src/ui/EmbeddedApp.tsx) | [SPEC-VSC-004](#spec-vsc-004)、[SPEC-VSC-005](#spec-vsc-005)、[SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-007](#spec-vsc-007) |
+| [src/ui/EmbeddedApp.tsx](../../src/ui/EmbeddedApp.tsx) | [SPEC-VSC-004](#spec-vsc-004)、[SPEC-VSC-005](#spec-vsc-005)、[SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-007](#spec-vsc-007)、[SPEC-VSC-023](#spec-vsc-023) |
 | [src/ui/FindBar.tsx](../../src/ui/FindBar.tsx) | [SPEC-VIEW-019](#spec-view-019)、[SPEC-VIEW-020](#spec-view-020) |
 | [src/ui/FrameChoice.tsx](../../src/ui/FrameChoice.tsx) | [SPEC-CLASS-012](#spec-class-012)、[SPEC-SWIMLANE-004](#spec-swimlane-004)、[SPEC-USECASE-005](#spec-usecase-005) |
 | [src/ui/GanttTools.tsx](../../src/ui/GanttTools.tsx) | [SPEC-GANTT-010](#spec-gantt-010) |
@@ -1050,6 +1052,6 @@
 | [src/ui/use-diagram.ts](../../src/ui/use-diagram.ts) | [SPEC-CLASS-006](#spec-class-006)、[SPEC-EDIT-012](#spec-edit-012)、[SPEC-EDIT-013](#spec-edit-013)、[SPEC-EDIT-024](#spec-edit-024)、[SPEC-EDIT-026](#spec-edit-026)、[SPEC-EDIT-028](#spec-edit-028)、[SPEC-GANTT-003](#spec-gantt-003)、[SPEC-GROUP-005](#spec-group-005)、[SPEC-MIND-002](#spec-mind-002)、[SPEC-MIND-011](#spec-mind-011)、[SPEC-MIND-012](#spec-mind-012)、[SPEC-MIND-013](#spec-mind-013)、[SPEC-MIND-015](#spec-mind-015)、[SPEC-MIND-016](#spec-mind-016)、[SPEC-SEQ-006](#spec-seq-006)、[SPEC-STATE-006](#spec-state-006)、[SPEC-VIEW-004](#spec-view-004)、[SPEC-VIEW-011](#spec-view-011)、[SPEC-VIEW-012](#spec-view-012)、[SPEC-VIEW-021](#spec-view-021)、[SPEC-VIEW-023](#spec-view-023)、[SPEC-VIEW-024](#spec-view-024)、[SPEC-VIEW-025](#spec-view-025) |
 | [src/ui/use-images.tsx](../../src/ui/use-images.tsx) | [SPEC-EXPORT-001](#spec-export-001)、[SPEC-EXPORT-003](#spec-export-003)、[SPEC-EXPORT-007](#spec-export-007)、[SPEC-EXPORT-009](#spec-export-009)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010) |
 | [src/ui/use-range.ts](../../src/ui/use-range.ts) | [SPEC-VIEW-036](#spec-view-036)、[SPEC-VIEW-037](#spec-view-037) |
-| [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001)、[SPEC-VSC-002](#spec-vsc-002)、[SPEC-VSC-003](#spec-vsc-003)、[SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010)、[SPEC-VSC-013](#spec-vsc-013)、[SPEC-VSC-014](#spec-vsc-014)、[SPEC-VSC-019](#spec-vsc-019)、[SPEC-VSC-020](#spec-vsc-020)、[SPEC-VSC-021](#spec-vsc-021)、[SPEC-VSC-022](#spec-vsc-022) |
+| [src/vscode/extension.ts](../../src/vscode/extension.ts) | [SPEC-VSC-001](#spec-vsc-001)、[SPEC-VSC-002](#spec-vsc-002)、[SPEC-VSC-003](#spec-vsc-003)、[SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-009](#spec-vsc-009)、[SPEC-VSC-010](#spec-vsc-010)、[SPEC-VSC-013](#spec-vsc-013)、[SPEC-VSC-014](#spec-vsc-014)、[SPEC-VSC-019](#spec-vsc-019)、[SPEC-VSC-020](#spec-vsc-020)、[SPEC-VSC-021](#spec-vsc-021)、[SPEC-VSC-022](#spec-vsc-022)、[SPEC-VSC-023](#spec-vsc-023) |
 | [src/vscode/highlight.ts](../../src/vscode/highlight.ts) | [SPEC-VIEW-022](#spec-view-022)、[SPEC-VSC-018](#spec-vsc-018) |
 | [src/vscode/problems.ts](../../src/vscode/problems.ts) | [SPEC-VSC-011](#spec-vsc-011) |

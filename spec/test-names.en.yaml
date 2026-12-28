@@ -1335,4 +1335,7 @@ PNG の書き出しと同じ画像を、ファイルに保存せずにコピー�
 "ノードを動かしている間も、離した後も、線は角に付いたままになる": "Lines stay on the corners while a node is dragged and after it is dropped"
 "SVG に、画面と同じ線が出る": "The SVG has the same lines as the screen"
 "状態遷移図の choice でも使え、分岐のない図ではボタンを出さない": "Works for choices in state diagrams, and the button is hidden without decisions"
-"設定をオンにすると、行き先が真下に来る。ボタンは出ない": "With the setting on, the target sits right below, and there is no button"
+"設定をオンにすると、行き先が真下に来る": "With the setting on, the target sits right below"
+"図のボタンで設定が変わり、設定を書き換えると、開いている図も変わる": "The button on the diagram changes the setting, and editing the setting changes the open diagram"
+"図の画面で選び直し、…": "Chosen again on the diagram: …"
+"… で、ノードを引き続けて前の線を使い回しても、はじめから引いた線と同じになる": "With …, reusing earlier lines while dragging gives the same lines as drawing from scratch"

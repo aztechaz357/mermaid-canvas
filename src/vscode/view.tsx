@@ -49,6 +49,7 @@ window.addEventListener('message', ({ data }: MessageEvent<ToView>) => {
           renderer={mermaidRenderer}
           document={link}
           initialSettings={settings}
+          onSettings={link.saveSettings}
           onSave={link.save}
           onSaveImage={link.saveImage}
           onHistory={applyHistory}

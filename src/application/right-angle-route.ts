@@ -88,8 +88,24 @@ function tidy(points: readonly Point[]): Point[] | null {
   return kept;
 }
 
-const lengthOf = (points: readonly Point[]) =>
-  segmentsOf(points).reduce((sum, [a, b]) => sum + Math.abs(b.x - a.x) + Math.abs(b.y - a.y), 0);
+const lengthOf = (points: readonly Point[]) => {
+  let [sum, before] = [0, points[0]];
+  for (const p of points) {
+    if (before) sum += Math.abs(p.x - before.x) + Math.abs(p.y - before.y);
+    before = p;
+  }
+  return sum;
+};
+
+/** 折れ線が、箱を `margin` だけ広げた中を通るか。候補の線をたくさん調べるので、線分の一覧は作らない */
+function passes(points: readonly Point[], box: Box, margin?: number): boolean {
+  let before: Point | undefined;
+  for (const p of points) {
+    if (before && crossesBox(before, p, box, margin)) return true;
+    before = p;
+  }
+  return false;
+}
 
 /** 引く所の近くにあるものだけにした、まわりのもの */
 type Nearby = {
@@ -99,23 +115,75 @@ type Nearby = {
   readonly shared: readonly Point[];
 };
 
-export const areaOf = ([a, b]: Segment): Box => ({
+const areaOf = ([a, b]: Segment): Box => ({
   x: Math.min(a.x, b.x),
   y: Math.min(a.y, b.y),
   width: Math.abs(b.x - a.x),
   height: Math.abs(b.y - a.y),
 });
 
+/** 点をすべて囲む範囲の、左上と右下 */
+function cornersOf(points: readonly Point[]): [Point, Point] {
+  let [left, top] = [Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY];
+  let [right, bottom] = [Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY];
+  for (const { x, y } of points) {
+    left = Math.min(left, x);
+    right = Math.max(right, x);
+    top = Math.min(top, y);
+    bottom = Math.max(bottom, y);
+  }
+  return [
+    { x: left, y: top },
+    { x: right, y: bottom },
+  ];
+}
+
+type Outline = { readonly area: Box; readonly segments: Nearby['segments'] };
+const outlines = new WeakMap<readonly Point[], Outline>();
+/** 折れ線の線分と、全体を囲む範囲。同じ線を何度も調べるので、覚えておく */
+function outlineOf(points: readonly Point[]): Outline {
+  const before = outlines.get(points);
+  if (before) return before;
+  const outline = {
+    area: areaOf(cornersOf(points)),
+    segments: segmentsOf(points).map((s) => ({ area: areaOf(s), of: points })),
+  };
+  outlines.set(points, outline);
+  return outline;
+}
+
+/** 折れ線 `points` から `distance` より近くを通る線の、近い所だけ。線ごとにまとめる */
+export function linesNear(
+  points: readonly Point[],
+  lines: readonly DrawnLine[],
+  distance: number,
+): Box[][] {
+  const { area, segments } = outlineOf(points);
+  const [from, to] = [area, { x: area.x + area.width, y: area.y + area.height }];
+  return lines.flatMap((line) => {
+    const other = outlineOf(line.points);
+    // 全体が離れていれば、線分を 1 つずつ比べない
+    if (!crossesBox(from, to, other.area, distance)) return [];
+    const near = other.segments
+      .map((s) => s.area)
+      .filter((box) =>
+        segments.some(({ area: a }) =>
+          crossesBox(a, { x: a.x + a.width, y: a.y + a.height }, box, distance),
+        ),
+      );
+    return near.length > 0 ? [near] : [];
+  });
+}
+
 function nearby(region: Segment, around: Surroundings): Nearby {
   const isNear = (box: Box) => crossesBox(...region, box, LANES_REACH);
   return {
     boxes: around.boxes.filter(isNear),
     avoid: around.avoid.filter(isNear),
-    segments: around.lines.flatMap(({ points }) =>
-      segmentsOf(points)
-        .map((s) => ({ area: areaOf(s), of: points }))
-        .filter(({ area }) => isNear(area)),
-    ),
+    segments: around.lines.flatMap(({ points }) => {
+      const { area, segments } = outlineOf(points);
+      return isNear(area) ? segments.filter((s) => isNear(s.area)) : [];
+    }),
     shared: around.shared,
   };
 }
@@ -124,30 +192,75 @@ const isAtEnd = (p: Point, of: readonly Point[]) =>
   [of[0], of.at(-1)].some((end) => end && isSame(end, p));
 
 /** ほかのものとの重なり具合。箱を横切るか、`limit` を超えるなら無限大 */
-function clash(points: readonly Point[], around: Nearby, limit: number): number {
-  const segments = segmentsOf(points);
-  for (const box of around.boxes)
-    if (segments.some(([a, b]) => crossesBox(a, b, box))) return Number.POSITIVE_INFINITY;
+function clash(
+  points: readonly Point[],
+  around: Nearby,
+  /** `around.boxes` を、当たりやすい順に並べ替えながら使うもの */
+  boxes: Box[],
+  limit: number,
+): number {
+  for (const [i, box] of boxes.entries())
+    if (passes(points, box)) {
+      // 次の候補も同じ箱に当たりやすいので、先に調べる
+      boxes.copyWithin(1, 0, i);
+      boxes[0] = box;
+      return Number.POSITIVE_INFINITY;
+    }
   let cost = 0;
   // つなぐ箱には、必ず近づく
   const ends = [points[0], points.at(-1)];
   const isEnd = (box: Box) => ends.some((p) => p && crossesBox(p, p, box, 1));
   for (const box of around.boxes)
-    if (segments.some(([a, b]) => crossesBox(a, b, box, NEAR.distance)) && !isEnd(box))
-      cost += NEAR.cost;
-  for (const box of around.avoid)
-    if (segments.some(([a, b]) => crossesBox(a, b, box))) cost += NEAR.cost;
+    if (passes(points, box, NEAR.distance) && !isEnd(box)) cost += NEAR.cost;
+  for (const box of around.avoid) if (passes(points, box)) cost += NEAR.cost;
   const meeting = around.shared.filter((p) => isAtEnd(p, points));
+  const [from, to] = cornersOf(points);
   for (const { area, of } of around.segments) {
     if (cost >= limit) return Number.POSITIVE_INFINITY;
-    for (const [a, b] of segments) {
+    // ほとんどの線は、全体から離れている
+    if (!crossesBox(from, to, area, OVERLAP.distance)) continue;
+    for (const [a, b] of segmentsOf(points)) {
       const isParallel = Math.abs(a.y - b.y) < 0.01 ? area.height < 0.01 : area.width < 0.01;
-      const [distance, more] = isParallel ? [OVERLAP.distance, OVERLAP.cost] : [0.5, CROSSING];
-      if (crossesBox(a, b, area, distance) && !meeting.some((p) => isAtEnd(p, of))) cost += more;
+      const distance = isParallel ? OVERLAP.distance : 0.5;
+      if (crossesBox(a, b, area, distance) && !meeting.some((p) => isAtEnd(p, of)))
+        cost += isParallel ? OVERLAP.cost : CROSSING;
     }
   }
   return cost;
 }
+
+type Attempt = {
+  readonly starts: readonly LineEnd[];
+  readonly ends: readonly LineEnd[];
+  readonly near: Nearby;
+  readonly points: readonly Point[] | null;
+};
+
+const attempts = new WeakMap<object, readonly Attempt[]>();
+/** 線ごとに覚えておく数。分岐の一部が引けず、やり直した分も残す */
+const KEPT = 3;
+
+const isEach = <T>(a: readonly T[], b: readonly T[], isEqual: (a: T, b: T) => boolean) =>
+  a.length === b.length && a.every((v, i) => isEqual(v, b[i] as T));
+const isSamePoint = (a: Point | undefined, b: Point | undefined) => a?.x === b?.x && a?.y === b?.y;
+const isSameBox = (a: Box, b: Box) =>
+  a === b || (a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height);
+const isSameSegment = (a: Nearby['segments'][number], b: Nearby['segments'][number]) =>
+  a === b ||
+  (isSameBox(a.area, b.area) &&
+    isSamePoint(a.of[0], b.of[0]) &&
+    isSamePoint(a.of.at(-1), b.of.at(-1)));
+const isSameEnd = (a: LineEnd, b: LineEnd) =>
+  a.side === b.side && a.cost === b.cost && isSamePoint(a.at, b.at);
+
+/** 前に引いたときと、線の形を決めるものがすべて同じか */
+const isRepeated = (a: Attempt, { starts, ends, near }: Omit<Attempt, 'points'>) =>
+  isEach(a.starts, starts, isSameEnd) &&
+  isEach(a.ends, ends, isSameEnd) &&
+  isEach(a.near.boxes, near.boxes, isSameBox) &&
+  isEach(a.near.avoid, near.avoid, isSameBox) &&
+  isEach(a.near.segments, near.segments, isSameSegment) &&
+  isEach(a.near.shared, near.shared, isSamePoint);
 
 /** 線を曲げる場所の候補。 */
 function lanesOf(a: Point, b: Point, boxes: readonly Box[]) {
@@ -170,24 +283,23 @@ const step = (p: Point, side: Side, length: number): Point => ({
   y: p.y + OUTWARD[side].y * length,
 });
 
-/** 2 つの端を結ぶ線の候補を、少なくともかかる長さの短い順に並べる。 */
-function linesBetween(start: LineEnd, end: LineEnd, boxes: readonly Box[]) {
+/** 2 つの端を結ぶ、`limit` より短くなりうる線の候補を、少なくともかかる長さの短い順に並べる。 */
+function linesBetween(start: LineEnd, end: LineEnd, boxes: readonly Box[], limit: number) {
   const a = step(start.at, start.side, LEAVE);
   const b = step(end.at, end.side, ARRIVE);
   const between = (from: number, to: number, via: number) =>
     LEAVE + ARRIVE + Math.abs(from - via) + Math.abs(to - via);
   const lanes = lanesOf(a, b, boxes);
   const [across, down] = [Math.abs(a.x - b.x), Math.abs(a.y - b.y)];
-  const lines: { readonly least: number; readonly corners: readonly Point[] }[] = [
-    ...[...lanes.x].map((x) => ({
-      least: between(a.x, b.x, x) + down,
-      corners: [a, { x, y: a.y }, { x, y: b.y }, b],
-    })),
-    ...[...lanes.y].map((y) => ({
-      least: between(a.y, b.y, y) + across,
-      corners: [a, { x: a.x, y }, { x: b.x, y }, b],
-    })),
-  ];
+  const lines: { readonly least: number; readonly corners: readonly Point[] }[] = [];
+  for (const x of lanes.x) {
+    const least = between(a.x, b.x, x) + down;
+    if (least < limit) lines.push({ least, corners: [a, { x, y: a.y }, { x, y: b.y }, b] });
+  }
+  for (const y of lanes.y) {
+    const least = between(a.y, b.y, y) + across;
+    if (least < limit) lines.push({ least, corners: [a, { x: a.x, y }, { x: b.x, y }, b] });
+  }
   // 向かい合っていれば、間が狭くてもまっすぐ結べる
   const [out, back] = [OUTWARD[start.side], OUTWARD[end.side]];
   const [dx, dy] = [end.at.x - start.at.x, end.at.y - start.at.y];
@@ -200,9 +312,11 @@ function linesBetween(start: LineEnd, end: LineEnd, boxes: readonly Box[]) {
 // @trace SPEC-VIEW-039
 /**
  * 端から端まで、縦と横だけで引いた折れ線。箱を横切らず、短くて角の少ないものを選ぶ。
- * 横切らずに引けなければ `null`
+ * 横切らずに引けなければ `null`。
+ * `key` ごとに結果を覚えておき、まわりが変わらなければ使い回す。ドラッグ中は、ほとんどの線が変わらない
  */
 export function rightAngleRoute(
+  key: object,
   starts: readonly LineEnd[],
   ends: readonly LineEnd[],
   around: Surroundings,
@@ -210,9 +324,7 @@ export function rightAngleRoute(
   const all = [...starts, ...ends].map(({ at }) => at);
   if (starts.length === 0 || ends.length === 0) return null;
   // 遠くのものは、線の候補が通らないので、比べない
-  const [xs, ys] = [all.map((p) => p.x), all.map((p) => p.y)];
-  const from = { x: Math.min(...xs), y: Math.min(...ys) };
-  const to = { x: Math.max(...xs), y: Math.max(...ys) };
+  const [from, to] = cornersOf(all);
   const boxes = around.boxes.filter((box) => crossesBox(from, to, box, REACH + ARRIVE));
   const region = boxes.reduce<Segment>(
     ([a, b], box) => [
@@ -222,6 +334,21 @@ export function rightAngleRoute(
     [from, to],
   );
   const near = nearby(region, around);
+  const asked = { starts, ends, near };
+  const before = attempts.get(key) ?? [];
+  const same = before.find((a) => isRepeated(a, asked));
+  const points = same ? same.points : shortest(asked, boxes);
+  const attempt = same ?? { ...asked, points };
+  attempts.set(key, [attempt, ...before.filter((a) => a !== attempt)].slice(0, KEPT));
+  return points;
+}
+
+/** 候補の線のうち、いちばんよいもの。`boxes` は、よけて通る場所の候補を作る箱 */
+function shortest(
+  { starts, ends, near }: Omit<Attempt, 'points'>,
+  boxes: readonly Box[],
+): readonly Point[] | null {
+  const order = [...near.boxes];
 
   const pairs = starts
     .flatMap((start) =>
@@ -237,14 +364,15 @@ export function rightAngleRoute(
   for (const { start, end, least } of pairs) {
     if (best && least >= best.cost) break;
     const extra = start.cost + end.cost;
-    for (const { least, corners } of linesBetween(start, end, boxes)) {
+    const room = (best?.cost ?? Number.POSITIVE_INFINITY) - extra;
+    for (const { least, corners } of linesBetween(start, end, boxes, room)) {
       const limit: number = best?.cost ?? Number.POSITIVE_INFINITY;
       if (extra + least >= limit) break;
       const line = tidy([start.at, ...corners, end.at]);
       if (!line || line.length < 2) continue;
       const cost = extra + lengthOf(line) + (line.length - 2) * BEND;
       if (cost >= limit) continue;
-      const whole = cost + clash(line, near, limit - cost);
+      const whole = cost + clash(line, near, order, limit - cost);
       if (whole < limit) best = { points: line, cost: whole };
     }
   }

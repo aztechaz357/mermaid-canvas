@@ -1,11 +1,19 @@
 import type { FlowEdge, FlowGraph, NodeShape } from '../domain/graph.ts';
-import { boxOf, decisionsOf, directionAt, edgeSides, FLOWS } from './decision-corners.ts';
+import {
+  boxOf,
+  decisionsOf,
+  directionAt,
+  edgeSides,
+  edgesOf,
+  FLOWS,
+  shapesOf,
+} from './decision-corners.ts';
 import { centerOf, edgeInset } from './geometry.ts';
 import type { Box, EdgeRoute, GraphLayout, GraphSizes, Point, Size } from './layout-engine.ts';
 import {
-  areaOf,
   crossesBox,
   type LineEnd,
+  linesNear,
   rightAngleRoute,
   type Side,
   type Surroundings,
@@ -59,6 +67,7 @@ function endsOn(
   which: Which,
   toward: Point,
   routes: Routes,
+  own: EdgeRoute | undefined,
 ): LineEnd[] {
   const id = which === 'source' ? edge.from : edge.to;
   const box = boxOf(layout, id);
@@ -68,7 +77,7 @@ function endsOn(
   const usual = which === 'source' ? flow.leave : flow.enter;
   const costOf = (side: Side) =>
     side === usual ? 10 : side === flow.before || side === flow.after ? 50 : 70;
-  const others = graph.edges.flatMap((e) => {
+  const others = edgesOf(graph, id).flatMap((e) => {
     const points = e.id === edge.id ? undefined : routes.get(e.id)?.points;
     if (!points) return [];
     return [...(e.from === id ? [points[0]] : []), ...(e.to === id ? [points.at(-1)] : [])];
@@ -79,8 +88,7 @@ function endsOn(
   const ends: LineEnd[] = [];
   const add = (at: Point, side: Side, cost: number) =>
     ends.push({ at, side, cost: cost + crowd(at) });
-  const route = routes.get(edge.id);
-  const now = route && endNow(route, which);
+  const now = own && endNow(own, which);
   if (now) add(now.at, now.side, costOf(now.side) - 10);
   for (const side of SIDES) {
     add(onSide(box, shape, side), side, costOf(side));
@@ -97,12 +105,14 @@ function endsOn(
 
 /** 線をよけるもの。メモは、ノードと同じく横切らない */
 function surroundings(
-  { graph, layout }: Scene,
+  { layout }: Scene,
   edge: FlowEdge,
   routes: Routes,
   shared: readonly Point[] = [],
 ): Surroundings {
   const ownFrames = [edge.from, edge.to].flatMap((id) => layout.frames.get(id) ?? []);
+  const lines: EdgeRoute[] = [];
+  for (const [id, route] of routes) if (id !== edge.id) lines.push(route);
   return {
     boxes: [
       ...layout.nodes.values(),
@@ -110,7 +120,7 @@ function surroundings(
       ...[...(layout.notes ?? [])].map(([, { box }]) => box),
     ],
     avoid: [...layout.frames.values()].flatMap(({ title }) => title ?? []),
-    lines: graph.edges.flatMap((e) => (e.id === edge.id ? [] : (routes.get(e.id) ?? []))),
+    lines,
     shared,
   };
 }
@@ -129,9 +139,7 @@ function labelOn(
   const isNear = (box: Box) => segments.some(([a, b]) => crossesBox(a, b, box, reach));
   const boxes = around.boxes.filter(isNear);
   const labels = taken.filter(isNear);
-  const lines = around.lines
-    .map((l) => segmentsOf(l.points).filter((s) => isNear(areaOf(s))))
-    .filter((near) => near.length > 0);
+  const lines = linesNear(points, around.lines, reach);
   for (const [a, b] of segments)
     for (const t of [0.5, 0.35, 0.65, 0.2, 0.8]) {
       const at = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
@@ -144,7 +152,8 @@ function labelOn(
         boxes.filter(hits).length * 1000 +
         labels.filter(hits).length * 500 +
         around.avoid.filter(hits).length * 200 +
-        lines.filter((near) => near.some(([c, d]) => crossesBox(c, d, box))).length * 100 +
+        lines.filter((near) => near.some((line) => crossesBox(topLeft, bottomRight, line))).length *
+          100 +
         // 線の見える所が残るほうがよい
         Math.max(0, 40 - room) +
         Math.abs(t - 0.5) * 20;
@@ -160,13 +169,15 @@ export function redraw(
   edge: FlowEdge,
   labelSize: Size | undefined,
 ): EdgeRoute | null {
-  const scene = { graph, layout, shapes: new Map(graph.nodes.map((n) => [n.id, n.shape])) };
+  const scene = { graph, layout, shapes: shapesOf(graph) };
+  const own = layout.edges.get(edge.id);
   const [from, to] = [boxOf(layout, edge.from), boxOf(layout, edge.to)];
   if (!from || !to) return null;
   const around = surroundings(scene, edge, layout.edges);
   const points = rightAngleRoute(
-    endsOn(scene, edge, 'source', centerOf(to), layout.edges),
-    endsOn(scene, edge, 'target', centerOf(from), layout.edges),
+    edge,
+    endsOn(scene, edge, 'source', centerOf(to), layout.edges, own),
+    endsOn(scene, edge, 'target', centerOf(from), layout.edges, own),
     around,
   );
   if (!points) return null;
@@ -190,8 +201,7 @@ export function drawToCorners(
   layout: GraphLayout,
   { edgeLabels }: Pick<GraphSizes, 'edgeLabels'>,
 ): GraphLayout {
-  const shapes = new Map(graph.nodes.map((n) => [n.id, n.shape]));
-  const scene: Scene = { graph, layout, shapes };
+  const scene: Scene = { graph, layout, shapes: shapesOf(graph) };
   const skipped = new Set<string>();
   for (;;) {
     const decisions = decisionsOf(graph, layout, skipped);
@@ -213,14 +223,13 @@ export function drawToCorners(
         { at: onSide(box, 'diamond', side), side, cost: 0 },
       ];
       // 引き直す前の端も候補にするが、ほかの線とは比べない
-      const known = new Map(routes);
       const old = layout.edges.get(edge.id);
-      if (old) known.set(edge.id, old);
       const starts = source ? fixed(from, source) : null;
       const ends = target ? fixed(to, target) : null;
       const points = rightAngleRoute(
-        starts ?? endsOn(scene, edge, 'source', ends?.[0]?.at ?? centerOf(to), known),
-        ends ?? endsOn(scene, edge, 'target', starts?.[0]?.at ?? centerOf(from), known),
+        edge,
+        starts ?? endsOn(scene, edge, 'source', ends?.[0]?.at ?? centerOf(to), routes, old),
+        ends ?? endsOn(scene, edge, 'target', starts?.[0]?.at ?? centerOf(from), routes, old),
         surroundings(
           scene,
           edge,

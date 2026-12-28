@@ -185,6 +185,33 @@ const viewSettings = (uri: vscode.Uri): ViewSettings => ({
   toCorners: vscode.workspace.getConfiguration(undefined, uri).get(ALIGN_DECISIONS) === true,
 });
 
+// @trace SPEC-VSC-023
+/** 今効いている所の設定を書き換える。どこにも書いていなければ、利用者の設定に書く。 */
+async function saveViewSettings(uri: vscode.Uri, { toCorners }: ViewSettings) {
+  const config = vscode.workspace.getConfiguration(undefined, uri);
+  const now = config.inspect(ALIGN_DECISIONS);
+  const { ConfigurationTarget: Target } = vscode;
+  const target =
+    now?.workspaceFolderValue !== undefined
+      ? Target.WorkspaceFolder
+      : now?.workspaceValue !== undefined
+        ? Target.Workspace
+        : Target.Global;
+  try {
+    await config.update(ALIGN_DECISIONS, toCorners, target);
+  } catch {
+    void vscode.window.showWarningMessage(
+      say(
+        text(
+          `Could not change the setting ${ALIGN_DECISIONS}. Check that settings.json is saved and has no errors`,
+          `設定 ${ALIGN_DECISIONS} を変えられませんでした。settings.json に、保存していない変更や誤りがないか確かめてください`,
+        ),
+        language,
+      ),
+    );
+  }
+}
+
 function pageOf(webview: vscode.Webview, dist: vscode.Uri): string {
   const uriOf = (file: string) => webview.asWebviewUri(vscode.Uri.joinPath(dist, file));
   const policy = [
@@ -474,7 +501,10 @@ export function activate(context: vscode.ExtensionContext): void {
           (message) => {
             void webview.postMessage(message);
           },
-          () => viewSettings(document.uri),
+          {
+            get: () => viewSettings(document.uri),
+            set: (settings) => saveViewSettings(document.uri, settings),
+          },
         );
         if (block)
           shown.set(key, (line) => {

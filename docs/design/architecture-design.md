@@ -217,7 +217,8 @@ This runs in two steps, and only when it is on. When it is off, neither step run
 - **Placing nodes** (`application/decision-layout.ts`): the automatic layout is computed once to choose a corner for each line (`decision-corners.ts`). The corners are then passed as `ports` and the layout is computed again, which puts the targets in the same order as the corners. After that, starting from the lowest decision, nodes are shifted so that the target straight ahead sits right below. A shift that makes nodes or frames overlap is not used.
 - **Lines** (`decision-lines.ts`): once positions set by hand are applied, only the lines of decisions are drawn again. Dragging and image export go through the same step. `right-angle-route.ts` tries horizontal and vertical lines from the shortest and picks one that crosses no node.
 - Swimlane diagrams are left out, because Mermaid already draws their lines toward the corners.
-- The setting is not written in the code. The browser keeps it in `localStorage`, and VS Code sends the value of its setting to the diagram.
+- The setting is not written in the code. The browser keeps it in `localStorage`, and VS Code sends the value of its setting to the diagram. The button in VS Code changes that setting.
+- Lines are drawn again on every frame of a drag. If the boxes and lines around a line are the same as before, the earlier result is reused (`key` of `rightAngleRoute`).
 
 ### 6.10 Images as seen on the screen
 

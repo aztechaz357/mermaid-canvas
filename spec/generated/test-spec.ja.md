@@ -12,9 +12,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 186 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 598 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 384 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 187 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 599 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 385 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 21 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -69,7 +69,7 @@
 | <a id="ut-testlink"></a>UT-TESTLINK | **テストの番号のリンク**<br>・マトリクスから、同じ言語のテスト仕様書の行へ移れる<br>・1 つの番号を分け合うテストでは、移る先を 1 つだけにする | [SPEC-ARCH-009](traceability-matrix.ja.md#spec-arch-009) | [documents.test.ts](../../tests/trace/documents.test.ts) |
 | <a id="ut-trace"></a>UT-TRACE | **要求・仕様・テストのつながりの検査**<br>・そろっていれば、何も言わない<br>・…を見つける<br>・ブラウザのテストの番号が重なっていれば見つける<br>・まだ作っていない仕様には、実装もテストも求めない<br>・制約には、実装の印を求めない<br>・印を、すぐ後ろの宣言と結び付ける | [SPEC-ARCH-002](traceability-matrix.ja.md#spec-arch-002) | [trace.test.ts](../../tests/trace/trace.test.ts) |
 | <a id="ut-view"></a>UT-VIEW | **本文の変化と図の状態**<br>・正しい本文なら、その図を出す<br>・誤りがある間は、直近の正しい図を残し、誤りも返す<br>・誤りを直すと、新しい図に替わる<br>・警告だけなら、図を替える<br>・最初から誤りがあるときは、読めた部分を出す | [SPEC-VIEW-011](traceability-matrix.ja.md#spec-view-011) | [diagram-view.test.ts](../../src/application/diagram-view.test.ts) |
-| <a id="ut-viewsettings"></a>UT-VIEWSETTINGS | **見せ方の設定を図の画面へ送る**<br>・図を描く前に、本文より先に届き、変えるとまた届く | [SPEC-VSC-022](traceability-matrix.ja.md#spec-vsc-022) | [document-link.test.ts](../../src/application/document-link.test.ts) |
+| <a id="ut-viewsettings"></a>UT-VIEWSETTINGS | **見せ方の設定を図の画面へ送る**<br>・図を描く前に、本文より先に届き、変えるとまた届く<br>・図の画面で選び直し、… | [SPEC-VSC-022](traceability-matrix.ja.md#spec-vsc-022) | [document-link.test.ts](../../src/application/document-link.test.ts) |
 | <a id="ut-words"></a>UT-WORDS | **文書の英語と日本語**<br>・組になった文から、片方の言語を選ぶ<br>・…を見つける<br>・そろっていれば、何も言わない<br>・テストの名前を英語にし、訳のないものと、使わない訳を見つける<br>・値の入る場所の記号を、名前から除く<br>・英語版と日本語版で、見出し・表・箇条書き・図の並びが違う場所を見つける<br>・切り替えの「日本語」は、英語版に残っていてよい | [SPEC-LANG-005](traceability-matrix.ja.md#spec-lang-005) | [languages.test.ts](../../tests/trace/languages.test.ts) |
 
 ## コンポーネント統合テスト（IT）
@@ -211,7 +211,7 @@
 | <a id="it-stany"></a>IT-STANY | **どんな図でも、操作したところだけが変わる**<br>・書き換えた本文を読み直すと、操作で決まる図と一致する | [SPEC-STATE-006](traceability-matrix.ja.md#spec-state-006) | [state-diagram.test.ts](../../src/adapters/state-diagram.test.ts) |
 | <a id="it-stdelete"></a>IT-STDELETE | **状態と矢印を消す**<br>・状態を消す: …<br>・矢印だけを消すと、両端の状態は残る<br>・開始を消すと、そこからの矢印が消える | [SPEC-STATE-005](traceability-matrix.ja.md#spec-state-005)<br>[SPEC-STATE-006](traceability-matrix.ja.md#spec-state-006) | [state-diagram.test.ts](../../src/adapters/state-diagram.test.ts) |
 | <a id="it-stedit"></a>IT-STEDIT | **状態の文字を変え、足し、つなぐ**<br>・値を変えて繰り返す確認<br>・入れ子の中の状態でも、同じ枠の中に書く<br>・… は、理由を付けて断る<br>・状態を、最後に足す<br>・状態どうしと、開始・終了をつなぐ<br>・枠の…とつなぐと、直接入っている枠の中に書く<br>・枠の中にもうある開始からも、中の状態と枠へつなげる<br>・枠の開始と終了の ID は、書き足せる枠の中の状態にだけある<br>・矢印の文字を… | [SPEC-STATE-003](traceability-matrix.ja.md#spec-state-003)<br>[SPEC-STATE-006](traceability-matrix.ja.md#spec-state-006) | [state-diagram.test.ts](../../src/adapters/state-diagram.test.ts) |
-| <a id="it-straight"></a>IT-STRAIGHT | **分岐の先の配置**<br>・… では、行き先が真下に来る<br>・横向きでは、行き先が真横に来る<br>・文字は、線の上にあり、ノードとほかの文字に重ならない<br>・枠の中のノードは、枠からはみ出さず、枠は外のノードに重ならない<br>・位置を決めたノードは動かず、線は角に付いたままになる<br>・メモは、付いている状態と一緒に動く<br>・どんな図でも、ノードは重ならず、引き直した線はノードを横切らない | [SPEC-VIEW-039](traceability-matrix.ja.md#spec-view-039) | [decision-corners.test.ts](../../src/adapters/decision-corners.test.ts) |
+| <a id="it-straight"></a>IT-STRAIGHT | **分岐の先の配置**<br>・… では、行き先が真下に来る<br>・横向きでは、行き先が真横に来る<br>・文字は、線の上にあり、ノードとほかの文字に重ならない<br>・枠の中のノードは、枠からはみ出さず、枠は外のノードに重ならない<br>・位置を決めたノードは動かず、線は角に付いたままになる<br>・メモは、付いている状態と一緒に動く<br>・… で、ノードを引き続けて前の線を使い回しても、はじめから引いた線と同じになる<br>・どんな図でも、ノードは重ならず、引き直した線はノードを横切らない | [SPEC-VIEW-039](traceability-matrix.ja.md#spec-view-039) | [decision-corners.test.ts](../../src/adapters/decision-corners.test.ts) |
 | <a id="it-stread"></a>IT-STREAD | **状態遷移図を読む**<br>・状態・開始・終了と、矢印とその文字を読む<br>・… を、文字のない … にする<br>・入れ子の状態は、枠にする<br>・-- で区切った部分も、題のない枠にする<br>・… で始まる本文を、状態遷移図として読む<br>・誤りは、場所と理由を返す | [SPEC-STATE-001](traceability-matrix.ja.md#spec-state-001)<br>[SPEC-STATE-002](traceability-matrix.ja.md#spec-state-002) | [state-diagram.test.ts](../../src/adapters/state-diagram.test.ts) |
 | <a id="it-subgraph"></a>IT-SUBGRAPH | **サブグラフの枠**<br>・入れ子は、外側から書かれた順に並べ、題と向きを読む<br>・2 つの枠に書かれたノードは、片方だけに入る | [SPEC-VIEW-016](traceability-matrix.ja.md#spec-view-016) | [mermaid-parser.test.ts](../../src/adapters/mermaid-parser.test.ts) |
 | <a id="it-swimall"></a>IT-SWIMALL | **スイムレーン図に、できる操作をすべてかける**<br>・正しく書き換えるか理由を示して断り、コメントと改行を保つ | [SPEC-SWIMLANE-004](traceability-matrix.ja.md#spec-swimlane-004)<br>[SPEC-SWIMLANE-005](traceability-matrix.ja.md#spec-swimlane-005)<br>[SPEC-SWIMLANE-007](traceability-matrix.ja.md#spec-swimlane-007) | [swimlane.test.ts](../../src/adapters/swimlane.test.ts) |
@@ -617,7 +617,8 @@
 | <a id="st-vscode-70"></a>ST-VSCODE-70 | 面のコードを横に開いて書き、コードから保存しても、古い図を残さない | [SPEC-VSC-021](traceability-matrix.ja.md#spec-vsc-021) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-71"></a>ST-VSCODE-71 | 空の面を開くコマンドの名前も、日本語で出る | [SPEC-LANG-001](traceability-matrix.ja.md#spec-lang-001)<br>[SPEC-VSC-020](traceability-matrix.ja.md#spec-vsc-020) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-72"></a>ST-VSCODE-72 | 自分の縦の線を引いて重なる活性を足し、外側の活性だけを外して、コメントと改行を保って保存する | [SPEC-SEQ-024](traceability-matrix.ja.md#spec-seq-024) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
-| <a id="st-vscode-73"></a>ST-VSCODE-73 | 設定をオンにすると、行き先が真下に来る。ボタンは出ない | [SPEC-VSC-022](traceability-matrix.ja.md#spec-vsc-022) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-73"></a>ST-VSCODE-73 | 設定をオンにすると、行き先が真下に来る | [SPEC-VSC-022](traceability-matrix.ja.md#spec-vsc-022) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-74"></a>ST-VSCODE-74 | 図のボタンで設定が変わり、設定を書き換えると、開いている図も変わる | [SPEC-VSC-022](traceability-matrix.ja.md#spec-vsc-022)<br>[SPEC-VSC-023](traceability-matrix.ja.md#spec-vsc-023) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

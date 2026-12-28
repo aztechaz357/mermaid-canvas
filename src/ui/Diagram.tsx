@@ -1342,8 +1342,8 @@ type Props = {
   readonly canPack: boolean;
   /** 閉じた枝の下の場所を詰めて、並べ直す */
   readonly onPack: () => void;
-  /** 分岐の線を角に揃えるか。切り替えを図の外に置くなら、渡さない */
-  readonly corners?: { readonly isOn: boolean; readonly onChange: (isOn: boolean) => void };
+  /** 分岐の線を角に揃えるか */
+  readonly corners: { readonly isOn: boolean; readonly onChange: (isOn: boolean) => void };
   readonly sizes: GraphSizes;
   /** 利用者が決めた位置を反映する前の、自動配置。閉じた枝の下に空けてある場所も含む */
   readonly autoLayout: GraphLayout;
@@ -2711,7 +2711,7 @@ function Canvas({
               {say(text('Find', '検索'))}
             </button>
             {/* @trace SPEC-VIEW-040 */}
-            {corners && hasDecisions(graph) && (
+            {hasDecisions(graph) && (
               <button
                 type="button"
                 data-tip={say(

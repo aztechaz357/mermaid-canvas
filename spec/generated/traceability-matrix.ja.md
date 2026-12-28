@@ -67,8 +67,8 @@
 | [REQ-VIEW-10](requirements-spec.ja.md#view) | <a id="spec-view-040"></a>**[SPEC-VIEW-040](specification.ja.md#spec-view-040)** ブラウザ版では「分岐を角に揃える」で切り替える。はじめはオフで、選んだほうは開き直しても残る。本文と変更履歴は変わらない。SVG と PNG には、画面と同じ線が出る | [localSettings](../../src/adapters/local-settings.ts) | [ST-CORNER-01](test-spec.ja.md#st-corner-01)<br>[ST-CORNER-03](test-spec.ja.md#st-corner-03)<br>[ST-CORNER-04](test-spec.ja.md#st-corner-04) | ✅ |
 | [REQ-VIEW-11](requirements-spec.ja.md#view) | <a id="spec-view-041"></a>**[SPEC-VIEW-041](specification.ja.md#spec-view-041)** 流れに揃えると、フローチャートと状態遷移図で、処理には上からだけ入り、下からだけ出る線にする。前へ戻る線と、自分に戻る線も同じにする。ほかの向きでは、流れに合わせて回す。分岐と枠には、どの側からも付けられる。線はほかのノードをよけ、手で位置を決めたノードは動かない。同じ側に集まる線は、場所があれば、曲がる高さをずらして重ねない。ノードどうしが近すぎて通り道がないときだけは、ほかの側に付くことがある | [flowSide](../../src/application/decision-corners.ts)<br>[alignedLayout](../../src/application/decision-layout.ts)<br>[finishLines](../../src/application/decision-layout.ts)<br>[drawAligned](../../src/application/decision-lines.ts) | [IT-FLOW](test-spec.ja.md#it-flow)<br>[ST-FLOW-01](test-spec.ja.md#st-flow-01) | ✅ |
 | [REQ-VIEW-11](requirements-spec.ja.md#view) | <a id="spec-view-042"></a>**[SPEC-VIEW-042](specification.ja.md#spec-view-042)** 「流れに揃える」で切り替える。「分岐を角に揃える」とは別に選べ、両方をオンにもできる。はじめはオフで、選んだほうは開き直しても残る。本文と変更履歴は変わらない | [localSettings](../../src/adapters/local-settings.ts) | [ST-FLOW-01](test-spec.ja.md#st-flow-01) | ✅ |
-| [REQ-VIEW-12](requirements-spec.ja.md#view) | <a id="spec-view-044"></a>**[SPEC-VIEW-044](specification.ja.md#spec-view-044)** 線のジャンプをオンにすると、交わる 2 本の線の片方が、円弧で相手を飛び越える。横に近いほうの線が飛び越え、同じなら後に書いた線が飛び越える。曲がり角や矢印の先に近くて場所がなければ、円弧を小さくするか、相手が飛び越える。近くに並ぶ線は、1 つの円弧でまとめて飛び越える。どちらにも場所がなければ、そのまま交わらせる | [lineJumps](../../src/application/line-jumps.ts)<br>[routePath](../../src/application/route-path.ts) | [ST-JUMP-01](test-spec.ja.md#st-jump-01)<br>[UT-JUMP](test-spec.ja.md#ut-jump) | ✅ |
-| [REQ-VIEW-12](requirements-spec.ja.md#view) | <a id="spec-view-045"></a>**[SPEC-VIEW-045](specification.ja.md#spec-view-045)** 「線のジャンプ」で切り替える。はじめはオフで、選んだほうは開き直しても残る。ノードを 2 本以上の線でつなぐ図で出し、シーケンス図とマインドマップでは出さない。本文は変わらず、SVG と PNG にも、画面と同じ円弧が出る | [localSettings](../../src/adapters/local-settings.ts) | [ST-JUMP-01](test-spec.ja.md#st-jump-01)<br>[ST-JUMP-02](test-spec.ja.md#st-jump-02) | ✅ |
+| [REQ-VIEW-13](requirements-spec.ja.md#view) | <a id="spec-view-048"></a>**[SPEC-VIEW-048](specification.ja.md#spec-view-048)** 線のジャンプをオンにすると、交わる 2 本の線の片方が、円弧で相手を飛び越える。横に近いほうの線が飛び越え、同じなら後に書いた線が飛び越える。曲がり角や矢印の先に近くて場所がなければ、円弧を小さくするか、相手が飛び越える。近くに並ぶ線は、1 つの円弧でまとめて飛び越える。どちらにも場所がなければ、そのまま交わらせる | [lineJumps](../../src/application/line-jumps.ts)<br>[routePath](../../src/application/route-path.ts) | [ST-JUMP-01](test-spec.ja.md#st-jump-01)<br>[UT-JUMP](test-spec.ja.md#ut-jump) | ✅ |
+| [REQ-VIEW-13](requirements-spec.ja.md#view) | <a id="spec-view-049"></a>**[SPEC-VIEW-049](specification.ja.md#spec-view-049)** 「線のジャンプ」で切り替える。はじめはオフで、選んだほうは開き直しても残る。ノードを 2 本以上の線でつなぐ図で出し、シーケンス図とマインドマップでは出さない。本文は変わらず、SVG と PNG にも、画面と同じ円弧が出る | [localSettings](../../src/adapters/local-settings.ts) | [ST-JUMP-01](test-spec.ja.md#st-jump-01)<br>[ST-JUMP-02](test-spec.ja.md#st-jump-02) | ✅ |
 
 ### EDIT — 図からの編集
 
@@ -179,7 +179,7 @@
 | [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-022"></a>**[SPEC-VSC-022](specification.ja.md#spec-vsc-022)** 設定 mermaidCanvas.alignDecisions をオンにすると、分岐の線を角に揃える。はじめはオフ。変えると、開いている図にもすぐ反映する | [viewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-73](test-spec.ja.md#st-vscode-73)<br>[ST-VSCODE-74](test-spec.ja.md#st-vscode-74)<br>[UT-VIEWSETTINGS](test-spec.ja.md#ut-viewsettings) | ✅ |
 | [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-023"></a>**[SPEC-VSC-023](specification.ja.md#spec-vsc-023)** 図の上の「分岐を角に揃える」で、設定 mermaidCanvas.alignDecisions を切り替える。ワークスペースに設定があればそれを、なければ利用者の設定を書き換える。書けなければ理由を出し、図をもとに戻す | [view](../../src/ui/EmbeddedApp.tsx)<br>[saveViewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-74](test-spec.ja.md#st-vscode-74) | ✅ |
 | [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-024"></a>**[SPEC-VSC-024](specification.ja.md#spec-vsc-024)** 設定 mermaidCanvas.alignToFlow をオンにすると、線を流れに揃える。はじめはオフ。分岐の設定と同じく、図の上の「流れに揃える」でも切り替えられる | [viewSettings](../../src/vscode/extension.ts)<br>[saveViewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-75](test-spec.ja.md#st-vscode-75) | ✅ |
-| [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-026"></a>**[SPEC-VSC-026](specification.ja.md#spec-vsc-026)** 設定 mermaidCanvas.lineJumps をオンにすると、交わる線を飛び越えさせる。はじめはオフ。分岐の設定と同じく、図の上の「線のジャンプ」でも切り替えられる | [saveViewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-77](test-spec.ja.md#st-vscode-77) | ✅ |
+| [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-026"></a>**[SPEC-VSC-026](specification.ja.md#spec-vsc-026)** 設定 mermaidCanvas.lineJumps をオンにすると、交わる線を飛び越えさせる。はじめはオフ。分岐の設定と同じく、図の上の「線のジャンプ」でも切り替えられる | [saveViewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-78](test-spec.ja.md#st-vscode-78) | ✅ |
 
 ### STATE — 状態遷移図
 
@@ -494,8 +494,8 @@
 | [SPEC-VIEW-040](#spec-view-040) |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |
 | [SPEC-VIEW-041](#spec-view-041) |  |  |  |  |  |  |  |  | ● | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 | 1 |  |
 | [SPEC-VIEW-042](#spec-view-042) |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |
-| [SPEC-VIEW-044](#spec-view-044) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  | 1 |  |
-| [SPEC-VIEW-045](#spec-view-045) |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |
+| [SPEC-VIEW-048](#spec-view-048) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  | 1 |  |
+| [SPEC-VIEW-049](#spec-view-049) |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |
 
 ### EDIT — 図からの編集
 
@@ -935,7 +935,7 @@
 | [src/adapters/journey-parser.ts](../../src/adapters/journey-parser.ts) | [SPEC-JOURNEY-001](#spec-journey-001)、[SPEC-JOURNEY-007](#spec-journey-007) |
 | [src/adapters/local-drafts.ts](../../src/adapters/local-drafts.ts) | [SPEC-FILE-008](#spec-file-008) |
 | [src/adapters/local-range-use.ts](../../src/adapters/local-range-use.ts) | [SPEC-VIEW-043](#spec-view-043) |
-| [src/adapters/local-settings.ts](../../src/adapters/local-settings.ts) | [SPEC-VIEW-040](#spec-view-040)、[SPEC-VIEW-042](#spec-view-042)、[SPEC-VIEW-045](#spec-view-045) |
+| [src/adapters/local-settings.ts](../../src/adapters/local-settings.ts) | [SPEC-VIEW-040](#spec-view-040)、[SPEC-VIEW-042](#spec-view-042)、[SPEC-VIEW-049](#spec-view-049) |
 | [src/adapters/mermaid-layout.ts](../../src/adapters/mermaid-layout.ts) | [SPEC-CLASS-002](#spec-class-002)、[SPEC-MIND-001](#spec-mind-001)、[SPEC-NOTE-001](#spec-note-001)、[SPEC-SWIMLANE-001](#spec-swimlane-001)、[SPEC-SWIMLANE-002](#spec-swimlane-002)、[SPEC-VIEW-006](#spec-view-006)、[SPEC-VIEW-007](#spec-view-007)、[SPEC-VIEW-016](#spec-view-016) |
 | [src/adapters/mermaid-parser.ts](../../src/adapters/mermaid-parser.ts) | [SPEC-EDIT-017](#spec-edit-017)、[SPEC-EDIT-021](#spec-edit-021)、[SPEC-MOVE-002](#spec-move-002)、[SPEC-SWIMLANE-006](#spec-swimlane-006)、[SPEC-VIEW-002](#spec-view-002)、[SPEC-VIEW-003](#spec-view-003)、[SPEC-VIEW-006](#spec-view-006)、[SPEC-VIEW-012](#spec-view-012) |
 | [src/adapters/mermaid-renderer.ts](../../src/adapters/mermaid-renderer.ts) | [SPEC-BLOCK-008](#spec-block-008)、[SPEC-C4-008](#spec-c4-008)、[SPEC-CLASS-008](#spec-class-008)、[SPEC-ER-008](#spec-er-008)、[SPEC-EXPORT-004](#spec-export-004)、[SPEC-EXPORT-006](#spec-export-006)、[SPEC-GANTT-008](#spec-gantt-008)、[SPEC-JOURNEY-008](#spec-journey-008)、[SPEC-MIND-008](#spec-mind-008)、[SPEC-REQUIREMENT-008](#spec-requirement-008)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-STATE-008](#spec-state-008)、[SPEC-SWIMLANE-008](#spec-swimlane-008)、[SPEC-TIMELINE-008](#spec-timeline-008)、[SPEC-USECASE-008](#spec-usecase-008) |
@@ -977,7 +977,7 @@
 | [src/application/journey-edit-check.ts](../../src/application/journey-edit-check.ts) | [SPEC-JOURNEY-006](#spec-journey-006) |
 | [src/application/journey-layout.ts](../../src/application/journey-layout.ts) | [SPEC-JOURNEY-001](#spec-journey-001)、[SPEC-JOURNEY-002](#spec-journey-002) |
 | [src/application/line-endings.ts](../../src/application/line-endings.ts) | [SPEC-FILE-002](#spec-file-002) |
-| [src/application/line-jumps.ts](../../src/application/line-jumps.ts) | [SPEC-VIEW-044](#spec-view-044) |
+| [src/application/line-jumps.ts](../../src/application/line-jumps.ts) | [SPEC-VIEW-048](#spec-view-048) |
 | [src/application/markdown-block.ts](../../src/application/markdown-block.ts) | [SPEC-VSC-014](#spec-vsc-014)、[SPEC-VSC-015](#spec-vsc-015)、[SPEC-VSC-016](#spec-vsc-016)、[SPEC-VSC-017](#spec-vsc-017)、[SPEC-VSC-018](#spec-vsc-018)、[SPEC-VSC-019](#spec-vsc-019) |
 | [src/application/markdown-link.ts](../../src/application/markdown-link.ts) | [SPEC-VSC-015](#spec-vsc-015)、[SPEC-VSC-016](#spec-vsc-016)、[SPEC-VSC-017](#spec-vsc-017) |
 | [src/application/mindmap-edit-check.ts](../../src/application/mindmap-edit-check.ts) | [SPEC-MIND-002](#spec-mind-002)、[SPEC-MIND-006](#spec-mind-006)、[SPEC-MIND-013](#spec-mind-013) |
@@ -989,7 +989,7 @@
 | [src/application/requirement-box.ts](../../src/application/requirement-box.ts) | [SPEC-REQUIREMENT-001](#spec-requirement-001) |
 | [src/application/requirement-edit-check.ts](../../src/application/requirement-edit-check.ts) | [SPEC-REQUIREMENT-006](#spec-requirement-006) |
 | [src/application/right-angle-route.ts](../../src/application/right-angle-route.ts) | [SPEC-VIEW-039](#spec-view-039) |
-| [src/application/route-path.ts](../../src/application/route-path.ts) | [SPEC-CLASS-002](#spec-class-002)、[SPEC-EDIT-017](#spec-edit-017)、[SPEC-ER-002](#spec-er-002)、[SPEC-REQUIREMENT-002](#spec-requirement-002)、[SPEC-SEQ-015](#spec-seq-015)、[SPEC-USECASE-002](#spec-usecase-002)、[SPEC-VIEW-008](#spec-view-008)、[SPEC-VIEW-044](#spec-view-044) |
+| [src/application/route-path.ts](../../src/application/route-path.ts) | [SPEC-CLASS-002](#spec-class-002)、[SPEC-EDIT-017](#spec-edit-017)、[SPEC-ER-002](#spec-er-002)、[SPEC-REQUIREMENT-002](#spec-requirement-002)、[SPEC-SEQ-015](#spec-seq-015)、[SPEC-USECASE-002](#spec-usecase-002)、[SPEC-VIEW-008](#spec-view-008)、[SPEC-VIEW-048](#spec-view-048) |
 | [src/application/selection-name.ts](../../src/application/selection-name.ts) | [SPEC-VIEW-032](#spec-view-032) |
 | [src/application/sequence-edit-check.ts](../../src/application/sequence-edit-check.ts) | [SPEC-SEQ-006](#spec-seq-006) |
 | [src/application/sequence-frame-shape.ts](../../src/application/sequence-frame-shape.ts) | [SPEC-SEQ-012](#spec-seq-012) |

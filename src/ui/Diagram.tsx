@@ -2755,7 +2755,7 @@ function Canvas({
                 {say(text('Align to flow', '流れに揃える'))}
               </button>
             )}
-            {/* @trace SPEC-VIEW-045 */}
+            {/* @trace SPEC-VIEW-049 */}
             {canJump(graph) && (
               <button
                 type="button"

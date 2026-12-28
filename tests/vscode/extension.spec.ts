@@ -575,7 +575,7 @@ test.describe('線のジャンプの設定', () => {
   test.use({ content: 'flowchart TD\n  A[甲] --> B\n  A --> C\n' });
 
   // @verifies SPEC-VSC-026
-  test('ST-VSCODE-77 線のジャンプのボタンで、設定が変わる', async ({ vscode }) => {
+  test('ST-VSCODE-78 線のジャンプのボタンで、設定が変わる', async ({ vscode }) => {
     await vscode.waitForDiagram();
     const jumps = vscode.diagram.getByRole('button', { name: 'Line jumps' });
     await expect(jumps).toHaveAttribute('aria-pressed', 'false');

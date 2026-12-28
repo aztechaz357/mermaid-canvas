@@ -170,14 +170,14 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Specification | [SPEC-VIEW-041](specification.md#spec-view-041) | When lines are aligned to the flow, in flowcharts and state diagrams they come into a step only at the top and leave only at the bottom, including lines that lead back and lines from a step to itself. Other directions turn with the flow. Decisions and frames can be attached to on any side. Lines go around other nodes, and nodes placed by hand do not move. Lines that meet on the same side turn at different heights where there is room. Only where nodes are so close that there is no way through can a line attach to another side |  |
 | Specification | [SPEC-VIEW-042](specification.md#spec-view-042) | The button Align to flow turns this on and off separately from Align decisions, and both can be on. It is off at first, and the choice is kept after reloading. The code and the undo history do not change |  |
 
-### REQ-VIEW-12 Where lines cross, it is clear which line goes where
+### REQ-VIEW-13 Where lines cross, it is clear which line goes where
 
 | Type | ID | Content | Status |
 |---|---|---|---|
-| **Requirement** | **REQ-VIEW-12** | **Where lines cross, it is clear which line goes where** | ✅ Implemented |
+| **Requirement** | **REQ-VIEW-13** | **Where lines cross, it is clear which line goes where** | ✅ Implemented |
 | Reason |  | Two crossing lines look the same as lines that branch or meet at that point |  |
-| Specification | [SPEC-VIEW-044](specification.md#spec-view-044) | With line jumps, one of two crossing lines goes over the other in an arc. The more horizontal line jumps, and if they are equal, the one written later. If there is no room at a corner or an arrowhead, the arc gets smaller or the other line jumps. Lines close to each other are jumped over in one arc. Where neither line has room, they cross as before |  |
-| Specification | [SPEC-VIEW-045](specification.md#spec-view-045) | The button Line jumps turns this on and off. It is off at first, and the choice is kept after reloading. It is shown for diagrams whose nodes are connected by two or more lines, but not for sequence diagrams and mindmaps. The code does not change, and SVG and PNG files show the arcs as on the screen |  |
+| Specification | [SPEC-VIEW-048](specification.md#spec-view-048) | With line jumps, one of two crossing lines goes over the other in an arc. The more horizontal line jumps, and if they are equal, the one written later. If there is no room at a corner or an arrowhead, the arc gets smaller or the other line jumps. Lines close to each other are jumped over in one arc. Where neither line has room, they cross as before |  |
+| Specification | [SPEC-VIEW-049](specification.md#spec-view-049) | The button Line jumps turns this on and off. It is off at first, and the choice is kept after reloading. It is shown for diagrams whose nodes are connected by two or more lines, but not for sequence diagrams and mindmaps. The code does not change, and SVG and PNG files show the arcs as on the screen |  |
 
 <a id="edit"></a>
 

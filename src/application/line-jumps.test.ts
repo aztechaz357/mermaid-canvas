@@ -21,7 +21,7 @@ const jumpsOf = (routes: Readonly<Record<string, EdgeRoute>>) =>
 const pathOf = (routes: Readonly<Record<string, EdgeRoute>>, id: string) =>
   routes[id] && routePath(routes[id], false, undefined, jumpsOf(routes)[id]);
 
-// @verifies SPEC-VIEW-044
+// @verifies SPEC-VIEW-048
 describe('UT-JUMP 線のジャンプ', () => {
   it('横の線が、書いた順によらず、上へふくらんで縦の線を飛び越える', () => {
     const arc = 'M0,100 L94,100 A6,6 0 0 1 100,94 L100,94 A6,6 0 0 1 106,100 L200,100';

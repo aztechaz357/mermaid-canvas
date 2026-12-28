@@ -178,7 +178,7 @@ function jumpPath(from: Point, to: Point, jumps: readonly LineJump[]): string[] 
   });
 }
 
-// @trace SPEC-VIEW-008 SPEC-VIEW-044
+// @trace SPEC-VIEW-008 SPEC-VIEW-048
 /** 折れ線を、角だけを丸めた SVG の線にする。`hasHead` なら矢印の先の分だけ、`ends` があれば両端の形の分だけ短くする。 */
 export function routePath(
   given: EdgeRoute,

@@ -103,7 +103,7 @@ export const canJump = (graph: FlowGraph): boolean =>
   graph.edges.length > 1 &&
   !(graph.sequence || graph.mindmap || graph.gantt || graph.journey || graph.timeline);
 
-// @trace SPEC-VIEW-044
+// @trace SPEC-VIEW-048
 /**
  * 交わる線の片方を、円弧で飛び越えさせる所。
  * 横に近いほうの線が飛び越え、同じなら後に書いた線が飛び越える。

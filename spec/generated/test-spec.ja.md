@@ -12,7 +12,7 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 184 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 185 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 580 |
 | `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 378 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 21 |
@@ -51,7 +51,7 @@
 | <a id="ut-minimap"></a>UT-MINIMAP | **ミニマップに出す範囲と、押した場所を決める**<br>・移動と拡大率から、画面に見えている範囲を求める<br>・図のすべてと見えている範囲を、縦横比を変えずに収める<br>・ミニマップの中の場所を、図の中の場所に直す<br>・外まで引いても、ミニマップの端で止める | [SPEC-VIEW-028](traceability-matrix.ja.md#spec-view-028)<br>[SPEC-VIEW-029](traceability-matrix.ja.md#spec-view-029) | [minimap.test.ts](../../src/application/minimap.test.ts) |
 | <a id="ut-note"></a>UT-NOTE | **まだ正確に表示できない要素**<br>・なければ空<br>・ほかの形・ほかの線を知らせる | [SPEC-VIEW-013](traceability-matrix.ja.md#spec-view-013) | [diagram-view.test.ts](../../src/application/diagram-view.test.ts) |
 | <a id="ut-notewrap"></a>UT-NOTEWRAP | **長いメモの折り返し**<br>・… を … にする | [SPEC-NOTE-001](traceability-matrix.ja.md#spec-note-001) | [note.test.ts](../../src/adapters/note.test.ts) |
-| <a id="ut-overview"></a>UT-OVERVIEW | **サイトの入口になる、概要のページ**<br>・動く画面を見せ、拡張機能・ブラウザ版・文書へ、同じ言語で進める<br>・使う画像は、すべてサイトに写す | [SPEC-ARCH-010](traceability-matrix.ja.md#spec-arch-010) | [pages.test.ts](../../tests/trace/pages.test.ts) |
+| <a id="ut-overview"></a>UT-OVERVIEW | **サイトの入口になる、概要のページ**<br>・動く画面を見せ、拡張機能・ブラウザ版・文書へ、同じ言語で進める<br>・ブレストの流れを見せ、手順を書いた README の節へ、同じ言語で進める<br>・使う画像は、すべてサイトに写す | [SPEC-ARCH-010](traceability-matrix.ja.md#spec-arch-010) | [pages.test.ts](../../tests/trace/pages.test.ts) |
 | <a id="ut-page"></a>UT-PAGE | **文書をサイトのページにする**<br>・…へのリンクを、サイトで開ける先にする<br>・図を描き、見出しから目次を作る<br>・どのページの上の並びからも、カバレッジを開ける | [SPEC-ARCH-003](traceability-matrix.ja.md#spec-arch-003) | [pages.test.ts](../../tests/trace/pages.test.ts) |
 | <a id="ut-pagelang"></a>UT-PAGELANG | **文書の言語を切り替える**<br>・英語のページから、同じページの日本語版へ移れる<br>・日本語のページからも戻れ、文書の間のリンクは同じ言語の中でつながる | [SPEC-LANG-004](traceability-matrix.ja.md#spec-lang-004) | [pages.test.ts](../../tests/trace/pages.test.ts) |
 | <a id="ut-path"></a>UT-PATH | **折れ線を、角の丸い線にする**<br>・2 点なら直線<br>・途中の点は、角だけを丸める<br>・短い線では、となりの角と重ならない<br>・滑らかな線では、途中の点を曲線の制御点にする<br>・矢印の先を付ける線は、先の分だけ短くする<br>・点がなければ空 | [SPEC-VIEW-008](traceability-matrix.ja.md#spec-view-008) | [route-path.test.ts](../../src/application/route-path.test.ts) |

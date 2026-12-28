@@ -514,6 +514,28 @@ test.describe('自動で開かない設定', () => {
   });
 });
 
+test.describe('分岐を角に揃える設定', () => {
+  test.use({
+    content: 'flowchart TD\n  A[甲] --> B{乙}\n  B --> C\n  B --> D\n',
+    settings: { 'mermaidCanvas.alignDecisions': true },
+  });
+
+  // @verifies SPEC-VSC-022
+  test('ST-VSCODE-73 設定をオンにすると、行き先が真下に来る。ボタンは出ない', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram();
+    const centerOf = async (id: string) => {
+      const box = await node(vscode, id).boundingBox();
+      return box ? Math.round(box.x + box.width / 2) : null;
+    };
+    await expect
+      .poll(async () => Math.abs(((await centerOf('B')) ?? 0) - ((await centerOf('C')) ?? 999)))
+      .toBeLessThanOrEqual(1);
+    await expect(vscode.diagram.getByRole('button', { name: 'Align decisions' })).toHaveCount(0);
+  });
+});
+
 test.describe('状態遷移図', () => {
   test.use({ content: 'stateDiagram-v2\n  [*] --> A\n  A --> B : 開始\n' });
 

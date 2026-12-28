@@ -2,6 +2,7 @@ import type { Range } from '../domain/graph.ts';
 import { applyEdits, type TextEdit } from '../domain/text-edit.ts';
 import type { ImageFile } from './image-file.ts';
 import { type Highlight, rangesFor, type SourceDocument } from './source-document.ts';
+import type { ViewSettings } from './view-settings.ts';
 
 /** 図の画面から、文書を持つ側へ送るもの。 */
 export type ToHost =
@@ -16,6 +17,7 @@ export type ToHost =
 export type ToView =
   | { readonly type: 'text'; readonly text: string }
   /** コードのカーソルが動いた。`base` はそのときの本文。図にしていない所なら `offset` は `null` */
+  | { readonly type: 'settings'; readonly settings: ViewSettings }
   | { readonly type: 'cursor'; readonly base: string; readonly offset: number | null }
   /** `edit` への返事。1 つの `edit` に必ず 1 つ返す */
   | { readonly type: 'answer'; readonly accepted: boolean; readonly text: string };
@@ -35,7 +37,14 @@ export interface HostDocument {
 }
 
 // @trace SPEC-VSC-005 SPEC-VSC-006 SPEC-VSC-007 SPEC-VSC-008
-export function hostEnd(document: HostDocument, post: (message: ToView) => void) {
+export function hostEnd(
+  document: HostDocument,
+  post: (message: ToView) => void,
+  settings?: () => ViewSettings,
+) {
+  const sendSettings = () => {
+    if (settings) post({ type: 'settings', settings: settings() });
+  };
   const sendText = () => post({ type: 'text', text: document.getText() });
   const edit = async (base: string, edits: readonly TextEdit[]) => {
     let accepted = false;
@@ -49,6 +58,8 @@ export function hostEnd(document: HostDocument, post: (message: ToView) => void)
     if (message.type === 'ready') {
       // 開き直した図の画面では、何も選んでいない
       document.highlight([], false);
+      // 図を描く前に届くように、本文より先に送る
+      sendSettings();
       sendText();
     } else if (message.type === 'highlight') {
       const ranges = rangesFor(document.getText(), message.highlight);
@@ -67,6 +78,8 @@ export function hostEnd(document: HostDocument, post: (message: ToView) => void)
     },
     /** 文書が変わったら呼ぶ */
     changed: sendText,
+    /** 設定が変わったら呼ぶ */
+    settingsChanged: sendSettings,
     /** 利用者がコードのカーソルを動かしたら呼ぶ */
     cursor: (offset: number | null) => post({ type: 'cursor', base: document.getText(), offset }),
   };
@@ -78,12 +91,13 @@ type ViewEvents = {
   /** 図からの書き換えが断られた。本文は、断られた後のものになっている */
   readonly onRefused: () => void;
   readonly onCursor: (base: string, offset: number | null) => void;
+  readonly onSettings?: (settings: ViewSettings) => void;
 };
 
 // @trace SPEC-VSC-004 SPEC-VSC-008
 export function viewEnd(
   post: (message: ToHost) => void,
-  { onText, onRefused, onCursor }: ViewEvents,
+  { onText, onRefused, onCursor, onSettings }: ViewEvents,
 ) {
   let text: string | null = null;
   let waiting = 0;
@@ -111,6 +125,10 @@ export function viewEnd(
     undo: () => post({ type: 'undo' }),
     redo: () => post({ type: 'redo' }),
     receive(message: ToView): void {
+      if (message.type === 'settings') {
+        onSettings?.(message.settings);
+        return;
+      }
       if (message.type === 'cursor') {
         onCursor(message.base, message.offset);
         return;

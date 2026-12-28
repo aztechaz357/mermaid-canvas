@@ -11,6 +11,7 @@ import { imageFileName } from '../application/image-file.ts';
 import type { LayoutEngine } from '../application/layout-engine.ts';
 import { restoreEndings, toEditorText } from '../application/line-endings.ts';
 import type { SourceDocument } from '../application/source-document.ts';
+import type { ViewSettingsStore } from '../application/view-settings.ts';
 import { text } from '../domain/text.ts';
 import { download } from './download.ts';
 import { FileBar } from './FileBar.tsx';
@@ -49,6 +50,7 @@ type Props = {
   readonly renderer: DiagramRenderer;
   readonly files: FileStore;
   readonly drafts: DraftStore;
+  readonly settingsStore: ViewSettingsStore;
 };
 
 /** 編集している図と、そのファイル。 */
@@ -61,8 +63,9 @@ type OpenDocument = {
 };
 
 // @trace SPEC-VIEW-001 SPEC-HIST-001 SPEC-FILE-001 SPEC-FILE-004 SPEC-FILE-005 SPEC-FILE-007 SPEC-FILE-008
-export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
+export function App({ parser, layoutEngine, renderer, files, drafts, settingsStore }: Props) {
   const say = useSay();
+  const [settings, setSettings] = useState(() => settingsStore.load());
   const [first] = useState(() => {
     const example = say(EXAMPLE);
     return drafts.load() ?? { name: null, original: example, text: example };
@@ -94,7 +97,7 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
     refuse,
     visiblePart,
     ...rest
-  } = useDiagram({ parser, layoutEngine, document, initialSource: first.text });
+  } = useDiagram({ parser, layoutEngine, document, initialSource: first.text, settings });
 
   const images = useImages({
     parser,
@@ -221,6 +224,14 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [update]);
 
+  const corners = {
+    isOn: settings.toCorners,
+    onChange: (toCorners: boolean) => {
+      settingsStore.save({ toCorners });
+      setSettings({ toCorners });
+    },
+  };
+
   const messages = [
     ...(notice ? [notice] : []),
     ...(isDraftLost
@@ -256,7 +267,7 @@ export function App({ parser, layoutEngine, renderer, files, drafts }: Props) {
         />
       </section>
       <section aria-label={say(text('Diagram', '図'))} data-stale={stale}>
-        <Diagram {...rest.diagram} {...images.actions} />
+        <Diagram {...rest.diagram} {...images.actions} corners={corners} />
       </section>
       {images.preview}
       <Messages messages={messages} />

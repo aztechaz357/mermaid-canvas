@@ -319,3 +319,32 @@ describe('UT-LINK 図の画面と、外にある文書をつなぐ', () => {
     expect(positionOf('ab\n\nc', offset)).toEqual(expected);
   });
 });
+
+// @verifies SPEC-VSC-022
+describe('UT-VIEWSETTINGS 見せ方の設定を図の画面へ送る', () => {
+  it('図を描く前に、本文より先に届き、変えるとまた届く', async () => {
+    const log: string[] = [];
+    let toCorners = true;
+    const document: HostDocument = {
+      getText: () => '本文',
+      replace: async () => true,
+      highlight: () => {},
+      save: async () => {},
+      saveImage: async () => {},
+      undo: async () => {},
+      redo: async () => {},
+    };
+    const view = viewEnd(() => {}, {
+      onText: (text) => log.push(text),
+      onRefused: () => {},
+      onCursor: () => {},
+      onSettings: (settings) => log.push(`角 ${settings.toCorners}`),
+    });
+    const host = hostEnd(document, view.receive, () => ({ toCorners }));
+    host.receive({ type: 'ready' });
+    await settle();
+    toCorners = false;
+    host.settingsChanged();
+    expect(log).toEqual(['角 true', '本文', '角 false']);
+  });
+});

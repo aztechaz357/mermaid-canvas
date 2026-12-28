@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.56.0
+
+- The lines of diamonds in flowcharts and of `<<choice>>` in state diagrams can now be drawn from corner to corner. As in the figures of the UML specification, they come in at the top and leave at the bottom and the right, and lines coming back enter at the left. The node straight ahead goes right below where there is room. To use it, turn on `mermaidCanvas.alignDecisions` in the settings. It is off at first and does not change the code, and GitHub and other places show the diagram as before
+
 ## 0.55.1
 
 - Adding a branch to a mind map now always lets you type the text of the branch just added, even if another branch has the same name. Until now another **New branch** further down could be edited instead

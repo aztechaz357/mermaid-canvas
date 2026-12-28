@@ -10,6 +10,7 @@ import {
 import { type ImageFile, imageFileName } from '../application/image-file.ts';
 import { type LineChange, mermaidBlocks } from '../application/markdown-block.ts';
 import { blockDocument } from '../application/markdown-link.ts';
+import type { ViewSettings } from '../application/view-settings.ts';
 import type { Range } from '../domain/graph.ts';
 import { languageOf, say, text } from '../domain/text.ts';
 import { codeHighlighter } from './highlight.ts';
@@ -22,6 +23,9 @@ const language = languageOf(vscode.env.language);
 const CODE = 'default';
 /** Markdown の、mermaid のブロックを開くコマンド */
 const OPEN_BLOCK = 'mermaidCanvas.openBlock';
+
+/** 分岐の線を角に揃える設定 */
+const ALIGN_DECISIONS = 'mermaidCanvas.alignDecisions';
 
 /** 図だけを書いたファイルの名前 */
 const DIAGRAM_FILE = /\.(mmd|mermaid)$/i;
@@ -175,6 +179,11 @@ function hostDocument(
     },
   };
 }
+
+// @trace SPEC-VSC-022
+const viewSettings = (uri: vscode.Uri): ViewSettings => ({
+  toCorners: vscode.workspace.getConfiguration(undefined, uri).get(ALIGN_DECISIONS) === true,
+});
 
 function pageOf(webview: vscode.Webview, dist: vscode.Uri): string {
   const uriOf = (file: string) => webview.asWebviewUri(vscode.Uri.joinPath(dist, file));
@@ -460,9 +469,13 @@ export function activate(context: vscode.ExtensionContext): void {
               void vscode.window.showWarningMessage(say(reason, language));
             })
           : null;
-        const host = hostEnd(block?.document ?? whole, (message) => {
-          void webview.postMessage(message);
-        });
+        const host = hostEnd(
+          block?.document ?? whole,
+          (message) => {
+            void webview.postMessage(message);
+          },
+          () => viewSettings(document.uri),
+        );
         if (block)
           shown.set(key, (line) => {
             block.show(line);
@@ -474,6 +487,9 @@ export function activate(context: vscode.ExtensionContext): void {
             if (event.document !== document || event.contentChanges.length === 0) return;
             block?.changed(lineChanges(event.contentChanges));
             host.changed();
+          }),
+          vscode.workspace.onDidChangeConfiguration((event) => {
+            if (event.affectsConfiguration(ALIGN_DECISIONS, document.uri)) host.settingsChanged();
           }),
           // @trace SPEC-VSC-019
           vscode.window.onDidChangeTextEditorSelection(({ textEditor, selections, kind }) => {

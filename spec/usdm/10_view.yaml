@@ -251,3 +251,27 @@ requirements:
         text:
           en: The area is shown while dragging, and Escape cancels it, keeping the earlier selection. Neither the code nor the undo history changes. Dragging without Shift still moves the view
           ja: 引いている間は範囲が見え、Escape でやめると、前の選択が残る。本文と変更履歴は変わらない。Shift を押さずに引くと、これまでどおり画面が動く
+  - id: REQ-VIEW-10
+    text:
+      en: The way into a decision and the ways out of it can be told apart at a glance
+      ja: 分岐の入口と出口を、ひと目で見分けられること
+    reason:
+      en: Mermaid attaches lines partway along the slanted edges of a diamond. The figures of the UML 2.5 specification (14.25, 14.32, 15.22 and 15.40) attach them to its corners
+      ja: Mermaid は、ひし形の斜めの辺の途中に線を付ける。UML 2.5 の仕様書の図（14.25・14.32・15.22・15.40）では、角に付いているため
+    description:
+      en: The specification does not state which corner to use in words, so this is an option and is off at first.
+      ja: 仕様書の本文に角の決まりはないので、選べる見せ方とし、はじめは使わない。
+    status: implemented
+    specs:
+      - id: SPEC-VIEW-038
+        text:
+          en: When decisions are aligned, lines attach to the corners of diamonds in flowcharts and of choices in state diagrams. Going down, lines come in at the top, the first exit written that leads onward leaves at the bottom, the other at the right, and lines coming back enter at the left. Other directions turn with the flow, and going sideways the other exit uses the top or bottom, whichever is nearer. A third exit takes the corner that is left. Diamonds with one exit or more than three, with a line to themselves, or with no corner left for lines coming back are drawn as before
+          ja: 分岐を角に揃えると、フローチャートのひし形と状態遷移図の choice で、線が角に付く。下向きの図では、上から入り、先へ進む出口のうち先に書いたものが下、もう 1 本が右から出て、戻り線は左に入る。ほかの向きでは流れに合わせて回し、横向きの図のもう 1 本の出口は、上と下の近いほうを使う。3 本目の出口は、残った角を使う。出口が 1 本か 4 本以上のもの、自分に戻る線のあるもの、戻り線の角が残らないものは、もとの描き方のままにする
+      - id: SPEC-VIEW-039
+        text:
+          en: When decisions are aligned, the node after the exit that goes straight on is placed right below the diamond (or right beside it) where there is room. Nodes do not overlap, nodes placed by hand do not move, and the lines are drawn again without crossing nodes. A decision whose lines cannot be drawn that way keeps its lines
+          ja: 分岐を角に揃えると、まっすぐ進む出口の行き先を、場所があれば、ひし形の真下（横向きなら真横）に置く。ノードは重ならず、手で位置を決めたノードは動かない。線は、ノードを横切らないように引き直す。そう引けない分岐は、もとの線のままにする
+      - id: SPEC-VIEW-040
+        text:
+          en: The button Align decisions turns this on and off in the browser, and it is off at first. The choice is kept after reloading. The code and the undo history do not change. SVG and PNG files show the lines as on the screen
+          ja: ブラウザ版では「分岐を角に揃える」で切り替える。はじめはオフで、選んだほうは開き直しても残る。本文と変更履歴は変わらない。SVG と PNG には、画面と同じ線が出る

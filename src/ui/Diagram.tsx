@@ -37,6 +37,8 @@ import { isNarrow } from '../application/bar-place.ts';
 import { c4Caption } from '../application/c4-caption.ts';
 import { CLASS_PADDING, classRows } from '../application/class-box.ts';
 import type { Target } from '../application/code-ranges.ts';
+import { hasDecisions } from '../application/decision-corners.ts';
+import { finishLines } from '../application/decision-layout.ts';
 import { entityCells } from '../application/entity-box.ts';
 import { findText } from '../application/find-text.ts';
 import { frameRects, NODE_FILL, NODE_STROKE, paletteColors } from '../application/frame-shape.ts';
@@ -1340,6 +1342,8 @@ type Props = {
   readonly canPack: boolean;
   /** 閉じた枝の下の場所を詰めて、並べ直す */
   readonly onPack: () => void;
+  /** 分岐の線を角に揃えるか。切り替えを図の外に置くなら、渡さない */
+  readonly corners?: { readonly isOn: boolean; readonly onChange: (isOn: boolean) => void };
   readonly sizes: GraphSizes;
   /** 利用者が決めた位置を反映する前の、自動配置。閉じた枝の下に空けてある場所も含む */
   readonly autoLayout: GraphLayout;
@@ -1496,6 +1500,7 @@ function Canvas({
   onOpenAbove,
   canPack,
   onPack,
+  corners,
   sizes,
   autoLayout: standardLayout,
   onChoose,
@@ -1580,6 +1585,11 @@ function Canvas({
   /** 引いているガントチャートのタスク */
   const [heldTask, setHeldTask] = useState<HeldTask | null>(null);
   const positions = useMemo(() => positionsOf(graph), [graph]);
+  /** 位置を決めたノードを動かす前の、線を引き終えた配置 */
+  const autoDrawn = useMemo(
+    () => finishLines(graph, autoLayout, autoLayout, sizes),
+    [graph, autoLayout, sizes],
+  );
   const flow = useMemo(() => {
     if (graph.gantt) return toFlow(graph, autoLayout, sizes, heldTask);
     const held = dragging && graph.sequence && autoLayout.nodes.get(dragging.id);
@@ -1592,13 +1602,13 @@ function Canvas({
     if (lifted) {
       // レーンや枠の形は変えずに、つかんだノードだけを動かす
       const nodes = new Map(autoLayout.nodes).set(dragging.id, { ...lifted, ...dragging.to });
-      return toFlow(graph, { ...autoLayout, nodes }, sizes);
+      return toFlow(graph, { ...autoDrawn, nodes }, sizes);
     }
     const caption = dragging && graph.state && frameCaption(graph, autoLayout, dragging.id);
     if (caption) {
       const { frameId, box } = caption;
       const by = { x: dragging.to.x - box.x, y: dragging.to.y - box.y };
-      const moved = toFlow(graph, liftFrame(graph, autoLayout, frameId, by), sizes);
+      const moved = toFlow(graph, liftFrame(graph, autoDrawn, frameId, by), sizes);
       // 後に書いた枠の下に隠れないように、つかんだ枠を、枠の中でいちばん前に出す
       const isHeld = (n: (typeof moved.nodes)[number]) =>
         n.type === 'frame' && (n.id === frameId || isWithin(graph, n.id, frameId));
@@ -1606,11 +1616,12 @@ function Canvas({
       const at = others.findLastIndex((n) => n.type === 'frame') + 1;
       return { ...moved, nodes: others.toSpliced(at, 0, ...moved.nodes.filter(isHeld)) };
     }
+    if (!dragging && positions.size === 0) return toFlow(graph, autoDrawn, sizes);
     const placed = dragging
       ? liftNode(graph, autoLayout, positions, dragging)
       : placeNodes(graph, autoLayout, positions);
-    return toFlow(graph, placed, sizes);
-  }, [graph, sizes, autoLayout, positions, dragging, heldTask]);
+    return toFlow(graph, finishLines(graph, autoLayout, placed, sizes), sizes);
+  }, [graph, sizes, autoLayout, autoDrawn, positions, dragging, heldTask]);
 
   // 図の中身が変わったときだけ、全体を収め直す。動かすたびに収めると、動かした先が分からなくなる
   const contents = useMemo(
@@ -2699,6 +2710,22 @@ function Canvas({
             >
               {say(text('Find', '検索'))}
             </button>
+            {/* @trace SPEC-VIEW-040 */}
+            {corners && hasDecisions(graph) && (
+              <button
+                type="button"
+                data-tip={say(
+                  text(
+                    'Draw the lines of decisions from corner to corner. The code does not change, and Mermaid itself draws them as before',
+                    '分岐の線を、ひし形の角に揃えて描く。コードは変わらず、Mermaid 本体での見え方も変わらない',
+                  ),
+                )}
+                aria-pressed={corners.isOn}
+                onClick={() => corners.onChange(!corners.isOn)}
+              >
+                {say(text('Align decisions', '分岐を角に揃える'))}
+              </button>
+            )}
             {/* @trace SPEC-MIND-016 */}
             {canPack && (
               <button

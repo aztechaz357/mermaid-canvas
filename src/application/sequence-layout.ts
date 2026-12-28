@@ -2,6 +2,7 @@ import { barsIn, depthAt } from '../domain/activation.ts';
 import type { FlowEdge, FlowGraph, Note, SequenceStatement } from '../domain/graph.ts';
 import { isBox, TITLE_KEY } from '../domain/sequence-box.ts';
 import { type MessagePlace, resolvePlace } from '../domain/sequence-edit.ts';
+import { layoutToCorners } from './decision-layout.ts';
 import { layoutGantt } from './gantt-layout.ts';
 import { layoutJourney } from './journey-layout.ts';
 import type {
@@ -20,6 +21,7 @@ import type {
 import { notePadding } from './note-shape.ts';
 import { NUMBER_RADIUS } from './sequence-number.ts';
 import { layoutTimeline } from './timeline-layout.ts';
+import { USUAL_VIEW, type ViewSettings } from './view-settings.ts';
 
 /** となりの参加者との、最小の間隔。 */
 const COLUMN_GAP = 40;
@@ -439,9 +441,11 @@ export function layoutDiagram(
   engine: LayoutEngine,
   graph: FlowGraph,
   sizes: GraphSizes,
+  { toCorners }: ViewSettings = USUAL_VIEW,
 ): GraphLayout {
   if (graph.timeline) return layoutTimeline(graph.timeline, sizes);
   if (graph.journey) return layoutJourney(graph.journey, sizes);
   if (graph.gantt) return layoutGantt(graph, graph.gantt, sizes);
-  return graph.sequence ? layoutSequence(graph, sizes) : engine.layout(graph, sizes);
+  if (graph.sequence) return layoutSequence(graph, sizes);
+  return toCorners ? layoutToCorners(engine, graph, sizes) : engine.layout(graph, sizes);
 }

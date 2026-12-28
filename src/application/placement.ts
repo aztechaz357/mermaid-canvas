@@ -48,7 +48,7 @@ function wrap(auto: FrameBox, inside: Box, now: Box): FrameBox {
 }
 
 /** 内側の枠から順に、中身に合わせて囲み直す。 */
-function placeFrames(
+export function placeFrames(
   { frames }: FlowGraph,
   auto: GraphLayout,
   nodes: ReadonlyMap<string, Box>,

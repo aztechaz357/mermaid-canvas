@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { DiagramParser } from '../application/diagram-parser.ts';
 import type { DiagramRenderer } from '../application/diagram-renderer.ts';
 import type { ImageFile } from '../application/image-file.ts';
 import type { LayoutEngine } from '../application/layout-engine.ts';
 import type { SourceDocument } from '../application/source-document.ts';
+import type { ViewSettings } from '../application/view-settings.ts';
 import { text } from '../domain/text.ts';
 import './app.css';
 import { Diagram } from './Diagram.tsx';
@@ -18,6 +19,7 @@ export type EmbeddedEvents = {
   onText: (source: string) => void;
   onRefused: () => void;
   onCursor: (base: string, offset: number | null) => void;
+  onSettings: (settings: ViewSettings) => void;
 };
 
 type Props = {
@@ -25,6 +27,8 @@ type Props = {
   readonly layoutEngine: LayoutEngine;
   readonly renderer: DiagramRenderer;
   readonly document: SourceDocument;
+  /** はじめの設定。後の変化は `onSettings` で届く */
+  readonly initialSettings: ViewSettings;
   readonly onSave: () => void;
   readonly onSaveImage: (image: ImageFile) => void;
   readonly onHistory: (action: 'undo' | 'redo') => void;
@@ -38,6 +42,7 @@ export function EmbeddedApp(props: Props) {
   const { parser, layoutEngine, renderer, document, onSave, onSaveImage, onHistory, onReady } =
     props;
   const say = useSay();
+  const [settings, setSettings] = useState(props.initialSettings);
   const initialSource = useRef(document.getSource()).current;
   const { stale, notice, setNotice, updateSoon, onCursor, refuse, visiblePart, remarks, diagram } =
     useDiagram({
@@ -45,6 +50,7 @@ export function EmbeddedApp(props: Props) {
       layoutEngine,
       document,
       initialSource,
+      settings,
     });
   const images = useImages({
     parser,
@@ -59,6 +65,7 @@ export function EmbeddedApp(props: Props) {
     onReady({
       onText: updateSoon,
       onCursor,
+      onSettings: setSettings,
       onRefused: () =>
         refuse(
           text(

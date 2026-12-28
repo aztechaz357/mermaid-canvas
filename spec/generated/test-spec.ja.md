@@ -13,7 +13,7 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 187 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 607 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 608 |
 | `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 387 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 21 |
 
@@ -121,7 +121,7 @@
 | <a id="it-erread"></a>IT-ERREAD | **ER 図を読む**<br>・エンティティの名前と、属性の表を読む<br>・… の線と、両端の数を読む<br>・線の文字を読む<br>・subgraph を枠にする | [SPEC-ER-001](traceability-matrix.ja.md#spec-er-001)<br>[SPEC-ER-002](traceability-matrix.ja.md#spec-er-002) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
 | <a id="it-errefuse"></a>IT-ERREFUSE | **ER 図で、できないこと**<br>・… は、理由を返す<br>・操作したところ以外も変わった図は、見分ける<br>・誤りのある本文を、誤りと判断する | [SPEC-ER-006](traceability-matrix.ja.md#spec-er-006) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
 | <a id="it-erremove"></a>IT-ERREMOVE | **ER 図から消す**<br>・エンティティを消すと、線と色の指定も消し、つながっていたエンティティは残す<br>・線を消しても、両端のエンティティは残す<br>・色の指定より前に現れなくなるエンティティは、名前を残す<br>・中のエンティティがなくなった subgraph は、一緒に消す | [SPEC-ER-005](traceability-matrix.ja.md#spec-er-005) | [er-diagram.test.ts](../../src/adapters/er-diagram.test.ts) |
-| <a id="it-flow"></a>IT-FLOW | **処理の線の向き**<br>・… では、戻る線も含めて、どの線も…になる<br>・自分に戻る線も、下から出て上に入る<br>・分岐のひし形には、どの側からも付けられる<br>・分岐を角に揃えるのと、一緒に使える<br>・状態遷移図でも揃える<br>・位置を決めたノードは動かず、行き先が上にあっても、下から出て上に入る<br>・スイムレーン図は、今の描き方のまま<br>・流れ…を揃えたどんな図でも、端は決まった側に付き、線はほかのノードを横切らない | [SPEC-VIEW-041](traceability-matrix.ja.md#spec-view-041) | [flow-lines.test.ts](../../src/adapters/flow-lines.test.ts) |
+| <a id="it-flow"></a>IT-FLOW | **処理の線の向き**<br>・… では、戻る線も含めて、どの線も…になる<br>・自分に戻る線も、下から出て上に入る<br>・分岐のひし形には、どの側からも付けられる<br>・分岐を角に揃えるのと、一緒に使える<br>・状態遷移図でも揃える<br>・上をほかのノードがふさいでいても、間を抜けて上に入る<br>・位置を決めたノードは動かず、行き先が上にあっても、下から出て上に入る<br>・スイムレーン図は、今の描き方のまま<br>・流れ…を揃えたどんな図でも、端は決まった側に付き、線はほかのノードを横切らない | [SPEC-VIEW-041](traceability-matrix.ja.md#spec-view-041) | [flow-lines.test.ts](../../src/adapters/flow-lines.test.ts) |
 | <a id="it-frame"></a>IT-FRAME | **枠の配置**<br>・枠は、中のノードと中の枠と題を囲み、外のノードを囲まない<br>・枠の中だけの向きに並ぶ<br>・枠につないだ矢印は、枠の縁で止まる<br>・… でも失敗しない | [SPEC-VIEW-016](traceability-matrix.ja.md#spec-view-016) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
 | <a id="it-frameall"></a>IT-FRAMEALL | **枠とノードを、すべての組でつなぐ**<br>・… の本文で、つなぐか理由を出し、もとの行を保つ | [SPEC-GROUP-006](traceability-matrix.ja.md#spec-group-006)<br>[SPEC-GROUP-008](traceability-matrix.ja.md#spec-group-008) | [frame-connect.test.ts](../../src/adapters/frame-connect.test.ts) |
 | <a id="it-frameconnect"></a>IT-FRAMECONNECT | **サブグラフの枠を矢印でつなぐ**<br>・… へ、ID を使った 1 行を最後に足す<br>・題が同じ枠でも、ID で区別する<br>・入れ子の内側と外側を区別し、内側の枠はほかの枠に入ったままになる<br>・ID のない枠には、題を変えずに ID を書き足す<br>・1 語だけの題は、そのまま ID として使う<br>・図から作った矢印を、本物の Mermaid で描く | [SPEC-GROUP-006](traceability-matrix.ja.md#spec-group-006) | [frame-connect.test.ts](../../src/adapters/frame-connect.test.ts) |

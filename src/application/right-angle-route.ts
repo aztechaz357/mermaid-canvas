@@ -299,8 +299,17 @@ const step = (p: Point, side: Side, length: number): Point => ({
   y: p.y + OUTWARD[side].y * length,
 });
 
-/** 2 つの端を結ぶ、`limit` より短くなりうる線の候補を、少なくともかかる長さの短い順に並べる。 */
-function linesBetween(start: LineEnd, end: LineEnd, boxes: readonly Box[], limit: number) {
+/**
+ * 2 つの端を結ぶ、`limit` より短くなりうる線の候補を、少なくともかかる長さの短い順に並べる。
+ * `isWinding` なら、角を 1 つ増やして、箱と箱の間を抜けて回り込む線にする
+ */
+function linesBetween(
+  start: LineEnd,
+  end: LineEnd,
+  boxes: readonly Box[],
+  limit: number,
+  isWinding: boolean,
+) {
   const [leave, arrive] = [start.run ?? LEAVE, end.run ?? ARRIVE];
   const a = step(start.at, start.side, leave);
   const b = step(end.at, end.side, arrive);
@@ -309,6 +318,16 @@ function linesBetween(start: LineEnd, end: LineEnd, boxes: readonly Box[], limit
   const lanes = lanesOf(a, b, boxes);
   const [across, down] = [Math.abs(a.x - b.x), Math.abs(a.y - b.y)];
   const lines: { readonly least: number; readonly corners: readonly Point[] }[] = [];
+  if (isWinding) {
+    for (const x of lanes.x)
+      for (const y of lanes.y) {
+        const least = between(a.x, b.x, x) + Math.abs(a.y - y) + Math.abs(b.y - y);
+        if (least >= limit) continue;
+        lines.push({ least, corners: [a, { x: a.x, y }, { x, y }, { x, y: b.y }, b] });
+        lines.push({ least, corners: [a, { x, y: a.y }, { x, y }, { x: b.x, y }, b] });
+      }
+    return lines.sort((p, q) => p.least - q.least);
+  }
   for (const x of lanes.x) {
     const least = between(a.x, b.x, x) + down;
     if (least < limit) lines.push({ least, corners: [a, { x, y: a.y }, { x, y: b.y }, b] });
@@ -354,7 +373,10 @@ export function rightAngleRoute(
   const asked = { starts, ends, near };
   const before = attempts.get(key) ?? [];
   const same = before.find((a) => isRepeated(a, asked));
-  const points = same ? same.points : shortest(asked, boxes);
+  // 流れに揃える線は、付ける側が決まっているので、角を増やしてでも引く
+  const draw = () =>
+    shortest(asked, boxes) ?? (near.own.length > 0 ? shortest(asked, boxes, true) : null);
+  const points = same ? same.points : draw();
   const attempt = same ?? { ...asked, points };
   attempts.set(key, [attempt, ...before.filter((a) => a !== attempt)].slice(0, KEPT));
   return points;
@@ -364,6 +386,7 @@ export function rightAngleRoute(
 function shortest(
   { starts, ends, near }: Omit<Attempt, 'points'>,
   boxes: readonly Box[],
+  isWinding = false,
 ): readonly Point[] | null {
   const order = [...near.boxes];
 
@@ -382,7 +405,7 @@ function shortest(
     if (best && least >= best.cost) break;
     const extra = start.cost + end.cost;
     const room = (best?.cost ?? Number.POSITIVE_INFINITY) - extra;
-    for (const { least, corners } of linesBetween(start, end, boxes, room)) {
+    for (const { least, corners } of linesBetween(start, end, boxes, room, isWinding)) {
       const limit: number = best?.cost ?? Number.POSITIVE_INFINITY;
       if (extra + least >= limit) break;
       const line = tidy([start.at, ...corners, end.at]);

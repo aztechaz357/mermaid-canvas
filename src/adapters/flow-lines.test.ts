@@ -95,6 +95,18 @@ describe('IT-FLOW 処理の線の向き', () => {
     expect(sidesOf('B-A')).toBe('下→上');
   });
 
+  it('上をほかのノードがふさいでいても、間を抜けて上に入る', () => {
+    const nodes = 'N0[a]\nN1{b}\nN2{b}\nN3{b}\nN4{b}\nN5{b}\n';
+    const links = 'N0 --> N2\nN1 --> N0\nN0 --> N1\nN1 --> N0\nN0 --> N3';
+    const { graph, layout } = draw(`flowchart TD\n${nodes}${links}`, BOTH);
+    const box = layout.nodes.get('N0');
+    const back = graph.edges.filter((e) => e.to === 'N0');
+    expect(back.map((e) => sideOf(box, layout.edges.get(e.id)?.points.at(-1)))).toEqual([
+      '上',
+      '上',
+    ]);
+  });
+
   it('位置を決めたノードは動かず、行き先が上にあっても、下から出て上に入る', () => {
     const { sidesOf, layout } = draw(
       'flowchart TD\n  A --> B\n  B --> C\n  C@{ x: 1000, y: 300 }\n',

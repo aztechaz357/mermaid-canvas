@@ -1350,3 +1350,4 @@ PNG の書き出しと同じ画像を、ファイルに保存せずにコピー�
 "流れ…を揃えたどんな図でも、端は決まった側に付き、線はほかのノードを横切らない": "In any diagram aligned to the flow (…), ends are on the right side and lines do not cross other nodes"
 "流れに揃えると戻る線も下から出て上に入り、分岐とは別に残り、もう一度押すと戻る": "Align to flow makes lines that lead back leave at the bottom and come in at the top, is kept separately from decisions, and is undone by clicking again"
 "流れに揃えるボタンは、分岐の設定を変えずに、自分の設定だけを変える": "The button for the flow changes only its own setting, not the one for decisions"
+"上をほかのノードがふさいでいても、間を抜けて上に入る": "A line comes in at the top through the gap between nodes even if another node is in the way"

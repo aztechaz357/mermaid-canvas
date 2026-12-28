@@ -14,7 +14,7 @@ Every test. Each name gives the condition and the expected result; the steps are
 |---|---|---|---|
 | `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 195 |
 | `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 609 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 395 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 407 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 21 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -444,6 +444,17 @@ A test repeated with different values counts as one. Some tests generate many ra
 | <a id="st-note-02"></a>ST-NOTE-02 | Adds a note just below the selected message in a sequence diagram | [SPEC-NOTE-001](traceability-matrix.md#spec-note-001)<br>[SPEC-NOTE-002](traceability-matrix.md#spec-note-002) | [note.spec.ts](../../tests/e2e/note.spec.ts) |
 | <a id="st-note-03"></a>ST-NOTE-03 | Adds notes to a class diagram and shows them in the image | [SPEC-NOTE-001](traceability-matrix.md#spec-note-001)<br>[SPEC-NOTE-002](traceability-matrix.md#spec-note-002)<br>[SPEC-NOTE-006](traceability-matrix.md#spec-note-006) | [note.spec.ts](../../tests/e2e/note.spec.ts) |
 | <a id="st-note-04"></a>ST-NOTE-04 | Shows the reason and leaves the code alone when a note cannot be changed from the diagram | [SPEC-NOTE-005](traceability-matrix.md#spec-note-005) | [note.spec.ts](../../tests/e2e/note.spec.ts) |
+| <a id="st-present-01"></a>ST-PRESENT-01 | Highlights only what is clicked, without the panel or handles, and allows editing after it ends | [SPEC-VIEW-044](traceability-matrix.md#spec-view-044)<br>[SPEC-VIEW-045](traceability-matrix.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-02"></a>ST-PRESENT-02 | No operation in the diagram changes flowcharts and swimlane diagrams | [SPEC-VIEW-045](traceability-matrix.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-03"></a>ST-PRESENT-03 | No operation in the diagram changes state and block diagrams | [SPEC-VIEW-045](traceability-matrix.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-04"></a>ST-PRESENT-04 | No operation in the diagram changes C4 and use case diagrams | [SPEC-VIEW-045](traceability-matrix.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-05"></a>ST-PRESENT-05 | Dragging from a lifeline adds no message or activation | [SPEC-VIEW-045](traceability-matrix.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-06"></a>ST-PRESENT-06 | Zooming, moving and finding work, and Escape in the search box closes only the search | [SPEC-VIEW-046](traceability-matrix.md#spec-view-046) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-07"></a>ST-PRESENT-07 | Shows changes to the code, and is ready for editing after reloading | [SPEC-VIEW-047](traceability-matrix.md#spec-view-047) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-08"></a>ST-PRESENT-08 | No operation in the diagram changes sequence and ER diagrams | [SPEC-VIEW-045](traceability-matrix.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-09"></a>ST-PRESENT-09 | No operation in the diagram changes class and requirement diagrams | [SPEC-VIEW-045](traceability-matrix.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-10"></a>ST-PRESENT-10 | No operation in the diagram changes mind maps and Gantt charts | [SPEC-VIEW-045](traceability-matrix.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-11"></a>ST-PRESENT-11 | No operation in the diagram changes user journeys and timelines | [SPEC-VIEW-045](traceability-matrix.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
 | <a id="st-preview-01"></a>ST-PREVIEW-01 | The diagram drawn by the real Mermaid can be viewed and closed | [SPEC-EXPORT-004](traceability-matrix.md#spec-export-004) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | <a id="st-preview-02"></a>ST-PREVIEW-02 | Draws the code right after typing and exports it as SVG and PNG | [SPEC-EXPORT-005](traceability-matrix.md#spec-export-005) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | <a id="st-preview-03"></a>ST-PREVIEW-03 | Tells you that moved positions are not used | [SPEC-EXPORT-006](traceability-matrix.md#spec-export-006) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
@@ -631,6 +642,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | <a id="st-vscode-74"></a>ST-VSCODE-74 | The button on the diagram changes the setting, and editing the setting changes the open diagram | [SPEC-VSC-022](traceability-matrix.md#spec-vsc-022)<br>[SPEC-VSC-023](traceability-matrix.md#spec-vsc-023) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-75"></a>ST-VSCODE-75 | The button for the flow changes only its own setting, not the one for decisions | [SPEC-VSC-024](traceability-matrix.md#spec-vsc-024) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-76"></a>ST-VSCODE-76 | Selecting by dragging removes the hint, also after the diagram is reopened | [SPEC-VSC-025](traceability-matrix.md#spec-vsc-025)<br>[SPEC-VIEW-043](traceability-matrix.md#spec-view-043) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-77"></a>ST-VSCODE-77 | Highlights only what is clicked, does not allow changes from the diagram, and goes back to editing on Escape | [SPEC-VIEW-044](traceability-matrix.md#spec-view-044)<br>[SPEC-VIEW-045](traceability-matrix.md#spec-view-045)<br>[SPEC-VIEW-047](traceability-matrix.md#spec-view-047) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-78"></a>ST-VSCODE-78 | The button for line jumps changes the setting | [SPEC-VSC-026](traceability-matrix.md#spec-vsc-026) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## Static checks (SA)

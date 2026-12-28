@@ -1665,6 +1665,44 @@ test.describe('ミニマップ', () => {
   });
 });
 
+test.describe('プレゼンモード', () => {
+  const content = 'flowchart TD\r\n  A[甲] --> B[乙]\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-VIEW-044 SPEC-VIEW-045 SPEC-VIEW-047
+  test('ST-VSCODE-77 押したものだけを強調し、図からは変えられず、Escape で編集に戻る', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram();
+    const { diagram, page } = vscode;
+    const add = diagram.getByRole('button', { name: 'Add a rectangle node' });
+    await press(diagram.getByRole('button', { name: 'Present', exact: true }));
+    await expect(add).toHaveCount(0);
+    await node(vscode, 'A').click();
+    await expect(node(vscode, 'A').locator('.shape')).toHaveClass(/selected/);
+    await expect(diagram.locator('.selection-bar')).toHaveCount(0);
+    await page.keyboard.press('Delete');
+    await node(vscode, 'A').dblclick();
+    await expect(diagram.locator('.react-flow textarea')).toHaveCount(0);
+
+    // コードの変更は届き、図からの Ctrl+Z では戻らない
+    await codeLine(vscode, '乙').click();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.insertText('  B --> C[丙]');
+    await expect(node(vscode, 'C')).toHaveText('丙');
+    await node(vscode, 'A').click();
+    await page.keyboard.press('Control+Z');
+    await page.waitForTimeout(500);
+    await expect(node(vscode, 'C')).toHaveText('丙');
+
+    await page.keyboard.press('Escape');
+    await expect(add).toBeVisible();
+    await expectSaved(vscode, `${content}  B --> C[丙]`);
+    await rename(vscode, 'A', '新');
+    await expectSaved(vscode, `${content.replace('甲', '新')}  B --> C[丙]`);
+  });
+});
+
 test.describe('図の向き', () => {
   const content =
     '%% LR\r\ngraph TD\r\n  A[LR] --> B\r\n  subgraph S\r\n    direction TB\r\n    C\r\n  end\r\n  B@{ x: 200, y: 300 }\r\n';

@@ -296,6 +296,31 @@ requirements:
         text:
           en: The button Align to flow turns this on and off separately from Align decisions, and both can be on. It is off at first, and the choice is kept after reloading. The code and the undo history do not change
           ja: 「流れに揃える」で切り替える。「分岐を角に揃える」とは別に選べ、両方をオンにもできる。はじめはオフで、選んだほうは開き直しても残る。本文と変更履歴は変わらない
+  - id: REQ-VIEW-12
+    text:
+      en: A diagram can be shown to others with only what is clicked highlighted, without changing it
+      ja: 図を変えずに、押したものの強調だけを見せながら説明できること
+    reason:
+      en: While explaining, the panel for the selection hides the diagram, and an element may be moved or edited by mistake
+      ja: 説明している間は、選んだものへの操作の欄が図を隠し、うっかり動かしたり書き換えたりするおそれもあるため
+    status: implemented
+    specs:
+      - id: SPEC-VIEW-044
+        text:
+          en: The button Present above the diagram starts presentation mode. Clicking an element highlights it, clicking another moves the highlight, and clicking empty space removes it. The panel for the selection, the buttons for adding and for the whole diagram, the points for drawing lines and the ends of arrows are not shown
+          ja: 図の上の「プレゼン」で、プレゼンモードに入る。要素を押すと強調し、別の要素を押すと強調が移り、何もない所を押すと消える。選んだものへの操作の欄、「足す」と「図全体」の欄、線を引く点、矢印の端のつまみは出さない
+      - id: SPEC-VIEW-045
+        text:
+          en: In presentation mode, nothing done in the diagram changes the code, in every type of diagram. This includes dragging, double-clicking, Delete, drawing lines, and undo and redo from the diagram
+          ja: プレゼンモードでは、どの図種でも、図からの操作で本文が変わらない。ドラッグ、ダブルクリック、Delete、線を引く操作、図での元に戻す・やり直すも含む
+      - id: SPEC-VIEW-046
+        text:
+          en: In presentation mode, zooming, moving the view and finding text work. The view does not move when the mode starts. Escape or the button End goes back to editing. Escape in the search box closes only the search
+          ja: プレゼンモードでも、拡大・縮小、画面の移動、文字の検索が使える。入るときに、見えている所は動かない。Escape か「終わる」で、編集できる状態に戻る。検索の欄の Escape は、検索だけを閉じる
+      - id: SPEC-VIEW-047
+        text:
+          en: Changes to the code appear in the diagram also in presentation mode. The mode is not remembered, and a diagram always opens ready for editing
+          ja: プレゼンモードでも、コードを書き換えると図に反映する。モードは覚えず、開き直すと、いつも編集できる状態で開く
   - id: REQ-VIEW-13
     text:
       en: Where lines cross, it is clear which line goes where

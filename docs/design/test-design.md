@@ -209,6 +209,11 @@ Refusing an operation that cannot be rewritten safely is also part of the specif
 - ST-COPY-01 to 04 cover that the image is identical to the exported PNG to the byte, the message, other types of diagram, and the cases where copying is not allowed or not supported or the image cannot be made. A computer has only one clipboard, shared with other tests and with the person running them, so the image is caught just before it is handed over.
 - ST-VSCODE-62 covers VS Code. On CI it checks the size of the image in the real clipboard.
 
+### 4.24 Presentation mode
+
+- ST-PRESENT-01 covers that only the highlight is shown and that editing works after it ends. ST-PRESENT-02 to 04 and 08 to 11 cover every supported type of diagram: clicking, deleting, double-clicking, dragging and undoing do not change the code. ST-PRESENT-05 covers dragging from a lifeline in a sequence diagram.
+- ST-PRESENT-06 and 07 cover zooming, moving, finding, Escape and changes to the code. ST-VSCODE-77 covers VS Code.
+
 ## 5. Pass criteria
 
 - `just all` and `just e2e-vscode` pass in full. CI runs the same commands.

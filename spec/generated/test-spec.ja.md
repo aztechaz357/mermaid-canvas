@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 195 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 609 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 395 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 407 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 21 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -444,6 +444,17 @@
 | <a id="st-note-02"></a>ST-NOTE-02 | シーケンス図で、選んだメッセージのすぐ下にメモを足す | [SPEC-NOTE-001](traceability-matrix.ja.md#spec-note-001)<br>[SPEC-NOTE-002](traceability-matrix.ja.md#spec-note-002) | [note.spec.ts](../../tests/e2e/note.spec.ts) |
 | <a id="st-note-03"></a>ST-NOTE-03 | クラス図にメモを足し、画像にも出す | [SPEC-NOTE-001](traceability-matrix.ja.md#spec-note-001)<br>[SPEC-NOTE-002](traceability-matrix.ja.md#spec-note-002)<br>[SPEC-NOTE-006](traceability-matrix.ja.md#spec-note-006) | [note.spec.ts](../../tests/e2e/note.spec.ts) |
 | <a id="st-note-04"></a>ST-NOTE-04 | 図から変えられないメモは、本文を変えずに理由を出す | [SPEC-NOTE-005](traceability-matrix.ja.md#spec-note-005) | [note.spec.ts](../../tests/e2e/note.spec.ts) |
+| <a id="st-present-01"></a>ST-PRESENT-01 | 押したものだけを強調し、操作の欄もつまみも出さず、終わると編集できる | [SPEC-VIEW-044](traceability-matrix.ja.md#spec-view-044)<br>[SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-02"></a>ST-PRESENT-02 | フローチャートとスイムレーン図を、図のどの操作でも変えない | [SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-03"></a>ST-PRESENT-03 | 状態遷移図とブロック図を、図のどの操作でも変えない | [SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-04"></a>ST-PRESENT-04 | C4 図とユースケース図を、図のどの操作でも変えない | [SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-05"></a>ST-PRESENT-05 | 縦の線から引いても、メッセージも活性も足さない | [SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-06"></a>ST-PRESENT-06 | 拡大・移動・検索が使え、検索の欄の Escape は欄だけを閉じる | [SPEC-VIEW-046](traceability-matrix.ja.md#spec-view-046) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-07"></a>ST-PRESENT-07 | コードを書き換えると図に反映し、開き直すと編集できる状態に戻る | [SPEC-VIEW-047](traceability-matrix.ja.md#spec-view-047) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-08"></a>ST-PRESENT-08 | シーケンス図と ER 図を、図のどの操作でも変えない | [SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-09"></a>ST-PRESENT-09 | クラス図と要求図を、図のどの操作でも変えない | [SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-10"></a>ST-PRESENT-10 | マインドマップとガントチャートを、図のどの操作でも変えない | [SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
+| <a id="st-present-11"></a>ST-PRESENT-11 | ジャーニーとタイムラインを、図のどの操作でも変えない | [SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045) | [present.spec.ts](../../tests/e2e/present.spec.ts) |
 | <a id="st-preview-01"></a>ST-PREVIEW-01 | 本物の Mermaid で描いた図を見て、閉じられる | [SPEC-EXPORT-004](traceability-matrix.ja.md#spec-export-004) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | <a id="st-preview-02"></a>ST-PREVIEW-02 | 入力した直後の本文で描き、SVG と PNG に書き出す | [SPEC-EXPORT-005](traceability-matrix.ja.md#spec-export-005) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | <a id="st-preview-03"></a>ST-PREVIEW-03 | 動かした位置が反映されないことを知らせる | [SPEC-EXPORT-006](traceability-matrix.ja.md#spec-export-006) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
@@ -631,6 +642,7 @@
 | <a id="st-vscode-74"></a>ST-VSCODE-74 | 図のボタンで設定が変わり、設定を書き換えると、開いている図も変わる | [SPEC-VSC-022](traceability-matrix.ja.md#spec-vsc-022)<br>[SPEC-VSC-023](traceability-matrix.ja.md#spec-vsc-023) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-75"></a>ST-VSCODE-75 | 流れに揃えるボタンは、分岐の設定を変えずに、自分の設定だけを変える | [SPEC-VSC-024](traceability-matrix.ja.md#spec-vsc-024) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-76"></a>ST-VSCODE-76 | 範囲で選ぶと案内が消え、図を開き直しても出ない | [SPEC-VSC-025](traceability-matrix.ja.md#spec-vsc-025)<br>[SPEC-VIEW-043](traceability-matrix.ja.md#spec-view-043) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-77"></a>ST-VSCODE-77 | 押したものだけを強調し、図からは変えられず、Escape で編集に戻る | [SPEC-VIEW-044](traceability-matrix.ja.md#spec-view-044)<br>[SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045)<br>[SPEC-VIEW-047](traceability-matrix.ja.md#spec-view-047) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-78"></a>ST-VSCODE-78 | 線のジャンプのボタンで、設定が変わる | [SPEC-VSC-026](traceability-matrix.ja.md#spec-vsc-026) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）

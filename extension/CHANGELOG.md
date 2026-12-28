@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.60.0
+
+- Added a presentation mode for explaining a diagram to others. Click **Present** above the diagram, and what you click is only highlighted in orange: no panel appears, and nothing can be edited from the diagram. Zooming, moving the view and finding text still work, and changes to the code still appear. Press Escape or click **End** to go back to editing
+
 ## 0.59.0
 
 - When you select one node, the panel next to it now tells you that you can hold **Shift** and drag to select several at once. It goes away for good once you have done so. The description of **Wrap in a frame** also says it

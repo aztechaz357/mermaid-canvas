@@ -109,6 +109,7 @@ export function App({
     visiblePart,
     ...rest
   } = useDiagram({ parser, layoutEngine, document, initialSource: first.text, settings });
+  const { isPresenting } = rest.diagram;
 
   const images = useImages({
     parser,
@@ -227,13 +228,13 @@ export function App({
       if (!action || isTyping(event)) return;
       // ブラウザの「元に戻す」も編集欄に効くので、二重に戻さない
       event.preventDefault();
-      if (isCovered()) return;
+      if (isCovered() || isPresenting) return;
       const handle = editor.current;
       if (handle?.[action]()) update(handle.getSource());
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [update]);
+  }, [update, isPresenting]);
 
   const view = {
     settings,

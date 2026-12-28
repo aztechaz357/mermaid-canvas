@@ -1332,6 +1332,9 @@ const anchorOf = (route: { readonly points: readonly Point[] }) => middleOf(rout
 type Props = {
   /** 描く図。マインドマップでは、閉じた枝の下を除いたもの */
   readonly graph: FlowGraph;
+  /** 図を見せるだけで、図からは編集しない */
+  readonly isPresenting: boolean;
+  readonly onPresent: (isPresenting: boolean) => void;
   /** 閉じた枝の下も含む図 */
   readonly wholeGraph: FlowGraph;
   /** マインドマップで、下に枝のある枝の開閉 */
@@ -1500,6 +1503,8 @@ const ANYWHERE: CoordinateExtent = [
 
 function Canvas({
   graph,
+  isPresenting,
+  onPresent,
   wholeGraph,
   folds,
   onFold,
@@ -1858,7 +1863,9 @@ function Canvas({
     };
     return {
       nodes: flow.nodes.map((node) => {
-        const n = { ...node, ...marked(`node ${node.id}`) };
+        // つかめないノードの上から引くと、画面が動く
+        const held = isPresenting ? { draggable: false } : {};
+        const n = { ...node, ...held, ...marked(`node ${node.id}`) };
         // `selected` を付けると、枠が前に出て中身を隠してしまう
         if (n.type === 'frame')
           return { ...n, data: { ...n.data, isSelected: isSelected('frame', n.id) } };
@@ -1873,7 +1880,7 @@ function Canvas({
         return isSelected('edge', e.id) ? { ...e, selected: true } : e;
       }),
     };
-  }, [flow, selection, found, foundIndex, pointed]);
+  }, [flow, selection, found, foundIndex, pointed, isPresenting]);
 
   /** 状態遷移図で、開始や終了とつなげる状態を 1 つだけ選んでいれば、その ID。 */
   const [first] = selection;
@@ -2016,7 +2023,7 @@ function Canvas({
   });
   const isDragging = dragging !== null || range.shown !== null;
   const rangeOrigin = range.shown && pane.current?.getBoundingClientRect();
-  // @trace SPEC-VIEW-033
+  // @trace SPEC-VIEW-033 SPEC-VIEW-046
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || isTyping(event) || isCovered()) return;
@@ -2024,10 +2031,11 @@ function Canvas({
       if (event.target instanceof HTMLSelectElement) return;
       if (document.querySelector('.react-flow :active')) return;
       setChosen((now) => (now.length > 0 ? [] : now));
+      onPresent(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [onPresent]);
   const removeSelection = useCallback(() => {
     if (selection.length > 0 && onRemove(selection)) setChosen([]);
   }, [selection, onRemove]);
@@ -2328,7 +2336,8 @@ function Canvas({
     return { ...position, width, height: kind === 'frame' ? Math.min(height, 32) : height };
   };
   const chosenBoxes = selection.flatMap((t) => boxOf(t) ?? []);
-  const barAnchor = chosenBoxes.length > 0 ? unionOf(chosenBoxes) : undefined;
+  /** 操作の欄を出す相手。プレゼンモードでは出さない */
+  const barAnchor = chosenBoxes.length > 0 && !isPresenting ? unionOf(chosenBoxes) : undefined;
   const chosenIds = new Set(selection.map(drawnId));
   const barOthers = [
     ...flow.nodes.flatMap(({ id, type, position, width = 0, height = 0 }) =>
@@ -2356,6 +2365,18 @@ function Canvas({
   /** 文字を書き換えられる、1 つだけ選んだもの */
   const editable =
     only && !graph.nodes.some((n) => n.id === only.id && isMark(n.shape)) ? only : undefined;
+  // @trace SPEC-VIEW-044
+  /** プレゼンモードでも出すので、2 か所で使う */
+  const findButton = (
+    <button
+      type="button"
+      data-tip={say(text('Find text in the diagram (Ctrl+F)', '図の中の文字を探す（Ctrl+F）'))}
+      aria-pressed={query !== null}
+      onClick={() => setQuery(query === null ? '' : null)}
+    >
+      {say(text('Find', '検索'))}
+    </button>
+  );
 
   return (
     <LabelEditingContext
@@ -2374,6 +2395,7 @@ function Canvas({
     >
       <ReactFlow
         ref={pane}
+        {...(isPresenting ? { className: 'presenting' } : {})}
         {...range.handlers}
         nodes={dropFrame === null && dropBox === null ? shown.nodes : shown.nodes.map(markLanding)}
         edges={shown.edges}
@@ -2509,7 +2531,7 @@ function Canvas({
             </div>
           </ViewportPortal>
         )}
-        {onlyArrow?.data && !dragging && !editing.target && (
+        {onlyArrow?.data && !isPresenting && !dragging && !editing.target && (
           <EdgeEnds
             key={onlyArrow.id}
             points={onlyArrow.data.points}
@@ -2519,8 +2541,27 @@ function Canvas({
           />
         )}
         <Panel ref={toolbar} position="top-left" className="toolbar">
+          {isPresenting && (
+            <div className="tool-group">
+              <button
+                type="button"
+                data-tip={say(
+                  text('Go back to editing the diagram (Esc)', '図の編集に戻る（Esc）'),
+                )}
+                onClick={() => onPresent(false)}
+              >
+                {say(text('End', '終わる'))}
+              </button>
+              {findButton}
+            </div>
+          )}
           {/* biome-ignore lint/a11y/useSemanticElements: fieldset は、横に並べると見出しの位置がそろわない */}
-          <div role="group" aria-label={say(text('Add', '足す'))} className="tool-group">
+          <div
+            role="group"
+            aria-label={say(text('Add', '足す'))}
+            className="tool-group"
+            hidden={isPresenting}
+          >
             <span>{say(text('Add', '足す'))}</span>
             {graph.c4 &&
               C4_ELEMENTS.map(([macro, name, title]) => (
@@ -2637,7 +2678,12 @@ function Canvas({
             )}
           </div>
           {/* biome-ignore lint/a11y/useSemanticElements: 同上 */}
-          <div role="group" aria-label={say(text('Diagram', '図全体'))} className="tool-group">
+          <div
+            role="group"
+            aria-label={say(text('Diagram', '図全体'))}
+            className="tool-group"
+            hidden={isPresenting}
+          >
             <span>{say(text('Diagram', '図全体'))}</span>
             {graph.directionPlace && (
               <Choice
@@ -2709,15 +2755,18 @@ function Canvas({
             >
               {say(text('Preview in Mermaid', 'Mermaid で確認'))}
             </button>
+            {findButton}
             <button
               type="button"
               data-tip={say(
-                text('Find text in the diagram (Ctrl+F)', '図の中の文字を探す（Ctrl+F）'),
+                text(
+                  'Only highlight what you click, without editing',
+                  '編集せずに、押したものの強調だけを見せる',
+                ),
               )}
-              aria-pressed={query !== null}
-              onClick={() => setQuery(query === null ? '' : null)}
+              onClick={() => onPresent(true)}
             >
-              {say(text('Find', '検索'))}
+              {say(text('Present', 'プレゼン'))}
             </button>
             {/* @trace SPEC-VIEW-040 */}
             {hasDecisions(graph) && (
@@ -3469,12 +3518,14 @@ function Canvas({
         )}
         <div aria-live="polite" className="selection-status">
           {selection.length > 0 &&
-            say(
-              text(
-                `${chosenName}. Actions are shown next to it`,
-                `${chosenName}。近くに操作の欄が出ました`,
-              ),
-            )}
+            (isPresenting
+              ? chosenName
+              : say(
+                  text(
+                    `${chosenName}. Actions are shown next to it`,
+                    `${chosenName}。近くに操作の欄が出ました`,
+                  ),
+                ))}
         </div>
         <Tips root={pane} />
         <ArrowHeads />

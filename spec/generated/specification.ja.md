@@ -64,6 +64,10 @@
 | <a id="spec-view-040"></a>**[SPEC-VIEW-040](traceability-matrix.ja.md#spec-view-040)** | ブラウザ版では「分岐を角に揃える」で切り替える。はじめはオフで、選んだほうは開き直しても残る。本文と変更履歴は変わらない。SVG と PNG には、画面と同じ線が出る | [REQ-VIEW-10](requirements-spec.ja.md#view) | 機能 | ST 3 | ✅ 実装済 |
 | <a id="spec-view-041"></a>**[SPEC-VIEW-041](traceability-matrix.ja.md#spec-view-041)** | 流れに揃えると、フローチャートと状態遷移図で、処理には上からだけ入り、下からだけ出る線にする。前へ戻る線と、自分に戻る線も同じにする。ほかの向きでは、流れに合わせて回す。分岐と枠には、どの側からも付けられる。線はほかのノードをよけ、手で位置を決めたノードは動かない。ノードどうしが近すぎて通り道がないときだけは、ほかの側に付くことがある | [REQ-VIEW-11](requirements-spec.ja.md#view) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-view-042"></a>**[SPEC-VIEW-042](traceability-matrix.ja.md#spec-view-042)** | 「流れに揃える」で切り替える。「分岐を角に揃える」とは別に選べ、両方をオンにもできる。はじめはオフで、選んだほうは開き直しても残る。本文と変更履歴は変わらない | [REQ-VIEW-11](requirements-spec.ja.md#view) | 機能 | ST 1 | ✅ 実装済 |
+| <a id="spec-view-044"></a>**[SPEC-VIEW-044](traceability-matrix.ja.md#spec-view-044)** | 図の上の「プレゼン」で、プレゼンモードに入る。要素を押すと強調し、別の要素を押すと強調が移り、何もない所を押すと消える。選んだものへの操作の欄、「足す」と「図全体」の欄、線を引く点、矢印の端のつまみは出さない | [REQ-VIEW-12](requirements-spec.ja.md#view) | 機能 | ST 2 | ✅ 実装済 |
+| <a id="spec-view-045"></a>**[SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045)** | プレゼンモードでは、どの図種でも、図からの操作で本文が変わらない。ドラッグ、ダブルクリック、Delete、線を引く操作、図での元に戻す・やり直すも含む | [REQ-VIEW-12](requirements-spec.ja.md#view) | 機能 | ST 10 | ✅ 実装済 |
+| <a id="spec-view-046"></a>**[SPEC-VIEW-046](traceability-matrix.ja.md#spec-view-046)** | プレゼンモードでも、拡大・縮小、画面の移動、文字の検索が使える。入るときに、見えている所は動かない。Escape か「終わる」で、編集できる状態に戻る。検索の欄の Escape は、検索だけを閉じる | [REQ-VIEW-12](requirements-spec.ja.md#view) | 機能 | ST 1 | ✅ 実装済 |
+| <a id="spec-view-047"></a>**[SPEC-VIEW-047](traceability-matrix.ja.md#spec-view-047)** | プレゼンモードでも、コードを書き換えると図に反映する。モードは覚えず、開き直すと、いつも編集できる状態で開く | [REQ-VIEW-12](requirements-spec.ja.md#view) | 機能 | ST 2 | ✅ 実装済 |
 
 ## EDIT — 図からの編集
 

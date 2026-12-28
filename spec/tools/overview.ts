@@ -10,6 +10,8 @@ const MARKETPLACE =
 export const OVERVIEW_IMAGES = [
   'guide.gif',
   'guide.ja.gif',
+  'brainstorm.gif',
+  'brainstorm.ja.gif',
   'markdown.gif',
   'markdown.ja.gif',
   'vscode.png',
@@ -70,6 +72,12 @@ ${movie('guide', t('Typing a line of code adds a box to the diagram, and renamin
 <ul class="features">
 ${FEATURES.map(({ title, body }) => `<li><h2>${say(title, language)}</h2><p>${say(body, language)}</p></li>`).join('\n')}
 </ul>
+<h2>${t('Brainstorm, and end up with structured text', 'ブレストが、そのまま構造のあるテキストになる')}</h2>
+<p>${t(
+    'In VS Code, scatter notes on a blank board and sort them into frames. What you save is a plain Mermaid file with the groups in it, ready for Git, Markdown or an AI.',
+    'VS Code で空の面を開き、付箋を書き散らして枠で分けます。保存すると、グループ分けの入った Mermaid のテキストファイルになり、Git での管理にも、Markdown への貼り付けにも、AI に渡すのにも、そのまま使えます。',
+  )} <a href="${REPOSITORY}/blob/main/README${suffix}.md#${t('brainstorming', 'ブレストに使う')}">${t('How to brainstorm, step by step', 'ブレストの手順')}</a></p>
+${movie('brainstorm', t('Writing notes on a blank board, sorting them into two frames and saving, which leaves the groups in the code as subgraphs', '空の面に付箋を書き、2 つの枠に分けて保存すると、グループ分けが subgraph としてコードに残る様子'))}
 <h2>${t('Diagrams inside Markdown too', 'Markdown の中の図も編集できる')}</h2>
 <p>${t(
     'In VS Code, open a mermaid block straight from the Markdown file. Only that block changes.',

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MATRIX_MARK } from '../../spec/tools/documents.ts';
 import { OVERVIEW_IMAGES, overview } from '../../spec/tools/overview.ts';
@@ -62,6 +63,18 @@ describe('UT-OVERVIEW サイトの入口になる、概要のページ', () => {
     expect(en).toContain('98.5% of lines and 91% of branches');
     expect(en).toContain('<a href="index.html" aria-current="page">Overview</a>');
     expect(en).toContain('href="ja/index.html">日本語</a>');
+  });
+
+  it('ブレストの流れを見せ、手順を書いた README の節へ、同じ言語で進める', () => {
+    const en = overview('en', pages, coverage);
+    const ja = overview('ja', pages, coverage);
+    expect(en).toContain('src="images/brainstorm.gif"');
+    expect(en).toContain('/blob/main/README.md#brainstorming"');
+    expect(ja).toContain('src="../images/brainstorm.ja.gif"');
+    expect(ja).toContain('/blob/main/README.ja.md#ブレストに使う"');
+    // 進む先の見出しが、README にある
+    expect(readFileSync('README.md', 'utf8')).toContain('\n## Brainstorming\n');
+    expect(readFileSync('README.ja.md', 'utf8')).toContain('\n## ブレストに使う\n');
   });
 
   it('使う画像は、すべてサイトに写す', () => {

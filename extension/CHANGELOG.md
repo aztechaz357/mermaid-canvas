@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.59.0
+
+- When you select one node, the panel next to it now tells you that you can hold **Shift** and drag to select several at once. It goes away for good once you have done so. The description of **Wrap in a frame** also says it
+
 ## 0.58.0
 
 - In flowcharts and state diagrams, lines can now come into each step only at the top and leave only at the bottom. Lines that lead back also leave at the bottom, go around and come in at the top. In a sideways diagram they come in at the left and leave at the right. Click **Align to flow** above the diagram, or change `mermaidCanvas.alignToFlow` in the settings. It can be used together with **Align decisions**. It is off at first and does not change the code

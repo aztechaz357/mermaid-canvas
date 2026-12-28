@@ -10,6 +10,7 @@ import {
 import { imageFileName } from '../application/image-file.ts';
 import type { LayoutEngine } from '../application/layout-engine.ts';
 import { restoreEndings, toEditorText } from '../application/line-endings.ts';
+import type { RangeUseStore } from '../application/range-use.ts';
 import type { SourceDocument } from '../application/source-document.ts';
 import type { ViewSettings, ViewSettingsStore } from '../application/view-settings.ts';
 import { text } from '../domain/text.ts';
@@ -51,6 +52,7 @@ type Props = {
   readonly files: FileStore;
   readonly drafts: DraftStore;
   readonly settingsStore: ViewSettingsStore;
+  readonly rangeUse: RangeUseStore;
 };
 
 /** 編集している図と、そのファイル。 */
@@ -63,9 +65,18 @@ type OpenDocument = {
 };
 
 // @trace SPEC-VIEW-001 SPEC-HIST-001 SPEC-FILE-001 SPEC-FILE-004 SPEC-FILE-005 SPEC-FILE-007 SPEC-FILE-008
-export function App({ parser, layoutEngine, renderer, files, drafts, settingsStore }: Props) {
+export function App({
+  parser,
+  layoutEngine,
+  renderer,
+  files,
+  drafts,
+  settingsStore,
+  rangeUse,
+}: Props) {
   const say = useSay();
   const [settings, setSettings] = useState(() => settingsStore.load());
+  const [isRangeUsed, setIsRangeUsed] = useState(() => rangeUse.isUsed());
   const [first] = useState(() => {
     const example = say(EXAMPLE);
     return drafts.load() ?? { name: null, original: example, text: example };
@@ -232,6 +243,14 @@ export function App({ parser, layoutEngine, renderer, files, drafts, settingsSto
     },
   };
 
+  const range = {
+    isUsed: isRangeUsed,
+    onUsed: () => {
+      rangeUse.markUsed();
+      setIsRangeUsed(true);
+    },
+  };
+
   const messages = [
     ...(notice ? [notice] : []),
     ...(isDraftLost
@@ -267,7 +286,7 @@ export function App({ parser, layoutEngine, renderer, files, drafts, settingsSto
         />
       </section>
       <section aria-label={say(text('Diagram', '図'))} data-stale={stale}>
-        <Diagram {...rest.diagram} {...images.actions} view={view} />
+        <Diagram {...rest.diagram} {...images.actions} view={view} rangeUse={range} />
       </section>
       {images.preview}
       <Messages messages={messages} />

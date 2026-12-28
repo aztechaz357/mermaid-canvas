@@ -13,12 +13,16 @@ export type ToHost =
   | { readonly type: 'highlight'; readonly highlight: Highlight }
   /** 図の画面で、見せ方を選び直した */
   | { readonly type: 'settings'; readonly settings: ViewSettings }
+  /** 図の画面で、範囲を引いて選んだ */
+  | { readonly type: 'rangeUsed' }
   | { readonly type: 'save' | 'undo' | 'redo' };
 
 /** 文書を持つ側から、図の画面へ送るもの。 */
 export type ToView =
   | { readonly type: 'text'; readonly text: string }
   | { readonly type: 'settings'; readonly settings: ViewSettings }
+  /** 前に、範囲を引いて選んだことがある */
+  | { readonly type: 'rangeUsed' }
   /** コードのカーソルが動いた。`base` はそのときの本文。図にしていない所なら `offset` は `null` */
   | { readonly type: 'cursor'; readonly base: string; readonly offset: number | null }
   /** `edit` への返事。1 つの `edit` に必ず 1 つ返す */
@@ -45,11 +49,18 @@ export interface HostSettings {
   set(settings: ViewSettings): Promise<void>;
 }
 
-// @trace SPEC-VSC-005 SPEC-VSC-006 SPEC-VSC-007 SPEC-VSC-008
+/** 範囲を引いて選んだことがあるかを残す差し替え口。 */
+export interface HostRangeUse {
+  isUsed(): boolean;
+  markUsed(): Promise<void>;
+}
+
+// @trace SPEC-VSC-005 SPEC-VSC-006 SPEC-VSC-007 SPEC-VSC-008 SPEC-VSC-025
 export function hostEnd(
   document: HostDocument,
   post: (message: ToView) => void,
   settings?: HostSettings,
+  rangeUse?: HostRangeUse,
 ) {
   const sendSettings = () => {
     if (settings) post({ type: 'settings', settings: settings.get() });
@@ -69,6 +80,7 @@ export function hostEnd(
       document.highlight([], false);
       // 図を描く前に届くように、本文より先に送る
       sendSettings();
+      if (rangeUse?.isUsed()) post({ type: 'rangeUsed' });
       sendText();
     } else if (message.type === 'highlight') {
       const ranges = rangesFor(document.getText(), message.highlight);
@@ -80,7 +92,8 @@ export function hostEnd(
       // 残せなかったら、図の画面を今の設定に戻す
       await settings?.set(message.settings);
       sendSettings();
-    } else if (message.type === 'edit') await edit(message.base, message.edits);
+    } else if (message.type === 'rangeUsed') await rangeUse?.markUsed();
+    else if (message.type === 'edit') await edit(message.base, message.edits);
     else await document[message.type]();
   };
   // 書き換えは時間がかかるので、前のものが終わってから次を行う
@@ -105,12 +118,13 @@ type ViewEvents = {
   readonly onRefused: () => void;
   readonly onCursor: (base: string, offset: number | null) => void;
   readonly onSettings?: (settings: ViewSettings) => void;
+  readonly onRangeUsed?: () => void;
 };
 
 // @trace SPEC-VSC-004 SPEC-VSC-008
 export function viewEnd(
   post: (message: ToHost) => void,
-  { onText, onRefused, onCursor, onSettings }: ViewEvents,
+  { onText, onRefused, onCursor, onSettings, onRangeUsed }: ViewEvents,
 ) {
   let text: string | null = null;
   let waiting = 0;
@@ -136,11 +150,16 @@ export function viewEnd(
     save: () => post({ type: 'save' }),
     saveImage: (image: ImageFile) => post({ type: 'image', image }),
     saveSettings: (settings: ViewSettings) => post({ type: 'settings', settings }),
+    markRangeUsed: () => post({ type: 'rangeUsed' }),
     undo: () => post({ type: 'undo' }),
     redo: () => post({ type: 'redo' }),
     receive(message: ToView): void {
       if (message.type === 'settings') {
         onSettings?.(message.settings);
+        return;
+      }
+      if (message.type === 'rangeUsed') {
+        onRangeUsed?.();
         return;
       }
       if (message.type === 'cursor') {

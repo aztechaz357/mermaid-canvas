@@ -682,6 +682,7 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - After a button in it is pressed, the panel does not move until the pointer leaves, so that **Move up** and others can be pressed repeatedly.
 - It is hidden while dragging, drawing a line or editing text. While Shift or Ctrl is held it turns pale and elements under it can be clicked.
 - Dragging with Shift held selects an area (`ui/use-range.ts`). The selection feature of React Flow is not used, because the selection is kept on our side together with arrows and frames. The start of the drag is kept from the part of React Flow that moves the view, and the click that follows the drag is ignored so that it does not clear the selection.
+- The panel explains this until it has been used once. That is not a setting, so it is kept apart from the view settings: in `localStorage` in the browser, and in `globalState` of the extension in VS Code, which sends it to the diagram before the code.
 - `application/selection-name.ts` names the selection in the words of each type of diagram.
 - `NodeToolbar` of React Flow is not used, because it does not work for arrows and frames and does not avoid other elements.
 - `ui/Tips.tsx` shows the description from `data-tip` of the button, or else its `aria-label`. `title` is not used, because it does not appear when moving with the keyboard.

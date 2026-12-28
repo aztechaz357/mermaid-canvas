@@ -6,6 +6,7 @@ type Spot = { x: number; y: number };
 const SOURCE = 'flowchart TD\n  A[甲] --> B[乙]\n  A --> C[丙]\n  %% メモ';
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const range = (page: Page) => page.locator('.range');
+const hint = (page: Page) => page.getByText('Shift を押しながらドラッグすると、まとめて選べます');
 /** 選ばれている、ノードの ID */
 const chosen = (page: Page) =>
   page
@@ -179,3 +180,80 @@ for (const [name, code] of [
     expect(await source(page)).toBe(code);
   });
 }
+
+// @verifies SPEC-VIEW-043
+test('ST-RANGE-10 ノードを 1 つだけ選ぶと案内が出て、範囲で選べたら、開き直しても出ない', async ({
+  page,
+}) => {
+  await expect(hint(page)).toHaveCount(0);
+  await node(page, 'A').click();
+  await expect(hint(page)).toBeVisible();
+  // Shift を押しながらのクリックでは、まだ範囲を使っていない
+  await node(page, 'B').click({ modifiers: ['Shift'] });
+  await expect.poll(() => chosen(page)).toEqual(['A', 'B']);
+  await expect(hint(page)).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await node(page, 'A').click();
+  await expect(hint(page)).toBeVisible();
+  expect(await source(page)).toBe(SOURCE);
+
+  await page.keyboard.press('Escape');
+  await pullRange(page, await acrossBAndC(page));
+  await expect.poll(() => chosen(page)).toEqual(['B', 'C']);
+  await page.keyboard.press('Escape');
+  await node(page, 'A').click();
+  await expect(button(page, '枠で囲む')).toBeVisible();
+  await expect(hint(page)).toHaveCount(0);
+  expect(await source(page)).toBe(SOURCE);
+
+  await page.reload();
+  await draw(page, SOURCE, 'C');
+  await node(page, 'A').click();
+  await expect(button(page, '枠で囲む')).toBeVisible();
+  await expect(hint(page)).toHaveCount(0);
+});
+
+// @verifies SPEC-VIEW-043
+test('ST-RANGE-11 何も選ばない範囲では、案内は消えない', async ({ page }) => {
+  const c = await boxOf(node(page, 'C'));
+  const y = c.y + c.height + 60;
+  await pullRange(page, [
+    { x: c.x, y },
+    { x: c.x + 60, y: y + 40 },
+  ]);
+  await node(page, 'A').click();
+  await expect(hint(page)).toBeVisible();
+});
+
+// @verifies SPEC-VIEW-043
+test('ST-RANGE-12 ほかにノードがないか、枠で囲めない図では、案内を出さない', async ({ page }) => {
+  for (const [code, id] of [
+    ['flowchart TD\n  Q[一つ]', 'Q'],
+    ['erDiagram\n  P ||--o{ Q : has', 'Q'],
+  ] as const) {
+    await draw(page, code, id);
+    await node(page, id).click();
+    await expect(page.getByRole('toolbar', { name: '選んだものへの操作' })).toBeVisible();
+    await expect(hint(page)).toHaveCount(0);
+  }
+});
+
+// @verifies SPEC-VIEW-043
+test('ST-RANGE-13 使ったことを残せなくても、開いている間は案内が消える', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new Error('残せない');
+    };
+  });
+  await page.reload();
+  await draw(page, SOURCE, 'C');
+  await node(page, 'A').click();
+  await expect(hint(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await pullRange(page, await acrossBAndC(page));
+  await expect.poll(() => chosen(page)).toEqual(['B', 'C']);
+  await page.keyboard.press('Escape');
+  await node(page, 'A').click();
+  await expect(button(page, '枠で囲む')).toBeVisible();
+  await expect(hint(page)).toHaveCount(0);
+});

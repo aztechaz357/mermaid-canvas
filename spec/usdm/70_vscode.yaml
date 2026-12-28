@@ -34,6 +34,10 @@ requirements:
         text:
           en: There is a setting to stop the diagram from opening automatically, and a button to open it. A closed diagram stays closed until you switch to its code again
           ja: 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない
+      - id: SPEC-VSC-025
+        text:
+          en: VS Code remembers that nodes have been selected by dragging with Shift held, so diagrams opened later no longer explain it
+          ja: Shift を押しながらのドラッグで選んだことを VS Code に残し、後から開いた図では案内しない
       - id: SPEC-VSC-004
         text:
           en: Changes to the code appear in the diagram

@@ -1348,6 +1348,8 @@ type Props = {
     readonly settings: ViewSettings;
     readonly onChange: (settings: ViewSettings) => void;
   };
+  /** 範囲を引いて選んだことがあるか。なければ、操作の欄で案内する */
+  readonly rangeUse: { readonly isUsed: boolean; readonly onUsed: () => void };
   readonly sizes: GraphSizes;
   /** 利用者が決めた位置を反映する前の、自動配置。閉じた枝の下に空けてある場所も含む */
   readonly autoLayout: GraphLayout;
@@ -1505,6 +1507,7 @@ function Canvas({
   canPack,
   onPack,
   view,
+  rangeUse,
   sizes,
   autoLayout: standardLayout,
   onChoose,
@@ -2007,7 +2010,9 @@ function Canvas({
       const isNew = ids.has(id) && !rest.some((t) => t.kind === 'node' && t.id === id);
       return isNew && touches(area, { ...position, width, height }) ? [{ kind: 'node', id }] : [];
     });
-    if (added.length > 0) setChosen([...rest, ...added]);
+    if (added.length === 0) return;
+    setChosen([...rest, ...added]);
+    if (!rangeUse.isUsed) rangeUse.onUsed();
   });
   const isDragging = dragging !== null || range.shown !== null;
   const rangeOrigin = range.shown && pane.current?.getBoundingClientRect();
@@ -3371,8 +3376,8 @@ function Canvas({
               <button
                 data-tip={say(
                   text(
-                    'Put the selected nodes in a frame with a title',
-                    '選んだノードを、題の付いた枠で囲む',
+                    'Put the selected nodes in a frame with a title. Hold Shift and drag to select several',
+                    '選んだノードを、題の付いた枠で囲む。Shift を押しながらドラッグすると、まとめて選べる',
                   ),
                 )}
                 type="button"
@@ -3441,6 +3446,17 @@ function Canvas({
                       : text('Remove frame only', '枠だけ外す'),
                 )}
               </button>
+            )}
+            {/* @trace SPEC-VIEW-043 */}
+            {groupable.length === 1 && graph.nodes.length > 1 && !rangeUse.isUsed && (
+              <span className="selection-hint">
+                {say(
+                  text(
+                    'Hold Shift and drag to select several at once',
+                    'Shift を押しながらドラッグすると、まとめて選べます',
+                  ),
+                )}
+              </span>
             )}
             {onlyGroup && (addable.length > 0 || graph.c4) && (
               <span className="selection-hint">

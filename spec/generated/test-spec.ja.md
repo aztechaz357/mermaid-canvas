@@ -12,9 +12,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 187 |
+| `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 188 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 608 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 387 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 392 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 21 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -57,6 +57,7 @@
 | <a id="ut-path"></a>UT-PATH | **折れ線を、角の丸い線にする**<br>・2 点なら直線<br>・途中の点は、角だけを丸める<br>・短い線では、となりの角と重ならない<br>・滑らかな線では、途中の点を曲線の制御点にする<br>・矢印の先を付ける線は、先の分だけ短くする<br>・点がなければ空 | [SPEC-VIEW-008](traceability-matrix.ja.md#spec-view-008) | [route-path.test.ts](../../src/application/route-path.test.ts) |
 | <a id="ut-place"></a>UT-PLACE | **決めた位置への配置**<br>・決めた位置がなければ、自動配置のまま<br>・決めたノードだけが動き、関係のない矢印は変わらない<br>・動いたノードの矢印は、両端のノードの辺を結び、文字は線の中ほどに置く<br>・両端が同じだけ動いたら、線の形を保つ<br>・ひし形では、外枠ではなく辺で止まる<br>・丸では、外枠ではなく縁で止まる<br>・同じ組を結ぶ矢印は、向きが逆でも重ならない<br>・ぴったり重ねても、計算できない値にならない | [SPEC-MOVE-002](traceability-matrix.ja.md#spec-move-002)<br>[SPEC-MOVE-003](traceability-matrix.ja.md#spec-move-003) | [placement.test.ts](../../src/application/placement.test.ts) |
 | <a id="ut-problems"></a>UT-PROBLEMS | **コードに出す誤り**<br>・正しい本文には、何も出さない<br>・誤りの場所を、行と桁で返す<br>・CRLF のファイルでも、場所がずれない<br>・値を変えて繰り返す確認<br>・書き始める前の本文 … には、何も出さない<br>・扱えない種類の図 … は、誤りとはせず、1 つだけ知らせる<br>・扱えない種類の図の知らせに、扱える図をすべて挙げる | [SPEC-VSC-011](traceability-matrix.ja.md#spec-vsc-011)<br>[SPEC-VSC-012](traceability-matrix.ja.md#spec-vsc-012) | [code-problems.test.ts](../../src/application/code-problems.test.ts) |
+| <a id="ut-rangeuse"></a>UT-RANGEUSE | **範囲で選んだことを、文書を持つ側に残す**<br>・使うと残り、次に開いた図には、本文より先に届く | [SPEC-VSC-025](traceability-matrix.ja.md#spec-vsc-025) | [document-link.test.ts](../../src/application/document-link.test.ts) |
 | <a id="ut-sqact"></a>UT-SQACT | **活性の帯**<br>・… の帯の数・重なり・持ち主が、本物の Mermaid と同じになる<br>・始めたメッセージの線から、終えたメッセージの線まで伸びる<br>・矢印は、帯の縁につながる<br>・すぐに終わる活性も、見える長さにする<br>・SVG に帯を描く | [SPEC-SEQ-010](traceability-matrix.ja.md#spec-seq-010) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | <a id="ut-sqbox"></a>UT-SQBOX | **参加者の囲みと題の配置**<br>・囲みは、中の参加者と見出しだけを囲み、となりと重ならない<br>・題は、いちばん上に出る<br>・SVG にも、囲みの色と見出しと題が出る<br>・囲みも題もなければ、上に空きを作らない | [SPEC-SEQ-017](traceability-matrix.ja.md#spec-seq-017) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
 | <a id="ut-sqcolor"></a>UT-SQCOLOR | **シーケンス図の参加者の色**<br>・箱・人・データベースの塗りと線が、色が一巡した後も本物の Mermaid と同じになる<br>・入れ子と明示的な活性の帯の色が本物の Mermaid と同じになる | [SPEC-SEQ-014](traceability-matrix.ja.md#spec-seq-014) | [sequence-layout.test.ts](../../src/application/sequence-layout.test.ts) |
@@ -454,6 +455,10 @@
 | <a id="st-range-07"></a>ST-RANGE-07 | Escape でやめると、前の選択が残り、離しても何も選ばない | [SPEC-VIEW-037](traceability-matrix.ja.md#spec-view-037) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
 | <a id="st-range-08"></a>ST-RANGE-08 | 枠の中からも引け、枠は選ばずに、中のノードだけを選ぶ | [SPEC-VIEW-036](traceability-matrix.ja.md#spec-view-036) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
 | <a id="st-range-09"></a>ST-RANGE-09 | 状態遷移図でも、範囲で選べる | [SPEC-VIEW-036](traceability-matrix.ja.md#spec-view-036) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-10"></a>ST-RANGE-10 | ノードを 1 つだけ選ぶと案内が出て、範囲で選べたら、開き直しても出ない | [SPEC-VIEW-043](traceability-matrix.ja.md#spec-view-043) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-11"></a>ST-RANGE-11 | 何も選ばない範囲では、案内は消えない | [SPEC-VIEW-043](traceability-matrix.ja.md#spec-view-043) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-12"></a>ST-RANGE-12 | ほかにノードがないか、枠で囲めない図では、案内を出さない | [SPEC-VIEW-043](traceability-matrix.ja.md#spec-view-043) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
+| <a id="st-range-13"></a>ST-RANGE-13 | 使ったことを残せなくても、開いている間は案内が消える | [SPEC-VIEW-043](traceability-matrix.ja.md#spec-view-043) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
 | <a id="st-reconnect-01"></a>ST-RECONNECT-01 | 矢印の先と始まりを別のノードへ引いて付け替え、元に戻してやり直す | [SPEC-EDIT-014](traceability-matrix.ja.md#spec-edit-014)<br>[SPEC-EDIT-015](traceability-matrix.ja.md#spec-edit-015) | [reconnect.spec.ts](../../tests/e2e/reconnect.spec.ts) |
 | <a id="st-reconnect-02"></a>ST-RECONNECT-02 | 何もない所や同じノードで離すか、Escape を押すと、何も変えない | [SPEC-EDIT-016](traceability-matrix.ja.md#spec-edit-016) | [reconnect.spec.ts](../../tests/e2e/reconnect.spec.ts) |
 | <a id="st-reconnect-03"></a>ST-RECONNECT-03 | 端の丸は、フローチャートの矢印を 1 本だけ選んだときに出る | [SPEC-EDIT-014](traceability-matrix.ja.md#spec-edit-014) | [reconnect.spec.ts](../../tests/e2e/reconnect.spec.ts) |
@@ -622,6 +627,7 @@
 | <a id="st-vscode-73"></a>ST-VSCODE-73 | 設定をオンにすると、行き先が真下に来る | [SPEC-VSC-022](traceability-matrix.ja.md#spec-vsc-022) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-74"></a>ST-VSCODE-74 | 図のボタンで設定が変わり、設定を書き換えると、開いている図も変わる | [SPEC-VSC-022](traceability-matrix.ja.md#spec-vsc-022)<br>[SPEC-VSC-023](traceability-matrix.ja.md#spec-vsc-023) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-75"></a>ST-VSCODE-75 | 流れに揃えるボタンは、分岐の設定を変えずに、自分の設定だけを変える | [SPEC-VSC-024](traceability-matrix.ja.md#spec-vsc-024) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-76"></a>ST-VSCODE-76 | 範囲で選ぶと案内が消え、図を開き直しても出ない | [SPEC-VSC-025](traceability-matrix.ja.md#spec-vsc-025)<br>[SPEC-VIEW-043](traceability-matrix.ja.md#spec-view-043) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

@@ -182,6 +182,9 @@ export function useDiagram({ parser, layoutEngine, document, initialSource, sett
       setFolding((now) => withClosed(now, change(now.closed))),
     [],
   );
+  // @trace SPEC-VIEW-045 SPEC-VIEW-047
+  /** 図を見せるだけで、図からは本文を変えない。開き直すと、いつも編集できる状態に戻る */
+  const [isPresenting, setIsPresenting] = useState(false);
   const say = useSay();
   const timer = useRef<number | undefined>(undefined);
   const [notice, setNotice] = useState<Text | null>(null);
@@ -215,6 +218,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource, sett
       window.clearTimeout(timer.current);
       setNotice(null);
       setFolding(ALL_OPEN);
+      setIsPresenting(false);
       setCurrent({ source, drawn: source, view: nextView(null, parser.parse(source)) });
     },
     [parser],
@@ -272,16 +276,19 @@ export function useDiagram({ parser, layoutEngine, document, initialSource, sett
   );
   const canEditLabel = useCallback(
     (target: LabelTarget) => {
+      if (isPresenting) return false;
       const result = plan(labelOperation(target, shownLabel(current.view.graph, target)));
       if (result.ok) setNotice(null);
       else refuse(result.reason);
       return result.ok;
     },
-    [current, plan, refuse],
+    [current, plan, refuse, isPresenting],
   );
   /** 書き換えた箇所を返す。できなければ理由を出して `null` */
   const edit = useCallback(
     (op: GraphOperation): readonly TextEdit[] | null => {
+      // 図からの書き換えは、すべてここを通る
+      if (isPresenting) return null;
       const result = plan(op);
       if (!result.ok) {
         refuse(result.reason);
@@ -293,7 +300,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource, sett
       }
       return result.edits;
     },
-    [plan, refuse, update, document],
+    [plan, refuse, update, document, isPresenting],
   );
   // @trace SPEC-MIND-013
   /** マインドマップを書き換え、枝の開閉を今の ID に移す。今の図と枝の ID を返し、できなければ `null` */
@@ -399,6 +406,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource, sett
   };
   /** 文字を書く前に、そこに足せるかを確かめる。足せなければ理由を出す */
   const canAddAt = (center: Point, parent: string | null): boolean => {
+    if (isPresenting) return false;
     const result = plan(noteAt('x', center, parent));
     if (result.ok) setNotice(null);
     else refuse(result.reason);
@@ -648,6 +656,8 @@ export function useDiagram({ parser, layoutEngine, document, initialSource, sett
     /** `Diagram` にそのまま渡すもの */
     diagram: {
       graph: shown,
+      isPresenting,
+      onPresent: setIsPresenting,
       wholeGraph: graph,
       folds,
       onFold,

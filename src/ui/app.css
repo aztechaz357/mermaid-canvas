@@ -487,6 +487,11 @@ main .react-flow {
   opacity: 1;
 }
 
+/* プレゼンモードでは、線を引く点と、棒の長さを変える所を使わせない */
+.presenting :is(.react-flow__handle, .resize-handle) {
+  visibility: hidden;
+}
+
 /* 選んだ矢印の端。枠の中の矢印（z-index 1000）より前に出す */
 .edge-end {
   position: absolute;
@@ -589,6 +594,7 @@ main .react-flow {
 }
 
 /* 図種によっては、足す操作がない */
+.tool-group[hidden],
 .tool-group:not(:has(button)) {
   display: none;
 }

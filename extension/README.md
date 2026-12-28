@@ -78,6 +78,7 @@ It is plain text, so you can diff it in Git, search it, paste it into Markdown o
 | See the element of the code | Put the cursor on its code. The element is marked in the diagram and moved into view |
 | Look over a large diagram | Click the minimap button at the lower left. The whole diagram and the part on screen appear at the lower right. Click or drag there to move |
 | Find a node or an arrow | Click **Find** or press Ctrl+F in the diagram and type part of its text. **Next** (Enter) and **Previous** (Shift+Enter) go through the matches, and Escape closes the search |
+| Explain a diagram to others | Click **Present** above the diagram. Only what you click is highlighted, and nothing can be edited from the diagram. You can still zoom, move and find text. Press Escape or click **End** to go back |
 | Export an image | Click **↓ SVG** or **↓ PNG**. The layout stays as you see it |
 | Paste the diagram somewhere | Click **Copy image**. The same image as **↓ PNG** goes to the clipboard, ready to paste into a document or a chat |
 | See how Mermaid itself draws it | Click **Preview in Mermaid**. Node positions you set are not used there |

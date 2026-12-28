@@ -687,6 +687,14 @@ A task is a node in the same graph model, and there are no edges. What only Gant
 - `NodeToolbar` of React Flow is not used, because it does not work for arrows and frames and does not avoid other elements.
 - `ui/Tips.tsx` shows the description from `data-tip` of the button, or else its `aria-label`. `title` is not used, because it does not appear when moving with the keyboard.
 
+### 6.46 Presentation mode
+
+- Every change from the diagram goes through `edit` in `ui/use-diagram.ts`. Presentation mode stops it there, so the code stays the same even if new ways to edit are added later. Editing text and adding nodes are also stopped before they start, in `canEditLabel` and `canAddAt`, so that no text field appears.
+- Undo and redo do not go through `edit`. `ui/App.tsx` and `ui/EmbeddedApp.tsx` stop these keys only while the focus is in the diagram. They still work in the code.
+- The selection works as usual. Only the highlight is left because the panel and the ends of arrows are not drawn. React Flow uses the points for drawing lines to place the lines, so they are hidden with `visibility` instead of being removed.
+- Nodes are passed as not draggable, so dragging on a node moves the view.
+- Collapsing branches does not change the code, so it still works in presentation mode.
+
 ## 7. Testing
 
 Details are in the [test design](test-design.md).

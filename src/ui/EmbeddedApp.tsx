@@ -58,6 +58,7 @@ export function EmbeddedApp(props: Props) {
       initialSource,
       settings,
     });
+  const { isPresenting } = diagram;
   const images = useImages({
     parser,
     renderer,
@@ -90,7 +91,7 @@ export function EmbeddedApp(props: Props) {
         // VS Code は、図の画面にあるときの Ctrl+Z を、文書ではなく画面の中の文字に使ってしまう
         event.preventDefault();
         event.stopImmediatePropagation();
-        if (!isCovered()) onHistory(action);
+        if (!isCovered() && !isPresenting) onHistory(action);
         return;
       }
       const isSave = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey;
@@ -103,7 +104,7 @@ export function EmbeddedApp(props: Props) {
     };
     window.addEventListener('keydown', onKeyDown, { capture: true });
     return () => window.removeEventListener('keydown', onKeyDown, { capture: true });
-  }, [onSave, onHistory]);
+  }, [onSave, onHistory, isPresenting]);
 
   // @trace SPEC-VSC-023
   const view = {

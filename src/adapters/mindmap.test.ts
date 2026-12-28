@@ -2,7 +2,7 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { hasErrors } from '../application/diagram-parser.ts';
 import { unsupportedNotes } from '../application/diagram-view.ts';
-import { isExpectedMindmapEdit } from '../application/mindmap-edit-check.ts';
+import { branchIdsAfter, isExpectedMindmapEdit } from '../application/mindmap-edit-check.ts';
 import { type GraphOperation, planEdit } from '../domain/plan-edit.ts';
 import { applyEdits } from '../domain/text-edit.ts';
 import { mermaidParser } from './mermaid-parser.ts';
@@ -125,6 +125,36 @@ describe('IT-MMADD 枝を足す', () => {
   it('根のとなりや、ほかに根がある本文には足せない', () => {
     expect(run(SOURCE, sibling('n:root', 'x'))).toEqual(refused);
     expect(run(SOURCE, child(null, 'x'))).toEqual(refused);
+  });
+});
+
+// @verifies SPEC-MIND-002 SPEC-MIND-013
+describe('IT-MMIDS 同じ名前の枝があるとき、操作の後の枝の ID を求める', () => {
+  const code = chart('r', '  B', '    D', '  新', '  C');
+  const idsAfter = (source: string, op: GraphOperation) => {
+    const after = graphOf(run(source, op) as string);
+    return { after, ...branchIdsAfter(graphOf(source), after, op) };
+  };
+
+  it('前の枝より上に足しても、足した枝を返す', () => {
+    for (const op of [sibling('n:D', '新'), child('n:B', '新')]) {
+      const { after, added, kept } = idsAfter(code, op);
+      expect(added).toBe('n:新');
+      expect(after.mindmap?.places['n:新']?.parent).toBe('n:B');
+      expect(kept.get('n:新')).toBe('n:新@2');
+    }
+    expect(idsAfter(code, child('n:C', '新')).added).toBe('n:新@2');
+  });
+
+  it('移した枝と、名前を変えた枝と、消した後に残る枝を追う', () => {
+    const twice = chart('r', '  B', '    新', '  新', '    x', '  C');
+    expect(idsAfter(twice, move('n:新', 'n:C')).kept.get('n:新')).toBe('n:新@2');
+    expect(idsAfter(twice, move('n:新', 'n:C')).kept.get('n:新@2')).toBe('n:新');
+    expect(idsAfter(twice, rename('n:新', 'y')).kept.get('n:新@2')).toBe('n:新');
+    const removed = idsAfter(twice, remove('n:新'));
+    expect(removed.kept.has('n:新')).toBe(false);
+    expect(removed.kept.get('n:新@2')).toBe('n:新');
+    expect(removed.added).toBeNull();
   });
 });
 

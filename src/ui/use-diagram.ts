@@ -6,6 +6,7 @@ import { type DiagramParser, hasErrors } from '../application/diagram-parser.ts'
 import { nextView, unsupportedNotes } from '../application/diagram-view.ts';
 import { isExpectedEdit, isGroupEdit } from '../application/edit-check.ts';
 import type { GraphLayout, GraphSizes, LayoutEngine } from '../application/layout-engine.ts';
+import { branchIdsAfter } from '../application/mindmap-edit-check.ts';
 import { addedNoteId } from '../application/note-check.ts';
 import { movedMessageId } from '../application/sequence-edit-check.ts';
 import { layoutDiagram } from '../application/sequence-layout.ts';
@@ -40,7 +41,7 @@ import type { MessagePlace } from '../domain/sequence-edit.ts';
 import type { WrapWord } from '../domain/sequence-frame.ts';
 import { laneOf, lanesOf } from '../domain/swimlane-edit.ts';
 import { type Text, text } from '../domain/text.ts';
-import { applyEdits } from '../domain/text-edit.ts';
+import { applyEdits, type TextEdit } from '../domain/text-edit.ts';
 import { type TimelineOperation, timelinePosition } from '../domain/timeline-edit.ts';
 import { type ChosenKind, FIELD_OF, type LabelTarget } from './label-editing.ts';
 import { useSay } from './language.ts';
@@ -179,15 +180,6 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       setFolding((now) => withClosed(now, change(now.closed))),
     [],
   );
-  /** 名前や場所の変わった枝を、同じ順番の枝とみなして、開閉を残す */
-  const keepFolding = useCallback(
-    (before: FlowGraph, after: FlowGraph) =>
-      setFolding((now) => ({
-        closed: sameBranches(before, after, now.closed),
-        packed: sameBranches(before, after, now.packed),
-      })),
-    [],
-  );
   const say = useSay();
   const timer = useRef<number | undefined>(undefined);
   const [notice, setNotice] = useState<Text | null>(null);
@@ -285,36 +277,55 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     },
     [current, plan, refuse],
   );
-  /** 書き換えたら `true`。できなければ理由を出す。 */
-  const run = useCallback(
-    (op: GraphOperation): boolean => {
+  /** 書き換えた箇所を返す。できなければ理由を出して `null` */
+  const edit = useCallback(
+    (op: GraphOperation): readonly TextEdit[] | null => {
       const result = plan(op);
       if (!result.ok) {
         refuse(result.reason);
-        return false;
+        return null;
       }
       if (result.edits.length > 0) {
         document.apply(result.edits);
         update(document.getSource());
       }
-      return true;
+      return result.edits;
     },
     [plan, refuse, update, document],
   );
+  // @trace SPEC-MIND-013
+  /** マインドマップを書き換え、枝の開閉を今の ID に移す。今の図と枝の ID を返し、できなければ `null` */
+  const editBranches = useCallback(
+    (op: GraphOperation) => {
+      const before = parser.parse(document.getSource()).graph;
+      if (!edit(op)) return null;
+      const { graph } = parser.parse(document.getSource());
+      const ids = branchIdsAfter(before, graph, op);
+      setFolding((now) => ({
+        closed: sameBranches(ids.kept, now.closed),
+        packed: sameBranches(ids.kept, now.packed),
+      }));
+      return { graph, ...ids };
+    },
+    [edit, parser, document],
+  );
+  /** 書き換えたら `true`。できなければ理由を出す。 */
+  const run = useCallback(
+    (op: GraphOperation): boolean =>
+      (current.view.graph.mindmap ? editBranches(op) : edit(op)) !== null,
+    [current, edit, editBranches],
+  );
   const onEditLabel = useCallback(
     (target: LabelTarget, label: string): string | null => {
-      const before = parser.parse(document.getSource()).graph;
-      const { nodes, requirement } = before;
+      const { nodes, requirement, mindmap } = parser.parse(document.getSource()).graph;
+      if (mindmap) return editBranches(labelOperation(target, label))?.kept.get(target.id) ?? null;
       if (!run(labelOperation(target, label))) return null;
-      if (before.mindmap) {
-        keepFolding(before, parser.parse(document.getSource()).graph);
-      }
       if (!requirement || target.kind !== 'node') return null;
       // 要求図では名前が ID なので、同じ順番のものを、改名した後のものとみなす
       const at = nodes.findIndex((n) => n.id === target.id);
       return parser.parse(document.getSource()).graph.nodes[at]?.id ?? null;
     },
-    [run, parser, document, keepFolding],
+    [run, editBranches, parser, document],
   );
   const onRemove = useCallback(
     (targets: readonly LabelTarget[]) => {
@@ -399,32 +410,28 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
   /** 足した枝の ID を返す。足せなければ `null`。`target` が `null` なら根を足す */
   const onAddBranch = (target: string | null, place: 'child' | 'sibling'): string | null => {
     const label = say(newLabel(current.view.graph));
-    const before = new Set(parser.parse(document.getSource()).graph.nodes.map((n) => n.id));
-    if (!run({ kind: 'addBranch', target, place, label })) return null;
-    const { graph } = parser.parse(document.getSource());
-    const added = graph.nodes.find((n) => !before.has(n.id));
-    if (!added) return null;
-    setClosed((now) => openAbove(graph, now, added.id));
-    return added.id;
+    const done = editBranches({ kind: 'addBranch', target, place, label });
+    const added = done?.added ?? null;
+    if (!done || added === null) return null;
+    setClosed((now) => openAbove(done.graph, now, added));
+    return added;
   };
 
   // @trace SPEC-MIND-011
   /** 入れ替えた後の 2 つの枝の ID を返す。できなければ `null`。同じ名前の枝の ID は、順番で変わる */
   const onSwapBranches = (a: string, b: string): string[] | null => {
-    const before = parser.parse(document.getSource()).graph;
-    if (!run({ kind: 'swapBranches', nodeIds: [a, b] })) return null;
-    const after = parser.parse(document.getSource()).graph;
-    // 下の枝は場所に残るので、開閉も場所に残す
-    keepFolding(before, after);
-    return [a, b].flatMap(
-      (id) => after.nodes[before.nodes.findIndex((n) => n.id === id)]?.id ?? [],
-    );
+    // 下の枝は場所に残るので、開閉も場所に残る
+    const done = editBranches({ kind: 'swapBranches', nodeIds: [a, b] });
+    return done && [a, b].flatMap((id) => done.kept.get(id) ?? []);
   };
-  const onMoveBranch = (nodeId: string, parent: string) => {
-    if (!run({ kind: 'moveBranch', nodeId, parent })) return;
+  /** 前の ID から、移した後の ID。移せなければ `null` */
+  const onMoveBranch = (nodeId: string, parent: string): ReadonlyMap<string, string> | null => {
+    const done = editBranches({ kind: 'moveBranch', nodeId, parent });
+    if (!done) return null;
     // 閉じた枝の下へ移したら、移した枝が見えるように開く
-    const { graph } = parser.parse(document.getSource());
-    setClosed((now) => openAbove(graph, now, nodeId));
+    const moved = done.kept.get(nodeId) ?? nodeId;
+    setClosed((now) => openAbove(done.graph, now, moved));
+    return done.kept;
   };
 
   // @trace SPEC-GANTT-003
@@ -525,11 +532,12 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
       ? 'string attribute'
       : say(kind === 'attribute' ? text('+attribute', '+属性') : text('+method()', '+操作()'));
     const op = { kind: 'addMember', nodeId, text: written } as const;
-    if (!run(op)) return null;
+    const at = edit(op)?.[0]?.range.start;
+    if (at === undefined) return null;
     const after = parser.parse(document.getSource()).graph;
     if (before.er)
       return after.nodes.find((n) => n.id === nodeId)?.attributeRows?.at(-1)?.id ?? null;
-    return addedMemberId(before, after, nodeId);
+    return addedMemberId(before, after, nodeId, at);
   };
 
   /** 動かした後の ID を返す。動かせなければ `null` */

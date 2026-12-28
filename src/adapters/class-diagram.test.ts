@@ -1,6 +1,6 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { isExpectedClassEdit } from '../application/class-edit-check.ts';
+import { addedMemberId, isExpectedClassEdit } from '../application/class-edit-check.ts';
 import { hasErrors } from '../application/diagram-parser.ts';
 import { unsupportedNotes } from '../application/diagram-view.ts';
 import { relationOf } from '../domain/class-edit.ts';
@@ -258,6 +258,21 @@ describe('IT-CLMEMBER 属性と操作を、図から足し、変え、消す', (
     ],
   ])('%j のクラスに属性を足す', (before, after) => {
     expect(run(chart(...before), addMember('A', ' +y : int '))).toBe(chart(...after));
+  });
+
+  it.each([
+    [['class A', 'A : +y', 'A : +f()'], '+y', 'm:A#1'],
+    [['class A {', '  +y', '}', 'A : +y'], '+y', 'm:A#2'],
+    [['class A {', '  +f()', '}', 'A : +y'], '+y', 'm:A#2'],
+    [['A : +y'], '+y', 'm:A#2'],
+  ])('%j に同じ行があっても、足した行の ID を返す', (lines, text, id) => {
+    const source = chart(...lines);
+    const before = graphOf(source);
+    const plan = planEdit(source, before, addMember('A', text));
+    if (!plan.ok) throw new Error('足せない');
+    const after = graphOf(applyEdits(source, plan.edits));
+    const at = plan.edits[0]?.range.start ?? -1;
+    expect(addedMemberId(before, after, 'A', at)).toBe(id);
   });
 
   it('書いてある場所で、属性と操作を変える', () => {

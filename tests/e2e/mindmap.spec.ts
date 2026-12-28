@@ -67,6 +67,28 @@ test('ST-MIND-02 選んだ枝の下と、となりに枝を足す。字下げの
   expect(await source(page)).toMatch(/ {8}C\n {8}隣$/);
 });
 
+// @verifies SPEC-MIND-002 SPEC-MIND-013
+test('ST-MIND-21 同じ名前の枝が下にあっても、足した枝を編集し、選択と開閉は元の枝に残る', async ({
+  page,
+}) => {
+  const code = 'mindmap\n  Root\n    B\n      D\n    新しい枝\n      x\n    C';
+  await write(page, code);
+  await expect(edges(page)).toHaveCount(5);
+  await fold(page, 'n:新しい枝').click();
+  await expect(node(page, 'n:x')).toHaveCount(0);
+  await node(page, 'n:D').click();
+  await button(page, '+ となり').click();
+  await expect(page.getByRole('textbox', { name: 'ラベル' })).toBeFocused();
+  // 下にある枝は、ID が変わっても閉じたまま
+  await expect(fold(page, 'n:新しい枝@2')).toHaveAttribute('data-mark', '+1');
+  await page.keyboard.insertText('足した');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => source(page)).toBe(code.replace('      D\n', '      D\n      足した\n'));
+  await expect(node(page, 'n:足した').locator('.shape')).toHaveClass(/selected/);
+  await expect(node(page, 'n:新しい枝').locator('.shape')).not.toHaveClass(/selected/);
+  await expect(fold(page, 'n:新しい枝')).toHaveAttribute('data-mark', '+1');
+});
+
 // @verifies SPEC-MIND-002
 test('ST-MIND-03 見出しだけの本文に、根を足せる', async ({ page }) => {
   await write(page, 'mindmap');

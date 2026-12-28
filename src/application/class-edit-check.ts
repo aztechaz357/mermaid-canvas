@@ -227,17 +227,22 @@ export function isExpectedClassEdit(
 }
 
 /** 属性と操作を、本文に書いた順に並べる。ID の番号が、書いた順になっている */
-function linesInOrder(graph: FlowGraph, nodeId: string): Line[] {
+function linesInOrder(graph: FlowGraph, nodeId: string): ClassMember[] {
   const box = graph.nodes.find((n) => n.id === nodeId)?.classBox;
   const number = (id: string) => Number(/#(\d+)$/.exec(id)?.[1] ?? 0);
-  return [...linesOf(box?.attributes), ...linesOf(box?.methods)].sort(
+  return [...(box?.attributes ?? []), ...(box?.methods ?? [])].sort(
     (a, b) => number(a.id) - number(b.id),
   );
 }
 
-/** 足した属性か操作の ID。見つからなければ `null` */
-export function addedMemberId(before: FlowGraph, after: FlowGraph, nodeId: string): string | null {
-  const [had, has] = [linesInOrder(before, nodeId), linesInOrder(after, nodeId)];
-  if (has.length !== had.length + 1) return null;
-  return has.find((line, i) => line.written !== had[i]?.written)?.id ?? null;
+// @trace SPEC-CLASS-009
+/** 前の本文の `at` に足した、属性か操作の ID。同じ行がほかにもあるので、文字ではなく場所で決める。見つからなければ `null` */
+export function addedMemberId(
+  before: FlowGraph,
+  after: FlowGraph,
+  nodeId: string,
+  at: number,
+): string | null {
+  const above = linesInOrder(before, nodeId).filter((line) => line.range.start < at);
+  return linesInOrder(after, nodeId)[above.length]?.id ?? null;
 }

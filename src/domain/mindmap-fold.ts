@@ -61,10 +61,9 @@ export function openAbove(graph: FlowGraph, closed: Closed, id: string): Closed 
 }
 
 // @trace SPEC-MIND-013
-/** 枝の ID は名前で決まるので、名前の変更や入れ替えの後は、同じ順番の枝の ID に替える。 */
-export function sameBranches(before: FlowGraph, after: FlowGraph, closed: Closed): Closed {
+/** 枝の ID は名前と順番で決まるので、図での操作の後は、今の ID（`kept`）に替える。消えた枝は、元に戻したときのために残す。 */
+export function sameBranches(kept: ReadonlyMap<string, string>, closed: Closed): Closed {
   if (closed.size === 0) return closed;
-  return new Set(
-    before.nodes.flatMap((n, i) => (closed.has(n.id) ? (after.nodes[i]?.id ?? []) : [])),
-  );
+  const used = new Set(kept.values());
+  return new Set([...closed].flatMap((id) => kept.get(id) ?? (used.has(id) ? [] : id)));
 }

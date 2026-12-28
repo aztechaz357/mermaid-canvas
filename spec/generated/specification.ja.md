@@ -58,6 +58,9 @@
 | <a id="spec-view-035"></a>**[SPEC-VIEW-035](traceability-matrix.ja.md#spec-view-035)** | 上の欄と、選んだものへの操作の欄のボタンにマウスを重ねるか、キーボードで移ると、何をするかの短い説明が出る | [REQ-VIEW-08](requirements-spec.ja.md#view) | 機能 | ST 1 | ✅ 実装済 |
 | <a id="spec-view-036"></a>**[SPEC-VIEW-036](traceability-matrix.ja.md#spec-view-036)** | 何もない所から Shift を押しながら引くと、範囲に少しでもかかったノードを、すべて選択に足す。枠と矢印は含めない。そのまま枠で囲んだり、消したりできる | [REQ-VIEW-09](requirements-spec.ja.md#view) | 機能 | ST 7 | ✅ 実装済 |
 | <a id="spec-view-037"></a>**[SPEC-VIEW-037](traceability-matrix.ja.md#spec-view-037)** | 引いている間は範囲が見え、Escape でやめると、前の選択が残る。本文と変更履歴は変わらない。Shift を押さずに引くと、これまでどおり画面が動く | [REQ-VIEW-09](requirements-spec.ja.md#view) | 機能 | ST 4 | ✅ 実装済 |
+| <a id="spec-view-038"></a>**[SPEC-VIEW-038](traceability-matrix.ja.md#spec-view-038)** | 分岐を角に揃えると、フローチャートのひし形と状態遷移図の choice で、線が角に付く。下向きの図では、上から入り、先へ進む出口のうち先に書いたものが下、もう 1 本が右から出て、戻り線は左に入る。ほかの向きでは流れに合わせて回し、横向きの図のもう 1 本の出口は、上と下の近いほうを使う。3 本目の出口は、残った角を使う。出口が 1 本か 4 本以上のもの、自分に戻る線のあるもの、戻り線の角が残らないものは、もとの描き方のままにする | [REQ-VIEW-10](requirements-spec.ja.md#view) | 機能 | IT 1、ST 3 | ✅ 実装済 |
+| <a id="spec-view-039"></a>**[SPEC-VIEW-039](traceability-matrix.ja.md#spec-view-039)** | 分岐を角に揃えると、まっすぐ進む出口の行き先を、場所があれば、ひし形の真下（横向きなら真横）に置く。ノードは重ならず、手で位置を決めたノードは動かない。線は、ノードを横切らないように引き直す。そう引けない分岐は、もとの線のままにする | [REQ-VIEW-10](requirements-spec.ja.md#view) | 機能 | IT 1、ST 2 | ✅ 実装済 |
+| <a id="spec-view-040"></a>**[SPEC-VIEW-040](traceability-matrix.ja.md#spec-view-040)** | ブラウザ版では「分岐を角に揃える」で切り替える。はじめはオフで、選んだほうは開き直しても残る。本文と変更履歴は変わらない。SVG と PNG には、画面と同じ線が出る | [REQ-VIEW-10](requirements-spec.ja.md#view) | 機能 | ST 3 | ✅ 実装済 |
 
 ## EDIT — 図からの編集
 
@@ -164,6 +167,7 @@
 | <a id="spec-vsc-019"></a>**[SPEC-VSC-019](traceability-matrix.ja.md#spec-vsc-019)** | VS Code のエディタでカーソルを動かすと、その所の要素を図で示す。Markdown では、開いているブロックの中にカーソルがあるときだけにする。図からの書き換えで動いたカーソルは、数えない | [REQ-VSC-05](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | <a id="spec-vsc-020"></a>**[SPEC-VSC-020](traceability-matrix.ja.md#spec-vsc-020)** | コマンド「新しいブレストの面」で、flowchart TD だけの新しい文書を図で開く。ファイルは作らない。コマンドの名前は表示言語に合わせる | [REQ-VSC-06](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | <a id="spec-vsc-021"></a>**[SPEC-VSC-021](traceability-matrix.ja.md#spec-vsc-021)** | 面を保存すると保存先を選べ、やめても書いたものは残る。.mmd で保存した後は、コードと図を並べて出し、古いタブを残さない | [REQ-VSC-06](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
+| <a id="spec-vsc-022"></a>**[SPEC-VSC-022](traceability-matrix.ja.md#spec-vsc-022)** | 設定 mermaidCanvas.alignDecisions をオンにすると、分岐の線を角に揃える。はじめはオフ。変えると、開いている図にもすぐ反映する | [REQ-VSC-07](requirements-spec.ja.md#vsc) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 
 ## STATE — 状態遷移図
 

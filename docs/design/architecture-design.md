@@ -210,6 +210,15 @@ Arrow text follows the same rules, with these differences.
 - The code does not change while a node is held. It is written once on release. A move of less than 5px on the screen counts as a click.
 - Moving a node alone does not change the scroll position or zoom.
 
+#### Aligning the lines of decisions
+
+This runs in two steps, and only when it is on. When it is off, neither step runs.
+
+- **Placing nodes** (`application/decision-layout.ts`): the automatic layout is computed once to choose a corner for each line (`decision-corners.ts`). The corners are then passed as `ports` and the layout is computed again, which puts the targets in the same order as the corners. After that, starting from the lowest decision, nodes are shifted so that the target straight ahead sits right below. A shift that makes nodes or frames overlap is not used.
+- **Lines** (`decision-lines.ts`): once positions set by hand are applied, only the lines of decisions are drawn again. Dragging and image export go through the same step. `right-angle-route.ts` tries horizontal and vertical lines from the shortest and picks one that crosses no node.
+- Swimlane diagrams are left out, because Mermaid already draws their lines toward the corners.
+- The setting is not written in the code. The browser keeps it in `localStorage`, and VS Code sends the value of its setting to the diagram.
+
 ### 6.10 Images as seen on the screen
 
 - The SVG is built from the graph model and layout rather than copied from the screen (`application/diagram-svg.ts`). Controls do not get in and zoom has no effect. The colors are the same values as in `app.css`, so change both together.

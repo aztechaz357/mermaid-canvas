@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { browserFiles } from './adapters/browser-files.ts';
 import { localDrafts } from './adapters/local-drafts.ts';
+import { localSettings } from './adapters/local-settings.ts';
 import { mermaidLayout } from './adapters/mermaid-layout.ts';
 import { mermaidParser } from './adapters/mermaid-parser.ts';
 import { mermaidRenderer } from './adapters/mermaid-renderer.ts';
@@ -24,6 +25,7 @@ createRoot(root).render(
         renderer={mermaidRenderer}
         files={browserFiles}
         drafts={localDrafts}
+        settingsStore={localSettings}
       />
     </LanguageContext>
   </StrictMode>,

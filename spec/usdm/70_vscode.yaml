@@ -150,3 +150,16 @@ requirements:
         text:
           en: Saving the board asks where to save it, and canceling keeps what was written. After saving as .mmd, the code and the diagram are shown side by side, and no old tab is left
           ja: 面を保存すると保存先を選べ、やめても書いたものは残る。.mmd で保存した後は、コードと図を並べて出し、古いタブを残さない
+  - id: REQ-VSC-07
+    text:
+      en: How decisions are drawn can be chosen in the settings of VS Code
+      ja: 分岐の描き方を、VS Code の設定で選べること
+    reason:
+      en: So that every diagram opens the same way, and a project can share the choice
+      ja: どの図も同じ見せ方で開き、プロジェクトで揃えることもできるようにするため
+    status: implemented
+    specs:
+      - id: SPEC-VSC-022
+        text:
+          en: The setting mermaidCanvas.alignDecisions, off at first, aligns the lines of decisions to the corners. Changing it updates open diagrams right away
+          ja: 設定 mermaidCanvas.alignDecisions をオンにすると、分岐の線を角に揃える。はじめはオフ。変えると、開いている図にもすぐ反映する

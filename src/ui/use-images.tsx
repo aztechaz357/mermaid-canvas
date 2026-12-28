@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from 'react';
+import { finishLines } from '../application/decision-layout.ts';
 import { type DiagramParser, hasErrors } from '../application/diagram-parser.ts';
 import type { DiagramRenderer, RenderedDiagram } from '../application/diagram-renderer.ts';
 import { type SvgImage, toSvg } from '../application/diagram-svg.ts';
@@ -76,7 +77,8 @@ export function useImages(options: Options) {
     const whole = drawable()?.graph;
     if (!whole) return null;
     const { graph, sizes, layout: auto } = visiblePart(whole);
-    const layout = placeNodes(graph, auto, positionsOf(graph));
+    const placed = placeNodes(graph, auto, positionsOf(graph));
+    const layout = finishLines(graph, auto, placed, sizes);
     const { fontFamily } = getComputedStyle(window.document.body);
     return toSvg(graph, layout, {
       fontFamily,

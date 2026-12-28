@@ -5,6 +5,7 @@ import type { MessagePlace } from '../domain/sequence-edit.ts';
 export type ActivationBar = Box & { readonly participantIndex: number };
 
 import type { JourneyLayout } from './journey-layout.ts';
+import type { Side } from './right-angle-route.ts';
 import type { TimelineLayout } from './timeline-layout.ts';
 
 export type { Point };
@@ -129,6 +130,8 @@ export type GraphLayout = {
   readonly gantt?: GanttLayout;
   readonly journey?: JourneyLayout;
   readonly timeline?: TimelineLayout;
+  /** 分岐のひし形につながる線を、角に揃える */
+  readonly toCorners?: true;
   /** シーケンス図のときだけある。`size` は左上を原点とした、図の全体 */
   readonly sequence?: {
     readonly lifelines: readonly Lifeline[];
@@ -145,7 +148,11 @@ export type GraphLayout = {
   };
 };
 
+/** 矢印の端を付ける、ノードの辺。決めない端は持たない */
+export type EdgeSides = ReadonlyMap<string, { readonly source?: Side; readonly target?: Side }>;
+
 /** 自動配置の差し替え口。 */
 export interface LayoutEngine {
-  layout(graph: FlowGraph, sizes: GraphSizes): GraphLayout;
+  /** `sides` を渡すと、その辺の真ん中から出入りする線に合わせて、ノードを並べる */
+  layout(graph: FlowGraph, sizes: GraphSizes, sides?: EdgeSides): GraphLayout;
 }

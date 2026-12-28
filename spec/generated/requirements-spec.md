@@ -13,13 +13,13 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
-| [VIEW Showing the diagram](#view) | 9 | 37 | Implemented |
+| [VIEW Showing the diagram](#view) | 10 | 40 | Implemented |
 | [EDIT Editing from the diagram](#edit) | 2 | 29 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 10 | Implemented |
-| [VSC VS Code extension](#vsc) | 6 | 21 | Implemented |
+| [VSC VS Code extension](#vsc) | 7 | 22 | Implemented |
 | [STATE State diagrams](#state) | 2 | 9 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 24 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 14 | Implemented |
@@ -148,6 +148,17 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Reason |  | Clicking many nodes one by one takes too long when grouping them |  |
 | Specification | [SPEC-VIEW-036](specification.md#spec-view-036) | Dragging from empty space with Shift held adds every node the area touches to the selection. Frames and arrows are not included. The nodes can then be wrapped in a frame or deleted right away |  |
 | Specification | [SPEC-VIEW-037](specification.md#spec-view-037) | The area is shown while dragging, and Escape cancels it, keeping the earlier selection. Neither the code nor the undo history changes. Dragging without Shift still moves the view |  |
+
+### REQ-VIEW-10 The way into a decision and the ways out of it can be told apart at a glance
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-VIEW-10** | **The way into a decision and the ways out of it can be told apart at a glance** | ✅ Implemented |
+| Reason |  | Mermaid attaches lines partway along the slanted edges of a diamond. The figures of the UML 2.5 specification (14.25, 14.32, 15.22 and 15.40) attach them to its corners |  |
+| Notes |  | The specification does not state which corner to use in words, so this is an option and is off at first. |  |
+| Specification | [SPEC-VIEW-038](specification.md#spec-view-038) | When decisions are aligned, lines attach to the corners of diamonds in flowcharts and of choices in state diagrams. Going down, lines come in at the top, the first exit written that leads onward leaves at the bottom, the other at the right, and lines coming back enter at the left. Other directions turn with the flow, and going sideways the other exit uses the top or bottom, whichever is nearer. A third exit takes the corner that is left. Diamonds with one exit or more than three, with a line to themselves, or with no corner left for lines coming back are drawn as before |  |
+| Specification | [SPEC-VIEW-039](specification.md#spec-view-039) | When decisions are aligned, the node after the exit that goes straight on is placed right below the diamond (or right beside it) where there is room. Nodes do not overlap, nodes placed by hand do not move, and the lines are drawn again without crossing nodes. A decision whose lines cannot be drawn that way keeps its lines |  |
+| Specification | [SPEC-VIEW-040](specification.md#spec-view-040) | The button Align decisions turns this on and off in the browser, and it is off at first. The choice is kept after reloading. The code and the undo history do not change. SVG and PNG files show the lines as on the screen |  |
 
 <a id="edit"></a>
 
@@ -384,6 +395,14 @@ Edit from both the code and the diagram inside VS Code.
 | Reason |  | Making a file and writing the first line before anything else gets in the way of jotting down ideas |  |
 | Specification | [SPEC-VSC-020](specification.md#spec-vsc-020) | The command New Brainstorming Board opens a new document with only flowchart TD as a diagram. No file is made, and the name of the command follows the display language |  |
 | Specification | [SPEC-VSC-021](specification.md#spec-vsc-021) | Saving the board asks where to save it, and canceling keeps what was written. After saving as .mmd, the code and the diagram are shown side by side, and no old tab is left |  |
+
+### REQ-VSC-07 How decisions are drawn can be chosen in the settings of VS Code
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-VSC-07** | **How decisions are drawn can be chosen in the settings of VS Code** | ✅ Implemented |
+| Reason |  | So that every diagram opens the same way, and a project can share the choice |  |
+| Specification | [SPEC-VSC-022](specification.md#spec-vsc-022) | The setting mermaidCanvas.alignDecisions, off at first, aligns the lines of decisions to the corners. Changing it updates open diagrams right away |  |
 
 <a id="state"></a>
 

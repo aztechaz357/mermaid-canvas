@@ -11,6 +11,7 @@ import { addedNoteId } from '../application/note-check.ts';
 import { movedMessageId } from '../application/sequence-edit-check.ts';
 import { layoutDiagram } from '../application/sequence-layout.ts';
 import type { SourceDocument } from '../application/source-document.ts';
+import type { ViewSettings } from '../application/view-settings.ts';
 import type { ArrowKind } from '../domain/arrow-kind.ts';
 import type { C4BoundaryOperation } from '../domain/c4-boundary-edit.ts';
 import type { C4Macro } from '../domain/c4-edit.ts';
@@ -161,11 +162,12 @@ type Options = {
   readonly layoutEngine: LayoutEngine;
   readonly document: SourceDocument;
   readonly initialSource: string;
+  readonly settings: ViewSettings;
 };
 
 // @trace SPEC-VIEW-004 SPEC-VIEW-011 SPEC-VIEW-012 SPEC-EDIT-012 SPEC-EDIT-013 SPEC-STATE-006 SPEC-SEQ-006 SPEC-CLASS-006 SPEC-GROUP-005
 /** 本文から図を作り、図の操作を本文の書き換えにする。本文をどこで持つかによらない。 */
-export function useDiagram({ parser, layoutEngine, document, initialSource }: Options) {
+export function useDiagram({ parser, layoutEngine, document, initialSource, settings }: Options) {
   const [current, setCurrent] = useState(() => ({
     source: initialSource,
     /** 今の図のもとの本文。誤りがある間は、直近の正しい本文 */
@@ -607,9 +609,9 @@ export function useDiagram({ parser, layoutEngine, document, initialSource }: Op
     (whole: FlowGraph) => {
       const { graph: placed } = foldBranches(whole, packed);
       const sizes = measureGraph(placed);
-      return { sizes, layout: layoutDiagram(layoutEngine, placed, sizes) };
+      return { sizes, layout: layoutDiagram(layoutEngine, placed, sizes, settings) };
     },
-    [packed, layoutEngine],
+    [packed, layoutEngine, settings],
   );
   // @trace SPEC-MIND-015
   const visiblePart = useCallback(

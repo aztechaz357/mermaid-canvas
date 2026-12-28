@@ -74,7 +74,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 
 | Syntax | Shown in the diagram | Edited from the diagram |
 |---|---|---|
-| Rectangle `[ ]`, rounded `( )`, diamond `{ }`, circle `(( ))`, cylinder `[( )]` | ✅ | ✅ Double-click empty space to add a rectangle there. Select one and choose its shape under **Shape** |
+| Rectangle `[ ]`, rounded `( )`, diamond `{ }`, circle `(( ))`, cylinder `[( )]` | ✅ **Align decisions** (in VS Code, the setting `mermaidCanvas.alignDecisions`) attaches lines to the corners of diamonds, as in UML | ✅ Double-click empty space to add a rectangle there. Select one and choose its shape under **Shape** |
 | Other shapes, such as `([ ])` and `{{ }}` | ⚠️ As a dashed rectangle | ✅ Can be changed to one of the five above under **Shape**, but not added |
 | Arrows `-->`, `-.->`, `==>`, `---` and their text | ✅ | ✅ Select one and choose its kind under **Line**, or drag the dot at either end to move that end to another node. New arrows are `-->` |
 | `-.-`, `===` | ✅ | ✅ Can be changed to one of the four above under **Line** |
@@ -93,7 +93,7 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 | States `A`, `A : text`, `state "text" as A` | ✅ | ✅ |
 | Start and end `[*]` | ✅ | ✅ Select a state and use the buttons, also for the start and end inside a frame |
 | Transition `-->` and its text | ✅ | ✅ |
-| `<<choice>>`, `<<fork>>`, `<<join>>` | ✅ | ✅ Except adding one |
+| `<<choice>>`, `<<fork>>`, `<<join>>` | ✅ The lines of `<<choice>>` can be aligned to its corners too | ✅ Except adding one |
 | Nested states | ✅ | ✅ Wrapping states, adding states inside, changing the title and removing only the frame. Drag a state or a frame to put it in an existing frame or take it out. Frames split with `--` only in the code |
 | Notes `note left of`, `note right of` | ✅ | ✅ Adding to the selected state, changing the text and deleting. Moving to the other side only in the code |
 | Node positions | — | ❌ Mermaid has no syntax for them in state diagrams |

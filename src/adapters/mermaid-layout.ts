@@ -18,6 +18,7 @@ import type {
   Size,
 } from '../application/layout-engine.ts';
 import { notePadding } from '../application/note-shape.ts';
+import type { Side } from '../application/right-angle-route.ts';
 import { lineStyle, markRoom } from '../application/route-path.ts';
 import type { FlowNode, Frame, NodeShape, Note } from '../domain/graph.ts';
 
@@ -99,7 +100,7 @@ function reachShape(points: Point[], end: 0 | -1, box: Box, shape: NodeShape): v
 // @trace SPEC-VIEW-006 SPEC-VIEW-007 SPEC-VIEW-016 SPEC-CLASS-002 SPEC-NOTE-001
 /** Mermaid が標準で使う配置の計算を、そのまま使う。 */
 export const mermaidLayout: LayoutEngine = {
-  layout(graph, sizes) {
+  layout(graph, sizes, sides) {
     if (graph.block) return layoutBlocks(graph, graph.block, sizes);
     const sideways = graph.direction === 'LR' || graph.direction === 'RL';
     const parents = new Map(graph.frames.flatMap((f) => f.nodeIds.map((id) => [id, f.id])));
@@ -127,6 +128,13 @@ export const mermaidLayout: LayoutEngine = {
         ...(span === undefined ? {} : { span }),
         ...(graph.swimlane && LANE_SHAPES[shape] ? { shape: LANE_SHAPES[shape] } : {}),
       };
+    };
+    /** 辺の真ん中に付ける端 */
+    const portAt = (end: 'source' | 'target', id: string, side: Side | undefined) => {
+      if (!side) return {};
+      const { width, height } = sizes.nodes.get(id) ?? DEFAULT_SIZE;
+      const length = side === 'top' || side === 'bottom' ? width : height;
+      return { [end]: { side, offset: length / 2 } };
     };
     // 並べる順番で配置が変わるので、Mermaid と同じ順番にする
     const interfaces = graph.classes ? graph.nodes.filter((n) => n.shape === 'other') : [];
@@ -168,8 +176,17 @@ export const mermaidLayout: LayoutEngine = {
             const heads = e.relation
               ? { source: start !== 'none', target: end !== 'none' }
               : { source: false, target: lineStyle(e.kind).head !== null };
+            const { source, target } = sides?.get(e.id) ?? {};
             return {
               ...{ id: e.id, source: e.from, target: e.to, minLen: e.length ?? 1 },
+              ...(source || target
+                ? {
+                    ports: {
+                      ...portAt('source', e.from, source),
+                      ...portAt('target', e.to, target),
+                    },
+                  }
+                : {}),
               ...(label ? { label: { width: label.width, height: label.height } } : {}),
               ...(ends?.start ? { startLabel: { ...ends.start } } : {}),
               ...(ends?.end ? { endLabel: { ...ends.end } } : {}),

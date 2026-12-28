@@ -4,6 +4,7 @@ import { mermaidLayout } from '../adapters/mermaid-layout.ts';
 import { mermaidParser } from '../adapters/mermaid-parser.ts';
 import { mermaidRenderer } from '../adapters/mermaid-renderer.ts';
 import { type ToHost, type ToView, viewEnd } from '../application/document-link.ts';
+import { USUAL_VIEW } from '../application/view-settings.ts';
 import { languageOf } from '../domain/text.ts';
 import { EmbeddedApp, type EmbeddedEvents } from '../ui/EmbeddedApp.tsx';
 import { LanguageContext } from '../ui/language.ts';
@@ -16,11 +17,16 @@ if (!root) throw new Error('#root is missing');
 const vscode = acquireVsCodeApi();
 let events: EmbeddedEvents | null = null;
 let isShown = false;
+let settings = USUAL_VIEW;
 
 const link = viewEnd((message) => vscode.postMessage(message), {
   onText: (source) => events?.onText(source),
   onRefused: () => events?.onRefused(),
   onCursor: (base, offset) => events?.onCursor(base, offset),
+  onSettings: (next) => {
+    settings = next;
+    events?.onSettings(next);
+  },
 });
 
 const setEvents = (next: EmbeddedEvents | null) => {
@@ -31,7 +37,7 @@ const applyHistory = (action: 'undo' | 'redo') => link[action]();
 
 window.addEventListener('message', ({ data }: MessageEvent<ToView>) => {
   link.receive(data);
-  if (isShown || data.type === 'cursor') return;
+  if (isShown || data.type === 'cursor' || data.type === 'settings') return;
   // 最初の本文が届いてから描く。空の図を一瞬見せない
   isShown = true;
   createRoot(root).render(
@@ -42,6 +48,7 @@ window.addEventListener('message', ({ data }: MessageEvent<ToView>) => {
           layoutEngine={mermaidLayout}
           renderer={mermaidRenderer}
           document={link}
+          initialSettings={settings}
           onSave={link.save}
           onSaveImage={link.saveImage}
           onHistory={applyHistory}

@@ -2022,9 +2022,14 @@ test.describe('文字の中の URL を開く', () => {
   }) => {
     await vscode.waitForDiagram('Export SVG');
     const { diagram, page } = vscode;
-    await diagram.getByRole('link', { name: 'Open https://example.com/a?tab=b' }).click();
+    const link = diagram.getByRole('link', { name: 'Open https://example.com/a?tab=b' });
     const dialog = page.getByRole('dialog').filter({ hasText: 'external website' });
-    await expect(dialog).toContainText('https://example.com/a?tab=b');
+    // VS Code は、図の画面にカーソルがないと、リンクのクリックを捨てる。開いた直後は、カーソルがコードに戻る動きと
+    // 重なることがあるので、尋ねられるまで押し直す
+    await expect(async () => {
+      if (!(await dialog.isVisible())) await link.click({ timeout: 2_000 });
+      await expect(dialog).toContainText('https://example.com/a?tab=b', { timeout: 3_000 });
+    }).toPass({ timeout: 20_000 });
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     expect(vscode.saved()).toBe(content);
   });

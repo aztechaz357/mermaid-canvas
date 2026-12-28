@@ -19,7 +19,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 10 | Implemented |
-| [VSC VS Code extension](#vsc) | 7 | 22 | Implemented |
+| [VSC VS Code extension](#vsc) | 7 | 23 | Implemented |
 | [STATE State diagrams](#state) | 2 | 9 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 24 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 14 | Implemented |
@@ -403,6 +403,7 @@ Edit from both the code and the diagram inside VS Code.
 | **Requirement** | **REQ-VSC-07** | **How decisions are drawn can be chosen in the settings of VS Code** | ✅ Implemented |
 | Reason |  | So that every diagram opens the same way, and a project can share the choice |  |
 | Specification | [SPEC-VSC-022](specification.md#spec-vsc-022) | The setting mermaidCanvas.alignDecisions, off at first, aligns the lines of decisions to the corners. Changing it updates open diagrams right away |  |
+| Specification | [SPEC-VSC-023](specification.md#spec-vsc-023) | The button Align decisions on the diagram changes the setting mermaidCanvas.alignDecisions. If the workspace has the setting, that one is changed, and otherwise the user setting. If it cannot be written, a message says so and the diagram goes back |  |
 
 <a id="state"></a>
 

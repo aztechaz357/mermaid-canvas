@@ -29,6 +29,7 @@ type Props = {
   readonly document: SourceDocument;
   /** はじめの設定。後の変化は `onSettings` で届く */
   readonly initialSettings: ViewSettings;
+  readonly onSettings: (settings: ViewSettings) => void;
   readonly onSave: () => void;
   readonly onSaveImage: (image: ImageFile) => void;
   readonly onHistory: (action: 'undo' | 'redo') => void;
@@ -41,6 +42,7 @@ type Props = {
 export function EmbeddedApp(props: Props) {
   const { parser, layoutEngine, renderer, document, onSave, onSaveImage, onHistory, onReady } =
     props;
+  const { onSettings } = props;
   const say = useSay();
   const [settings, setSettings] = useState(props.initialSettings);
   const initialSource = useRef(document.getSource()).current;
@@ -99,10 +101,20 @@ export function EmbeddedApp(props: Props) {
     return () => window.removeEventListener('keydown', onKeyDown, { capture: true });
   }, [onSave, onHistory]);
 
+  // @trace SPEC-VSC-023
+  const corners = {
+    isOn: settings.toCorners,
+    onChange: (toCorners: boolean) => {
+      // 設定を書く間も待たせない。書けなければ、もとの設定が届く
+      setSettings({ toCorners });
+      onSettings({ toCorners });
+    },
+  };
+
   return (
     <main className="embedded">
       <section aria-label={say(text('Diagram', '図'))} data-stale={stale}>
-        <Diagram {...diagram} {...images.actions} />
+        <Diagram {...diagram} {...images.actions} corners={corners} />
       </section>
       {images.preview}
       <Messages messages={[...(notice ? [notice] : []), ...remarks]} />

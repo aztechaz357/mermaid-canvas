@@ -69,7 +69,7 @@ It is plain text, so you can diff it in Git, search it, paste it into Markdown o
 | Change the kind of an arrow | In a flowchart or swimlane diagram, select the arrow and choose a solid, dotted or thick arrow, or no arrowhead, under **Line** |
 | Change the text | Double-click a node or an arrow |
 | Move a node | Drag it. The position is saved in the code. In state, class and ER diagrams nodes cannot be moved |
-| Align the lines of decisions | Turn on `mermaidCanvas.alignDecisions` in the settings. Lines come into diamonds and `<<choice>>` at the top and leave at the bottom and the right. The code does not change |
+| Align the lines of decisions | Click **Align decisions** above the diagram, or change `mermaidCanvas.alignDecisions` in the settings. Lines come into diamonds and `<<choice>>` at the top and leave at the bottom and the right. The code does not change |
 | Go back to automatic layout | Click **Reset layout** |
 | Delete | Select and press Delete |
 | Color nodes and frames | In the code of a flowchart or swimlane diagram, write `style A fill:#fdd,stroke:red` or a `classDef`. The colors appear in the diagram and in SVG and PNG files |

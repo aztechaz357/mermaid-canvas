@@ -520,19 +520,40 @@ test.describe('分岐を角に揃える設定', () => {
     settings: { 'mermaidCanvas.alignDecisions': true },
   });
 
+  /** 分岐の B と行き先の C が、縦に並んでいるか */
+  const isStraight = async (vscode: Workbench) => {
+    const [b, c] = [await node(vscode, 'B').boundingBox(), await node(vscode, 'C').boundingBox()];
+    return !!b && !!c && Math.abs(b.x + b.width / 2 - c.x - c.width / 2) <= 2;
+  };
+  const align = (vscode: Workbench) =>
+    vscode.diagram.getByRole('button', { name: 'Align decisions' });
+
   // @verifies SPEC-VSC-022
-  test('ST-VSCODE-73 設定をオンにすると、行き先が真下に来る。ボタンは出ない', async ({
+  test('ST-VSCODE-73 設定をオンにすると、行き先が真下に来る', async ({ vscode }) => {
+    await vscode.waitForDiagram();
+    await expect(align(vscode)).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => isStraight(vscode)).toBe(true);
+  });
+
+  // @verifies SPEC-VSC-022 SPEC-VSC-023
+  test('ST-VSCODE-74 図のボタンで設定が変わり、設定を書き換えると、開いている図も変わる', async ({
     vscode,
   }) => {
     await vscode.waitForDiagram();
-    const centerOf = async (id: string) => {
-      const box = await node(vscode, id).boundingBox();
-      return box ? Math.round(box.x + box.width / 2) : null;
-    };
+    await expect.poll(() => isStraight(vscode)).toBe(true);
+    await align(vscode).click();
+    await expect(align(vscode)).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(() => isStraight(vscode)).toBe(false);
     await expect
-      .poll(async () => Math.abs(((await centerOf('B')) ?? 0) - ((await centerOf('C')) ?? 999)))
-      .toBeLessThanOrEqual(1);
-    await expect(vscode.diagram.getByRole('button', { name: 'Align decisions' })).toHaveCount(0);
+      .poll(() => vscode.userSettings())
+      .toContain('"mermaidCanvas.alignDecisions": false');
+    expect(vscode.saved()).toBe('flowchart TD\n  A[甲] --> B{乙}\n  B --> C\n  B --> D\n');
+
+    vscode.userSettings((now) =>
+      now.replace('"mermaidCanvas.alignDecisions": false', '"mermaidCanvas.alignDecisions": true'),
+    );
+    await expect(align(vscode)).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => isStraight(vscode)).toBe(true);
   });
 });
 

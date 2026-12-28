@@ -11,13 +11,15 @@ export type ToHost =
   | { readonly type: 'edit'; readonly base: string; readonly edits: readonly TextEdit[] }
   | { readonly type: 'image'; readonly image: ImageFile }
   | { readonly type: 'highlight'; readonly highlight: Highlight }
+  /** 図の画面で、見せ方を選び直した */
+  | { readonly type: 'settings'; readonly settings: ViewSettings }
   | { readonly type: 'save' | 'undo' | 'redo' };
 
 /** 文書を持つ側から、図の画面へ送るもの。 */
 export type ToView =
   | { readonly type: 'text'; readonly text: string }
-  /** コードのカーソルが動いた。`base` はそのときの本文。図にしていない所なら `offset` は `null` */
   | { readonly type: 'settings'; readonly settings: ViewSettings }
+  /** コードのカーソルが動いた。`base` はそのときの本文。図にしていない所なら `offset` は `null` */
   | { readonly type: 'cursor'; readonly base: string; readonly offset: number | null }
   /** `edit` への返事。1 つの `edit` に必ず 1 つ返す */
   | { readonly type: 'answer'; readonly accepted: boolean; readonly text: string };
@@ -36,14 +38,21 @@ export interface HostDocument {
   redo(): Promise<void>;
 }
 
+/** 見せ方の設定を扱う差し替え口。 */
+export interface HostSettings {
+  get(): ViewSettings;
+  /** 残せなければ、そちらで理由を出す */
+  set(settings: ViewSettings): Promise<void>;
+}
+
 // @trace SPEC-VSC-005 SPEC-VSC-006 SPEC-VSC-007 SPEC-VSC-008
 export function hostEnd(
   document: HostDocument,
   post: (message: ToView) => void,
-  settings?: () => ViewSettings,
+  settings?: HostSettings,
 ) {
   const sendSettings = () => {
-    if (settings) post({ type: 'settings', settings: settings() });
+    if (settings) post({ type: 'settings', settings: settings.get() });
   };
   const sendText = () => post({ type: 'text', text: document.getText() });
   const edit = async (base: string, edits: readonly TextEdit[]) => {
@@ -67,6 +76,10 @@ export function hostEnd(
     } else if (message.type === 'image') {
       // 保存先を選ぶ画面は開いたままになりうるので、ほかの操作を待たせない
       document.saveImage(message.image).catch((error: unknown) => console.error(error));
+    } else if (message.type === 'settings') {
+      // 残せなかったら、図の画面を今の設定に戻す
+      await settings?.set(message.settings);
+      sendSettings();
     } else if (message.type === 'edit') await edit(message.base, message.edits);
     else await document[message.type]();
   };
@@ -122,6 +135,7 @@ export function viewEnd(
     start: () => post({ type: 'ready' }),
     save: () => post({ type: 'save' }),
     saveImage: (image: ImageFile) => post({ type: 'image', image }),
+    saveSettings: (settings: ViewSettings) => post({ type: 'settings', settings }),
     undo: () => post({ type: 'undo' }),
     redo: () => post({ type: 'redo' }),
     receive(message: ToView): void {

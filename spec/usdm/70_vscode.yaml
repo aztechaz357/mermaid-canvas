@@ -163,3 +163,7 @@ requirements:
         text:
           en: The setting mermaidCanvas.alignDecisions, off at first, aligns the lines of decisions to the corners. Changing it updates open diagrams right away
           ja: 設定 mermaidCanvas.alignDecisions をオンにすると、分岐の線を角に揃える。はじめはオフ。変えると、開いている図にもすぐ反映する
+      - id: SPEC-VSC-023
+        text:
+          en: The button Align decisions on the diagram changes the setting mermaidCanvas.alignDecisions. If the workspace has the setting, that one is changed, and otherwise the user setting. If it cannot be written, a message says so and the diagram goes back
+          ja: 図の上の「分岐を角に揃える」で、設定 mermaidCanvas.alignDecisions を切り替える。ワークスペースに設定があればそれを、なければ利用者の設定を書き換える。書けなければ理由を出し、図をもとに戻す

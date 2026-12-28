@@ -254,6 +254,30 @@ describe('IT-STRAIGHT 分岐の先の配置', () => {
     expect(end?.y).toBeCloseTo(a.y + a.height);
   });
 
+  it.each(['TD', 'LR'])(
+    '%s で、ノードを引き続けて前の線を使い回しても、はじめから引いた線と同じになる',
+    (word) => {
+      const links = Array.from({ length: 24 }, (_, i) => {
+        const main = `N${i}${i % 3 === 1 ? '{b}' : '[a]'} --> N${i + 1}\n`;
+        if (i % 3 !== 1) return main;
+        return `${main}N${i} -->|x| N${i % 2 ? Math.max(0, i - 3) : i + 3}\n`;
+      }).join('');
+      const source = `flowchart ${word}\n${links}`;
+      const { graph, auto, sizes } = draw(source);
+      const start = auto.nodes.get('N9');
+      if (!start) throw new Error('N9 がない');
+      for (let i = 0; i < 12; i++) {
+        const at = new Map([['N9', { x: start.x + i * 23 - 90, y: start.y + i * 17 - 70 }]]);
+        const linesOf = (of: FlowGraph) =>
+          finishLines(of, auto, placeNodes(of, auto, at), sizes).edges;
+        // 解析し直した図は、前の線を覚えていない
+        const fresh = mermaidParser.parse(source);
+        if (hasErrors(fresh)) throw new Error('読めない');
+        expect(linesOf(graph)).toEqual(linesOf(fresh.graph));
+      }
+    },
+  );
+
   it('どんな図でも、ノードは重ならず、引き直した線はノードを横切らない', async () => {
     const chart = fc
       .record({

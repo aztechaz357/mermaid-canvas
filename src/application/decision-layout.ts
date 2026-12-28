@@ -18,6 +18,8 @@ const GAP = 40;
 /** 流れの向きで、これより近いノードは、となりとみなす */
 const LEVEL_GAP = 10;
 const FRAME_GAP = 10;
+/** 関係のない線との間 */
+const LINE_GAP = 8;
 
 const shift = <T extends Point>(p: T, by: Point): T => ({ ...p, x: p.x + by.x, y: p.y + by.y });
 const NO_MOVE: Point = { x: 0, y: 0 };
@@ -31,6 +33,41 @@ function shiftRoute(route: EdgeRoute, by: Point): EdgeRoute {
     points: route.points.map((p) => shift(p, by)),
     labelCenter: route.labelCenter && shift(route.labelCenter, by),
   };
+}
+
+/** 1 度計算したものを覚えておく。 */
+function remember<T>(make: (id: string) => T): (id: string) => T {
+  const known = new Map<string, T>();
+  return (id) => {
+    const value = known.get(id) ?? make(id);
+    known.set(id, value);
+    return value;
+  };
+}
+
+/** 流れの向きごとに覚えておく。それと直角の向きに動かしたら、忘れる。 */
+function levelCache<T>(make: (isUpright: boolean) => T) {
+  const known = new Map<boolean, T>();
+  return {
+    of(isUpright: boolean): T {
+      const value = known.get(isUpright) ?? make(isUpright);
+      known.set(isUpright, value);
+      return value;
+    },
+    moved: (isUpright: boolean) => known.delete(!isUpright),
+  };
+}
+
+/** 枠ごとの、中にあるノードと枠。入れ子の中も含む */
+function contentsOf({ frames }: FlowGraph): ReadonlyMap<string, ReadonlySet<string>> {
+  const contents = new Map(frames.map((f) => [f.id, new Set(f.nodeIds)]));
+  const parents = new Map(frames.map((f) => [f.id, f.parent]));
+  for (const frame of frames)
+    for (let up = frame.parent; up; up = parents.get(up) ?? null) {
+      const outer = contents.get(up);
+      for (const id of [frame.id, ...frame.nodeIds]) outer?.add(id);
+    }
+  return contents;
 }
 
 /** 一緒に動かすものの集まり。 */
@@ -77,46 +114,63 @@ export function straighten(
       return null;
     return Math.max(b[start] - (a[start] + a[width]), a[start] - (b[start] + b[width]));
   };
+  /** 流れの向きで同じ高さにあるもの。流れを横切る向きに動かしても変わらない */
+  const levels = levelCache((isUpright) => {
+    const isLevel = (a: Box, b: Box) => gapBetween(a, b, isUpright) !== null;
+    const places = [...boxes.keys()].map((id) => ({ id, box: at(id, moves) }));
+    const segments = graph.edges.flatMap((edge) => {
+      const by = moves.get(edge.from) ?? NO_MOVE;
+      return segmentsOf(auto.edges.get(edge.id)?.points ?? []).map(([from, to]) => {
+        const [a, b] = isUpright ? [from.y + by.y, to.y + by.y] : [from.x + by.x, to.x + by.x];
+        return { edge, from, to, low: Math.min(a, b), high: Math.max(a, b) };
+      });
+    });
+    return {
+      boxes: remember((id: string) => {
+        const box = at(id, moves);
+        return places.filter((p) => p.id !== id && isLevel(box, p.box)).map((p) => p.id);
+      }),
+      segments: remember((id: string) => {
+        const box = at(id, moves);
+        const [low, size] = isUpright ? [box.y, box.height] : [box.x, box.width];
+        return segments.filter(
+          (s) => s.high > low - LINE_GAP - 1 && s.low < low + size + LINE_GAP + 1,
+        );
+      }),
+    };
+  });
+  const contents = contentsOf(graph);
   const framesAt = (now: Moves) =>
     placeFrames(graph, auto, new Map([...auto.nodes.keys()].map((id) => [id, at(id, now)])));
 
   /** 動かした後も、ノード・枠・関係のない線と重ならないか。 */
   const isClear = (now: Moves, isUpright: boolean): boolean => {
-    const isMoved = (id: string) => {
-      const [a, b] = [now.get(id) ?? NO_MOVE, moves.get(id) ?? NO_MOVE];
-      return a.x !== b.x || a.y !== b.y;
-    };
-    const changed = new Set([...boxes.keys()].filter(isMoved));
-    const places = [...boxes.keys()].map((id) => ({ id, was: at(id, moves), box: at(id, now) }));
-    /** 両端とも動かない線。動く線は、後で引き直す */
-    const still = graph.edges
-      .filter((e) => !changed.has(e.from) && !changed.has(e.to))
-      .flatMap((e) => {
-        const by = now.get(e.from) ?? NO_MOVE;
-        return segmentsOf(auto.edges.get(e.id)?.points.map((p) => shift(p, by)) ?? []);
-      });
-    for (const { id, was, box } of places) {
-      if (!changed.has(id)) continue;
-      for (const other of places) {
-        if (other.id === id) continue;
-        const gap = gapBetween(box, other.box, isUpright);
+    const changed = new Set<string>();
+    for (const [id, a] of now) {
+      const b = moves.get(id) ?? NO_MOVE;
+      if (a.x !== b.x || a.y !== b.y) changed.add(id);
+    }
+    const near = levels.of(isUpright);
+    for (const id of changed) {
+      const [was, box] = [at(id, moves), at(id, now)];
+      for (const other of near.boxes(id)) {
+        const gap = gapBetween(box, at(other, now), isUpright);
         if (gap === null || gap >= GAP) continue;
-        const before = gapBetween(was, other.was, isUpright);
+        const before = gapBetween(was, at(other, moves), isUpright);
         if (gap < Math.min(GAP, before ?? GAP) - 0.01) return false;
       }
-      if (still.some(([a, b]) => crossesBox(a, b, box, 8))) return false;
+      for (const { edge, from, to } of near.segments(id)) {
+        // 端の動く線は、後で引き直す
+        if (changed.has(edge.from) || changed.has(edge.to)) continue;
+        const by = now.get(edge.from) ?? NO_MOVE;
+        if (crossesBox(shift(from, by), shift(to, by), box, LINE_GAP)) return false;
+      }
     }
     if (graph.frames.length === 0) return true;
     const frames = framesAt(now);
     const overlaps = (a: Box, b: Box) =>
       crossesBox(a, { x: a.x + a.width, y: a.y + a.height }, b, FRAME_GAP);
-    const holds = (frameId: string, id: string): boolean => {
-      const frame = graph.frames.find((f) => f.id === frameId);
-      return (
-        !!frame?.nodeIds.includes(id) ||
-        graph.frames.some((f) => f.parent === frameId && (f.id === id || holds(f.id, id)))
-      );
-    };
+    const holds = (frameId: string, id: string) => !!contents.get(frameId)?.has(id);
     for (const [frameId, frame] of frames) {
       for (const id of auto.nodes.keys())
         if (!holds(frameId, id) && overlaps(at(id, now), frame)) return false;
@@ -127,6 +181,7 @@ export function straighten(
     return true;
   };
 
+  const mains = new Set(decisions.map((d) => d.main.id));
   for (const { id, main } of [...decisions].sort((a, b) => {
     const { along } = FLOWS[graph.direction];
     return along(centerOf(at(b.id, moves))) - along(centerOf(at(a.id, moves)));
@@ -135,7 +190,11 @@ export function straighten(
     if (!boxes.has(target) || !auto.nodes.has(target)) continue;
     const flow = FLOWS[directionAt(graph, id)];
     const isUpright = flow.before === 'left';
-    const acrossOf = (n: string, now: Moves) => flow.across(centerOf(at(n, now)));
+    const acrossOf = (n: string, now: Moves) => {
+      const [box, by] = [boxes.get(n), now.get(n) ?? NO_MOVE];
+      if (!box) return 0;
+      return isUpright ? box.x + by.x + box.width / 2 : box.y + by.y + box.height / 2;
+    };
     const alongOf = (n: string) => flow.along(centerOf(at(n, moves)));
     if (alongOf(target) <= alongOf(id)) continue;
     const delta = acrossOf(target, moves) - acrossOf(id, moves);
@@ -145,7 +204,10 @@ export function straighten(
     }
     if (blockOf(id).has(target)) continue;
 
-    const forward = links.filter((e) => alongOf(e.to) > alongOf(e.from));
+    const along = remember(alongOf);
+    const forward = links.filter((e) => along(e.to) > along(e.from));
+    const into = Map.groupBy(forward, (e) => e.to);
+    const outOf = Map.groupBy(forward, (e) => e.from);
     const by = (length: number): Point => (isUpright ? { x: length, y: 0 } : { x: 0, y: length });
     const closed = (ids: Iterable<string>) => new Set([...ids].flatMap((n) => [...blockOf(n)]));
     const moved = (ids: ReadonlySet<string>, length: number, from: Moves = moves): Moves => {
@@ -156,20 +218,19 @@ export function straighten(
 
     /** 分岐より前にあるもの、すべて */
     const ancestors = new Set([id]);
-    for (const n of ancestors) for (const e of forward) if (e.to === n) ancestors.add(e.from);
+    for (const n of ancestors) for (const e of into.get(n) ?? []) ancestors.add(e.from);
     /** 分岐の前に、枝分かれせずに続くもの */
     const chain = new Set([id]);
     for (const n of chain) {
-      const [before, ...rest] = forward.filter((e) => e.to === n);
+      const [before, ...rest] = into.get(n) ?? [];
       if (!before || rest.length > 0) continue;
-      if (forward.filter((e) => e.from === before.from).length === 1) chain.add(before.from);
+      if (outOf.get(before.from)?.length === 1) chain.add(before.from);
     }
     /** 行き先と、そこを通らないと着けないもの */
     const below = new Set([target]);
     for (const n of below)
-      for (const e of forward)
-        if (e.from === n && forward.every((f) => f.to !== e.to || below.has(f.from)))
-          below.add(e.to);
+      for (const e of outOf.get(n) ?? [])
+        if (into.get(e.to)?.every((f) => below.has(f.from))) below.add(e.to);
 
     /** 片方を右（下）へ動かし、当たるものを順に押す */
     const pushed = (): Moves | null => {
@@ -180,8 +241,8 @@ export function straighten(
         const n = queue.shift();
         if (n === undefined) return next;
         const box = at(n, next);
-        for (const other of boxes.keys()) {
-          if (other === n || blockOf(n).has(other)) continue;
+        for (const other of levels.of(isUpright).boxes(n)) {
+          if (blockOf(n).has(other)) continue;
           if (acrossOf(other, moves) < acrossOf(n, moves)) continue;
           const gap = gapBetween(box, at(other, next), isUpright);
           const before = gapBetween(at(n, moves), at(other, moves), isUpright);
@@ -209,7 +270,6 @@ export function straighten(
       moved(closed([target]), -delta),
     ];
     /** 線の曲がり具合。まっすぐ進む線は重く見る */
-    const mains = new Set(decisions.map((d) => d.main.id));
     const bend = (now: Moves) =>
       forward.reduce(
         (sum, e) =>
@@ -226,6 +286,7 @@ export function straighten(
     const best = last && (simple || isStraight(last)) ? last : null;
     if (!best) continue;
     moves = best;
+    levels.moved(isUpright);
     join(id, target);
   }
   if (moves.size === 0) return auto;

@@ -19,7 +19,7 @@
 | [HIST 元に戻す](#hist) | 1 | 2 | 実装済 |
 | [FILE ファイルと下書き](#file) | 2 | 8 | 実装済 |
 | [EXPORT 画像と、Mermaid での確認](#export) | 2 | 10 | 実装済 |
-| [VSC VS Code の拡張機能](#vsc) | 7 | 22 | 実装済 |
+| [VSC VS Code の拡張機能](#vsc) | 7 | 23 | 実装済 |
 | [STATE 状態遷移図](#state) | 2 | 9 | 実装済 |
 | [SEQ シーケンス図](#seq) | 2 | 24 | 実装済 |
 | [CLASS クラス図](#class) | 2 | 14 | 実装済 |
@@ -403,6 +403,7 @@ VS Code の中で、コードと図の両方から編集する。
 | **要求** | **REQ-VSC-07** | **分岐の描き方を、VS Code の設定で選べること** | ✅ 実装済 |
 | 理由 |  | どの図も同じ見せ方で開き、プロジェクトで揃えることもできるようにするため |  |
 | 仕様 | [SPEC-VSC-022](specification.ja.md#spec-vsc-022) | 設定 mermaidCanvas.alignDecisions をオンにすると、分岐の線を角に揃える。はじめはオフ。変えると、開いている図にもすぐ反映する |  |
+| 仕様 | [SPEC-VSC-023](specification.ja.md#spec-vsc-023) | 図の上の「分岐を角に揃える」で、設定 mermaidCanvas.alignDecisions を切り替える。ワークスペースに設定があればそれを、なければ利用者の設定を書き換える。書けなければ理由を出し、図をもとに戻す |  |
 
 <a id="state"></a>
 

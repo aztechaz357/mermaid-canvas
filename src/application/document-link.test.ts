@@ -322,29 +322,57 @@ describe('UT-LINK 図の画面と、外にある文書をつなぐ', () => {
 
 // @verifies SPEC-VSC-022
 describe('UT-VIEWSETTINGS 見せ方の設定を図の画面へ送る', () => {
+  const document: HostDocument = {
+    getText: () => '本文',
+    replace: async () => true,
+    highlight: () => {},
+    save: async () => {},
+    saveImage: async () => {},
+    undo: async () => {},
+    redo: async () => {},
+  };
+
   it('図を描く前に、本文より先に届き、変えるとまた届く', async () => {
     const log: string[] = [];
     let toCorners = true;
-    const document: HostDocument = {
-      getText: () => '本文',
-      replace: async () => true,
-      highlight: () => {},
-      save: async () => {},
-      saveImage: async () => {},
-      undo: async () => {},
-      redo: async () => {},
-    };
     const view = viewEnd(() => {}, {
       onText: (text) => log.push(text),
       onRefused: () => {},
       onCursor: () => {},
       onSettings: (settings) => log.push(`角 ${settings.toCorners}`),
     });
-    const host = hostEnd(document, view.receive, () => ({ toCorners }));
+    const host = hostEnd(document, view.receive, {
+      get: () => ({ toCorners }),
+      set: async () => {},
+    });
     host.receive({ type: 'ready' });
     await settle();
     toCorners = false;
     host.settingsChanged();
     expect(log).toEqual(['角 true', '本文', '角 false']);
+  });
+
+  // @verifies SPEC-VSC-023
+  it.each([
+    ['残せると、選んだほうになる', true],
+    ['残せないと、もとの設定に戻る', false],
+  ])('図の画面で選び直し、%s', async (_, canSave) => {
+    const log: boolean[] = [];
+    let now = { toCorners: false };
+    const host = hostEnd(document, (message) => view.receive(message), {
+      get: () => now,
+      set: async (settings) => {
+        if (canSave) now = settings;
+      },
+    });
+    const view = viewEnd(host.receive, {
+      onText: () => {},
+      onRefused: () => {},
+      onCursor: () => {},
+      onSettings: ({ toCorners }) => log.push(toCorners),
+    });
+    view.saveSettings({ toCorners: true });
+    await settle();
+    expect(log).toEqual([canSave]);
   });
 });

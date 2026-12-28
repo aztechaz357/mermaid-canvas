@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.57.0
+
+- **Align decisions** above the diagram now turns the corner-to-corner lines of decisions on and off. It changes the setting `mermaidCanvas.alignDecisions`, so other diagrams are drawn the same way
+- Diagrams with the lines of decisions aligned are faster. With about 300 nodes, both the layout and dragging are roughly 5 to 10 times as fast as before
+
 ## 0.56.0
 
 - The lines of diamonds in flowcharts and of `<<choice>>` in state diagrams can now be drawn from corner to corner. As in the figures of the UML specification, they come in at the top and leave at the bottom and the right, and lines coming back enter at the left. The node straight ahead goes right below where there is room. To use it, turn on `mermaidCanvas.alignDecisions` in the settings. It is off at first and does not change the code, and GitHub and other places show the diagram as before

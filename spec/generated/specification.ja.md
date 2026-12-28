@@ -167,7 +167,8 @@
 | <a id="spec-vsc-019"></a>**[SPEC-VSC-019](traceability-matrix.ja.md#spec-vsc-019)** | VS Code のエディタでカーソルを動かすと、その所の要素を図で示す。Markdown では、開いているブロックの中にカーソルがあるときだけにする。図からの書き換えで動いたカーソルは、数えない | [REQ-VSC-05](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | <a id="spec-vsc-020"></a>**[SPEC-VSC-020](traceability-matrix.ja.md#spec-vsc-020)** | コマンド「新しいブレストの面」で、flowchart TD だけの新しい文書を図で開く。ファイルは作らない。コマンドの名前は表示言語に合わせる | [REQ-VSC-06](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | <a id="spec-vsc-021"></a>**[SPEC-VSC-021](traceability-matrix.ja.md#spec-vsc-021)** | 面を保存すると保存先を選べ、やめても書いたものは残る。.mmd で保存した後は、コードと図を並べて出し、古いタブを残さない | [REQ-VSC-06](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
-| <a id="spec-vsc-022"></a>**[SPEC-VSC-022](traceability-matrix.ja.md#spec-vsc-022)** | 設定 mermaidCanvas.alignDecisions をオンにすると、分岐の線を角に揃える。はじめはオフ。変えると、開いている図にもすぐ反映する | [REQ-VSC-07](requirements-spec.ja.md#vsc) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-vsc-022"></a>**[SPEC-VSC-022](traceability-matrix.ja.md#spec-vsc-022)** | 設定 mermaidCanvas.alignDecisions をオンにすると、分岐の線を角に揃える。はじめはオフ。変えると、開いている図にもすぐ反映する | [REQ-VSC-07](requirements-spec.ja.md#vsc) | 機能 | UT 1、ST 2 | ✅ 実装済 |
+| <a id="spec-vsc-023"></a>**[SPEC-VSC-023](traceability-matrix.ja.md#spec-vsc-023)** | 図の上の「分岐を角に揃える」で、設定 mermaidCanvas.alignDecisions を切り替える。ワークスペースに設定があればそれを、なければ利用者の設定を書き換える。書けなければ理由を出し、図をもとに戻す | [REQ-VSC-07](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 
 ## STATE — 状態遷移図
 

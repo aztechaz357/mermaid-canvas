@@ -120,7 +120,9 @@ export function placeNodes(
   const moved = new Map<string, Point>();
   for (const [id, box] of auto.nodes) {
     const to = positions.get(id) ?? box;
-    nodes.set(id, { ...box, x: to.x, y: to.y });
+    // 動かないものは、同じ物のまま渡す。線を引き直す側が、変わっていないとすぐ分かる
+    const isStill = to.x === box.x && to.y === box.y;
+    nodes.set(id, isStill ? box : { ...box, x: to.x, y: to.y });
     moved.set(id, { x: to.x - box.x, y: to.y - box.y });
   }
   const frames = placeFrames(graph, auto, nodes);
@@ -138,7 +140,9 @@ export function placeNodes(
     const from = moved.get(edge.from);
     const to = moved.get(edge.to);
     if (!route) continue;
-    if (from && to && from.x === to.x && from.y === to.y) {
+    if (from && to && from.x === 0 && from.y === 0 && to.x === 0 && to.y === 0) {
+      edges.set(edge.id, route);
+    } else if (from && to && from.x === to.x && from.y === to.y) {
       edges.set(edge.id, {
         ...route,
         points: route.points.map((p) => shift(p, from)),

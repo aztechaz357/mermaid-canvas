@@ -1,9 +1,42 @@
 import { isWithin } from '../domain/frame-connect.ts';
-import type { Direction, FlowEdge, FlowGraph } from '../domain/graph.ts';
+import type { Direction, FlowEdge, FlowGraph, NodeShape } from '../domain/graph.ts';
 import { isFlowchart } from '../domain/plan-edit.ts';
 import { centerOf } from './geometry.ts';
 import type { Box, EdgeSides, GraphLayout, Point } from './layout-engine.ts';
 import type { Side } from './right-angle-route.ts';
+
+/** 図ごとに 1 度だけ計算して、覚えておく。図は書き換えないので、古くならない */
+const perGraph = <T>(make: (graph: FlowGraph) => T) => {
+  const known = new WeakMap<FlowGraph, T>();
+  return (graph: FlowGraph): T => {
+    const before = known.get(graph);
+    if (before !== undefined) return before;
+    const made = make(graph);
+    known.set(graph, made);
+    return made;
+  };
+};
+
+const edgesByEnd = perGraph((graph) => {
+  const edges = new Map<string, FlowEdge[]>();
+  for (const e of graph.edges)
+    for (const id of new Set([e.from, e.to])) {
+      const known = edges.get(id);
+      if (known) known.push(e);
+      else edges.set(id, [e]);
+    }
+  return edges;
+});
+
+/** ノードか枠につながる線。本文の順に並ぶ */
+export const edgesOf = (graph: FlowGraph, id: string): readonly FlowEdge[] =>
+  edgesByEnd(graph).get(id) ?? [];
+
+export const shapesOf = perGraph(
+  ({ nodes }): ReadonlyMap<string, NodeShape> => new Map(nodes.map((n) => [n.id, n.shape])),
+);
+
+const directions = perGraph(() => new Map<string, Direction>());
 
 type Places = Pick<GraphLayout, 'nodes' | 'frames'>;
 
@@ -45,6 +78,13 @@ export const hasDecisions = (graph: FlowGraph): boolean =>
 
 /** ノードのある所の、流れの向き。Mermaid と同じく、線が縁を横切る枠の中だけの向きは使わない。 */
 export function directionAt(graph: FlowGraph, nodeId: string): Direction {
+  const known = directions(graph);
+  const direction = known.get(nodeId) ?? findDirection(graph, nodeId);
+  known.set(nodeId, direction);
+  return direction;
+}
+
+function findDirection(graph: FlowGraph, nodeId: string): Direction {
   let frame = graph.frames.find((f) => f.nodeIds.includes(nodeId));
   while (frame) {
     const { id, direction, parent } = frame;
@@ -73,7 +113,7 @@ export function decisionsOf(
   return graph.nodes.flatMap(({ id, shape }): Decision[] => {
     const box = places.nodes.get(id);
     if (shape !== 'diamond' || !box || skipped.has(id)) return [];
-    const touching = graph.edges.filter((e) => e.from === id || e.to === id);
+    const touching = edgesOf(graph, id);
     if (touching.some((e) => e.from === e.to)) return [];
     const flow = FLOWS[directionAt(graph, id)];
     const center = centerOf(box);
@@ -114,7 +154,7 @@ export function decisionsOf(
 export function edgeSides(graph: FlowGraph, decisions: readonly Decision[]): EdgeSides {
   const sides = new Map<string, { source?: Side; target?: Side }>();
   for (const { id, corners } of decisions)
-    for (const e of graph.edges) {
+    for (const e of edgesOf(graph, id)) {
       const corner = corners.get(e.id);
       if (!corner) continue;
       const key = e.from === id ? 'source' : 'target';

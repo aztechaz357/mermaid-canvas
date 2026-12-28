@@ -59,6 +59,7 @@ import type {
   SequenceFrameBox,
   Size,
 } from '../application/layout-engine.ts';
+import { canJump, lineJumps } from '../application/line-jumps.ts';
 import {
   NOTE_FILL,
   NOTE_STROKE,
@@ -1242,6 +1243,7 @@ function toFlow(
       }
     }
   }
+  const jumps = layout.hasJumps ? lineJumps(layout.edges) : null;
   const edges = graph.edges.flatMap((e): RoutedEdge[] => {
     const route = layout.edges.get(e.id);
     if (!route) return [];
@@ -1263,7 +1265,7 @@ function toFlow(
         source: e.from,
         target: e.to,
         data: {
-          path: routePath(route, head !== null, relation),
+          path: routePath(route, head !== null, relation, jumps?.get(e.id)),
           marks: relation ? endMarks(route, relation) : [],
           ends,
           tips: relation
@@ -2751,6 +2753,24 @@ function Canvas({
                 onClick={() => view.onChange({ ...view.settings, toFlow: !view.settings.toFlow })}
               >
                 {say(text('Align to flow', '流れに揃える'))}
+              </button>
+            )}
+            {/* @trace SPEC-VIEW-045 */}
+            {canJump(graph) && (
+              <button
+                type="button"
+                data-tip={say(
+                  text(
+                    'Where lines cross, one of them jumps over the other in an arc. The code does not change, and Mermaid itself draws them as before',
+                    '線が交わる所で、片方の線を円弧にして飛び越えさせる。コードは変わらず、Mermaid 本体での見え方も変わらない',
+                  ),
+                )}
+                aria-pressed={view.settings.hasJumps}
+                onClick={() =>
+                  view.onChange({ ...view.settings, hasJumps: !view.settings.hasJumps })
+                }
+              >
+                {say(text('Line jumps', '線のジャンプ'))}
               </button>
             )}
             {/* @trace SPEC-MIND-016 */}

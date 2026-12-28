@@ -220,6 +220,7 @@ This runs in two steps, and only when it is on. When it is off, neither step run
 - The setting is not written in the code. The browser keeps it in `localStorage`, and VS Code sends the value of its setting to the diagram. The button in VS Code changes that setting.
 - Lines are drawn again on every frame of a drag. If the boxes and lines around a line are the same as before, the earlier result is reused (`key` of `rightAngleRoute`).
 - "Align to flow" goes through the same two steps. For the layout, only the ends of lines that lead back are passed as `ports`, which leaves room to go around. Only lines that are not on the right side of a step are drawn again.
+- "Line jumps" finds the crossings after the lines are finished, just before drawing (`lineJumps`). The points of the lines do not change, and `routePath` adds the arcs. The screen and SVG files use the same function. It runs on every step of a drag, so the diagram is divided into cells, and only segments in the same cell are compared.
 
 ### 6.10 Images as seen on the screen
 

@@ -134,6 +134,8 @@ export type GraphLayout = {
   readonly toCorners?: boolean;
   /** 処理の線を、流れの向きに揃えて引き直す配置 */
   readonly toFlow?: boolean;
+  /** 交わる線の片方を、円弧で飛び越えさせる */
+  readonly hasJumps?: boolean;
   /** シーケンス図のときだけある。`size` は左上を原点とした、図の全体 */
   readonly sequence?: {
     readonly lifelines: readonly Lifeline[];

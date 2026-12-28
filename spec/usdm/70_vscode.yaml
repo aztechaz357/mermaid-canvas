@@ -175,3 +175,7 @@ requirements:
         text:
           en: The setting mermaidCanvas.alignToFlow, off at first, aligns lines to the flow. It is changed with Align to flow on the diagram in the same way as the setting for decisions
           ja: 設定 mermaidCanvas.alignToFlow をオンにすると、線を流れに揃える。はじめはオフ。分岐の設定と同じく、図の上の「流れに揃える」でも切り替えられる
+      - id: SPEC-VSC-026
+        text:
+          en: The setting mermaidCanvas.lineJumps, off at first, makes crossing lines jump. It is changed with Line jumps on the diagram in the same way as the setting for decisions
+          ja: 設定 mermaidCanvas.lineJumps をオンにすると、交わる線を飛び越えさせる。はじめはオフ。分岐の設定と同じく、図の上の「線のジャンプ」でも切り替えられる

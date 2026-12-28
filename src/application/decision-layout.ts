@@ -13,7 +13,7 @@ import { centerOf } from './geometry.ts';
 import type { Box, EdgeRoute, GraphLayout, GraphSizes, LayoutEngine } from './layout-engine.ts';
 import { placeFrames, routeBetween } from './placement.ts';
 import { crossesBox, segmentsOf } from './right-angle-route.ts';
-import type { ViewSettings } from './view-settings.ts';
+import type { LineSides } from './view-settings.ts';
 
 /** となりのノードとの間。線を 1 本通せる広さ */
 const GAP = 40;
@@ -335,7 +335,7 @@ export function alignedLayout(
   engine: LayoutEngine,
   graph: FlowGraph,
   sizes: GraphSizes,
-  { toCorners, toFlow }: ViewSettings,
+  { toCorners, toFlow }: LineSides,
 ): GraphLayout {
   const usual = engine.layout(graph, sizes);
   if (!isAlignable(graph)) return usual;
@@ -352,10 +352,11 @@ export function alignedLayout(
 /** 利用者が決めた位置まで反映した配置で、線を引く。揃えない配置なら何も変えない。 */
 export function finishLines(
   graph: FlowGraph,
-  { toCorners = false, toFlow = false }: GraphLayout,
-  placed: GraphLayout,
+  { toCorners = false, toFlow = false, hasJumps }: GraphLayout,
+  moved: GraphLayout,
   sizes: GraphSizes,
 ): GraphLayout {
+  const placed = hasJumps ? { ...moved, hasJumps } : moved;
   if (!toCorners && !toFlow) return placed;
   return drawAligned(graph, placed, sizes, { toCorners, toFlow });
 }

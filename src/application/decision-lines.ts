@@ -12,16 +12,20 @@ import {
 import { centerOf, edgeInset } from './geometry.ts';
 import type { Box, EdgeRoute, GraphLayout, GraphSizes, Point, Size } from './layout-engine.ts';
 import {
+  ARRIVE,
   crossesBox,
   hugs,
+  LEAVE,
   type LineEnd,
   linesNear,
+  overlaps,
   rightAngleRoute,
   type Side,
   type Surroundings,
   segmentsOf,
+  step,
 } from './right-angle-route.ts';
-import type { ViewSettings } from './view-settings.ts';
+import type { LineSides } from './view-settings.ts';
 
 type Which = 'source' | 'target';
 type Routes = ReadonlyMap<string, EdgeRoute>;
@@ -33,6 +37,8 @@ const STRAIGHT_SIDED: readonly NodeShape[] = ['rectangle', 'rounded', 'cylinder'
 const CORNER_ROOM = 12;
 /** となりの箱より先まで出てから曲がるときの、箱との間 */
 const BEYOND = 14;
+/** 並ぶ線と、曲がる高さをずらす長さ */
+const ASIDE = 14;
 /** 同じ辺に付く線どうしが近すぎるとみなす間 */
 const CROWDED = 8;
 
@@ -88,6 +94,7 @@ function endsOn(
   routes: Routes,
   own: EdgeRoute | undefined,
   only: Side | null = null,
+  hasAside = false,
 ): LineEnd[] {
   const id = which === 'source' ? edge.from : edge.to;
   const box = boxOf(layout, id);
@@ -111,6 +118,8 @@ function endsOn(
     const end = { at, side, cost: cost + crowd(at) };
     ends.push(end);
     if (run) ends.push({ ...end, run });
+    // 同じ側に集まる線が、同じ高さで曲がって重ならないようにする
+    if (hasAside) ends.push({ ...end, run: (which === 'source' ? LEAVE : ARRIVE) + ASIDE });
   };
   const now = own && endNow(own, which);
   if (now && (!only || isOnSide(box, only, now))) add(now.at, now.side, costOf(now.side) - 10);
@@ -251,7 +260,7 @@ export function drawAligned(
   graph: FlowGraph,
   layout: GraphLayout,
   { edgeLabels }: Pick<GraphSizes, 'edgeLabels'>,
-  { toCorners, toFlow }: ViewSettings,
+  { toCorners, toFlow }: LineSides,
 ): GraphLayout {
   const scene: Scene = { graph, layout, shapes: shapesOf(graph) };
   const skipped = new Set<string>();
@@ -287,18 +296,26 @@ export function drawAligned(
         ...surroundings(scene, edge, routes, shared),
         ...(toFlow ? { own: [from, to] } : {}),
       };
-      const [toward, back] = [ends?.[0]?.at ?? centerOf(to), starts?.[0]?.at ?? centerOf(from)];
-      const draw = (leave: Side | null, enter: Side | null) =>
+      // 角に付く線は、曲がらずに少し進んだ所から、まっすぐ結べるようにする
+      const [toward, back] = [
+        ends?.[0] ? step(ends[0].at, ends[0].side, ARRIVE) : centerOf(to),
+        starts?.[0] ? step(starts[0].at, starts[0].side, LEAVE) : centerOf(from),
+      ];
+      const draw = (leave: Side | null, enter: Side | null, hasAside = false) =>
         rightAngleRoute(
           edge,
-          starts ?? endsOn(scene, edge, 'source', toward, routes, old, leave),
-          ends ?? endsOn(scene, edge, 'target', back, routes, old, enter),
+          starts ?? endsOn(scene, edge, 'source', toward, routes, old, leave, hasAside),
+          ends ?? endsOn(scene, edge, 'target', back, routes, old, enter, hasAside),
           around,
         );
       const leave = toFlow ? flowSide(graph, edge.from, 'source') : null;
       const enter = toFlow ? flowSide(graph, edge.to, 'target') : null;
       // 流れに揃えて引けない線は、ノードを横切るよりは、横に付ける
-      const points = draw(leave, enter) ?? (leave || enter ? draw(null, null) : null);
+      const usual = draw(leave, enter);
+      const isStacked = toFlow && !!usual && overlaps(usual, around.lines, shared);
+      const points =
+        (isStacked ? draw(leave, enter, true) : usual) ??
+        (leave || enter ? draw(null, null) : null);
       if (!points && old && !sides.has(edge.id)) {
         routes.set(edge.id, old);
         continue;

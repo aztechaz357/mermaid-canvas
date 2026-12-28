@@ -2,7 +2,7 @@
   "name": "mermaid-canvas",
   "displayName": "Mermaid Canvas",
   "description": "%description%",
-  "version": "0.59.0",
+  "version": "0.60.0",
   "publisher": "aztechaz357",
   "license": "MIT",
   "preview": true,
@@ -97,6 +97,11 @@
           "type": "boolean",
           "default": false,
           "description": "%alignToFlow%"
+        },
+        "mermaidCanvas.lineJumps": {
+          "type": "boolean",
+          "default": false,
+          "description": "%lineJumps%"
         }
       }
     },

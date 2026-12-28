@@ -35,8 +35,8 @@ const OUTWARD: Readonly<Record<Side, Point>> = {
 };
 
 /** 端から曲がらずに進む長さ。終わりは、矢印の先が入るように長くする */
-const LEAVE = 12;
-const ARRIVE = 20;
+export const LEAVE = 12;
+export const ARRIVE = 20;
 /** 箱の横を通る線と、箱との間。線が並ぶときは、外側のものを使う */
 const LANES = [20, 34, 48];
 /** いちばん外側の線と、その近くまで */
@@ -188,6 +188,28 @@ export function linesNear(
   });
 }
 
+/** ほかの線と、同じ所を同じ向きに通るか。`shared` の点に一緒に付く線は除く */
+export function overlaps(
+  points: readonly Point[],
+  lines: readonly DrawnLine[],
+  shared: readonly Point[],
+): boolean {
+  const meeting = shared.filter((p) => isAtEnd(p, points));
+  const { area, segments } = outlineOf(points);
+  const isClose = (a: Box, b: Box, gap: number) =>
+    crossesBox(a, { x: a.x + a.width, y: a.y + a.height }, b, gap);
+  return lines.some((line) => {
+    const other = outlineOf(line.points);
+    if (!isClose(area, other.area, 1)) return false;
+    if (meeting.some((p) => isAtEnd(p, line.points))) return false;
+    return segments.some(({ area: a }) =>
+      other.segments.some(
+        ({ area: b }) => a.width < 0.01 === b.width < 0.01 && isClose(a, b, OVERLAP.distance / 2),
+      ),
+    );
+  });
+}
+
 function nearby(region: Segment, around: Surroundings): Nearby {
   const isNear = (box: Box) => crossesBox(...region, box, LANES_REACH);
   return {
@@ -294,7 +316,7 @@ function lanesOf(a: Point, b: Point, boxes: readonly Box[]) {
   return { x, y };
 }
 
-const step = (p: Point, side: Side, length: number): Point => ({
+export const step = (p: Point, side: Side, length: number): Point => ({
   x: p.x + OUTWARD[side].x * length,
   y: p.y + OUTWARD[side].y * length,
 });

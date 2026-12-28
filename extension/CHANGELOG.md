@@ -2,6 +2,11 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.60.0
+
+- Added **Line jumps**: where lines cross, one of them jumps over the other in an arc. Click the button above the diagram, or change `mermaidCanvas.lineJumps` in the settings. It is not used in sequence diagrams, mindmaps and diagrams without connecting lines. SVG and PNG files show the arcs too. It is off at first and does not change the code
+- With **Align to flow**, lines into the same box overlap less often. With **Align decisions**, a line from a corner goes straight down without an extra bend if its target is close
+
 ## 0.59.0
 
 - When you select one node, the panel next to it now tells you that you can hold **Shift** and drag to select several at once. It goes away for good once you have done so. The description of **Wrap in a frame** also says it

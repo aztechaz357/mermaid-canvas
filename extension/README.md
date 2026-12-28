@@ -12,7 +12,21 @@ For a ` ```mermaid ` block in Markdown, click **Open in Diagram Editor** above t
 
 Open a `.mmd` or `.mermaid` file and the diagram appears on the right. Change the code and the diagram follows. Change the diagram and only the matching part of the code is rewritten. Save and undo work as they do for any other file.
 
-To start without a file, run **Mermaid Canvas: New Brainstorming Board** from the Command Palette, double-click empty space and type. Press Ctrl+S to choose where to save it.
+## Brainstorming
+
+Scatter notes, sort them into frames, and you end up with a **structured text file**. Notes are flowchart nodes and groups are `subgraph`s, so you never have to write the code yourself.
+
+![Five notes are written on a blank board, wrapped in two frames and sorted again. After saving, the groups are in the code as subgraphs](https://raw.githubusercontent.com/aztechaz357/mermaid-canvas/main/docs/images/brainstorm.gif)
+
+1. Run **Mermaid Canvas: New Brainstorming Board** from the Command Palette. A blank board opens without making a file
+2. Double-click empty space and write whatever comes to mind. Enter finishes a note, and double-clicking somewhere else starts the next one
+3. Hold **Shift** and drag from empty space to select several notes, click **Wrap in a frame** and name the group
+4. Drag a note to another frame to sort it again. Drop it outside the frames to take it out of its group
+5. Press Ctrl+S and choose where to save. Save it as `.mmd`, and the code and the diagram are shown side by side
+
+It is plain text, so you can diff it in Git, search it, paste it into Markdown or hand it to an AI to take the ideas further.
+
+## What you can do in the diagram
 
 | To | Do this in the diagram |
 |---|---|

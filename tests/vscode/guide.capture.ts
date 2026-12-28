@@ -88,6 +88,46 @@ const MARKDOWN_GUIDES = [
   },
 ];
 
+/** 空の面に付箋を書き散らし、枠で分けて、構造のあるテキストとして保存する様子 */
+const BRAINSTORM_GUIDES = [
+  {
+    displayLanguage: 'en',
+    file: 'brainstorm.gif',
+    command: 'New Brainstorming Board',
+    wrap: 'Wrap in a frame',
+    notes: [
+      'Search is slow',
+      'Dark theme',
+      'Text is too small',
+      'Share as image',
+      'Too many alerts',
+    ],
+    titles: ['Problems', 'Wishes'],
+    captions: [
+      'Open a blank board from the Command Palette',
+      'Double-click anywhere and write what comes to mind',
+      'Shift+drag to select notes, then wrap them in a frame',
+      'Drag a note to another frame to sort it again',
+      'Press Ctrl+S, and it is a structured text file',
+    ],
+  },
+  {
+    displayLanguage: 'ja',
+    file: 'brainstorm.ja.gif',
+    command: '新しいブレストの面',
+    wrap: '枠で囲む',
+    notes: ['検索が遅い', '暗い配色がほしい', '文字が小さい', '画像で共有したい', '通知が多すぎる'],
+    titles: ['不満', '要望'],
+    captions: [
+      'コマンドパレットから、空の面を開く',
+      'ダブルクリックして、思いつくまま書く',
+      'Shift を押しながら引いて選び、枠で囲む',
+      '別の枠へ引いて、仕分け直す',
+      'Ctrl+S で保存すると、構造のあるテキストになる',
+    ],
+  },
+];
+
 const LOOK = {
   'workbench.colorTheme': 'Default Light Modern',
   'workbench.activityBar.location': 'hidden',
@@ -100,14 +140,14 @@ const LOOK = {
 };
 
 /** 録画には入らない、説明の文とマウスの矢印を、画面に重ねて出す。 */
-async function addOverlay(page: Page) {
-  await page.evaluate(() => {
+async function addOverlay(page: Page, left = '25%') {
+  await page.evaluate((captionLeft) => {
     const caption = document.createElement('div');
     caption.id = 'guide-caption';
     Object.assign(caption.style, {
       position: 'fixed',
       // 左のコードの下に出し、図と操作の欄を隠さない
-      left: '25%',
+      left: captionLeft,
       bottom: '44px',
       transform: 'translateX(-50%)',
       padding: '10px 24px',
@@ -137,7 +177,7 @@ async function addOverlay(page: Page) {
     arrow.setAttribute('stroke-width', '1.5');
     cursor.append(arrow);
     document.body.append(caption, cursor);
-  });
+  }, left);
 }
 
 const say = (page: Page, text: string) =>
@@ -172,8 +212,8 @@ async function centerOf(target: Locator): Promise<Point> {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-/** 操作の間の画面を、かかった時間のとおりに再生する GIF にする。 */
-async function record(page: Page, dir: string, file: string, act: () => Promise<void>) {
+/** 操作の間の画面を GIF にする。`speed` が 1 なら、かかった時間のとおりに再生する。 */
+async function record(page: Page, dir: string, file: string, act: () => Promise<void>, speed = 1) {
   const clip = await page.locator('.part.editor').boundingBox();
   if (!clip) throw new Error('エディタが見えない');
   mkdirSync(dir, { recursive: true });
@@ -193,13 +233,13 @@ async function record(page: Page, dir: string, file: string, act: () => Promise<
   const entry = (path: string) => `file '${path.replaceAll('\\', '/')}'`;
   const list = frames.flatMap(({ path, at }, i) => [
     entry(path),
-    `duration ${(((frames[i + 1]?.at ?? end) - at) / 1000).toFixed(3)}`,
+    `duration ${(((frames[i + 1]?.at ?? end) - at) / 1000 / speed).toFixed(3)}`,
   ]);
   // concat は最後の 1 枚の長さを無視するので、最後の 1 枚をもう一度並べ、全体の長さで切る。
   // そうしないと、操作を終えた画面がすぐに消えて、先頭に戻ってしまう
   const last = frames.at(-1);
   if (last) list.push(entry(last.path));
-  const length = ((end - (frames[0]?.at ?? end)) / 1000).toFixed(3);
+  const length = ((end - (frames[0]?.at ?? end)) / 1000 / speed).toFixed(3);
   writeFileSync(join(dir, 'list.txt'), list.join('\n'));
   // 録画の大きさは、画面の拡大率によって変わるので、割合で切り抜く
   const full = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
@@ -327,6 +367,155 @@ for (const guide of MARKDOWN_GUIDES) {
         // 書き換わったブロックを、じっくり見せる
         await page.waitForTimeout(4500);
       });
+    });
+  });
+}
+
+/** 付箋を書く場所。図の幅と高さに対する割合。左の 2 つと右の 3 つを、後でまとめて選ぶ */
+const NOTE_SPOTS = [
+  { x: 0.2, y: 0.32 },
+  { x: 0.62, y: 0.28 },
+  { x: 0.27, y: 0.58 },
+  { x: 0.8, y: 0.46 },
+  { x: 0.6, y: 0.64 },
+];
+
+for (const guide of BRAINSTORM_GUIDES) {
+  test.describe(`ブレスト ${guide.displayLanguage}`, () => {
+    test.use({
+      content: 'flowchart TD\n',
+      displayLanguage: guide.displayLanguage,
+      settings: { ...LOOK, 'mermaidCanvas.openAutomatically': false },
+    });
+    test(`使い方 ${guide.file}`, async ({ vscode }, { outputDir }) => {
+      test.setTimeout(120_000);
+      const { page, diagram, read } = vscode;
+      const note = (label = '') => diagram.locator('.react-flow__node', { hasText: label }).last();
+      const input = page.locator('.quick-input-widget input[type="text"]');
+      const command = page.locator('.quick-input-widget .monaco-list-row', {
+        hasText: guide.command,
+      });
+      const [opening = '', writing = '', wrapping = '', sorting = '', saving = ''] = guide.captions;
+      const [slow, dark, small, share, alerts] = guide.notes;
+
+      // 拡張機能のコマンドが載るまで待ってから、何も開いていない画面で始める
+      await expect(page.locator('.editor-group-container .view-lines')).toBeVisible({
+        timeout: 30_000,
+      });
+      await expect(async () => {
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('F1');
+        await input.fill(`>${guide.command}`, { timeout: 2_000 });
+        await expect(command.first()).toBeVisible({ timeout: 2_000 });
+      }).toPass({ timeout: 30_000 });
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Control+B');
+      await page.keyboard.press('Control+F4');
+      await expect(page.locator('.tab')).toHaveCount(0);
+      await page.waitForTimeout(500);
+      await addOverlay(page, '50%');
+      const start = await centerOf(page.locator('.part.editor'));
+      const move = pointer(page, start);
+      await move({ x: start.x, y: start.y + 60 });
+
+      const select = async (labels: readonly (string | undefined)[]) => {
+        const boxes = await Promise.all(labels.map((label) => note(label).boundingBox()));
+        const seen = boxes.filter((box) => box !== null);
+        await move({
+          x: Math.min(...seen.map((b) => b.x)) - 16,
+          y: Math.min(...seen.map((b) => b.y)) - 16,
+        });
+        await page.keyboard.down('Shift');
+        await page.mouse.down();
+        await move({
+          x: Math.max(...seen.map((b) => b.x + b.width)) + 12,
+          y: Math.max(...seen.map((b) => b.y + b.height)) + 12,
+        });
+        await page.mouse.up();
+        await page.keyboard.up('Shift');
+        await expect(diagram.locator('.react-flow__node.selected')).toHaveCount(labels.length);
+        await page.waitForTimeout(500);
+      };
+      const wrap = async (labels: readonly (string | undefined)[], title = '') => {
+        await select(labels);
+        const button = diagram.getByRole('button', { name: guide.wrap, exact: true });
+        await move(await centerOf(button));
+        await page.waitForTimeout(300);
+        await button.click();
+        await expect(diagram.locator('textarea')).toBeFocused();
+        await page.waitForTimeout(400);
+        await page.keyboard.press('Control+A');
+        await page.keyboard.type(title, { delay: 80 });
+        await page.keyboard.press('Enter');
+        await expect(diagram.getByText(title, { exact: true }).first()).toBeVisible();
+        await page.waitForTimeout(900);
+      };
+
+      await record(
+        page,
+        outputDir,
+        guide.file,
+        async () => {
+          await say(page, opening);
+          await page.waitForTimeout(900);
+          await page.keyboard.press('F1');
+          await expect(input).toBeFocused();
+          await page.keyboard.type(guide.command, { delay: 50 });
+          await expect(command.first()).toBeVisible();
+          await page.waitForTimeout(900);
+          await page.keyboard.press('Enter');
+          const pane = diagram.locator('.react-flow__pane');
+          await expect(pane).toBeVisible({ timeout: 30_000 });
+          await page.waitForTimeout(1000);
+
+          await say(page, writing);
+          const area = await pane.boundingBox();
+          if (!area) throw new Error('図が見えない');
+          for (const [i, label] of guide.notes.entries()) {
+            const spot = NOTE_SPOTS[i] ?? { x: 0.5, y: 0.5 };
+            const at = { x: area.x + area.width * spot.x, y: area.y + area.height * spot.y };
+            await move(at);
+            await page.mouse.dblclick(at.x, at.y);
+            await expect(diagram.locator('.draft-note textarea')).toBeFocused();
+            await page.keyboard.type(label, { delay: 55 });
+            await page.keyboard.press('Enter');
+            await expect(note(label)).toBeVisible();
+            await page.waitForTimeout(250);
+          }
+          await page.waitForTimeout(900);
+
+          await say(page, wrapping);
+          await wrap([slow, small], guide.titles[0]);
+          await wrap([dark, share, alerts], guide.titles[1]);
+          await page.waitForTimeout(500);
+
+          await say(page, sorting);
+          await move(await centerOf(note(alerts)));
+          await page.mouse.down();
+          const above = await centerOf(note(slow));
+          const below = await centerOf(note(small));
+          await move({ x: (above.x + below.x) / 2, y: (above.y + below.y) / 2 });
+          await expect(diagram.locator('.react-flow__node-frame.landing')).toHaveCount(1);
+          await page.waitForTimeout(500);
+          await page.mouse.up();
+          await page.waitForTimeout(1500);
+
+          await say(page, saving);
+          // 保存先を選ぶ画面には、撮った人のフォルダの名前が出るので、見せない
+          await page.addStyleTag({ content: '.quick-input-widget { opacity: 0 !important; }' });
+          await page.keyboard.press('Control+S');
+          await expect(input).toHaveValue(/[\\/]work[\\/][^\\/]+\.mmd$/);
+          await input.fill((await input.inputValue()).replace(/[^\\/]*$/, 'ideas.mmd'));
+          await input.press('Enter');
+          await expect(page.locator('.editor-group-container')).toHaveCount(2);
+          await expect(page.locator('.view-lines').first()).toContainText('subgraph');
+          await expect(note(alerts)).toBeVisible();
+          // 枠が subgraph として残ったテキストを、じっくり見せる
+          await page.waitForTimeout(7000);
+        },
+        1.4,
+      );
+      expect(read('ideas.mmd')?.toString('utf8')).toContain(`[${guide.titles[0]}]`);
     });
   });
 }

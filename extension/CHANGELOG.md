@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.62.0
+
+- When a node, a mind map branch or a note contains a URL such as `https://…`, a **↗** now appears at its upper right. Click it to open the page in your web browser
+
 ## 0.61.0
 
 - Added **Line jumps**: where lines cross, one of them jumps over the other in an arc. Click the button above the diagram, or change `mermaidCanvas.lineJumps` in the settings. It is not used in sequence diagrams, mindmaps and diagrams without connecting lines. SVG and PNG files show the arcs too. It is off at first and does not change the code

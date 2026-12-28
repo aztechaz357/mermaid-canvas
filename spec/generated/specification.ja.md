@@ -70,6 +70,8 @@
 | <a id="spec-view-047"></a>**[SPEC-VIEW-047](traceability-matrix.ja.md#spec-view-047)** | プレゼンモードでも、コードを書き換えると図に反映する。モードは覚えず、開き直すと、いつも編集できる状態で開く | [REQ-VIEW-12](requirements-spec.ja.md#view) | 機能 | ST 2 | ✅ 実装済 |
 | <a id="spec-view-048"></a>**[SPEC-VIEW-048](traceability-matrix.ja.md#spec-view-048)** | 線のジャンプをオンにすると、交わる 2 本の線の片方が、円弧で相手を飛び越える。横に近いほうの線が飛び越え、同じなら後に書いた線が飛び越える。曲がり角や矢印の先に近くて場所がなければ、円弧を小さくするか、相手が飛び越える。近くに並ぶ線は、1 つの円弧でまとめて飛び越える。どちらにも場所がなければ、そのまま交わらせる | [REQ-VIEW-13](requirements-spec.ja.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-view-049"></a>**[SPEC-VIEW-049](traceability-matrix.ja.md#spec-view-049)** | 「線のジャンプ」で切り替える。はじめはオフで、選んだほうは開き直しても残る。ノードを 2 本以上の線でつなぐ図で出し、シーケンス図とマインドマップでは出さない。本文は変わらず、SVG と PNG にも、画面と同じ円弧が出る | [REQ-VIEW-13](requirements-spec.ja.md#view) | 機能 | ST 2 | ✅ 実装済 |
+| <a id="spec-view-050"></a>**[SPEC-VIEW-050](traceability-matrix.ja.md#spec-view-050)** | ノード・マインドマップの枝・メモの文字に http か https の URL があると、右上に、URL ごとの印を出す。前後の文や句読点は URL に含めず、ほかの種類のアドレスには印を出さない | [REQ-VIEW-14](requirements-spec.ja.md#view) | 機能 | UT 1、ST 2 | ✅ 実装済 |
+| <a id="spec-view-051"></a>**[SPEC-VIEW-051](traceability-matrix.ja.md#spec-view-051)** | 印を押すと、ブラウザ版では別のタブで、VS Code では Web ブラウザで開く。選択と本文は変わらない。文字の所は、これまでどおり、押すと選び、ダブルクリックで書き換える | [REQ-VIEW-14](requirements-spec.ja.md#view) | 機能 | ST 3 | ✅ 実装済 |
 
 ## EDIT — 図からの編集
 

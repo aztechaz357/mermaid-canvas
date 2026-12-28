@@ -13,7 +13,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
-| [VIEW Showing the diagram](#view) | 13 | 49 | Implemented |
+| [VIEW Showing the diagram](#view) | 14 | 51 | Implemented |
 | [EDIT Editing from the diagram](#edit) | 2 | 29 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
@@ -189,6 +189,16 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Reason |  | Two crossing lines look the same as lines that branch or meet at that point |  |
 | Specification | [SPEC-VIEW-048](specification.md#spec-view-048) | With line jumps, one of two crossing lines goes over the other in an arc. The more horizontal line jumps, and if they are equal, the one written later. If there is no room at a corner or an arrowhead, the arc gets smaller or the other line jumps. Lines close to each other are jumped over in one arc. Where neither line has room, they cross as before |  |
 | Specification | [SPEC-VIEW-049](specification.md#spec-view-049) | The button Line jumps turns this on and off. It is off at first, and the choice is kept after reloading. It is shown for diagrams whose nodes are connected by two or more lines, but not for sequence diagrams and mindmaps. The code does not change, and SVG and PNG files show the arcs as on the screen |  |
+
+### REQ-VIEW-14 Web pages written in the diagram can be opened from it
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-VIEW-14** | **Web pages written in the diagram can be opened from it** | ✅ Implemented |
+| Reason |  | Copying the URL out of the code to look at a reference interrupts reading the diagram |  |
+| Notes |  | Mind maps have no syntax for links, so a URL in the text is the link. Links set with click are not included. |  |
+| Specification | [SPEC-VIEW-050](specification.md#spec-view-050) | A node, a mind map branch or a note whose text contains http or https URLs shows a mark for each at its upper right. Text and punctuation around a URL are not part of it, and other kinds of address get no mark |  |
+| Specification | [SPEC-VIEW-051](specification.md#spec-view-051) | Clicking the mark opens the page in a new tab, or from VS Code in the web browser. The selection and the code do not change. Clicking the text still selects, and double-clicking still edits it |  |
 
 <a id="edit"></a>
 

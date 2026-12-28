@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.62.0
+
+- ノード・マインドマップの枝・メモに `https://…` のような URL を書くと、右上に「↗」が出るようにしました。押すと、そのページを Web ブラウザで開きます
+
 ## 0.61.0
 
 - 線が交わる所で、片方の線を円弧にして飛び越えさせる「線のジャンプ」を足しました。図の上のボタンか、設定の `mermaidCanvas.lineJumps` で切り替えます。シーケンス図とマインドマップのほか、線でつながない図では使いません。SVG と PNG にも出ます。はじめはオフで、コードは変わりません

@@ -1367,8 +1367,8 @@ type Props = {
   readonly onAddNote: (targets: readonly string[], after?: string) => string | null;
   /** 足した枝の ID を返す。足せなければ `null`。`target` が `null` なら根を足す */
   readonly onAddBranch: (target: string | null, place: 'child' | 'sibling') => string | null;
-  /** 枝を、下の枝ごと `parent` の下へ移す */
-  readonly onMoveBranch: (nodeId: string, parent: string) => void;
+  /** 枝を、下の枝ごと `parent` の下へ移す。前の ID から移した後の ID を返し、移せなければ `null` */
+  readonly onMoveBranch: (nodeId: string, parent: string) => ReadonlyMap<string, string> | null;
   /** 入れ替えた後の枝の ID を返す。できなければ `null` */
   readonly onSwapBranches: (a: string, b: string) => string[] | null;
   /** 足したタスクの ID を返す。足せなければ `null`。`after` が `null` なら最後に足す */
@@ -2038,6 +2038,11 @@ function Canvas({
     setChosen([{ kind: 'node', id }]);
     setTarget({ kind: 'node', id });
   };
+  /** 同じ名前の枝の ID は順番で変わるので、選んだままになるように替える */
+  const moveBranch = (nodeId: string, parent: string) => {
+    const ids = onMoveBranch(nodeId, parent);
+    if (ids) setChosen((now) => now.map((t) => ({ ...t, id: ids.get(t.id) ?? t.id })));
+  };
   /** マインドマップで、ちょうど 2 つ選んでいる枝 */
   const [oneBranch, otherBranch] = graph.mindmap && selection.length === 2 ? selection : [];
   const canSwap = oneBranch?.kind === 'node' && otherBranch?.kind === 'node';
@@ -2407,7 +2412,7 @@ function Canvas({
           if (lane !== undefined && lane !== laneOf(graph, id)) return onPlaceInLane([id], lane);
           const onto = graph.mindmap && branchAt(id, position);
           if (graph.sequence) dropParticipant(id, position);
-          else if (onto) onMoveBranch(id, onto.id);
+          else if (onto) moveBranch(id, onto.id);
           else onMove(id, position);
         }}
         connectionRadius={0}
@@ -2430,7 +2435,8 @@ function Canvas({
           const slots = autoLayout.sequence?.slots;
           const place =
             slots && pullHeight !== null ? messagePlaceAt(slots, pullHeight) : undefined;
-          onConnect(connectedId(source), connectedId(target), place);
+          if (isMindmap) moveBranch(target, source);
+          else onConnect(connectedId(source), connectedId(target), place);
         }}
         onConnectEnd={(event, { from, fromNode, to, toNode, isValid }) => {
           if (isValid && fromNode && fromNode === toNode) pullOnSelf(event, fromNode);

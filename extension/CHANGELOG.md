@@ -2,6 +2,13 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.55.1
+
+- Adding a branch to a mind map now always lets you type the text of the branch just added, even if another branch has the same name. Until now another **New branch** further down could be edited instead
+- In mind maps with branches of the same name, adding, moving, deleting or renaming a branch no longer passes the selection or the collapsed state to another branch. A renamed branch stays selected
+- Drawing a line from a collapsed branch to move another branch under it now also opens the collapsed branch
+- In class diagrams, adding an attribute or method no longer edits an identical one written as `A : +attribute` instead of the one just added
+
 ## 0.55.0
 
 - In sequence diagrams, dragging down along a participant's own lifeline now adds an activation with the message to self also where there is no activation bar. Until now only the message was added. Releasing below the last message works too. For only the message, select the participant and click **Message to self**

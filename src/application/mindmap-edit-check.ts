@@ -64,9 +64,12 @@ function parentOf(branches: Branch[], id: string): Branch[] | undefined {
   return undefined;
 }
 
+/** 足したばかりの枝の、仮の ID */
+const ADDED = '';
+
 /** 足したばかりの枝。そのまま書けない文字なら四角になる */
 const added = (label: string, trait: string): Branch => ({
-  id: '',
+  id: ADDED,
   label: normalizeLabel(label),
   shapes: ['rounded', 'rectangle'],
   trait,
@@ -145,4 +148,28 @@ export function isExpectedMindmapEdit(
   op: GraphOperation,
 ): boolean {
   return !!after.mindmap && isSame(expectedAfter(before, op), treeOf(after));
+}
+
+/** 書き換えた後の枝の ID。 */
+export type BranchIds = {
+  /** 足した枝。足していなければ `null` */
+  readonly added: string | null;
+  /** 前からある枝の、前の ID から今の ID。消えた枝は入らない */
+  readonly kept: ReadonlyMap<string, string>;
+};
+
+// @trace SPEC-MIND-002 SPEC-MIND-013
+/** 操作の前後の枝を対応させる。同じ名前の枝の ID は本文の順に決まるので、足したり移したりするとずれる。 */
+export function branchIdsAfter(before: FlowGraph, after: FlowGraph, op: GraphOperation): BranchIds {
+  const inOrder = (branches: readonly Branch[]): string[] =>
+    branches.flatMap((b) => [b.id, ...inOrder(b.children)]);
+  const kept = new Map(
+    inOrder(expectedAfter(before, op)).flatMap((id, i): [string, string][] => {
+      const now = after.nodes[i]?.id;
+      return now === undefined ? [] : [[id, now]];
+    }),
+  );
+  const added = kept.get(ADDED) ?? null;
+  kept.delete(ADDED);
+  return { added, kept };
 }

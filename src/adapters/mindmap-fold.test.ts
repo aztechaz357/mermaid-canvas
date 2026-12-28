@@ -46,8 +46,13 @@ describe('IT-MMFOLDOPEN 隠れた枝を見せる', () => {
     // 変わらなければ、同じものを返す
     const other = new Set(['n:C']);
     expect(openAbove(GRAPH, other, 'n:D')).toBe(other);
-    const renamed = graphOf('  r', '    A', '      改名', '        D', '      E', '    C');
-    expect([...sameBranches(GRAPH, renamed, new Set(['n:B', 'n:C']))]).toEqual(['n:改名', 'n:C']);
+    const kept = new Map(
+      ['n:r', 'n:A', 'n:B', 'n:D', 'n:C'].map((id) => [id, id === 'n:B' ? 'n:改名' : id]),
+    );
+    expect([...sameBranches(kept, new Set(['n:B', 'n:C']))]).toEqual(['n:改名', 'n:C']);
+    // 消えた枝は、元に戻したときのために残す。同じ ID をほかの枝が使っていれば外す
+    expect([...sameBranches(kept, new Set(['n:E']))]).toEqual(['n:E']);
+    expect([...sameBranches(new Map([['n:x@2', 'n:x']]), new Set(['n:x']))]).toEqual([]);
   });
 });
 

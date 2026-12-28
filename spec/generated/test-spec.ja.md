@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 184 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 580 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 378 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 583 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 379 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 21 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -87,7 +87,7 @@
 | <a id="it-cledit"></a>IT-CLEDIT | **クラス図を、図から足して変える**<br>・クラスを足し、つなぐ<br>・… のクラスの表示名を変える<br>・線の文字を付け、変え、消す<br>・線を … に変える<br>・線の種類を変えても、もとの向きを保つ<br>・線の記号が、となりの名前とくっつかないようにする<br>・表示名と線の文字は、記号を含んでいても、そのまま図に出る | [SPEC-CLASS-003](traceability-matrix.ja.md#spec-class-003)<br>[SPEC-CLASS-004](traceability-matrix.ja.md#spec-class-004) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | <a id="it-clhide"></a>IT-CLHIDE | **クラス図の、まだ出せないもの**<br>・丸で書くインターフェースを知らせる | [SPEC-CLASS-007](traceability-matrix.ja.md#spec-class-007) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | <a id="it-cllayout"></a>IT-CLLAYOUT | **クラス図の配置**<br>・先の形と多重度の場所を空け、多重度を端の近くに置く<br>・namespace の枠は、中のクラスを囲む | [SPEC-CLASS-002](traceability-matrix.ja.md#spec-class-002) | [mermaid-layout.test.ts](../../src/adapters/mermaid-layout.test.ts) |
-| <a id="it-clmember"></a>IT-CLMEMBER | **属性と操作を、図から足し、変え、消す**<br>・属性と操作に、書いた行と ID がある<br>・… のクラスに属性を足す<br>・書いてある場所で、属性と操作を変える<br>・書いてある場所から、属性と操作を消す<br>・クラスと一緒に選んだ属性も、クラスごと消す<br>・同じ種類の中で、並び順を変える | [SPEC-CLASS-009](traceability-matrix.ja.md#spec-class-009) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
+| <a id="it-clmember"></a>IT-CLMEMBER | **属性と操作を、図から足し、変え、消す**<br>・属性と操作に、書いた行と ID がある<br>・… のクラスに属性を足す<br>・… に同じ行があっても、足した行の ID を返す<br>・書いてある場所で、属性と操作を変える<br>・書いてある場所から、属性と操作を消す<br>・クラスと一緒に選んだ属性も、クラスごと消す<br>・同じ種類の中で、並び順を変える | [SPEC-CLASS-009](traceability-matrix.ja.md#spec-class-009) | [class-diagram.test.ts](../../src/adapters/class-diagram.test.ts) |
 | <a id="it-clns"></a>IT-CLNS | **クラスを namespace に入れ、出す**<br>・続けて宣言したクラスは、その場で囲む<br>・離れたクラスと、宣言のないクラスは、最後に足した namespace に名前を書く<br>・同じ namespace の中のクラスは、その中で囲む<br>・今ある namespace に、宣言ごと移す<br>・中が空になる namespace は、コメントを残して外す<br>・namespace の中に、クラスを足す<br>・() で書いたインターフェースは囲めない | [SPEC-CLASS-012](traceability-matrix.ja.md#spec-class-012) | [class-namespace.test.ts](../../src/adapters/class-namespace.test.ts) |
 | <a id="it-clnsframe"></a>IT-CLNSFRAME | **namespace の表示名を変え、枠だけを外す**<br>・表示名だけを変え、名前は残す<br>・枠を外しても、クラス・線・メモ・コメントが残る<br>・囲んで外すと、もとに戻る<br>・入れ子と、点でつないだ名前では、外す枠の名前だけを除く | [SPEC-CLASS-013](traceability-matrix.ja.md#spec-class-013) | [class-namespace.test.ts](../../src/adapters/class-namespace.test.ts) |
 | <a id="it-clnsname"></a>IT-CLNSNAME | **名前がぶつかる変更は、枠を外さない**<br>・中の namespace がほかと同じ名前になるときは断る<br>・クラスがほかの namespace にも書いてあれば断る<br>・クラスと同じ名前の namespace は、クラスと別に扱う<br>・でたらめな本文でも、囲む・移す・外すで、ほかの所は変わらない | [SPEC-CLASS-014](traceability-matrix.ja.md#spec-class-014) | [class-namespace.test.ts](../../src/adapters/class-namespace.test.ts) |
@@ -151,6 +151,7 @@
 | <a id="it-mmfoldopen"></a>IT-MMFOLDOPEN | **隠れた枝を見せる**<br>・枝が見えるように上の枝だけを開き、名前が変わった枝は同じ順番の枝とみなす | [SPEC-MIND-013](traceability-matrix.ja.md#spec-mind-013)<br>[SPEC-MIND-014](traceability-matrix.ja.md#spec-mind-014) | [mindmap-fold.test.ts](../../src/adapters/mindmap-fold.test.ts) |
 | <a id="it-mmfoldpack"></a>IT-MMFOLDPACK | **詰めた枝を覚える**<br>・開いた枝は詰めた枝から外し、もう一度閉じても詰めない | [SPEC-MIND-016](traceability-matrix.ja.md#spec-mind-016) | [mindmap-fold.test.ts](../../src/adapters/mindmap-fold.test.ts) |
 | <a id="it-mmhide"></a>IT-MMHIDE | **マインドマップの、まだ出せないもの**<br>・アイコン・雲などの形・Markdown を知らせる | [SPEC-MIND-007](traceability-matrix.ja.md#spec-mind-007) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
+| <a id="it-mmids"></a>IT-MMIDS | **同じ名前の枝があるとき、操作の後の枝の ID を求める**<br>・前の枝より上に足しても、足した枝を返す<br>・移した枝と、名前を変えた枝と、消した後に残る枝を追う | [SPEC-MIND-002](traceability-matrix.ja.md#spec-mind-002)<br>[SPEC-MIND-013](traceability-matrix.ja.md#spec-mind-013) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
 | <a id="it-mmmove"></a>IT-MMMOVE | **枝を移す**<br>・下の枝と一緒に、新しい親のいちばん下の子にする<br>・線を引くと、引いた先の枝を、引いた元の枝の下へ移す<br>・アイコンとコメントも一緒に移す<br>・根や、自分の下へは移せない<br>・今の親へ移しても、何も変えない | [SPEC-MIND-004](traceability-matrix.ja.md#spec-mind-004)<br>[SPEC-MIND-006](traceability-matrix.ja.md#spec-mind-006) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
 | <a id="it-mmread"></a>IT-MMREAD | **マインドマップを読む**<br>・根と枝を、形と親子と一緒に読む<br>・同じ名前の枝は、別の枝として読む<br>・見出しだけの本文は、誤りにしない | [SPEC-MIND-001](traceability-matrix.ja.md#spec-mind-001) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
 | <a id="it-mmremove"></a>IT-MMREMOVE | **枝を消す**<br>・下の枝も一緒に消す<br>・根は消せない<br>・線だけは消せない | [SPEC-MIND-005](traceability-matrix.ja.md#spec-mind-005)<br>[SPEC-MIND-006](traceability-matrix.ja.md#spec-mind-006) | [mindmap.test.ts](../../src/adapters/mindmap.test.ts) |
@@ -401,6 +402,7 @@
 | <a id="st-mind-18"></a>ST-MIND-18 | 枝を開閉しても、残りの枝と表示は動かない | [SPEC-MIND-012](traceability-matrix.ja.md#spec-mind-012) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | <a id="st-mind-19"></a>ST-MIND-19 | 閉じた図を画像にすると、隠れた枝の分の余白は残さない | [SPEC-MIND-015](traceability-matrix.ja.md#spec-mind-015) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | <a id="st-mind-20"></a>ST-MIND-20 | ボタンで空いた所を詰めて中央に寄せ、詰めた枝を開くと、また場所を空ける | [SPEC-MIND-016](traceability-matrix.ja.md#spec-mind-016) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| <a id="st-mind-21"></a>ST-MIND-21 | 同じ名前の枝が下にあっても、足した枝を編集し、選択と開閉は元の枝に残る | [SPEC-MIND-002](traceability-matrix.ja.md#spec-mind-002)<br>[SPEC-MIND-013](traceability-matrix.ja.md#spec-mind-013) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | <a id="st-minimap-01"></a>ST-MINIMAP-01 | 図全体と今の範囲を縮めて出し、ズームと移動に合わせて動く | [SPEC-VIEW-028](traceability-matrix.ja.md#spec-view-028) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
 | <a id="st-minimap-02"></a>ST-MINIMAP-02 | 押した所と引いた先へ移り、拡大率・選択・本文は変わらない | [SPEC-VIEW-029](traceability-matrix.ja.md#spec-view-029) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
 | <a id="st-minimap-03"></a>ST-MINIMAP-03 | ミニマップを開いていても、SVG に入らない | [SPEC-VIEW-030](traceability-matrix.ja.md#spec-view-030) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |

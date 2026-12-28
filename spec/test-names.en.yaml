@@ -1306,3 +1306,8 @@ PNG の書き出しと同じ画像を、ファイルに保存せずにコピー�
 活性のない所でも、自分へのメッセージと活性を足し、活性だけを外す: Adds a message to self with an activation also outside activations, and removes only the activation
 短く動かすか Escape でやめると何も変えず、外側の活性より下で離すと理由を出す: Nothing changes on a short drag or Escape, and releasing below the outer activation shows the reason
 自分の縦の線を引いて重なる活性を足し、外側の活性だけを外して、コメントと改行を保って保存する: Drags along the same lifeline to add a nested activation, removes only the outer one, and saves with comments and line endings kept
+同じ名前の枝があるとき、操作の後の枝の ID を求める: Finding the IDs of branches after an edit when names are repeated
+前の枝より上に足しても、足した枝を返す: Returns the added branch even when it is added above an existing one
+移した枝と、名前を変えた枝と、消した後に残る枝を追う: Follows moved and renamed branches and those left after deleting
+同じ名前の枝が下にあっても、足した枝を編集し、選択と開閉は元の枝に残る: "Edits the added branch even when one with the same name is below it, and keeps the selection and collapsed state on the right branches"
+… に同じ行があっても、足した行の ID を返す: Returns the ID of the added line even when … has an identical one

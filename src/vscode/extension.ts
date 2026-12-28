@@ -28,6 +28,7 @@ const OPEN_BLOCK = 'mermaidCanvas.openBlock';
 const VIEW_SETTINGS = {
   toCorners: 'mermaidCanvas.alignDecisions',
   toFlow: 'mermaidCanvas.alignToFlow',
+  hasJumps: 'mermaidCanvas.lineJumps',
 } as const satisfies Record<keyof ViewSettings, string>;
 
 /** 範囲を引いて選んだことがあるかを、VS Code に残すときの名前 */
@@ -190,14 +191,14 @@ function hostDocument(
 function viewSettings(uri: vscode.Uri): ViewSettings {
   const config = vscode.workspace.getConfiguration(undefined, uri);
   const isOn = (key: keyof ViewSettings) => config.get(VIEW_SETTINGS[key]) === true;
-  return { toCorners: isOn('toCorners'), toFlow: isOn('toFlow') };
+  return { toCorners: isOn('toCorners'), toFlow: isOn('toFlow'), hasJumps: isOn('hasJumps') };
 }
 
-// @trace SPEC-VSC-023 SPEC-VSC-024
+// @trace SPEC-VSC-023 SPEC-VSC-024 SPEC-VSC-026
 /** 選び直した設定だけを書き換える。 */
 async function saveViewSettings(uri: vscode.Uri, next: ViewSettings) {
   const now = viewSettings(uri);
-  for (const key of ['toCorners', 'toFlow'] as const)
+  for (const key of ['toCorners', 'toFlow', 'hasJumps'] as const)
     if (next[key] !== now[key]) await saveSetting(uri, VIEW_SETTINGS[key], next[key]);
 }
 

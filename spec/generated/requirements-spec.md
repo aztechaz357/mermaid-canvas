@@ -13,13 +13,13 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
-| [VIEW Showing the diagram](#view) | 13 | 49 | Implemented |
+| [VIEW Showing the diagram](#view) | 14 | 51 | Implemented |
 | [EDIT Editing from the diagram](#edit) | 2 | 29 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 10 | Implemented |
-| [VSC VS Code extension](#vsc) | 7 | 25 | Implemented |
+| [VSC VS Code extension](#vsc) | 7 | 26 | Implemented |
 | [STATE State diagrams](#state) | 2 | 9 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 24 | Implemented |
 | [CLASS Class diagrams](#class) | 2 | 14 | Implemented |
@@ -167,7 +167,7 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 |---|---|---|---|
 | **Requirement** | **REQ-VIEW-11** | **The flow can be followed in one direction through every step** | ✅ Implemented |
 | Reason |  | Mermaid attaches lines that lead back to the other side of a step, so the way in and the way out get mixed up |  |
-| Specification | [SPEC-VIEW-041](specification.md#spec-view-041) | When lines are aligned to the flow, in flowcharts and state diagrams they come into a step only at the top and leave only at the bottom, including lines that lead back and lines from a step to itself. Other directions turn with the flow. Decisions and frames can be attached to on any side. Lines go around other nodes, and nodes placed by hand do not move. Only where nodes are so close that there is no way through can a line attach to another side |  |
+| Specification | [SPEC-VIEW-041](specification.md#spec-view-041) | When lines are aligned to the flow, in flowcharts and state diagrams they come into a step only at the top and leave only at the bottom, including lines that lead back and lines from a step to itself. Other directions turn with the flow. Decisions and frames can be attached to on any side. Lines go around other nodes, and nodes placed by hand do not move. Lines that meet on the same side turn at different heights where there is room. Only where nodes are so close that there is no way through can a line attach to another side |  |
 | Specification | [SPEC-VIEW-042](specification.md#spec-view-042) | The button Align to flow turns this on and off separately from Align decisions, and both can be on. It is off at first, and the choice is kept after reloading. The code and the undo history do not change |  |
 
 ### REQ-VIEW-12 A diagram can be shown to others with only what is clicked highlighted, without changing it
@@ -178,8 +178,17 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Reason |  | While explaining, the panel for the selection hides the diagram, and an element may be moved or edited by mistake |  |
 | Specification | [SPEC-VIEW-044](specification.md#spec-view-044) | The button Present above the diagram starts presentation mode. Clicking an element highlights it, clicking another moves the highlight, and clicking empty space removes it. The panel for the selection, the buttons for adding and for the whole diagram, the points for drawing lines and the ends of arrows are not shown |  |
 | Specification | [SPEC-VIEW-045](specification.md#spec-view-045) | In presentation mode, nothing done in the diagram changes the code, in every type of diagram. This includes dragging, double-clicking, Delete, drawing lines, and undo and redo from the diagram |  |
-| Specification | [SPEC-VIEW-046](specification.md#spec-view-046) | In presentation mode, zooming, moving the view and finding text work. The view does not move when the mode starts. Escape or the button End goes back to editing. Escape in the search box closes only the search |  |
+| Specification | [SPEC-VIEW-046](specification.md#spec-view-046) | In presentation mode, zooming, moving the view and finding text work. The view does not move when the mode starts. Escape or the button End goes back to editing, and the buttons that return do not cover a diagram that was fitted to the screen in the meantime. Escape in the search box closes only the search |  |
 | Specification | [SPEC-VIEW-047](specification.md#spec-view-047) | Changes to the code appear in the diagram also in presentation mode. The mode is not remembered, and a diagram always opens ready for editing |  |
+
+### REQ-VIEW-13 Where lines cross, it is clear which line goes where
+
+| Type | ID | Content | Status |
+|---|---|---|---|
+| **Requirement** | **REQ-VIEW-13** | **Where lines cross, it is clear which line goes where** | ✅ Implemented |
+| Reason |  | Two crossing lines look the same as lines that branch or meet at that point |  |
+| Specification | [SPEC-VIEW-048](specification.md#spec-view-048) | With line jumps, one of two crossing lines goes over the other in an arc. The more horizontal line jumps, and if they are equal, the one written later. If there is no room at a corner or an arrowhead, the arc gets smaller or the other line jumps. Lines close to each other are jumped over in one arc. Where neither line has room, they cross as before |  |
+| Specification | [SPEC-VIEW-049](specification.md#spec-view-049) | The button Line jumps turns this on and off. It is off at first, and the choice is kept after reloading. It is shown for diagrams whose nodes are connected by two or more lines, but not for sequence diagrams and mindmaps. The code does not change, and SVG and PNG files show the arcs as on the screen |  |
 
 ### REQ-VIEW-14 Web pages written in the diagram can be opened from it
 
@@ -437,6 +446,7 @@ Edit from both the code and the diagram inside VS Code.
 | Specification | [SPEC-VSC-022](specification.md#spec-vsc-022) | The setting mermaidCanvas.alignDecisions, off at first, aligns the lines of decisions to the corners. Changing it updates open diagrams right away |  |
 | Specification | [SPEC-VSC-023](specification.md#spec-vsc-023) | The button Align decisions on the diagram changes the setting mermaidCanvas.alignDecisions. If the workspace has the setting, that one is changed, and otherwise the user setting. If it cannot be written, a message says so and the diagram goes back |  |
 | Specification | [SPEC-VSC-024](specification.md#spec-vsc-024) | The setting mermaidCanvas.alignToFlow, off at first, aligns lines to the flow. It is changed with Align to flow on the diagram in the same way as the setting for decisions |  |
+| Specification | [SPEC-VSC-026](specification.md#spec-vsc-026) | The setting mermaidCanvas.lineJumps, off at first, makes crossing lines jump. It is changed with Line jumps on the diagram in the same way as the setting for decisions |  |
 
 <a id="state"></a>
 

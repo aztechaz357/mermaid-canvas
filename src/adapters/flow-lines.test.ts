@@ -10,12 +10,12 @@ import type { FlowGraph } from '../domain/graph.ts';
 import { mermaidLayout } from './mermaid-layout.ts';
 import { mermaidParser } from './mermaid-parser.ts';
 
-const FLOW: ViewSettings = { toCorners: false, toFlow: true };
-const BOTH: ViewSettings = { toCorners: true, toFlow: true };
+const FLOW: ViewSettings = { toCorners: false, toFlow: true, hasJumps: false };
+const BOTH: ViewSettings = { toCorners: true, toFlow: true, hasJumps: false };
 
-const sizesOf = (graph: FlowGraph): GraphSizes => ({
+const sizesOf = (graph: FlowGraph, width = 100): GraphSizes => ({
   nodes: new Map(
-    graph.nodes.map((n) => [n.id, { width: 100, height: n.shape === 'diamond' ? 100 : 40 }]),
+    graph.nodes.map((n) => [n.id, { width, height: n.shape === 'diamond' ? width : 40 }]),
   ),
   edgeLabels: new Map(
     graph.edges.filter((e) => e.label).map((e) => [e.id, { width: 40, height: 20 }]),
@@ -23,11 +23,11 @@ const sizesOf = (graph: FlowGraph): GraphSizes => ({
   frameTitles: new Map(graph.frames.map((f) => [f.id, { width: 40, height: 20 }])),
 });
 
-function draw(source: string, settings = FLOW) {
+function draw(source: string, settings = FLOW, width?: number) {
   const outcome = mermaidParser.parse(source);
   const { graph } = outcome;
   expect(hasErrors(outcome)).toBe(false);
-  const sizes = sizesOf(graph);
+  const sizes = sizesOf(graph, width);
   const auto = alignedLayout(mermaidLayout, graph, sizes, settings);
   const layout = finishLines(graph, auto, placeNodes(graph, auto, positionsOf(graph)), sizes);
   /** 線 `name` の両端が、箱のどの辺に付いているか */
@@ -88,6 +88,21 @@ describe('IT-FLOW 処理の線の向き', () => {
     expect(sidesOf('C-A')).toBe('下→上');
     const [b, c] = [layout.nodes.get('B'), layout.nodes.get('C')];
     expect(b?.x).toBeCloseTo(c?.x ?? 0);
+  });
+
+  it('同じ側に集まる線は重ならず、角から出た線はまっすぐ下りる', () => {
+    const source =
+      'flowchart TD\n  A --> B{b}\n  B --> C\n  B --> D\n  D --> E{e}\n  E --> C\n  E --> F\n  F --> D\n';
+    const { graph, layout } = draw(source, BOTH, 160);
+    const pointsOf = (name: string) => {
+      const edge = graph.edges.find((e) => `${e.from}-${e.to}` === name);
+      return (edge && layout.edges.get(edge.id)?.points) ?? [];
+    };
+    const [down, back] = [pointsOf('B-D'), pointsOf('F-D')];
+    // 角から横へ出て、1 度だけ曲がって下りる
+    expect(down).toHaveLength(3);
+    const x = down.at(-1)?.x;
+    expect(back.filter((p) => p.x === x)).toEqual([]);
   });
 
   it('状態遷移図でも揃える', () => {

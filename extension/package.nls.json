@@ -3,6 +3,7 @@
   "openAutomatically": "Open the diagram on the right when you open a .mmd or .mermaid file",
   "alignDecisions": "In flowcharts and state diagrams, draw the lines of a decision from corner to corner, as in UML: in at the top, out at the bottom and the right. The code does not change",
   "alignToFlow": "In flowcharts and state diagrams, lines come into each step only at the top and leave only at the bottom (left and right in a sideways diagram). The code does not change",
+  "lineJumps": "Where lines cross, draw one of them jumping over the other in an arc. The code does not change",
   "diagram": "Mermaid Diagram Editor",
   "newBoard": "New Brainstorming Board",
   "openDiagram": "Open Diagram Editor to the Side",

@@ -571,6 +571,20 @@ test.describe('分岐を角に揃える設定', () => {
   });
 });
 
+test.describe('線のジャンプの設定', () => {
+  test.use({ content: 'flowchart TD\n  A[甲] --> B\n  A --> C\n' });
+
+  // @verifies SPEC-VSC-026
+  test('ST-VSCODE-78 線のジャンプのボタンで、設定が変わる', async ({ vscode }) => {
+    await vscode.waitForDiagram();
+    const jumps = vscode.diagram.getByRole('button', { name: 'Line jumps' });
+    await expect(jumps).toHaveAttribute('aria-pressed', 'false');
+    await jumps.click();
+    await expect(jumps).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => vscode.userSettings()).toContain('"mermaidCanvas.lineJumps": true');
+  });
+});
+
 test.describe('状態遷移図', () => {
   test.use({ content: 'stateDiagram-v2\n  [*] --> A\n  A --> B : 開始\n' });
 

@@ -342,7 +342,7 @@ describe('UT-VIEWSETTINGS 見せ方の設定を図の画面へ送る', () => {
       onSettings: (settings) => log.push(`角 ${settings.toCorners}`),
     });
     const host = hostEnd(document, view.receive, {
-      get: () => ({ toCorners, toFlow: false }),
+      get: () => ({ toCorners, toFlow: false, hasJumps: false }),
       set: async () => {},
     });
     host.receive({ type: 'ready' });
@@ -358,7 +358,7 @@ describe('UT-VIEWSETTINGS 見せ方の設定を図の画面へ送る', () => {
     ['残せないと、もとの設定に戻る', false],
   ])('図の画面で選び直し、%s', async (_, canSave) => {
     const log: boolean[] = [];
-    let now = { toCorners: false, toFlow: false };
+    let now = { toCorners: false, toFlow: false, hasJumps: false };
     const host = hostEnd(document, (message) => view.receive(message), {
       get: () => now,
       set: async (settings) => {
@@ -371,7 +371,7 @@ describe('UT-VIEWSETTINGS 見せ方の設定を図の画面へ送る', () => {
       onCursor: () => {},
       onSettings: ({ toCorners }) => log.push(toCorners),
     });
-    view.saveSettings({ toCorners: true, toFlow: false });
+    view.saveSettings({ toCorners: true, toFlow: false, hasJumps: false });
     await settle();
     expect(log).toEqual([canSave]);
   });

@@ -17,7 +17,7 @@ export const HEAD_PATHS = {
 } as const;
 
 /** `from` から `to` へ、`length` だけ進んだ点。半分より先へは進まない。 */
-function toward(from: Point, to: Point, length: number): Point {
+export function toward(from: Point, to: Point, length: number): Point {
   const whole = Math.hypot(to.x - from.x, to.y - from.y);
   const t = whole === 0 ? 0 : Math.min(length / whole, 0.5);
   return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
@@ -127,28 +127,88 @@ export function endMarks(
   });
 }
 
-// @trace SPEC-VIEW-008
+/** 線がほかの線を飛び越える所。長さは、`withoutStraightPoints` の `segment` 番目の線分の始まりから測る */
+export type LineJump = {
+  readonly segment: number;
+  readonly from: number;
+  readonly to: number;
+  readonly radius: number;
+};
+
+/** まっすぐ通り過ぎる点を除いた線。円弧を、点をまたいで置けるようにする */
+export function withoutStraightPoints(route: EdgeRoute): EdgeRoute {
+  if (route.smooth) return route;
+  const points: Point[] = [];
+  for (const p of route.points) {
+    for (;;) {
+      const [before, last] = [points.at(-2), points.at(-1)];
+      if (!before || !last) break;
+      const [ax, ay] = [last.x - before.x, last.y - before.y];
+      const [bx, by] = [p.x - last.x, p.y - last.y];
+      if (Math.abs(ax * by - ay * bx) > 0.01 || ax * bx + ay * by < 0) break;
+      points.pop();
+    }
+    points.push(p);
+  }
+  return { ...route, points };
+}
+
+/** `index` 番目の点の角の丸み。となりの角と重ならないように、短いほうの半分までにする */
+export function cornerRadius({ points, smooth = false }: EdgeRoute, index: number): number {
+  const [before, corner, after] = [points[index - 1], points[index], points[index + 1]];
+  if (!before || !corner || !after) return 0;
+  if (smooth) return Number.POSITIVE_INFINITY;
+  const half = (to: Point) => Math.hypot(to.x - corner.x, to.y - corner.y) / 2;
+  return Math.min(RADIUS, half(before), half(after));
+}
+
+/** 線分の途中の円弧。横の線は上へ、縦の線は右へふくらませる。 */
+function jumpPath(from: Point, to: Point, jumps: readonly LineJump[]): string[] {
+  const length = Math.hypot(to.x - from.x, to.y - from.y);
+  const [dx, dy] = [(to.x - from.x) / length, (to.y - from.y) / length];
+  const side = dx > 0.001 || (Math.abs(dx) <= 0.001 && dy < 0) ? 1 : -1;
+  const at = (along: number, across = 0) =>
+    write({
+      x: from.x + dx * along + dy * across * side,
+      y: from.y + dy * along - dx * across * side,
+    });
+  return jumps.map(({ from: start, to: end, radius }) => {
+    const arc = `A${radius},${radius} 0 0 ${side > 0 ? 1 : 0}`;
+    return `L${at(start)} ${arc} ${at(start + radius, radius)} L${at(end - radius, radius)} ${arc} ${at(end)}`;
+  });
+}
+
+// @trace SPEC-VIEW-008 SPEC-VIEW-048
 /** 折れ線を、角だけを丸めた SVG の線にする。`hasHead` なら矢印の先の分だけ、`ends` があれば両端の形の分だけ短くする。 */
 export function routePath(
-  { points, smooth = false }: EdgeRoute,
+  given: EdgeRoute,
   hasHead: boolean,
   ends: Ends = { start: 'none', end: 'none' },
+  jumps: readonly LineJump[] = [],
 ): string {
+  const route = jumps.length > 0 ? withoutStraightPoints(given) : given;
+  const { points } = route;
   const [first] = points;
   const last = points.at(-1);
   const beforeLast = points.at(-2);
   if (!first || !last || !beforeLast) return '';
   const second = points[1] ?? last;
   const parts = [`M${write(toward(first, second, MARKS[ends.start].line))}`];
+  const jumpsOn = (segment: number, from: Point, to: Point) =>
+    jumpPath(
+      from,
+      to,
+      jumps.filter((j) => j.segment === segment),
+    );
   for (let i = 1; i < points.length - 1; i++) {
     const [before, corner, after] = points.slice(i - 1, i + 2);
     if (!before || !corner || !after) continue;
-    // となりの角と重ならないように、短いほうの半分までにする
-    const half = (to: Point) => Math.hypot(to.x - corner.x, to.y - corner.y) / 2;
-    const radius = smooth ? Number.POSITIVE_INFINITY : Math.min(RADIUS, half(before), half(after));
+    const radius = cornerRadius(route, i);
+    parts.push(...jumpsOn(i - 1, before, corner));
     parts.push(`L${write(toward(corner, before, radius))}`);
     parts.push(`Q${write(corner)} ${write(toward(corner, after, radius))}`);
   }
+  parts.push(...jumpsOn(points.length - 2, beforeLast, last));
   // 先の三角と 1px 重ねて、すき間を作らない
   const { length, gap } = ARROW_HEAD;
   const trim = hasHead ? gap + length - 1 : MARKS[ends.end].line;

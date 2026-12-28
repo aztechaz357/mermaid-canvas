@@ -2,7 +2,7 @@ import { barsIn, depthAt } from '../domain/activation.ts';
 import type { FlowEdge, FlowGraph, Note, SequenceStatement } from '../domain/graph.ts';
 import { isBox, TITLE_KEY } from '../domain/sequence-box.ts';
 import { type MessagePlace, resolvePlace } from '../domain/sequence-edit.ts';
-import { layoutToCorners } from './decision-layout.ts';
+import { alignedLayout } from './decision-layout.ts';
 import { layoutGantt } from './gantt-layout.ts';
 import { layoutJourney } from './journey-layout.ts';
 import type {
@@ -441,11 +441,14 @@ export function layoutDiagram(
   engine: LayoutEngine,
   graph: FlowGraph,
   sizes: GraphSizes,
-  { toCorners }: ViewSettings = USUAL_VIEW,
+  settings: ViewSettings = USUAL_VIEW,
 ): GraphLayout {
   if (graph.timeline) return layoutTimeline(graph.timeline, sizes);
   if (graph.journey) return layoutJourney(graph.journey, sizes);
   if (graph.gantt) return layoutGantt(graph, graph.gantt, sizes);
   if (graph.sequence) return layoutSequence(graph, sizes);
-  return toCorners ? layoutToCorners(engine, graph, sizes) : engine.layout(graph, sizes);
+  const { toCorners, toFlow } = settings;
+  return toCorners || toFlow
+    ? alignedLayout(engine, graph, sizes, settings)
+    : engine.layout(graph, sizes);
 }

@@ -167,3 +167,7 @@ requirements:
         text:
           en: The button Align decisions on the diagram changes the setting mermaidCanvas.alignDecisions. If the workspace has the setting, that one is changed, and otherwise the user setting. If it cannot be written, a message says so and the diagram goes back
           ja: 図の上の「分岐を角に揃える」で、設定 mermaidCanvas.alignDecisions を切り替える。ワークスペースに設定があればそれを、なければ利用者の設定を書き換える。書けなければ理由を出し、図をもとに戻す
+      - id: SPEC-VSC-024
+        text:
+          en: The setting mermaidCanvas.alignToFlow, off at first, aligns lines to the flow. It is changed with Align to flow on the diagram in the same way as the setting for decisions
+          ja: 設定 mermaidCanvas.alignToFlow をオンにすると、線を流れに揃える。はじめはオフ。分岐の設定と同じく、図の上の「流れに揃える」でも切り替えられる

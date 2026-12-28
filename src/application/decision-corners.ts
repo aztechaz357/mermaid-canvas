@@ -70,11 +70,13 @@ export const FLOWS: Readonly<Record<Direction, Flow>> = {
   RL: { ...sideways, along: (p) => -p.x, enter: 'right', leave: 'left' },
 };
 
-/** 分岐の線を角に揃えられる図か。スイムレーン図は、もともと角に寄せて描く */
+/** 線の付き方を揃えられる図か。スイムレーン図は、もともと角に寄せて描く */
+export const isAlignable = (graph: FlowGraph): boolean =>
+  (!!graph.state || isFlowchart(graph)) && !graph.swimlane;
+
+/** 分岐の線を角に揃えられる図か */
 export const hasDecisions = (graph: FlowGraph): boolean =>
-  (!!graph.state || isFlowchart(graph)) &&
-  !graph.swimlane &&
-  graph.nodes.some((n) => n.shape === 'diamond');
+  isAlignable(graph) && graph.nodes.some((n) => n.shape === 'diamond');
 
 /** ノードのある所の、流れの向き。Mermaid と同じく、線が縁を横切る枠の中だけの向きは使わない。 */
 export function directionAt(graph: FlowGraph, nodeId: string): Direction {
@@ -161,4 +163,27 @@ export function edgeSides(graph: FlowGraph, decisions: readonly Decision[]): Edg
       sides.set(e.id, { ...sides.get(e.id), [key]: corner });
     }
   return sides;
+}
+
+// @trace SPEC-VIEW-041
+/** 流れに揃えるとき、線の端が付く側。分岐と枠は、決めないので `null` */
+export function flowSide(graph: FlowGraph, id: string, which: 'source' | 'target'): Side | null {
+  const shape = shapesOf(graph).get(id);
+  if (!shape || shape === 'diamond') return null;
+  const flow = FLOWS[directionAt(graph, id)];
+  return which === 'source' ? flow.leave : flow.enter;
+}
+
+/** 流れをさかのぼる線の、両端の側。回り込む場所を、自動配置で空けておくために使う。 */
+export function returnSides(graph: FlowGraph, places: Places): EdgeSides {
+  return new Map(
+    graph.edges.flatMap((e) => {
+      const [from, to] = [boxOf(places, e.from), boxOf(places, e.to)];
+      const { along } = FLOWS[directionAt(graph, e.from)];
+      if (!from || !to || e.from === e.to || along(centerOf(to)) > along(centerOf(from)) + 1)
+        return [];
+      const [source, target] = [flowSide(graph, e.from, 'source'), flowSide(graph, e.to, 'target')];
+      return [[e.id, { ...(source && { source }), ...(target && { target }) }] as const];
+    }),
+  );
 }

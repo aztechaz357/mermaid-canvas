@@ -555,6 +555,20 @@ test.describe('分岐を角に揃える設定', () => {
     await expect(align(vscode)).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(() => isStraight(vscode)).toBe(true);
   });
+
+  // @verifies SPEC-VSC-024
+  test('ST-VSCODE-75 流れに揃えるボタンは、分岐の設定を変えずに、自分の設定だけを変える', async ({
+    vscode,
+  }) => {
+    await vscode.waitForDiagram();
+    const flow = vscode.diagram.getByRole('button', { name: 'Align to flow' });
+    await expect(flow).toHaveAttribute('aria-pressed', 'false');
+    await flow.click();
+    await expect(flow).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => vscode.userSettings()).toContain('"mermaidCanvas.alignToFlow": true');
+    expect(vscode.userSettings()).toContain('"mermaidCanvas.alignDecisions": true');
+    await expect(align(vscode)).toHaveAttribute('aria-pressed', 'true');
+  });
 });
 
 test.describe('状態遷移図', () => {

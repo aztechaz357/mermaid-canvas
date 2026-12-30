@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 196 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 614 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 413 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 616 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 414 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 21 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -182,12 +182,14 @@
 | IT-PARSE | **誤り**<br>・位置と理由を返し、読めた部分の図も返す<br>・フローチャートでない本文 … は誤りになる<br>・正しい本文には誤りがない | [SPEC-VIEW-012](traceability-matrix.ja.md#spec-view-012) | [mermaid-parser.test.ts](../../src/adapters/mermaid-parser.test.ts) |
 | IT-PARSE | **位置の性質（Mermaid の更新で意味が変わったら失敗する）**<br>・どの範囲も、書いたとおりの文字を指す | [SPEC-VIEW-002](traceability-matrix.ja.md#spec-view-002) | [mermaid-parser.test.ts](../../src/adapters/mermaid-parser.test.ts) |
 | <a id="it-pos"></a>IT-POS | **位置を読む**<br>・書かれた位置を読み、なければ null にする<br>・何度も書かれていれば、後のものを使う<br>・位置だけの指定なら、ラベルは書き換えられる | [SPEC-MOVE-002](traceability-matrix.ja.md#spec-move-002) | [move-node.test.ts](../../src/adapters/move-node.test.ts) |
+| <a id="it-previewtheme"></a>IT-PREVIEWTHEME | **確認画面のテーマ指定**<br>・本文でテーマを指定したときは、そのテーマの色で描く | [SPEC-EXPORT-011](traceability-matrix.ja.md#spec-export-011) | [mermaid-renderer.test.ts](../../src/adapters/mermaid-renderer.test.ts) |
 | <a id="it-reconnect"></a>IT-RECONNECT | **矢印の端を、別のノードへ付け替える**<br>・文字と種類を保ち、端の ID だけを変える<br>・矢印の文にしかないノードの定義は、単独の行に残す<br>・つながった書き方は、前後の矢印を保って分ける<br>・& でまとめた矢印は、並び順を変えずに 1 本だけを変える<br>・click が前のノードを指していれば、その記述を残す<br>・ID を付けた矢印も、1 本だけなら変える | [SPEC-EDIT-014](traceability-matrix.ja.md#spec-edit-014)<br>[SPEC-EDIT-015](traceability-matrix.ja.md#spec-edit-015) | [reconnect.test.ts](../../src/adapters/reconnect.test.ts) |
 | <a id="it-reconnectall"></a>IT-RECONNECTALL | **すべての矢印の両端を、すべてのノードへ付け替える**<br>・正しく付け替えるか理由を示して断り、コメントと改行を保つ<br>・でたらめな本文でも、付け替えた端のほかは、色や枠も含めて変わらない<br>・矢印の順番・文字・枠が変わった図を、検査で見つける | [SPEC-EDIT-015](traceability-matrix.ja.md#spec-edit-015)<br>[SPEC-EDIT-016](traceability-matrix.ja.md#spec-edit-016) | [reconnect.test.ts](../../src/adapters/reconnect.test.ts) |
 | <a id="it-reconnectframe"></a>IT-RECONNECTFRAME | **枠の中の矢印を、枠を変えずに付け替える**<br>・枠の外のノードへつなぐと、矢印を枠のすぐ外に書き、中のノードは残す<br>・同じ枠か、先に閉じた枠のノードへは、その場で変える<br>・スイムレーン図でも、レーンを変えずに付け替える | [SPEC-EDIT-015](traceability-matrix.ja.md#spec-edit-015) | [reconnect.test.ts](../../src/adapters/reconnect.test.ts) |
 | <a id="it-reconnectrefuse"></a>IT-RECONNECTREFUSE | **付け替えられないときは、本文を変えない**<br>・同じノードへ離すと、何も変えない<br>・安全に付け替えられないときは、理由を示して断る | [SPEC-EDIT-016](traceability-matrix.ja.md#spec-edit-016) | [reconnect.test.ts](../../src/adapters/reconnect.test.ts) |
 | <a id="it-rename"></a>IT-RENAME | **ラベルの書き換え**<br>・ほかの本文を変えずに、ラベルだけを書き換える<br>・値を変えて繰り返す確認<br>・何度も書かれたラベルは、図に出ている最後のものを書き換える<br>・… は、理由を出して断る<br>・どんな文字を入れても、その文字として読み戻せて、ほかは変わらない | [SPEC-EDIT-001](traceability-matrix.ja.md#spec-edit-001)<br>[SPEC-EDIT-013](traceability-matrix.ja.md#spec-edit-013) | [rename-label.test.ts](../../src/adapters/rename-label.test.ts) |
 | <a id="it-render"></a>IT-RENDER | **本物の Mermaid で描く**<br>・単独で開ける大きさの SVG を返す<br>・動かした位置が反映されないことを知らせる<br>・危険なリンクや HTML を入れない<br>・続けて描いても、同じ結果になる<br>・誤りのある本文では失敗する | [SPEC-EXPORT-004](traceability-matrix.ja.md#spec-export-004)<br>[SPEC-EXPORT-006](traceability-matrix.ja.md#spec-export-006) | [mermaid-renderer.test.ts](../../src/adapters/mermaid-renderer.test.ts) |
+| <a id="it-rendercolor"></a>IT-RENDERCOLOR | **確認画面の配色**<br>・… の既定色は無彩色になる | [SPEC-EXPORT-011](traceability-matrix.ja.md#spec-export-011) | [mermaid-renderer.test.ts](../../src/adapters/mermaid-renderer.test.ts) |
 | <a id="it-reqall"></a>IT-REQALL | **要求図に、できる操作をすべてかける**<br>・要求図を正しく書き換えるか理由を示して断り、コメントと改行を保つ | [SPEC-REQUIREMENT-006](traceability-matrix.ja.md#spec-requirement-006) | [requirement.test.ts](../../src/adapters/requirement.test.ts) |
 | <a id="it-reqfield"></a>IT-REQFIELD | **要求の種類と項目を変える**<br>・種類の言葉だけを変える<br>・書いてある項目の値だけを変える<br>・書いていない項目は、決まった順の所に足す<br>・空にすると、その行を消す<br>・Markdown の本文は、コードで変えるように断る | [SPEC-REQUIREMENT-004](traceability-matrix.ja.md#spec-requirement-004)<br>[SPEC-REQUIREMENT-006](traceability-matrix.ja.md#spec-requirement-006) | [requirement.test.ts](../../src/adapters/requirement.test.ts) |
 | <a id="it-reqline"></a>IT-REQLINE | **関係を足し、変え、消す**<br>・要素から要求へは satisfies、ほかは traces でつなぐ<br>・… の種類と向きを、矢印の所だけで変える<br>・同じ両端の関係が何本もあっても、選んだものだけを消す<br>・同じ名前の要素には、要求につながってしまうので、つながない<br>・関係に別の文字は付けられない | [SPEC-REQUIREMENT-005](traceability-matrix.ja.md#spec-requirement-005)<br>[SPEC-REQUIREMENT-006](traceability-matrix.ja.md#spec-requirement-006) | [requirement.test.ts](../../src/adapters/requirement.test.ts) |
@@ -467,6 +469,7 @@
 | <a id="st-preview-03"></a>ST-PREVIEW-03 | 動かした位置が反映されないことを知らせる | [SPEC-EXPORT-006](traceability-matrix.ja.md#spec-export-006) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | <a id="st-preview-04"></a>ST-PREVIEW-04 | 本文に誤りがあれば、理由が出て開かない | [SPEC-EXPORT-007](traceability-matrix.ja.md#spec-export-007) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | <a id="st-preview-05"></a>ST-PREVIEW-05 | 開いている間のキーは、後ろの図に効かない | [SPEC-EXPORT-008](traceability-matrix.ja.md#spec-export-008) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
+| <a id="st-preview-06"></a>ST-PREVIEW-06 | 確認画面は白黒とグレーで描き、本文で指定した色を残す | [SPEC-EXPORT-011](traceability-matrix.ja.md#spec-export-011) | [preview.spec.ts](../../tests/e2e/preview.spec.ts) |
 | <a id="st-range-01"></a>ST-RANGE-01 | Shift を押しながら引くと、範囲が見え、少しでもかかったノードを選ぶ | [SPEC-VIEW-036](traceability-matrix.ja.md#spec-view-036)<br>[SPEC-VIEW-037](traceability-matrix.ja.md#spec-view-037) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
 | <a id="st-range-02"></a>ST-RANGE-02 | 選んだ後、そのまま枠で囲める | [SPEC-VIEW-036](traceability-matrix.ja.md#spec-view-036)<br>[SPEC-GROUP-002](traceability-matrix.ja.md#spec-group-002) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |
 | <a id="st-range-03"></a>ST-RANGE-03 | 選んだ後、Delete でまとめて消せる | [SPEC-VIEW-036](traceability-matrix.ja.md#spec-view-036)<br>[SPEC-EDIT-009](traceability-matrix.ja.md#spec-edit-009) | [range-select.spec.ts](../../tests/e2e/range-select.spec.ts) |

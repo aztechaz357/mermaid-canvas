@@ -1395,3 +1395,8 @@ C4 図とユースケース図を、図のどの操作でも変えない: "No op
 どの図でも、図に出せない見た目の指定を知らせる: Tells about styles that cannot be shown in every kind of diagram
 C4 の使えない色と、線の色や配置を知らせる: Tells about unusable colors, line colors and layout settings in C4
 色を指定しない箱は同じ標準の色で、指定した箱だけ色が変わる: Boxes without a color setting share the standard color and only the others change
+確認画面の配色: Mermaid preview colors
+… の既定色は無彩色になる: Uses grayscale by default for …
+確認画面は白黒とグレーで描き、本文で指定した色を残す: The preview uses grayscale and keeps colors set in the code
+確認画面のテーマ指定: Mermaid preview theme selection
+本文でテーマを指定したときは、そのテーマの色で描く: Draws with the selected theme when a theme is set in the code

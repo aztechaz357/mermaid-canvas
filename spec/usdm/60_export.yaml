@@ -75,3 +75,7 @@ requirements:
         text:
           en: Keys pressed while the preview is open do not affect the diagram behind it
           ja: 確認の画面を開いている間のキー操作は、後ろの図に効かせない
+      - id: SPEC-EXPORT-011
+        text:
+          en: The Mermaid preview and images exported from it use grayscale by default and preserve explicitly set colors and themes. The source and editor colors stay unchanged.
+          ja: Mermaid での確認画面とそこから書き出す画像は、白黒とグレーを基本とし、本文で指定した色やテーマを残す。本文と編集画面の配色は変えない

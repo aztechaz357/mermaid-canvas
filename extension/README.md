@@ -82,7 +82,7 @@ It is plain text, so you can diff it in Git, search it, paste it into Markdown o
 | Open a URL in the diagram | Write `https://…` in a node, a mind map branch or a note, and click the **↗** at its upper right to open it in your web browser |
 | Export an image | Click **↓ SVG** or **↓ PNG**. The layout stays as you see it |
 | Paste the diagram somewhere | Click **Copy image**. The same image as **↓ PNG** goes to the clipboard, ready to paste into a document or a chat |
-| See how Mermaid itself draws it | Click **Preview in Mermaid**. Node positions you set are not used there |
+| See how Mermaid itself draws it | **Preview in Mermaid** and SVG and PNG files exported from the preview now use grayscale by default. Colors and themes set in the code are preserved. Node positions you set are not used there |
 
 To stop the diagram from opening by itself, turn off `mermaidCanvas.openAutomatically` in the settings. You can then open it with the **Open Diagram Editor to the Side** button at the top right of the editor.
 

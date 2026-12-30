@@ -30,10 +30,13 @@ import {
 } from '../domain/mindmap-fold.ts';
 import {
   type AddableShape,
+  copyNodes,
   type EditPlan,
   type GraphOperation,
   isFlowchart,
+  type NodeCopy,
   newNodeId,
+  pasteNodes,
   planEdit,
 } from '../domain/plan-edit.ts';
 import { newRequirementName, type RequirementOperation } from '../domain/requirement-edit.ts';
@@ -243,6 +246,7 @@ export function useDiagram({ parser, layoutEngine, document, initialSource, sett
       const { graph } = outcome;
       const isSimple =
         isFlowchart(graph) &&
+        op.kind !== 'pasteNodes' &&
         op.kind !== 'remove' &&
         op.kind !== 'reconnect' &&
         op.kind !== 'setArrowKind' &&
@@ -720,6 +724,25 @@ export function useDiagram({ parser, layoutEngine, document, initialSource, sett
       onSwapBranches,
       onMoveBranch,
       onGroup,
+      onCopyNodes(points: ReadonlyMap<string, Point>) {
+        if (stale || drawn !== document.getSource()) {
+          refuse(
+            text(
+              'Wait for the diagram to match the code before copying',
+              '本文と図が一致してからコピーしてください',
+            ),
+          );
+          return null;
+        }
+        const result = copyNodes(drawn, graph, points);
+        if (result.ok) return result.value;
+        refuse(result.reason);
+        return null;
+      },
+      onPasteNodes(copy: NodeCopy, count: number) {
+        const op = pasteNodes(document.getSource(), copy, count);
+        return edit(op) ? op.nodes.map((n) => n.id) : null;
+      },
       onRemove,
       onMove: (nodeId: string, to: { readonly x: number; readonly y: number }) => {
         run({ kind: 'moveNode', nodeId, to });

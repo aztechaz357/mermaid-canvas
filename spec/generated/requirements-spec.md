@@ -14,7 +14,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
 | [VIEW Showing the diagram](#view) | 14 | 52 | Implemented |
-| [EDIT Editing from the diagram](#edit) | 2 | 29 | Implemented |
+| [EDIT Editing from the diagram](#edit) | 2 | 30 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
@@ -231,6 +231,7 @@ Turns operations in the diagram into changes to the code. Common to the browser 
 | 　　Specification | [SPEC-EDIT-027](specification.md#spec-edit-027) | Double-clicking empty space inside a frame adds the node to the innermost frame at that spot |  |
 | 　　Specification | [SPEC-EDIT-028](specification.md#spec-edit-028) | The node and its position are written as one edit, so one undo removes both. Pressing Escape, or confirming without any text, changes neither the code nor the undo history |  |
 | 　　Specification | [SPEC-EDIT-029](specification.md#spec-edit-029) | Adding a node by double-clicking does not change the scroll position or zoom, so the next one can be written right away |  |
+| 　　Specification | [SPEC-EDIT-030](specification.md#spec-edit-030) | Copy and paste or duplicate one or more flowchart nodes with fresh IDs, retaining labels, shapes and only arrows between selected nodes. Offset the copies together, undo the entire insertion in one step, and leave code editor shortcuts intact. Refuse unsafe edits with a reason. |  |
 | 　**Sub-requirement** | **REQ-EDIT-01-03** | **Nodes and arrows can be deleted** |  |
 | 　Reason |  | Finding and deleting every related line by hand is easy to get wrong |  |
 | 　　Specification | [SPEC-EDIT-009](specification.md#spec-edit-009) | Delete, Backspace or the button deletes the selected nodes and arrows. Selecting with Ctrl or Shift held deletes several at once |  |

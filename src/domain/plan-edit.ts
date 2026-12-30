@@ -42,6 +42,7 @@ import { planUsecaseEdit, type UsecaseOperation } from './usecase-edit.ts';
 
 /** GUI での 1 回の操作。 */
 export type GraphOperation =
+  | PasteNodes
   | TimelineOperation
   | BlockOperation
   | C4Operation
@@ -196,10 +197,89 @@ export type AddableShape = WritableShape | 'actor' | 'class' | 'entity' | 'requi
 // @trace SPEC-EDIT-006
 /** 本文のどこにも現れない、新しいノードの ID。 */
 export function newNodeId(source: string): string {
+  return nodeIds(source)();
+}
+
+function nodeIds(source: string) {
   const words = new Set(source.match(/[\p{L}\p{N}_]+/gu));
-  for (let n = 1; ; n++) {
-    if (!words.has(`N${n}`)) return `N${n}`;
+  let n = 1;
+  return () => {
+    while (words.has(`N${n}`)) n++;
+    return `N${n++}`;
+  };
+}
+
+export type NodeCopy = {
+  readonly nodes: readonly (FlowNode & { shape: keyof typeof BRACKETS; at: Point })[];
+  readonly edges: readonly (FlowEdge & { arrow: string })[];
+};
+export type PasteNodes = NodeCopy & { kind: 'pasteNodes' };
+
+// @trace SPEC-EDIT-030
+export function copyNodes(
+  source: string,
+  graph: FlowGraph,
+  points: ReadonlyMap<string, Point>,
+): { ok: true; value: NodeCopy } | { ok: false; reason: Text } {
+  const nodes: NodeCopy['nodes'][number][] = [];
+  for (const node of graph.nodes) {
+    const at = points.get(node.id);
+    if (!at) continue;
+    const { shape } = node;
+    if (
+      shape !== 'rectangle' &&
+      shape !== 'diamond' &&
+      shape !== 'rounded' &&
+      shape !== 'circle' &&
+      shape !== 'cylinder'
+    ) {
+      return {
+        ok: false,
+        reason: text('This shape cannot be copied safely', 'この形は安全にコピーできません'),
+      };
+    }
+    nodes.push({ ...node, shape, at });
   }
+  if (!isFlowchart(graph) || graph.swimlane || !nodes.length || nodes.length !== points.size)
+    return {
+      ok: false,
+      reason: text(
+        'Select flowchart nodes to copy',
+        'コピーするフローチャートのノードを選んでください',
+      ),
+    };
+  const edges = graph.edges
+    .filter((e) => points.has(e.from) && points.has(e.to))
+    // 矢印の ID まで複製すると、もとの矢印への指定が重複する。
+    .map((e) => ({
+      ...e,
+      arrow: source
+        .slice(e.arrowRange.start, e.arrowRange.end)
+        .replace(/^[^\s|"@]+@(?=[xo<\-=~])/, ''),
+    }));
+  return { ok: true, value: { nodes, edges } };
+}
+
+// @trace SPEC-EDIT-030
+export function pasteNodes(source: string, copy: NodeCopy, count: number): PasteNodes {
+  const next = nodeIds(source);
+  const ids = new Map<string, string>();
+  function remap(id: string) {
+    const mapped = ids.get(id) ?? next();
+    ids.set(id, mapped);
+    return mapped;
+  }
+  const offset = 32 * count;
+  const nodes = copy.nodes.map((node) => {
+    const at = writablePoint({ x: node.at.x + offset, y: node.at.y + offset });
+    return { ...node, id: remap(node.id), at, position: { ...node.position, value: at } };
+  });
+  const edges = copy.edges.map((edge) => ({
+    ...edge,
+    from: remap(edge.from),
+    to: remap(edge.to),
+  }));
+  return { kind: 'pasteNodes', nodes, edges };
 }
 
 export type EditPlan =
@@ -376,6 +456,15 @@ export const isFlowchart = (graph: FlowGraph): boolean =>
  * 安全に書き換えられないときは、推測せずに理由を返す。
  */
 export function planEdit(source: string, graph: FlowGraph, op: GraphOperation): EditPlan {
+  if (op.kind === 'pasteNodes') {
+    if (!isFlowchart(graph) || graph.swimlane)
+      return refuse(text('Paste into a flowchart', 'フローチャートに貼り付けてください'));
+    const lines = op.nodes.flatMap(({ id, label, shape, at }) => {
+      const [open, close] = BRACKETS[shape];
+      return [id + open + encodeLabel(label, false) + close, id + positionBlock(at)];
+    });
+    return append(source, graph, ...lines, ...op.edges.map((e) => `${e.from} ${e.arrow} ${e.to}`));
+  }
   if (op.kind === 'setMessageArrow')
     return graph.sequence
       ? planMessageArrow(source, graph, op)

@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.64.0
+
+- You can now copy, paste and duplicate flowchart nodes.
+
 ## 0.63.1
 
 - **Preview in Mermaid** and SVG and PNG files exported from the preview now use grayscale by default. Colors and themes set in the code are preserved

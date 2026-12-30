@@ -73,6 +73,8 @@ Opening an unsupported diagram shows an error and leaves the file unchanged.
 
 ### Flowchart syntax
 
+Select flowchart nodes and choose **Copy** then **Paste**, or **Duplicate**. Hold Shift to select several nodes and include arrows between them. In the diagram, you can also use Ctrl+C, Ctrl+V and Ctrl+D (⌘ on Mac).
+
 | Syntax | Shown in the diagram | Edited from the diagram |
 |---|---|---|
 | Rectangle `[ ]`, rounded `( )`, diamond `{ }`, circle `(( ))`, cylinder `[( )]` | ✅ **Align decisions** attaches lines to the corners of diamonds, as in UML | ✅ Double-click empty space to add a rectangle there. Select one and choose its shape under **Shape** |

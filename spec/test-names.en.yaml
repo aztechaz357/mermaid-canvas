@@ -1,4 +1,10 @@
 # テストの名前の英訳。コードの中の日本語の名前: 英語の名前。
+ノードのコピーと貼り付け: Copying and pasting nodes
+未対応の形を含む複製は理由を知らせて本文を保つ: Rejects unsupported shapes with a message and keeps the code intact
+選択内の矢印だけを結び直し、改行とコメントを保つ: Remaps only internal arrows and preserves line endings and comments
+図にないノードを含む選択はまとめて断る: Rejects the entire selection if a node is missing
+選んだノードを貼り付け、一度で取り消してやり直し、複製する: Pastes selected nodes, undoes in one step, redoes and duplicates
+ノードをコピーして貼り付け、保存して一度で取り消す: Copies and pastes a node, saves and undoes in one step
 # 「%s」のような値の入る場所は「…」、それだけの名前は「値を変えて繰り返す確認」と書く
 "ノードを足す": "Adding a node"
 "… は … と書く": "Writes … as …"

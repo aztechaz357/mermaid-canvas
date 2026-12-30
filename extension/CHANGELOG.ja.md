@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.64.0
+
+- フローチャートでノードをコピー、貼り付け、複製できるようになりました。
+
 ## 0.63.1
 
 - 「Mermaid で確認」と、そこから書き出す SVG・PNG は、白黒とグレーを基本にします。コードで指定した色やテーマは残ります

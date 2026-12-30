@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.63.1
+
+- **Preview in Mermaid** and SVG and PNG files exported from the preview now use grayscale by default. Colors and themes set in the code are preserved
+
 ## 0.63.0
 
 - Diagrams without color settings are no longer colorful. Boxes and frames have the same standard color in every diagram. This changes class, ER, sequence and requirement diagrams, user journeys and timelines, which used a different color by order or kind, and frames such as subgraphs and lanes. SVG and PNG files are the same

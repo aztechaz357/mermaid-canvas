@@ -18,7 +18,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 | [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
-| [EXPORT Images, and checking with Mermaid](#export) | 2 | 10 | Implemented |
+| [EXPORT Images, and checking with Mermaid](#export) | 2 | 11 | Implemented |
 | [VSC VS Code extension](#vsc) | 7 | 26 | Implemented |
 | [STATE State diagrams](#state) | 2 | 9 | Implemented |
 | [SEQ Sequence diagrams](#seq) | 2 | 24 | Implemented |
@@ -365,6 +365,7 @@ Turns the diagram into an image. How VS Code saves it is covered by REQ-VSC-02.
 | Specification | [SPEC-EXPORT-006](specification.md#spec-export-006) | A notice appears when positions set by hand are not used |  |
 | Specification | [SPEC-EXPORT-007](specification.md#spec-export-007) | If the code has an error, the preview does not open and the reason is shown |  |
 | Specification | [SPEC-EXPORT-008](specification.md#spec-export-008) | Keys pressed while the preview is open do not affect the diagram behind it |  |
+| Specification | [SPEC-EXPORT-011](specification.md#spec-export-011) | The Mermaid preview and images exported from it use grayscale by default and preserve explicitly set colors and themes. The source and editor colors stay unchanged. |  |
 
 <a id="vsc"></a>
 

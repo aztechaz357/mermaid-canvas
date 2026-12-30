@@ -153,6 +153,7 @@
 | <a id="spec-export-006"></a>**[SPEC-EXPORT-006](traceability-matrix.ja.md#spec-export-006)** | 動かした位置が反映されないときは、そのことを知らせる | [REQ-EXPORT-02](requirements-spec.ja.md#export) | 機能 | IT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-export-007"></a>**[SPEC-EXPORT-007](traceability-matrix.ja.md#spec-export-007)** | 本文に誤りがあれば、開かずに理由を出す | [REQ-EXPORT-02](requirements-spec.ja.md#export) | 機能 | ST 2 | ✅ 実装済 |
 | <a id="spec-export-008"></a>**[SPEC-EXPORT-008](traceability-matrix.ja.md#spec-export-008)** | 確認の画面を開いている間のキー操作は、後ろの図に効かせない | [REQ-EXPORT-02](requirements-spec.ja.md#export) | 機能 | ST 2 | ✅ 実装済 |
+| <a id="spec-export-011"></a>**[SPEC-EXPORT-011](traceability-matrix.ja.md#spec-export-011)** | Mermaid での確認画面とそこから書き出す画像は、白黒とグレーを基本とし、本文で指定した色やテーマを残す。本文と編集画面の配色は変えない | [REQ-EXPORT-02](requirements-spec.ja.md#export) | 機能 | IT 2、ST 1 | ✅ 実装済 |
 
 ## VSC — VS Code の拡張機能
 

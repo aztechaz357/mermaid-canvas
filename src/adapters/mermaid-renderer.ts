@@ -1,3 +1,5 @@
+import type { MermaidConfig } from '@mermaid-js/core/config';
+import { preprocess } from '@mermaid-js/core/preprocess';
 import type { DiagramRenderer } from '../application/diagram-renderer.ts';
 import { text } from '../domain/text.ts';
 
@@ -57,6 +59,60 @@ async function load() {
   return mermaid;
 }
 
+// @trace SPEC-EXPORT-011
+// neutral は配置や活性の帯の表現も変えるため、標準テーマの配色だけを変える。
+const fills = Array.from({ length: 12 }, () => '#eeeeee');
+const borders = Array.from({ length: 12 }, () => '#666666');
+const previewConfig: MermaidConfig = {
+  themeVariables: {
+    primaryColor: '#eeeeee',
+    mainBkg: '#eeeeee',
+    primaryBorderColor: '#666666',
+    primaryTextColor: '#222222',
+    lineColor: '#333333',
+    textColor: '#222222',
+    clusterBkg: '#fafafa',
+    clusterBorder: '#666666',
+    noteBkgColor: '#eeeeee',
+    noteBorderColor: '#666666',
+    noteTextColor: '#222222',
+    bkgColorArray: fills,
+    borderColorArray: borders,
+    cScale: fills,
+    c4BoundaryColor: '#666666',
+    c4ExternalPersonBgColor: '#eeeeee',
+    c4ExternalPersonBorderColor: '#666666',
+    c4ExternalContainerBgColor: '#eeeeee',
+    c4ExternalContainerBorderColor: '#666666',
+    c4ExternalSystemBgColor: '#eeeeee',
+    c4ExternalSystemBorderColor: '#666666',
+    c4ExternalComponentBgColor: '#eeeeee',
+    c4ExternalComponentBorderColor: '#666666',
+    ...Object.fromEntries(fills.slice(0, 8).map((color, i) => [`fillType${i}`, color])),
+    critBkgColor: '#bbbbbb',
+    critBorderColor: '#444444',
+    todayLineColor: '#333333',
+    faceColor: '#ffffff',
+  },
+  journey: { actorColours: ['#333333', '#aaaaaa', '#666666', '#dddddd'] },
+};
+
+// 本文で選んだテーマには、そのテーマ本来の配色を使う。
+function hasTheme(source: string): boolean {
+  const { frontMatter, directives } = preprocess(source);
+  return (
+    typeof frontMatter?.config?.theme === 'string' ||
+    directives.some(
+      ({ kind, args }) =>
+        kind === 'init' &&
+        args !== null &&
+        typeof args === 'object' &&
+        'theme' in args &&
+        typeof args.theme === 'string',
+    )
+  );
+}
+
 let loading: ReturnType<typeof load> | null = null;
 
 function getMermaid() {
@@ -72,7 +128,11 @@ function getMermaid() {
 export const mermaidRenderer: DiagramRenderer = {
   async render(source) {
     const mermaid = await getMermaid();
-    const { svg, width, height, warnings } = await mermaid.render('mermaid-diagram', source);
+    const { svg, width, height, warnings } = await mermaid.render(
+      'mermaid-diagram',
+      source,
+      hasTheme(source) ? {} : { config: previewConfig },
+    );
     return {
       // 幅が 100% のままだと、単独で開いたり画像にしたりするときの大きさが決まらない
       svg: svg.replace(' width="100%"', ` width="${width}" height="${height}"`),

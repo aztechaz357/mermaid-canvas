@@ -153,6 +153,7 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 | <a id="spec-export-006"></a>**[SPEC-EXPORT-006](traceability-matrix.md#spec-export-006)** | A notice appears when positions set by hand are not used | [REQ-EXPORT-02](requirements-spec.md#export) | Functional | IT 1, ST 1 | ✅ Implemented |
 | <a id="spec-export-007"></a>**[SPEC-EXPORT-007](traceability-matrix.md#spec-export-007)** | If the code has an error, the preview does not open and the reason is shown | [REQ-EXPORT-02](requirements-spec.md#export) | Functional | ST 2 | ✅ Implemented |
 | <a id="spec-export-008"></a>**[SPEC-EXPORT-008](traceability-matrix.md#spec-export-008)** | Keys pressed while the preview is open do not affect the diagram behind it | [REQ-EXPORT-02](requirements-spec.md#export) | Functional | ST 2 | ✅ Implemented |
+| <a id="spec-export-011"></a>**[SPEC-EXPORT-011](traceability-matrix.md#spec-export-011)** | The Mermaid preview and images exported from it use grayscale by default and preserve explicitly set colors and themes. The source and editor colors stay unchanged. | [REQ-EXPORT-02](requirements-spec.md#export) | Functional | IT 2, ST 1 | ✅ Implemented |
 
 ## VSC — VS Code extension
 

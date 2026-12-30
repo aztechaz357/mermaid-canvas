@@ -41,3 +41,31 @@ describe('IT-RENDER 本物の Mermaid で描く', () => {
     await expect(mermaidRenderer.render(chart('A['))).rejects.toThrow();
   });
 });
+
+// @verifies SPEC-EXPORT-011
+describe('IT-RENDERCOLOR 確認画面の配色', () => {
+  it.each([
+    chart('subgraph S', 'A -->|はい| B', 'end'),
+    'sequenceDiagram\n A->>B: 確認',
+    'C4Container\n Person_Ext(a, "利用者")\n System_Boundary(s, "枠") {\n Container(b, "アプリ")\n }',
+    'journey\n section 朝\n 準備: 5: A, B',
+    'gantt\n section 朝\n 準備 :crit, 2026-01-01, 1d',
+  ])('%s の既定色は無彩色になる', async (source) => {
+    const { svg } = await mermaidRenderer.render(source);
+    const colors = svg.match(/#[0-9a-f]{6}\b/gi) ?? [];
+    expect(colors.length).toBeGreaterThan(0);
+    expect(colors.filter((color) => !/^#(..)\1\1$/i.test(color))).toEqual([]);
+  });
+});
+
+// @verifies SPEC-EXPORT-011
+describe('IT-PREVIEWTHEME 確認画面のテーマ指定', () => {
+  it.each([
+    '---\nconfig:\n  theme: forest\n---\nflowchart TD\n A --> B',
+    '%%{init: {"theme":"forest"}}%%\nflowchart TD\n A --> B',
+  ])('本文でテーマを指定したときは、そのテーマの色で描く', async (source) => {
+    const { svg } = await mermaidRenderer.render(source);
+    expect(svg).not.toContain('--mermaid-mainBkg,#eeeeee');
+    expect(svg).toMatch(/--mermaid-mainBkg,#[0-9a-f]{6}/i);
+  });
+});

@@ -18,7 +18,7 @@
 | [MOVE 配置の調整](#move) | 1 | 6 | 実装済 |
 | [HIST 元に戻す](#hist) | 1 | 2 | 実装済 |
 | [FILE ファイルと下書き](#file) | 2 | 8 | 実装済 |
-| [EXPORT 画像と、Mermaid での確認](#export) | 2 | 10 | 実装済 |
+| [EXPORT 画像と、Mermaid での確認](#export) | 2 | 11 | 実装済 |
 | [VSC VS Code の拡張機能](#vsc) | 7 | 26 | 実装済 |
 | [STATE 状態遷移図](#state) | 2 | 9 | 実装済 |
 | [SEQ シーケンス図](#seq) | 2 | 24 | 実装済 |
@@ -365,6 +365,7 @@ Mermaid の本文から、図を作って表示する。ブラウザ版と VS Co
 | 仕様 | [SPEC-EXPORT-006](specification.ja.md#spec-export-006) | 動かした位置が反映されないときは、そのことを知らせる |  |
 | 仕様 | [SPEC-EXPORT-007](specification.ja.md#spec-export-007) | 本文に誤りがあれば、開かずに理由を出す |  |
 | 仕様 | [SPEC-EXPORT-008](specification.ja.md#spec-export-008) | 確認の画面を開いている間のキー操作は、後ろの図に効かせない |  |
+| 仕様 | [SPEC-EXPORT-011](specification.ja.md#spec-export-011) | Mermaid での確認画面とそこから書き出す画像は、白黒とグレーを基本とし、本文で指定した色やテーマを残す。本文と編集画面の配色は変えない |  |
 
 <a id="vsc"></a>
 

@@ -73,3 +73,33 @@ test('ST-PREVIEW-05 開いている間のキーは、後ろの図に効かない
   await page.keyboard.press('ControlOrMeta+Z');
   expect(await source(page)).toBe(SOURCE);
 });
+
+// @verifies SPEC-EXPORT-011
+test('ST-PREVIEW-06 確認画面は白黒とグレーで描き、本文で指定した色を残す', async ({ page }) => {
+  const colors = async () => {
+    await openPreview(page);
+    await expect(picture(page)).toBeVisible();
+    return picture(page).evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('画像を読み取れません');
+      ctx.drawImage(img, 0, 0);
+      const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const result = new Set<string>();
+      for (let i = 0; i < data.length; i += 4) {
+        const [r, g, b, a] = data.subarray(i, i + 4);
+        if (a === 255 && (r !== g || g !== b)) result.add(`${r},${g},${b}`);
+      }
+      return [...result];
+    });
+  };
+  expect(await colors()).toEqual([]);
+  await page.keyboard.press('Escape');
+  const styled = `${SOURCE}\n  style P fill:#ff0000`;
+  await write(page, styled);
+  expect(await colors()).toContain('255,0,0');
+  expect(await source(page)).toBe(styled);
+});

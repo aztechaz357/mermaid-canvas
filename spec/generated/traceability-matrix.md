@@ -13,9 +13,9 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 
 | Item | Total | Linked |
 |---|---|---|
-| Implemented specifications → tests | 308 | 308 |
-| Implemented specifications → code (constraints excluded) | 301 | 301 |
-| Tests → specifications | 627 | 627 |
+| Implemented specifications → tests | 309 | 309 |
+| Implemented specifications → code (constraints excluded) | 302 | 302 |
+| Tests → specifications | 630 | 630 |
 | Planned specifications | 0 | — |
 
 ## 2. Requirement → specification → code → test
@@ -156,6 +156,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [REQ-EXPORT-02](requirements-spec.md#export) | <a id="spec-export-006"></a>**[SPEC-EXPORT-006](specification.md#spec-export-006)** A notice appears when positions set by hand are not used | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[Preview](../../src/ui/Preview.tsx) | [IT-RENDER](test-spec.md#it-render)<br>[ST-PREVIEW-03](test-spec.md#st-preview-03) | ✅ |
 | [REQ-EXPORT-02](requirements-spec.md#export) | <a id="spec-export-007"></a>**[SPEC-EXPORT-007](specification.md#spec-export-007)** If the code has an error, the preview does not open and the reason is shown | [useImages](../../src/ui/use-images.tsx) | [ST-PREVIEW-04](test-spec.md#st-preview-04)<br>[ST-VSCODE-14](test-spec.md#st-vscode-14) | ✅ |
 | [REQ-EXPORT-02](requirements-spec.md#export) | <a id="spec-export-008"></a>**[SPEC-EXPORT-008](specification.md#spec-export-008)** Keys pressed while the preview is open do not affect the diagram behind it | [isCovered](../../src/ui/diagram-keys.ts) | [ST-PREVIEW-05](test-spec.md#st-preview-05)<br>[ST-VSCODE-13](test-spec.md#st-vscode-13) | ✅ |
+| [REQ-EXPORT-02](requirements-spec.md#export) | <a id="spec-export-011"></a>**[SPEC-EXPORT-011](specification.md#spec-export-011)** The Mermaid preview and images exported from it use grayscale by default and preserve explicitly set colors and themes. The source and editor colors stay unchanged. | [fills](../../src/adapters/mermaid-renderer.ts) | [IT-PREVIEWTHEME](test-spec.md#it-previewtheme)<br>[IT-RENDERCOLOR](test-spec.md#it-rendercolor)<br>[ST-PREVIEW-06](test-spec.md#st-preview-06) | ✅ |
 
 ### VSC — VS Code extension
 
@@ -600,6 +601,7 @@ Shows how requirements lead to specifications, code and tests. CI fails if a lin
 | [SPEC-EXPORT-006](#spec-export-006) | ● |  |  | ● |  |  |  |  |  |  | 1 | 1 |  |
 | [SPEC-EXPORT-007](#spec-export-007) |  |  |  |  |  |  |  |  | ● |  |  | 2 |  |
 | [SPEC-EXPORT-008](#spec-export-008) |  |  |  |  |  | ● |  |  |  |  |  | 2 |  |
+| [SPEC-EXPORT-011](#spec-export-011) | ● |  |  |  |  |  |  |  |  |  | 2 | 1 |  |
 
 ### VSC — VS Code extension
 
@@ -952,7 +954,7 @@ Look up which specifications a file affects before changing it.
 | [src/adapters/local-settings.ts](../../src/adapters/local-settings.ts) | [SPEC-VIEW-040](#spec-view-040), [SPEC-VIEW-042](#spec-view-042), [SPEC-VIEW-049](#spec-view-049) |
 | [src/adapters/mermaid-layout.ts](../../src/adapters/mermaid-layout.ts) | [SPEC-CLASS-002](#spec-class-002), [SPEC-MIND-001](#spec-mind-001), [SPEC-NOTE-001](#spec-note-001), [SPEC-SWIMLANE-001](#spec-swimlane-001), [SPEC-SWIMLANE-002](#spec-swimlane-002), [SPEC-VIEW-006](#spec-view-006), [SPEC-VIEW-007](#spec-view-007), [SPEC-VIEW-016](#spec-view-016) |
 | [src/adapters/mermaid-parser.ts](../../src/adapters/mermaid-parser.ts) | [SPEC-EDIT-017](#spec-edit-017), [SPEC-EDIT-021](#spec-edit-021), [SPEC-MOVE-002](#spec-move-002), [SPEC-SWIMLANE-006](#spec-swimlane-006), [SPEC-VIEW-002](#spec-view-002), [SPEC-VIEW-003](#spec-view-003), [SPEC-VIEW-006](#spec-view-006), [SPEC-VIEW-012](#spec-view-012) |
-| [src/adapters/mermaid-renderer.ts](../../src/adapters/mermaid-renderer.ts) | [SPEC-BLOCK-008](#spec-block-008), [SPEC-C4-008](#spec-c4-008), [SPEC-CLASS-008](#spec-class-008), [SPEC-ER-008](#spec-er-008), [SPEC-EXPORT-004](#spec-export-004), [SPEC-EXPORT-006](#spec-export-006), [SPEC-GANTT-008](#spec-gantt-008), [SPEC-JOURNEY-008](#spec-journey-008), [SPEC-MIND-008](#spec-mind-008), [SPEC-REQUIREMENT-008](#spec-requirement-008), [SPEC-SEQ-008](#spec-seq-008), [SPEC-STATE-008](#spec-state-008), [SPEC-SWIMLANE-008](#spec-swimlane-008), [SPEC-TIMELINE-008](#spec-timeline-008), [SPEC-USECASE-008](#spec-usecase-008) |
+| [src/adapters/mermaid-renderer.ts](../../src/adapters/mermaid-renderer.ts) | [SPEC-BLOCK-008](#spec-block-008), [SPEC-C4-008](#spec-c4-008), [SPEC-CLASS-008](#spec-class-008), [SPEC-ER-008](#spec-er-008), [SPEC-EXPORT-004](#spec-export-004), [SPEC-EXPORT-006](#spec-export-006), [SPEC-EXPORT-011](#spec-export-011), [SPEC-GANTT-008](#spec-gantt-008), [SPEC-JOURNEY-008](#spec-journey-008), [SPEC-MIND-008](#spec-mind-008), [SPEC-REQUIREMENT-008](#spec-requirement-008), [SPEC-SEQ-008](#spec-seq-008), [SPEC-STATE-008](#spec-state-008), [SPEC-SWIMLANE-008](#spec-swimlane-008), [SPEC-TIMELINE-008](#spec-timeline-008), [SPEC-USECASE-008](#spec-usecase-008) |
 | [src/adapters/mindmap-parser.ts](../../src/adapters/mindmap-parser.ts) | [SPEC-MIND-001](#spec-mind-001) |
 | [src/adapters/node-paint.ts](../../src/adapters/node-paint.ts) | [SPEC-VIEW-026](#spec-view-026), [SPEC-VIEW-027](#spec-view-027) |
 | [src/adapters/requirement-parser.ts](../../src/adapters/requirement-parser.ts) | [SPEC-REQUIREMENT-001](#spec-requirement-001), [SPEC-REQUIREMENT-002](#spec-requirement-002), [SPEC-REQUIREMENT-007](#spec-requirement-007) |

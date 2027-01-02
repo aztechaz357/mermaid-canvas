@@ -439,7 +439,7 @@ Edit from both the code and the diagram inside VS Code.
 |---|---|---|---|
 | **Requirement** | **REQ-VSC-06** | **Users can start writing notes in VS Code without making a file first** | ✅ Implemented |
 | Reason |  | Making a file and writing the first line before anything else gets in the way of jotting down ideas |  |
-| Specification | [SPEC-VSC-020](specification.md#spec-vsc-020) | The command New Brainstorming Board opens a new document with only flowchart TD as a diagram. No file is made, and the name of the command follows the display language |  |
+| Specification | [SPEC-VSC-020](specification.md#spec-vsc-020) | The command New Brainstorming Board opens a new document with only flowchart TD as a diagram. No file is made, and the name of the command follows the display language. Once it is open, keys work in the diagram without a click |  |
 | Specification | [SPEC-VSC-021](specification.md#spec-vsc-021) | Saving the board asks where to save it, and canceling keeps what was written. After saving as .mmd, the code and the diagram are shown side by side, and no old tab is left |  |
 
 ### REQ-VSC-07 How decisions are drawn can be chosen in the settings of VS Code

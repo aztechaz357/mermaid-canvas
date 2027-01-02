@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/canvext-for-mermaid/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.65.4
+
+- 新しいブレストの面を開いた後、どこかをクリックするまで、F1 などのキーが効かないことがあったのを直しました。VS Code を起動した直後に起きやすい不具合でした
+
 ## 0.65.3
 
 - 図の中のボタンなどを見える所へ寄せる動きで、図の欄が一瞬ずれ、クリックが外れることがあったのを直しました

@@ -1910,12 +1910,33 @@ const columns = ({ page }: Workbench) =>
       ),
     );
 
+/**
+ * 面が開き終わるまで待つ。開いている途中は、カーソルが図に入ったり外れたりする。その間に押したキーは効かず、
+ * 出かけたコマンドの欄が閉じて、その後もキーが効かなくなることがある
+ */
+async function boardOpened({ page }: Workbench) {
+  // 本文が書かれた後に、カーソルが図に移る
+  await expect(page.getByRole('tab', { name: /^Explorer.* unsaved file/ })).toBeVisible({
+    timeout: 30_000,
+  });
+  // 図の中のカーソルは、ほかの窓が前に出ても外れるので、外側の枠で見分ける
+  const isOpened = () =>
+    page.evaluate(() => !!document.activeElement?.matches('iframe.webview.ready'));
+  await expect(async () => {
+    for (let i = 0; i < 10; i++) {
+      expect(await isOpened()).toBe(true);
+      await page.waitForTimeout(100);
+    }
+  }).toPass({ timeout: 30_000 });
+}
+
 /** コマンドで空の面を開く */
 async function openBoard(vscode: Workbench) {
   await runCommand(vscode, 'brainstorm', 'Canvext for Mermaid: New Brainstorming Board');
   await expect(vscode.page.getByRole('tab', { name: 'Diagram Editor: Untitled-1' })).toBeVisible({
     timeout: 30_000,
   });
+  await boardOpened(vscode);
 }
 
 /** 図の何もない所に、付箋を書く */

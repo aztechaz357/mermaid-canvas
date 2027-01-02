@@ -126,6 +126,9 @@ const BLANK = 'flowchart TD\n';
 /** コマンドで開いた面。閉じるまで覚えておく */
 const newBoards = new WeakSet<vscode.TextDocument>();
 
+/** 図の画面の準備ができるか、準備の前に閉じると終わる */
+const viewReady = new WeakMap<vscode.TextDocument, Promise<void>>();
+
 /** VS Code の文書。1 つの文書の改行は 1 種類なので、`\n` にそろえても行と桁は変わらない。 */
 function hostDocument(
   document: vscode.TextDocument,
@@ -330,6 +333,11 @@ const isSameTab = (tab: vscode.Tab, uri: vscode.Uri, viewType: string) => {
   return content?.viewType === viewType && content.uri.toString() === uri.toString();
 };
 
+/** 図の画面の準備を待つ長さ。準備ができないときに、コマンドを終わらないままにしないため */
+const VIEW_READY_TIMEOUT_MS = 10_000;
+
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+
 // @trace SPEC-VSC-020
 /** 名前のない新しい文書を、図だけで開く。保存先は、保存するときに選ぶ。 */
 async function openNewBoard() {
@@ -351,7 +359,8 @@ async function openNewBoard() {
   const start = new vscode.WorkspaceEdit();
   start.insert(uri, new vscode.Position(0, 0), BLANK);
   await vscode.workspace.applyEdit(start);
-  // 図の画面の準備ができる前に開き終わると、カーソルがどこにもなくなり、キーが効かない
+  // 図の画面は、読み込みの途中でカーソルを失う。その前に移すと、カーソルがどこにもなくなり、キーが効かない
+  await Promise.race([viewReady.get(document), wait(VIEW_READY_TIMEOUT_MS)]);
   await vscode.commands.executeCommand('workbench.action.focusActiveEditorGroup');
 }
 
@@ -499,6 +508,14 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.window.registerCustomEditorProvider(VIEW_TYPE, {
       resolveCustomTextEditor(document, panel) {
         const { webview } = panel;
+        viewReady.set(
+          document,
+          new Promise((done) => {
+            // 図の画面は、準備ができると最初の知らせを送る
+            webview.onDidReceiveMessage(() => done());
+            panel.onDidDispose(() => done());
+          }),
+        );
         // コードのタブと同じ名前では、どちらが図か分からない
         const name = document.uri.path.split('/').at(-1);
         panel.title = say(text(`Diagram Editor: ${name}`, `図エディタ: ${name}`), language);

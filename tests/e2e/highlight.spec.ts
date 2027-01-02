@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { edges, editor, node, write } from './helpers.ts';
+import { edges, editor, node, settled, write } from './helpers.ts';
 
 const SOURCE = `flowchart TD
   A[同じ名前] -->|進む| B[同じ名前]
@@ -77,6 +77,9 @@ test('ST-HIGHLIGHT-02 選んでも、本文・カーソル・元に戻す履歴�
 // @verifies SPEC-VIEW-021 SPEC-VIEW-023
 test('ST-HIGHLIGHT-03 コードを変えると強調も動き、消えたものの強調は残らない', async ({ page }) => {
   await write(page, 'flowchart TD\n  A[甲] --> B[乙]');
+  // 前の図にも B がある。前の図にしかない Z が消えるまで待つ
+  await expect(node(page, 'Z')).toHaveCount(0);
+  await settled(node(page, 'B'));
   await node(page, 'B').click();
   await expect(marks(page)).toHaveText(['B[乙]']);
   // 名前を図から変えても、同じノードに付いている

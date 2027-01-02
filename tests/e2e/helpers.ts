@@ -20,6 +20,12 @@ export async function settled(target: Locator) {
   }).toPass({ intervals: [50] });
 }
 
+/**
+ * はじめの見本の図が消えるまで待つ。見本にも A・B・C があるので、書き換えた直後に待たずに押すと、
+ * 古い図を押し、途中で図が入れ替わる。見本にしかない D で見分けるので、D のある図には使えない
+ */
+export const sampleGone = (page: Page) => expect(node(page, 'D')).toHaveCount(0);
+
 /** 編集欄の本文。 */
 export async function source(page: Page): Promise<string> {
   return (await page.locator('.cm-line').allTextContents()).join('\n');

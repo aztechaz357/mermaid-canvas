@@ -1,13 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { editor, node, settled, source, write } from './helpers.ts';
+import { editor, node, sampleGone, settled, source, write } from './helpers.ts';
 
 // @verifies SPEC-EDIT-030
 test('ST-DUP-01 選んだノードを貼り付け、一度で取り消してやり直し、複製する', async ({ page }) => {
   await page.goto('/');
   const code = 'flowchart LR\n  A[甲] --> B{乙} --> C\n  %% メモ';
   await write(page, code);
-  // はじめの見本の図にも A と B がある。見本にしかない D が消えるまで待ち、古い図を押さない
-  await expect(node(page, 'D')).toHaveCount(0);
+  await sampleGone(page);
   await settled(node(page, 'B'));
   await node(page, 'A').click();
   await node(page, 'B').click({ modifiers: ['Shift'] });
@@ -41,8 +40,7 @@ test('ST-DUP-02 未対応の形を含む複製は理由を知らせて本文を�
   await page.goto('/');
   const code = 'flowchart TD\n  A --> B([乙])\n  %% メモ';
   await write(page, code);
-  // はじめの見本の図にも A と B がある。見本にしかない D が消えるまで待ち、古い図を押さない
-  await expect(node(page, 'D')).toHaveCount(0);
+  await sampleGone(page);
   await settled(node(page, 'B'));
   await node(page, 'A').click();
   await node(page, 'B').click({ modifiers: ['Shift'] });

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { node, sampleGone, settled } from './helpers.ts';
 
 const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
 const editor = (page: Page) => page.getByRole('textbox', { name: 'Mermaid source' });
@@ -38,8 +39,11 @@ test.describe('英語のブラウザ', () => {
       ['sequenceDiagram\n  A->>B: x', 'A', 'Add a participant'],
     ] as const) {
       await write(page, source);
+      // フローチャートのボタンは見本の図でも出ているので、それだけでは入れ替わりが分からない
+      await sampleGone(page);
       await expect(button(page, add)).toBeVisible();
-      await page.locator(`.react-flow__node[data-id="${id}"]`).click();
+      await settled(node(page, id));
+      await node(page, id).click();
       await expect(button(page, 'Delete')).toBeVisible();
       expect(await wordsOf(page)).not.toMatch(JAPANESE);
     }
@@ -56,7 +60,10 @@ test.describe('英語のブラウザ', () => {
     await page.locator('.react-flow__node[data-id="root_start"]').dblclick();
     await expect(status(page)).toContainText('cannot have text');
     await write(page, 'sequenceDiagram\n  A->>B: x');
-    await page.locator('.react-flow__node[data-id="A"]').click();
+    // 前の図にも A がある。前の図にしかない開始の印が消えるまで待つ
+    await expect(node(page, 'root_start')).toHaveCount(0);
+    await settled(node(page, 'A'));
+    await node(page, 'A').click();
     await button(page, 'Message to self').click();
     await expect(page.locator('.cm-content')).toContainText('A->>A: New message');
     await write(page, 'flowchart TD\n  A[');

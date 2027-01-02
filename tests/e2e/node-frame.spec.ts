@@ -50,7 +50,8 @@ const SOURCE = [
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
-  await draw(page, SOURCE, 'D');
+  // はじめの見本の図にも A〜D がある。見本にない枠 U を待ち、古い図を押さない
+  await draw(page, SOURCE, 'U');
 });
 
 // @verifies SPEC-GROUP-012 SPEC-GROUP-013 SPEC-HIST-001

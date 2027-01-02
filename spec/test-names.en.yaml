@@ -1185,6 +1185,7 @@ Shift を押している間は、欄の下の要素も選べ、数が出る: Whi
 ほかの図種でも、足す操作は上に、選んだものへの操作は近くに出す: Other diagrams also have adding at the top and actions for the selection next to it
 「全体を収める」を押しても、等倍より大きくせず、上の欄に重ならない: Fitting with the button does not enlarge beyond the actual size or overlap the top
 操作の欄は、上の欄に重ならない: The panel does not overlap the top
+図の中のものを見える所へ寄せようとしても、図の欄はずれない: The diagram area does not shift when something in it is brought into view
 状態を、今ある枠へ入れ、外へ出す: Moves states into existing frames and out of them
 入れて出すと、もとの本文に戻る: Gives the original code after moving in and out
 1 行に書いた枠と、CRLF の本文でも移す: Moves states with a frame on one line and with CRLF

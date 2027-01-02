@@ -230,6 +230,10 @@ requirements:
         text:
           en: The panel goes on the side that hides the least of the other elements and never leaves the diagram area or covers the buttons at the top. In a narrow area it goes at the bottom. While Shift or Ctrl is held, elements under it can be selected. Escape removes the selection
           ja: 選んだものへの操作の欄は、ほかの要素をいちばん隠さない側に出し、図の欄からはみ出さず、上の欄にも重ならない。図の欄が狭いときは、下の端に出す。Shift か Ctrl を押している間は、欄の下の要素も選べる。Escape で選択を外せる
+      - id: SPEC-VIEW-053
+        text:
+          en: The diagram area never scrolls. Bringing something in it into view, such as a button in the panel, does not shift the diagram or the panel
+          ja: 図の欄はスクロールしない。操作の欄のボタンなど、中のものを見える所へ寄せようとしても、図と操作の欄はずれない
       - id: SPEC-VIEW-034
         text:
           en: The buttons that add nodes in a flowchart, and the choices of node shape and arrow, show a picture of the shape or line. The current one is marked

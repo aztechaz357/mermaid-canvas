@@ -13,7 +13,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 
 | Group | Requirements | Specifications | Status |
 |---|---|---|---|
-| [VIEW Showing the diagram](#view) | 14 | 52 | Implemented |
+| [VIEW Showing the diagram](#view) | 14 | 53 | Implemented |
 | [EDIT Editing from the diagram](#edit) | 2 | 30 | Implemented |
 | [MOVE Adjusting the layout](#move) | 1 | 7 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
@@ -138,6 +138,7 @@ Builds a diagram from the Mermaid code and shows it. Common to the browser and V
 | Specification | [SPEC-VIEW-031](specification.md#spec-view-031) | The buttons at the top are separated into adding to the diagram and actions on the whole diagram. Selecting or deselecting does not add, remove or move them |  |
 | Specification | [SPEC-VIEW-032](specification.md#spec-view-032) | Selecting something shows a panel next to it with what is selected and the actions for it. With several selected, the number is shown. Screen readers are told that it appeared. It is hidden while dragging, drawing a line or editing text, and closes when the selection is removed |  |
 | Specification | [SPEC-VIEW-033](specification.md#spec-view-033) | The panel goes on the side that hides the least of the other elements and never leaves the diagram area or covers the buttons at the top. In a narrow area it goes at the bottom. While Shift or Ctrl is held, elements under it can be selected. Escape removes the selection |  |
+| Specification | [SPEC-VIEW-053](specification.md#spec-view-053) | The diagram area never scrolls. Bringing something in it into view, such as a button in the panel, does not shift the diagram or the panel |  |
 | Specification | [SPEC-VIEW-034](specification.md#spec-view-034) | The buttons that add nodes in a flowchart, and the choices of node shape and arrow, show a picture of the shape or line. The current one is marked |  |
 | Specification | [SPEC-VIEW-035](specification.md#spec-view-035) | Pointing at a button in these panels, or moving to it with the keyboard, shows a short description |  |
 

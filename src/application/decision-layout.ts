@@ -8,7 +8,7 @@ import {
   isAlignable,
   returnSides,
 } from './decision-corners.ts';
-import { drawAligned, redraw } from './decision-lines.ts';
+import { boxAround, drawAligned, redraw } from './decision-lines.ts';
 import { centerOf } from './geometry.ts';
 import type { Box, EdgeRoute, GraphLayout, GraphSizes, LayoutEngine } from './layout-engine.ts';
 import { placeFrames, routeBetween } from './placement.ts';
@@ -25,9 +25,11 @@ const LINE_GAP = 8;
 
 const shift = <T extends Point>(p: T, by: Point): T => ({ ...p, x: p.x + by.x, y: p.y + by.y });
 const NO_MOVE: Point = { x: 0, y: 0 };
+const NO_SIZE = { width: 0, height: 0 };
 
 /** ノードとメモを、流れを横切る向きに動かした長さ。 */
 type Moves = ReadonlyMap<string, Point>;
+const NO_MOVES: Moves = new Map();
 
 function shiftRoute(route: EdgeRoute, by: Point): EdgeRoute {
   return {
@@ -57,6 +59,17 @@ function levelCache<T>(make: (isUpright: boolean) => T) {
       return value;
     },
     moved: (isUpright: boolean) => known.delete(!isUpright),
+  };
+}
+
+/** すべてを囲む箱 */
+function around(box: Box, others: readonly Box[]): Box {
+  const all = [box, ...others];
+  const [x, y] = [Math.min(...all.map((b) => b.x)), Math.min(...all.map((b) => b.y))];
+  return {
+    ...{ x, y },
+    width: Math.max(...all.map((b) => b.x + b.width)) - x,
+    height: Math.max(...all.map((b) => b.y + b.height)) - y,
   };
 }
 
@@ -105,6 +118,17 @@ export function straighten(
     const box = boxes.get(id) ?? { ...NO_MOVE, width: 0, height: 0 };
     return shift(box, now.get(id) ?? NO_MOVE);
   };
+  /** 自分に戻る線と、その文字まで入れた広さ。線はノードと一緒に動くので、となりとの間はこれで測る */
+  const spaces = new Map(boxes);
+  for (const { id, from, to } of graph.edges) {
+    const [space, route] = [spaces.get(from), auto.edges.get(id)];
+    if (from !== to || !space || !route) continue;
+    const size = sizes.edgeLabels.get(id);
+    const label = size && route.labelCenter ? [boxAround(route.labelCenter, size)] : [];
+    spaces.set(from, around(space, [...route.points.map((p) => ({ ...p, ...NO_SIZE })), ...label]));
+  }
+  const spaceAt = (id: string, now: Moves): Box =>
+    shift(spaces.get(id) ?? at(id, NO_MOVES), now.get(id) ?? NO_MOVE);
   const links = graph.edges.filter((e) => e.from !== e.to && boxes.has(e.from) && boxes.has(e.to));
 
   /** 流れの向きで並ぶ 2 つの、流れを横切る向きの間。並んでいなければ `null` */
@@ -119,7 +143,7 @@ export function straighten(
   /** 流れの向きで同じ高さにあるもの。流れを横切る向きに動かしても変わらない */
   const levels = levelCache((isUpright) => {
     const isLevel = (a: Box, b: Box) => gapBetween(a, b, isUpright) !== null;
-    const places = [...boxes.keys()].map((id) => ({ id, box: at(id, moves) }));
+    const places = [...boxes.keys()].map((id) => ({ id, box: spaceAt(id, moves) }));
     const segments = graph.edges.flatMap((edge) => {
       const by = moves.get(edge.from) ?? NO_MOVE;
       return segmentsOf(auto.edges.get(edge.id)?.points ?? []).map(([from, to]) => {
@@ -129,8 +153,20 @@ export function straighten(
     });
     return {
       boxes: remember((id: string) => {
-        const box = at(id, moves);
+        const box = spaceAt(id, moves);
         return places.filter((p) => p.id !== id && isLevel(box, p.box)).map((p) => p.id);
+      }),
+      /** 線ごとの、ずらすと横切りうるノードと、当たりうる線分 */
+      crossed: remember((edgeId: string) => {
+        const own = segments.filter((s) => s.edge.id === edgeId);
+        return [...boxes.keys()].flatMap((other) => {
+          const box = at(other, moves);
+          const [low, size] = isUpright ? [box.y, box.height] : [box.x, box.width];
+          const hit = own.filter((s) => s.high > low && s.low < low + size);
+          return hit.length > 0
+            ? [{ other, segments: hit.map(({ from, to }) => [from, to] as const) }]
+            : [];
+        });
       }),
       segments: remember((id: string) => {
         const box = at(id, moves);
@@ -145,6 +181,29 @@ export function straighten(
   const framesAt = (now: Moves) =>
     placeFrames(graph, auto, new Map([...auto.nodes.keys()].map((id) => [id, at(id, now)])));
 
+  /** 両端と一緒にずれるだけで引き直さない線が、ずれた先で、新しくノードを横切らないか。 */
+  const areLinesClear = (
+    now: Moves,
+    changed: ReadonlySet<string>,
+    { crossed }: ReturnType<typeof levels.of>,
+  ): boolean =>
+    graph.edges.every(({ id, from, to }) => {
+      if (!changed.has(from) || !changed.has(to)) return true;
+      const [by, end] = [now.get(from) ?? NO_MOVE, now.get(to) ?? NO_MOVE];
+      if (by.x !== end.x || by.y !== end.y) return true;
+      const was = moves.get(from) ?? NO_MOVE;
+      return crossed(id).every(({ other, segments }) => {
+        if (other === from || other === to) return true;
+        const [otherBy, otherWas] = [now.get(other) ?? NO_MOVE, moves.get(other) ?? NO_MOVE];
+        // 線と同じだけ動いたものとは、位置の関係が変わらない
+        if (by.x - was.x === otherBy.x - otherWas.x && by.y - was.y === otherBy.y - otherWas.y)
+          return true;
+        const isHit = (line: Point, box: Box) =>
+          segments.some(([a, b]) => crossesBox(shift(a, line), shift(b, line), box));
+        return !isHit(by, at(other, now)) || isHit(was, at(other, moves));
+      });
+    });
+
   /** 動かした後も、ノード・枠・関係のない線と重ならないか。 */
   const isClear = (now: Moves, isUpright: boolean): boolean => {
     const changed = new Set<string>();
@@ -154,11 +213,12 @@ export function straighten(
     }
     const near = levels.of(isUpright);
     for (const id of changed) {
-      const [was, box] = [at(id, moves), at(id, now)];
+      const box = at(id, now);
+      const [spaceWas, space] = [spaceAt(id, moves), spaceAt(id, now)];
       for (const other of near.boxes(id)) {
-        const gap = gapBetween(box, at(other, now), isUpright);
+        const gap = gapBetween(space, spaceAt(other, now), isUpright);
         if (gap === null || gap >= GAP) continue;
-        const before = gapBetween(was, at(other, moves), isUpright);
+        const before = gapBetween(spaceWas, spaceAt(other, moves), isUpright);
         if (gap < Math.min(GAP, before ?? GAP) - 0.01) return false;
       }
       for (const { edge, from, to } of near.segments(id)) {
@@ -168,6 +228,7 @@ export function straighten(
         if (crossesBox(shift(from, by), shift(to, by), box, LINE_GAP)) return false;
       }
     }
+    if (!areLinesClear(now, changed, near)) return false;
     if (graph.frames.length === 0) return true;
     const frames = framesAt(now);
     const overlaps = (a: Box, b: Box) =>
@@ -242,16 +303,16 @@ export function straighten(
       for (let step = 0; step < boxes.size * 4; step++) {
         const n = queue.shift();
         if (n === undefined) return next;
-        const box = at(n, next);
+        const box = spaceAt(n, next);
         for (const other of levels.of(isUpright).boxes(n)) {
           if (blockOf(n).has(other)) continue;
           if (acrossOf(other, moves) < acrossOf(n, moves)) continue;
-          const gap = gapBetween(box, at(other, next), isUpright);
-          const before = gapBetween(at(n, moves), at(other, moves), isUpright);
+          const gap = gapBetween(box, spaceAt(other, next), isUpright);
+          const before = gapBetween(spaceAt(n, moves), spaceAt(other, moves), isUpright);
           if (gap === null || before === null) continue;
           const size = isUpright ? box.width : box.height;
           const start = isUpright ? box.x : box.y;
-          const otherBox = at(other, next);
+          const otherBox = spaceAt(other, next);
           const room = (isUpright ? otherBox.x : otherBox.y) - start - size;
           const need = Math.min(GAP, before) - room;
           if (need <= 0.01) continue;

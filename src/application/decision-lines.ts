@@ -223,7 +223,7 @@ export function redraw(
   return { points, labelCenter: labelSize ? labelOn(points, labelSize, [], around) : null };
 }
 
-const boxAround = (at: Point, { width, height }: Size): Box => ({
+export const boxAround = (at: Point, { width, height }: Size): Box => ({
   x: at.x - width / 2,
   y: at.y - height / 2,
   width,

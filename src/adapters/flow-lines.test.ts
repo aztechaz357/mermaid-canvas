@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { flowSide } from '../application/decision-corners.ts';
 import { alignedLayout, finishLines } from '../application/decision-layout.ts';
 import { hasErrors } from '../application/diagram-parser.ts';
-import type { Box, GraphSizes, Point } from '../application/layout-engine.ts';
+import type { Box, GraphLayout, GraphSizes, Point } from '../application/layout-engine.ts';
 import { placeNodes, positionsOf } from '../application/placement.ts';
 import type { ViewSettings } from '../application/view-settings.ts';
 import type { FlowGraph } from '../domain/graph.ts';
@@ -54,6 +54,19 @@ const crosses = (a: Point, b: Point, o: Box) =>
   Math.min(a.x, b.x) < o.x + o.width - 1 &&
   Math.max(a.y, b.y) > o.y + 1 &&
   Math.min(a.y, b.y) < o.y + o.height - 1;
+
+/** ほかのノードを横切る線を、`線 × ノード` の形で並べる */
+const crossings = (graph: FlowGraph, layout: GraphLayout) =>
+  graph.edges.flatMap(({ id, from, to }) => {
+    const points = layout.edges.get(id)?.points ?? [];
+    return [...layout.nodes].flatMap(([other, box]) => {
+      const isHit = points.some((b, i) => {
+        const a = points[i - 1];
+        return a && crosses(a, b, box);
+      });
+      return isHit && other !== from && other !== to ? [`${from}-${to} × ${other}`] : [];
+    });
+  });
 
 const LOOP = '  A --> B\n  B --> C\n  C --> B\n  C --> D\n  D --> A\n';
 
@@ -120,6 +133,58 @@ describe('IT-FLOW 処理の線の向き', () => {
       '上',
       '上',
     ]);
+  });
+
+  it.each([
+    ['TD', 'N3 --> N1\nN3 --> N0\nN0 --> N0\nN0 --> N0\nN0 --> N0\nN0 --> N0'],
+    ['LR', 'N3 --> N0\nN0 -->|x| N0\nN3 --> N2\nN0 --> N0\nN0 --> N0'],
+  ])('%s で、分岐の先をずらしても、自分に戻る線はとなりのノードを横切らない', (word, links) => {
+    const nodes = 'N0{b}\nN1{b}\nN2{b}\nN3{b}';
+    for (const settings of [BOTH, { ...BOTH, toFlow: false }]) {
+      const { graph, layout } = draw(`flowchart ${word}\n${nodes}\n${links}`, settings);
+      expect(crossings(graph, layout)).toEqual([]);
+    }
+  });
+
+  it('分岐の先と一緒にずれた線は、ずれた先でほかのノードを横切らない', () => {
+    const links = [
+      ...['N0 --> N3', 'N4 -->|x| N1', 'N2 -->|x| N0', 'N1 --> N0', 'N0 -->|x| N1'],
+      ...['N2 -->|x| N0', 'N4 -->|x| N0', 'N0 -->|x| N4', 'N2 -->|x| N3', 'N4 --> N0'],
+    ];
+    const source = `flowchart BT\nN2{b}\n${links.join('\n')}`;
+    const { graph, layout } = draw(source, { ...BOTH, toFlow: false });
+    expect(crossings(graph, layout)).toEqual([]);
+  });
+
+  it('自分に戻る線の多いどんな図でも、線はほかのノードを横切らない', async () => {
+    const chart = fc
+      .record({
+        word: fc.constantFrom('TD', 'BT', 'LR', 'RL'),
+        shapes: fc.array(fc.nat(3), { minLength: 3, maxLength: 7 }),
+        links: fc.array(fc.tuple(fc.nat(6), fc.nat(6)), { minLength: 2, maxLength: 10 }),
+        loops: fc.array(fc.tuple(fc.nat(6), fc.integer({ min: 1, max: 4 }), fc.boolean()), {
+          minLength: 1,
+          maxLength: 3,
+        }),
+      })
+      .map(({ word, shapes, links, loops }) => {
+        const nameAt = (i: number) => `N${i % shapes.length}`;
+        return [
+          `flowchart ${word}`,
+          ...shapes.map((s, i) => (s === 0 ? `N${i}{b}` : `N${i}[a]`)),
+          ...links.map(([a, b]) => `${nameAt(a)} --> ${nameAt(b)}`),
+          ...loops.flatMap(([a, count, hasLabel]) =>
+            Array<string>(count).fill(`${nameAt(a)} -->${hasLabel ? '|x|' : ''} ${nameAt(a)}`),
+          ),
+        ].join('\n');
+      });
+    await fc.assert(
+      fc.property(chart, fc.boolean(), (source, toFlow) => {
+        const { graph, layout } = draw(source, { ...BOTH, toFlow });
+        expect(crossings(graph, layout)).toEqual([]);
+      }),
+      { numRuns: 200 },
+    );
   });
 
   it('位置を決めたノードは動かず、行き先が上にあっても、下から出て上に入る', () => {

@@ -1161,6 +1161,7 @@ Escape・わずかな動き・もとの枝・ボタンの上では、何も足�
 同じ名前の枝も、取り違えずに入れ替える: Swaps branches with the same name without mixing them up
 同じ枝やない枝とは入れ替えず、ほかの所が変わる書き換えは見つけて断る: Refuses to swap with itself or a missing branch, and finds edits that change something else
 選んだ 2 つの枝を入れ替え、選んだままにし、元に戻してやり直す: Swaps two selected branches, keeps them selected, then undoes and redoes
+入れ替えた図は、初めからそう書いた図と同じ SVG になる: A swapped diagram gives the same SVG as one written that way from the start
 同じ名前の枝も選んだままにし、3 つ選んだときとほかの図種では出さない: Keeps branches with the same name selected, and hides the button for three branches and other diagrams
 親子の枝を入れ替え、下の枝とコメントと改行を保って保存し、元に戻す: Swaps a parent and its child, saves with the branches below, comments and line endings kept, and undoes
 選んだものへの操作の欄を置く場所を決める: Deciding where the panel for the selection goes

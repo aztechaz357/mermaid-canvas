@@ -15,7 +15,7 @@
 |---|---|---|
 | 実装済みの仕様 → テスト | 312 | 312 |
 | 実装済みの仕様 → 実装（制約を除く） | 305 | 305 |
-| テスト → 仕様 | 638 | 638 |
+| テスト → 仕様 | 639 | 639 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -279,7 +279,7 @@
 | [REQ-MIND-01](requirements-spec.ja.md#mind) | <a id="spec-mind-004"></a>**[SPEC-MIND-004](specification.ja.md#spec-mind-004)** 枝を、別の枝の上で離すか、その枝から線を引くと、下の枝と一緒にその下へ移せる。根は移せず、自分の下へも移せない | [planMindmapEdit](../../src/domain/mindmap-edit.ts)<br>[Diagram](../../src/ui/Diagram.tsx) | [IT-MMMOVE](test-spec.ja.md#it-mmmove)<br>[ST-MIND-05](test-spec.ja.md#st-mind-05)<br>[ST-MIND-09](test-spec.ja.md#st-mind-09) | ✅ |
 | [REQ-MIND-01](requirements-spec.ja.md#mind) | <a id="spec-mind-009"></a>**[SPEC-MIND-009](specification.ja.md#spec-mind-009)** 枝から線を引いて何もない所で離すと、その枝の最後の子として新しい枝を足し、すぐ名前を入力できる | [useSprouting](../../src/ui/BranchLine.tsx)<br>[sprouts](../../src/ui/Diagram.tsx) | [ST-MIND-08](test-spec.ja.md#st-mind-08)<br>[ST-VSCODE-56](test-spec.ja.md#st-vscode-56) | ✅ |
 | [REQ-MIND-01](requirements-spec.ja.md#mind) | <a id="spec-mind-010"></a>**[SPEC-MIND-010](specification.ja.md#spec-mind-010)** 線を引いている間、離すと枝が足される所では、線の先に新しい枝の形を出す。わずかに引いただけのとき、Escape でやめたとき、もとの枝やボタンの上で離したときは、何も足さず、何も移さない | [useSprouting](../../src/ui/BranchLine.tsx)<br>[BranchLine](../../src/ui/BranchLine.tsx)<br>[sprouts](../../src/ui/Diagram.tsx) | [ST-MIND-09](test-spec.ja.md#st-mind-09)<br>[ST-MIND-10](test-spec.ja.md#st-mind-10) | ✅ |
-| [REQ-MIND-01](requirements-spec.ja.md#mind) | <a id="spec-mind-011"></a>**[SPEC-MIND-011](specification.ja.md#spec-mind-011)** 親と子など、選んだ 2 つの枝の場所を入れ替えられる。文字・形・アイコン・クラスは枝と一緒に移り、下の枝はもとの場所に残る。入れ替えた後も、2 つを選んだままにする | [planMindmapEdit](../../src/domain/mindmap-edit.ts)<br>[onSwapBranches](../../src/ui/use-diagram.ts) | [IT-MMSWAP](test-spec.ja.md#it-mmswap)<br>[ST-MIND-11](test-spec.ja.md#st-mind-11)<br>[ST-MIND-12](test-spec.ja.md#st-mind-12)<br>[ST-VSCODE-57](test-spec.ja.md#st-vscode-57) | ✅ |
+| [REQ-MIND-01](requirements-spec.ja.md#mind) | <a id="spec-mind-011"></a>**[SPEC-MIND-011](specification.ja.md#spec-mind-011)** 親と子など、選んだ 2 つの枝の場所を入れ替えられる。文字・形・アイコン・クラスは枝と一緒に移り、下の枝はもとの場所に残る。入れ替えた後も、2 つを選んだままにする | [planMindmapEdit](../../src/domain/mindmap-edit.ts)<br>[onSwapBranches](../../src/ui/use-diagram.ts) | [IT-MMSWAP](test-spec.ja.md#it-mmswap)<br>[ST-MIND-11](test-spec.ja.md#st-mind-11)<br>[ST-MIND-12](test-spec.ja.md#st-mind-12)<br>[ST-MIND-22](test-spec.ja.md#st-mind-22)<br>[ST-VSCODE-57](test-spec.ja.md#st-vscode-57) | ✅ |
 | [REQ-MIND-01](requirements-spec.ja.md#mind) | <a id="spec-mind-005"></a>**[SPEC-MIND-005](specification.ja.md#spec-mind-005)** 枝を消すと、下の枝も消える。根は消せない | [planMindmapEdit](../../src/domain/mindmap-edit.ts) | [IT-MMREMOVE](test-spec.ja.md#it-mmremove)<br>[ST-MIND-06](test-spec.ja.md#st-mind-06) | ✅ |
 | [REQ-MIND-01](requirements-spec.ja.md#mind) | <a id="spec-mind-008"></a>**[SPEC-MIND-008](specification.ja.md#spec-mind-008)** 画像に書き出せ、本物の Mermaid で描いて確かめられる | [mermaidRenderer](../../src/adapters/mermaid-renderer.ts)<br>[toSvg](../../src/application/diagram-svg.ts) | [ST-MIND-07](test-spec.ja.md#st-mind-07) | ✅ |
 | [REQ-MIND-02](requirements-spec.ja.md#mind) | <a id="spec-mind-006"></a>**[SPEC-MIND-006](specification.ja.md#spec-mind-006)** 書いてある字下げの幅と文字を保つ。書き換えた本文を読み直し、操作したところだけが変わっていなければ、書き換えずに理由を出す | [isExpectedMindmapEdit](../../src/application/mindmap-edit-check.ts)<br>[planMindmapEdit](../../src/domain/mindmap-edit.ts) | [IT-MMADD](test-spec.ja.md#it-mmadd)<br>[IT-MMANY](test-spec.ja.md#it-mmany)<br>[IT-MMMOVE](test-spec.ja.md#it-mmmove)<br>[IT-MMREMOVE](test-spec.ja.md#it-mmremove)<br>[IT-MMRENAME](test-spec.ja.md#it-mmrename)<br>[IT-MMSWAP](test-spec.ja.md#it-mmswap)<br>[ST-MIND-02](test-spec.ja.md#st-mind-02)<br>[ST-MIND-08](test-spec.ja.md#st-mind-08) | ✅ |
@@ -739,7 +739,7 @@
 | [SPEC-MIND-004](#spec-mind-004) |  |  |  |  |  |  | ● |  |  | ● |  |  |  | 1 | 2 |  |
 | [SPEC-MIND-009](#spec-mind-009) |  |  |  |  |  |  |  |  | ● | ● |  |  |  |  | 2 |  |
 | [SPEC-MIND-010](#spec-mind-010) |  |  |  |  |  |  |  |  | ● | ● |  |  |  |  | 2 |  |
-| [SPEC-MIND-011](#spec-mind-011) |  |  |  |  |  |  | ● |  |  |  |  | ● |  | 1 | 3 |  |
+| [SPEC-MIND-011](#spec-mind-011) |  |  |  |  |  |  | ● |  |  |  |  | ● |  | 1 | 4 |  |
 | [SPEC-MIND-005](#spec-mind-005) |  |  |  |  |  |  | ● |  |  |  |  |  |  | 1 | 1 |  |
 | [SPEC-MIND-008](#spec-mind-008) |  | ● |  | ● |  |  |  |  |  |  |  |  |  |  | 1 |  |
 | [SPEC-MIND-006](#spec-mind-006) |  |  |  |  |  | ● | ● |  |  |  |  |  |  | 6 | 2 |  |

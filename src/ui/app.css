@@ -366,6 +366,12 @@ footer p {
 }
 
 main .react-flow {
+  /*
+   * hidden だと、中のものを見える所へ寄せるときに、欄の中身がずれる。React Flow がすぐ戻すので、
+   * 押してから離すまでの間に戻ると、クリックが外れる
+   */
+  /* biome-ignore lint/complexity/noImportantStyles: React Flow が要素に直接書く値を替える */
+  overflow: clip !important;
   --xy-edge-stroke: #1f2240;
   --xy-edge-stroke-width: 2;
   --xy-connectionline-stroke: #4a5bb0;

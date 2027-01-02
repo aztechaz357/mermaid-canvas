@@ -256,3 +256,23 @@ test('ST-BAR-08 ほかの図種でも、足す操作は上に、選んだもの�
     expect(await layout(page)).toEqual(before);
   }
 });
+
+// @verifies SPEC-VIEW-053
+test('ST-BAR-14 図の中のものを見える所へ寄せようとしても、図の欄はずれない', async ({ page }) => {
+  await write(page, 'sequenceDiagram\n  A->>B: 頼む\n  B-->>A: 返す');
+  await page.locator('.edge-label', { hasText: '頼む' }).click();
+  const start = button(page, '活性を始める');
+  await expect(start).toBeVisible();
+  await bar(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  // 図の部品は、ずれた欄を後から元に戻す。戻る前の位置を比べるので、同じ処理の中で測る
+  const tops = await start.evaluate((el) =>
+    (['start', 'center', 'end'] as const).map((block) => {
+      const before = el.getBoundingClientRect().top;
+      el.scrollIntoView({ block });
+      return el.getBoundingClientRect().top - before;
+    }),
+  );
+  expect(tops).toEqual([0, 0, 0]);
+  await start.click();
+  await expect.poll(() => source(page)).toContain('A->>+B: 頼む');
+});

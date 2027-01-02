@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 196 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 621 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 420 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 421 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 23 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -264,6 +264,7 @@
 | <a id="st-bar-11"></a>ST-BAR-11 | 操作の欄は、上の欄に重ならない | [SPEC-VIEW-031](traceability-matrix.ja.md#spec-view-031)<br>[SPEC-VIEW-033](traceability-matrix.ja.md#spec-view-033) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
 | <a id="st-bar-12"></a>ST-BAR-12 | 図の欄が広ければ、選んだものを覆わず、はみ出さない | [SPEC-VIEW-033](traceability-matrix.ja.md#spec-view-033) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
 | <a id="st-bar-13"></a>ST-BAR-13 | 図の欄が少し狭くても、選んだものを覆わず、はみ出さない | [SPEC-VIEW-033](traceability-matrix.ja.md#spec-view-033) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
+| <a id="st-bar-14"></a>ST-BAR-14 | 図の中のものを見える所へ寄せようとしても、図の欄はずれない | [SPEC-VIEW-053](traceability-matrix.ja.md#spec-view-053) | [selection-bar.spec.ts](../../tests/e2e/selection-bar.spec.ts) |
 | <a id="st-block-01"></a>ST-BLOCK-01 | 箱の順番と幅、外側と内側の列数を変える | [SPEC-BLOCK-001](traceability-matrix.ja.md#spec-block-001)<br>[SPEC-BLOCK-002](traceability-matrix.ja.md#spec-block-002)<br>[SPEC-BLOCK-004](traceability-matrix.ja.md#spec-block-004)<br>[SPEC-BLOCK-005](traceability-matrix.ja.md#spec-block-005) | [block.spec.ts](../../tests/e2e/block.spec.ts) |
 | <a id="st-block-02"></a>ST-BLOCK-02 | 線の文字を変え、箱を足してつなぎ、消す | [SPEC-BLOCK-003](traceability-matrix.ja.md#spec-block-003)<br>[SPEC-BLOCK-006](traceability-matrix.ja.md#spec-block-006)<br>[SPEC-BLOCK-007](traceability-matrix.ja.md#spec-block-007) | [block.spec.ts](../../tests/e2e/block.spec.ts) |
 | <a id="st-block-03"></a>ST-BLOCK-03 | SVG と PNG に書き出す | [SPEC-BLOCK-008](traceability-matrix.ja.md#spec-block-008) | [block.spec.ts](../../tests/e2e/block.spec.ts) |

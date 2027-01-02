@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/canvext-for-mermaid/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.65.3
+
+- Fixed a problem where bringing something in the diagram into view, such as a button, could shift the diagram area for a moment and make a click miss
+
 ## 0.65.2
 
 - Fixed a problem where, with decisions aligned, lines from a step to itself and lines moved together with the steps after a decision could cross a neighboring node

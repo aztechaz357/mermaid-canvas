@@ -22,7 +22,7 @@ describe('UT-PAGE 文書をサイトのページにする', () => {
     [
       'コード',
       '../../src/a.ts',
-      'https://github.com/aztechaz357/mermaid-canvas/blob/main/src/a.ts',
+      'https://github.com/aztechaz357/canvext-for-mermaid/blob/main/src/a.ts',
     ],
     ['同じページ', '#x', '#x'],
     ['外のサイト', 'https://example.com/a.md', 'https://example.com/a.md'],
@@ -58,7 +58,7 @@ describe('UT-OVERVIEW サイトの入口になる、概要のページ', () => {
     expect(ja).toContain('src="../images/guide.ja.gif"');
     expect(en).toContain('href="app/index.html"');
     expect(ja).toContain('href="../app/index.html"');
-    expect(ja).toContain('itemName=aztechaz357.mermaid-canvas"');
+    expect(ja).toContain('itemName=aztechaz357.canvext-for-mermaid"');
     expect(ja).toContain('<dt><a href="glossary.html">');
     expect(en).toContain('98.5% of lines and 91% of branches');
     expect(en).toContain('<a href="index.html" aria-current="page">Overview</a>');

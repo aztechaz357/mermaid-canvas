@@ -1,6 +1,12 @@
 # Changelog
 
-**English** | [日本語](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)
+**English** | [日本語](https://github.com/aztechaz357/canvext-for-mermaid/blob/main/extension/CHANGELOG.ja.md)
+
+## 0.65.0
+
+- The name changed from Mermaid Canvas to **Canvext for Mermaid**, and it is now a separate extension (`aztechaz357.canvext-for-mermaid`). If you used Mermaid Canvas, uninstall it after installing this one. Your Mermaid files, including the positions you set by dragging, work as before
+- Settings and commands start with `canvextMermaid.` instead of `mermaidCanvas.`. If you changed a setting or assigned a keyboard shortcut, please set it again
+- The [browser version](https://aztechaz357.github.io/canvext-for-mermaid/app/index.html) and the [GitHub repository](https://github.com/aztechaz357/canvext-for-mermaid) have moved
 
 ## 0.64.0
 

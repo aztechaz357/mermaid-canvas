@@ -1,6 +1,12 @@
 # 変更履歴
 
-[English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.md) | **日本語**
+[English](https://github.com/aztechaz357/canvext-for-mermaid/blob/main/extension/CHANGELOG.md) | **日本語**
+
+## 0.65.0
+
+- 名前を、Mermaid Canvas から **Canvext for Mermaid** に変え、別の拡張機能（`aztechaz357.canvext-for-mermaid`）にしました。Mermaid Canvas を使っていた方は、こちらを入れた後に Mermaid Canvas を外してください。Mermaid のファイルは、図で動かした位置も含めて、そのまま使えます
+- 設定とコマンドの名前の先頭が、`mermaidCanvas.` から `canvextMermaid.` に変わりました。設定を変えていた方と、キーを割り当てていた方は、もう一度設定してください
+- [ブラウザ版](https://aztechaz357.github.io/canvext-for-mermaid/app/index.html)と [GitHub のリポジトリ](https://github.com/aztechaz357/canvext-for-mermaid)の場所が変わりました
 
 ## 0.64.0
 

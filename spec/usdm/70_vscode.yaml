@@ -165,17 +165,17 @@ requirements:
     specs:
       - id: SPEC-VSC-022
         text:
-          en: The setting mermaidCanvas.alignDecisions, off at first, aligns the lines of decisions to the corners. Changing it updates open diagrams right away
-          ja: 設定 mermaidCanvas.alignDecisions をオンにすると、分岐の線を角に揃える。はじめはオフ。変えると、開いている図にもすぐ反映する
+          en: The setting canvextMermaid.alignDecisions, off at first, aligns the lines of decisions to the corners. Changing it updates open diagrams right away
+          ja: 設定 canvextMermaid.alignDecisions をオンにすると、分岐の線を角に揃える。はじめはオフ。変えると、開いている図にもすぐ反映する
       - id: SPEC-VSC-023
         text:
-          en: The button Align decisions on the diagram changes the setting mermaidCanvas.alignDecisions. If the workspace has the setting, that one is changed, and otherwise the user setting. If it cannot be written, a message says so and the diagram goes back
-          ja: 図の上の「分岐を角に揃える」で、設定 mermaidCanvas.alignDecisions を切り替える。ワークスペースに設定があればそれを、なければ利用者の設定を書き換える。書けなければ理由を出し、図をもとに戻す
+          en: The button Align decisions on the diagram changes the setting canvextMermaid.alignDecisions. If the workspace has the setting, that one is changed, and otherwise the user setting. If it cannot be written, a message says so and the diagram goes back
+          ja: 図の上の「分岐を角に揃える」で、設定 canvextMermaid.alignDecisions を切り替える。ワークスペースに設定があればそれを、なければ利用者の設定を書き換える。書けなければ理由を出し、図をもとに戻す
       - id: SPEC-VSC-024
         text:
-          en: The setting mermaidCanvas.alignToFlow, off at first, aligns lines to the flow. It is changed with Align to flow on the diagram in the same way as the setting for decisions
-          ja: 設定 mermaidCanvas.alignToFlow をオンにすると、線を流れに揃える。はじめはオフ。分岐の設定と同じく、図の上の「流れに揃える」でも切り替えられる
+          en: The setting canvextMermaid.alignToFlow, off at first, aligns lines to the flow. It is changed with Align to flow on the diagram in the same way as the setting for decisions
+          ja: 設定 canvextMermaid.alignToFlow をオンにすると、線を流れに揃える。はじめはオフ。分岐の設定と同じく、図の上の「流れに揃える」でも切り替えられる
       - id: SPEC-VSC-026
         text:
-          en: The setting mermaidCanvas.lineJumps, off at first, makes crossing lines jump. It is changed with Line jumps on the diagram in the same way as the setting for decisions
-          ja: 設定 mermaidCanvas.lineJumps をオンにすると、交わる線を飛び越えさせる。はじめはオフ。分岐の設定と同じく、図の上の「線のジャンプ」でも切り替えられる
+          en: The setting canvextMermaid.lineJumps, off at first, makes crossing lines jump. It is changed with Line jumps on the diagram in the same way as the setting for decisions
+          ja: 設定 canvextMermaid.lineJumps をオンにすると、交わる線を飛び越えさせる。はじめはオフ。分岐の設定と同じく、図の上の「線のジャンプ」でも切り替えられる

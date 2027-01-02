@@ -16,19 +16,19 @@ import { languageOf, say, text } from '../domain/text.ts';
 import { codeHighlighter } from './highlight.ts';
 import { watchProblems } from './problems.ts';
 
-const VIEW_TYPE = 'mermaidCanvas.diagram';
+const VIEW_TYPE = 'canvextMermaid.diagram';
 /** VS Code の表示言語 */
 const language = languageOf(vscode.env.language);
 /** VS Code のふつうのエディタ */
 const CODE = 'default';
 /** Markdown の、mermaid のブロックを開くコマンド */
-const OPEN_BLOCK = 'mermaidCanvas.openBlock';
+const OPEN_BLOCK = 'canvextMermaid.openBlock';
 
 /** 図の見せ方の設定の、VS Code での名前 */
 const VIEW_SETTINGS = {
-  toCorners: 'mermaidCanvas.alignDecisions',
-  toFlow: 'mermaidCanvas.alignToFlow',
-  hasJumps: 'mermaidCanvas.lineJumps',
+  toCorners: 'canvextMermaid.alignDecisions',
+  toFlow: 'canvextMermaid.alignToFlow',
+  hasJumps: 'canvextMermaid.lineJumps',
 } as const satisfies Record<keyof ViewSettings, string>;
 
 /** 範囲を引いて選んだことがあるかを、VS Code に残すときの名前 */
@@ -321,7 +321,7 @@ async function openDiagramOf(tab: vscode.Tab) {
   if (tab.group.tabs.some(isDiagram)) return;
   // 過去の版など、書き換えられないものは、比べるために開くことが多い
   if (vscode.workspace.fs.isWritableFileSystem(content.uri.scheme) === false) return;
-  const settings = vscode.workspace.getConfiguration('mermaidCanvas', content.uri);
+  const settings = vscode.workspace.getConfiguration('canvextMermaid', content.uri);
   if (settings.get('openAutomatically')) await openBeside(content.uri, VIEW_TYPE, tab.group, true);
 }
 
@@ -490,9 +490,9 @@ export function activate(context: vscode.ExtensionContext): void {
         if (!boards.isReopening(tab)) void openDiagramOf(tab);
     }),
     vscode.workspace.onDidSaveTextDocument(boards.onSaved),
-    vscode.commands.registerCommand('mermaidCanvas.openDiagram', opener(VIEW_TYPE)),
-    vscode.commands.registerCommand('mermaidCanvas.openCode', opener(CODE)),
-    vscode.commands.registerCommand('mermaidCanvas.newBoard', openNewBoard),
+    vscode.commands.registerCommand('canvextMermaid.openDiagram', opener(VIEW_TYPE)),
+    vscode.commands.registerCommand('canvextMermaid.openCode', opener(CODE)),
+    vscode.commands.registerCommand('canvextMermaid.newBoard', openNewBoard),
     vscode.commands.registerCommand(OPEN_BLOCK, openBlock),
     vscode.languages.registerCodeLensProvider({ language: 'markdown' }, blockLenses),
     // @trace SPEC-VSC-013

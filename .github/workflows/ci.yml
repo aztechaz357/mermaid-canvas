@@ -54,8 +54,8 @@ jobs:
       - run: just package
       - uses: actions/upload-artifact@v4
         with:
-          name: mermaid-canvas-vsix
-          path: mermaid-canvas.vsix
+          name: canvext-for-mermaid-vsix
+          path: canvext-for-mermaid.vsix
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

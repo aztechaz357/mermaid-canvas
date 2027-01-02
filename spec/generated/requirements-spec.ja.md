@@ -1,6 +1,6 @@
 <!-- spec/usdm/*.yaml と、コードの印から `just trace` で生成する。直接編集しない。 -->
 
-# 要求仕様書（USDM） — mermaid-canvas
+# 要求仕様書（USDM） — Canvext for Mermaid
 
 [English](requirements-spec.md) | **日本語**
 
@@ -446,10 +446,10 @@ VS Code の中で、コードと図の両方から編集する。
 |---|---|---|---|
 | **要求** | **REQ-VSC-07** | **分岐の描き方を、VS Code の設定で選べること** | ✅ 実装済 |
 | 理由 |  | どの図も同じ見せ方で開き、プロジェクトで揃えることもできるようにするため |  |
-| 仕様 | [SPEC-VSC-022](specification.ja.md#spec-vsc-022) | 設定 mermaidCanvas.alignDecisions をオンにすると、分岐の線を角に揃える。はじめはオフ。変えると、開いている図にもすぐ反映する |  |
-| 仕様 | [SPEC-VSC-023](specification.ja.md#spec-vsc-023) | 図の上の「分岐を角に揃える」で、設定 mermaidCanvas.alignDecisions を切り替える。ワークスペースに設定があればそれを、なければ利用者の設定を書き換える。書けなければ理由を出し、図をもとに戻す |  |
-| 仕様 | [SPEC-VSC-024](specification.ja.md#spec-vsc-024) | 設定 mermaidCanvas.alignToFlow をオンにすると、線を流れに揃える。はじめはオフ。分岐の設定と同じく、図の上の「流れに揃える」でも切り替えられる |  |
-| 仕様 | [SPEC-VSC-026](specification.ja.md#spec-vsc-026) | 設定 mermaidCanvas.lineJumps をオンにすると、交わる線を飛び越えさせる。はじめはオフ。分岐の設定と同じく、図の上の「線のジャンプ」でも切り替えられる |  |
+| 仕様 | [SPEC-VSC-022](specification.ja.md#spec-vsc-022) | 設定 canvextMermaid.alignDecisions をオンにすると、分岐の線を角に揃える。はじめはオフ。変えると、開いている図にもすぐ反映する |  |
+| 仕様 | [SPEC-VSC-023](specification.ja.md#spec-vsc-023) | 図の上の「分岐を角に揃える」で、設定 canvextMermaid.alignDecisions を切り替える。ワークスペースに設定があればそれを、なければ利用者の設定を書き換える。書けなければ理由を出し、図をもとに戻す |  |
+| 仕様 | [SPEC-VSC-024](specification.ja.md#spec-vsc-024) | 設定 canvextMermaid.alignToFlow をオンにすると、線を流れに揃える。はじめはオフ。分岐の設定と同じく、図の上の「流れに揃える」でも切り替えられる |  |
+| 仕様 | [SPEC-VSC-026](specification.ja.md#spec-vsc-026) | 設定 canvextMermaid.lineJumps をオンにすると、交わる線を飛び越えさせる。はじめはオフ。分岐の設定と同じく、図の上の「線のジャンプ」でも切り替えられる |  |
 
 <a id="state"></a>
 

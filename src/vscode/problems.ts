@@ -21,7 +21,7 @@ function isTarget({ languageId, uri }: vscode.TextDocument): boolean {
 /** 開いている Mermaid のコードに、誤りの波線を出す。図を開いていなくても働く。 */
 export function watchProblems(language: Language): vscode.Disposable {
   const { workspace } = vscode;
-  const collection = vscode.languages.createDiagnosticCollection('mermaid-canvas');
+  const collection = vscode.languages.createDiagnosticCollection('canvext-for-mermaid');
   const waiting = new Map<vscode.TextDocument, ReturnType<typeof setTimeout>>();
 
   const toDiagnostic = ({ severity, message, start, end }: CodeProblem) => {
@@ -30,7 +30,7 @@ export function watchProblems(language: Language): vscode.Disposable {
       typeof message === 'string' ? message : say(message, language),
       SEVERITY[severity],
     );
-    diagnostic.source = 'Mermaid Canvas';
+    diagnostic.source = 'Canvext for Mermaid';
     return diagnostic;
   };
   const stop = (document: vscode.TextDocument) => {

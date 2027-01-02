@@ -12,7 +12,7 @@ export type Page = {
   readonly summary: string;
 };
 
-export const REPOSITORY = 'https://github.com/aztechaz357/mermaid-canvas';
+export const REPOSITORY = 'https://github.com/aztechaz357/canvext-for-mermaid';
 const BLOB = `${REPOSITORY}/blob/main`;
 
 const JA = 'ja/';
@@ -80,7 +80,7 @@ export function layout(
   </head>
   <body>
     <header>
-      <a class="brand" href="${pathFrom(path, home.path)}">mermaid-canvas</a>
+      <a class="brand" href="${pathFrom(path, home.path)}">Canvext for Mermaid</a>
       <nav aria-label="${ja ? '文書' : 'Documents'}">${links.join('\n')}</nav>
       <div class="language">${ja ? change + now : now + change}</div>
     </header>
@@ -189,5 +189,5 @@ export async function renderPage(
       '<div class="table matrix">',
     );
   const body = withResults(html, results, isJapanese(page.path) ? 'ja' : 'en');
-  return layout(`${page.title} — mermaid-canvas`, body, pages, page.path, headings);
+  return layout(`${page.title} — Canvext for Mermaid`, body, pages, page.path, headings);
 }

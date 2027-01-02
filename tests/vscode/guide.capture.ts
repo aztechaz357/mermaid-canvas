@@ -385,7 +385,7 @@ for (const guide of BRAINSTORM_GUIDES) {
     test.use({
       content: 'flowchart TD\n',
       displayLanguage: guide.displayLanguage,
-      settings: { ...LOOK, 'mermaidCanvas.openAutomatically': false },
+      settings: { ...LOOK, 'canvextMermaid.openAutomatically': false },
     });
     test(`使い方 ${guide.file}`, async ({ vscode }, { outputDir }) => {
       test.setTimeout(120_000);

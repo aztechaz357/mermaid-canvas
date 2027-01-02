@@ -15,6 +15,19 @@ describe('SA-PACKAGE Marketplace に出すもの', () => {
     expect(width).toBeGreaterThanOrEqual(128);
   });
 
+  it('旧名の拡張機能と一緒に入れてもぶつからない、別の ID を使う', () => {
+    expect(`${manifest.publisher}.${manifest.name}`).toBe('aztechaz357.canvext-for-mermaid');
+    expect(manifest.displayName).toBe('Canvext for Mermaid');
+    // コマンドの ID が旧名と重なると、両方を入れた VS Code で後から起動した方が止まる
+    expect(JSON.stringify(manifest)).not.toMatch(/mermaid-?canvas/i);
+  });
+
+  it('旧名から乗り換える人への案内が、両方の言語の説明にある', () => {
+    for (const file of ['README.md', 'README.ja.md']) {
+      expect(read(file)).toContain('itemName=aztechaz357.mermaid-canvas)');
+    }
+  });
+
   it('今の版の変更点が、両方の言語の変更履歴にある', () => {
     for (const file of ['CHANGELOG.md', 'CHANGELOG.ja.md']) {
       expect(read(file)).toContain(`## ${manifest.version}`);
@@ -22,7 +35,7 @@ describe('SA-PACKAGE Marketplace に出すもの', () => {
   });
 
   it('説明の画像は、公開先からも見える場所にあり、ファイルもある', () => {
-    const base = 'https://raw.githubusercontent.com/aztechaz357/mermaid-canvas/main/';
+    const base = 'https://raw.githubusercontent.com/aztechaz357/canvext-for-mermaid/main/';
     for (const file of ['README.md', 'README.ja.md']) {
       const images = [...read(file).matchAll(/!\[[^\]]+\]\(([^)]+)\)/g)].map(([, url = '']) => url);
       expect(images.length).toBeGreaterThan(0);

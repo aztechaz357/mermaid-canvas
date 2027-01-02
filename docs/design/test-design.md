@@ -1,4 +1,4 @@
-# Test design — mermaid-canvas
+# Test design — Canvext for Mermaid
 
 **English** | [日本語](test-design.ja.md)
 

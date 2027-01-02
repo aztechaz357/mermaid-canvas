@@ -1,16 +1,18 @@
-# Mermaid Canvas
+# Canvext for Mermaid
 
-[English](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/README.md) | **日本語**
+[English](https://github.com/aztechaz357/canvext-for-mermaid/blob/main/extension/README.md) | **日本語**
 
 Mermaid のフローチャート・状態遷移図・シーケンス図・クラス図・ER 図・マインドマップ・ガントチャート・ブロック図・ユーザージャーニー・タイムライン・C4 コンテナ図・ユースケース図・要求図・スイムレーン図を、コードと図の両方から編集する VS Code の拡張機能です。
 
-![コードを1行書くと図に箱が増え、図で文字を変えたり線を引いたりするとコードが変わる様子](https://raw.githubusercontent.com/aztechaz357/mermaid-canvas/main/docs/images/guide.ja.gif)
+旧名は [Mermaid Canvas](https://marketplace.visualstudio.com/items?itemName=aztechaz357.mermaid-canvas) です。使っていた方は、この拡張機能を入れた後に、Mermaid Canvas を外してください。両方を残すと、図が二重に開きます。
 
-`.mmd` か `.mermaid` のファイルを開くと、右に図が出ます。自動で開きたくないときは、設定の `mermaidCanvas.openAutomatically` をオフにし、エディタの右上の「図エディタを横に開く」を使います。
+![コードを1行書くと図に箱が増え、図で文字を変えたり線を引いたりするとコードが変わる様子](https://raw.githubusercontent.com/aztechaz357/canvext-for-mermaid/main/docs/images/guide.ja.gif)
+
+`.mmd` か `.mermaid` のファイルを開くと、右に図が出ます。自動で開きたくないときは、設定の `canvextMermaid.openAutomatically` をオフにし、エディタの右上の「図エディタを横に開く」を使います。
 
 Markdown の中の ` ```mermaid ` のブロックは、ブロックの上の「図エディタで開く」で右に図が開きます。図を変えると、そのブロックの中だけが字下げを保って変わります。1 つのファイルに図がいくつもあるので、自動では開きません。
 
-![Markdown の mermaid のブロックの上の「図エディタで開く」を押すと右に図が開き、図を変えるとそのブロックだけが変わる様子](https://raw.githubusercontent.com/aztechaz357/mermaid-canvas/main/docs/images/markdown.ja.gif)
+![Markdown の mermaid のブロックの上の「図エディタで開く」を押すと右に図が開き、図を変えるとそのブロックだけが変わる様子](https://raw.githubusercontent.com/aztechaz357/canvext-for-mermaid/main/docs/images/markdown.ja.gif)
 
 コードを変えると図が変わり、図を変えるとコードの該当箇所だけが変わります。保存と「元に戻す」は、VS Code のものをそのまま使います。
 
@@ -18,9 +20,9 @@ Markdown の中の ` ```mermaid ` のブロックは、ブロックの上の「�
 
 付箋を書き散らして枠で分けるだけで、**構造のあるテキストファイル**ができます。付箋はフローチャートのノード、グループは `subgraph` になるので、コードを書く必要はありません。
 
-![空の面に付箋を5枚書き、枠で2つに分けて1枚を仕分け直し、保存すると、グループ分けが subgraph としてコードに残る様子](https://raw.githubusercontent.com/aztechaz357/mermaid-canvas/main/docs/images/brainstorm.ja.gif)
+![空の面に付箋を5枚書き、枠で2つに分けて1枚を仕分け直し、保存すると、グループ分けが subgraph としてコードに残る様子](https://raw.githubusercontent.com/aztechaz357/canvext-for-mermaid/main/docs/images/brainstorm.ja.gif)
 
-1. コマンドパレットで「Mermaid Canvas: 新しいブレストの面」を選ぶ。ファイルを作らずに、空の面が開く
+1. コマンドパレットで「Canvext for Mermaid: 新しいブレストの面」を選ぶ。ファイルを作らずに、空の面が開く
 2. 何もない所をダブルクリックして、思いつくまま書く。Enter で決まり、別の所をダブルクリックすると次を書ける
 3. **Shift** を押しながら何もない所から引いてまとめて選び、「枠で囲む」を押して、グループの名前を付ける
 4. 付箋を別の枠へ引いて、仕分け直す。枠の外で離すと、グループから外れる
@@ -71,9 +73,9 @@ Markdown の中の ` ```mermaid ` のブロックは、ブロックの上の「�
 | 矢印の種類を変える | フローチャートかスイムレーン図で矢印を選び、「線の種類」で実線・点線・太線・矢印なしを選ぶ |
 | 文字を変える | ノードか矢印をダブルクリック |
 | 動かす | ノードをドラッグ（状態遷移図・クラス図・ER 図・マインドマップではできない） |
-| 分岐の線を角に揃える | 図の上の「分岐を角に揃える」を押す。設定の `mermaidCanvas.alignDecisions` でも変えられる。フローチャートのひし形と状態遷移図の `<<choice>>` で、上から入り、下と右から出る形になる。コードは変わらない |
-| 処理の線を流れに揃える | 図の上の「流れに揃える」を押す。設定の `mermaidCanvas.alignToFlow` でも変えられる。処理の箱には、上からだけ入り、下からだけ出る（横向きの図では、左から入って右から出る）。コードは変わらない |
-| 交わる線を飛び越えさせる | 図の上の「線のジャンプ」を押す。設定の `mermaidCanvas.lineJumps` でも変えられる。交わる所で、片方の線が円弧になる。コードは変わらない |
+| 分岐の線を角に揃える | 図の上の「分岐を角に揃える」を押す。設定の `canvextMermaid.alignDecisions` でも変えられる。フローチャートのひし形と状態遷移図の `<<choice>>` で、上から入り、下と右から出る形になる。コードは変わらない |
+| 処理の線を流れに揃える | 図の上の「流れに揃える」を押す。設定の `canvextMermaid.alignToFlow` でも変えられる。処理の箱には、上からだけ入り、下からだけ出る（横向きの図では、左から入って右から出る）。コードは変わらない |
+| 交わる線を飛び越えさせる | 図の上の「線のジャンプ」を押す。設定の `canvextMermaid.lineJumps` でも変えられる。交わる所で、片方の線が円弧になる。コードは変わらない |
 | 自動の配置に戻す | 「自動配置に戻す」 |
 | 消す | 選んで Delete |
 | ノードと枠に色を付ける | 色を指定しない箱は、どの図でも同じ標準の色。変えるには、コードに `style A fill:#fdd,stroke:red` や `classDef` を書く（C4 では `UpdateElementStyle`）。図と SVG・PNG に出る。シーケンス図など、Mermaid に書き方のない図では変えられない |
@@ -91,10 +93,10 @@ Markdown の中の ` ```mermaid ` のブロックは、ブロックの上の「�
 
 ボタンと知らせは、VS Code の表示言語が日本語なら日本語、それ以外なら英語で出ます。
 
-対応している図と書き方は、[対応している図](https://github.com/aztechaz357/mermaid-canvas/blob/main/README.ja.md#対応している図)を見てください。DFD もフローチャートとして書けます。
+対応している図と書き方は、[対応している図](https://github.com/aztechaz357/canvext-for-mermaid/blob/main/README.ja.md#対応している図)を見てください。DFD もフローチャートとして書けます。
 
 ## 通信とライセンス
 
-ネットワークがなくても動き、外部には何も送りません。[MIT ライセンス](https://github.com/aztechaz357/mermaid-canvas/blob/main/LICENSE)で公開しています。同梱しているライブラリのライセンスは、拡張機能の `dist/licenses.md` にあります。
+ネットワークがなくても動き、外部には何も送りません。[MIT ライセンス](https://github.com/aztechaz357/canvext-for-mermaid/blob/main/LICENSE)で公開しています。同梱しているライブラリのライセンスは、拡張機能の `dist/licenses.md` にあります。
 
-不具合と要望は [Issue](https://github.com/aztechaz357/mermaid-canvas/issues) へ、変更点は[変更履歴](https://github.com/aztechaz357/mermaid-canvas/blob/main/extension/CHANGELOG.ja.md)にあります。
+不具合と要望は [Issue](https://github.com/aztechaz357/canvext-for-mermaid/issues) へ、変更点は[変更履歴](https://github.com/aztechaz357/canvext-for-mermaid/blob/main/extension/CHANGELOG.ja.md)にあります。

@@ -500,7 +500,7 @@ test('ST-VSCODE-14 本文に誤りがあれば、書き出しも確認もせず�
 });
 
 test.describe('自動で開かない設定', () => {
-  test.use({ settings: { 'mermaidCanvas.openAutomatically': false } });
+  test.use({ settings: { 'canvextMermaid.openAutomatically': false } });
 
   // @verifies SPEC-VSC-003
   test('ST-VSCODE-10 コードだけが開き、ボタンで右に図を開ける', async ({ vscode }) => {
@@ -517,7 +517,7 @@ test.describe('自動で開かない設定', () => {
 test.describe('分岐を角に揃える設定', () => {
   test.use({
     content: 'flowchart TD\n  A[甲] --> B{乙}\n  B --> C\n  B --> D\n',
-    settings: { 'mermaidCanvas.alignDecisions': true },
+    settings: { 'canvextMermaid.alignDecisions': true },
   });
 
   /** 分岐の B と行き先の C が、縦に並んでいるか */
@@ -546,11 +546,14 @@ test.describe('分岐を角に揃える設定', () => {
     await expect.poll(() => isStraight(vscode)).toBe(false);
     await expect
       .poll(() => vscode.userSettings())
-      .toContain('"mermaidCanvas.alignDecisions": false');
+      .toContain('"canvextMermaid.alignDecisions": false');
     expect(vscode.saved()).toBe('flowchart TD\n  A[甲] --> B{乙}\n  B --> C\n  B --> D\n');
 
     vscode.userSettings((now) =>
-      now.replace('"mermaidCanvas.alignDecisions": false', '"mermaidCanvas.alignDecisions": true'),
+      now.replace(
+        '"canvextMermaid.alignDecisions": false',
+        '"canvextMermaid.alignDecisions": true',
+      ),
     );
     await expect(align(vscode)).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(() => isStraight(vscode)).toBe(true);
@@ -565,8 +568,8 @@ test.describe('分岐を角に揃える設定', () => {
     await expect(flow).toHaveAttribute('aria-pressed', 'false');
     await flow.click();
     await expect(flow).toHaveAttribute('aria-pressed', 'true');
-    await expect.poll(() => vscode.userSettings()).toContain('"mermaidCanvas.alignToFlow": true');
-    expect(vscode.userSettings()).toContain('"mermaidCanvas.alignDecisions": true');
+    await expect.poll(() => vscode.userSettings()).toContain('"canvextMermaid.alignToFlow": true');
+    expect(vscode.userSettings()).toContain('"canvextMermaid.alignDecisions": true');
     await expect(align(vscode)).toHaveAttribute('aria-pressed', 'true');
   });
 });
@@ -581,7 +584,7 @@ test.describe('線のジャンプの設定', () => {
     await expect(jumps).toHaveAttribute('aria-pressed', 'false');
     await jumps.click();
     await expect(jumps).toHaveAttribute('aria-pressed', 'true');
-    await expect.poll(() => vscode.userSettings()).toContain('"mermaidCanvas.lineJumps": true');
+    await expect.poll(() => vscode.userSettings()).toContain('"canvextMermaid.lineJumps": true');
   });
 });
 
@@ -789,7 +792,7 @@ test.describe('表示言語が日本語', () => {
   test('ST-VSCODE-71 空の面を開くコマンドの名前も、日本語で出る', async ({ vscode }) => {
     const { page } = vscode;
     await vscode.waitForDiagram('四角のノードを足す');
-    await runCommand(vscode, 'ブレスト', 'Mermaid Canvas: 新しいブレストの面');
+    await runCommand(vscode, 'ブレスト', 'Canvext for Mermaid: 新しいブレストの面');
     await expect(page.getByRole('tab', { name: '図エディタ: Untitled-1' })).toBeVisible();
   });
 });
@@ -807,7 +810,7 @@ test('ST-VSCODE-18 配るファイルに、同梱したライブラリのライ�
 test.describe('コードだけを開き、誤りがあるとき', () => {
   test.use({
     content: 'flowchart TD\n  A --> B\n  B --> [\n',
-    settings: { 'mermaidCanvas.openAutomatically': false },
+    settings: { 'canvextMermaid.openAutomatically': false },
   });
 
   // @verifies SPEC-VSC-011
@@ -1907,7 +1910,7 @@ const columns = ({ page }: Workbench) =>
 
 /** コマンドで空の面を開く */
 async function openBoard(vscode: Workbench) {
-  await runCommand(vscode, 'brainstorm', 'Mermaid Canvas: New Brainstorming Board');
+  await runCommand(vscode, 'brainstorm', 'Canvext for Mermaid: New Brainstorming Board');
   await expect(vscode.page.getByRole('tab', { name: 'Diagram Editor: Untitled-1' })).toBeVisible({
     timeout: 30_000,
   });
@@ -1937,7 +1940,7 @@ async function saveAs(vscode: Workbench, name: string) {
 }
 
 test.describe('新しいブレストの面', () => {
-  test.use({ settings: { 'mermaidCanvas.openAutomatically': false } });
+  test.use({ settings: { 'canvextMermaid.openAutomatically': false } });
 
   // @verifies SPEC-VSC-020 SPEC-VSC-021 SPEC-VSC-006 SPEC-EDIT-029
   test('ST-VSCODE-68 コマンドで空の面を開き、付箋を書いて、保存先を選んで .mmd にする', async ({
@@ -2009,7 +2012,7 @@ test('ST-VSCODE-70 面のコードを横に開いて書き、コードから保�
   const { page, read } = vscode;
   await vscode.waitForDiagram();
   await openBoard(vscode);
-  await runCommand(vscode, 'Open Code to the Side', 'Mermaid Canvas: Open Code to the Side');
+  await runCommand(vscode, 'Open Code to the Side', 'Canvext for Mermaid: Open Code to the Side');
   const line = page.locator('.monaco-editor .view-line', { hasText: 'flowchart TD' }).last();
   await expect(line).toBeVisible();
   await line.click();

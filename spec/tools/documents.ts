@@ -10,7 +10,7 @@ import {
   type TraceData,
 } from './trace.ts';
 
-const ISSUES = 'https://github.com/aztechaz357/mermaid-canvas/issues';
+const ISSUES = 'https://github.com/aztechaz357/canvext-for-mermaid/issues';
 
 /** 生成した文書の置き場所から、リポジトリの中のファイルへのリンク。 */
 const linkTo = (text: string, file: string) => `[${text}](../../${file})`;
@@ -40,7 +40,7 @@ function writerOf(language: Language) {
         '<!-- spec/usdm/*.yaml と、コードの印から `just trace` で生成する。直接編集しない。 -->',
       ),
       '',
-      `# ${title} — mermaid-canvas`,
+      `# ${title} — Canvext for Mermaid`,
       '',
       t(`**English** | [日本語](${name}.ja.md)`, `[English](${name}.md) | **日本語**`),
       '',

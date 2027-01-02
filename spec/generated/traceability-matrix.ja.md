@@ -1,6 +1,6 @@
 <!-- spec/usdm/*.yaml と、コードの印から `just trace` で生成する。直接編集しない。 -->
 
-# トレーサビリティマトリクス — mermaid-canvas
+# トレーサビリティマトリクス — Canvext for Mermaid
 
 [English](traceability-matrix.md) | **日本語**
 
@@ -185,10 +185,10 @@
 | [REQ-VSC-05](requirements-spec.ja.md#vsc) | <a id="spec-vsc-019"></a>**[SPEC-VSC-019](specification.ja.md#spec-vsc-019)** VS Code のエディタでカーソルを動かすと、その所の要素を図で示す。Markdown では、開いているブロックの中にカーソルがあるときだけにする。図からの書き換えで動いたカーソルは、数えない | [isMovedInCode](../../src/application/document-link.ts)<br>[offsetOf](../../src/application/document-link.ts)<br>[innerOffset](../../src/application/markdown-block.ts)<br>[](../../src/vscode/extension.ts) | [ST-VSCODE-37](test-spec.ja.md#st-vscode-37)<br>[ST-VSCODE-38](test-spec.ja.md#st-vscode-38)<br>[ST-VSCODE-40](test-spec.ja.md#st-vscode-40) | ✅ |
 | [REQ-VSC-06](requirements-spec.ja.md#vsc) | <a id="spec-vsc-020"></a>**[SPEC-VSC-020](specification.ja.md#spec-vsc-020)** コマンド「新しいブレストの面」で、flowchart TD だけの新しい文書を図で開く。ファイルは作らない。コマンドの名前は表示言語に合わせる | [openNewBoard](../../src/vscode/extension.ts) | [ST-VSCODE-68](test-spec.ja.md#st-vscode-68)<br>[ST-VSCODE-69](test-spec.ja.md#st-vscode-69)<br>[ST-VSCODE-71](test-spec.ja.md#st-vscode-71) | ✅ |
 | [REQ-VSC-06](requirements-spec.ja.md#vsc) | <a id="spec-vsc-021"></a>**[SPEC-VSC-021](specification.ja.md#spec-vsc-021)** 面を保存すると保存先を選べ、やめても書いたものは残る。.mmd で保存した後は、コードと図を並べて出し、古いタブを残さない | [boardKeeper](../../src/vscode/extension.ts) | [ST-VSCODE-68](test-spec.ja.md#st-vscode-68)<br>[ST-VSCODE-69](test-spec.ja.md#st-vscode-69)<br>[ST-VSCODE-70](test-spec.ja.md#st-vscode-70) | ✅ |
-| [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-022"></a>**[SPEC-VSC-022](specification.ja.md#spec-vsc-022)** 設定 mermaidCanvas.alignDecisions をオンにすると、分岐の線を角に揃える。はじめはオフ。変えると、開いている図にもすぐ反映する | [viewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-73](test-spec.ja.md#st-vscode-73)<br>[ST-VSCODE-74](test-spec.ja.md#st-vscode-74)<br>[UT-VIEWSETTINGS](test-spec.ja.md#ut-viewsettings) | ✅ |
-| [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-023"></a>**[SPEC-VSC-023](specification.ja.md#spec-vsc-023)** 図の上の「分岐を角に揃える」で、設定 mermaidCanvas.alignDecisions を切り替える。ワークスペースに設定があればそれを、なければ利用者の設定を書き換える。書けなければ理由を出し、図をもとに戻す | [view](../../src/ui/EmbeddedApp.tsx)<br>[saveViewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-74](test-spec.ja.md#st-vscode-74) | ✅ |
-| [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-024"></a>**[SPEC-VSC-024](specification.ja.md#spec-vsc-024)** 設定 mermaidCanvas.alignToFlow をオンにすると、線を流れに揃える。はじめはオフ。分岐の設定と同じく、図の上の「流れに揃える」でも切り替えられる | [viewSettings](../../src/vscode/extension.ts)<br>[saveViewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-75](test-spec.ja.md#st-vscode-75) | ✅ |
-| [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-026"></a>**[SPEC-VSC-026](specification.ja.md#spec-vsc-026)** 設定 mermaidCanvas.lineJumps をオンにすると、交わる線を飛び越えさせる。はじめはオフ。分岐の設定と同じく、図の上の「線のジャンプ」でも切り替えられる | [saveViewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-78](test-spec.ja.md#st-vscode-78) | ✅ |
+| [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-022"></a>**[SPEC-VSC-022](specification.ja.md#spec-vsc-022)** 設定 canvextMermaid.alignDecisions をオンにすると、分岐の線を角に揃える。はじめはオフ。変えると、開いている図にもすぐ反映する | [viewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-73](test-spec.ja.md#st-vscode-73)<br>[ST-VSCODE-74](test-spec.ja.md#st-vscode-74)<br>[UT-VIEWSETTINGS](test-spec.ja.md#ut-viewsettings) | ✅ |
+| [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-023"></a>**[SPEC-VSC-023](specification.ja.md#spec-vsc-023)** 図の上の「分岐を角に揃える」で、設定 canvextMermaid.alignDecisions を切り替える。ワークスペースに設定があればそれを、なければ利用者の設定を書き換える。書けなければ理由を出し、図をもとに戻す | [view](../../src/ui/EmbeddedApp.tsx)<br>[saveViewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-74](test-spec.ja.md#st-vscode-74) | ✅ |
+| [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-024"></a>**[SPEC-VSC-024](specification.ja.md#spec-vsc-024)** 設定 canvextMermaid.alignToFlow をオンにすると、線を流れに揃える。はじめはオフ。分岐の設定と同じく、図の上の「流れに揃える」でも切り替えられる | [viewSettings](../../src/vscode/extension.ts)<br>[saveViewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-75](test-spec.ja.md#st-vscode-75) | ✅ |
+| [REQ-VSC-07](requirements-spec.ja.md#vsc) | <a id="spec-vsc-026"></a>**[SPEC-VSC-026](specification.ja.md#spec-vsc-026)** 設定 canvextMermaid.lineJumps をオンにすると、交わる線を飛び越えさせる。はじめはオフ。分岐の設定と同じく、図の上の「線のジャンプ」でも切り替えられる | [saveViewSettings](../../src/vscode/extension.ts) | [ST-VSCODE-78](test-spec.ja.md#st-vscode-78) | ✅ |
 
 ### STATE — 状態遷移図
 

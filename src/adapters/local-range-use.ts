@@ -1,5 +1,6 @@
 import type { RangeUseStore } from '../application/range-use.ts';
 
+// 旧名のまま変えない。変えると、ブラウザに残っている内容を引き継げない
 const KEY = 'mermaid-canvas:range-used';
 
 // @trace SPEC-VIEW-043

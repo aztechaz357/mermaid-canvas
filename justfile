@@ -26,7 +26,7 @@ e2e:
 e2e-vscode:
     npm run e2e:vscode
 
-# VS Code の拡張機能の配布ファイル（mermaid-canvas.vsix）
+# VS Code の拡張機能の配布ファイル（canvext-for-mermaid.vsix）
 package:
     npm run package
 

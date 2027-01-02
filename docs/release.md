@@ -17,16 +17,16 @@ How to publish the VS Code extension on the Marketplace. Publishing is done by t
 
 | Field | Value |
 |---|---|
-| Policy name | Any name, such as `mermaid-canvas` |
+| Policy name | Any name, such as `canvext-for-mermaid` |
 | Repository owner | `aztechaz357` |
-| Repository | `mermaid-canvas` |
+| Repository | `canvext-for-mermaid` |
 | Workflow | `release.yml` |
 | Environment | Leave empty |
 
 ## Every release
 
 1. Raise the version and write the changelog in a PR, and merge it.
-2. Build the package with `npm run package`, install it with `code --install-extension mermaid-canvas.vsix`, and try it.
+2. Build the package with `npm run package`, install it with `code --install-extension canvext-for-mermaid.vsix`, and try it.
 3. Add the tag `v` + version to the commit in main, and push it. **This publishes the extension.**
 
 ```powershell
@@ -37,7 +37,7 @@ git tag v0.2.0 origin/main
 git push origin v0.2.0
 ```
 
-4. [Release in GitHub Actions](https://github.com/aztechaz357/mermaid-canvas/actions/workflows/release.yml) runs the tests, publishes the package on the Marketplace and adds it to GitHub Releases.
+4. [Release in GitHub Actions](https://github.com/aztechaz357/canvext-for-mermaid/actions/workflows/release.yml) runs the tests, publishes the package on the Marketplace and adds it to GitHub Releases.
 5. After the Marketplace finishes checking it, install it from VS Code and make sure it works.
 
 If the screen has changed, rebuild the images and the usage GIFs with `npm run images`. The GIFs need [ffmpeg](https://ffmpeg.org/). VS Code opens and runs on your screen, so leave the mouse and keyboard alone until it finishes.
@@ -46,4 +46,4 @@ If the screen has changed, rebuild the images and the usage GIFs with `npm run i
 
 - Nothing is published if the tag differs from the version, a changelog lacks the version, the commit is not in main, or a test fails. Fix it in a PR, and add the tag again to the new commit.
 - If only the publishing step failed, fix the policy and run the failed jobs again in GitHub Actions. A version that is already published is skipped.
-- To publish without GitHub Actions, upload `mermaid-canvas.vsix` on the management page.
+- To publish without GitHub Actions, upload `canvext-for-mermaid.vsix` on the management page.

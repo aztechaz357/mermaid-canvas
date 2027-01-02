@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { edges, editor, node, settled, source, write } from './helpers.ts';
+import { edges, editor, node, sampleGone, settled, source, write } from './helpers.ts';
 
 type Spot = { x: number; y: number };
 
@@ -24,6 +24,7 @@ async function spot(page: Page, dx: number, dy: number): Promise<Spot> {
 /** 本文を入れ、並び直しと、全体を収め直す動きが終わるまで待つ */
 async function draw(page: Page, code: string, last: string) {
   await write(page, code);
+  await sampleGone(page);
   await expect(node(page, last)).toBeVisible();
   // 書き換えてから図が並び直すまでの時間より、長く待つ
   await page.waitForTimeout(250);

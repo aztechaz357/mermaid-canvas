@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
-import { edges, node, source, write } from './helpers.ts';
+import { edges, node, settled, source, write } from './helpers.ts';
 
 const code = `swimlane LR
   subgraph sales[営業]
@@ -155,6 +155,9 @@ test('ST-SWIMLANE-06 レーンの中の枠にあるノードも、入ってい�
     page,
     'swimlane-beta\n  subgraph L1[受付]\n    subgraph S[中]\n      A\n    end\n  end\n  subgraph L2[倉庫]\n    B\n  end\n  A --> B',
   );
+  // 前の図にも A がある。前の図にしかない X が消えるまで待つ
+  await expect(node(page, 'X')).toHaveCount(0);
+  await settled(node(page, 'A'));
   await node(page, 'A').click();
   await expect(
     page.getByRole('combobox', { name: 'レーン', exact: true }).locator('option:checked'),

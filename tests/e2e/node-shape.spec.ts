@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
-import { edges, node, pick, picked, source, write } from './helpers.ts';
+import { edges, node, pick, picked, sampleGone, settled, source, write } from './helpers.ts';
 
 const code = `flowchart LR
   A[甲] --> B["在庫 (東)<br>あり?"] --> C[丙]
@@ -102,7 +102,8 @@ test('ST-SHAPE-04 変えた形が、PNG に出る', async ({ page }) => {
 test('ST-SHAPE-03 図から選べない形は名前を出し、断るときは本文を変えない', async ({ page }) => {
   const other = 'flowchart LR\n  A([甲]) --> B@{ shape: doc, label: "乙" }';
   await write(page, other);
-  await expect(node(page, 'B')).toBeVisible();
+  await sampleGone(page);
+  await settled(node(page, 'B'));
   await node(page, 'B').click();
   await expect(shape(page)).toContainText('ほかの形');
   await pick(shape(page), '丸');

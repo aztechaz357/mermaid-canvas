@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { edges, node, settled, source, write } from './helpers.ts';
+import { edges, node, sampleGone, settled, source, write } from './helpers.ts';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const frames = (page: Page) => page.locator('.react-flow__node-frame');
@@ -254,7 +254,8 @@ test('ST-GROUP-07 状態を枠の上へ引くと、入る枠が分かり、離�
 test('ST-GROUP-08 状態を枠の外へ引いて出し、空になった枠へ戻せる', async ({ page }) => {
   const text = 'stateDiagram-v2\n  state S {\n    A : 文\n  }\n  B --> C';
   await write(page, text);
-  await expect(node(page, 'A')).toBeVisible();
+  await sampleGone(page);
+  await settled(node(page, 'A'));
   await node(page, 'A').hover();
   await page.mouse.down();
   const box = await node(page, 'B').boundingBox();

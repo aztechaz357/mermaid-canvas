@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { edges, node, settled, source, write } from './helpers.ts';
+import { edges, node, sampleGone, settled, source, write } from './helpers.ts';
 
 const code = 'flowchart TB\n  A[甲] --> B{乙} -->|はい| C[丙]\n  subgraph S[組]\n    D[丁]\n  end';
 const bar = (page: Page) => page.getByRole('toolbar', { name: '選んだものへの操作' });
@@ -180,6 +180,8 @@ test('ST-PRESENT-11 ジャーニーとタイムラインを、図のどの操作
 test('ST-PRESENT-05 縦の線から引いても、メッセージも活性も足さない', async ({ page }) => {
   const sample = 'sequenceDiagram\n  participant A\n  participant B\n  A->>B: 依頼\n  B->>A: 返事';
   await write(page, sample);
+  // 前の図にも A と 2 本の矢印がある。見本と同じく、D が消えれば入れ替わっている
+  await sampleGone(page);
   await expect(edges(page)).toHaveCount(2);
   await settled(node(page, 'A'));
   await present(page);
@@ -251,6 +253,7 @@ test('ST-PRESENT-12 低い画面でコードを変えてから終わっても、
 }) => {
   await page.setViewportSize({ width: 780, height: 500 });
   await write(page, 'flowchart TD\n  A --> B');
+  await sampleGone(page);
   await settled(node(page, 'B'));
   await page.getByRole('button', { name: 'プレゼン', exact: true }).click();
   await write(page, 'flowchart TD\n  A --> B\n  B --> C');

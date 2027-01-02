@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { node, settled, source, write } from './helpers.ts';
+import { node, sampleGone, settled, source, write } from './helpers.ts';
 
 const MINDMAP = 'mindmap\n  Root\n    A\n    ["https://example.com/a?tab=repositories"]';
 const mark = (page: Page, url: string) =>
@@ -50,6 +50,7 @@ test('ST-URL-03 URL の文字の所は、これまでどおり、押すと選び
   page,
 }) => {
   await write(page, 'flowchart TD\n  A["https://example.com/a"]');
+  await sampleGone(page);
   await settled(node(page, 'A'));
   await node(page, 'A').click();
   await expect(node(page, 'A').locator('.selected')).toBeVisible();

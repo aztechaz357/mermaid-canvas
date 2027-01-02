@@ -45,7 +45,8 @@ const corners = async (page: Page) => [
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await write(page, SOURCE);
-  await expect(node(page, 'D')).toHaveText('完了');
+  // はじめの見本の図でも D は「完了」なので、見本と文字の違う B を待つ
+  await expect(node(page, 'B')).toHaveText('問題は?');
 });
 
 // @verifies SPEC-VIEW-038 SPEC-VIEW-039 SPEC-VIEW-040

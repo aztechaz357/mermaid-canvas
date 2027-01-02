@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import {
@@ -166,7 +167,9 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
       });
     } finally {
       await app.close();
-      rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+      // 閉じた後も、VS Code の子のプログラムが少しの間ファイルをつかんでいることがある。
+      // Windows の rmSync は、maxRetries を指定しても、つかまれているとやり直さずに失敗する
+      await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     }
   },
 });

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <title>Mermaid Canvas</title>
+  <title>Canvext for Mermaid</title>
   <rect width="256" height="256" rx="52" fill="#3d4da3" />
   <g fill="none" stroke="#c9d1f5" stroke-width="14" stroke-linecap="round">
     <path d="M40 78h56M40 112h38M40 146h56M40 180h26" />

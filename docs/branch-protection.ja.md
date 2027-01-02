@@ -6,7 +6,7 @@
 
 ## 保護の内容
 
-GitHub の[ルールセット](https://github.com/aztechaz357/mermaid-canvas/rules/30531966)「main の保護」で守る。持ち主も例外にしない。
+GitHub の[ルールセット](https://github.com/aztechaz357/canvext-for-mermaid/rules/30531966)「main の保護」で守る。持ち主も例外にしない。
 
 | ルール | 内容 |
 |---|---|
@@ -81,17 +81,17 @@ flowchart TD
 画面では、リポジトリの **Settings → Rules → Rulesets** で切り替える。コマンドで止めるとき:
 
 ```powershell
-gh api -X PUT repos/aztechaz357/mermaid-canvas/rulesets/30531966 -f enforcement=disabled
+gh api -X PUT repos/aztechaz357/canvext-for-mermaid/rulesets/30531966 -f enforcement=disabled
 ```
 
 元に戻すとき:
 
 ```powershell
-gh api -X PUT repos/aztechaz357/mermaid-canvas/rulesets/30531966 -f enforcement=active
+gh api -X PUT repos/aztechaz357/canvext-for-mermaid/rulesets/30531966 -f enforcement=active
 ```
 
 効いているルールを確かめるとき（4 つ出ればよい）:
 
 ```powershell
-gh api repos/aztechaz357/mermaid-canvas/rules/branches/main --jq '.[].type'
+gh api repos/aztechaz357/canvext-for-mermaid/rules/branches/main --jq '.[].type'
 ```

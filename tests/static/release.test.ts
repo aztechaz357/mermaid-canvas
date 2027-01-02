@@ -74,7 +74,7 @@ describe('SA-RELEASE 公開の仕組み', () => {
   it('作り直さず、検査した配布ファイルそのものを、鍵を使わずに公開する', () => {
     const publish = load().commands('publish').join('\n');
     expect(publish).toContain('--oidc');
-    expect(publish).toContain('--packagePath mermaid-canvas.vsix');
+    expect(publish).toContain('--packagePath canvext-for-mermaid.vsix');
     expect(publish).not.toMatch(/just package|npm run package|--pat/);
   });
 });

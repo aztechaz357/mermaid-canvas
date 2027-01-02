@@ -1,5 +1,6 @@
 import type { Draft, DraftStore } from '../application/files.ts';
 
+// 旧名のまま変えない。変えると、ブラウザに残っている内容を引き継げない
 const KEY = 'mermaid-canvas:draft';
 
 function isDraft(value: unknown): value is Draft {

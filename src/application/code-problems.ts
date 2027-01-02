@@ -16,8 +16,8 @@ export type CodeProblem = {
 
 const unsupported = (kinds: string) =>
   text(
-    `Mermaid Canvas can show ${kinds}. It cannot show this one.`,
-    `Mermaid Canvas で図にできるのは、${kinds}です。この本文は図にできません。`,
+    `Canvext for Mermaid can show ${kinds}. It cannot show this one.`,
+    `Canvext for Mermaid で図にできるのは、${kinds}です。この本文は図にできません。`,
   );
 const UNSUPPORTED: Text = {
   en: unsupported(SUPPORTED_DIAGRAMS.en).en,

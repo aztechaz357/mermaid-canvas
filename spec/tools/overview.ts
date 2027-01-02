@@ -4,7 +4,7 @@ import { type Language, say, text } from '../../src/domain/text.ts';
 import { COVERAGE, layout, type Page, pathFrom, REPOSITORY } from './pages.ts';
 
 const MARKETPLACE =
-  'https://marketplace.visualstudio.com/items?itemName=aztechaz357.mermaid-canvas';
+  'https://marketplace.visualstudio.com/items?itemName=aztechaz357.canvext-for-mermaid';
 
 /** 概要のページで使う画像。`docs/images` から、サイトの `images` に写す。 */
 export const OVERVIEW_IMAGES = [
@@ -102,5 +102,5 @@ ${entry(
 )}
 </dl>
 </div>`;
-  return layout('mermaid-canvas', body, pages, path);
+  return layout('Canvext for Mermaid', body, pages, path);
 }

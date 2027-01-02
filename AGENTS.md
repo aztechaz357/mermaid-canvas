@@ -2,7 +2,7 @@
 
 このリポジトリで作業する AI は、作業の前にこの文書を読む。人が直すときも同じ。
 
-Mermaid Canvas は、Mermaid の本文と図を双方向に編集できるエディタ。ブラウザと VS Code で動く。使い方は [README.ja.md](README.ja.md) にある。
+Canvext for Mermaid は、Mermaid の本文と図を双方向に編集できるエディタ。ブラウザと VS Code で動く。使い方は [README.ja.md](README.ja.md) にある。
 
 ## 人の確認を待つこと
 

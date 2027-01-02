@@ -331,6 +331,8 @@
 "配るファイルに、同梱したライブラリのライセンスの文が入っている": "The distributed file includes the license texts of the libraries in it"
 "Marketplace に出すもの": "What is published on the Marketplace"
 "アイコンは、正方形で 128 px 以上の PNG": "The icon is a square PNG of at least 128 px"
+"旧名の拡張機能と一緒に入れてもぶつからない、別の ID を使う": "The extension has its own ID, so it does not clash with the one under the former name"
+"旧名から乗り換える人への案内が、両方の言語の説明にある": "The READMEs in both languages tell users of the former name how to switch"
 "今の版の変更点が、両方の言語の変更履歴にある": "The changelogs in both languages cover the current version"
 "説明の画像は、公開先からも見える場所にあり、ファイルもある": "Images in the description exist and can be seen from the Marketplace"
 "探すための語と、問い合わせ先がある": "There are search keywords and a place to report problems"

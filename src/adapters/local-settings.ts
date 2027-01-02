@@ -1,5 +1,6 @@
 import { USUAL_VIEW, type ViewSettingsStore } from '../application/view-settings.ts';
 
+// 旧名のまま変えない。変えると、ブラウザに残っている内容を引き継げない
 const KEY = 'mermaid-canvas:view';
 
 // @trace SPEC-VIEW-040 SPEC-VIEW-042 SPEC-VIEW-049

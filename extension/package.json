@@ -1,8 +1,8 @@
 {
-  "name": "mermaid-canvas",
-  "displayName": "Mermaid Canvas",
+  "name": "canvext-for-mermaid",
+  "displayName": "Canvext for Mermaid",
   "description": "%description%",
-  "version": "0.64.0",
+  "version": "0.65.0",
   "publisher": "aztechaz357",
   "license": "MIT",
   "preview": true,
@@ -14,11 +14,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/aztechaz357/mermaid-canvas.git"
+    "url": "https://github.com/aztechaz357/canvext-for-mermaid.git"
   },
-  "homepage": "https://aztechaz357.github.io/mermaid-canvas/",
+  "homepage": "https://aztechaz357.github.io/canvext-for-mermaid/",
   "bugs": {
-    "url": "https://github.com/aztechaz357/mermaid-canvas/issues"
+    "url": "https://github.com/aztechaz357/canvext-for-mermaid/issues"
   },
   "engines": {
     "vscode": "^1.125.0"
@@ -81,24 +81,24 @@
       }
     ],
     "configuration": {
-      "title": "Mermaid Canvas",
+      "title": "Canvext for Mermaid",
       "properties": {
-        "mermaidCanvas.openAutomatically": {
+        "canvextMermaid.openAutomatically": {
           "type": "boolean",
           "default": true,
           "description": "%openAutomatically%"
         },
-        "mermaidCanvas.alignDecisions": {
+        "canvextMermaid.alignDecisions": {
           "type": "boolean",
           "default": false,
           "description": "%alignDecisions%"
         },
-        "mermaidCanvas.alignToFlow": {
+        "canvextMermaid.alignToFlow": {
           "type": "boolean",
           "default": false,
           "description": "%alignToFlow%"
         },
-        "mermaidCanvas.lineJumps": {
+        "canvextMermaid.lineJumps": {
           "type": "boolean",
           "default": false,
           "description": "%lineJumps%"
@@ -107,7 +107,7 @@
     },
     "customEditors": [
       {
-        "viewType": "mermaidCanvas.diagram",
+        "viewType": "canvextMermaid.diagram",
         "displayName": "%diagram%",
         "selector": [
           {
@@ -128,58 +128,58 @@
     ],
     "commands": [
       {
-        "command": "mermaidCanvas.newBoard",
+        "command": "canvextMermaid.newBoard",
         "title": "%newBoard%",
-        "category": "Mermaid Canvas"
+        "category": "Canvext for Mermaid"
       },
       {
-        "command": "mermaidCanvas.openDiagram",
+        "command": "canvextMermaid.openDiagram",
         "title": "%openDiagram%",
-        "category": "Mermaid Canvas",
+        "category": "Canvext for Mermaid",
         "icon": {
           "light": "icons/diagram-light.svg",
           "dark": "icons/diagram-dark.svg"
         }
       },
       {
-        "command": "mermaidCanvas.openCode",
+        "command": "canvextMermaid.openCode",
         "title": "%openCode%",
-        "category": "Mermaid Canvas",
+        "category": "Canvext for Mermaid",
         "icon": {
           "light": "icons/code-light.svg",
           "dark": "icons/code-dark.svg"
         }
       },
       {
-        "command": "mermaidCanvas.openBlock",
+        "command": "canvextMermaid.openBlock",
         "title": "%openBlock%",
-        "category": "Mermaid Canvas"
+        "category": "Canvext for Mermaid"
       }
     ],
     "menus": {
       "editor/title": [
         {
-          "command": "mermaidCanvas.openDiagram",
+          "command": "canvextMermaid.openDiagram",
           "when": "resourceExtname =~ /^\\.(mmd|mermaid)$/i && activeEditor == workbench.editors.files.textFileEditor",
           "group": "navigation"
         },
         {
-          "command": "mermaidCanvas.openCode",
-          "when": "activeCustomEditorId == mermaidCanvas.diagram",
+          "command": "canvextMermaid.openCode",
+          "when": "activeCustomEditorId == canvextMermaid.diagram",
           "group": "navigation"
         }
       ],
       "commandPalette": [
         {
-          "command": "mermaidCanvas.openDiagram",
+          "command": "canvextMermaid.openDiagram",
           "when": "resourceExtname =~ /^\\.(mmd|mermaid)$/i && activeEditor == workbench.editors.files.textFileEditor"
         },
         {
-          "command": "mermaidCanvas.openCode",
-          "when": "activeCustomEditorId == mermaidCanvas.diagram"
+          "command": "canvextMermaid.openCode",
+          "when": "activeCustomEditorId == canvextMermaid.diagram"
         },
         {
-          "command": "mermaidCanvas.openBlock",
+          "command": "canvextMermaid.openBlock",
           "when": "false"
         }
       ]

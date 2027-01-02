@@ -1,10 +1,10 @@
-# mermaid-canvas
+# Canvext for Mermaid
 
 [English](README.md) | **日本語**
 
-Mermaid の図を、コードと図の両方から編集できるエディタです。VS Code の拡張機能と、[ブラウザ版](https://aztechaz357.github.io/mermaid-canvas/app/index.html)があります。
+Mermaid の図を、コードと図の両方から編集できるエディタです。VS Code の拡張機能と、[ブラウザ版](https://aztechaz357.github.io/canvext-for-mermaid/app/index.html)があります。
 
-**開発中です。** ボタンと知らせは、ブラウザか VS Code の表示言語が日本語なら日本語、それ以外なら英語で出ます。進み具合は [Issue](https://github.com/aztechaz357/mermaid-canvas/issues) を見てください。
+**開発中です。** ボタンと知らせは、ブラウザか VS Code の表示言語が日本語なら日本語、それ以外なら英語で出ます。進み具合は [Issue](https://github.com/aztechaz357/canvext-for-mermaid/issues) を見てください。
 
 - コードを変えると図が変わり、図を変えるとコードの該当箇所だけが変わります。コメントや `style` は消えません
 - ノードの追加・接続・移動・削除、矢印の付け替え、文字の変更が図からできます
@@ -20,7 +20,7 @@ Mermaid の図を、コードと図の両方から編集できるエディタで
 
 ![空の面に付箋を5枚書き、枠で2つに分けて1枚を仕分け直し、保存すると、グループ分けが subgraph としてコードに残る様子](docs/images/brainstorm.ja.gif)
 
-1. コマンドパレットで「Mermaid Canvas: 新しいブレストの面」を選ぶ。ファイルを作らずに、空の面が開く
+1. コマンドパレットで「Canvext for Mermaid: 新しいブレストの面」を選ぶ。ファイルを作らずに、空の面が開く
 2. 何もない所をダブルクリックして、思いつくまま書く。Enter で決まり、別の所をダブルクリックすると次を書ける
 3. **Shift** を押しながら何もない所から引いてまとめて選び、「枠で囲む」を押して、グループの名前を付ける
 4. 付箋を別の枠へ引いて、仕分け直す。枠の外で離すと、グループから外れる
@@ -377,13 +377,15 @@ flowchart LR
 
 ## VS Code で使う
 
-[Marketplace の Mermaid Canvas](https://marketplace.visualstudio.com/items?itemName=aztechaz357.mermaid-canvas) から入れるか、VS Code の拡張機能の画面で「Mermaid Canvas」を探します。
+[Marketplace の Canvext for Mermaid](https://marketplace.visualstudio.com/items?itemName=aztechaz357.canvext-for-mermaid) から入れるか、VS Code の拡張機能の画面で「Canvext for Mermaid」を探します。
 
 ```powershell
-code --install-extension aztechaz357.mermaid-canvas
+code --install-extension aztechaz357.canvext-for-mermaid
 ```
 
-入れたら `.mmd` ファイルを開くと、右に図が出ます。ファイルを作らずに始めるときは、コマンドパレットの「Mermaid Canvas: 新しいブレストの面」を使います（[ブレストに使う](#ブレストに使う)）。Markdown の中の ` ```mermaid ` は、ブロックの上の「図エディタで開く」で開けます。
+旧名は [Mermaid Canvas](https://marketplace.visualstudio.com/items?itemName=aztechaz357.mermaid-canvas) です。Marketplace では別の拡張機能なので、使っていた方は、新しい方を入れた後に古い方を外してください。
+
+入れたら `.mmd` ファイルを開くと、右に図が出ます。ファイルを作らずに始めるときは、コマンドパレットの「Canvext for Mermaid: 新しいブレストの面」を使います（[ブレストに使う](#ブレストに使う)）。Markdown の中の ` ```mermaid ` は、ブロックの上の「図エディタで開く」で開けます。
 
 ![Markdown の mermaid のブロックの上の「図エディタで開く」を押すと右に図が開き、図を変えるとそのブロックだけが変わる様子](docs/images/markdown.ja.gif)
 

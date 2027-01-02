@@ -39,7 +39,7 @@ jobs:
         with:
           name: release
           path: |
-            mermaid-canvas.vsix
+            canvext-for-mermaid.vsix
             notes.md
           if-no-files-found: error
 
@@ -61,7 +61,7 @@ jobs:
         with:
           name: release
       # 途中で失敗してやり直しても、公開済みの版では失敗させない
-      - run: npx --no-install vsce publish --oidc --skip-duplicate --packagePath mermaid-canvas.vsix
+      - run: npx --no-install vsce publish --oidc --skip-duplicate --packagePath canvext-for-mermaid.vsix
 
   release:
     needs: publish
@@ -73,6 +73,6 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release
-      - run: gh release create "$GITHUB_REF_NAME" mermaid-canvas.vsix --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+      - run: gh release create "$GITHUB_REF_NAME" canvext-for-mermaid.vsix --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}

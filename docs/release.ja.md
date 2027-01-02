@@ -17,16 +17,16 @@ VS Code の拡張機能を、Marketplace に公開する手順。公開はリポ
 
 | 欄 | 値 |
 |---|---|
-| Policy name | 好きな名前（`mermaid-canvas` など） |
+| Policy name | 好きな名前（`canvext-for-mermaid` など） |
 | Repository owner | `aztechaz357` |
-| Repository | `mermaid-canvas` |
+| Repository | `canvext-for-mermaid` |
 | Workflow | `release.yml` |
 | Environment | 空のまま |
 
 ## 公開するたびに
 
 1. 版の番号を上げ、変更履歴を書いた PR をマージする。
-2. `npm run package` で作り、`code --install-extension mermaid-canvas.vsix` で入れて試す。
+2. `npm run package` で作り、`code --install-extension canvext-for-mermaid.vsix` で入れて試す。
 3. main のコミットに、`v` と版の番号を付けたタグを付けて push する。**これで公開される。**
 
 ```powershell
@@ -37,7 +37,7 @@ git tag v0.2.0 origin/main
 git push origin v0.2.0
 ```
 
-4. [GitHub Actions の Release](https://github.com/aztechaz357/mermaid-canvas/actions/workflows/release.yml) が、テストを通してから Marketplace に公開し、GitHub Releases にも残す。
+4. [GitHub Actions の Release](https://github.com/aztechaz357/canvext-for-mermaid/actions/workflows/release.yml) が、テストを通してから Marketplace に公開し、GitHub Releases にも残す。
 5. Marketplace の確認が終わったら、VS Code から入れて動くことを確かめる。
 
 画面が変わったときは、`npm run images` で画像と使い方の GIF を作り直す。GIF には [ffmpeg](https://ffmpeg.org/) が要る。VS Code が実際に開いて動くので、終わるまでマウスとキーボードに触らない。
@@ -46,4 +46,4 @@ git push origin v0.2.0
 
 - タグと版の番号が違う、変更履歴にその版がない、main にないコミット、テストの失敗のどれかなら、何も公開されない。PR で直し、新しいコミットにタグを付け直す。
 - 公開の処理だけが失敗したときは、登録を直し、GitHub Actions で失敗した処理をやり直す。公開済みの版は飛ばす。
-- GitHub Actions を使わずに公開するときは、管理画面から `mermaid-canvas.vsix` をアップロードする。
+- GitHub Actions を使わずに公開するときは、管理画面から `canvext-for-mermaid.vsix` をアップロードする。

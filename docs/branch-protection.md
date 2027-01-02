@@ -6,7 +6,7 @@ How `main` is protected, and how to recover when something goes wrong. The owner
 
 ## What is protected
 
-The GitHub [ruleset](https://github.com/aztechaz357/mermaid-canvas/rules/30531966) for `main` applies to everyone, including the owner.
+The GitHub [ruleset](https://github.com/aztechaz357/canvext-for-mermaid/rules/30531966) for `main` applies to everyone, including the owner.
 
 | Rule | What it does |
 |---|---|
@@ -81,17 +81,17 @@ flowchart TD
 On the website, change it in **Settings → Rules → Rulesets** of the repository. To turn it off with a command:
 
 ```powershell
-gh api -X PUT repos/aztechaz357/mermaid-canvas/rulesets/30531966 -f enforcement=disabled
+gh api -X PUT repos/aztechaz357/canvext-for-mermaid/rulesets/30531966 -f enforcement=disabled
 ```
 
 To turn it back on:
 
 ```powershell
-gh api -X PUT repos/aztechaz357/mermaid-canvas/rulesets/30531966 -f enforcement=active
+gh api -X PUT repos/aztechaz357/canvext-for-mermaid/rulesets/30531966 -f enforcement=active
 ```
 
 To check the rules that apply (there should be four):
 
 ```powershell
-gh api repos/aztechaz357/mermaid-canvas/rules/branches/main --jq '.[].type'
+gh api repos/aztechaz357/canvext-for-mermaid/rules/branches/main --jq '.[].type'
 ```

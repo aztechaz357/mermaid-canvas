@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  // GitHub Pages では /mermaid-canvas/ の下に置かれるので、相対パスで参照する
+  // GitHub Pages では /canvext-for-mermaid/ の下に置かれるので、相対パスで参照する
   base: './',
   plugins: [react()],
   // 同梱するライブラリの、ライセンスの文

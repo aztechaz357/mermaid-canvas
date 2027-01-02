@@ -1,10 +1,10 @@
-# mermaid-canvas
+# Canvext for Mermaid
 
 **English** | [日本語](README.ja.md)
 
-An editor for Mermaid diagrams that lets you work in the code and in the diagram at the same time. It runs as a VS Code extension and [in the browser](https://aztechaz357.github.io/mermaid-canvas/app/index.html).
+An editor for Mermaid diagrams that lets you work in the code and in the diagram at the same time. It runs as a VS Code extension and [in the browser](https://aztechaz357.github.io/canvext-for-mermaid/app/index.html).
 
-**This is a work in progress.** Buttons and messages appear in Japanese when your browser or VS Code is set to Japanese, and in English otherwise. See the [issues](https://github.com/aztechaz357/mermaid-canvas/issues) for what is next.
+**This is a work in progress.** Buttons and messages appear in Japanese when your browser or VS Code is set to Japanese, and in English otherwise. See the [issues](https://github.com/aztechaz357/canvext-for-mermaid/issues) for what is next.
 
 - Change the code and the diagram follows. Change the diagram and only the matching part of the code is rewritten, so comments and `style` lines stay
 - Add, connect, move, rename and delete nodes, and move either end of an arrow to another node, in the diagram
@@ -20,7 +20,7 @@ Scatter notes, sort them into frames, and you end up with a **structured text fi
 
 ![Five notes are written on a blank board, wrapped in two frames and sorted again. After saving, the groups are in the code as subgraphs](docs/images/brainstorm.gif)
 
-1. Run **Mermaid Canvas: New Brainstorming Board** from the Command Palette. A blank board opens without making a file
+1. Run **Canvext for Mermaid: New Brainstorming Board** from the Command Palette. A blank board opens without making a file
 2. Double-click empty space and write whatever comes to mind. Enter finishes a note, and double-clicking somewhere else starts the next one
 3. Hold **Shift** and drag from empty space to select several notes, click **Wrap in a frame** and name the group
 4. Drag a note to another frame to sort it again. Drop it outside the frames to take it out of its group
@@ -377,13 +377,15 @@ flowchart LR
 
 ## Use it in VS Code
 
-Install [Mermaid Canvas from the Marketplace](https://marketplace.visualstudio.com/items?itemName=aztechaz357.mermaid-canvas), or search for "Mermaid Canvas" in the Extensions view of VS Code.
+Install [Canvext for Mermaid from the Marketplace](https://marketplace.visualstudio.com/items?itemName=aztechaz357.canvext-for-mermaid), or search for "Canvext for Mermaid" in the Extensions view of VS Code.
 
 ```powershell
-code --install-extension aztechaz357.mermaid-canvas
+code --install-extension aztechaz357.canvext-for-mermaid
 ```
 
-Open a `.mmd` file and the diagram appears on the right. To start without a file, run **Mermaid Canvas: New Brainstorming Board** from the Command Palette ([how to use it](#brainstorming)). For ` ```mermaid ` in Markdown, click **Open in Diagram Editor** above the block.
+It was formerly called [Mermaid Canvas](https://marketplace.visualstudio.com/items?itemName=aztechaz357.mermaid-canvas). The Marketplace treats them as separate extensions, so if you used the old one, uninstall it after installing the new one.
+
+Open a `.mmd` file and the diagram appears on the right. To start without a file, run **Canvext for Mermaid: New Brainstorming Board** from the Command Palette ([how to use it](#brainstorming)). For ` ```mermaid ` in Markdown, click **Open in Diagram Editor** above the block.
 
 ![Clicking Open in Diagram Editor above a mermaid block in Markdown opens its diagram on the right, and editing the diagram changes only that block](docs/images/markdown.gif)
 
@@ -391,7 +393,7 @@ The [extension guide](extension/README.md) explains what you can do there.
 
 ## Documents
 
-The documents are also published [as a site](https://aztechaz357.github.io/mermaid-canvas/), together with test coverage. Every page has a link to its Japanese version.
+The documents are also published [as a site](https://aztechaz357.github.io/canvext-for-mermaid/), together with test coverage. Every page has a link to its Japanese version.
 
 - [Requirements](spec/generated/requirements-spec.md)
 - [Specification](spec/generated/specification.md)

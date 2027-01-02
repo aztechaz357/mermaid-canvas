@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/canvext-for-mermaid/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.65.1
+
+- Fixed a problem where clicking a node while the diagram was being laid out again could write a position for a node you had not moved, or change the order of participants in a sequence diagram. If the pointer does not move, the click selects the node. A click that moves slightly also selects it
+
 ## 0.65.0
 
 - The name changed from Mermaid Canvas to **Canvext for Mermaid**, and it is now a separate extension (`aztechaz357.canvext-for-mermaid`). If you used Mermaid Canvas, uninstall it after installing this one. Your Mermaid files, including the positions you set by dragging, work as before

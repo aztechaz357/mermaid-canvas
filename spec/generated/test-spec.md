@@ -14,7 +14,7 @@ Every test. Each name gives the condition and the expected result; the steps are
 |---|---|---|---|
 | `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 196 |
 | `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 618 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 417 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 420 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 23 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -443,6 +443,9 @@ A test repeated with different values counts as one. Some tests generate many ra
 | <a id="st-move-08"></a>ST-MOVE-08 | A click or double-click alone writes no position | [SPEC-MOVE-004](traceability-matrix.md#spec-move-004) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
 | <a id="st-move-09"></a>ST-MOVE-09 | Nodes cannot be moved while the code has an error; the reason is shown and the node returns | [SPEC-EDIT-012](traceability-matrix.md#spec-edit-012) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
 | <a id="st-move-10"></a>ST-MOVE-10 | Moving causes no warnings or errors | [SPEC-VIEW-014](traceability-matrix.md#spec-view-014) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
+| <a id="st-move-11"></a>ST-MOVE-11 | If the diagram is laid out again during a press, it still counts as a click (the node stays under the pointer) | [SPEC-MOVE-007](traceability-matrix.md#spec-move-007) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
+| <a id="st-move-12"></a>ST-MOVE-12 | If the diagram is laid out again during a press, moving the pointer still writes the position | [SPEC-MOVE-007](traceability-matrix.md#spec-move-007)<br>[SPEC-MOVE-001](traceability-matrix.md#spec-move-001) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
+| <a id="st-move-13"></a>ST-MOVE-13 | In a sequence diagram too, a new layout during a press keeps the order and selects the participant | [SPEC-MOVE-007](traceability-matrix.md#spec-move-007) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
 | <a id="st-nodeframe-01"></a>ST-NODEFRAME-01 | Dragging to another frame marks the target, puts the node inside, and one undo restores it | [SPEC-GROUP-012](traceability-matrix.md#spec-group-012)<br>[SPEC-GROUP-013](traceability-matrix.md#spec-group-013)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [node-frame.spec.ts](../../tests/e2e/node-frame.spec.ts) |
 | <a id="st-nodeframe-02"></a>ST-NODEFRAME-02 | Uses the inner frame where frames are nested, and nodes can leave all frames | [SPEC-GROUP-012](traceability-matrix.md#spec-group-012) | [node-frame.spec.ts](../../tests/e2e/node-frame.spec.ts) |
 | <a id="st-nodeframe-03"></a>ST-NODEFRAME-03 | Moving inside the same frame only writes the position as before | [SPEC-GROUP-012](traceability-matrix.md#spec-group-012)<br>[SPEC-MOVE-001](traceability-matrix.md#spec-move-001) | [node-frame.spec.ts](../../tests/e2e/node-frame.spec.ts) |

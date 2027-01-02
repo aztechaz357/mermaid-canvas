@@ -15,7 +15,7 @@ Written as a hierarchy of requirement → reason → notes → specifications. A
 |---|---|---|---|
 | [VIEW Showing the diagram](#view) | 14 | 52 | Implemented |
 | [EDIT Editing from the diagram](#edit) | 2 | 30 | Implemented |
-| [MOVE Adjusting the layout](#move) | 1 | 6 | Implemented |
+| [MOVE Adjusting the layout](#move) | 1 | 7 | Implemented |
 | [HIST Undo](#hist) | 1 | 2 | Implemented |
 | [FILE Files and drafts](#file) | 2 | 8 | Implemented |
 | [EXPORT Images, and checking with Mermaid](#export) | 2 | 11 | Implemented |
@@ -287,6 +287,7 @@ Starts from the automatic layout and lets you place nodes yourself. Common to th
 | Specification | [SPEC-MOVE-002](specification.md#spec-move-002) | A node with a position in the code is shown at that position |  |
 | Specification | [SPEC-MOVE-003](specification.md#spec-move-003) | Connected arrows follow a node while it is being dragged |  |
 | Specification | [SPEC-MOVE-004](specification.md#spec-move-004) | A move shorter than `min_drag` (5 px) writes no position |  |
+| Specification | [SPEC-MOVE-007](specification.md#spec-move-007) | If the diagram is laid out again or the view shifts while a node is pressed, a pointer that moved less than `min_drag` (5 px) on the screen still counts as a click. The node is selected and the code does not change |  |
 | Specification | [SPEC-MOVE-005](specification.md#spec-move-005) | All positions can be removed to return to the automatic layout |  |
 | Specification | [SPEC-MOVE-006](specification.md#spec-move-006) | Changing a label keeps the position, and deleting a node deletes its position |  |
 

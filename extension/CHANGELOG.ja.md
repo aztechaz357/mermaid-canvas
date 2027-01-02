@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/canvext-for-mermaid/blob/main/extension/CHANGELOG.md) | **日本語**
 
+## 0.65.1
+
+- ノードをクリックしている間に図が並び直すと、動かしていないノードの位置がコードに書かれたり、シーケンス図の参加者の順番が変わったりすることがあったのを直しました。ポインターを動かしていなければ、クリックとしてノードを選びます。わずかにぶれたクリックでも選べます
+
 ## 0.65.0
 
 - 名前を、Mermaid Canvas から **Canvext for Mermaid** に変え、別の拡張機能（`aztechaz357.canvext-for-mermaid`）にしました。Mermaid Canvas を使っていた方は、こちらを入れた後に Mermaid Canvas を外してください。Mermaid のファイルは、図で動かした位置も含めて、そのまま使えます

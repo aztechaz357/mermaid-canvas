@@ -113,10 +113,11 @@
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| <a id="spec-move-001"></a>**[SPEC-MOVE-001](traceability-matrix.ja.md#spec-move-001)** | ノードをドラッグして離すと、その位置を本文に書く。ほかのノードは動かさない。別の枠へ移すときは SPEC-GROUP-012 に従う | [REQ-MOVE-01](requirements-spec.ja.md#move) | 機能 | IT 1、ST 5 | ✅ 実装済 |
+| <a id="spec-move-001"></a>**[SPEC-MOVE-001](traceability-matrix.ja.md#spec-move-001)** | ノードをドラッグして離すと、その位置を本文に書く。ほかのノードは動かさない。別の枠へ移すときは SPEC-GROUP-012 に従う | [REQ-MOVE-01](requirements-spec.ja.md#move) | 機能 | IT 1、ST 6 | ✅ 実装済 |
 | <a id="spec-move-002"></a>**[SPEC-MOVE-002](traceability-matrix.ja.md#spec-move-002)** | 本文に位置が書かれたノードは、その位置に表示する | [REQ-MOVE-01](requirements-spec.ja.md#move) | 機能 | UT 1、IT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-move-003"></a>**[SPEC-MOVE-003](traceability-matrix.ja.md#spec-move-003)** | 動かしている間も、つながる矢印を付いてこさせる | [REQ-MOVE-01](requirements-spec.ja.md#move) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-move-004"></a>**[SPEC-MOVE-004](traceability-matrix.ja.md#spec-move-004)** | `min_drag`（5 px）より短い移動では、位置を書かない | [REQ-MOVE-01](requirements-spec.ja.md#move) | 機能 | ST 1 | ✅ 実装済 |
+| <a id="spec-move-007"></a>**[SPEC-MOVE-007](traceability-matrix.ja.md#spec-move-007)** | ノードを押している間に図が並び直すか表示の位置が変わっても、ポインターの画面上での動きが `min_drag`（5 px）より短ければ、クリックとみなす。そのノードを選び、本文は変えない | [REQ-MOVE-01](requirements-spec.ja.md#move) | 機能 | ST 3 | ✅ 実装済 |
 | <a id="spec-move-005"></a>**[SPEC-MOVE-005](traceability-matrix.ja.md#spec-move-005)** | 決めた位置をすべて消して、自動の配置に戻せる | [REQ-MOVE-01](requirements-spec.ja.md#move) | 機能 | IT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-move-006"></a>**[SPEC-MOVE-006](traceability-matrix.ja.md#spec-move-006)** | ラベルを変えても位置を残し、ノードを消すと位置も消す | [REQ-MOVE-01](requirements-spec.ja.md#move) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 

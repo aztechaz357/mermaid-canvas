@@ -148,8 +148,8 @@ requirements:
     specs:
       - id: SPEC-VSC-020
         text:
-          en: The command New Brainstorming Board opens a new document with only flowchart TD as a diagram. No file is made, and the name of the command follows the display language
-          ja: コマンド「新しいブレストの面」で、flowchart TD だけの新しい文書を図で開く。ファイルは作らない。コマンドの名前は表示言語に合わせる
+          en: The command New Brainstorming Board opens a new document with only flowchart TD as a diagram. No file is made, and the name of the command follows the display language. Once it is open, keys work in the diagram without a click
+          ja: コマンド「新しいブレストの面」で、flowchart TD だけの新しい文書を図で開く。ファイルは作らない。コマンドの名前は表示言語に合わせる。開き終わったら、クリックしなくても図でキーが効く
       - id: SPEC-VSC-021
         text:
           en: Saving the board asks where to save it, and canceling keeps what was written. After saving as .mmd, the code and the diagram are shown side by side, and no old tab is left

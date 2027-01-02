@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/canvext-for-mermaid/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.65.4
+
+- Fixed a problem where, after opening a new brainstorming board, keys such as F1 could do nothing until you clicked somewhere. It happened most often right after starting VS Code
+
 ## 0.65.3
 
 - Fixed a problem where bringing something in the diagram into view, such as a button, could shift the diagram area for a moment and make a click miss

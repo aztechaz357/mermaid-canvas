@@ -66,6 +66,17 @@ Canvext for Mermaid は、Mermaid の本文と図を双方向に編集できる�
 - 拡張機能の動きや見た目が変わるときは `extension/package.json` の版を上げ、`extension/CHANGELOG.md` と `extension/CHANGELOG.ja.md` に書く。0.x の間は機能追加なら minor、修正なら patch。文書だけの変更では上げない
 - 画面が変わったときは必要な説明画像・GIF を `npm run images` で作り直す。GIF には ffmpeg が要る
 
+## AI のスキルとエージェント
+
+[AgentBricks](https://github.com/aztechaz357/AgentBricks) の仕組みで、スキル（1 つの作業の手順）、エージェント（役割）、窓口（割り振り）を 1 個ずつ積み上げる。
+
+- 足すときは、スキル `new-skill`、`new-agent`、`new-desk` の手順に従う。1 回に足すのは 1 個。進め方は [積み上げの段階](docs/levels.md) にある
+- 元は `.github/skills/` と `.github/agents/`。`.claude/skills/`、`.claude/agents/`、[組織図](docs/organization.md) は生成物なので、手で直さない
+- 足したり変えたりしたら `python tools/sync.py` を実行し（Python 3.9 以上）、[積み上げの記録](docs/journal.md) に 1 行残す
+- 材料は `inbox/` に置く。README 以外は Git に入らない。公開リポジトリなので、スキルに写す例からも個人情報や社外秘を除く
+- エージェントとして呼ばれたら、自分の定義に書かれたスキルだけを読む
+- スキルの手順とこの文書が食い違うときは、この文書に従う
+
 ## 検査
 
 Node.js 24 以上、just、Chrome が必要。最初に `npm ci` を行う。PR の前に次を通す。

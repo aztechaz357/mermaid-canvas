@@ -12,3 +12,8 @@ playwright-report/
 !.env.example
 *.vsix
 .vscode-test/
+
+# エージェントのスキルの材料（inbox/README.md を参照）と、Python の一時ファイル
+inbox/*
+!inbox/README.md
+__pycache__/

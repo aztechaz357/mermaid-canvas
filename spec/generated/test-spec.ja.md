@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 196 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 621 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 421 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 422 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 23 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -428,6 +428,7 @@
 | <a id="st-mind-19"></a>ST-MIND-19 | 閉じた図を画像にすると、隠れた枝の分の余白は残さない | [SPEC-MIND-015](traceability-matrix.ja.md#spec-mind-015) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | <a id="st-mind-20"></a>ST-MIND-20 | ボタンで空いた所を詰めて中央に寄せ、詰めた枝を開くと、また場所を空ける | [SPEC-MIND-016](traceability-matrix.ja.md#spec-mind-016) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | <a id="st-mind-21"></a>ST-MIND-21 | 同じ名前の枝が下にあっても、足した枝を編集し、選択と開閉は元の枝に残る | [SPEC-MIND-002](traceability-matrix.ja.md#spec-mind-002)<br>[SPEC-MIND-013](traceability-matrix.ja.md#spec-mind-013) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| <a id="st-mind-22"></a>ST-MIND-22 | 入れ替えた図は、初めからそう書いた図と同じ SVG になる | [SPEC-MIND-011](traceability-matrix.ja.md#spec-mind-011) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | <a id="st-minimap-01"></a>ST-MINIMAP-01 | 図全体と今の範囲を縮めて出し、ズームと移動に合わせて動く | [SPEC-VIEW-028](traceability-matrix.ja.md#spec-view-028) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
 | <a id="st-minimap-02"></a>ST-MINIMAP-02 | 押した所と引いた先へ移り、拡大率・選択・本文は変わらない | [SPEC-VIEW-029](traceability-matrix.ja.md#spec-view-029) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
 | <a id="st-minimap-03"></a>ST-MINIMAP-03 | ミニマップを開いていても、SVG に入らない | [SPEC-VIEW-030](traceability-matrix.ja.md#spec-view-030) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |

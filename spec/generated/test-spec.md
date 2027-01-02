@@ -14,7 +14,7 @@ Every test. Each name gives the condition and the expected result; the steps are
 |---|---|---|---|
 | `UT-` | Component tests | Calculations that use neither the screen nor outside libraries. Run with Vitest | 196 |
 | `IT-` | Component integration tests | Behavior together with the real Mermaid. Run with Vitest | 621 |
-| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 421 |
+| `ST-` | System tests | Use in the real Chrome and VS Code. Run with Playwright | 422 |
 | `SA-` | Static checks | Direction of layer dependencies, and text in both languages. Examines the code without running it | 23 |
 
 A test repeated with different values counts as one. Some tests generate many random diagrams and operations to check properties that must always hold.
@@ -428,6 +428,7 @@ A test repeated with different values counts as one. Some tests generate many ra
 | <a id="st-mind-19"></a>ST-MIND-19 | An image of a collapsed diagram leaves no margin for the hidden branches | [SPEC-MIND-015](traceability-matrix.md#spec-mind-015) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | <a id="st-mind-20"></a>ST-MIND-20 | The button closes the gaps and centers the diagram, and opening a packed branch makes room for it again | [SPEC-MIND-016](traceability-matrix.md#spec-mind-016) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | <a id="st-mind-21"></a>ST-MIND-21 | Edits the added branch even when one with the same name is below it, and keeps the selection and collapsed state on the right branches | [SPEC-MIND-002](traceability-matrix.md#spec-mind-002)<br>[SPEC-MIND-013](traceability-matrix.md#spec-mind-013) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
+| <a id="st-mind-22"></a>ST-MIND-22 | A swapped diagram gives the same SVG as one written that way from the start | [SPEC-MIND-011](traceability-matrix.md#spec-mind-011) | [mindmap.spec.ts](../../tests/e2e/mindmap.spec.ts) |
 | <a id="st-minimap-01"></a>ST-MINIMAP-01 | Shows the whole diagram and the visible area, and follows zooming and moving | [SPEC-VIEW-028](traceability-matrix.md#spec-view-028) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
 | <a id="st-minimap-02"></a>ST-MINIMAP-02 | Moves to where it is clicked and dragged without changing the zoom, selection or code | [SPEC-VIEW-029](traceability-matrix.md#spec-view-029) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |
 | <a id="st-minimap-03"></a>ST-MINIMAP-03 | Is not included in SVG files even when open | [SPEC-VIEW-030](traceability-matrix.md#spec-view-030) | [minimap.spec.ts](../../tests/e2e/minimap.spec.ts) |

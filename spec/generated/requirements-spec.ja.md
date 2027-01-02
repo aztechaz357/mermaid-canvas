@@ -15,7 +15,7 @@
 |---|---|---|---|
 | [VIEW 図の表示](#view) | 14 | 52 | 実装済 |
 | [EDIT 図からの編集](#edit) | 2 | 30 | 実装済 |
-| [MOVE 配置の調整](#move) | 1 | 6 | 実装済 |
+| [MOVE 配置の調整](#move) | 1 | 7 | 実装済 |
 | [HIST 元に戻す](#hist) | 1 | 2 | 実装済 |
 | [FILE ファイルと下書き](#file) | 2 | 8 | 実装済 |
 | [EXPORT 画像と、Mermaid での確認](#export) | 2 | 11 | 実装済 |
@@ -287,6 +287,7 @@ Mermaid の本文から、図を作って表示する。ブラウザ版と VS Co
 | 仕様 | [SPEC-MOVE-002](specification.ja.md#spec-move-002) | 本文に位置が書かれたノードは、その位置に表示する |  |
 | 仕様 | [SPEC-MOVE-003](specification.ja.md#spec-move-003) | 動かしている間も、つながる矢印を付いてこさせる |  |
 | 仕様 | [SPEC-MOVE-004](specification.ja.md#spec-move-004) | `min_drag`（5 px）より短い移動では、位置を書かない |  |
+| 仕様 | [SPEC-MOVE-007](specification.ja.md#spec-move-007) | ノードを押している間に図が並び直すか表示の位置が変わっても、ポインターの画面上での動きが `min_drag`（5 px）より短ければ、クリックとみなす。そのノードを選び、本文は変えない |  |
 | 仕様 | [SPEC-MOVE-005](specification.ja.md#spec-move-005) | 決めた位置をすべて消して、自動の配置に戻せる |  |
 | 仕様 | [SPEC-MOVE-006](specification.ja.md#spec-move-006) | ラベルを変えても位置を残し、ノードを消すと位置も消す |  |
 

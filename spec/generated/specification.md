@@ -113,10 +113,11 @@ Lists each specification in [Requirements (USDM)](requirements-spec.md) with its
 
 | Specification | Content | Requirement | Kind | Verified by | Status |
 |---|---|---|---|---|---|
-| <a id="spec-move-001"></a>**[SPEC-MOVE-001](traceability-matrix.md#spec-move-001)** | Dragging and dropping a node writes its position in the code. Other nodes do not move. Moving it to another frame follows SPEC-GROUP-012 | [REQ-MOVE-01](requirements-spec.md#move) | Functional | IT 1, ST 5 | ✅ Implemented |
+| <a id="spec-move-001"></a>**[SPEC-MOVE-001](traceability-matrix.md#spec-move-001)** | Dragging and dropping a node writes its position in the code. Other nodes do not move. Moving it to another frame follows SPEC-GROUP-012 | [REQ-MOVE-01](requirements-spec.md#move) | Functional | IT 1, ST 6 | ✅ Implemented |
 | <a id="spec-move-002"></a>**[SPEC-MOVE-002](traceability-matrix.md#spec-move-002)** | A node with a position in the code is shown at that position | [REQ-MOVE-01](requirements-spec.md#move) | Functional | UT 1, IT 1, ST 1 | ✅ Implemented |
 | <a id="spec-move-003"></a>**[SPEC-MOVE-003](traceability-matrix.md#spec-move-003)** | Connected arrows follow a node while it is being dragged | [REQ-MOVE-01](requirements-spec.md#move) | Functional | UT 1, ST 1 | ✅ Implemented |
 | <a id="spec-move-004"></a>**[SPEC-MOVE-004](traceability-matrix.md#spec-move-004)** | A move shorter than `min_drag` (5 px) writes no position | [REQ-MOVE-01](requirements-spec.md#move) | Functional | ST 1 | ✅ Implemented |
+| <a id="spec-move-007"></a>**[SPEC-MOVE-007](traceability-matrix.md#spec-move-007)** | If the diagram is laid out again or the view shifts while a node is pressed, a pointer that moved less than `min_drag` (5 px) on the screen still counts as a click. The node is selected and the code does not change | [REQ-MOVE-01](requirements-spec.md#move) | Functional | ST 3 | ✅ Implemented |
 | <a id="spec-move-005"></a>**[SPEC-MOVE-005](traceability-matrix.md#spec-move-005)** | All positions can be removed to return to the automatic layout | [REQ-MOVE-01](requirements-spec.md#move) | Functional | IT 2, ST 1 | ✅ Implemented |
 | <a id="spec-move-006"></a>**[SPEC-MOVE-006](traceability-matrix.md#spec-move-006)** | Changing a label keeps the position, and deleting a node deletes its position | [REQ-MOVE-01](requirements-spec.md#move) | Functional | IT 1, ST 2 | ✅ Implemented |
 

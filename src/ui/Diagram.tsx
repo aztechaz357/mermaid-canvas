@@ -709,7 +709,7 @@ function LinkMarks({ label }: { readonly label: string }) {
 }
 
 /** リンクの印を押したか。そうなら、選択や編集をしない */
-const isOnLink = ({ target }: ReactMouseEvent) =>
+const isOnLink = ({ target }: { readonly target: EventTarget | null }) =>
   target instanceof Element && target.closest('.links') !== null;
 
 // @trace SPEC-MIND-012
@@ -1519,6 +1519,12 @@ const CLASSIFIERS: readonly (readonly [Exclude<Classifier, ''>, Text])[] = [
 /** これより短い移動（画面の px）は、クリックとみなす。 */
 const MIN_DRAG = 5;
 
+/** 押した・動かした・離した、画面での場所。指を離したときは、`touches` が空になる */
+const pointerOf = (event: MouseEvent | TouchEvent): Point => {
+  const { clientX, clientY } = 'changedTouches' in event ? (event.changedTouches[0] ?? {}) : event;
+  return { x: clientX ?? 0, y: clientY ?? 0 };
+};
+
 const C4_ELEMENTS: readonly [C4Macro, Text, Text][] = [
   ['Person', text('Person', '人'), text('Add person', '人を足す')],
   ['System', text('System', 'システム'), text('Add system', 'システムを足す')],
@@ -2049,7 +2055,10 @@ function Canvas({
     onMoveParticipant(id, to, boxKey);
   };
 
-  const select = (event: ReactMouseEvent, next: LabelTarget) => {
+  const select = (
+    event: Pick<MouseEvent, 'ctrlKey' | 'metaKey' | 'shiftKey'>,
+    next: LabelTarget,
+  ) => {
     if (!(event.ctrlKey || event.metaKey || event.shiftKey)) return setChosen([next]);
     // 枠は、ほかのものと一緒には選べない
     if (next.kind === 'frame') return setChosen([next]);
@@ -2153,6 +2162,28 @@ function Canvas({
       autoLayout.nodes.get(id) ??
       (graph.state && frameCaption(graph, autoLayout, id)?.box);
     return !!from && Math.hypot(to.x - from.x, to.y - from.y) * getZoom() >= MIN_DRAG;
+  };
+
+  // @trace SPEC-MOVE-007
+  /**
+   * ノードを押してから離すまで。押している間に図が並び直すか、全体を収め直すと、
+   * React Flow はポインターが動かなくてもドラッグとして知らせるので、画面での動きを自分で見る。
+   */
+  const press = useRef({ at: { x: 0, y: 0 }, isPulled: false, isSlid: false });
+  /** 押してから一度でも、ポインターをクリックとみなせないほど動かしたか */
+  const isPulled = (event: MouseEvent | TouchEvent) => {
+    const { at } = press.current;
+    const now = pointerOf(event);
+    if (Math.hypot(now.x - at.x, now.y - at.y) >= MIN_DRAG) press.current.isPulled = true;
+    return press.current.isPulled;
+  };
+  /**
+   * React Flow は、ドラッグとして知らせたときと、ノードの外で離したときに、続くクリックを止める。
+   * 止めないときにもこちらで選ぶと、Shift を押しながらのクリックが 2 回分になる。
+   */
+  const isClickBlocked = ({ target }: MouseEvent | TouchEvent, id: string) => {
+    const under = target instanceof Element ? target.closest('.react-flow__node') : null;
+    return press.current.isSlid || under?.getAttribute('data-id') !== id;
   };
 
   /** マインドマップで、1 つだけ選んでいる枝と、それが根か */
@@ -2415,6 +2446,14 @@ function Canvas({
     setChosen([]);
     onLeaveCode();
   };
+  const clickNode = (
+    event: Pick<MouseEvent, 'ctrlKey' | 'metaKey' | 'shiftKey' | 'target'>,
+    node: (typeof shown.nodes)[number],
+  ) => {
+    if (isOnLink(event)) return;
+    if (node.type === 'lifeline') leaveAll();
+    else if (!isLockedCaption(node)) select(event, targetOf(node));
+  };
   const startEditing = (next: LabelTarget) => {
     if (canEditLabel(next)) setTarget(next);
   };
@@ -2503,7 +2542,9 @@ function Canvas({
         nodeExtent={graph.sequence ? ANYWHERE : NODE_EXTENT}
         // しきい値を使うと、超えるまでに動かした分だけ、つかんだ場所からずれる
         nodeDragThreshold={0}
-        onNodeDrag={(_event, { id, position }) => {
+        onNodeDrag={(event, { id, position }) => {
+          press.current.isSlid = true;
+          if (!isPulled(event)) return;
           if (graph.state) {
             const shape = graph.nodes.find((n) => n.id === id)?.shape;
             if (shape === 'start' || shape === 'end') return;
@@ -2519,13 +2560,20 @@ function Canvas({
           }
           if (dragging || isMoved(id, position)) setDragging({ id, to: position });
         }}
-        onNodeDragStart={() => {
+        onNodeDragStart={(event) => {
           isDragCancelled.current = false;
+          press.current = { at: pointerOf(event), isPulled: false, isSlid: false };
         }}
-        onNodeDragStop={(_event, { id, position }) => {
+        onNodeDragStop={(event, node) => {
+          const { id, position } = node;
           setDragging(null);
           setHeldTask(null);
-          if (isDragCancelled.current || !isMoved(id, position)) return;
+          if (isDragCancelled.current) return;
+          if (!isPulled(event)) {
+            if (isClickBlocked(event, id)) clickNode(event, node);
+            return;
+          }
+          if (!isMoved(id, position)) return;
           if (graph.state) {
             const frame = frameAt(id, position);
             const held = frameCaption(graph, autoLayout, id)?.frameId;
@@ -2587,11 +2635,7 @@ function Canvas({
         // 選択は、消す操作と合わせてこちらで持つ
         elementsSelectable={false}
         selectionKeyCode={null}
-        onNodeClick={(event, node) => {
-          if (isOnLink(event)) return;
-          if (node.type === 'lifeline') leaveAll();
-          else if (!isLockedCaption(node)) select(event, targetOf(node));
-        }}
+        onNodeClick={clickNode}
         onEdgeClick={(event, { id }) => select(event, { kind: 'edge', id })}
         onPaneClick={leaveAll}
         zoomOnDoubleClick={false}

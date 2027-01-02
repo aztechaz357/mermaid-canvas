@@ -1,7 +1,8 @@
 import { expect, type Page, test } from '@playwright/test';
-import { edges, editor, node, source, write } from './helpers.ts';
+import { edges, editor, node, settled, source, write } from './helpers.ts';
 
 const SOURCE = 'flowchart TD\n  P[甲] --> Q[乙]\n  Q -->|次| R[丙]';
+const selected = (page: Page) => page.locator('.react-flow__node:has(.selected)');
 const resetButton = (page: Page) => page.getByRole('button', { name: '自動配置に戻す' });
 
 async function box(page: Page, id: string) {
@@ -143,6 +144,11 @@ test('ST-MOVE-08 クリックやダブルクリックだけでは、位置を書
   await page.keyboard.press('Escape');
   await dragNode(page, 'R', 2, 2);
   expect(await source(page)).toBe(SOURCE);
+  // わずかにぶれたクリックでも選べる
+  await dragNode(page, 'P', 2, 2);
+  await expect(selected(page)).toHaveCount(1);
+  await expect(selected(page)).toHaveAttribute('data-id', 'P');
+  expect(await source(page)).toBe(SOURCE);
 });
 
 // @verifies SPEC-EDIT-012
@@ -169,4 +175,84 @@ test('ST-MOVE-10 動かしている間に、警告やエラーを出さない', 
   await dragNode(page, 'R', -80, 30);
   expect(await source(page)).toContain('R@{');
   expect(messages).toEqual([]);
+});
+
+/** ノードを押したまま、本文を `code` に変えて図を並べ直す。ポインターは動かさない */
+async function relayoutWhilePressing(page: Page, id: string, code: string, last: string) {
+  await settled(node(page, id));
+  const before = await box(page, id);
+  // 図が右へ伸びると、ノードは左へずれる。左寄りをつかむと、ずれた後もポインターの下に残る
+  const at = { x: before.x + 12, y: before.y + before.height / 2 };
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  // 欄をクリックするとポインターが動くので、キーボードだけで書き換える
+  await editor(page).focus();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.insertText(code);
+  await expect(node(page, last)).toBeVisible();
+  await settled(node(page, id));
+  // Chrome は、ポインターの下の絵が変わると、同じ座標の mousemove を送ることがある
+  await page.mouse.move(at.x, at.y);
+  return { before, at };
+}
+
+for (const { name, code, isUnder } of [
+  { name: 'ノードがポインターの下に残る', code: `${SOURCE}\n  S[丁]`, isUnder: true },
+  {
+    name: 'ノードがポインターの下から外れる',
+    code: 'flowchart LR\n  P[甲] --> Q[乙] --> R[丙] --> S[丁]',
+    isUnder: false,
+  },
+]) {
+  // @verifies SPEC-MOVE-007
+  test(`ST-MOVE-11 押している間に図が並び直しても、クリックとして選ぶ（${name}）`, async ({
+    page,
+  }) => {
+    await node(page, 'Q').click();
+    const { before, at } = await relayoutWhilePressing(page, 'P', code, 'S');
+    await page.mouse.up();
+    expect(await source(page)).toBe(code);
+    await expect(selected(page)).toHaveCount(1);
+    await expect(selected(page)).toHaveAttribute('data-id', 'P');
+    // 図が本当に動いていて、ポインターとの関係もねらいどおりだったか
+    const after = await box(page, 'P');
+    expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeGreaterThan(10);
+    expect(
+      at.x > after.x &&
+        at.x < after.x + after.width &&
+        at.y > after.y &&
+        at.y < after.y + after.height,
+    ).toBe(isUnder);
+    // Shift を押しながらのクリックで、続けて足せる
+    await node(page, 'S').click({ modifiers: ['Shift'] });
+    await expect(selected(page)).toHaveCount(2);
+    expect(await source(page)).toBe(code);
+  });
+}
+
+// @verifies SPEC-MOVE-007 SPEC-MOVE-001
+test('ST-MOVE-12 押している間に図が並び直しても、ポインターを動かせば、位置を書く', async ({
+  page,
+}) => {
+  const code = `${SOURCE}\n  S[丁]`;
+  const { at } = await relayoutWhilePressing(page, 'P', code, 'S');
+  await page.mouse.move(at.x - 120, at.y + 40, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(() => source(page)).toMatch(/\n {2}P@\{ x: \d+, y: \d+ \}$/);
+  expect((await source(page)).startsWith(code)).toBe(true);
+});
+
+// @verifies SPEC-MOVE-007
+test('ST-MOVE-13 シーケンス図でも、押している間に並び直しただけなら、順番を変えずに選ぶ', async ({
+  page,
+}) => {
+  const people = '  participant B\n  participant C\n  B->>C: 依頼';
+  await write(page, `sequenceDiagram\n${people}`);
+  await expect(node(page, 'P')).toHaveCount(0);
+  const code = `sequenceDiagram\n  participant X\n  participant Y\n  participant Z\n${people}`;
+  const { before } = await relayoutWhilePressing(page, 'B', code, 'Z');
+  await page.mouse.up();
+  expect(await source(page)).toBe(code);
+  await expect(selected(page)).toHaveAttribute('data-id', 'B');
+  expect(Math.abs((await box(page, 'B')).x - before.x)).toBeGreaterThan(10);
 });

@@ -43,6 +43,12 @@ requirements:
           ja: min_drag より短い移動では、位置を書かない
         params:
           - min_drag
+      - id: SPEC-MOVE-007
+        text:
+          en: If the diagram is laid out again or the view shifts while a node is pressed, a pointer that moved less than min_drag on the screen still counts as a click. The node is selected and the code does not change
+          ja: ノードを押している間に図が並び直すか表示の位置が変わっても、ポインターの画面上での動きが min_drag より短ければ、クリックとみなす。そのノードを選び、本文は変えない
+        params:
+          - min_drag
       - id: SPEC-MOVE-005
         text:
           en: All positions can be removed to return to the automatic layout

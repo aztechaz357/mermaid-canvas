@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 196 |
 | `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 618 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 417 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 420 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 23 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -443,6 +443,9 @@
 | <a id="st-move-08"></a>ST-MOVE-08 | クリックやダブルクリックだけでは、位置を書かない | [SPEC-MOVE-004](traceability-matrix.ja.md#spec-move-004) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
 | <a id="st-move-09"></a>ST-MOVE-09 | 本文に誤りがある間は動かせず、理由が出て元の場所に戻る | [SPEC-EDIT-012](traceability-matrix.ja.md#spec-edit-012) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
 | <a id="st-move-10"></a>ST-MOVE-10 | 動かしている間に、警告やエラーを出さない | [SPEC-VIEW-014](traceability-matrix.ja.md#spec-view-014) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
+| <a id="st-move-11"></a>ST-MOVE-11 | 押している間に図が並び直しても、クリックとして選ぶ（ノードがポインターの下に残る） | [SPEC-MOVE-007](traceability-matrix.ja.md#spec-move-007) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
+| <a id="st-move-12"></a>ST-MOVE-12 | 押している間に図が並び直しても、ポインターを動かせば、位置を書く | [SPEC-MOVE-007](traceability-matrix.ja.md#spec-move-007)<br>[SPEC-MOVE-001](traceability-matrix.ja.md#spec-move-001) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
+| <a id="st-move-13"></a>ST-MOVE-13 | シーケンス図でも、押している間に並び直しただけなら、順番を変えずに選ぶ | [SPEC-MOVE-007](traceability-matrix.ja.md#spec-move-007) | [move.spec.ts](../../tests/e2e/move.spec.ts) |
 | <a id="st-nodeframe-01"></a>ST-NODEFRAME-01 | 別の枠へ引くと移動先を示し、枠に入れ、1 回で元に戻る | [SPEC-GROUP-012](traceability-matrix.ja.md#spec-group-012)<br>[SPEC-GROUP-013](traceability-matrix.ja.md#spec-group-013)<br>[SPEC-HIST-001](traceability-matrix.ja.md#spec-hist-001) | [node-frame.spec.ts](../../tests/e2e/node-frame.spec.ts) |
 | <a id="st-nodeframe-02"></a>ST-NODEFRAME-02 | 重なった所では内側の枠に入れ、枠の外へも出せる | [SPEC-GROUP-012](traceability-matrix.ja.md#spec-group-012) | [node-frame.spec.ts](../../tests/e2e/node-frame.spec.ts) |
 | <a id="st-nodeframe-03"></a>ST-NODEFRAME-03 | 同じ枠の中で動かすと、これまでどおり位置だけを書く | [SPEC-GROUP-012](traceability-matrix.ja.md#spec-group-012)<br>[SPEC-MOVE-001](traceability-matrix.ja.md#spec-move-001) | [node-frame.spec.ts](../../tests/e2e/node-frame.spec.ts) |

@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/canvext-for-mermaid/blob/main/extension/CHANGELOG.ja.md)
 
+## 0.65.2
+
+- Fixed a problem where, with decisions aligned, lines from a step to itself and lines moved together with the steps after a decision could cross a neighboring node
+
 ## 0.65.1
 
 - Fixed a problem where clicking a node while the diagram was being laid out again could write a position for a node you had not moved, or change the order of participants in a sequence diagram. If the pointer does not move, the click selects the node. A click that moves slightly also selects it

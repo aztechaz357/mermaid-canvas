@@ -1860,6 +1860,26 @@ test.describe('状態遷移図の枠の移動', () => {
   });
 });
 
+test.describe('ノードの複製', () => {
+  const content = 'flowchart TD\r\n  A{判断}\r\n  A@{ x: 100, y: 100 }\r\n  %% メモ\r\n';
+  test.use({ content });
+
+  // @verifies SPEC-EDIT-030 SPEC-VSC-005
+  test('ST-VSCODE-80 ノードをコピーして貼り付け、保存して一度で取り消す', async ({ vscode }) => {
+    await vscode.waitForDiagram('Export SVG');
+    await node(vscode, 'A').click();
+    const button = (name: string) => vscode.diagram.getByRole('button', { name, exact: true });
+    await button('Copy').click();
+    await button('Paste').click();
+    await expectSaved(
+      vscode,
+      content.replace('  %%', '  N1{判断}\r\n  N1@{ x: 132, y: 132 }\r\n  %%'),
+    );
+    await vscode.page.keyboard.press('Control+Z');
+    await expectSaved(vscode, content);
+  });
+});
+
 /** コマンドパレットで `query` を探し、`title` のコマンドを動かす */
 async function runCommand({ page }: Workbench, query: string, title: string) {
   const input = page.locator('.quick-input-widget input[type="text"]');

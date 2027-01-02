@@ -610,6 +610,7 @@ export function planSequenceEdit(
     case 'placeInFrame':
     case 'nestFrame':
     case 'moveLane':
+    case 'pasteNodes':
     case 'reconnect':
     case 'setArrowKind':
     case 'setNodeShape':

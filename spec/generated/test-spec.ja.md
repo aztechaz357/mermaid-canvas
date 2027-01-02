@@ -13,8 +13,8 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も外部の部品も使わない計算。Vitest で動かす | 196 |
-| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 616 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 414 |
+| `IT-` | コンポーネント統合テスト | 本物の Mermaid と組み合わせた動き。Vitest で動かす | 618 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 417 |
 | `SA-` | 静的な検査 | 層の依存の向きと、英語と日本語の文言。動かす前のコードを調べる | 21 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -114,6 +114,7 @@
 | <a id="it-containerread"></a>IT-CONTAINERREAD | **C4 コンテナ図を読む**<br>・外部の人・システム・コンテナ・データベース・キューと境界内の所属を読む<br>・境界と技術・説明を含めて SVG に書き出す<br>・線の色や配置の指定を省くときに知らせる | [SPEC-C4-001](traceability-matrix.ja.md#spec-c4-001)<br>[SPEC-C4-002](traceability-matrix.ja.md#spec-c4-002)<br>[SPEC-C4-007](traceability-matrix.ja.md#spec-c4-007)<br>[SPEC-C4-008](traceability-matrix.ja.md#spec-c4-008) | [c4.test.ts](../../src/adapters/c4.test.ts) |
 | <a id="it-containerunwrap"></a>IT-CONTAINERUNWRAP | **C4 の境界だけを外す**<br>・囲んで外すと、もとに戻る<br>・入れ子の外側を外すと、内側の境界と関係が残る<br>・別の行に書いた開きかっこも、一緒に消す<br>・境界を指す関係や色の指定があれば、行を示して断る<br>・同じ別名の要素への関係は、境界への参照とみなさない | [SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006)<br>[SPEC-C4-010](traceability-matrix.ja.md#spec-c4-010) | [c4-boundary.test.ts](../../src/adapters/c4-boundary.test.ts) |
 | <a id="it-containerwrap"></a>IT-CONTAINERWRAP | **C4 の要素を境界で囲む**<br>・続けて書いた要素を、間のコメントごとその場で囲む<br>・離れた要素は、行末のコメントごとはじめの要素の所に集める<br>・境界の中の要素を囲むと、入れ子になる<br>・別の境界にある要素は、一緒に囲めない<br>・使われている別名と空の名前、重複した定義の要素は断る | [SPEC-C4-006](traceability-matrix.ja.md#spec-c4-006)<br>[SPEC-C4-009](traceability-matrix.ja.md#spec-c4-009)<br>[SPEC-C4-010](traceability-matrix.ja.md#spec-c4-010) | [c4-boundary.test.ts](../../src/adapters/c4-boundary.test.ts) |
+| <a id="it-copy"></a>IT-COPY | **ノードのコピーと貼り付け**<br>・選択内の矢印だけを結び直し、改行とコメントを保つ<br>・図にないノードを含む選択はまとめて断る | [SPEC-EDIT-030](traceability-matrix.ja.md#spec-edit-030) | [copy-nodes.test.ts](../../src/adapters/copy-nodes.test.ts) |
 | <a id="it-corner"></a>IT-CORNER | **分岐の線の角**<br>・… では、入力が…、出口が…と…、戻り線が…に付く<br>・先に書いた出口が、まっすぐ進む<br>・前へ戻る出口は、先に書いてあっても、まっすぐ進む線にしない<br>・出口が 3 本なら、残りの角も使う<br>・横向きで、行き先が上なら、上の角から出る<br>・状態遷移図の choice も揃える<br>・枠の中だけの向きに合わせる<br>・… なら、今の描き方のまま | [SPEC-VIEW-038](traceability-matrix.ja.md#spec-view-038) | [decision-corners.test.ts](../../src/adapters/decision-corners.test.ts) |
 | <a id="it-delete"></a>IT-DELETE | **矢印を消す**<br>・値を変えて繰り返す確認<br>・linkStyle の番号を合わせ、指す矢印がなくなれば消す<br>・サブグラフの中では、ノードが枠から外れないように残す<br>・… は断る | [SPEC-EDIT-010](traceability-matrix.ja.md#spec-edit-010) | [remove.test.ts](../../src/adapters/remove.test.ts) |
 | IT-DELETE | **ノードを消す**<br>・値を変えて繰り返す確認<br>・CRLF を保つ<br>・ないノードとサブグラフは断る | [SPEC-EDIT-010](traceability-matrix.ja.md#spec-edit-010)<br>[SPEC-MOVE-006](traceability-matrix.ja.md#spec-move-006) | [remove.test.ts](../../src/adapters/remove.test.ts) |
@@ -328,6 +329,8 @@
 | <a id="st-direction-05"></a>ST-DIRECTION-05 | スイムレーン図でも変えられ、選んでいても出し、ほかの図種と誤りのある間は変えない | [SPEC-EDIT-022](traceability-matrix.ja.md#spec-edit-022)<br>[SPEC-EDIT-023](traceability-matrix.ja.md#spec-edit-023) | [direction.spec.ts](../../tests/e2e/direction.spec.ts) |
 | <a id="st-draft-01"></a>ST-DRAFT-01 | 入力した直後に再読み込みしても、本文とファイル名と改行コードが残る | [SPEC-FILE-008](traceability-matrix.ja.md#spec-file-008) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
 | <a id="st-draft-02"></a>ST-DRAFT-02 | 壊れた下書きがあっても、起動できる | [SPEC-FILE-008](traceability-matrix.ja.md#spec-file-008) | [files.spec.ts](../../tests/e2e/files.spec.ts) |
+| <a id="st-dup-01"></a>ST-DUP-01 | 選んだノードを貼り付け、一度で取り消してやり直し、複製する | [SPEC-EDIT-030](traceability-matrix.ja.md#spec-edit-030) | [copy-nodes.spec.ts](../../tests/e2e/copy-nodes.spec.ts) |
+| <a id="st-dup-02"></a>ST-DUP-02 | 未対応の形を含む複製は理由を知らせて本文を保つ | [SPEC-EDIT-030](traceability-matrix.ja.md#spec-edit-030) | [copy-nodes.spec.ts](../../tests/e2e/copy-nodes.spec.ts) |
 | <a id="st-edge-01"></a>ST-EDGE-01 | 文字のない矢印に、文字を足せる | [SPEC-EDIT-004](traceability-matrix.ja.md#spec-edit-004) | [edge-label.spec.ts](../../tests/e2e/edge-label.spec.ts) |
 | <a id="st-edge-02"></a>ST-EDGE-02 | 文字をダブルクリックして変えられ、1 回の Ctrl+Z で戻る | [SPEC-EDIT-004](traceability-matrix.ja.md#spec-edit-004)<br>[SPEC-HIST-001](traceability-matrix.ja.md#spec-hist-001) | [edge-label.spec.ts](../../tests/e2e/edge-label.spec.ts) |
 | <a id="st-edge-03"></a>ST-EDGE-03 | 空にすると、文字だけが消える | [SPEC-EDIT-004](traceability-matrix.ja.md#spec-edit-004) | [edge-label.spec.ts](../../tests/e2e/edge-label.spec.ts) |
@@ -658,6 +661,7 @@
 | <a id="st-vscode-77"></a>ST-VSCODE-77 | 押したものだけを強調し、図からは変えられず、Escape で編集に戻る | [SPEC-VIEW-044](traceability-matrix.ja.md#spec-view-044)<br>[SPEC-VIEW-045](traceability-matrix.ja.md#spec-view-045)<br>[SPEC-VIEW-047](traceability-matrix.ja.md#spec-view-047) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-78"></a>ST-VSCODE-78 | 線のジャンプのボタンで、設定が変わる | [SPEC-VSC-026](traceability-matrix.ja.md#spec-vsc-026) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 | <a id="st-vscode-79"></a>ST-VSCODE-79 | 図の URL の印を押すと、外のブラウザで開くかを VS Code が尋ねる | [SPEC-VIEW-051](traceability-matrix.ja.md#spec-view-051) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
+| <a id="st-vscode-80"></a>ST-VSCODE-80 | ノードをコピーして貼り付け、保存して一度で取り消す | [SPEC-EDIT-030](traceability-matrix.ja.md#spec-edit-030)<br>[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005) | [extension.spec.ts](../../tests/vscode/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

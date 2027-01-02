@@ -86,6 +86,10 @@ requirements:
             text:
               en: Adding a node by double-clicking does not change the scroll position or zoom, so the next one can be written right away
               ja: ダブルクリックで足しても、表示の位置と拡大率を変えず、続けて次を書ける
+          - id: SPEC-EDIT-030
+            text:
+              en: Copy and paste or duplicate one or more flowchart nodes with fresh IDs, retaining labels, shapes and only arrows between selected nodes. Offset the copies together, undo the entire insertion in one step, and leave code editor shortcuts intact. Refuse unsafe edits with a reason.
+              ja: フローチャートで選んだノードを一つでも複数でもコピーして貼り付け、または複製できる。新しい ID を付け、名前と形、選択内の矢印だけを保ってまとめてずらす。1 回で取り消せ、コード欄のキー操作は保つ。安全に書けなければ理由を示して断る
       - id: REQ-EDIT-01-03
         text:
           en: Nodes and arrows can be deleted

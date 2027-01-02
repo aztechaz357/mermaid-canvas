@@ -91,6 +91,7 @@
 | <a id="spec-edit-027"></a>**[SPEC-EDIT-027](traceability-matrix.ja.md#spec-edit-027)** | 枠の中の何もない所をダブルクリックすると、その場所のいちばん内側の枠に入るノードを足す | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 2 | ✅ 実装済 |
 | <a id="spec-edit-028"></a>**[SPEC-EDIT-028](traceability-matrix.ja.md#spec-edit-028)** | ノードと位置は 1 回で書き、1 回の「元に戻す」で一緒に消える。Escape を押すか、文字を入れずに確定したときは、本文も履歴も変えない | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | 機能 | ST 3 | ✅ 実装済 |
 | <a id="spec-edit-029"></a>**[SPEC-EDIT-029](traceability-matrix.ja.md#spec-edit-029)** | ダブルクリックで足しても、表示の位置と拡大率を変えず、続けて次を書ける | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | 機能 | ST 4 | ✅ 実装済 |
+| <a id="spec-edit-030"></a>**[SPEC-EDIT-030](traceability-matrix.ja.md#spec-edit-030)** | フローチャートで選んだノードを一つでも複数でもコピーして貼り付け、または複製できる。新しい ID を付け、名前と形、選択内の矢印だけを保ってまとめてずらす。1 回で取り消せ、コード欄のキー操作は保つ。安全に書けなければ理由を示して断る | [REQ-EDIT-01-02](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | <a id="spec-edit-009"></a>**[SPEC-EDIT-009](traceability-matrix.ja.md#spec-edit-009)** | 選んだノードと矢印を、Delete・Backspace・ボタンで消す。Ctrl か Shift を押しながら選ぶと、まとめて消せる | [REQ-EDIT-01-03](requirements-spec.ja.md#edit) | 機能 | ST 6 | ✅ 実装済 |
 | <a id="spec-edit-010"></a>**[SPEC-EDIT-010](traceability-matrix.ja.md#spec-edit-010)** | ノードを消すと、つながる矢印と、それを指す書式なども消す。矢印を消しても、両端のノードは残す | [REQ-EDIT-01-03](requirements-spec.ja.md#edit) | 機能 | IT 1、ST 3 | ✅ 実装済 |
 | <a id="spec-edit-011"></a>**[SPEC-EDIT-011](traceability-matrix.ja.md#spec-edit-011)** | 文字を入力している間の Delete と Backspace では、図から消さない | [REQ-EDIT-01-03](requirements-spec.ja.md#edit) | 機能 | ST 1 | ✅ 実装済 |
@@ -165,7 +166,7 @@
 | <a id="spec-vsc-003"></a>**[SPEC-VSC-003](traceability-matrix.ja.md#spec-vsc-003)** | 自動で開かない設定と、ボタンで図を開く方法を用意する。閉じた図は、そのコードに切り替えるまで開き直さない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | <a id="spec-vsc-025"></a>**[SPEC-VSC-025](traceability-matrix.ja.md#spec-vsc-025)** | Shift を押しながらのドラッグで選んだことを VS Code に残し、後から開いた図では案内しない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-vsc-004"></a>**[SPEC-VSC-004](traceability-matrix.ja.md#spec-vsc-004)** | コードを変えると、図に反映する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
-| <a id="spec-vsc-005"></a>**[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005)** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 26 | ✅ 実装済 |
+| <a id="spec-vsc-005"></a>**[SPEC-VSC-005](traceability-matrix.ja.md#spec-vsc-005)** | 図を操作すると、本文の該当箇所だけを書き換える。改行コードは変えない | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 27 | ✅ 実装済 |
 | <a id="spec-vsc-006"></a>**[SPEC-VSC-006](traceability-matrix.ja.md#spec-vsc-006)** | 図の操作を、図の画面からも 1 回ずつ元に戻し、やり直せる | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 3 | ✅ 実装済 |
 | <a id="spec-vsc-007"></a>**[SPEC-VSC-007](traceability-matrix.ja.md#spec-vsc-007)** | 図の文字を入力している途中の Ctrl+S では、その文字も入れて保存する | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | <a id="spec-vsc-008"></a>**[SPEC-VSC-008](traceability-matrix.ja.md#spec-vsc-008)** | 図の操作と本文の変更が行き違ったときは、古い位置で書き換えずに断り、今の本文の図に戻す | [REQ-VSC-01](requirements-spec.ja.md#vsc) | 機能 | UT 1 | ✅ 実装済 |

@@ -81,6 +81,7 @@ export function isExpectedEdit(before: FlowGraph, after: FlowGraph, op: GraphOpe
 
 function isExpectedChange(before: FlowGraph, after: FlowGraph, op: GraphOperation): boolean {
   if (
+    op.kind === 'pasteNodes' ||
     op.kind === 'reconnect' ||
     op.kind === 'setArrowKind' ||
     op.kind === 'setNodeShape' ||

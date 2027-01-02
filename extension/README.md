@@ -31,6 +31,7 @@ It is plain text, so you can diff it in Git, search it, paste it into Markdown o
 | To | Do this in the diagram |
 |---|---|
 | Add a node | Click **+ Rectangle**, **+ Rounded**, **+ Diamond**, **+ Circle** or **+ Cylinder** |
+| Duplicate nodes | Select flowchart nodes and choose **Copy** then **Paste**, or **Duplicate**. Hold Shift to select several nodes and include arrows between them. In the diagram, you can also use Ctrl+C, Ctrl+V and Ctrl+D (⌘ on Mac). |
 | Jot down nodes like sticky notes | In a flowchart, double-click empty space and type. Double-click somewhere else to write the next one. Inside a frame, the node goes into that frame. Escape cancels |
 | Change the shape of a node | In a flowchart or swimlane diagram, select the node and choose a rectangle, rounded rectangle, diamond, circle or cylinder under **Shape** |
 | Change the direction | In a flowchart or swimlane diagram, choose `TB`, `TD`, `BT`, `LR` or `RL` under **Direction** at the top. Nodes you moved stay where they are; click **Reset layout** to arrange them too |

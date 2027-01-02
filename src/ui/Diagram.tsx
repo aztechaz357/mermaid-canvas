@@ -125,7 +125,7 @@ import type { BracketShape } from '../domain/label.ts';
 import { linksIn } from '../domain/links.ts';
 import type { MessageArrow } from '../domain/message-arrow.ts';
 import type { Fold } from '../domain/mindmap-fold.ts';
-import { type AddableShape, isFlowchart } from '../domain/plan-edit.ts';
+import { type AddableShape, isFlowchart, type NodeCopy } from '../domain/plan-edit.ts';
 import type { RequirementOperation } from '../domain/requirement-edit.ts';
 import { boxHolding, isTitle, stepParticipant } from '../domain/sequence-box.ts';
 import type { MessagePlace } from '../domain/sequence-edit.ts';
@@ -1483,6 +1483,8 @@ type Props = {
   /** 動かした後の ID を返す。動かせなければ `null` */
   readonly onMoveMember: (memberId: string, by: -1 | 1) => string | null;
   /** 消せたら `true` を返す */
+  readonly onCopyNodes: (points: ReadonlyMap<string, Point>) => NodeCopy | null;
+  readonly onPasteNodes: (copy: NodeCopy, count: number) => string[] | null;
   readonly onRemove: (targets: readonly LabelTarget[]) => boolean;
   readonly onExport: (format: ImageFormat) => void;
   readonly onCopyImage: () => void;
@@ -1604,6 +1606,8 @@ function Canvas({
   onAddMember,
   onSetMember,
   onMoveMember,
+  onCopyNodes,
+  onPasteNodes,
   onRemove,
   onExport,
   onCopyImage,
@@ -2082,6 +2086,54 @@ function Canvas({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onPresent]);
+  const [clipboard, setClipboard] = useState<{ copy: NodeCopy; count: number } | null>(null);
+  const canPaste = isFlowchart(graph) && !graph.swimlane && !isPresenting;
+  const canCopy = canPaste && selection.some((t) => t.kind === 'node');
+  function paste(copy: NodeCopy, count: number) {
+    const ids = onPasteNodes(copy, count);
+    if (!ids) return;
+    setChosen(ids.map((id) => ({ kind: 'node', id })));
+    if (clipboard?.copy === copy) setClipboard({ copy, count: count + 1 });
+  }
+  // @trace SPEC-EDIT-030
+  function copySelection(duplicate: boolean) {
+    const points = new Map<string, Point>();
+    for (const target of selection) {
+      if (target.kind !== 'node') continue;
+      const point = positions.get(target.id) ?? autoLayout.nodes.get(target.id);
+      if (!point) {
+        points.clear();
+        break;
+      }
+      points.set(target.id, point);
+    }
+    const copy = onCopyNodes(points);
+    if (!copy) return;
+    if (duplicate) paste(copy, 1);
+    else setClipboard({ copy, count: 1 });
+  }
+  useEffect(() => {
+    function shortcut(event: KeyboardEvent) {
+      if (
+        !canPaste ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.altKey ||
+        event.shiftKey ||
+        !(event.ctrlKey || event.metaKey) ||
+        isTyping(event) ||
+        isCovered()
+      )
+        return;
+      const key = event.key.toLowerCase();
+      if (key === 'v' && clipboard) paste(clipboard.copy, clipboard.count);
+      else if (canCopy && (key === 'c' || key === 'd')) copySelection(key === 'd');
+      else return;
+      event.preventDefault();
+    }
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  });
   const removeSelection = useCallback(() => {
     if (selection.length > 0 && onRemove(selection)) setChosen([]);
   }, [selection, onRemove]);
@@ -3544,6 +3596,39 @@ function Canvas({
                 onClick={() => onSplit(onlyMessage.id)}
               >
                 {say(text(`Add ${divider} above`, `上に ${divider} を入れる`))}
+              </button>
+            )}
+            {canCopy && (
+              <button
+                type="button"
+                data-tip={say(
+                  text('Copy selected nodes (Ctrl+C)', '選んだノードをコピー（Ctrl+C）'),
+                )}
+                onClick={() => copySelection(false)}
+              >
+                {say(text('Copy', 'コピー'))}
+              </button>
+            )}
+            {canPaste && clipboard && (
+              <button
+                type="button"
+                data-tip={say(
+                  text('Paste copied nodes (Ctrl+V)', 'コピーしたノードを貼り付け（Ctrl+V）'),
+                )}
+                onClick={() => paste(clipboard.copy, clipboard.count)}
+              >
+                {say(text('Paste', '貼り付け'))}
+              </button>
+            )}
+            {canCopy && (
+              <button
+                type="button"
+                data-tip={say(
+                  text('Duplicate selected nodes (Ctrl+D)', '選んだノードを複製（Ctrl+D）'),
+                )}
+                onClick={() => copySelection(true)}
+              >
+                {say(text('Duplicate', '複製'))}
               </button>
             )}
             {selection.length > 0 && !(onlyGroup && graph.block) && (

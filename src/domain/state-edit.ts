@@ -276,6 +276,7 @@ export function planStateEdit(
     case 'setJourneyActors':
     case 'placeInLane':
     case 'moveLane':
+    case 'pasteNodes':
     case 'reconnect':
     case 'setArrowKind':
     case 'setNodeShape':

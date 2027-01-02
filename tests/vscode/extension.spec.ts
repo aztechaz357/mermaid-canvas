@@ -1892,8 +1892,10 @@ async function runCommand({ page }: Workbench, query: string, title: string) {
     if (await input.isVisible()) await page.keyboard.press('Escape');
     await page.keyboard.press('F1');
     await input.fill(`>${query}`, { timeout: 2_000 });
-    await row.click({ timeout: 2_000 });
+    await row.click({ trial: true, timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
+  // 画面が重いと、クリックが届いた後に時間切れになることがある。やり直すと 2 回動くので、押すのは 1 度だけにする
+  await row.click();
 }
 
 /** 列ごとの、タブの名前。名前のない文書のタブには本文の 1 行目が見えるので、読み上げ用の名前を使う */
